@@ -51,7 +51,7 @@ test('secrets ignore environment credentials and read only the named Keychain en
   const calls = [];
   const headers = await naverKeys({ env, platform: 'darwin', run: async (command, args) => {
     calls.push([command, args]);
-    return { stdout: args[3].endsWith('client_id') ? 'keychain-id\n' : 'keychain-secret\n' };
+    return { stdout: args[2].endsWith('client_id') ? 'keychain-id\n' : 'keychain-secret\n' };
   } });
   assert.deepEqual(headers, { 'X-Naver-Client-Id': 'keychain-id', 'X-Naver-Client-Secret': 'keychain-secret' });
   assert.deepEqual(calls, ['client_id', 'client_secret'].map(name => [
@@ -63,7 +63,7 @@ test('missing Keychain entries give config errors without exposing key values or
   for (const missing of ['client_id', 'client_secret']) {
     for (const fails of [false, true]) {
       await assert.rejects(naverKeys({ platform: 'darwin', run: async (_, args) => {
-        if (args[3].endsWith(missing)) {
+        if (args[2].endsWith(missing)) {
           if (fails) throw Object.assign(new Error('private-command-output'), { stdout: 'private-key', stderr: 'private-error' });
           return { stdout: '' };
         }
