@@ -1,6 +1,11 @@
 import { createHttp, SourceError } from '../lib/http.js';
 import { createRobots } from '../lib/robots.js';
 import { naverKeys } from '../lib/secrets.js';
+import { readFileSync } from 'node:fs';
+import { createAccessPolicy } from '../lib/access-policy.js';
+
+const defaultQueries = JSON.parse(readFileSync(new URL('./queries.json', import.meta.url), 'utf8'));
+const searchSources = new Set(['naver-news-api', 'google-news-rss', 'youtube-search', 'naver-datalab']);
 
 const decode = value => value.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/<[^>]*>/g, '').replace(/&#(x[\da-f]+|\d+);/gi, (_, n) => String.fromCodePoint(parseInt(n.startsWith('x') ? n.slice(1) : n, n.startsWith('x') ? 16 : 10))).replace(/&(amp|lt|gt|quot|apos|nbsp);/g, (_, n) => ({ amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' })[n]).trim();
 const iso = value => value && Number.isFinite(Date.parse(value)) ? new Date(value).toISOString() : null;
@@ -10,7 +15,7 @@ function row(source, item, rank, fetched, base) {
   let url;
   try { url = new URL(item.url, base); } catch { return null; }
   if (!['http:', 'https:'].includes(url.protocol) || !item.title) return null;
-  return { source, url: url.href, title: decode(item.title), published: iso(item.published), counts: { comments: count(item.comments), reactions: count(item.reactions), views: count(item.views) }, rank, fetched };
+  return { source, url: url.href, title: decode(item.title), published: iso(item.published), counts: { comments: count(item.comments), reactions: count(item.reactions), views: count(item.views) }, rank, fetched, ...(item.query !== undefined ? { query: item.query } : {}) };
 }
 const tag = (text, name) => text.match(new RegExp(`<${name}(?:\\s[^>]*)?>([\\s\\S]*?)<\\/${name}>`, 'i'))?.[1];
 export function parseRss(text, { trends = false } = {}) {
@@ -35,9 +40,9 @@ export function parseHtml(text, pattern) {
 }
 
 const definitions = [
-  ['naver-news-api', 'https://openapi.naver.com/v1/search/news.json?query=뉴스&display=100&sort=date', 'naver'],
+  ['naver-news-api', 'https://openapi.naver.com/v1/search/news.json?display=100&sort=date', 'naver'],
   ['naver-news-ranking', 'https://news.naver.com/main/ranking/popularDay.naver', 'html', /\/article\/|read\.naver/],
-  ['google-news-rss', 'https://news.google.com/rss/search?q=뉴스&hl=ko&gl=KR&ceid=KR:ko', 'rss'],
+  ['google-news-rss', 'https://news.google.com/rss/search?hl=ko&gl=KR&ceid=KR:ko', 'rss'],
   ['google-trends', 'https://trends.google.com/trending/rss?geo=KR', 'rss'],
   ['naver-datalab', 'https://openapi.naver.com/v1/datalab/search', 'datalab'],
   ['daum-news-ranking', 'https://news.daum.net/ranking/popular', 'html', /v\.daum\.net\/v\//],
@@ -51,7 +56,7 @@ const definitions = [
   ['ruliweb', 'https://bbs.ruliweb.com/best', 'html', /\/read\/\d+/],
   ['ppomppu', 'https://www.ppomppu.co.kr/hot.php', 'html', /view\.php\?.*no=\d+/],
   ['blind-public', 'https://www.teamblind.com/kr/topics', 'html', /\/kr\/post\//],
-  ['youtube-search', 'https://www.youtube.com/results?search_query=뉴스', 'youtube'],
+  ['youtube-search', 'https://www.youtube.com/results', 'youtube'],
 ];
 
 function youtube(text) {
@@ -83,40 +88,52 @@ function youtube(text) {
 export function createAdapters(options = {}) {
   const http = options.http || createHttp(options);
   const robots = options.robots || createRobots({ http, now: options.now });
+  const access = createAccessPolicy({ robots });
+  const queries = options.queries ?? defaultQueries;
+  if (!Array.isArray(queries) || !queries.length || queries.some(q => typeof q !== 'string' || !q.trim())) throw new TypeError('queries must be a nonempty array of search strings');
   const env = options.env || process.env;
   return definitions.map(([source, base, format, pattern]) => ({
     source,
     async run({ date = new Date().toISOString().slice(0, 10) } = {}) {
       let pages = 0;
       try {
-        let url = base, request = {}, apiYoutube = false;
-        if (format === 'naver' || format === 'datalab') request.headers = await (options.keys || (() => naverKeys({ env })))();
-        if (format === 'datalab') {
-          request = { ...request, method: 'POST', headers: { ...request.headers, 'Content-Type': 'application/json' }, body: JSON.stringify({ startDate: date, endDate: date, timeUnit: 'date', keywordGroups: [{ groupName: '뉴스', keywords: ['뉴스'] }] }) };
-        }
-        if (source === 'youtube-search' && env.YOUTUBE_API_KEY) {
-          url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=50&q=${encodeURIComponent('뉴스')}`;
-          request.headers = { 'X-Goog-Api-Key': env.YOUTUBE_API_KEY }; apiYoutube = true;
-        }
-        const urls = source === 'naver-news-ranking' ? [url, 'https://news.naver.com/main/ranking/popularMemo.naver'] : [url];
         const items = [];
-        for (const pageUrl of urls) {
-          await robots(pageUrl);
-          const text = await http(pageUrl, request); pages++;
-          if (format === 'rss') items.push(...parseRss(text, { trends: source === 'google-trends' }));
-          else if (format === 'html') items.push(...parseHtml(text, pattern));
-          else if (format === 'youtube' && !apiYoutube) items.push(...youtube(text));
-          else {
-            const data = JSON.parse(text);
-            if (format === 'datalab') {
-              if (!Array.isArray(data.results)) throw new SourceError('parse', 'Missing DataLab results');
-              // DataLab ratios are not views, comments, or reactions. Leave counts unknown.
-              for (const result of data.results) if (result.data?.length) items.push({ url: `https://search.naver.com/search.naver?query=${encodeURIComponent(result.title)}`, title: result.title });
-            } else {
-              if (!Array.isArray(data.items)) throw new SourceError('parse', 'Missing API items');
-              items.push(...data.items.map(item => apiYoutube ? { url: `https://www.youtube.com/watch?v=${item.id.videoId}`, title: item.snippet?.title, published: item.snippet?.publishedAt } : { url: item.originallink || item.link, title: item.title, published: item.pubDate }));
+        for (const query of searchSources.has(source) ? queries : [undefined]) {
+          let url = base, request = {}, apiYoutube = false;
+          if (query !== undefined && format !== 'datalab') {
+            const target = new URL(url);
+            target.searchParams.set(format === 'naver' ? 'query' : format === 'youtube' ? 'search_query' : 'q', query);
+            url = target.href;
+          }
+          if (format === 'naver' || format === 'datalab') request.headers = await (options.keys || (() => naverKeys({ env })))();
+          if (format === 'datalab') {
+            request = { ...request, method: 'POST', headers: { ...request.headers, 'Content-Type': 'application/json' }, body: JSON.stringify({ startDate: date, endDate: date, timeUnit: 'date', keywordGroups: [{ groupName: query, keywords: [query] }] }) };
+          }
+          if (source === 'youtube-search' && env.YOUTUBE_API_KEY) {
+            url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=50&q=${encodeURIComponent(query)}`;
+            request.headers = { 'X-Goog-Api-Key': env.YOUTUBE_API_KEY }; apiYoutube = true;
+          }
+          const urls = source === 'naver-news-ranking' ? [url, 'https://news.naver.com/main/ranking/popularMemo.naver'] : [url];
+          const firstItem = items.length;
+          for (const pageUrl of urls) {
+            await access(pageUrl, request);
+            const text = await http(pageUrl, request); pages++;
+            if (format === 'rss') items.push(...parseRss(text, { trends: source === 'google-trends' }));
+            else if (format === 'html') items.push(...parseHtml(text, pattern));
+            else if (format === 'youtube' && !apiYoutube) items.push(...youtube(text));
+            else {
+              const data = JSON.parse(text);
+              if (format === 'datalab') {
+                if (!Array.isArray(data.results)) throw new SourceError('parse', 'Missing DataLab results');
+                // DataLab ratios are not views, comments, or reactions. Leave counts unknown.
+                for (const result of data.results) if (result.data?.length) items.push({ url: `https://search.naver.com/search.naver?query=${encodeURIComponent(result.title)}`, title: result.title });
+              } else {
+                if (!Array.isArray(data.items)) throw new SourceError('parse', 'Missing API items');
+                items.push(...data.items.map(item => apiYoutube ? { url: `https://www.youtube.com/watch?v=${item.id.videoId}`, title: item.snippet?.title, published: item.snippet?.publishedAt } : { url: item.originallink || item.link, title: item.title, published: item.pubDate }));
+              }
             }
           }
+          if (query !== undefined) for (let i = firstItem; i < items.length; i++) items[i].query = query;
         }
         const fetched = new Date(options.now ? options.now() : Date.now()).toISOString();
         const seen = new Set();

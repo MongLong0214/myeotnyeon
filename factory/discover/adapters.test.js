@@ -25,7 +25,7 @@ for (const source of sourceNames) {
     const result = await adapter(source, fixture(source)).run();
     assert.equal(result.ok, true, JSON.stringify(result.error)); assert.equal(result.rows.length, 1);
     const row = result.rows[0];
-    assert.deepEqual(Object.keys(row).sort(), ['source', 'url', 'title', 'published', 'counts', 'rank', 'fetched'].sort());
+    assert.deepEqual(Object.keys(row).sort(), ['source', 'url', 'title', 'published', 'counts', 'rank', 'fetched', ...(['naver-news-api', 'google-news-rss', 'youtube-search', 'naver-datalab'].includes(source) ? ['query'] : [])].sort());
     assert.equal(row.source, source); assert.equal(row.rank, 1); assert.ok(Number.isFinite(Date.parse(row.fetched)));
     assert.equal('body' in row || 'content' in row, false); assert.equal(JSON.stringify(result).includes('never retain'), false);
   });
@@ -68,7 +68,46 @@ test('YouTube API is used only with a key, without exposing it', async () => {
     assert.equal(options.headers['X-Goog-Api-Key'], 'secret');
     return Response.json({ items: [{ id: { videoId: 'abc' }, snippet: { title: 'News' } }] });
   } }).run();
-  assert.equal(result.ok, true); assert.ok(urls[1].startsWith('https://www.googleapis.com/')); assert.equal(JSON.stringify(result).includes('secret'), false);
+  assert.equal(result.ok, true); assert.ok(urls.every(url => url.startsWith('https://www.googleapis.com/youtube/v3/search?'))); assert.equal(JSON.stringify(result).includes('secret'), false);
+});
+test('every verdict query runs and duplicate URLs across queries collapse', async () => {
+  const defaults = JSON.parse(await readFile(new URL('./queries.json', import.meta.url), 'utf8'));
+  for (const queries of [defaults, ['맞춤 검색', '다른 판결']]) {
+    for (const source of ['naver-news-api', 'google-news-rss', 'youtube-search', 'naver-datalab']) {
+      // Exercise both YouTube paths without contacting either service.
+      for (const api of source === 'youtube-search' ? [false, true] : [false]) {
+        const sent = [];
+        const result = await adapter(source, '', {
+          queries, env: api ? { YOUTUBE_API_KEY: 'test' } : {},
+          http: async (url, request) => {
+            const target = new URL(url);
+            if (target.pathname === '/robots.txt') return '';
+            sent.push(source === 'naver-datalab'
+              ? JSON.parse(request.body).keywordGroups[0].keywords[0]
+              : target.searchParams.get(source === 'naver-news-api' ? 'query' : source === 'youtube-search' && !api ? 'search_query' : 'q'));
+            return api ? JSON.stringify({ items: [{ id: { videoId: 'abc' }, snippet: { title: 'News' } }] }) : fixture(source);
+          },
+        }).run();
+        assert.equal(result.ok, true, JSON.stringify(result.error));
+        assert.deepEqual(sent, queries);
+        assert.equal(result.pages, queries.length);
+        assert.equal(result.rows.length, 1);
+        assert.equal(result.rows[0].query, queries[0]);
+      }
+    }
+  }
+});
+test('web sources retain robots checks including RSS and YouTube results', async () => {
+  for (const source of ['naver-news-ranking', 'google-news-rss', 'youtube-search', 'theqoo']) {
+    const requests = [];
+    const result = await adapter(source, '', { http: async url => {
+      requests.push(url);
+      return 'User-agent: *\nDisallow: /';
+    } }).run();
+    assert.equal(result.error.kind, 'robots');
+    assert.equal(requests.length, 1);
+    assert.ok(requests[0].endsWith('/robots.txt'));
+  }
 });
 test('CLI dry run isolates failures and succeeds if any source succeeds', async () => {
   const lines = [];
