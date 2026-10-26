@@ -1,0 +1,11 @@
+local/
+out/
+node_modules/
+*.mp4
+*.mov
+*.wav
+*.mp3
+*.m4a
+.venv/
+__pycache__/
+.DS_Store

@@ -1,0 +1,40 @@
+import { SourceError } from './http.js';
+
+export function allowed(text, url) {
+  const groups = [];
+  let group = null;
+  for (const line of text.split(/\r?\n/)) {
+    const match = line.replace(/#.*$/, '').match(/^\s*([\w-]+)\s*:\s*(.*?)\s*$/);
+    if (!match) continue;
+    const [, key, value] = match;
+    if (key.toLowerCase() === 'user-agent') {
+      if (!group || group.rules.length) { group = { agents: [], rules: [] }; groups.push(group); }
+      group.agents.push(value.toLowerCase());
+    } else if (group && /^(allow|disallow)$/i.test(key) && value) group.rules.push({ allow: key.toLowerCase() === 'allow', path: value });
+  }
+  const specific = groups.filter(g => g.agents.some(a => a !== '*' && 'myeotnyeon-discovery'.includes(a)));
+  const selected = specific.length ? specific : groups.filter(g => g.agents.includes('*'));
+  const target = new URL(url).pathname + new URL(url).search;
+  let winner;
+  for (const rule of selected.flatMap(g => g.rules)) {
+    const pattern = rule.path.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\\\$$/, '$');
+    if (new RegExp(`^${pattern}`).test(target) && (!winner || rule.path.length > winner.path.length || rule.path.length === winner.path.length && rule.allow)) winner = rule;
+  }
+  return !winner || winner.allow;
+}
+
+export function createRobots({ http, now = Date.now, ttl = 3600000 }) {
+  const cache = new Map();
+  return async function check(url) {
+    const origin = new URL(url).origin;
+    let entry = cache.get(origin);
+    if (!entry || now() - entry.time >= ttl) {
+      const pending = http(`${origin}/robots.txt`).catch(error => {
+        if (error.status === 404 || error.status === 410) return '';
+        throw new SourceError('robots', 'Unable to establish robots permission');
+      });
+      entry = { time: now(), pending }; cache.set(origin, entry);
+    }
+    if (!allowed(await entry.pending, url)) throw new SourceError('robots', 'Path disallowed by robots.txt');
+  };
+}
