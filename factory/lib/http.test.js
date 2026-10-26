@@ -38,10 +38,43 @@ test('robots groups, longest match, wildcards, allow tie and caching', async () 
   await assert.rejects(check('https://example.org/private'), e => e.kind === 'robots');
   await check('https://example.org/'); assert.equal(calls, 1);
 });
-test('secrets use env then keychain and do not expose failures', async () => {
-  assert.deepEqual(await naverKeys({ env: { NAVER_CLIENT_ID: 'id', NAVER_CLIENT_SECRET: 'secret' } }), { 'X-Naver-Client-Id': 'id', 'X-Naver-Client-Secret': 'secret' });
-  const services = [];
-  await naverKeys({ env: {}, platform: 'darwin', run: async (_, args) => { services.push(args[3]); return { stdout: 'key\n' }; } });
-  assert.equal(services.length, 2);
-  await assert.rejects(naverKeys({ env: {}, platform: 'linux' }), e => e.kind === 'config');
+test('secrets ignore environment credentials and read only the named Keychain entries', async t => {
+  const env = { NAVER_CLIENT_ID: 'env-id', NAVER_CLIENT_SECRET: 'env-secret' };
+  const previous = Object.fromEntries(Object.keys(env).map(name => [name, process.env[name]]));
+  t.after(() => {
+    for (const [name, value] of Object.entries(previous)) {
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+    }
+  });
+  Object.assign(process.env, env);
+  const calls = [];
+  const headers = await naverKeys({ env, platform: 'darwin', run: async (command, args) => {
+    calls.push([command, args]);
+    return { stdout: args[3].endsWith('client_id') ? 'keychain-id\n' : 'keychain-secret\n' };
+  } });
+  assert.deepEqual(headers, { 'X-Naver-Client-Id': 'keychain-id', 'X-Naver-Client-Secret': 'keychain-secret' });
+  assert.deepEqual(calls, ['client_id', 'client_secret'].map(name => [
+    'security', ['find-generic-password', '-s', `myeotnyeon.naver.${name}`, '-a', 'myeotnyeon', '-w'],
+  ]));
+  await assert.rejects(naverKeys({ platform: 'linux' }), e => e.kind === 'config');
+});
+test('missing Keychain entries give config errors without exposing key values or command output', async () => {
+  for (const missing of ['client_id', 'client_secret']) {
+    for (const fails of [false, true]) {
+      await assert.rejects(naverKeys({ platform: 'darwin', run: async (_, args) => {
+        if (args[3].endsWith(missing)) {
+          if (fails) throw Object.assign(new Error('private-command-output'), { stdout: 'private-key', stderr: 'private-error' });
+          return { stdout: '' };
+        }
+        return { stdout: 'private-key\n' };
+      } }), e => {
+        assert.equal(e.kind, 'config');
+        assert.equal(e.message, 'Naver credentials are unavailable');
+        assert.equal(e.cause, undefined);
+        assert.doesNotMatch(JSON.stringify(e), /private-/);
+        return true;
+      });
+    }
+  }
 });
