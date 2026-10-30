@@ -12,11 +12,26 @@ export function allowed(text, url) {
       group.agents.push(value.toLowerCase());
     } else if (group && /^(allow|disallow)$/i.test(key) && value) group.rules.push({ allow: key.toLowerCase() === 'allow', path: value });
   }
-  const specific = groups.filter(g => g.agents.some(a => a !== '*' && 'myeotnyeon-discovery'.includes(a)));
-  const selected = specific.length ? specific : groups.filter(g => g.agents.includes('*'));
-  const target = new URL(url).pathname + new URL(url).search;
+  const selected = selectGroups(groups, 'myeotnyeon-discovery');
+  const parsed = new URL(url);
+  return pathAllowed(selected.flatMap(g => g.rules), parsed.pathname + parsed.search);
+}
+
+export function selectGroups(groups, productToken) {
+  const token = productToken.toLowerCase();
+  const specificity = groups.map(group => Math.max(0, ...group.agents.map(agent => {
+    const value = agent.toLowerCase();
+    return value !== '*' && token.includes(value) ? value.length : 0;
+  })));
+  const longest = Math.max(0, ...specificity);
+  return groups.filter((group, index) => longest
+    ? specificity[index] === longest
+    : group.agents.includes('*'));
+}
+
+export function pathAllowed(rules, target) {
   let winner;
-  for (const rule of selected.flatMap(g => g.rules)) {
+  for (const rule of rules) {
     const pattern = rule.path.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\\\$$/, '$');
     if (new RegExp(`^${pattern}`).test(target) && (!winner || rule.path.length > winner.path.length || rule.path.length === winner.path.length && rule.allow)) winner = rule;
   }
