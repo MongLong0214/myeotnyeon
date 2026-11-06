@@ -2808,3 +2808,5 @@ review_runs/**/images/
 /upload/upload_prompt_v3.txt
 /upload/업로드_문안.md
 # END repo_check generated exclusions
+factory/unslop/DIAGNOSIS.md
+factory/unslop/SKILLS_DIGEST.md

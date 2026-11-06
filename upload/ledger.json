@@ -167,9 +167,9 @@
   },
   {
    "qid": "q013",
-   "video_id": "Xs43uPQHtRI",
+   "video_id": "VBEjj7mPjrI",
    "evidence": [
-    "studio readback 2026-11-06 ~09:35 KST; file upload/v52_q013_n16_comedy.mp4 sha256 5b6d2a98…3948b01; CEO PASS msg_e545df47"
+    "upload/v52_q013_n16_v3.mp4 sha256 c6202356…81c95; owner PASS uuid 76b5ebb2 (11-06 07:38Z \"ㅇㅇ좋아 합격\"); alOivtnJM58 deleted"
    ],
    "no": 16,
    "state": "scheduled",
