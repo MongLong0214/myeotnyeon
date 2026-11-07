@@ -146,3 +146,56 @@ Borrow **only the directing grammar**. Do not copy characters, designs, catchphr
 - Give each reused character a signature micro-gesture (e.g. the judge adjusts his glasses before a ruling).
 - There is no published R&M cuts-per-minute figure; set our own targets from our own data.
 - Editing rhythm (owner 11-06 "너무 편집감이 빨라"): base shot 2–3 s; cut only at line boundaries; use snap zoom and smash cut only at key moments. This overrides the earlier "cut every 1–1.5 s" rule.
+
+## Motion numbers와 living ban list (2026-11-07)
+
+현재 오너 규칙: **Shorts 자막은 가로 중앙(x=540)·72px**, 기본 샷 2–3초, 인물은 계속 연기, 모든 얼굴에 눈·코·입, Blender·3D 금지. 위의 과거 60/64px 시작값·비중앙 배치·화면 고지·급속 컷 제안보다 최신 오너 지시와 REVIEW_CHECKLIST A1–H14가 우선한다. 수치 구현 지시는 [MOTION_NUMBERS.md](MOTION_NUMBERS.md)를 따른다. 이 추가는 제작 코드에 적용됐다는 뜻이 아니다.
+
+| 금지 패턴 이름 | 대체 지시 |
+|---|---|
+| **fade-and-slide-up on every element** | 모든 요소에 같은 진입 프리셋을 반복하지 않는다. 샷 hero 1개에 행동 목적과 곡선을 지정한다 |
+| **everything appearing at once** | hero 우선, secondary는 3–6f 뒤·이동량 50–70%. 선택지는 beat별로 순서대로 등장 |
+| **text that moves while it is read** | 진입이 끝난 뒤 읽기 hold를 센다. 자막·선택지 좌표/크기/회전 고정; 2% push는 장면에만 적용 |
+| **decorative glow, gradients and particles** | 장식용 glow·gradient·particle 제거. 중요한 행동·표정·소품으로 강조하며 정답 카드도 장식 glow 대신 색/명암으로 강조 |
+| **linear easing on character moves** | 인물 진입 ease-out, 퇴장 ease-in, 위치 이동 ease-in-out, 반동 ζ 0.3–0.6. ambient의 선형 시간 위상은 좌표 선형 보간과 구분 |
+| **unanchored interview props** (LF3 첫 러프 f1600·f2600) | 설치 파일과 가면이 화면 옆에 따로 떠서 소품과 인물의 관계가 끊겼다. 설치 파일은 노트북 화면 안에 두고, 면접의 가면은 얼굴 가장자리 들림으로 표현한다. 완전히 분리된 가면은 벗기는 행동 뒤에만 쓴다. 기술 비유용 독립 공간과 실제 작업실 소품을 구분한다 |
+| **centered-everything layouts** | 모든 인물·소품을 중앙에 쌓는 기본 구도를 피한다. **오너 규칙인 자막 가로 중앙 정렬은 명시적 예외이며 반드시 유지한다** |
+
+각 lane은 **매 첫 렌더 뒤**, 실제로 발견한 새 모델 기본 패턴을 이름으로 이 표에 추가하고 해당 shot/frame과 대체 지시를 붙인다. 새 패턴이 없으면 항목을 꾸며내지 않는다. 현재 작업에서는 렌더하지 않았으며 새 발견을 주장하지 않는다. H10의 선택지 카드는 질문 구간에만 허용하며 상시 UI 카드 금지를 해제하지 않는다.
+
+## 2026-11-07 — 두 MIT 저장소에서 취한 자막·훅 규칙
+
+**원일 규칙이 우선한다.** Shorts 자막은 캔버스 가로 중앙, **72px·weight 800·검정 외곽선 8px 이상**, 최대 2줄·줄당 14자 이하로 쓴다. 기존 Pretendard를 유지한다. 위의 초기 64/60px·700·6px 제안은 이 Shorts 기준으로 대체한다. 기본 샷은 **2–3초**, 대사 중간 컷은 피하고 샷 안 행동·반응으로 역동성을 낸다. 이 절은 문서 규칙이며 제작 코드 변경은 아니다.
+
+### 채택
+
+- 무음에서도 사건과 질문이 읽히게 한다. 첫 행동과 짧은 질문을 함께 설계하되 질문은 음성에 맞는 자막 한 벌로 보여준다. 별도 제목·설명·출처 띠를 쌓지 않는다. 예시는 [HOOKS](HOOKS.md)에 있다.
+- 흰 글자와 검정 외곽선으로 대비를 확보하고 배경 pill·박스는 쓰지 않는다. 한 발화 구절을 안정적으로 표시하고 실제 음성 경계에서 바꾼다. 단어별 바운스·타자 효과 대신 인물의 연기로 시선을 이끈다.
+- 긴 문장은 의미 단위로 나눈다. 조사·부정어·‘검찰 구형’·‘항소심 선고’·형량을 잘라 뜻을 바꾸지 않는다. 얼굴·손·핵심 소품과 플랫폼 UI를 피하되 가로 중앙 정렬은 유지한다.
+- 강조색은 편집자가 고른 중요한 어구 하나에만 드물게 쓴다. 숫자마다 자동 색칠하지 않는다. 한국어는 주체와 행동을 바로 말하고 ‘그런데 진짜 반전은’, ‘결과는? 바로…’ 같은 빈 예고·자문자답·과장 문구를 덜어낸다. 실제 판결을 묻는 질문은 유지한다.
+- 첫 질문과 다음 발화가 같은 사건·쟁점을 이어가게 한다. 답은 영상 안에서 회수하고, 구형·선고·심급·혐의와 판단의 구분을 자막에서도 보존한다. 재연 고지는 기존 H9대로 설명란에 둔다.
+
+### REJECTED — 읽은 범위에서 우리 규칙과 충돌하는 권고
+
+경로 약칭: **M** = `coreyhaines31/marketingskills`, **Y** = `AgriciDaniel/claude-youtube`. 정확한 경로와 MIT 표기는 [THIRD_PARTY](../THIRD_PARTY.md#hook-and-caption-distillation--2026-11-07)에 있다. 특정 광고 형식의 권고를 우리 기본값으로 옮기는 경우도 아래처럼 제외한다.
+
+| 판정 | 외부 권고·위치 | 이유와 우리 적용 |
+|---|---|---|
+| REJECTED | M `ad-creative/references/short-form-video-specs.md`: TikTok Sans·weight 700, 약 58px부터 26px까지 자동 축소, 긴 벽자막 허용 | Pretendard·72px·800을 유지하고 문장을 나눈다. 작은 글씨로 밀어 넣으면 가독성이 떨어진다 |
+| REJECTED | 같은 파일: 자막 시작·끝을 영상 세그먼트와 반드시 일치 | 자막은 발화 구절과 음성 경계를 따른다. 컷 때문에 문장을 지우거나 늘이지 않는다 |
+| REJECTED | 같은 파일: 모든 핵심 요소를 고정 720×1200 크로스플랫폼 밴드에 배치; 모든 소스를 중앙 크롭 | 채널의 중앙 정렬·안전 영역과 장면 의미가 우선이다. 다른 화면비를 일괄 잘라 얼굴·행동·귀속을 잃지 않는다 |
+| REJECTED | M `ad-creative/references/hook-system.md`: 행동·음성·caption은 절대 같은 내용을 반복하지 않음 | 접근성을 위해 자막은 음성을 충실히 전달한다. 제거 대상은 중복 헤더·장식 라벨이다 |
+| REJECTED | 같은 파일의 별도 hook header/overlay, Y `retention-scripting-guide.md`의 text pop-ups/lower thirds | 자막 한 벌과 필요한 선택지 외에 상시 헤더·메타 라벨·고지 층을 더하지 않는다(H4·H9) |
+| REJECTED | M `ad-creative/SKILL.md`의 word-timed captions를 매 단어 교체·색칠로 적용하는 해석 | 타임스탬프는 싱크에만 쓴다. 매 단어 강조는 AI 템플릿처럼 보인다. 원문이 단어별 색칠을 직접 권한 것은 아니다 |
+| REJECTED | M `short-form-video-specs.md`의 0.5–1초 컷 공식, `social/references/short-form-video.md`의 1–3초 quick cuts를 기본값으로 적용 | 기본 2–3초와 H14가 우선이다. 1.2초 미만 컷은 핵심 임팩트에만 제한한다 |
+| REJECTED | Y `retention-scripting-guide.md`의 2–3초마다 interrupt, `sub-skills/shorts.md`의 3초마다 visual change를 의무 컷·팝업으로 적용 | 샷 안 행위·반응의 변화로 취할 수 있다. 대사 중간 컷·의미 없는 흔들기·화면 장식을 강제하지 않는다 |
+| REJECTED | Y `sub-skills/hook.md`의 완전한 30초 훅·약 75단어, 다른 파일의 0–3/5/30초 도입을 그대로 사용 | 우리 훅은 행동과 질문을 0–2초에 전달한다. 30초 예고나 긴 도입으로 본문을 늦추지 않는다 |
+| REJECTED | Y `hook.md`의 shock claim ‘no hedging’, M `copywriting/SKILL.md`의 confident over qualified를 사실의 유보까지 제거하는 데 적용 | 혐의·주장·불확실성을 지우지 않는다. 사실 정확성이 자신감 있는 말투보다 우선이다 |
+| REJECTED | Y `hook.md`의 problem-agitation·고통 증폭, M `social/.../short-form-video.md`의 비밀·논란·hack 문구를 사건에 그대로 이식 | 미확인 사실·감정·동기와 피해 희화화를 만들 수 있다. 확인된 행동과 법원 판단을 묻는다 |
+| REJECTED | M `hook-system.md`의 proof-first 결과 선공개, `social/.../short-form-video.md`의 결과 예고를 형량 정답 공개로 적용 | 형·형량 정답은 H2의 마지막 구간에 둔다. 첫 화면은 행위와 질문이다 |
+| REJECTED | Y `shorts.md`의 끝 1–2초 seamless loop 의무, Y retention의 이중 CTA·‘Join the family’, M social의 고정 3–5초 CTA/end card | 템플릿 엔딩·가짜 구독 UI·답을 흐리는 루프를 만들지 않는다. 다음 사건을 볼 실제 이유가 있을 때 짧게 연결한다 |
+| REJECTED | Y retention의 Shorts 15–30초 최적값, `shorts.md`의 13/60초 sweet spot·30–45초 dead zone | 서로도 다른 일반론이다. H5대로 판결 이유를 보존하며 우리 데이터로 비교한다 |
+| REJECTED | Y retention의 보편적 유지율·전환 상승 수치와 AI 내레이션 70% 감소 단정, `shorts.md`의 예측 viewed 60% PASS 기준 | 우리 채널 실측·검증 기준이 아니다. 추정으로 합격·승자를 만들거나 기존 음성을 교체하지 않는다 |
+| REJECTED | M `social/.../short-form-video.md`의 하루 최대 3회 게시 확장, 고조회·부정 댓글 뒤 논란 강화 | G1의 하루 1회 제한과 사실·피해자 보호가 우선이다. 조회수만으로 구독 전환 성과를 확정하지 않는다 |
+
+M copywriting/ad-creative의 anti-slop 원칙은 사실에 근거한 짧은 한국어에 적용한다. 영어 문장 장치 금지를 기계적으로 옮겨 실제 질문·직접 인용·판단의 유보를 지우지 않는다. 외부 성과 수치는 새 목표나 자동 게이트로 채택하지 않는다.

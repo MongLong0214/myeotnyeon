@@ -20,6 +20,7 @@
 | B3 | "내가 보내준 레퍼런스영상 컷단위로 정밀분석한거맞아?" (10-29), "레퍼런스 분석 똑바로한거맞아?" (10-30) | [자동] 레퍼런스 수치는 실제 영상에서 컷 검출로 실측한 값만 쓴다(컷 길이, 인물 컷 비율, 모션 비율, 텍스트 양). 인용·추정 수치는 FAIL |
 | B4 | "퀄리티가너무낮아 / 군장도 그냥 가방같고 인물도 군인같지않아" (10-30) | [자동+서명] 핵심 소품·인물 '무엇으로 읽히는가' 점검: 대표 프레임을 맥락 없이 보고 대상 명칭을 적어 대본상 대상과 대조한다. 불일치면 FAIL |
 | B5 | "그림체 숏츠처럼 통일시키자" (11-01) | [자동+서명] 스타일 바이블(팔레트·선 굵기·캐릭터 세트) 준수. 다른 렌더 방식(3D 등)이 섞이면 FAIL. Blender는 쓰지 않는다 |
+| B6 | Edge-fill — CEO caught; CTO missed (2026-11-07, N18) | [자동] 최종 MP4 전체를 decode하고 실제 frame PTS 기준 최대 0.2초 간격(첫/끝 포함)으로 네 가장자리를 검사한다. 배경이 수직/수평 경계에서 끝나 생긴 평탄 띠는 FAIL. 검정색만 검사하거나 띠를 가로지르는 지면선 때문에 통과시키지 않는다. `B6_edge_fill.json`에 frame·시각·edge·폭·shot·연속 hit 구간을 기록한다. 미완료 decode/검사 간격 초과도 FAIL. N18 202.167/238.333/278.433초 및 276.55–280.05초 성장 구간을 양성 대조한다. 숏츠·롱폼 공통이며 통과를 위해 완화하지 않는다 |
 
 ### B2 보완 제안 — 자막·UI·문구의 AI 티 (2026-11-06, 미적용)
 
@@ -51,9 +52,10 @@
 ## E. 표기·묘사
 | # | 원일 지적 | 게이트 |
 |---|---|---|
-| E1 | "년월일 표시 한글로하지말고 숫자로해" (11-01) | [자동] 자막·그래픽 텍스트에서 한글 수사 날짜('이천…년', '…월 …일') 검출 0. 확인되지 않은 월·일 채움 금지(사실표 대조) |
+| E1 | "년월일 표시 한글로하지말고 숫자로해" (11-01), 자막이 AI처럼 보이지 않게 한국어 날짜형 사용 (2026-11-07) | [자동] 숫자와 한국어 단위를 붙인 `2024년 5월 23일` 형식을 쓴다. 한글 수사 날짜('이천…년')는 계속 금지한다. 자막의 ISO·코드형 날짜(`2024-05-23`, `2024/05/23`, `2024.05.23`, `20240523`) 검출 0: 기계가 만든 듯한 표기를 피하기 위한 항목이다. 확인되지 않은 월·일 채움 금지(ISO·한국어 날짜형 사실표 대조) |
 | E2 | "쓰러지거나 숨지는 장면, 총쏘는장면 등등 적나라하게 다표현해 카툰이라 상관없어" (11-01) | [자동+서명] 사실표의 폭력·사망 비트마다 화면에 실제로 묘사됐는지 확인한다. 고어 클로즈업, 피해자 식별, 사망 희화화는 FAIL |
 | E3 | 사실 정확성(레드라인, 출처 2곳 이상, 구형·선고 구분) | [자동+서명] factory facts 게이트(원문 스냅샷 결속) |
+| E4 | Handedness — CEO caught; CTO missed (2026-11-07, N18) | [자동+서명] 샷 spec 또는 연결된 대본에 경례 등 손이 정해진 행동이 있으면 시작·peak(미지정이면 중간/phase/끝 후보) frame을 `E4_handedness` 시트에 모은다. CTO는 어깨→팔꿈치→손 연결과 반전을 직접 보고 해부학적 오른손 경례를 shot마다 서명한다: `handedness[shot]={hand:"right",peak_frame:<시트의 실제 peak frame>}`. peak가 시트에 없으면 spec에 `action_peak_frame`을 지정하고 재추출한다. N18 SH034 133.433초·SH037 142.633초 포함. 명시적 left-arm salute 호출 및 이름이 연결된 ToonRig의 왼팔 호출은 자동 FAIL이며 서명으로 덮을 수 없다. 해당 행동이 없으면 적용 없음 |
 
 ## F. 검수 방식 자체
 | # | 원일 지적 | 게이트 |
@@ -90,3 +92,43 @@
 | H12 | "네이버 기존키 그냥 그대로 써" / "그냥 너가직접하면안돼?" | [운영] 원일 자원·권한으로 내가 할 수 있는 것은 원일에게 넘기지 않고 직접 처리한다 |
 | H13 | "아 좀 제대로똑바로좀해봐" | [서명] CTO는 CEO에게 보내기 전에 30fps 시트로 전체를 보고 "시청자가 넘길 구간이 있나"를 먼저 판정한다. 새 연출은 1편으로 검증한 뒤 확대한다 |
 | H14 | "너무 편집감이 빨라" (11-06) | [서명] 숏츠 기본 샷 2–3초, 대사 중간 컷 금지, 1.2초 미만 컷은 핵심 임팩트에만 쓴다. 빠른 컷 플리커 대신 샷 안 연기로 역동성을 낸다 |
+
+## PROPOSED — Motion numbers (2026-11-07, 미구현)
+
+아래 6개는 **PROPOSED**이며 현행 자동 게이트·PASS/FAIL·서명 조건에 추가하지 않는다. 코드·테스트·렌더는 이번 작업에서 만들거나 실행하지 않았다. [Motion numbers](unslop/MOTION_NUMBERS.md)의 lane 수치를 향후 어떻게 측정할지 제안한다. A1–H14·최신 오너 규칙이 우선하며, 수치만으로 재미·연기 품질을 증명하지 않는다.
+
+| 상태 / 대상 | 제안 기준 | 측정 방법 |
+|---|---|---|
+| PROPOSED / flash rate | ≤3 flashes/s | 최종 영상의 전 프레임에서 같은 영역의 밝아짐→어두워짐(또는 역순) 한 쌍을 1 flash로 세고 모든 연속 30f 창의 최대값을 구한다. 프레임 차분·상대 휘도·영역 마스크로 general/red flash 후보를 찾고 해당 프레임을 확인한다. 컷 개수나 차분 프레임 수를 flash 수로 대체하지 않는다. 검출기의 휘도·면적 판정은 WCAG flash 정의에 맞춰 구현 시 명시할 사항이며 이 제안만으로 접근성 인증을 주장하지 않는다 |
+| PROPOSED / subtitle contrast | 표시된 모든 프레임에서 ≥4.5:1 | 자막 glyph/outline 마스크와 자막 없는 동일 장면 배경으로 상대 휘도 contrast `(Lmax+0.05)/(Lmin+0.05)`를 측정한다. 안티앨리어싱 경계는 분리하고 실제 글자 몸통·접하는 외곽선/배경 조합 중 최저값을 frame/cue별 보고한다. 외곽선이 끊긴 곳은 실제 배경까지 검사한다. 등장·퇴장·색 강조·움직이는 배경도 포함하며 시간/화면 평균으로 통과시키지 않는다 |
+| PROPOSED / ambient continuity | 모든 샷 내부에서 ambient 중단 0, 진폭 0 초과·hero 대비 5% 미만 | shot별 hero 기준 이동량, ambient 진폭·주기·위상과 인물 연기 채널을 읽어 연속 두 frame의 벡터 차이를 검사한다. sin 극점/중심의 한 채널 0은 정상이다. sin/cos 연기 채널을 합쳐 매 내부 frame 간격에서 변화가 있는지 확인하고, 렌더 인물 ROI의 optical flow/차분도 함께 확인한다. 컷 경계·자막·카메라 전역 이동을 제외해 push나 배경만으로 통과하지 않게 한다. 수치 변화가 화면에 안 보이면 진단 한계로 보고한다. 기존 static-span 검사나 시각 판정을 대체하지 않는다 |
+| PROPOSED / SFX sync | visual event 후 0–1f(0–33.333ms), 목표 +1f | 최종 MP4를 PCM으로 decode하고 오디오 PTS·codec priming/padding을 반영한다. 실제 화면 접촉/충격 frame의 PTS와, 해당 SFX 시간창에서 배경/음성과 분리해 찾은 주 transient peak의 sample timestamp를 비교한다. 음성·음악을 SFX로 오검출하지 않도록 stem/이벤트 목록과 대조하고 불분명한 peak는 미측정으로 남긴다. delta와 sample rate를 기록하며 음의 delta는 부적합 후보. 소스 타임라인/인코더 입력만으로 동기 완료라 하지 않는다 |
+| PROPOSED / character linear easing | 인물 이동 track의 linear 보간 0 | 소스에서 명시적 linear와 easing 없는 `interpolate`의 기본 linear를 찾고 실제 인물 track인지 연결한다. 별도로 ambient·카메라를 분리한 위치/관절/scale 시계열의 속도 그래프에서 일정 속도 구간을 후보로 표시한다. 근사 오차는 구현 시 공개하고 짧은 snap·정지 hold·단일 sine의 일부만으로 단정하지 않는다. 허용된 루프 위상·비인물 기계 회전·progress bar와 구별해 실제 인물 이동을 확인한다 |
+| PROPOSED / deterministic source | `production/lf_toon`과 Shorts 렌더 원본에 `Date.now`·unseeded `Math.random` 0 | 아래처럼 authored source를 검색하고 호출의 데이터 흐름을 확인한다. 별칭/구조 분해 호출도 구현 시 AST로 확인한다. 랜덤이 필요하면 고정 seed·frame·요소 ID로 직접 평가하는 함수를 쓰며, 주변에 seed 변수가 있다는 이유로 `Math.random()`을 허용하지 않는다. 같은 frame을 다른 순서/동시성에서 재평가해 pixel hash를 비교하는 것은 향후 검증 제안이다. 이번에는 검색만 했으며 결정성 PASS를 주장하지 않는다 |
+
+### 결정성 source grep — 2026-11-07 현재 관찰
+
+Shorts 범위는 `factory/short.py`가 생성하는 entry와 vendor 복사·hook import 경로를 따라 `factory/vendor`, `production/compositor/src` 전체 및 실행기 `factory/render.cjs`, `factory/short.py`로 잡았다. 롱폼은 `production/lf_toon` 전체 authored source다. 의존성·생성 bundle/build·dist·Python cache를 제외했으며 배포 산출물 전체나 모든 난수 API를 감사한 결과는 아니다.
+
+```sh
+rg -n --hidden --no-ignore \
+  -g '*.{ts,tsx,js,jsx,cjs,mjs,py}' \
+  -g '!**/node_modules/**' -g '!**/build*/**' -g '!**/dist/**' \
+  -g '!**/bundle*/**' -g '!**/__pycache__/**' \
+  'Date\s*\.\s*now\b|Math\s*\.\s*random\b' \
+  production/lf_toon production/compositor/src factory/vendor \
+  factory/render.cjs factory/short.py
+```
+
+| 파일 | `Date.now` 행 | 용도 |
+|---|---|---|
+| `production/lf_toon/render.cjs` | 18, 19, 20 | 시작 시각·진행률 로그·소요시간 JSON |
+| `production/lf_toon/render_lf2_full.cjs` | 20, 21, 22 | 시작 시각·진행률 로그·소요시간 JSON |
+| `production/lf_toon/src/n18/render.cjs` | 15, 16, 17 | 시작 시각·진행률 로그·소요시간 JSON |
+| `production/lf_toon/v2/n18/render_final.cjs` | 24, 25, 26 | 시작 시각·진행률/완료 로그 |
+| `production/lf_toon/v2/n18/render_animatic.cjs` | 20, 21, 22 | 시작 시각·진행률/완료 로그 |
+| `production/lf_toon/v2/n18/gate2_pass/render_animatic.cjs` | 20, 21, 22 | 시작 시각·진행률/완료 로그(보존 실행기) |
+| `production/lf_toon/v2/lf2/render_final.cjs` | 22, 23, 24 | 시작 시각·진행률/완료 로그 |
+| `production/lf_toon/v2/lf2/animatic/render.cjs` | 22, 23, 24 | 시작 시각·진행률 로그·소요시간 JSON |
+
+`Date.now()` **24회/8파일**, `Math.random` **0회**. 발견된 Date 호출은 실행기 경과시간 기록이며 frame 그림을 계산하는 입력으로 쓰이지 않는다. 확인한 Shorts 범위 및 롱폼의 그 밖의 원본에서는 두 패턴 모두 0회다. 그래도 디렉터리 전체에서 `Date.now` 금지라는 제안의 문자 기준에는 **24회 잔존**하므로 충족으로 보고하지 않는다. 향후 실행기 타이밍을 별도 monotonic 계측으로 바꾸는 등의 수정은 별도 구현 작업이다. 이번에는 소스를 수정하지 않았다.

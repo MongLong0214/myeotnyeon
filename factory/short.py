@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Offline v52 factory: deterministic rebuilds or spec/research-only new episodes."""
+"""Offline v52 factory; shared B6 edge-fill / E4 handedness QA (2026-11-07).
+
+CEO caught; CTO missed. --edge-fill-only scans an existing encode without rendering.
+"""
 from pathlib import Path
 import os,sys
 W=Path(__file__).resolve().parents[1]
@@ -176,9 +179,14 @@ def main():
     a=argparse.ArgumentParser(description=__doc__);a.add_argument('qid',nargs='?');a.add_argument('--no',type=int);a.add_argument('--check',type=Path);a.add_argument('--fresh-hook',action='store_true',help='Re-run the existing local Supertonic hook preparation, instead of its deterministic cache')
     a.add_argument('--dry-number',action='store_true',help='Exercise number gate without consuming it; test artifact, never READY')
     a.add_argument('--video-id',help='Existing published/scheduled video identity for a same-video rebuild')
+    a.add_argument('--edge-fill-only',type=Path,metavar='VIDEO',help='Run shared B6 on an existing encode, without rendering or uploading')
     a.add_argument('--review-inputs',type=Path,help='Local checklist references, sources and metadata')
     a.add_argument('--review-script',type=Path,help='Script with timed COLD_OPEN/CENTRAL_QUESTION/CLIFFHANGER markers')
     args=a.parse_args()
+    if args.edge_fill_only:
+        if args.check or args.qid or args.no is not None:a.error('--edge-fill-only is separate from build/--check')
+        from longform_qa import edge_only,new_output
+        return edge_only(args.edge_fill_only,new_output(args.edge_fill_only.stem+'_edge_fill'))
     if args.check and (args.review_inputs or args.review_script):
         a.error('--review-inputs/--review-script are for new builds; --check reads the package review_inputs.json/script.md')
     if args.check:
