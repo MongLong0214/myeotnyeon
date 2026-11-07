@@ -8,11 +8,15 @@ from pathlib import Path
 import difflib, hashlib, json, math, os, re, subprocess, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
+try:
+    from . import visual_gates as visual
+except ImportError:
+    import visual_gates as visual
 
 ROOT = Path(__file__).resolve().parents[1]
 HERE = Path(__file__).resolve().parent
 LIMIT = '실시간 재생 미검수'
-SIGNED = {'A1','A3','B1','B2','B4','B5','C2','C4','D1','D2','E2','E3','F1','F4'}
+SIGNED = {'A1','A3','B1','B2','B4','B5','C2','C4','D1','D2','E2','E3','E4','F1','F4'}
 OPERATIONS = {'F3','G1','G2'}
 FONT = '/System/Library/Fonts/AppleSDGothicNeo.ttc'
 
@@ -46,6 +50,9 @@ def pronunciation(text,lexicon):
 def sec(row, edge, fps):
     for key, scale in [(edge+'_s',1),(edge+'Ms',.001),(edge+'_seconds',1)]:
         if key in row: return float(row[key])*scale
+    # v2 stores start/end in seconds alongside explicit encoded-frame bounds.
+    # Legacy start/end without a unit remain frame numbers.
+    if edge+'_frame' in row:return float(row[edge+'_frame'])/fps
     key = edge if edge in row else ('from' if edge=='start' else 'to')
     if key in row: return float(row[key])/fps
     if edge=='end' and 'dur' in row: return sec(row,'start',fps)+row['dur']/fps
@@ -394,7 +401,43 @@ def b5(c):
     return result(False,dict(sheet=path,forbidden_renderer=True)) if bad else pending(dict(sheet=path)) if p.is_file() else input_missing(dict(sheet=path,reason='Missing style bible'))
 
 
+PACE_SOURCES = (HERE/'unslop/STYLE_VIDEO.md', HERE/'REVIEW_CHECKLIST.md')
+
+def pace_policy(c):
+    """Require the two owner sources to agree; shot duration is not speech rate."""
+    sources=[];issues=[]
+    for path in PACE_SOURCES:
+        c.bind(path)
+        text=path.read_text() if path.is_file() else ''
+        scope='\n'.join(line for line in text.splitlines() if re.match(r'\|\s*H14\s*\|',line)) if path.name=='REVIEW_CHECKLIST.md' else text
+        formats={}
+        for fmt,names in [('shorts',r'숏츠|Shorts'),('longform',r'롱폼|long-form')]:
+            specs=[]
+            for m in re.finditer(rf'(?:{names})\s*[:：]?\s*([^\n|;]+)',scope,re.I):
+                clause=re.split(r'숏츠|Shorts|롱폼|long-form',m[1],flags=re.I)[0]
+                rate=re.search(r'(\d+(?:\.\d+)?)\s*(?:[–~-]\s*(\d+(?:\.\d+)?))?\s*(?:음절/s|syllables/s)\s*(이상)?',clause)
+                if not rate:continue
+                lo,hi,minimum=rate.groups()
+                sentence=re.search(r'문장 끝 쉼\s*(\d+(?:\.\d+)?)\s*s\s*이하',clause)
+                internal=re.search(r'문장 안 쉼\s*(\d+(?:\.\d+)?)\s*s\s*이하',clause)
+                if (hi or minimum) and sentence and internal:
+                    specs.append(dict(window=[float(lo),float(hi) if hi else None],sentence_pause_max_s=float(sentence[1]),internal_pause_max_s=float(internal[1])))
+            if specs and all(s==specs[0] for s in specs):formats[fmt]=specs[0]
+            else:issues.append(f'{path}: {fmt} speech window / pause limits missing or ambiguous')
+        source=dict(path=str(path),scope='H14' if path.name=='REVIEW_CHECKLIST.md' else 'format speech clauses',formats=formats)
+        if path.name=='REVIEW_CHECKLIST.md':
+            source['H14']=scope
+            source['legacy_C1']='\n'.join(line for line in text.splitlines() if re.match(r'\|\s*C1\s*\|',line))
+        sources.append(source)
+    for fmt in ('shorts','longform'):
+        a,b=(s['formats'].get(fmt) for s in sources)
+        if a is not None and b is not None and a!=b:issues.append(f'{fmt}: STYLE_VIDEO.md {a} != REVIEW_CHECKLIST.md H14 {b}')
+    policy=sources[0]['formats'].get(c.format) if not issues else None
+    return dict(policy=policy,sources=sources,issues=issues,
+                note='H14 / STYLE base shot 2–3 s is editing rhythm, not syllables/s; legacy C1 is not a fallback')
+
 def c1(c):
+    policy_evidence=pace_policy(c);policy=policy_evidence['policy']
     words=c.words;asr_syllables=len(re.findall('[가-힣]',c.asr.get('text','')))
     delivered_span=(words[-1]['end']-words[0]['start']) if words else 0
     asr_rate=asr_syllables/delivered_span if delivered_span>0 else None
@@ -422,15 +465,17 @@ def c1(c):
         # when present; music can mask silence, so absence never proves a clean gap.
         sil=[s for s in c.media.get('silences',[]) if s['start']>=left['end']-.12 and s['end']<=right['start']+.12]
         measured=max([gap,*[s['duration'] for s in sil]])
-        if sentence or measured>.15:
-            ok=(.2-1e-6<=measured<=.3+1e-6) if sentence and c.format=='longform' else measured<=(.12 if sentence else .15)+1e-6
+        if sentence or measured>0:
+            limit=policy['sentence_pause_max_s' if sentence else 'internal_pause_max_s'] if policy else None
+            ok=measured<=limit+1e-6 if limit is not None else None
             pauses.append(dict(after=left['text'],at=left['end'],seconds=measured,sentence_end=sentence,pass_=ok))
-    window=[7.5,None] if c.format=='shorts' else [6.8,7.2]
-    pace_ok=rate is not None and rate>=window[0] and (window[1] is None or rate<=window[1])
+    window=policy['window'] if policy else None
+    pace_ok=rate is not None and rate>=window[0] and (window[1] is None or rate<=window[1]) if window else None
     uncounted_tokens=bool(re.search('[0-9A-Za-z]',c.asr.get('text',''))) and not use_tts
     if uncounted_tokens:pace_ok=False
-    pause_ok=bool(words) and all(p['pass_'] for p in pauses)
-    return result(pace_ok and pause_ok,dict(syllables=syllables,seconds=span,syllables_per_second=rate,asr_written_syllables_per_second=asr_rate,tts_pronunciation_used=use_tts,uncounted_asr_numeric_or_acronym_tokens=uncounted_tokens,final_asr_reference_agreement=agreement,window=window,pace_pass=pace_ok,pause_pass=pause_ok,pauses=pauses,delivered_speech_span_s=delivered_span,syllables_per_second_including_sentence_pauses=syllables/delivered_span if delivered_span else None,tts_intervals=intervals if use_tts else [],source='Script TTS pronunciation / delivered utterance intervals (between-sentence pads excluded); script identity and final-mix voice endpoints within 0.3s. ASR spelling agreement is diagnostic; ASR words measure pauses.',audio_sha256=c.media.get('audio_sha256')))
+    pause_ok=bool(words) and all(p['pass_'] for p in pauses) if policy else None
+    evidence=dict(syllables=syllables,seconds=span,syllables_per_second=rate,asr_written_syllables_per_second=asr_rate,tts_pronunciation_used=use_tts,uncounted_asr_numeric_or_acronym_tokens=uncounted_tokens,final_asr_reference_agreement=agreement,window=window,pace_pass=pace_ok,pause_pass=pause_ok,pauses=pauses,pace_policy=policy_evidence,delivered_speech_span_s=delivered_span,syllables_per_second_including_sentence_pauses=syllables/delivered_span if delivered_span else None,tts_intervals=intervals if use_tts else [],source='Script TTS pronunciation / delivered utterance intervals (between-sentence pads excluded); script identity and final-mix voice endpoints within 0.3s. ASR spelling agreement is diagnostic; ASR words measure pauses.',audio_sha256=c.media.get('audio_sha256'))
+    return input_missing(evidence) if not policy else result(pace_ok and pause_ok,evidence)
 
 
 def script_markers(c):
@@ -464,13 +509,20 @@ def c2(c):
 # preferred; legacy native action/view vocabulary is supported conservatively.
 ACTING={'shoot','block','approach','reaction','staff','judge','statement','testimony','policehit','policehurt','arrest','blame','host','hosttake','defendant','defendants','command','witness'}
 INSERT={'insert','prop','graphic','card','prop-card','graphic-card'}
+def metadata_label(value,*keys):
+    """Read semantic fields; serializing a dict would hide missing metadata."""
+    if isinstance(value,str):return value or None
+    if isinstance(value,dict):
+        return next((value[k] for k in keys if isinstance(value.get(k),str) and value[k]),None)
+    return None
+
 def acting(s):
     if 'character_acting' in s:return s['character_acting'] is True and bool(s.get('subject') or s.get('actors') or s.get('action'))
     staging=s.get('staging',{})
     if isinstance(staging,dict) and 'actors' in staging:return bool(staging['actors'])
     if 'actors' in s:return bool(s['actors'])
     if 'actors' in s.get('p',{}):return bool(s['p']['actors'])
-    if s.get('type',s.get('shot_type')) in INSERT:return False
+    if metadata_label(s.get('type',s.get('shot_type')),'name') in INSERT:return False
     return None
 
 def character_observations(c):
@@ -496,7 +548,7 @@ def character_observations(c):
                 action=True if any(v>.35 for v in scores) else None
         elif present:
             actors=s.get('staging',{}).get('actors',s.get('actors',s.get('p',{}).get('actors',[]))) if isinstance(s.get('staging',{}),dict) else []
-            action=True if s.get('character_acting') or s.get('action') in ACTING or any(a.get('gesture') or a.get('motion') for a in actors if isinstance(a,dict)) else None
+            action=True if s.get('character_acting') or metadata_label(s.get('action'),'class','verb') in ACTING or any(a.get('gesture') or a.get('motion') for a in actors if isinstance(a,dict)) else None
         rows.append(dict(shot=s['id'],character_present=present,action_observed=action,source=source,boxes=boxes,image=str(image) if image else None))
     return rows
 
@@ -506,7 +558,7 @@ def c3(c):
     share=count/len(c.shots) if c.shots and not unknown else None
     lower=count/max(1,len(c.shots));upper=(count+len(unknown))/max(1,len(c.shots))
     prop_views={'books','pack','calendar','clock','dossier','letter','medical-bag','certificate','shield','balance','range','timeline','gun','mask','bags','money','number','papers','records','dna'}
-    inserts=[dict(shot=s['id'],seconds=s['end_s']-s['start_s']) for s in c.shots if s.get('type',s.get('shot_type')) in INSERT or s.get('view',s.get('action')) in prop_views]
+    inserts=[dict(shot=s['id'],seconds=s['end_s']-s['start_s']) for s in c.shots if metadata_label(s.get('type',s.get('shot_type')),'name') in INSERT or metadata_label(s.get('view',s.get('action')),'class','verb') in prop_views]
     long_inserts=[s for s in inserts if s['seconds']>1.5+1e-6]
     lo,hi=c.media.get('subtitle_band',[.78,1]);boxes=[]
     for row in c.media.get('ocr',[]):
@@ -528,7 +580,9 @@ def c4(c):
 
 def cut_sheet(c):
     if 'cut_sheet' in c.media:return c.media['cut_sheet']
-    cuts=sorted({round(s['start_s']*c.fps) for s in c.shots[1:]} | {round(t*c.fps) for t in c.media.get('detected_cuts',[])})
+    planned={round(s['start_s']*c.fps) for s in c.shots[1:]}
+    detected={round(t*c.fps) for t in c.media.get('detected_cuts',[])}
+    cuts=sorted(planned | detected)
     entries=[];lines=['# D1/D2 전 컷·샷 중간 정렬표','', '실제 최종 믹스 ASR 단어를 사용. 제작 쪽 MATCH는 서명이 아님.','']
     for n in cuts:
         for f,label in [(n-1,'LAST before cut'),(n,'FIRST after cut')]:
@@ -543,7 +597,7 @@ def cut_sheet(c):
         lines.extend([f'## MID {s["id"]} · {s["start_s"]:.6f}–{s["end_s"]:.6f}s',f'![frame]({c.frame(t).relative_to(c.out)})',f'자막: {c.subtitle(t)}',f'이 샷의 실제 발화: {words}',f'화면 의도: {intended}','CTO MATCH: 미서명',''])
     pages=sheet(c,'D1_D2_cut',entries)
     path=c.markdown('D1_D2_cut_sheet','\n'.join(lines)+'\n\n'+'\n'.join(f'![cut sheet]({p})' for p in pages))
-    c.media['cut_sheet']=dict(sheet=path,cuts=len(cuts),shots=len(c.shots),frames=len(entries),all_cut_frames=cuts,required_matches=[s['id'] for s in c.shots])
+    c.media['cut_sheet']=dict(sheet=path,cuts=len(cuts),shots=len(c.shots),frames=len(entries),shot_cut_frames=sorted(planned),all_cut_frames=cuts,unlisted_cut_frames=sorted(detected-planned),required_matches=[s['id'] for s in c.shots])
     return c.media['cut_sheet']
 
 def d1(c):return pending(cut_sheet(c))
@@ -563,22 +617,22 @@ def d2(c):
     for f in ev['all_cut_frames']:
         t=f/c.fps;delta=min((max(a-t,0,t-b) for a,b in bounds),default=None)
         rows.append(dict(frame=f,time=t,nearest_clause_delta_s=delta,pass_=delta is not None and delta<=.12+1e-8))
-    ok=bool(c.words) and bool(c.shots) and all(r['pass_'] for r in rows)
+    ok=bool(c.words) and bool(c.shots) and all(r['pass_'] for r in rows) and not ev.get('unlisted_cut_frames')
     ev.update(cuts=rows,clause_boundaries=bounds,tolerance_s=.12,alignment_file='Attached as evidence only; production MATCH ignored')
     return pending(ev) if ok else result(False,ev)
 
 def d3(c):
     jumps=[];direction=[];establishing=[];unknown=[];seen=set()
     for i,s in enumerate(c.shots):
-        location=s.get('location',s.get('set',s.get('p',{}).get('set')))
+        location=metadata_label(s.get('location',s.get('set',s.get('p',{}).get('set'))),'id','name','description')
         size=s.get('shot_size',s.get('type',s.get('shot_type')))
         subject=s.get('subject');screen=s.get('screen_direction');axis=s.get('axis_side')
         if not location or not size:unknown.append(dict(shot=s['id'],missing='location/shot_size'))
-        if location not in seen:
+        if location is not None and location not in seen:
             if size not in ['establishing','wide','extreme-wide']:establishing.append(s['id'])
             seen.add(location)
         if i:
-            prev=c.shots[i-1];same_set=location==prev.get('location',prev.get('set',prev.get('p',{}).get('set')))
+            prev=c.shots[i-1];same_set=location is not None and location==metadata_label(prev.get('location',prev.get('set',prev.get('p',{}).get('set'))),'id','name','description')
             same_size=size==prev.get('shot_size',prev.get('type',prev.get('shot_type')))
             similarity=c.media.get('cut_ssim',{}).get(str(round(s['start_s']*c.fps)))
             if (subject and subject==prev.get('subject') and same_set and same_size) or (similarity is not None and similarity>=.95):
@@ -594,8 +648,18 @@ def d3(c):
 # matching arbitrary Korean words (e.g. 월급, 매일) or numerical durations.
 NUM='[영공일이삼사오육칠팔구십백천만]'
 WORD_DATE=re.compile(rf'(?:{NUM}{{2,}}\s*년(?:\s*{NUM}+\s*월)?(?:\s*{NUM}+\s*일)?|{NUM}+\s*월(?:\s*{NUM}+\s*일)?|{NUM}{{2,}}\s*일)(?![가-힣])')
-UNIT_DATE=re.compile(r'(?<!\d)(?:\d+\s*년\s*\d+\s*월(?:\s*\d+\s*일)?|\d+\s*월\s*\d+\s*일)(?!\d)')
 DIGIT_DATE=re.compile(r'(?<!\d)(?:(\d{4})\s*(?:년|[./-])\s*(\d{1,2})?\s*(?:월|[./-])?\s*(\d{1,2})?\s*일?|(\d{4})\s*년|(\d{1,2})\s*월(?:\s*(\d{1,2})\s*일)?)(?!\d)')
+KOREAN_DATE=re.compile(rf'({NUM}{{2,}})\s*년(?:\s*({NUM}+)\s*월)?(?:\s*({NUM}+)\s*일)?|({NUM}+)\s*월(?:\s*({NUM}+)\s*일)?')
+CODE_DATE=re.compile(r'(?<!\d)(?:\d{4}\s*[-./_]\s*\d{1,2}(?:\s*[-./_]\s*\d{1,2})?|(?:19|20)\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01]))(?!\d)')
+
+def korean_date_number(text):
+    if text is None:return None
+    total=0;digit=0
+    for char in text:
+        if char in '십백천만':
+            total+=(digit or 1)*dict(십=10,백=100,천=1000,만=10000)[char];digit=0
+        else:digit='영일이삼사오육칠팔구'.index(char) if char!='공' else 0
+    return total+digit
 
 def dates(text):
     out=[]
@@ -604,12 +668,27 @@ def dates(text):
         if date[1] is not None and not 1<=date[1]<=12:continue
         if date[2] is not None and not 1<=date[2]<=31:continue
         out.append((m[0].strip(),date))
+    for m in KOREAN_DATE.finditer(text):
+        y,mo,d,mo2,d2=m.groups();date=tuple(korean_date_number(v) for v in (y,mo or mo2,d or d2))
+        if date[1] is not None and not 1<=date[1]<=12:continue
+        if date[2] is not None and not 1<=date[2]<=31:continue
+        out.append((m[0].strip(),date))
     return out
 
 def adopted_date_cells(text):
     """Fact tables have several layouts; source/publication columns never authorize dates."""
-    columns=None;cells=[]
+    columns=None;cells=[];in_fact=False
     for line in text.splitlines():
+        if line.startswith('#'):
+            in_fact=bool(re.fullmatch(r'###\s+(?:[\w-]+:)?[A-Z]\d+\s*',line))
+            columns=None
+            continue
+        if in_fact:
+            # The statement under ### E01 / ### enrich:F09 is adopted fact.
+            # Attribution, linked sources and quotations below it are provenance.
+            if re.match(r'\s*(?:귀속/범위:|사실표:|-\s|>)',line):in_fact=False
+            elif line.strip():cells.append(line)
+            continue
         row=[s.strip() for s in line.strip().strip('|').split('|')]
         if row[0]=='ID':
             columns=[i for i,label in enumerate(row) if label in ['채택 사실','날짜·법원','날짜']]
@@ -630,22 +709,27 @@ def e1(c):
             displayed=[staging.get(k,'') for k in ['heading','date','location','note']]
             displayed.extend(prop.get(k,'') for prop in staging.get('props',[]) for k in ['text','subtext'])
             texts.extend(dict(source='graphic field',time=shot['start_s'],text=text) for text in displayed if isinstance(text,str) and text)
-    texts.extend(dict(source='OCR',time=r['frame']/c.fps,text=' '.join(b['text'] for b in r['boxes'])) for r in c.media.get('ocr',[]))
+    lo,hi=c.media.get('subtitle_band',[.78,1])
+    for row in c.media.get('ocr',[]):
+        # Unknown box geometry is not evidence that an ISO date is off-subtitle.
+        boxes=[b for b in row['boxes'] if 'y' not in b or (b['y']<hi and b['y']+b.get('h',0)>lo)]
+        texts.append(dict(source='OCR',time=row['frame']/c.fps,text=' '.join(b['text'] for b in row['boxes']),subtitle_text=' '.join(b['text'] for b in boxes)))
     # Also scan joined neighboring subtitles: a year/month can be split at a cue.
     joined=' '.join(s.get('text','') for s in c.subtitles)
     texts.append(dict(source='joined subtitles',time=None,text=joined))
     # Keep fact IDs scoped to their source; different files can reuse an ID.
     fact_texts=c.config.get('fact_texts',[c.facts])
     allowed=[d for text in fact_texts for cell in adopted_date_cells(text) for _,d in dates(cell)]
-    hits=[];invented=[];shown=[]
+    hits=[];invented=[];shown=[];code_dates=[]
     for row in texts:
-        for rx in [WORD_DATE,UNIT_DATE]:
-            for m in rx.finditer(row['text']):hits.append(dict(row,match=m[0]))
+        for m in WORD_DATE.finditer(row['text']):hits.append(dict(row,match=m[0]))
+        code_text=row['text'] if row['source'] in ['subtitle','joined subtitles'] else row.get('subtitle_text','')
+        for m in CODE_DATE.finditer(code_text):code_dates.append(dict(source=row['source'],time=row['time'],text=code_text,match=m[0]))
         for label,d in dates(row['text']):
             shown.append(dict(date=label,value=d,source=row['source'],time=row['time']))
             # Every component must exist together in one adopted factual date.
             if not any(all(v is None or v==a for v,a in zip(d,approved)) for approved in allowed):invented.append(dict(date=label,value=d,source=row['source'],time=row['time']))
-    return result(bool(c.subtitles) and not hits and not invented and c.media.get('ocr_korean',False) and c.media.get('ocr_complete',False),dict(korean_word_dates=hits,dates_not_in_facts=invented,displayed_dates=shown,adopted_dates=allowed,ocr_engine=c.media.get('ocr_engine'),ocr_coverage=c.media.get('ocr_coverage'),ocr_complete=c.media.get('ocr_complete',False),fact_scope='Adopted fact cells only; publication dates/URLs and source quotations do not authorize a date'))
+    return result(bool(c.subtitles) and not hits and not invented and not code_dates and c.media.get('ocr_korean',False) and c.media.get('ocr_complete',False),dict(korean_word_dates=hits,code_like_subtitle_dates=code_dates,dates_not_in_facts=invented,displayed_dates=shown,adopted_dates=allowed,ocr_engine=c.media.get('ocr_engine'),ocr_coverage=c.media.get('ocr_coverage'),ocr_complete=c.media.get('ocr_complete',False),fact_scope='Adopted fact cells/statements only; publication dates/URLs and source quotations do not authorize a date'))
 
 def e2(c):
     rows=facts_rows(c.facts);beats={k:v for k,v in rows.items() if re.search(r'발사|총격|숨졌|사망|살해|쓰러|들이받|폭행|가혹|학대|목숨',v)}
@@ -690,10 +774,62 @@ def f3(c):return dict(status='FAIL',review_state='OPERATIONAL',evidence=dict(rea
 def f4(c):
     path=c.markdown('F4','# 전달 전 최종 레퍼런스 재확인\n\n[B1](B1.md), B3 실측 결과를 최종 인코딩과 다시 대조. CTO가 재확인 사유를 기록하고 서명.')
     return pending(dict(sheet=path,requires=['B1','B3']))
+def b6(c):
+    """2026-11-07, CEO caught; CTO missed: encoded edge-fill failure."""
+    before=digest(c.video)
+    evidence=visual.measure_edges(c.video)
+    if digest(c.video)!=before:
+        evidence.update(complete=False,error='Video changed during edge-fill measurement; rerun required')
+    for hit in evidence['hits']:
+        hit['shot']=next((s['id'] for s in c.shots if s['start_s']<=hit['time_s']<s['end_s']),None)
+    evidence['intervals']=visual.edge_intervals(evidence['hits'])
+    evidence['video_sha256']=before
+    evidence['status']='PASS' if evidence['complete'] and not evidence['hits'] else 'FAIL'
+    path=c.out/'B6_edge_fill.json';write_json(path,evidence)
+    c.artifacts[str(path.resolve())]=digest(path)
+    c.bind(Path(visual.__file__))
+    return result(evidence['status']=='PASS',dict(report=str(path.resolve()),**evidence))
+
+
+def e4(c):
+    """2026-11-07, CEO caught; CTO missed: anatomical hand, signed per shot."""
+    shots=visual.canonical_actions(c);entries=[];rows=[];static=[]
+    for s in shots:
+        samples=visual.hand_samples(s,c.fps)
+        rows.append(dict(shot=s['id'],action='military salute',expected_hand='right',samples=samples))
+        static.extend(visual.left_salute_calls(s))
+        for sample in samples:
+            entries.append((sample['time'],f"{s['id']} salute / expected anatomical RIGHT\n{sample['phase']}"))
+    source=c.config.get('salute_source');rig=c.config.get('salute_geometry')
+    if shots and source and rig:
+        c.bind(source);c.bind(rig)
+        geometry=Path(rig).read_text()
+        # Index mapping is specific to the named, front-facing house ToonRig.
+        if re.search(r'const shoulders:.*?\[u\(\[-50,-302\]\),u\(\[50,-302\]\)\]',geometry):
+            static.extend(dict(source=source,geometry=rig,**h) for h in visual.toon_salute_calls(Path(source).read_text()))
+    pages=sheet(c,'E4_handedness',entries,columns=2) if entries else []
+    for page in pages:c.artifacts[str((c.out/page).resolve())]=digest(c.out/page)
+    requirements={s['id']:'right' for s in shots}
+    path=c.markdown('E4','# Canonical hand — CTO sign-off\n\n2026-11-07: CEO caught; CTO missed.\n\n'
+        +'\n'.join(f'![Start / peak evidence]({p})' for p in pages)
+        +'\n\nFollow shoulder → elbow → hand. Salute uses anatomical RIGHT, independent of screen side. '
+        'Check mirroring and simultaneous hand contact. For every shot, record handedness[shot] '
+        '= {hand: "right", peak_frame: <visible peak frame in this sheet>}. '
+        'A candidate is not a confirmed peak: if absent, add action_peak_frame to the spec and regenerate.\n\n'
+        +'```json\n'+json.dumps(rows,ensure_ascii=False,indent=2)+'\n```')
+    ev=dict(sheet=path,pages=pages,shots=rows,required_handedness=requirements,static_left_arm_calls=static,
+            sample_frames={row['shot']:[v['frame'] for v in row['samples'] if v['phase']!='start'] for row in rows})
+    c.bind(Path(visual.__file__))
+    if static:return result(False,ev)
+    if not shots and visual.SALUTE.search(c.script):
+        return result(False,dict(ev,reason='Canonical-hand action in script has no mapped shots; add shot/sentence IDs or timed script ranges'))
+    return pending(ev) if shots else result(True,dict(ev,not_applicable=True,reason='No canonical-hand actions in shot specs or linked script'))
+
+
 def g1(c):return dict(status='FAIL',review_state='OPERATIONAL',evidence=dict(checklist=str(HERE/'upload_precheck.md'),reason='사람이 업로드 직전 Studio의 KST 당일 업로드(교체 포함)를 세고 1 이상이면 중단.'))
 def g2(c):return dict(status='FAIL',review_state='OPERATIONAL',evidence=dict(checklist=str(HERE/'upload_precheck.md'),reason='사람이 교체 비공개 잔존본 0 및 ledger–Studio 일치를 업로드 전후 확인.'))
 
-ITEMS={f.__name__.upper():f for f in [a1,a2,a3,b1,b2,b3,b4,b5,c1,c2,c3,c4,d1,d2,d3,e1,e2,e3,f1,f2,f3,f4,g1,g2]}
+ITEMS={f.__name__.upper():f for f in [a1,a2,a3,b1,b2,b3,b4,b5,b6,c1,c2,c3,c4,d1,d2,d3,e1,e2,e3,e4,f1,f2,f3,f4,g1,g2]}
 
 def apply_calibration(g,c=None):
     path=HERE/'gate_calibration.json'
@@ -701,7 +837,7 @@ def apply_calibration(g,c=None):
     if c is not None and path.exists():c.bind(path)
     for name,item in g.items():
         item['false_fail_count']=counts.get(name)
-        item['advisory']=counts.get(name,0)>0
+        item['advisory']=name not in {'B6','E4'} and (name=='FRAME_QA' or counts.get(name,0)>0)
     return g
 
 
@@ -736,13 +872,31 @@ def reuse_measurements(c,directory):
     write_json(c.out/'ocr.json',saved_ocr)
 
 
+def frame_qa_advisory(c):
+    """Diagnostic only: no checklist entry, signoff or readiness decision changes."""
+    try:
+        try:
+            from .lib.frame_qa import analyze
+        except ImportError:
+            from lib.frame_qa import analyze
+        meta = dict(c.config.get('frame_qa', {}))
+        meta['shots'] = c.shots
+        report = analyze(c.video, c.out/'frame_qa', meta)
+        advisory = dict(status='ADVISORY', advisory=True, evidence=report)
+    except Exception as exc:
+        advisory = dict(status='ADVISORY', advisory=True, evidence=dict(error=str(exc)))
+    c.media['frame_qa'] = advisory
+    return advisory
+
+
 def evaluate(c,measure=True):
     c.normalize()
     if measure:
         print('Review: final-mix local ASR / audio',flush=True);final_asr(c)
         print('Review: every encoded frame / exhaustive sheets',flush=True);scan_frames(c)
         print('Review: local Korean OCR / figure spot checks',flush=True);ocr_frames(c)
-    gates={}
+    gates={'FRAME_QA':frame_qa_advisory(c)}
+    c.bind(HERE/'lib/frame_qa.py')
     for name,fn in ITEMS.items():
         print('Review:',name,flush=True)
         try:gates[name]=fn(c)
@@ -787,6 +941,10 @@ def load_review(video,out,shots,script,facts,alignment=None,review_inputs=None,f
     elif narration and all(n.get('tts_text',n.get('tts')) for n in narration):
         config['tts_cues']=[dict(n,start_s=float(n.get('start_s',n.get('start',0))),end_s=float(n.get('end_s',n.get('end',0)))) for n in narration]
     c=Review(Path(video),Path(out),'longform' if format=='longform' else 'shorts',obj if isinstance(obj,list) else obj.get('shots',[]),subs,narration,Path(script).read_text(),'\n'.join(config['fact_texts']),config=config)
+    source=root/'Animatic.tsx';geometry=ROOT/'production/lf_toon/src/ToonRig.tsx'
+    named_rigs={s.get('puppet_style',{}).get('geometry_source') for s in c.shots}
+    if source.is_file() and str(geometry.relative_to(ROOT)) in named_rigs:
+        c.config.update(salute_source=str(source),salute_geometry=str(geometry))
     for f in [shots,Path(script),*fact_paths,*companions]:c.bind(f)
     if alignment:c.bind(alignment);c.config['alignment_file']=str(Path(alignment).resolve())
     return c

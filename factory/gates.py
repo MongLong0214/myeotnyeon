@@ -311,6 +311,11 @@ def apply_cto_signoffs(g,digest,signoffs):
         ev=item.get('evidence',{})
         if name=='D2' and not all(sign.get('matches',{}).get(s)=='MATCH' for s in ev.get('required_matches',[])):continue
         if name=='B4' and not all(sign.get('reads_as',{}).get(s)==label for s,label in ev.get('required_reads_as',{}).items()):continue
+        if name=='E4':
+            hands=sign.get('handedness',{})
+            if not all(isinstance(hands.get(s),dict) and hands[s].get('hand')==hand
+                       and hands[s].get('peak_frame') in ev.get('sample_frames',{}).get(s,[])
+                       for s,hand in ev.get('required_handedness',{}).items()):continue
         item['status']='PASS';item['review_state']='CTO_SIGNED';item['cto_signoff']=sign
     return g
 
@@ -339,7 +344,9 @@ def finalize_review(c,g,prior=None):
     apply_cto_signoffs(g,digest,signoffs)
     automatic={k:v for k,v in g.items() if k not in SIGNED|OPERATIONS and not v.get('advisory')}
     auto_ok=all(v['status']=='PASS' for v in automatic.values())
-    signed_ok=all(g[k]['review_state']=='CTO_SIGNED' for k in SIGNED if not g[k].get('advisory'))
+    signed_ok=all(g[k]['review_state']=='CTO_SIGNED' or
+                  (k=='E4' and g[k]['status']=='PASS' and g[k]['evidence'].get('not_applicable'))
+                  for k in SIGNED if not g[k].get('advisory'))
     return dict(format=c.format,video=str(c.video),ready=auto_ok and signed_ok,
                 ceo_review_eligible=auto_ok and signed_ok,owner_delivery_ready=False,
                 input_sha256=digest,cto_signoffs=signoffs,gates=g,limits=[LIMIT],
