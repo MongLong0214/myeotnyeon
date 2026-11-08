@@ -19,6 +19,7 @@ PYTHON = W / '.venv/bin/python'
 if Path(sys.prefix) != W / '.venv' and PYTHON.exists():
     os.execv(str(PYTHON), [str(PYTHON), __file__, *sys.argv[1:]])
 import argparse, copy, hashlib, json, re, shutil, subprocess, time
+sys.dont_write_bytecode = True
 
 CHANNELS = Path(os.environ.get('FACTORY_CHANNELS', W / 'channels'))
 OUT_ROOT = Path(os.environ.get('FACTORY_OUT_ROOT', W / 'out/factory'))  # env override is for tests only
@@ -41,7 +42,11 @@ class Manual(Exception):
 
 
 _SHA = {}
+OPAQUE = set()  # cloned engine dirs inside an out dir: one entry each, fingerprinted by stat (1 GB of node_modules is not re-hashed)
 def sha(p):
+    if os.path.islink(p): return 'symlink:' + os.readlink(p)  # links in the out dir are recorded by target, never followed
+    if os.path.isdir(p):
+        return 'tree:' + jhash(sorted((os.path.relpath(f, p), v) for f, v in _stat_tree(p).items()))
     st_ = os.stat(p); key = (str(p), st_.st_mtime_ns, st_.st_size)
     if key not in _SHA: _SHA[key] = _sha(p)
     return _SHA[key]
@@ -67,6 +72,8 @@ def files_under(root):
     for dirpath, dirs, names in os.walk(root):
         d = Path(dirpath)
         if d == root: dirs[:] = [x for x in dirs if x not in CONTROL]
+        for x in [x for x in dirs if (d / x).is_symlink() or str(d / x) in OPAQUE]:  # linked or cloned-engine dir: one entry
+            dirs.remove(x); out[str((d / x).relative_to(root))] = d / x
         for n in names:
             f = d / n
             if d == root and n in CONTROL: continue
@@ -93,6 +100,8 @@ class Ctx:
         self.format = fmt
         self.out = canonical_out(channel_id, self.spec['id'], out)
         self.stages = STAGES[fmt]
+        if fmt == 'long':
+            OPAQUE.update(str(self.out / 'root' / e) for e in self.spec.get('engine', []) if (W / e).is_dir())
 
     @property
     def records(self): return self.out / 'stages'
@@ -120,6 +129,20 @@ def pid_alive(pid):
     return True
 
 
+def pgid_alive(pgid):
+    try: os.killpg(int(pgid), 0)
+    except ProcessLookupError: return False
+    except PermissionError: return pid_alive(pgid)  # macOS: EPERM for a group whose leader was reaped
+    except (ValueError, TypeError): return True
+    return True
+
+
+def lock_children(ctx, add=None, drop=None):
+    f = ctx.out / '.lock'; info = load(f)
+    kids = [k for k in info.get('children', []) if k != drop] + ([add] if add else [])
+    save(f, dict(info, children=kids))
+
+
 def claim_dir(ctx, break_stale=False):
     """run.json binds the dir to one channel/episode; a lock file keeps one writer."""
     ctx.out.mkdir(parents=True, exist_ok=True)
@@ -136,10 +159,13 @@ def claim_dir(ctx, break_stale=False):
         try:
             fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY); break
         except FileExistsError:
-            try: pid = json.loads(lock.read_text()).get('pid')
-            except ValueError: pid = None
+            try: info = json.loads(lock.read_text())
+            except ValueError: info = {}
+            pid = info.get('pid'); kids = [k for k in info.get('children', []) if pgid_alive(k)]
             if pid is None or pid_alive(pid):
                 raise Refusal(f'another writer holds {lock} (pid {pid}, alive or unknown)')
+            if kids:
+                raise Refusal(f'stale lock {lock}: pid {pid} is gone but its child process group(s) {kids} still run; stop them first')
             if not break_stale or attempt:
                 raise Refusal(f'stale lock {lock}: pid {pid} is not running; check its outputs, then re-run with --break-stale-lock')
             print(f'  breaking stale lock of dead pid {pid}', flush=True); lock.unlink()
@@ -186,7 +212,9 @@ def input_hash(ctx, st):
     cfg = {k: ctx.channel.get(k) for k in st.get('channel_keys', [])}
     files = [MAKE, *st.get('code', []), *(st['files'](ctx) if st.get('files') else [])]
     code = {rel(f): (sha(f) if Path(f).is_file() else 'MISSING') for f in files}
-    spec = {k: v for k, v in ctx.spec.items() if k not in ('notes',)}
+    per_stage = ('commands', 'outputs', 'rewritten')  # only this stage's entry counts
+    spec = {k: v for k, v in ctx.spec.items() if k not in ('notes', *per_stage)}
+    spec.update({k: ctx.spec.get(k, {}).get(st['name']) for k in per_stage})
     return jhash(dict(stage=st['name'], channel=ctx.channel['id'], cfg=cfg, spec=spec, deps=deps, code=code))
 
 
@@ -249,13 +277,16 @@ def run_stage(ctx, st):
     def produced():
         outs = {f: sha(p) for f, p in files_under(ctx.out).items() if before.get(f) != sha(p)}
         add_manifest(ctx, outs); return outs
+    guard = guard_snapshot(ctx) if ctx.format == 'long' else None
     try:
         info = st['fn'](ctx) or {}
+        if guard is not None: guard_check(ctx, guard)
         if os.environ.get('FACTORY_FAIL_AT') == name: raise StageFail('injected failure (FACTORY_FAIL_AT)')
     except Manual as m:
+        if guard is not None: guard_check(ctx, guard)
         save(ctx.records / f'{name}.json', dict(base, status='manual', next_owner=m.owner, needs=m.needs, reason=m.reason, outputs=produced()))
         return 'manual', f'waiting for {m.owner}: {m.reason}; needs {m.needs}'
-    except (StageFail, subprocess.CalledProcessError, FileNotFoundError, ValueError, RuntimeError, KeyError) as e:
+    except (StageFail, subprocess.CalledProcessError, OSError, ValueError, RuntimeError, KeyError) as e:
         import traceback
         save(ctx.records / f'{name}.json', dict(base, status='failed', reason=f'{type(e).__name__}: {e}', traceback=traceback.format_exc()[-3000:], outputs=produced()))
         return 'failed', f'{type(e).__name__}: {e}'
@@ -506,10 +537,152 @@ def s_upload(ctx):
                  'upload and readback are outside the factory approval boundary')
 
 
-# ---------------------------------------------------------------- long-form: next slice
+# ---------------------------------------------------------------- long-form: one preserved build, run as an isolated copy
 
-def l_placeholder(ctx):
-    raise Manual('CTO', ['long-form wiring (next slice)'], 'long-form runs through each build\'s own scripts in production/lf_toon; make.py does not run or write there yet')
+def l_root(ctx): return ctx.out / 'root'
+def l_build(ctx): return l_root(ctx) / ctx.spec['build']
+
+
+GUARD_WIDE = ['production/lf_toon/src', 'production/compositor', 'factory']  # watched whole; changes outside our inputs are reported
+
+
+def _stat_tree(p):
+    p = Path(p); out = {}
+    if p.is_file(): return {str(p): (p.stat().st_mtime_ns, p.stat().st_size)}
+    for dirpath, dirs, names in os.walk(p):
+        for n in names:
+            f = os.path.join(dirpath, n)
+            try: st_ = os.lstat(f); out[f] = (st_.st_mtime_ns, st_.st_size)
+            except FileNotFoundError: pass
+    return out
+
+
+def guard_snapshot(ctx):
+    """Before a long-form stage: content hashes of the original build; stat of the engine/compositor/factory trees and never_touch builds."""
+    b = W / ctx.spec['build']
+    return dict(build={str(f): sha(f) for f in sorted(b.rglob('*')) if f.is_file()},
+                wide={r: _stat_tree(W / r) for r in [*GUARD_WIDE, *ctx.spec.get('never_touch', [])]})
+
+
+def _diff(a, b): return sorted(k for k in set(a) | set(b) if a.get(k) != b.get(k))
+
+
+def guard_check(ctx, before):
+    """FAIL if the original build or one of this episode's own inputs (spec.engine) changed during the stage;
+    any other change under the watched trees is another agent's: reported as 'foreign changes during run'."""
+    after = guard_snapshot(ctx)
+    changed = _diff(before['build'], after['build'])
+    if changed: raise StageFail(f'original build {ctx.spec["build"]} changed during the stage: {[rel(c) for c in changed[:5]]}')
+    ours = [str(W / e) for e in ctx.spec['engine']]
+    for r in before['wide']:
+        d = _diff(before['wide'][r], after['wide'][r])
+        hit = [rel(c) for c in d if any(c == o or c.startswith(o + '/') for o in ours)]
+        if hit: raise StageFail(f'an input of this episode changed during the stage (re-run): {hit[:5]}')
+        if d: print(f'  WARNING foreign changes during run: {len(d)} file(s) in {r}, e.g. {rel(d[0])} (not an input of this episode)', flush=True)
+
+
+def drift(ctx):
+    """Copied inputs newer than the delivered original's render: that render used other sources."""
+    d = W / ctx.spec['delivered']
+    if not d.is_file(): return [f'delivered original missing: {ctx.spec["delivered"]}']
+    names = [*ctx.spec['copy'], *[n for v in ctx.spec.get('rewritten', {}).values() for n in v]]
+    return [n for n in names if (W / ctx.spec['build'] / n).is_file() and (W / ctx.spec['build'] / n).stat().st_mtime > d.stat().st_mtime]
+
+
+def _clone(src, dst):
+    """APFS clone (copy-on-write): an independent copy; writes to it never reach the original."""
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    r = subprocess.run(['cp', '-cRp', str(src), str(dst)], capture_output=True)
+    if r.returncode: shutil.copytree(src, dst, symlinks=True) if src.is_dir() else shutil.copy2(src, dst)
+
+
+def l_inputs(ctx):
+    """Clone the build's code/data into root/<build> (a W-shaped tree) and clone the engine and data inputs
+    beside it. No links: the build's scripts compute the workspace from their own location (../../../..)
+    and run unmodified, with every read and write inside this episode's out dir."""
+    s = ctx.spec; src = W / s['build']; nv = s.get('narration', {}).get('voice')
+    if nv != ctx.channel['voice']['id']: raise Refusal(f'wrong target: build narration voice {nv} != channel voice {ctx.channel["voice"]["id"]}')
+    if not src.is_dir() or not src.is_relative_to(W / 'production/lf_toon'): raise StageFail(f'build {src} missing or outside production/lf_toon')
+    for bad in s.get('never_touch', []):
+        if src == W / bad or src.is_relative_to(W / bad): raise Refusal(f'build {src} is a protected in-progress build ({bad})')
+    dst = l_build(ctx); dst.mkdir(parents=True, exist_ok=True)  # later stages' kept outputs may live here
+    for name in s['copy']:
+        f = src / name
+        if not f.is_file(): raise StageFail(f'build input missing: {f}')
+        (dst / name).parent.mkdir(parents=True, exist_ok=True); shutil.copy2(f, dst / name)
+    for item in s['engine']:
+        target = W / item; here = l_root(ctx) / item
+        if not target.exists(): raise StageFail(f'engine/data input missing: {target}')
+        if os.path.lexists(here): raise StageFail(f'{here} already exists')
+        _clone(target, here)
+    rewrites = {}
+    for name, (old, new) in s.get('path_rewrites', {}).items():  # a copied file that hard-codes its own install path
+        f = l_root(ctx) / name; text = f.read_text(); n = text.count(old)
+        if not n: raise StageFail(f'path rewrite: {old!r} not found in {name}')
+        f.write_text(text.replace(old, new.replace('{root}', str(l_root(ctx))))); rewrites[name] = n
+    code = [f for e in s['engine'] for f in ([l_root(ctx) / e] if (l_root(ctx) / e).is_file() else _tree(l_root(ctx) / e, CODE_EXT | {'.py', '.sh'}))
+            if f.suffix != '.json']
+    escapes = [rel(f) for f in code if str(W) + '/' in f.read_text(errors='replace').replace(str(l_root(ctx)), '')]
+    links = [str(p) for p in l_root(ctx).rglob('*') if p.is_symlink() and not Path(os.path.realpath(p)).is_relative_to(l_root(ctx).resolve())]
+    save(ctx.out / 'inputs.json', dict(build=s['build'], copied={n: sha(src / n) for n in s['copy']}, engine=s['engine'], path_rewrites=rewrites,
+                                       drift=drift(ctx), outward_links=links, absolute_paths_left=escapes))
+    if links: raise StageFail(f'copied inputs contain links pointing outside root/: {links[:5]}')
+    if escapes: raise StageFail(f'copied engine code still names the real workspace (add a path_rewrite): {escapes[:5]}')
+
+
+def l_facts(ctx):
+    f = W / ctx.spec['facts']
+    if not f.is_file(): raise StageFail(f'fact table missing: {f}')
+    save(ctx.out / 'facts.json', dict(file=rel(f), sha256=sha(f), signoff='pending: CTO fact sign-off in review'))
+
+
+def l_tts(ctx):
+    """Narration. This build has no synthesis call: it reuses the delivered M1 track (spec.narration.source).
+    The extraction is the build's own ffmpeg command and is cached by input hash like any stage."""
+    n = ctx.spec['narration']
+    if n.get('synthesize'):
+        raise Manual('CTO', ['a synthesis command for this build'], 'this build has no synthesis step of its own')
+    out = l_build(ctx) / n['output']
+    subprocess.run(['ffmpeg', '-v', 'error', '-n', '-i', str(W / n['source']), '-map', '0:a:0', '-ac', '1', '-ar', '16000', str(out)], check=True)
+
+
+def l_cmd(stage):
+    def fn(ctx):
+        cmd = ctx.spec['commands'][stage]
+        argv = [str(PYTHON) if a == '{python}' else a for a in cmd]
+        for name in ctx.spec.get('rewritten', {}).get(stage, []):  # inputs this command rewrites in place: fresh copy each run
+            shutil.copy2(W / ctx.spec['build'] / name, l_build(ctx) / name)
+        fail = os.environ.get('FACTORY_FAIL_AT', '')
+        with (ctx.out / f'{stage}.log').open('w') as f:
+            p = subprocess.Popen(argv, cwd=l_build(ctx), stdout=f, stderr=subprocess.STDOUT, start_new_session=True,
+                                 env=dict(os.environ, PYTHONDONTWRITEBYTECODE='1'))
+            lock_children(ctx, add=p.pid)  # its own process group (pgid == pid), recorded in the lock
+            try:
+                if fail.startswith(stage + ':'):  # mid-stage failure injection for tests: kill after N seconds
+                    try: p.wait(timeout=float(fail.split(':')[1]))
+                    except subprocess.TimeoutExpired:
+                        kill_group(p.pid); p.wait(); raise StageFail(f'injected mid-stage failure: killed {stage} after {fail.split(":")[1]} s')
+                rc = p.wait()
+            except BaseException:
+                kill_group(p.pid); raise
+            finally:
+                if p.poll() is None: kill_group(p.pid)
+                lock_children(ctx, drop=p.pid)
+        if rc: raise StageFail(f'{stage} exited {rc}; see {stage}.log')
+        missing = [o for o in ctx.spec.get('outputs', {}).get(stage, []) if not (l_root(ctx) / o).is_file()]
+        if missing: raise StageFail(f'{stage} did not produce {missing}')
+    return fn
+
+
+def kill_group(pgid):
+    import signal
+    try: os.killpg(pgid, signal.SIGKILL)
+    except (ProcessLookupError, PermissionError): pass  # group already gone (macOS reports EPERM for a reaped group)
+
+
+def l_manual(what, owner, needs):
+    def fn(ctx): raise Manual(owner, needs, what)
+    return fn
 
 
 # ---------------------------------------------------------------- stage tables
@@ -537,6 +710,15 @@ def _tts_files(ctx):
     return [*_tree(W / 'episodes/quiz' / q / 'v52'), HERE / 'prepare_v52.py', HERE / 'fresh.py', *_tree(HERE / 'vendor'), *_public_reads(ctx)]
 def _render_files(ctx):
     return [*_tree(W / 'production/compositor/src', CODE_EXT), HERE / 'offline_chromium.sh', *_public_reads(ctx)]
+def _long_inputs(ctx): return [W / ctx.spec['build'] / n for n in ctx.spec['copy']]
+def _long_data(ctx):
+    """Data inputs: engine entries that are files, plus the originals of in-place rewritten files."""
+    return [*(W / r for r in ctx.spec['engine'] if (W / r).is_file()),
+            *(W / ctx.spec['build'] / n for v in ctx.spec.get('rewritten', {}).values() for n in v)]
+def _long_engine(ctx):
+    return [*_tree(W / 'production/lf_toon/src', CODE_EXT), *_tree(W / 'production/compositor/src/v4', CODE_EXT),
+            W / 'production/compositor/src/v4spike/chromium.sh', W / 'production/compositor/package.json']
+def _long_render(ctx): return [*_long_inputs(ctx), *_long_engine(ctx), *_long_data(ctx)]
 STAGES = {
     'short': [
         _st('spec', s_spec, [], ['sources', 'red_lines', 'formats'], files=_registry_files),
@@ -552,12 +734,27 @@ STAGES = {
         _st('package', s_package, ['review']),
         _st('upload', s_upload, ['package'], ['upload']),
     ],
-    'long': [_st('manual', l_placeholder, [])],
+    'long': [
+        _st('inputs', l_inputs, [], ['voice'], files=lambda c: [*_long_inputs(c), *_long_engine(c), *_long_data(c)]),
+        _st('facts', l_facts, ['inputs'], ['facts'], files=lambda c: [W / c.spec['facts']]),
+        _st('tts', l_tts, ['inputs'], ['voice'], files=lambda c: [W / c.spec['narration']['source']]),
+        _st('captions', l_cmd('captions'), ['inputs', 'tts'], ['subtitle'], [HERE / 'lib/captions.py'], files=lambda c: [*_long_inputs(c), *_long_data(c)]),
+        _st('render', l_cmd('render'), ['inputs', 'captions'], ['art'], files=_long_render),
+        _st('deliver', l_cmd('deliver'), ['inputs', 'render', 'tts'], [], files=lambda c: [*_long_inputs(c), *_long_data(c)]),
+        _st('gates', l_manual('long-form QA (factory/longform_qa.py) is run by the CTO on the delivered encode', 'CTO', ['qa_args for factory/longform_qa.py']), ['deliver']),
+        _st('review', l_manual('long-form review', 'CTO -> CEO -> owner', ['CTO sign-offs', 'CEO visual PASS', 'owner viewing']), ['gates', 'facts']),
+        _st('upload', s_upload, ['review'], ['upload']),
+    ],
 }
 STAGE = {k: {s['name']: s for s in v} for k, v in STAGES.items()}
 
 
+def _term(signum, frame): raise KeyboardInterrupt(f'signal {signum}')
+
+
 def main(argv=None):
+    import signal
+    signal.signal(signal.SIGTERM, _term)
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument('--channel', required=True, help='channel pack id under channels/ (no default)')
     a.add_argument('--episode', required=True, type=Path, help='episode spec JSON')
@@ -573,6 +770,9 @@ def main(argv=None):
         if args.stage != 'all' and args.stage not in names: raise Refusal(f'unknown stage {args.stage!r}; {ctx.format} stages: {names}')
         todo = ctx.stages if args.stage == 'all' else [STAGE[ctx.format][args.stage]]
         print(f'channel={ctx.channel["id"]} episode={ctx.spec["id"]} format={ctx.format} spec={rel(ctx.spec_path)} out={rel(ctx.out)}', flush=True)
+        if ctx.format == 'long' and ctx.spec.get('delivered'):
+            d = drift(ctx)
+            if d: print(f'  WARNING inputs differ from delivered original ({ctx.spec["delivered"]}): {d}', flush=True)
         if args.dry_run:
             for st in ctx.stages:
                 s, why = state(ctx, st) if ctx.out.exists() else (('pending' if not st['deps'] else 'blocked'), '')
