@@ -136,6 +136,43 @@ class LongForm(unittest.TestCase):
                            env=dict(os.environ, FACTORY_CHANNELS=str(self.root), FACTORY_OUT_ROOT=str(self.outroot)))
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr); self.assertIn('render      done', r.stdout)
 
+    def test_installed_render_dependencies_key_render_and_deliver(self):
+        def install(fx, versions, nested='1.0.0', version_file=True):
+            nm = fx / 'node_modules'
+            for n, v in versions.items():
+                (nm / n).mkdir(parents=True, exist_ok=True); (nm / n / 'package.json').write_text(json.dumps(dict(name=n, version=v)))
+            dep = nm / 'remotion/node_modules/tiny-dep'; dep.mkdir(parents=True, exist_ok=True)   # a transitive, nested dependency
+            dep.joinpath('package.json').write_text(json.dumps(dict(name='tiny-dep', version=nested)))
+            shell = nm / '.remotion/chrome-headless-shell'; b = shell / 'mac-arm64/chrome-headless-shell-mac-arm64'; b.mkdir(parents=True, exist_ok=True)
+            (b / 'chrome-headless-shell').write_bytes(b'bin'); os.utime(b / 'chrome-headless-shell', ns=(1, 1))
+            if version_file: (shell / 'VERSION').write_text('157')
+            elif (shell / 'VERSION').exists(): (shell / 'VERSION').unlink()
+            (fx / 'package.json').write_text('{"dependencies": {"remotion": "^4.0.0"}}')         # same package.json throughout
+            (fx / 'package-lock.json').write_text('{"lockfileVersion": 3}')                    # same lock throughout
+        pkgs = {'remotion': '4.0.538', '@remotion/renderer': '4.0.538', 'react': '18.3.1'}
+        real = self.tmp / 'compositor'; install(real, pkgs)
+        os.environ.update(FACTORY_CHANNELS=str(self.root), FACTORY_OUT_ROOT=str(self.outroot))
+        sys.path[:0] = [str(W), str(W / 'factory')]
+        import importlib, make as M
+        M = importlib.reload(M); M.DEP_ROOT = real; ctx = M.Ctx('myeotnyeon', str(self.spec)); names = [s['name'] for s in ctx.stages]
+        clone = M.l_root(ctx) / 'production/compositor'; install(clone, pkgs)
+        hashes = lambda: {n: M.input_hash(ctx, M.STAGE['long'][n]) for n in names}
+        changed = lambda a, b: {n for n in names if a[n] != b[n]}
+        base = hashes(); self.assertEqual(hashes(), base)                                    # unchanged: reuse
+        self.assertEqual(M.dep_identity(real), M.dep_identity(clone))
+        up = dict(pkgs, **{'@remotion/renderer': '4.0.539'}); install(real, up)               # npm i --no-save in the real tree
+        h1 = hashes(); self.assertEqual(changed(base, h1), {'inputs'})                        # re-clone first ...
+        install(clone, up); h2 = hashes(); self.assertEqual(changed(h1, h2), {'render', 'deliver'})  # ... then the clone re-renders
+        install(clone, up, nested='1.0.1'); h3 = hashes(); self.assertEqual(changed(h2, h3), {'render', 'deliver'})  # transitive change
+        install(clone, up, nested='1.0.1', version_file=False); self.assertIsNone(M.dep_identity(clone))
+        M.state = lambda c, st: ('done', '') if st['name'] != 'render' else M._state(c, st)
+        ctx.records.mkdir(parents=True, exist_ok=True)
+        (ctx.records / 'render.json').write_text(json.dumps(dict(stage='render', channel='myeotnyeon', status='done', input_hash=M.input_hash(ctx, M.STAGE['long']['render']), outputs={})))
+        self.assertEqual(M._state(ctx, M.STAGE['long']['render'])[0], 'stale')              # missing browser VERSION: no reuse
+        install(clone, up, nested='1.0.1')
+        (ctx.records / 'render.json').write_text(json.dumps(dict(stage='render', channel='myeotnyeon', status='done', input_hash=M.input_hash(ctx, M.STAGE['long']['render']), outputs={})))
+        self.assertEqual(M._state(ctx, M.STAGE['long']['render'])[0], 'done')
+
     def test_drift_warning(self):
         code, log = self.make('myeotnyeon', 'inputs')
         self.assertIn('inputs differ from delivered original', log)          # Fix2Stage/Rebuilt are newer than the delivered picture
