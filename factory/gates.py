@@ -22,15 +22,37 @@ def decode(v,start=0,end=None,width=270):
     out,_=cmd(['ffmpeg','-v','error','-i',v,'-vf',filt,'-vsync','0','-pix_fmt','rgb24','-f','rawvideo','-'])
     return np.frombuffer(out,np.uint8).reshape(-1,width*16//9,width,3)
 
-def number_gate(n,q,props,ledger=None,video_id=None):
+UNNUMBERED_LINE=re.compile(r'(?m)^번호 미배정(?:\.|\s*$)')
+def unnumbered_ok(x,pkg=None):
+    """A ledger record may lack `no` only for the deliberately unnumbered std format (q018/q020, 11-07):
+    published/scheduled with a video_id, and its upload/pkg/<qid>_std/meta.txt has a line starting '번호 미배정'."""
+    if not re.fullmatch(r'q\d{3}',str(x.get('qid',''))):return False,f'qid {x.get("qid")!r} is not qNNN'
+    if x.get('state') not in ('published','scheduled') or not x.get('video_id'):return False,'unnumbered record needs state published/scheduled and a video_id'
+    meta=(W/'upload/pkg' if pkg is None else Path(pkg))/f"{x['qid']}_std"/'meta.txt'
+    if not meta.is_file() or not UNNUMBERED_LINE.search(meta.read_text()):return False,f'no {x["qid"]}_std/meta.txt line declaring 번호 미배정'
+    return True,'unnumbered std package'
+
+def number_gate(n,q,props,ledger=None,video_id=None,pkg=None):
     ledger=load(W/'upload/ledger.json') if ledger is None else ledger
-    used=[x for x in ledger['entries'] if x['no']==n]
+    entries=ledger['entries'];malformed=[];unnumbered=[]
+    for x in entries:
+        if 'no' in x:
+            if type(x['no']) is not int:malformed.append(dict(qid=x.get('qid'),no=x['no'],reason='no must be an integer'))
+            continue
+        ok,why=unnumbered_ok(x,pkg);row=dict(qid=x.get('qid'),video_id=x.get('video_id'),accepted=ok,reason=why)
+        unnumbered.append(row)
+        if not ok:malformed.append(row)
+    for qid in sorted({u['qid'] for u in unnumbered if u['accepted']}):
+        if sum(u['qid']==qid for u in unnumbered)>1:malformed.append(dict(qid=qid,reason='more than one unnumbered record for this qid'))
+    if malformed:
+        return gate(False,dict(requested=n,qid=q,reason='ledger has a missing/invalid number that is not one declared unnumbered std upload per qid',malformed=malformed))
+    used=[x for x in ledger['entries'] if x.get('no')==n]
     conflicts=[x for x in used if not (
         x['state']=='reserved' and x['qid']==q or
         x['state'] in ('published','scheduled') and x['qid']==q and
         video_id is not None and x.get('video_id')==video_id)]
     equal=all(props.get(k)==n for k in ['badge','endCard','cover'])
-    return gate(not conflicts and equal,dict(requested=n,qid=q,video_id=video_id,ledger_matches=used,conflicts=conflicts,rendered_props=props,method='Free or same-qid reservation; published/scheduled require identical known video_id. Read-only; no number consumed.'))
+    return gate(not conflicts and equal,dict(requested=n,qid=q,video_id=video_id,ledger_matches=used,conflicts=conflicts,unnumbered=unnumbered,rendered_props=props,method='Free or same-qid reservation; published/scheduled require identical known video_id. Read-only; no number consumed.'))
 def title_gate(text):
     m=re.search(r'\[제목\]\s*\n([^\n]+)',text);title=m[1].strip() if m else ''
     ok=bool(title) and len(title)<=100 and not re.search(r'형량\s*퀴즈\s*#\d+\s*·',title) and bool(re.search(r'(?:#형량퀴즈\s+)?#몇년나옴$',title))
