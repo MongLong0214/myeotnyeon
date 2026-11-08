@@ -1,6 +1,0 @@
-{
-  "channel": "myeotnyeon",
-  "id": "lf3_heist_plan",
-  "format": "long",
-  "notes": "Long-form is a single manual placeholder in make.py until the next slice; LF3 is rendered by its own scripts in production/lf_toon/lf3_heist."
-}
