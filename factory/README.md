@@ -1,4 +1,5 @@
 # Shorts factory v2 (offline)
+채널 팩 CLI: `factory/make.py --channel <id> --episode channels/<id>/episodes/<eid>.json --stage <name|all>` — 설계·감사는 [FACTORY_DESIGN.md](FACTORY_DESIGN.md). 출력은 `out/factory/`, `upload/pkg/`에 쓰지 않는다.
 `./factory/short.py q013 --no 16` — 같은 qid 예약은 PASS, 타 qid 예약·타 영상의 발행/예약 발행 번호는 FAIL.
 `./factory/short.py q014 --no 15 --video-id S-eU5rbP9yg` — 알려진 동일 영상의 재빌드.
 `./factory/short.py q011 --no 99 --dry-number` — 신규 hero·전체 M1 음성·v52 화면을 만드는 업로드 금지 테스트.

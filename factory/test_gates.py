@@ -19,9 +19,13 @@ class Gates(unittest.TestCase):
                 seal(second,dict(ready=False,gates={'build':dict(status='FAIL')}))
                 self.assertFalse((second/'READY').exists())
     def test_reservation_owner_and_published_video_identity(self):
+        # Reservation semantics must not depend on today's mutable upload ledger.
+        ledger=dict(entries=[dict(no=13,qid='q013',state='published',video_id='old13'),
+                             dict(no=15,qid='q014',state='published',video_id='old15'),
+                             dict(no=16,qid='q013',state='reserved')])
         for n,q in [(13,'q013'),(15,'q014'),(16,'q014')]:
-            self.assertEqual(number_gate(n,q,dict(badge=n,endCard=n,cover=n))['status'],'FAIL')
-        self.assertEqual(number_gate(16,'q013',dict(badge=16,endCard=16,cover=16))['status'],'PASS')
+            self.assertEqual(number_gate(n,q,dict(badge=n,endCard=n,cover=n),ledger=ledger)['status'],'FAIL')
+        self.assertEqual(number_gate(16,'q013',dict(badge=16,endCard=16,cover=16),ledger=ledger)['status'],'PASS')
         for state in ('published','scheduled'):
             ledger=dict(entries=[dict(no=15,qid='q014',state=state,video_id='same')])
             for identity,expected in [(None,'FAIL'),('other','FAIL'),('same','PASS')]:
