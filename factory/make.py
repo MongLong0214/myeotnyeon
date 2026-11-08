@@ -215,7 +215,8 @@ def input_hash(ctx, st):
     per_stage = ('commands', 'outputs', 'rewritten')  # only this stage's entry counts
     spec = {k: v for k, v in ctx.spec.items() if k not in ('notes', *per_stage)}
     spec.update({k: ctx.spec.get(k, {}).get(st['name']) for k in per_stage})
-    return jhash(dict(stage=st['name'], channel=ctx.channel['id'], cfg=cfg, spec=spec, deps=deps, code=code))
+    ident = dep_identity(st['deps_identity'](ctx)) if st.get('deps_identity') else None
+    return jhash(dict(stage=st['name'], channel=ctx.channel['id'], cfg=cfg, spec=spec, deps=deps, code=code, render_deps=ident))
 
 
 def state(ctx, st):
@@ -233,6 +234,8 @@ def _state(ctx, st):
     if r.get('channel') != ctx.channel['id']: raise Refusal(f'record {st["name"]} belongs to channel {r.get("channel")}')
     if r['status'] != 'done':
         return r['status'], r.get('reason', '')
+    if st.get('deps_identity') and dep_identity(st['deps_identity'](ctx)) is None:
+        return 'stale', 'installed render dependencies cannot be identified (lock, browser VERSION or binary missing); never reused'
     if r['input_hash'] != input_hash(ctx, st): return 'stale', 'inputs changed'
     for f, h in r['outputs'].items():
         p = ctx.out / f
@@ -719,6 +722,24 @@ def _long_engine(ctx):
     return [*_tree(W / 'production/lf_toon/src', CODE_EXT), *_tree(W / 'production/compositor/src/v4', CODE_EXT),
             W / 'production/compositor/src/v4spike/chromium.sh', W / 'production/compositor/package.json']
 def _long_render(ctx): return [*_long_inputs(ctx), *_long_engine(ctx), *_long_data(ctx)]
+DEP_ROOT = W / 'production/compositor'
+SHELL = 'node_modules/.remotion/chrome-headless-shell'
+def dep_identity(root=None):
+    """Content identity of an installed compositor: package-lock.json + every installed package.json
+    (name, version, resolved, integrity; transitives and nested node_modules included) + the headless
+    browser's VERSION and binary size/mtime. None (= never reuse) when the lock, VERSION or binary is missing."""
+    root = Path(root or DEP_ROOT); lockf = root / 'package-lock.json'
+    shell = root / SHELL; binary = shell / 'mac-arm64/chrome-headless-shell-mac-arm64/chrome-headless-shell'
+    if not (lockf.is_file() and (shell / 'VERSION').is_file() and binary.is_file()): return None
+    rows = []
+    for dirpath, dirs, names in os.walk(root / 'node_modules'):
+        d = Path(dirpath); parent = d.parent
+        if 'package.json' in names and (parent.name == 'node_modules' or (parent.name.startswith('@') and parent.parent.name == 'node_modules')):
+            try: pj = load(d / 'package.json')
+            except ValueError: return None
+            rows.append((str(d.relative_to(root)), pj.get('name'), pj.get('version'), pj.get('_resolved'), pj.get('_integrity')))
+    st_ = binary.stat()
+    return jhash(dict(lock=sha(lockf), packages=sorted(rows, key=str), shell=(shell / 'VERSION').read_text().strip(), binary=(st_.st_size, st_.st_mtime_ns)))
 STAGES = {
     'short': [
         _st('spec', s_spec, [], ['sources', 'red_lines', 'formats'], files=_registry_files),
@@ -735,12 +756,12 @@ STAGES = {
         _st('upload', s_upload, ['package'], ['upload']),
     ],
     'long': [
-        _st('inputs', l_inputs, [], ['voice'], files=lambda c: [*_long_inputs(c), *_long_engine(c), *_long_data(c)]),
+        dict(_st('inputs', l_inputs, [], ['voice'], files=lambda c: [*_long_inputs(c), *_long_engine(c), *_long_data(c)]), deps_identity=lambda c: DEP_ROOT),
         _st('facts', l_facts, ['inputs'], ['facts'], files=lambda c: [W / c.spec['facts']]),
         _st('tts', l_tts, ['inputs'], ['voice'], files=lambda c: [W / c.spec['narration']['source']]),
         _st('captions', l_cmd('captions'), ['inputs', 'tts'], ['subtitle'], [HERE / 'lib/captions.py'], files=lambda c: [*_long_inputs(c), *_long_data(c)]),
-        _st('render', l_cmd('render'), ['inputs', 'captions'], ['art'], files=_long_render),
-        _st('deliver', l_cmd('deliver'), ['inputs', 'render', 'tts'], [], files=lambda c: [*_long_inputs(c), *_long_data(c)]),
+        dict(_st('render', l_cmd('render'), ['inputs', 'captions'], ['art'], files=_long_render), deps_identity=lambda c: l_root(c) / 'production/compositor'),
+        dict(_st('deliver', l_cmd('deliver'), ['inputs', 'render', 'tts'], [], files=lambda c: [*_long_inputs(c), *_long_data(c)]), deps_identity=lambda c: l_root(c) / 'production/compositor'),
         _st('gates', l_manual('long-form QA (factory/longform_qa.py) is run by the CTO on the delivered encode', 'CTO', ['qa_args for factory/longform_qa.py']), ['deliver']),
         _st('review', l_manual('long-form review', 'CTO -> CEO -> owner', ['CTO sign-offs', 'CEO visual PASS', 'owner viewing']), ['gates', 'facts']),
         _st('upload', s_upload, ['review'], ['upload']),
