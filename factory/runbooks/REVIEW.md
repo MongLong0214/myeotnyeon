@@ -1,0 +1,32 @@
+# REVIEW — fixed checklist, no taste
+
+Input: `upload/pkg/<id>_B/` after BUILD passed. Output: `upload/pkg/<id>_B/review.json`. You do not judge whether the
+video is "good"; you answer fixed questions with frame numbers. Numbers were already checked by the builder.
+
+## Read, in this order
+1. `shorts_checks.md` — every row must say PASS (BUILD guarantees it). Copy `metrics` into review.json.
+2. `gate/gate.md` — note the non-PASS rows listed under "Non-blocking items for REVIEW.md".
+3. `sheet_1fps.jpg` — one tile per second, labelled `t s / frame`. Open it with the image viewer (Read tool).
+4. `gate/subtitle_breaks.md` and `cues.md`.
+
+## Answer each question: `"no"`, or `"yes"` + the tile times (e.g. `["3.5s", "12.5s"]`)
+| id | question (look at sheet_1fps.jpg) |
+|---|---|
+| R1 | Is any face missing eyes, nose or mouth? |
+| R2 | Is any text cut by the frame edge or covered by another element? |
+| R3 | Does the big hook text (first tile) cover a face? |
+| R4 | Is any card (paper, bubble, stamp, calendar, tally) blank or showing a different number than the subtitle under it? |
+| R5 | Does a person appear smaller than about a third of the tile height in a tile without a card? |
+| R6 | Do two tiles in a row look the same (same background, same pose)? Count them. |
+| R7 | Does the answer card show the same sentence as `meta.txt` and the quiz answer? |
+| R8 | Does any subtitle line start with a particle or a split number (`건`, `을`, `,000`)? (subtitle_breaks.md) |
+| R9 | For each non-blocking gate row: copy its id and the frames it lists. |
+
+## Verdict rule (mechanical)
+- Any "yes" on R1-R5, R7, R8 → `"verdict": "FAIL"`, list the tiles, send to the coordinator. Do not fix by hand.
+- R6 count ≥ 3 → FAIL. Otherwise PASS.
+- review.json shape: `{"id": "<id>", "metrics": {...}, "answers": {"R1": "no", ...}, "gate_review": [...], "verdict": "PASS"}`.
+
+## Never do
+- Never write "looks fine" or a score. Never clear a gate REVIEW item without its frame numbers.
+- Never call a frame-sheet read "watched the video". Say "1 fps sheet read".

@@ -53,7 +53,10 @@ def ja_chunks(t, mx=JA_MAX):
     for b in bunsetsu(t):  # a unit never starts with small kana / punctuation
         if units and b[0] in NOSTART: units[-1] += b
         else: units.append(b)
-    return balance(units, mx)
+    for i in range(len(units) - 1):  # an opening bracket never ends a line
+        while units[i] and units[i][-1] in '「『（(':
+            units[i + 1] = units[i][-1] + units[i + 1]; units[i] = units[i][:-1]
+    return balance([u for u in units if u], mx)
 def chunks(t, L): return en_chunks(t) if L == 'en' else ja_chunks(t)
 def check(ch, L):
     bad = []

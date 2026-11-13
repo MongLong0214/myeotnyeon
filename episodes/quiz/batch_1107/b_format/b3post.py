@@ -42,6 +42,22 @@ for i, u in enumerate(U):
         cue = dict(start_s=round(starts[k], 3), end_s=round(e, 3), text=x, parent=u['id'])
         if u.get('emphasis') and u['emphasis'] in x: cue['emphasis'] = u['emphasis']
         subs.append(cue)
+if L != 'ko':  # en/ja: a phrase cue shorter than 0.8 s joins its neighbour of the same line as a 2-line cue
+    MIN = .8
+    def short(i): return subs[i]['end_s'] - subs[i]['start_s'] < MIN
+    i = 0
+    while i < len(subs):
+        if short(i):
+            nb = [j for j in (i - 1, i + 1) if 0 <= j < len(subs) and subs[j]['parent'] == subs[i]['parent']
+                  and subs[j]['text'].count('\n') + subs[i]['text'].count('\n') < 1]
+            if nb:
+                j = min(nb, key=lambda j: subs[j]['end_s'] - subs[j]['start_s']); a, b = sorted((i, j))
+                m = dict(subs[a], end_s=subs[b]['end_s'], text=subs[a]['text'] + '\n' + subs[b]['text'])
+                if subs[b].get('emphasis') and not m.get('emphasis'): m['emphasis'] = subs[b]['emphasis']
+                subs[a:b + 1] = [m]; i = a; continue
+            nxt = subs[i + 1]['start_s'] if i + 1 < len(subs) else c['n'] / 30
+            subs[i]['end_s'] = round(min(subs[i]['start_s'] + MIN + .02, nxt), 3)
+        i += 1
 c['subtitles'] = subs
 (P / 'case.json').write_text(json.dumps(c, ensure_ascii=False, indent=1))
 print('B3 cues', len(subs), 'max chars', max(len(s['text']) for s in subs), 'shortest', round(min(s['end_s'] - s['start_s'] for s in subs), 2))

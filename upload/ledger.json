@@ -594,6 +594,29 @@
     "coordinator 2026-11-13: q041 video_v2 replaces i8Quq6xq2mc"
    ],
    "recorded_at": "2026-11-13T18:49:13+09:00"
+  },
+  {
+   "qid": "q044",
+   "pkg": "q044_B",
+   "channel": "myeotnyeon",
+   "video_id": "miHCdIHhB80",
+   "state": "scheduled",
+   "date": "2026-11-23T19:00:00+09:00",
+   "publish_at": "2026-11-23T19:00:00+09:00",
+   "evidence": [],
+   "recorded_at": "2026-11-13T18:57:55+09:00"
+  },
+  {
+   "qid": "en001",
+   "pkg": "en001_B",
+   "channel": "guessthesentence",
+   "video_id": "SPtzHJRqAyk",
+   "state": "replaced",
+   "date": "2026-11-14T09:00:00+09:00",
+   "publish_at": "2026-11-14T09:00:00+09:00",
+   "evidence": [],
+   "recorded_at": "2026-11-13T19:16:35+09:00",
+   "note": "held private 11-13 by CEO order pending review; not deleted"
   }
  ]
 }

@@ -11,7 +11,7 @@ import {Actor,talkTrack} from './look/BActing';
 import {Stage,CAM0,type LightKey} from './look/BLook';
 import {Actor2} from './look/v2/Actor2';
 import {talkTrack2,LIPDATA,type Track2} from './look/v2/Lip';
-import {useStr,str,em,localeOf} from './i18n';
+import {useStr,str,em,localeOf,LocaleCtx} from './i18n';
 // opt-in look layer (spec "look":"full"): every B3 character becomes a lit, sprung Actor and every shot sits in a Stage
 type LookC={on:boolean;v2?:boolean;light:LightKey;track?:{from:number;v:any[]};track2?:Track2};
 const LookCtx=React.createContext<LookC>({on:false,light:'court'});
@@ -20,7 +20,7 @@ const P3:React.FC<WhoP>=(o)=>{const L=React.useContext(LookCtx);if(!L.on)return 
  const base=(r:any,f:number)=>{r.hands=[[-78,-118],[78,-118]];o.pose?.(r,f);};
  if(L.v2)return <Actor2 look={o.look} x={o.x} y={o.y} s={o.s} expr={o.expr} eye={o.eye} ik={o.ik} pose={base} light={L.light} seed={Math.round((o.phase??0)*7)} weight={4} talk={o.talk?L.track2:undefined} springs={{props:null}} shade={o.s<2}/>;
  return <Actor look={o.look} x={o.x} y={o.y} s={o.s} expr={o.expr} eye={o.eye} ik={o.ik} pose={base} light={L.light} seed={Math.round((o.phase??0)*7)} weight={4} talk={o.talk?L.track:undefined} springs={{props:null}}/>;};
-const LIGHT_OF:Record<string,LightKey>={bank:'court',scan:'homeNight',voucher:'homeNight',busargue:'court',glare:'nightStreet',printshop:'homeNight',receipt:'courtDark',salt:'street',saltwork:'street',bus:'court',cab:'nightStreet',soju:'nightStreet',chase:'nightStreet',forge:'homeNight',flee:'nightStreet',plane:'street',bb:'street',dog:'cell',kettle:'homeNight',phonecall:'courtDark',fire:'street',helmets:'courtDark',taxi:'nightStreet',deal:'street',kick:'nightStreet',motel:'homeNight',trip:'nightStreet',river:'nightStreet',cell:'cell',tv:'cell',judge:'courtDark',prosecutor:'court',react:'street',memorial:'street',cctv:'nightStreet'};
+const LIGHT_OF:Record<string,LightKey>={holiday:'homeNight',yard:'nightStreet',pledge:'court',factory:'street',bank:'court',scan:'homeNight',voucher:'homeNight',busargue:'court',glare:'nightStreet',printshop:'homeNight',receipt:'courtDark',salt:'street',saltwork:'street',bus:'court',cab:'nightStreet',soju:'nightStreet',chase:'nightStreet',forge:'homeNight',flee:'nightStreet',plane:'street',bb:'street',dog:'cell',kettle:'homeNight',phonecall:'courtDark',fire:'street',helmets:'courtDark',taxi:'nightStreet',deal:'street',kick:'nightStreet',motel:'homeNight',trip:'nightStreet',river:'nightStreet',cell:'cell',tv:'cell',judge:'courtDark',prosecutor:'court',react:'street',memorial:'street',cctv:'nightStreet'};
 import {MemorialShot} from './Q021';
 import {Car,WHEEL,DRIVER,driverPose,Street,Watch} from './Q023';
 
@@ -64,9 +64,9 @@ const Cake:React.FC<P>=({t,dur,i})=>{const f=useCurrentFrame();return <AbsoluteF
 const DESK=[['#C9B79A','#8A6A4E'],['#9FB7C9','#4E6A8A'],['#C9A3A3','#7A4E4E'],['#A9C9A3','#4E7A52'],['#C9C29F','#7A704E']];
 const PaperShot:React.FC<P>=({t,dur,p,i})=><AbsoluteFill><Bg c={DESK[i%5][0]}/><Cam t={t} dur={dur} i={i}><svg width={W} height={H} style={{position:'absolute'}} {...S}><path d="M0 1050H1080V1920H0Z" fill={DESK[i%5][1]} strokeWidth={8}/></svg>
  <Paper x={540} y={760} w={700} h={520} lines={p.lines as string[]} size={(p.size as number)??90} rot={-3+2*Math.sin(t*.08)} stack={2}/></Cam></AbsoluteFill>;
-const StampShot:React.FC<P>=({t,dur,p,i})=>{const at=6,sp=t>=at?Math.min(1,(t-at)/4):0;return <AbsoluteFill><Bg c={DESK[(i+2)%5][0]}/><Cam t={t} dur={dur} i={i}><svg width={W} height={H} style={{position:'absolute'}} {...S}><path d="M0 1050H1080V1920H0Z" fill={DESK[(i+2)%5][1]} strokeWidth={8}/></svg>
+const StampShot:React.FC<P>=({t,dur,p,i})=>{const L_=React.useContext(LocaleCtx),at=6,sp=t>=at?Math.min(1,(t-at)/4):0;return <AbsoluteFill><Bg c={DESK[(i+2)%5][0]}/><Cam t={t} dur={dur} i={i}><svg width={W} height={H} style={{position:'absolute'}} {...S}><path d="M0 1050H1080V1920H0Z" fill={DESK[(i+2)%5][1]} strokeWidth={8}/></svg>
  <Paper x={540} y={760} w={720} h={520} lines={p.lines as string[]} size={(p.size as number)??90} rot={-2} stack={2}/>
- {t>=at&&<svg width={W} height={H} style={{position:'absolute'}}><g transform={`translate(560 860) rotate(-12) scale(${2.2-1.2*sp})`} opacity={sp}><rect x={-190} y={-80} width={380} height={160} rx={18} fill="none" stroke={RED} strokeWidth={16}/><text y={44} textAnchor="middle" fontFamily="Quiet Sans" fontWeight={800} fontSize={120} fill={RED}>{p.stamp as string}</text></g></svg>}
+ {t>=at&&<svg width={W} height={H} style={{position:'absolute'}}><g transform={`translate(560 860) rotate(-12) scale(${2.2-1.2*sp})`} opacity={sp}><rect x={-190} y={-80} width={380} height={160} rx={18} fill="none" stroke={RED} strokeWidth={16}/><text y={44} textAnchor="middle" fontFamily="Quiet Sans" fontWeight={800} fontSize={L_==='ko'?120:Math.min(120,Math.floor(340/Math.max(1,em(L_,String(p.stamp)))))} fill={RED}>{p.stamp as string}</text></g></svg>}
  <Burst x={560} y={860} t={t-at} s={1.8}/></Cam></AbsoluteFill>;};
 const JudgeShot:React.FC<P>=({t,dur,i})=>{const lean=kf(t,[[0,0],[10,1]]);return <AbsoluteFill><CourtBackground dark/><Cam t={t} dur={dur} i={i} origin="50% 35%">
  <P3 look="judge" x={540} y={1990} s={2.5} expr="serious" phase={.3} eye={[0,-2+5*lean]} pose={(r)=>{r.head=-5*lean+1.5*Math.sin(t*.3);r.torso=-3*lean;}}/></Cam></AbsoluteFill>;};
@@ -443,6 +443,72 @@ export const BankStage:React.FC<{s:number}>=({s})=>{
   <P3 look="suit" x={360} y={1560} s={1.2} expr="smug" phase={.2} eye={[18,-4]} pose={(r)=>{r.torso=-2;r.hands=[[-170,-260],[240,-360+30*stamp]];r.handProps=[{pose:'open'},{pose:'fist'}];r.head=3*Math.sin(T*.08);}}/>
  </AbsoluteFill></AbsoluteFill>;
 };
+// ---- closed factory gate at dusk: silhouettes of workers with blank-faced protest signs behind the bars; an executive in front waves it away. No logos. ----
+export const FactoryStage:React.FC<{s:number}>=({s})=>{
+ const f=useCurrentFrame(),T=s+900,wave=Math.sin(T*.4),bob=(k:number)=>22*Math.sin(T*.32+k*1.3);
+ return <AbsoluteFill style={{overflow:'hidden'}}><AbsoluteFill style={{transform:`translate(${24*Math.sin(s*.07)}px,${10*Math.sin(s*.05)}px) rotate(${1.1*Math.sin(s*.05)}deg) scale(${1.08+.05*Math.sin(s*.06)})`,transformOrigin:'50% 50%'}}>
+  <Bg c="#3A2E3A" c2="#6A4E58"/>
+  <svg width={W} height={H} style={{position:'absolute'}} {...S}>
+   <defs><linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#5A4A6E"/><stop offset="1" stopColor="#E89A6A"/></linearGradient></defs>
+   <rect width={W} height={1240} fill="url(#dusk)" stroke="none"/>
+   <path d="M80 1240V560L280 470V560L480 470V560L680 470V560H1000V1240Z" fill="#4A4652" strokeWidth={8}/><rect x={820} y={460} width={60} height={100} fill="#4A4652" strokeWidth={8}/>
+   {[0,1,2,3,4].map(k=>{const x=170+k*180,y=1030+bob(k);return <g key={k} opacity={.75}><circle cx={x} cy={y-120} r={36} fill="#2A2630" stroke="none"/><path d={`M${x-46} ${y+40}Q${x} ${y-110} ${x+46} ${y+40}Z`} fill="#2A2630" stroke="none"/><g transform={`translate(${x} ${y-250+bob(k+2)}) rotate(${8*Math.sin(T*.3+k)})`}><path d="M0 60V130" stroke="#6A5A48" strokeWidth={8}/><rect x={-70} y={-10} width={140} height={74} rx={6} fill="#F4F1E6" strokeWidth={5}/><text y={40} textAnchor="middle" fontFamily="Quiet Sans" fontWeight={900} fontSize={34} fill="#C9302C" stroke="none">{['임금','퇴직금','임금','체불','퇴직금'][k]}</text></g></g>;})}
+   {Array.from({length:12}).map((_,k)=><path key={k} d={`M${60+k*88} 760V1240`} stroke="#2A2E36" strokeWidth={14}/>)}<path d="M40 800H1040M40 1200H1040" stroke="#2A2E36" strokeWidth={16}/>
+   <path d="M0 1240H1080V1920H0Z" fill="#3A3640"/><path d="M0 1240H1080" strokeWidth={9}/>
+  </svg>
+  <P3 look="chair" x={560} y={1900} s={2.0} expr="smug" phase={.2} eye={[-8,0]} pose={(r)=>{r.torso=2*wave;r.hands=[[-170,-170+20*wave],[150,-160]];r.handProps=[{pose:'open'},{pose:'relaxed'}];r.head=-4+4*wave;}}/>
+ </AbsoluteFill></AbsoluteFill>;
+};
+// ---- office meeting room: a senior executive slams the table and pushes a "resignation pledge" sheet at a junior employee. Words only, no blows. ----
+export const PledgeStage:React.FC<{s:number}>=({s})=>{
+ const f=useCurrentFrame(),T=s+900,slam=Math.max(0,Math.sin(T*.45)),push=s<0?kf(s,[[-70,0],[-20,1]]):1;
+ return <AbsoluteFill style={{overflow:'hidden'}}><AbsoluteFill style={{transform:`translate(${(slam>.9?6:0)*Math.sin(f*3)+16*Math.sin(s*.06)}px,${8*Math.sin(s*.05)}px) rotate(${.8*Math.sin(s*.04)}deg) scale(${1.07+.04*Math.sin(s*.05)})`,transformOrigin:'50% 55%'}}>
+  <Bg c="#2A3340" c2="#46566A"/>
+  <svg width={W} height={H} style={{position:'absolute'}} {...S}>
+   <path d="M0 0H1080V1240H0Z" fill="#CFC8BC"/>
+   <rect x={600} y={500} width={380} height={300} rx={10} fill="#E8EEF2" strokeWidth={8}/>{[0,1,2].map(k=><path key={k} d={`M640 ${570+k*70}H${700+((T*4+k*60)%240)}`} stroke="#8A9AAA" strokeWidth={14}/>)}
+   <rect x={90} y={520} width={300} height={200} rx={10} fill="#7A8A6A" strokeWidth={8}/><path d="M120 680L190 600L250 650L300 590L360 680Z" fill="#5A6A4A" strokeWidth={5}/>
+   <path d="M0 1120H1080V1240H0Z" fill="#6A4E38" strokeWidth={8}/><path d="M0 1240H1080V1920H0Z" fill="#3A4048"/>
+   <g transform={`translate(${640+160*push} ${940+10*Math.sin(T*.3)}) rotate(${-8+4*Math.sin(T*.2)}) scale(1.35)`}><rect x={-110} y={-70} width={220} height={140} rx={6} fill="#FFFFFF" strokeWidth={6}/><text y={-14} textAnchor="middle" fontFamily="Quiet Sans" fontWeight={900} fontSize={42} fill={INK} stroke="none">사직 각서</text><path d="M-80 26H80M-80 50H40" stroke="#B4A58C" strokeWidth={6}/></g>
+   <g transform={`translate(860 ${580-12*slam}) scale(${.7+.2*slam})`} opacity={.4+.6*slam}><path d="M-120 -60L-80 -100L-30 -70L20 -110L70 -70L120 -95L130 -30L170 0L120 30L130 90L60 70L20 110L-30 70L-90 95L-100 30L-150 10Z" fill="#FFD45A" strokeWidth={7}/><text y={20} textAnchor="middle" fontFamily="Quiet Sans" fontWeight={900} fontSize={70} fill="#C9302C" stroke="none">#@%!</text></g>
+  </svg>
+  <P3 look="passenger" x={900} y={2050} s={1.25} expr={slam>.6?'scared':'concern'} phase={.5} eye={[-14,0]} pose={(r)=>{r.torso=5+3*slam;r.hands=[[-150,-230],[40,-220]];r.handProps=[{pose:'open'},{pose:'open'}];r.head=5;}}/>
+  <P3 look="official" x={360} y={1900} s={2.0} expr="angry" phase={.2} eye={[16,0]} pose={(r)=>{r.torso=-4-5*slam;r.hands=[[-130,-170],[170,-150+40*slam]];r.handProps=[{pose:'fist'},{pose:'open'}];r.head=-3+4*slam;}}/>
+ </AbsoluteFill></AbsoluteFill>;
+};
+// ---- night backyard (grave): an empty wire trap with a fish plate and an unlit gas torch on a stool. No animal and no flame are ever shown. ----
+export const YardStage:React.FC<{s:number}>=({s})=>{
+ const f=useCurrentFrame(),T=s+900,sway=Math.sin(T*.06);
+ return <AbsoluteFill style={{overflow:'hidden'}}><AbsoluteFill style={{transform:`translate(${14*Math.sin(s*.05)}px,${7*Math.sin(s*.04)}px) rotate(${.7*Math.sin(s*.035)}deg) scale(${1.07+.04*Math.sin(s*.05)})`,transformOrigin:'50% 50%'}}>
+  <Bg c="#141A26" c2="#2A3448"/>
+  <svg width={W} height={H} style={{position:'absolute'}} {...S}>
+   <rect width={W} height={1240} fill="#1E2638" stroke="none"/><circle cx={900} cy={560} r={46} fill="#E8E4D0" stroke="none" opacity={.8}/>
+   {Array.from({length:9}).map((_,k)=><path key={k} d={`M${40+k*125} 1240V${760+10*Math.sin(k)}`} stroke="#4A3A2C" strokeWidth={34}/>)}<path d="M0 840H1080M0 1080H1080" stroke="#3A2E24" strokeWidth={18}/>
+   {[0,1,2].map(k=><path key={k} d={`M${600+k*140} 1240q${10*sway} -60 ${20+8*sway} -120`} stroke="#3E5A3A" strokeWidth={10} fill="none"/>)}
+   <path d="M0 1240H1080V1920H0Z" fill="#2E3426"/><path d="M0 1240H1080" strokeWidth={9}/>
+   <g transform="translate(790 1000) scale(1.25)"><rect x={-170} y={-120} width={340} height={170} fill="none" stroke="#9AA3AE" strokeWidth={8}/>{Array.from({length:8}).map((_,k)=><path key={k} d={`M${-170+k*48} -120V50`} stroke="#9AA3AE" strokeWidth={4}/>)}{[0,1,2].map(k=><path key={k} d={`M-170 ${-80+k*45}H170`} stroke="#9AA3AE" strokeWidth={4}/>)}<path d={`M170 -120L${230+6*sway} -40`} stroke="#9AA3AE" strokeWidth={8}/><ellipse cx={40} cy={30} rx={60} ry={14} fill="#D8D4C8" strokeWidth={5}/><path d="M10 26q30 -14 60 0l10 -8v16z" fill="#8AA0B0" strokeWidth={4}/></g>
+   <g transform="translate(940 640) scale(1.3)"><rect x={-60} y={0} width={120} height={20} fill="#6A4E38" strokeWidth={6}/><path d="M-50 20V120M50 20V120" stroke="#6A4E38" strokeWidth={10}/><rect x={-20} y={-90} width={40} height={90} rx={8} fill="#C9302C" strokeWidth={5}/><path d="M-6 -90V-120H30" stroke="#555" strokeWidth={10} fill="none"/></g>
+  </svg>
+  <P3 look="driver" x={280} y={2010} s={1.75} expr="serious" phase={.2} eye={[14,0]} pose={(r)=>{r.torso=2*sway;r.hands=[[-160,-150],[150,-150]];r.handProps=[{pose:'relaxed'},{pose:'relaxed'}];r.head=-2+3*sway;}}/>
+ </AbsoluteFill></AbsoluteFill>;
+};
+const PHONE_IN_HAND=<g stroke="#1E1712" strokeWidth={5}><rect x={-26} y={-90} width={52} height={96} rx={10} fill="#2A2F3A"/><rect x={-18} y={-80} width={36} height={70} rx={4} fill="#9FC3D9"/></g>;
+// ---- holiday living room: a middle-aged son yells into a phone, a towel round his neck; his elderly mother reaches out to stop him. No blow is drawn. ----
+export const HolidayStage:React.FC<{s:number}>=({s})=>{
+ const f=useCurrentFrame(),T=s+900,yell=.5+.5*Math.sin(T*.5),fan=(T*.6)%(Math.PI*2);
+ return <AbsoluteFill style={{overflow:'hidden'}}><AbsoluteFill style={{transform:`translate(${14*Math.sin(s*.06)}px,${7*Math.sin(s*.05)}px) rotate(${.8*Math.sin(s*.04)}deg) scale(${1.07+.04*Math.sin(s*.05)})`,transformOrigin:'50% 50%'}}>
+  <Bg c="#3A2E26" c2="#6A5442"/>
+  <svg width={W} height={H} style={{position:'absolute'}} {...S}>
+   <path d="M0 0H1080V1240H0Z" fill="#E6D6B8"/>{Array.from({length:6}).map((_,k)=><path key={k} d={`M${k*200} 0V1240`} stroke="#D8C6A4" strokeWidth={6}/>)}
+   <rect x={640} y={520} width={300} height={220} rx={8} fill="#F4EBD3" strokeWidth={8}/><text x={790} y={650} textAnchor="middle" fontFamily="Quiet Sans" fontWeight={900} fontSize={60} fill="#C9302C" stroke="none">추석</text>
+   <g transform="translate(980 1060)"><path d="M0 160V20" stroke="#555" strokeWidth={14}/><circle cy={0} r={78} fill="none" stroke="#7A8A9A" strokeWidth={10}/>{[0,1,2].map(k=><path key={k} d={`M0 0L${60*Math.cos(fan+k*2.09)} ${60*Math.sin(fan+k*2.09)}`} stroke="#9AB0C4" strokeWidth={16}/>)}</g>
+   <path d="M0 1240H1080V1920H0Z" fill="#8A6A4E"/><path d="M0 1240H1080" strokeWidth={9}/>
+   <g transform="translate(560 1330)"><rect x={-220} y={-30} width={440} height={60} rx={10} fill="#6A4E38" strokeWidth={6}/><g transform={`translate(260 -560) rotate(${-6+2*Math.sin(T*.2)}) scale(1.3)`}><rect x={-80} y={-44} width={160} height={88} rx={6} fill="#FFFFFF" strokeWidth={6}/><text y={14} textAnchor="middle" fontFamily="Quiet Sans" fontWeight={900} fontSize={40} fill={INK} stroke="none">5만 원</text></g></g>
+  </svg>
+  <P3 look="granny" x={860} y={1880} s={1.0} expr="scared" phase={.5} eye={[-14,0]} pose={(r)=>{r.torso=-6;r.hands=[[-220,-300+20*yell],[-60,-220]];r.handProps=[{pose:'open'},{pose:'open'}];r.head=-4;}}/>
+  <P3 look="attacker" x={330} y={1960} s={1.85} expr="angry" phase={.2} eye={[14,0]} talk pose={(r)=>{r.torso=-3-4*yell;r.hands=[[-150,-160],[120,-430+20*yell]];r.handProps=[{pose:'fist'},{pose:'grip',anchor:'wrist',side:'left',rot:0,object:PHONE_IN_HAND}];r.head=-4+5*yell;}}/>
+ </AbsoluteFill></AbsoluteFill>;
+};
 // ---- salt field: workers seen only from behind as small distant silhouettes raking salt; dawn-to-night sky; a clock races. ----
 const SaltField:React.FC<{T:number;night:number}>=({T,night})=><svg width={W} height={H} style={{position:'absolute'}} {...S}>
  <defs><linearGradient id="saltsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={night>.5?'#1E2440':'#F2B66A'}/><stop offset="1" stopColor={night>.5?'#3A4466':'#F7E2B8'}/></linearGradient></defs>
@@ -510,23 +576,104 @@ export const ScanStage:React.FC<{s:number}>=({s})=>{
 // ---- en002 streamer room: LIVE monitor, chat floods "STOP"; the streamer glares down off-frame. The animal is never shown. ----
 export const StreamStage:React.FC<{s:number}>=({s})=>{
  const f=useCurrentFrame(),T=s+900,turn=s<0?kf(s,[[-60,0],[-15,1]]):1,jolt=.5+.5*Math.sin(T*.7),live=Math.floor(T/10)%2===0;
- const chat=['STOP','wtf???','STOP!!','report her','omg','STOP IT','no no no','mods??'];
- return <AbsoluteFill style={{overflow:'hidden'}}><AbsoluteFill style={{transform:`translate(${9*Math.sin(s*.05)+3*Math.sin(f*.9)*turn}px,${5*Math.sin(s*.04)}px) rotate(${.6*Math.sin(s*.03)}deg) scale(${1.07+.03*Math.sin(s*.045)})`,transformOrigin:'50% 55%'}}>
+ const chat=['STOP','wtf???','STOP!!','omg','NO!!','mods?'];
+ return <AbsoluteFill style={{overflow:'hidden'}}><AbsoluteFill style={{transform:`translate(${22*Math.sin(T*.11)+5*Math.sin(f*.9)*turn}px,${12*Math.sin(T*.09)}px) rotate(${1.6*Math.sin(T*.07)}deg) scale(${1.08+.06*Math.sin(T*.13)})`,transformOrigin:'50% 55%'}}>
   <Bg c="#2A1E3A" c2="#5A3A7A"/>
   <svg width={W} height={H} style={{position:'absolute'}} {...S}>
    <path d="M0 0H1080V1300H0Z" fill="#3A2A52"/>{[0,1,2,3,4].map(k=><path key={k} d={`M0 ${200+k*180}H1080`} stroke="#6A3AA0" strokeWidth={10} opacity={.5+.3*Math.sin(T*.2+k)}/>)}
-   <g transform="translate(560 640)"><rect x={-330} y={-250} width={660} height={430} rx={18} fill="#14121C" strokeWidth={10}/><rect x={-300} y={-220} width={420} height={370} fill="#2E2440" stroke="none"/>
+   <g transform="translate(720 780) scale(.75)"><rect x={-330} y={-250} width={660} height={430} rx={18} fill="#14121C" strokeWidth={10}/><rect x={-300} y={-220} width={420} height={370} fill="#2E2440" stroke="none"/>
     <rect x={-290} y={-210} width={110} height={50} rx={8} fill={live?RED:'#7A2020'} stroke="none"/><text x={-235} y={-174} textAnchor="middle" fontFamily="Quiet Sans" fontWeight={800} fontSize={34} fill="#FFF" stroke="none">LIVE</text>
     <rect x={130} y={-220} width={170} height={370} fill="#1E1A28" stroke="none"/>
-    {chat.map((m,k)=>{const y=-190+((k*46+T*4)%370);return <text key={k} x={142} y={y} fontFamily="Quiet Sans" fontWeight={800} fontSize={28} fill={k%2?'#FF6B6B':'#FFE07A'} stroke="none">{m}</text>;})}
+    {chat.slice(0,6).map((m,k)=>{const y=-170+((k*62+T*4)%372);return <text key={k} x={140} y={y} fontFamily="Quiet Sans" fontWeight={800} fontSize={38} fill={k%2?'#FF6B6B':'#FFE07A'} stroke="none">{m}</text>;})}
    </g>
-   <circle cx={140} cy={420} r={90} fill="none" stroke="#FFF7E0" strokeWidth={22} opacity={.85}/>
+   <circle cx={150} cy={620} r={80} fill="none" stroke="#FFF7E0" strokeWidth={20} opacity={.85}/>
    <path d="M0 1300H1080V1920H0Z" fill="#241A30"/><path d="M0 1300H1080" strokeWidth={9}/><path d="M60 1290H1020V1350H60Z" fill="#4A3A5A" strokeWidth={8}/>
   </svg>
-  <P3 look="woman" x={560} y={1780} s={1.25} expr="angry" phase={.2} eye={[-14,10*turn]} pose={(r)=>{r.torso=-6*turn-3*jolt;r.hands=[[-200-40*jolt*turn,-380-80*jolt*turn],[120,-220]];r.handProps=[{pose:'open'},{pose:'fist'}];r.head=-8*turn+3*jolt;}}/>
+  <P3 look="woman" x={360} y={2160} s={1.25} expr="angry" phase={.2} eye={[-14,10*turn]} pose={(r)=>{r.torso=-6*turn-3*jolt;r.hands=[[-200-40*jolt*turn,-380-80*jolt*turn],[120,-220]];r.handProps=[{pose:'open'},{pose:'fist'}];r.head=-8*turn+3*jolt;}}/>
  </AbsoluteFill></AbsoluteFill>;
 };
-const SCENES:Record<string,React.FC<P>>={receipt:Receipt,saltwork:SaltWork,chase:Chase,gold:Gold,plane:Plane,dog:DogCare,phonecall:PhoneCall,helmets:Helmets,clock:Clock,river:River,memorial:Memorial,tv:Tv,tally:Tally,trip:Trip,cctv:Cctv,bubble:Bubble,poster:Poster,cake:Cake,paper:PaperShot,stamp:StampShot,judge:JudgeShot,prosecutor:Prosecutor,phone:Phone,money:Money,calendar:Calendar,cell:CellShot,react:React1};
+// ---- en003 street outside a fight night: a man fires a handgun off-frame; crowd silhouettes duck. Nobody is hit on screen. ----
+const GUN=<g stroke="#1E1712" strokeWidth={5} strokeLinejoin="round"><path d="M-14 -10H70V12H-14Z" fill="#2A2A30"/><path d="M-14 -10H8L2 40H-20Z" fill="#2A2A30"/></g>;
+export const ShotsStage:React.FC<{s:number}>=({s})=>{
+ const f=useCurrentFrame(),T=s+900,aim=s<0?kf(s,[[-60,0],[-14,1]]):1,ph=(((T+12)%24)+24)%24,flash=aim>.9&&(ph<4||ph>=22),kick=flash?1:0,sh=0;
+ return <AbsoluteFill style={{overflow:'hidden'}}><AbsoluteFill style={{transform:`translate(${9*Math.sin(s*.05)+sh}px,${5*Math.sin(s*.04)}px) rotate(${.6*Math.sin(s*.03)}deg) scale(${1.07+.03*Math.sin(s*.045)})`,transformOrigin:'50% 55%'}}>
+  <Bg c="#0E1220" c2="#26304C"/>
+  <svg width={W} height={H} style={{position:'absolute'}} {...S}>
+   <path d="M0 0H1080V1300H0Z" fill="#161C30"/><path d="M80 300H1000V1300H80Z" fill="#2A2238" strokeWidth={8}/>
+   <rect x={240} y={560} width={600} height={130} rx={14} fill="#120E18" strokeWidth={7}/><text x={540} y={650} textAnchor="middle" fontFamily="Quiet Sans" fontWeight={800} fontSize={76} fill={Math.floor(T/7)%2?'#FF5A8A':'#FFC0D4'} stroke="none">FIGHT NIGHT</text>
+   {[0,1,2,3,4,5].map(k=><circle key={k} cx={130+k*165} cy={300} r={16} fill={(k+Math.floor(T/5))%2?'#FFE07A':'#7A6A3A'} strokeWidth={4}/>)}
+   {[0,1,2].map(k=>{const d=flash?30:0;return <g key={k} opacity={.7} transform={`translate(${700+k*120} ${1120+d})`}><circle cy={-120} r={34} fill="#3A3F55" stroke="none"/><path d="M-40 -90Q0 -110 40 -90L46 60H-46Z" fill="#3A3F55" stroke="none"/></g>;})}
+   <path d="M0 1300H1080V1920H0Z" fill="#2C3040"/><path d="M0 1300H1080" strokeWidth={9}/>
+   {flash&&<g transform="translate(720 900)"><path d="M0 0L70 -30L50 0L90 20L40 18L60 60Z" fill="#FFE07A" stroke={RED} strokeWidth={6}/><text x={-40} y={-80} fontFamily="Quiet Sans" fontWeight={800} fontSize={110} fill="#FFE07A" stroke={INK} strokeWidth={8} paintOrder="stroke">BANG</text></g>}
+  </svg>
+  <P3 look="rich" x={330} y={1600} s={1.05} expr="angry" phase={.2} eye={[16,-2]} pose={(r)=>{r.torso=-4-6*kick;r.hands=[[-120,-200],[150+250*aim,-330-60*aim+20*kick]];r.handProps=[{pose:'fist'},{pose:'grip',anchor:'wrist',side:'left',rot:-8-20*kick,object:GUN}];r.head=-3-3*kick;}}/>
+ </AbsoluteFill></AbsoluteFill>;
+};
+// ---- ja001 night street: a cash bag lies on the pavement; a man bends, grabs it and glances around. ----
+export const CashStage:React.FC<{s:number}>=({s})=>{
+ const f=useCurrentFrame(),T=s+900,grab=s<0?kf(s,[[-60,0],[-12,1]]):1,look=Math.sin(T*.25),bag=1-.6*grab;
+ return <AbsoluteFill style={{overflow:'hidden'}}><AbsoluteFill style={{transform:`translate(${9*Math.sin(s*.05)}px,${5*Math.sin(s*.04)}px) rotate(${.6*Math.sin(s*.03)}deg) scale(${1.07+.03*Math.sin(s*.045)})`,transformOrigin:'50% 55%'}}>
+  <Bg c="#121A2C" c2="#26324C"/>
+  <svg width={W} height={H} style={{position:'absolute'}} {...S}>
+   <path d="M0 0H1080V1280H0Z" fill="#1A2238"/>{Array.from({length:12}).map((_,k)=><rect key={k} x={60+(k%4)*250} y={420+Math.floor(k/4)*210} width={120} height={120} fill={(k*5+1)%4<2?'#F2D27A':'#3A4462'} opacity={.8} strokeWidth={5}/>)}
+   <path d="M0 1280H1080V1920H0Z" fill="#30364A"/><path d="M0 1280H1080" strokeWidth={9}/>
+   <g transform={`translate(${760-140*grab} ${1820-120*grab}) rotate(${-10+18*grab})`}><path d="M-110 -40Q-120 80 0 90Q120 80 110 -40Q60 -80 0 -70Q-60 -80 -110 -40Z" fill="#8A7A5A" strokeWidth={8}/><path d="M-40 -66Q0 -110 40 -66" fill="none" strokeWidth={8}/>
+    <text y={40} textAnchor="middle" fontFamily="Quiet Sans" fontWeight={800} fontSize={80} fill="#FFE07A" stroke={INK} strokeWidth={6} paintOrder="stroke">¥</text></g>
+   {[0,1,2].map(k=><g key={k} opacity={bag} transform={`translate(${640+k*90} ${1830+18*k}) rotate(${-14+12*k})`}><rect x={-60} y={-28} width={120} height={56} rx={5} fill="#C9B88A" strokeWidth={5}/><circle r={14} fill="none" stroke="#7A6A3A" strokeWidth={4}/></g>)}
+  </svg>
+  <P3 look="driver" x={420} y={2030} s={1.15} expr="shock" phase={.3} eye={[24*look,-4]} pose={(r)=>{r.torso=10*(1-grab)+3;r.hands=[[-120,-200],[170+60*(1-grab),-200+150*(1-grab)]];r.handProps=[{pose:'open'},{pose:'fist'}];r.head=6*look;}}/>
+ </AbsoluteFill></AbsoluteFill>;
+};
+// ---- ja002 night expressway: a dark car streaks past light trails; a speedometer needle pins at 144. No driver is drawn. ----
+export const SpeedStage:React.FC<{s:number}>=({s})=>{
+ const f=useCurrentFrame(),T=s+900,rise=s<0?kf(s,[[-70,.35],[-15,1]]):1,v=Math.round(60+84*rise),ang=-120+240*(v/180),jit=1.5*Math.sin(T*2.1);
+ return <AbsoluteFill style={{overflow:'hidden'}}><AbsoluteFill style={{transform:`translate(${4*Math.sin(T*1.7)}px,${3*Math.sin(T*1.3)}px) scale(${1.07+.03*Math.sin(s*.045)})`,transformOrigin:'50% 55%'}}>
+  <Bg c="#0A0E1A" c2="#1C2440"/>
+  <svg width={W} height={H} style={{position:'absolute'}} {...S}>
+   <path d="M0 0H1080V1180H0Z" fill="#101626"/>{Array.from({length:9}).map((_,k)=><rect key={k} x={((k*170-T*40)%1530+1530)%1530-200} y={420+(k%3)*90} width={70} height={420-(k%3)*90} fill="#1E2840" stroke="none"/>)}
+   <path d="M0 1180H1080V1920H0Z" fill="#20242E"/><path d="M0 1180H1080" stroke="#8A90A0" strokeWidth={12}/>
+   {Array.from({length:7}).map((_,k)=><path key={k} d={`M${((k*260-T*70)%1820+1820)%1820-300} 1760h170`} stroke="#E8E2C0" strokeWidth={14}/>)}
+   {Array.from({length:6}).map((_,k)=><path key={'t'+k} d={`M${-200+((k*230-T*90)%1600+1600)%1600} ${1440+k*26}h${300+60*(k%2)}`} stroke={k%2?'#FF5A5A':'#FFE9A8'} strokeWidth={6} opacity={.55}/>)}
+   <g transform={`translate(${540+6*jit} 1600)`}><path d="M-300 0Q-290 -90 -180 -110L-90 -170H120L220 -100Q300 -90 310 0V40H-300Z" fill="#2A2E38" strokeWidth={8}/><path d="M-70 -155H110L180 -100H-130Z" fill="#0E1018" strokeWidth={5}/>
+    <circle cx={-170} cy={40} r={50} fill="#111" strokeWidth={8}/><circle cx={190} cy={40} r={50} fill="#111" strokeWidth={8}/><path d="M300 -30h30" stroke="#FFE07A" strokeWidth={14}/></g>
+   <g transform="translate(540 760)"><circle r={250} fill="#0E1018" stroke="#C9CED6" strokeWidth={14}/>
+    {Array.from({length:10}).map((_,k)=>{const a=(-120+240*k/9)*Math.PI/180;return <path key={k} d={`M${200*Math.sin(a)} ${-200*Math.cos(a)}L${230*Math.sin(a)} ${-230*Math.cos(a)}`} stroke={k>6?RED:'#C9CED6'} strokeWidth={8}/>;})}
+    <path d={`M0 0L${210*Math.sin((ang+jit)*Math.PI/180)} ${-210*Math.cos((ang+jit)*Math.PI/180)}`} stroke={RED} strokeWidth={14}/><circle r={22} fill={RED} stroke="none"/>
+    <text y={150} textAnchor="middle" fontFamily="Quiet Sans" fontWeight={800} fontSize={110} fill="#FFF" stroke="none">{v}</text><text y={205} textAnchor="middle" fontFamily="Quiet Sans" fontWeight={800} fontSize={40} fill="#C9CED6" stroke="none">km/h</text></g>
+  </svg>
+ </AbsoluteFill></AbsoluteFill>;
+};
+// ---- ja003 phone close-up: a thumb taps the heart on an ex's post; the like counter climbs to 14. Only the phone is shown. ----
+export const LikeStage:React.FC<{s:number}>=({s})=>{
+ const f=useCurrentFrame(),T=s+900,n=s<0?Math.max(1,Math.min(14,Math.floor((s+80)/5))):14,tap=((T%10)+10)%10,press=tap<3?1:0;
+ return <AbsoluteFill style={{overflow:'hidden'}}><AbsoluteFill style={{transform:`translate(${24*Math.sin(T*.11)}px,${14*Math.sin(T*.09)}px) rotate(${-2+2.5*Math.sin(T*.07)}deg) scale(${1.07+.06*Math.sin(T*.13)})`,transformOrigin:'50% 50%'}}>
+  <Bg c="#1E1A2E" c2="#46365E"/>
+  <svg width={W} height={H} style={{position:'absolute'}} {...S}>
+   <g transform="translate(54 260) scale(.9)">
+   <rect x={230} y={430} width={620} height={1240} rx={70} fill="#15161C" strokeWidth={10}/><rect x={262} y={500} width={556} height={1110} rx={26} fill="#F4F6F8" strokeWidth={4}/>
+   {[0,1].map(k=><g key={k} transform={`translate(0 ${k*400})`}><circle cx={330} cy={590} r={40} fill="#9AA6B8" strokeWidth={4}/><rect x={390} y={565} width={220} height={26} rx={10} fill="#C9D1DC" stroke="none"/><rect x={300} y={650} width={480} height={22} rx={8} fill="#D9DEE6" stroke="none"/><rect x={300} y={690} width={400} height={22} rx={8} fill="#D9DEE6" stroke="none"/></g>)}
+   <g transform={`translate(380 800) scale(${1+.35*press})`}><path d="M0 30C-70 -20 -50 -80 0 -50C50 -80 70 -20 0 30Z" fill={RED} strokeWidth={6}/></g>
+   <text x={450} y={815} fontFamily="Quiet Sans" fontWeight={800} fontSize={64} fill={RED} stroke="none">{n}</text>
+   <g transform={`translate(${410+10*press} ${900+20*press}) rotate(-20)`}><path d="M-40 0Q-50 -90 0 -110Q50 -90 40 0V220H-40Z" fill="#E8B996" strokeWidth={8}/><path d="M-26 -70Q0 -90 26 -70" fill="none" strokeWidth={5}/></g>
+   {press>0&&<g transform="translate(380 760)">{[0,1,2,3,4,5].map(k=><path key={k} d="M0 -60V-95" stroke="#FFB0C0" strokeWidth={8} transform={`rotate(${k*60})`}/>)}</g>}
+   </g>
+  </svg>
+ </AbsoluteFill></AbsoluteFill>;
+};
+// ---- piano: a pianist seen only from behind as a dark silhouette at a grand piano under a spotlight (no face, no likeness) ----
+const PianoShot:React.FC<P>=({t,dur,i})=>{const h=Math.sin(t*.9),g=Math.sin(t*.45);return <AbsoluteFill><Bg c="#0C0E16" c2="#2A2E44"/><Cam t={t} dur={dur} i={i}><svg width={W} height={H} {...S}>
+ <path d={`M540 0L${170+20*g} 1500H${910+20*g}Z`} fill="#FFF4D0" opacity={.12} stroke="none"/>
+ <g transform="translate(0 300)">
+ <path d="M150 1180Q160 900 520 880Q900 870 960 1050L960 1180Z" fill="#14151C" strokeWidth={8}/><path d="M520 880L880 560" stroke="#14151C" strokeWidth={14}/><path d="M560 880L880 560L940 600L620 900Z" fill="#20222C" strokeWidth={6}/>
+ <rect x={170} y={1180} width={790} height={60} fill="#0E0F14" strokeWidth={6}/>{Array.from({length:14}).map((_,k)=><rect key={k} x={190+k*54} y={1186} width={44} height={46} fill="#F4F2EA" stroke="none"/>)}
+ <path d="M200 1240V1500M920 1240V1500" stroke="#14151C" strokeWidth={22}/>
+ <g transform={`translate(560 ${1420+4*g}) rotate(${3*g})`}><circle cy={-330} r={78} fill="#07080C" stroke="none"/><path d="M-140 -240Q0 -280 140 -240L170 60H-170Z" fill="#07080C" stroke="none"/>
+  <path d={`M-130 -200L${-250+30*h} -230`} stroke="#07080C" strokeWidth={46} strokeLinecap="round"/><path d={`M130 -200L${250-30*h} -230`} stroke="#07080C" strokeWidth={46} strokeLinecap="round"/></g>
+ <rect x={330} y={1540} width={420} height={80} rx={10} fill="#07080C" stroke="none"/>
+ {[0,1,2].map(k=>{const y=((t*6+k*120)%360);return <text key={k} x={380+k*150} y={1000-y} fontSize={70} fill="#FFE07A" opacity={1-y/360} stroke="none">♪</text>;})}
+ </g>
+</svg></Cam></AbsoluteFill>;};
+const SCENES:Record<string,React.FC<P>>={piano:PianoShot,receipt:Receipt,saltwork:SaltWork,chase:Chase,gold:Gold,plane:Plane,dog:DogCare,phonecall:PhoneCall,helmets:Helmets,clock:Clock,river:River,memorial:Memorial,tv:Tv,tally:Tally,trip:Trip,cctv:Cctv,bubble:Bubble,poster:Poster,cake:Cake,paper:PaperShot,stamp:StampShot,judge:JudgeShot,prosecutor:Prosecutor,phone:Phone,money:Money,calendar:Calendar,cell:CellShot,react:React1};
 const StageBody:React.FC<{shot:Shot;t:number;dur:number;i:number}>=({shot,t,dur,i})=>{
  if(shot.s==='deal')return <DealStage s={t}/>;
  if(shot.s==='kick')return <KickStage s={t}/>;
@@ -547,8 +694,16 @@ const StageBody:React.FC<{shot:Shot;t:number;dur:number;i:number}>=({shot,t,dur,
  if(shot.s==='busargue')return <BusArgueStage s={t}/>;
  if(shot.s==='scan')return <ScanStage s={t}/>;
  if(shot.s==='stream')return <StreamStage s={t}/>;
+ if(shot.s==='shots')return <ShotsStage s={t}/>;
+ if(shot.s==='cash')return <CashStage s={t}/>;
+ if(shot.s==='speed')return <SpeedStage s={t}/>;
+ if(shot.s==='like')return <LikeStage s={t}/>;
  if(shot.s==='voucher')return <VoucherStage s={t}/>;
  if(shot.s==='bank')return <BankStage s={t}/>;
+ if(shot.s==='factory')return <FactoryStage s={t}/>;
+ if(shot.s==='pledge')return <PledgeStage s={t}/>;
+ if(shot.s==='yard')return <YardStage s={t}/>;
+ if(shot.s==='holiday')return <HolidayStage s={t}/>;
  const C=SCENES[shot.s];return C?<C t={t} dur={dur} p={shot} i={i}/>:null;};
 const StageFor:React.FC<{shot:Shot;t:number;dur:number;i:number}>=(p)=>{const L=React.useContext(LookCtx);if(!L.on)return <StageBody {...p}/>;const light=LIGHT_OF[p.shot.s]??'court';
  return <LookCtx.Provider value={{...L,light}}><Stage cam={CAM0} light={light}><StageBody {...p}/></Stage></LookCtx.Provider>;};
