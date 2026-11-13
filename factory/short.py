@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline v52 factory; shared B6 edge-fill / E4 handedness QA (2026-11-07).
+"""Offline v52 factory; shared B6/E4 and H15/H16 QA (2026-11-07).
 
 CEO caught; CTO missed. --edge-fill-only scans an existing encode without rendering.
 """
@@ -180,9 +180,18 @@ def main():
     a.add_argument('--dry-number',action='store_true',help='Exercise number gate without consuming it; test artifact, never READY')
     a.add_argument('--video-id',help='Existing published/scheduled video identity for a same-video rebuild')
     a.add_argument('--edge-fill-only',type=Path,metavar='VIDEO',help='Run shared B6 on an existing encode, without rendering or uploading')
+    a.add_argument('--h15-h16-only',type=Path,metavar='VIDEO',help='Run shared composition/presenter/subtitle checks on an existing encode; no render/upload')
+    a.add_argument('--shots',type=Path,help='Shot metadata for --h15-h16-only; otherwise samples every 1 s')
+    a.add_argument('--subtitles',type=Path,nargs='+',action='extend',help='SRT/subtitle JSON/labelled script sources for --h15-h16-only')
     a.add_argument('--review-inputs',type=Path,help='Local checklist references, sources and metadata')
     a.add_argument('--review-script',type=Path,help='Script with timed COLD_OPEN/CENTRAL_QUESTION/CLIFFHANGER markers')
     args=a.parse_args()
+    if args.h15_h16_only:
+        if args.check or args.qid or args.no is not None or args.edge_fill_only:a.error('--h15-h16-only is separate from build/--check/--edge-fill-only')
+        from longform_qa import h15_h16_only,new_output
+        return h15_h16_only(args.h15_h16_only,new_output(args.h15_h16_only.stem+'_h15_h16'),
+                            args.shots,args.review_script,args.subtitles,format='shorts')
+    if args.shots or args.subtitles:a.error('--shots/--subtitles require --h15-h16-only')
     if args.edge_fill_only:
         if args.check or args.qid or args.no is not None:a.error('--edge-fill-only is separate from build/--check')
         from longform_qa import edge_only,new_output
