@@ -56,11 +56,15 @@ class QueueTests(unittest.TestCase):
         entries = [dict(video_id='s', channel='a', state='scheduled', publish_at='2999-01-01T12:00:00+09:00'),
                    dict(video_id='w', channel='a', state='scheduled', publish_at='2999-01-01T12:00:00+09:00'),
                    dict(video_id='g', channel='a', state='deleted'),
-                   dict(video_id='m', channel='a', state='published')]
+                   dict(video_id='m', channel='a', state='published'),
+                   dict(video_id='r', channel='a', state='replaced'),
+                   dict(video_id='p', channel='a', state='replaced')]
         items = [dict(id='s', status=dict(privacyStatus='private', publishAt='2999-01-01T03:00:00Z'), snippet=dict(channelId='UCaaa')),
-                 dict(id='w', status=dict(privacyStatus='private', publishAt='2999-01-01T03:00:00Z'), snippet=dict(channelId='UCbbb'))]
+                 dict(id='w', status=dict(privacyStatus='private', publishAt='2999-01-01T03:00:00Z'), snippet=dict(channelId='UCbbb')),
+                 dict(id='r', status=dict(privacyStatus='private'), snippet=dict(channelId='UCaaa')),
+                 dict(id='p', status=dict(privacyStatus='public'), snippet=dict(channelId='UCaaa'))]
         got = [v for _, v in self.q.verify_rows(entries, items, reg)]
-        self.assertEqual(got, ['ok', 'BAD channel', 'ok-gone', 'MISSING'])
+        self.assertEqual(got, ['ok', 'BAD channel', 'ok-gone', 'MISSING', 'ok-private', 'BAD replaced-but-public'])
 
 
 if __name__ == '__main__':

@@ -138,9 +138,17 @@
      "s": "bubble",
      "lines": [
       "5 years?",
-      "under oath"
+      "for fake twins"
      ],
      "size": 130
+    },
+    {
+     "s": "paper",
+     "lines": [
+      "PROSECUTORS",
+      "5 yrs 5 mo"
+     ],
+     "size": 84
     }
    ]
   },
@@ -150,8 +158,8 @@
    "tts": "but the judge called her a very sad individual.",
    "shown": "but the judge called her \"a very sad individual.\"",
    "chunks": [
-    "but the judge called her",
-    "\"a very sad individual.\""
+    "but the judge called",
+    "her \"a very sad individual.\""
    ],
    "fact": "F8",
    "shots": [

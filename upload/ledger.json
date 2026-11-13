@@ -550,12 +550,13 @@
    "pkg": "q041_B",
    "channel": "myeotnyeon",
    "video_id": "i8Quq6xq2mc",
-   "state": "scheduled",
+   "state": "replaced",
    "date": "2026-11-22T12:00:00+09:00",
    "publish_at": "2026-11-22T12:00:00+09:00",
    "evidence": [
     "owner task 2026-11-13; YouTube Data API videos.list 2026-11-13 (status+snippet)"
-   ]
+   ],
+   "note": "q041 v1; private and unscheduled 2026-11-13, replaced by 924FQKoMMwY (video_v2), not deleted"
   },
   {
    "qid": "q042",
@@ -580,6 +581,19 @@
    "evidence": [
     "owner task 2026-11-13; YouTube Data API videos.list 2026-11-13 (status+snippet)"
    ]
+  },
+  {
+   "qid": "q041",
+   "pkg": "q041_B",
+   "channel": "myeotnyeon",
+   "video_id": "924FQKoMMwY",
+   "state": "scheduled",
+   "date": "2026-11-22T12:00:00+09:00",
+   "publish_at": "2026-11-22T12:00:00+09:00",
+   "evidence": [
+    "coordinator 2026-11-13: q041 video_v2 replaces i8Quq6xq2mc"
+   ],
+   "recorded_at": "2026-11-13T18:49:13+09:00"
   }
  ]
 }

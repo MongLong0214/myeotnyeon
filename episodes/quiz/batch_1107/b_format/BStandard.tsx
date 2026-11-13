@@ -11,7 +11,7 @@ import {Q021Film,OpenCover} from './Q021';
 import {Q023Film,CrashCover} from './Q023';
 import {Q024Film,OpenCover as Q024Cover} from './Q024';
 import {Q025Film,SpeedCover} from './Q025';
-import {B3Film,Pops,SubGag,HookText,DealStage,KickStage,MotelStage,TaxiStage,FireStage,KettleStage,BBStage,FleeStage,ForgeStage,VaultStage,SojuStage,CabStage,BusStage,SaltStage,PrintStage,GlareStage,BusArgueStage,VoucherStage,BankStage,ScanStage} from './B3Kit';
+import {B3Film,Pops,SubGag,HookText,DealStage,KickStage,MotelStage,TaxiStage,FireStage,KettleStage,BBStage,FleeStage,ForgeStage,VaultStage,SojuStage,CabStage,BusStage,SaltStage,PrintStage,GlareStage,BusArgueStage,VoucherStage,BankStage,ScanStage,StreamStage} from './B3Kit';
 
 export type Line={id:string;mode:string;tts:string;shown:string|null;from_frame:number;dur:number;onset:number;offset:number};
 export type Cue={start_s:number;end_s:number;text:string;emphasis?:string};
@@ -24,7 +24,7 @@ const useFonts=(c:unknown)=>{const [h]=React.useState(()=>typeof document==='und
  React.useEffect(()=>{if(h!==null)loadFonts(localeOf(c)).then(()=>continueRender(h));},[h]);};
 
 const captionStyle:React.CSSProperties={...type,fontFamily:'Quiet Sans',position:'absolute',left:90,top:1192,width:900,height:150,display:'flex',alignItems:'center',justifyContent:'center',fontSize:72,fontWeight:800,lineHeight:1.04,WebkitTextStroke:'10px #000',color:'#FFF',textShadow:'0 3px 4px rgba(0,0,0,.65)',whiteSpace:'pre',zIndex:30};
-const Caption:React.FC<{s:Cue;c:Case}>=({s,c})=><div data-narration style={{...captionStyle,fontSize:captionSize(c,s.text),...(localeOf(c)!=='ko'?{left:40,width:1000}:{})}}><div style={{width:'100%'}}>{s.text.split('\n').map((line,i)=>{const at=s.emphasis?line.indexOf(s.emphasis):-1;return <div key={i} data-caption-line>{at<0?line:<>{line.slice(0,at)}<span style={{color:'#FFD400'}}>{s.emphasis}</span>{line.slice(at+s.emphasis!.length)}</>}</div>;})}</div></div>;
+const Caption:React.FC<{s:Cue;c:Case}>=({s,c})=><div data-narration style={{...captionStyle,fontSize:captionSize(c,s.text)}}><div style={{width:'100%'}}>{s.text.split('\n').map((line,i)=>{const at=s.emphasis?line.indexOf(s.emphasis):-1;return <div key={i} data-caption-line>{at<0?line:<>{line.slice(0,at)}<span style={{color:'#FFD400'}}>{s.emphasis}</span>{line.slice(at+s.emphasis!.length)}</>}</div>;})}</div></div>;
 
 const fitc=(c:Case,t:string,size:number)=>localeOf(c)==='ko'?size:Math.min(size,Math.floor(980/Math.max(1,...t.split('\n').map(l=>em(localeOf(c),l)))));
 export const lineAt=(c:Case,f:number)=>c.utterances.find(u=>f>=u.from_frame&&f<u.from_frame+u.dur)??c.utterances[c.utterances.length-1];
@@ -122,7 +122,7 @@ export type LookOpt={film?:React.FC<{c:Case;u:Line;t:number}>;post?:React.FC<{c:
 export const BStandard:React.FC<{c:Case;cover?:boolean;look?:LookOpt}>=(p)=>{useFonts(p.c);return <LocaleCtx.Provider value={localeOf(p.c)}><BStandardIn {...p}/></LocaleCtx.Provider>;};
 const BStandardIn:React.FC<{c:Case;cover?:boolean;look?:LookOpt}>=({c,cover=false,look})=>{
  const b3=!!(c as Case&{b3?:boolean}).b3,f=useCurrentFrame(),u=lineAt(c,f),t=f-u.from_frame,Film=look?.film??(b3?B3Film:FILMS[c.qid]),Post=look?.post;
- if(cover){const st=(c as Case&{stage?:string}).stage,Shot=b3?(()=> st==='kick'?<KickStage s={6}/>:st==='motel'?<MotelStage s={6}/>:st==='taxi'?<TaxiStage s={6}/>:st==='fire'?<FireStage s={20}/>:st==='kettle'?<KettleStage s={10}/>:st==='bb'?<BBStage s={10}/>:st==='flee'?<FleeStage s={10}/>:st==='forge'?<ForgeStage s={10}/>:st==='vault'?<VaultStage s={10}/>:st==='soju'?<SojuStage s={10}/>:st==='cab'?<CabStage s={10}/>:st==='bus'?<BusStage s={10}/>:st==='salt'?<SaltStage s={10}/>:st==='printshop'?<PrintStage s={10}/>:st==='glare'?<GlareStage s={10}/>:st==='busargue'?<BusArgueStage s={10}/>:st==='scan'?<ScanStage s={10}/>:st==='voucher'?<VoucherStage s={10}/>:st==='bank'?<BankStage s={10}/>:<DealStage s={20}/>) as React.FC<{t:number;dur:number}>:COVER_SHOT[c.qid];return <AbsoluteFill data-owner-canvas style={{background:'#1E2328',overflow:'hidden'}}>
+ if(cover){const st=(c as Case&{stage?:string}).stage,Shot=b3?(()=> st==='kick'?<KickStage s={6}/>:st==='motel'?<MotelStage s={6}/>:st==='taxi'?<TaxiStage s={6}/>:st==='fire'?<FireStage s={20}/>:st==='kettle'?<KettleStage s={10}/>:st==='bb'?<BBStage s={10}/>:st==='flee'?<FleeStage s={10}/>:st==='forge'?<ForgeStage s={10}/>:st==='vault'?<VaultStage s={10}/>:st==='soju'?<SojuStage s={10}/>:st==='cab'?<CabStage s={10}/>:st==='bus'?<BusStage s={10}/>:st==='salt'?<SaltStage s={10}/>:st==='printshop'?<PrintStage s={10}/>:st==='glare'?<GlareStage s={10}/>:st==='busargue'?<BusArgueStage s={10}/>:st==='scan'?<ScanStage s={10}/>:st==='stream'?<StreamStage s={10}/>:st==='voucher'?<VoucherStage s={10}/>:st==='bank'?<BankStage s={10}/>:<DealStage s={20}/>) as React.FC<{t:number;dur:number}>:COVER_SHOT[c.qid];return <AbsoluteFill data-owner-canvas style={{background:'#1E2328',overflow:'hidden'}}>
   {(c as Case&{grave?:boolean}).grave&&<style>{'[data-anger-mark]{display:none}'}</style>}
   <AbsoluteFill style={{transform:'translateY(250px)'}}><Shot t={0} dur={30}/></AbsoluteFill>
   <AbsoluteFill style={{background:'linear-gradient(#1E2328 0,#1E2328 300px,rgba(30,35,40,0) 520px)'}}/>
