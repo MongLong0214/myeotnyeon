@@ -7,15 +7,16 @@ os.environ.update(HF_HUB_OFFLINE='1', TRANSFORMERS_OFFLINE='1')
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from pace import heard
+import intl
 D = Path(__file__).resolve().parent; W = D.parents[3]
-q = sys.argv[1]; P = W / 'upload/pkg' / f'{q}_B'; c = json.loads((P / 'case.json').read_text())
-def syl(t): return max(1, len(re.sub('[^가-힣]', '', heard(t))))
+q = sys.argv[1]; P = W / 'upload/pkg' / f'{q}_B'; c = json.loads((P / 'case.json').read_text()); L = c.get('locale', 'ko')
+def syl(t): return max(1, len(re.sub('[^가-힣]', '', heard(t))) if L == 'ko' else intl.units(t, L))
 M = None
 def words(path):
     global M
     import mlx_whisper
     if M is None: M = next(Path('/Users/isaac/.cache/huggingface/hub/models--mlx-community--whisper-large-v3-turbo/snapshots').glob('*/weights.safetensors')).parent
-    r = mlx_whisper.transcribe(str(path), path_or_hf_repo=str(M), language='ko', word_timestamps=True, temperature=0, condition_on_previous_text=False, verbose=None)
+    r = mlx_whisper.transcribe(str(path), path_or_hf_repo=str(M), language=intl.WL[L], word_timestamps=True, temperature=0, condition_on_previous_text=False, verbose=None)
     return [(w['word'], float(w['start'])) for s in r['segments'] for w in s.get('words', [])]
 subs = []; U = c['utterances']
 for i, u in enumerate(U):

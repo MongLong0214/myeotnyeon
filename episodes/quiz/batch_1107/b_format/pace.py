@@ -8,9 +8,12 @@ import os, sys, json, re, subprocess, glob, math
 os.environ.update(HF_HUB_OFFLINE='1', TRANSFORMERS_OFFLINE='1')
 from pathlib import Path
 import numpy as np, soundfile as sf
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import intl
+L = 'ko'  # set from the spec's "locale" in main()
 D = Path(__file__).resolve().parent; W = D.parents[3]
 SR = 48000; LIMIT = 1.4; GAP = .18; FPS = 30
-def syl(t): return len(re.sub('[^가-힣]', '', t))
+def syl(t): return intl.units(t, L)
 def squeeze(x, sr, keep=.17, db=-40):
     w = int(sr * .01); n = len(x) // w; r = 20 * np.log10(np.sqrt(np.mean(x[:n*w].reshape(-1, w)**2, 1)) + 1e-9)
     q = r < r.max() + db; out = []; i = 0; longest = 0
@@ -47,12 +50,12 @@ def asr(path):
     global M
     import mlx_whisper
     if M is None: M = next(Path('/Users/isaac/.cache/huggingface/hub/models--mlx-community--whisper-large-v3-turbo/snapshots').glob('*/weights.safetensors')).parent
-    return mlx_whisper.transcribe(str(path), path_or_hf_repo=str(M), language='ko', temperature=0, condition_on_previous_text=False, verbose=None)
+    return mlx_whisper.transcribe(str(path), path_or_hf_repo=str(M), language=intl.WL[L], temperature=0, condition_on_previous_text=False, verbose=None)
 def candidate(q, s, raw):
     C = D / 'cand' / q; C.mkdir(parents=True, exist_ok=True)
     tag = Path(raw).stem; out = C / f'{tag}.wav'; meta = C / f'{tag}.json'
     if meta.exists(): return json.loads(meta.read_text())
-    target = s.get('target', 6.4); n = syl(s['tts'])
+    target = s.get('target', intl.TARGET[L]); n = syl(s['tts'])
     x0, sr = sf.read(raw, dtype='float32'); x, lp = squeeze(x0, sr)
     native = n / (len(x) / sr); f = min(LIMIT, target / native)
     if f < 1:
@@ -60,7 +63,7 @@ def candidate(q, s, raw):
     tmp = C / '_sq.wav'; sf.write(tmp, x, sr)
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(tmp), '-af', f'atempo={f:.4f}', '-ar', str(SR), '-ac', '1', '-c:a', 'pcm_s24le', str(out)], check=True)
     y, _ = sf.read(out, dtype='float32')
-    a = asr(out); e = cer(re.sub('[^가-힣]', '', s['tts']), heard(a['text']))
+    a = asr(out); e = cer(intl.norm(s['tts'], L) if L != 'ko' else re.sub('[^가-힣]', '', s['tts']), intl.norm(a['text'], L, heard))
     rec = dict(tag=tag, native_sps=native, atempo=f, duration=len(y) / SR, sps=n / (len(y) / SR), longest_internal_pause=lp / f, cer=e, asr_text=a['text'])
     meta.write_text(json.dumps(rec, ensure_ascii=False)); return rec
 def silences(path):
@@ -68,7 +71,8 @@ def silences(path):
     st = [float(v) for v in re.findall(r'silence_start: ([\d.]+)', r)]; en = [float(v) for v in re.findall(r'silence_end: ([\d.]+)', r)]
     return list(zip(st, en + [None] * (len(st) - len(en))))
 def main(q):
-    spec = json.loads((D / 'specs' / f'{q}.json').read_text()); P = W / 'upload/pkg' / f'{q}_B'; (P / 'audio').mkdir(parents=True, exist_ok=True)
+    global L
+    spec = json.loads((D / 'specs' / f'{q}.json').read_text()); L = spec.get('locale', 'ko'); P = W / 'upload/pkg' / f'{q}_B'; (P / 'audio').mkdir(parents=True, exist_ok=True)
     chosen = []; bad = []
     for s in spec['lines']:
         cands = [candidate(q, s, r) for r in sorted(glob.glob(str(D / 'raw' / q / f"{s['id']}_*.wav")))]
@@ -117,7 +121,7 @@ def main(q):
     # measured inside the chosen options clip (silencedetect -30dB / whisper word starts), stored in the spec
     case['option_onsets'] = [round(opt['placed'] + o, 3) for o in spec['option_offsets']]
     (P / 'case.json').write_text(json.dumps(case, ensure_ascii=False, indent=1))
-    (P / 'audio.json').write_text(json.dumps(dict(engine='Qwen3-TTS 12Hz-1.7B CustomVoice 6-bit MLX (local, offline)', voice='Sohee',
+    (P / 'audio.json').write_text(json.dumps(dict(engine=spec.get('engine', 'Qwen3-TTS 12Hz-1.7B CustomVoice 6-bit MLX (local, offline)'), voice=spec.get('voice', 'Sohee'),
         processing='pauses>0.18s->0.17s, per-line atempo to target syll/s (default 6.4, cap 1.4x); best take by local whisper-large-v3-turbo CER; silencedetect onsets',
         overall_sps=sum(l['syllables'] for l in lines) / sum(c['duration'] for c in chosen), lines=lines, silences=sil, residual=bad), ensure_ascii=False, indent=1))
     for b in bad: print('RETAKE', *b)
