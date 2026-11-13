@@ -29,6 +29,7 @@
   },
   "engine": [
     "production/compositor/package.json",
+    "production/compositor/package-lock.json",
     "production/compositor/node_modules",
     "production/compositor/src/v4",
     "production/compositor/src/v4spike",

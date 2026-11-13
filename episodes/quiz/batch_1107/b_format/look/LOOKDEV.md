@@ -67,7 +67,7 @@ These are wall-clock ms per frame at concurrency 4. Three interleaved runs were 
 | Hair sway on head turns and impacts | automatic; set the amount with `hairAmt` |
 | Planted-foot walk (no sliding) | `walk={{x0,v,from,cycle,stance,lift,arms}}`; read the position with `xAt(o,f)` |
 | Sit-down / stand-up | `sit={f=>0..1}` and `seat` (hip height); a chair prop is in `Shots2` |
-| Key poses | `POSE.lean/slump/recoil/point/headInHands/armsCrossed/handsOnKnees` |
+| Key poses | `POSE.lean/slump/recoil/point/armsCrossed/handsOnKnees` (headInHands DISABLED: throws) |
 | Pose-to-pose with overlap | `poseKeys2(t,[[frame,fn]],fade)` → `applyPose`. Hips move first, torso +2 f, arms +3 f, head +5 f, then springs |
 | Arms crossed or head in hands, layered correctly | `arm0="top"` (or a function of f) |
 | Eyes lead the head | `lookAt={f=>-1..1}`. The gaze runs 3 frames ahead of the sprung head |
@@ -84,3 +84,13 @@ These are wall-clock ms per frame at concurrency 4. Three interleaved runs were 
 | Background depth of field | in v2 the wall layers blur as well (no `noBlur`) |
 
 **Cost:** about 1.3–2× the v1 look per film frame, i.e. 270–870 ms per frame against 180–530 ms for v1, measured on a loaded machine.
+
+**v2 status (2026-11-13): READY with light ON.** Pass `light` to Actor2 as normal; the old workaround of dropping it is no longer needed. Fixed in this pass:
+- The rim-light arc beside faces is gone: the rim filter is clamped to the opaque silhouette and the shade clip is in the right coordinate space.
+- Cel shadows now fall away from the light.
+- Closed eyes (blink, squint, crying) are drawn as skin lids with a lash arc.
+- Under heavy lids (tired, smug, serious, half blink) the pupil drops below the lid line, so the eyes are never empty circles.
+- The sit-down shot ends in a slump with hands on knees.
+
+`POSE.headInHands` is DISABLED (calling it throws) until its hand layering over the face is tested. "full" (v1) is unchanged.
+Proof: `episodes/quiz/lookdev/compare_v2/eyes/` and `compare_v2/arcfix/`.

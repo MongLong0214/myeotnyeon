@@ -11,9 +11,17 @@ const {bundle}=req('@remotion/bundler'),{selectComposition,renderStill,renderMed
   if(sh.s==='calendar'&&!String(sh.year||'').trim())empty.push(u.id+':calendar.year');
   if(['paper','stamp','bubble'].includes(sh.s)&&!(sh.lines||[]).some(l=>String(l).trim()))empty.push(u.id+':'+sh.s+'.lines');
   if(sh.s==='stamp'&&!String(sh.stamp||'').trim())empty.push(u.id+':stamp.stamp');
+  if(sh.s==='tally'&&(!String(sh.label||'').trim()||!((sh.n??5)>=1)))empty.push(u.id+':tally.label/n');
   if(sh.s==='phone'&&!(sh.msgs||[]).some(l=>String(l).trim()))empty.push(u.id+':phone.msgs');}
  if(empty.length){console.error('EMPTY CARD TEXT',empty.join(' '));process.exit(2);}
- const serveUrl=await bundle({entryPoint:path.join(__dirname,'entry.tsx'),outDir:path.join(__dirname,'bundle'),publicDir:path.join(__dirname,'public'),webpackOverride:config=>({...config,cache:false,resolve:{...config.resolve,modules:[path.join(root,'node_modules'),'node_modules']}})});
+ // a line that names its actor ("actor": look id) may only show that character in react/cell shots,
+ // unless the shot is marked "other":true (e.g. a victim's reaction on a line that names the victim)
+ const wrong=[];for(const u of c.utterances||[])if(u.actor)for(const sh of u.shots||[])
+  if(['react','cell'].includes(sh.s)&&sh.look&&sh.look!==u.actor&&!sh.other)wrong.push(`${u.id}:${sh.s}=${sh.look}≠${u.actor}`);
+ if(c.b3&&(c.utterances||[]).some(u=>(u.shots||[]).some(sh=>['react','cell'].includes(sh.s))&&!u.actor&&!['opinion','choices','options','answer'].includes(u.mode)))
+  wrong.push('lines with react/cell shots must declare "actor": '+c.utterances.filter(u=>(u.shots||[]).some(sh=>['react','cell'].includes(sh.s))&&!u.actor&&!['opinion','choices','options','answer'].includes(u.mode)).map(u=>u.id).join(','));
+ if(wrong.length){console.error('ACTOR MISMATCH',wrong.join(' '));process.exit(3);}
+ const serveUrl=await bundle({entryPoint:path.join(__dirname,'entry.tsx'),outDir:path.join(__dirname,process.env.B3_BUNDLE||'bundle'),publicDir:path.join(__dirname,'public'),webpackOverride:config=>({...config,cache:false,resolve:{...config.resolve,modules:[path.join(root,'node_modules'),'node_modules']}})});
  const opts={serveUrl,browserExecutable:path.join(root,'src/v4spike/chromium.sh'),inputProps:{c},logLevel:'error'};
  if(mode==='cover'){const comp=await selectComposition({...opts,id:'COVER',inputProps:{c,cover:true}});await renderStill({...opts,inputProps:{c,cover:true},composition:comp,frame:0,output:path.join(p,'cover.jpg'),imageFormat:'jpeg',jpegQuality:93});console.log('COVER');return;}
  const seek=req('./node_modules/@remotion/renderer/dist/seek-to-frame.js'),orig=seek.seekToFrame,hands={};

@@ -18,7 +18,7 @@ const HEAD = 1.38;   // caricature: oversized head on a small, noodle-limbed bod
 
 export type Expr = 'pain' | 'concern' | 'normal' | 'angry' | 'shock' | 'scared' | 'tired' | 'smug' | 'talk' | 'serious' | 'dizzy';
 export type Pose = 'stand' | 'point' | 'pushed' | 'sit' | 'bust' | 'shrug' | 'cling';
-export type Look = 'B' | 'A' | 'judge' | 'cop' | 'D' | 'suit' | 'hoodie' | 'clerk' | 'granny' | 'doctor' | 'passenger' | 'driver' | 'snack' | 'migrant' | 'official' | 'sweeper' | 'sweeper2' | 'sweeper3' | 'inmate' | 'attacker' | 'inmate2' | 'rich' | 'prof' | 'woman';
+export type Look = 'B' | 'A' | 'judge' | 'cop' | 'D' | 'suit' | 'hoodie' | 'clerk' | 'granny' | 'doctor' | 'passenger' | 'driver' | 'snack' | 'migrant' | 'official' | 'sweeper' | 'sweeper2' | 'sweeper3' | 'inmate' | 'attacker' | 'inmate2' | 'rich' | 'prof' | 'woman' | 'lady';
 
 const LOOKS: Record<Look, { shirt: string; shirtSh: string; pants: string; shoe: string }> = {
   B: { shirt: '#3FB8A9', shirtSh: '#2E9285', pants: '#3E5FA8', shoe: '#F5F5F0' },
@@ -41,6 +41,7 @@ const LOOKS: Record<Look, { shirt: string; shirtSh: string; pants: string; shoe:
   attacker: { shirt:'#4C4F5A', shirtSh:'#3A3C45', pants:'#2E3138', shoe:'#1E1E22' },
   inmate2: { shirt:'#9A8E74', shirtSh:'#7F745D', pants:'#9A8E74', shoe:'#E4E4E4' },
   woman: { shirt:'#C98A3E', shirtSh:'#A66F2E', pants:'#2F3340', shoe:'#2B2B2B' },
+  lady: { shirt:'#D45F8A', shirtSh:'#B04870', pants:'#2F3340', shoe:'#2B2B2B' },
   prof: { shirt:'#EEEDE8', shirtSh:'#D2D0C8', pants:'#4B4E59', shoe:'#363C49' },
   rich: { shirt:'#B8436A', shirtSh:'#953354', pants:'#E9E1CF', shoe:'#F2EEE4' },
   passenger: { shirt: '#BB914F', shirtSh: '#98713C', pants: '#4B4E59', shoe: '#363C49' },
@@ -167,6 +168,13 @@ const Head: React.FC<{ look: Look; expr: Expr; talk: boolean; eye: [number, numb
       <g fill="#2B1A12" stroke={OL} strokeWidth={7} strokeLinejoin="round">
         <path d="M104,-540 Q176,-520 156,-420 Q140,-380 120,-410 Q134,-470 100,-500 Z" />
         <path d="M-108,-520 Q-90,-606 0,-604 Q92,-606 110,-520 Q70,-562 0,-556 Q-60,-560 -108,-520 Z" />
+      </g>
+    )}
+    {look === 'lady' && (
+      <g fill="#6B3A22" stroke={OL} strokeWidth={7} strokeLinejoin="round">
+        <path d="M-112,-500 Q-150,-420 -146,-330 Q-120,-300 -96,-330 Q-104,-420 -96,-480 Z" />
+        <path d="M112,-500 Q150,-420 146,-330 Q120,-300 96,-330 Q104,-420 96,-480 Z" />
+        <path d="M-116,-500 Q-112,-612 0,-610 Q112,-612 116,-500 Q80,-570 10,-560 Q-30,-590 -80,-548 Q-104,-530 -116,-500 Z" />
       </g>
     )}
     {look === 'granny' && (

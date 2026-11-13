@@ -28,7 +28,9 @@ export const POSE={
  point:(r:RigPose,a:number,side:1|-1=1)=>{const i=side>0?1:0;r.hands[i]=[mix(r.hands[i][0],side*235,a),mix(r.hands[i][1],-372,a)];
   r.hip[0]+=side*14*a;r.torso+=-side*3*a;r.head+=side*3*a;r.feet[i]=[r.feet[i][0]+side*28*a,r.feet[i][1]];
   r.handProps![i]={pose:a>.5?'point':'relaxed'};},
- headInHands:(r:RigPose,a:number)=>{r.head+=-12*a;r.torso+=-6*a;r.hip[1]+=6*a;r.hands=[[mix(r.hands[0][0],-128,a),mix(r.hands[0][1],-452,a)],[mix(r.hands[1][0],128,a),mix(r.hands[1][1],-452,a)]];r.handProps=[{pose:a>.5?'open':'relaxed'},{pose:a>.5?'open':'relaxed'}];},
+ // DISABLED until hand layering over the face is tested: throws so no episode can use it by accident.
+ headInHands:(_r:RigPose,_a:number)=>{throw new Error('POSE.headInHands is disabled (hand layering untested)');},
+ _headInHandsUntested:(r:RigPose,a:number)=>{r.head+=-12*a;r.torso+=-6*a;r.hip[1]+=6*a;r.hands=[[mix(r.hands[0][0],-128,a),mix(r.hands[0][1],-452,a)],[mix(r.hands[1][0],128,a),mix(r.hands[1][1],-452,a)]];r.handProps=[{pose:a>.5?'open':'relaxed'},{pose:a>.5?'open':'relaxed'}];},
  armsCrossed:(r:RigPose,a:number)=>{r.hands=[[mix(r.hands[0][0],52,a),mix(r.hands[0][1],-252,a)],[mix(r.hands[1][0],-56,a),mix(r.hands[1][1],-246,a)]];r.handProps=[{pose:'fist'},{pose:'fist'}];r.head+=2*a;},
  handsOnKnees:(r:RigPose,a:number)=>{r.hands=[[mix(r.hands[0][0],-46,a),mix(r.hands[0][1],-108,a)],[mix(r.hands[1][0],46,a),mix(r.hands[1][1],-108,a)]];r.handProps=[{pose:'relaxed'},{pose:'relaxed'}];},
 };

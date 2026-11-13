@@ -209,8 +209,8 @@ const Chair:React.FC<{x:number;y:number;s:number;front?:boolean}>=({x,y,s,front}
   <path d="M-80 -95V-250H80V-95Z" fill="#7A5236" strokeWidth={8}/><path d="M-62 -232H62V-125H-62Z" fill="#8F6444" strokeWidth={6}/>
   <path d="M-92 -100H92V-82H-92Z" fill="#9C7150" strokeWidth={7}/>{[-80,80].map(k=><path key={k} d={`M${k} -84V0`} strokeWidth={12}/>)}</>}</g></svg>;
 const claimPose=(t0:number)=>(r:import('../../FightRig').RigPose,ff:number)=>{const tt=ff-t0;
- const p=poseKeys2(tt,[[0,()=>{}],[8,q=>POSE.handsOnKnees(q,1)],[30,q=>{POSE.lean(q,1,-1);q.hands=[[-150,-300],[150,-300]];q.handProps=[{pose:'open'},{pose:'open'}];}],
-  [42,q=>{POSE.lean(q,.3,1);q.hands=[[-120,-200],[210,-280]];q.handProps=[{pose:'open'},{pose:'open'}];}],[46,q=>POSE.slump(q,.6)],[52,q=>{POSE.slump(q,1);POSE.handsOnKnees(q,1);q.head+=-4;}]],9);
+ const p=poseKeys2(tt,[[0,()=>{}],[8,q=>POSE.handsOnKnees(q,1)],[30,q=>{POSE.lean(q,1,-1);q.hands=[[-150,-215],[150,-215]];q.handProps=[{pose:'open'},{pose:'open'}];}],
+  [42,q=>{POSE.lean(q,.3,1);q.hands=[[-120,-190],[190,-220]];q.handProps=[{pose:'open'},{pose:'open'}];}],[46,q=>POSE.slump(q,.6)],[52,q=>{POSE.slump(q,1);POSE.handsOnKnees(q,1);q.head+=-4;}]],9);
  applyPose(r,p);};
 export const Claim1:React.FC<ShotP>=({t,dur})=>{const f=useCurrentFrame(),t0=f-t;
  const o:ActorOpt={look:'prof',x:540,y:1640,s:1.5,expr:t<50?'concern':'tired',seed:3,light:'court',eye:[0,-4],
@@ -223,7 +223,7 @@ export const Claim2:React.FC<ShotP>=({t,dur,c,u})=>{const f=useCurrentFrame(),t0
  const o:Actor2Opt={look:'prof',x:540,y:1640,s:1.5,expr:ff=>ff-t0<46?'concern':'tired',seed:3,light:'court',eye:[0,-2],talk:track(c,u),breath:1.6,
   sit,seat:95,take:[{at:t0+46,from:'concern',amt:.6}],blinks:[t0+6,t0+28],fx:{sweat:[t0+30,t0+90],tears:[t0+50,t0+200]},
   lookAt:ff=>kf(ff-t0,[[0,0],[3,-.2],[8,-.2],[14,0],[30,0],[34,-.6],[42,.5],[50,0]]),
-  hairAmt:1.2,springs:{hands:[5,.5],head:[3,.38],torso:[4.5,.55],props:null},pose:claimPose(t0)};
+  hairAmt:1.2,springs:{hands:[5,.75],head:[3,.38],torso:[4.5,.55],props:null},pose:claimPose(t0)};
  const cc=cam({...dolly(f,[[t0,{zoom:1}],[t0+40,{zoom:1.02}],[t0+dur,{zoom:1.1,y:-40}]]),focus:1,focusAmt:20,rot:dutch(f,t0+52,14,-1.5)},f,[],.5,3);
  return <AbsoluteFill style={{overflow:'hidden'}}><Stage cam={cc} light="court">
   <Layer depth={.3}><CourtOut/></Layer><Layer depth={.86}><CourtWall/><CourtDais/></Layer>

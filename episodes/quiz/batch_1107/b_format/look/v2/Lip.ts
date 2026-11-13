@@ -7,12 +7,33 @@ import q021 from './lipdata/q021.json';
 import q024 from './lipdata/q024.json';
 import q033 from './lipdata/q033.json';
 import q034 from './lipdata/q034.json';
-export const LIPDATA:Record<string,{rms:number[]}>={q021,q024,q033,q034};
+import q035 from './lipdata/q035.json';
+import q036 from './lipdata/q036.json';
+import q037 from './lipdata/q037.json';
+import q038 from './lipdata/q038.json';
+import q039 from './lipdata/q039.json';
+import q040 from './lipdata/q040.json';
+import q041 from './lipdata/q041.json';
+import q042 from './lipdata/q042.json';
+import q043 from './lipdata/q043.json';
+import q044 from './lipdata/q044.json';
+export const LIPDATA:Record<string,{rms:number[]}>={q021,q024,q033,q034,q035,q036,q037,q038,q039,q040,q041,q042,q043,q044};
 export type Track2={from:number;v:Viseme[];open:number[]};
 const MED:Viseme[]=['AI','E','AI','E','E','E','E','E','O','AI','E','E','O','U','E','E','E','U','EU','E','E'];
 const LIPS0=new Set([6,7,8,17]),LIPS1=new Set([16,17,26]);
+// en/ja (no Hangul): Latin vowel groups or katakana morae (spec "lip" = reading) as jamo-like {initial,medial,final}:
+// medial a0 i20 u13 e4 o8; initial 6 (closed lips) for m/b/p and マ/バ/パ rows.
+const KV='アイウエオ',KROW:Record<string,string>={};
+['アイウエオ','カキクケコ','ガギグゲゴ','サシスセソ','ザジズゼゾ','タチツテト','ダヂヅデド','ナニヌネノ','ハヒフヘホ','バビブベボ','パピプペポ','マミムメモ','ヤ_ユ_ヨ','ラリルレロ','ワ___ヲ'].forEach(r=>[...r].forEach((ch,k)=>{if(ch!=='_')KROW[ch]=KV[k]+(/[バビブベボパピプペポマミムメモ]/.test(ch)?'m':'');}));
+const MV:Record<string,number>={a:0,i:20,u:13,e:4,o:8,y:20,'ア':0,'イ':20,'ウ':13,'エ':4,'オ':8};
+const pseudoJamo=(text:string)=>{const out:{initial:number;medial:number;final:number}[]=[];
+ const kata=text.replace(/[\u3041-\u3096]/g,ch=>String.fromCharCode(ch.charCodeAt(0)+0x60));
+ if(/[\u30a0-\u30ff]/.test(kata)){for(const ch of kata){const r=KROW[ch];if(r)out.push({initial:r.endsWith('m')?6:0,medial:MV[r[0]],final:0});
+   else if(ch==='ン')out.push({initial:0,medial:18,final:0});else if(ch==='ー'&&out.length)out.push({...out[out.length-1],initial:0});}return out;}
+ for(const m of text.toLowerCase().matchAll(/([^aeiouy\s\W]*)([aeiouy]+)/g))out.push({initial:/[mbp]$/.test(m[1])?6:0,medial:MV[m[2][0]]??0,final:0});
+ return out;};
 export const talkTrack2=(text:string,on:number,off:number,rms?:number[]):Track2=>{
- const syl=[...text].filter(ch=>jamo(ch)).map(ch=>jamo(ch)!);
+ const ko=[...text].filter(ch=>jamo(ch)).map(ch=>jamo(ch)!),syl=ko.length?ko:pseudoJamo(text);
  const from=on-2,n=off-on+5,v:Viseme[]=Array(n).fill('rest'),open:number[]=Array(n).fill(0);
  const e=(i:number)=>rms?(rms[from+1+i]??0):(i>=2&&i<n-3?.7:0);
  // voiced runs (gaps < 3 frames merged)
