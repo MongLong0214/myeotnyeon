@@ -14,7 +14,7 @@ type S={answer:(letter:string,label:string)=>string;subscribe:string;year:(y:str
 export const STR:Record<Locale,S>={
  ko:{answer:(l,lb)=>`정답 ${l} · ${lb}`,subscribe:'구독',year:y=>`${y}년`,month:m=>`${m}월`,yearLabel:'연도',nth:k=>`${k}번`,prosecutor:'구형',hours:h=>`${h}시간`,capW:1},
  en:{answer:(l,lb)=>`Answer ${l} · ${lb}`,subscribe:'SUBSCRIBE',year:y=>y,month:m=>['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][Number(m)-1]??m,yearLabel:'YEAR',nth:k=>`#${k}`,prosecutor:'Prosecutors ask',hours:h=>`${h} hrs`,capW:.56},
- ja:{answer:(l,lb)=>`正解 ${l} · ${lb}`,subscribe:'登録',year:y=>`${y}年`,month:m=>`${m}月`,yearLabel:'年',nth:k=>`${k}回`,prosecutor:'求刑',hours:h=>`${h}時間`,capW:1},
+ ja:{answer:(l,lb)=>`正解 ${l} · ${lb}`,subscribe:'登録',year:y=>`${y}年`,month:m=>`${m}月`,yearLabel:'西暦',nth:k=>`${k}回`,prosecutor:'求刑',hours:h=>`${h}時間`,capW:1},
 };
 export const str=(c:unknown)=>STR[localeOf(c)];
 export const LocaleCtx=React.createContext<Locale>('ko');

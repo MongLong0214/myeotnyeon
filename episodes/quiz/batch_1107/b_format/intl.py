@@ -25,12 +25,15 @@ def en_syl(t):
         if w.endswith('e') and not w.endswith(('le', 'ee')) and k > 1: k -= 1
         n += max(1, k)
     return n
+def abc(t):  # answer letters are read as kana names (pyopenjtalk drops Latin letters)
+    return re.sub(r'[A-C]', lambda m: {'A': 'エー', 'B': 'ビー', 'C': 'シー'}[m[0]], t)
 def units(t, L='ko'):
     if L == 'en': return en_syl(t)
+
     if L == 'ja': return mora(kana(t))
     return len(re.sub('[^가-힣]', '', t))
 def norm(t, L='ko', heard=None):
     if L == 'en': return en_words(t)
-    if L == 'ja': return re.sub('[^゠-ヿ]', '', kana(t)).replace('ー', '')
+    if L == 'ja': return re.sub('[^\u30a0-\u30ff]', '', kana(abc(t))).replace('ー', '').replace('スィ', 'シ')
     return heard(t) if heard else re.sub('[^가-힣]', '', t)
 WL = {'ko': 'ko', 'en': 'en', 'ja': 'ja'}

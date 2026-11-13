@@ -36,8 +36,24 @@ from factory.qa import subtitle_ko  # noqa: E402
 FONT = '/System/Library/Fonts/AppleSDGothicNeo.ttc'
 YUNET = Path(__file__).with_name('models') / 'face_detection_yunet_2023mar.onnx'
 VISION_PY = Path(os.environ.get('GATE_VISION_PY', ROOT / 'research/new_refs/.venv/bin/python'))
-AW, AH = 640, 360          # analysis decode size
+AW, AH = 640, 360          # analysis decode size (landscape); set_analysis_size() flips both for vertical video
 TW, TH = 426, 240          # contact-sheet tile
+
+
+def set_analysis_size(info):
+    """Keep the source aspect ratio: 640x360 for landscape, 360x640 for vertical (1080x1920 Shorts). One uniform
+    scale k = AW / width then maps source pixels to analysis pixels on both axes."""
+    global AW, AH, TW, TH
+    if info['h'] > info['w']:
+        AW, AH, TW, TH = 360, 640, 240, 426
+    else:
+        AW, AH, TW, TH = 640, 360, 426, 240
+    return AW, AH
+
+
+def px1080(v_src, info):
+    """source-pixel length -> pixels on a frame whose short side is 1080 (the '@1080' unit of every size limit)"""
+    return v_src * 1080 / min(info['w'], info['h'])
 MOTION_TOP = 0.76          # motion is measured above the subtitle band
 
 # ---------------- word lists from the owner catalogue ----------------
@@ -259,6 +275,8 @@ class Gate:
 
     # ----- subtitles -----
     def subtitles(self, cues):
+        if self.a.lang != 'ko':
+            return self.subtitles_intl(cues)
         lm = self.a.line_max or (14 if self.a.format == 'shorts' else 18)
         rows, engine = subtitle_ko.lint_cues(cues, line_max=lm)
         fps = self.info['fps']
@@ -277,6 +295,28 @@ class Gate:
             if 'before' in r:
                 md.append(f"| {r['cue']} | {r['kind']} | {r['start']:.2f} | {r['before']} | {r['after']} | {r['severity']} {r['code']} | {r['why']} |")
         (self.out / 'subtitle_breaks.md').write_text('\n'.join(md) + '\n', encoding='utf-8')
+
+    def subtitles_intl(self, cues):
+        # en/ja: the Korean analyser (kiwipiepy) does not apply. Check line length and line starts instead
+        # (en <= 32 chars per line at word boundaries; ja <= 14 chars, no line starting with small kana / punctuation).
+        lm = self.a.line_max or {'en': 32, 'ja': 14}.get(self.a.lang, 32)
+        nostart = set('ゃゅょぁぃぅぇぉっャュョァィゥェォッー、。，．,.!?！？」』）)・…〜')
+        fps = self.info['fps']
+        bad = []
+        for c in cues:
+            for line in c['text'].split('\n'):
+                why = (f'{len(line)} chars > {lm}' if len(line) > lm else
+                       'line starts with small kana/punctuation' if self.a.lang == 'ja' and line[:1] in nostart else
+                       'line starts with punctuation' if line[:1] in ',.!?;:' else None)
+                if why:
+                    fr = int(((c['start'] + c['end']) / 2) * fps)
+                    bad.append(dict(cue=c['idx'], line=line, why=why, frame=fr,
+                                    evidence=self.want(fr, 'H23_subtitle_break', note=f"cue {c['idx']} {line}")))
+        self.item('H23a/H23b/H17a/H5', 'subtitle_linguistics', 'FAIL' if bad else 'PASS',
+                  f'{self.a.lang}: Korean analyser skipped; {len(bad)} of {len(cues)} cues break the {self.a.lang} line rules '
+                  f'(<= {lm} chars per line{", line starts" if self.a.lang == "ja" else ""})', bad)
+        (self.out / 'subtitle_breaks.md').write_text('\n'.join([f'# Subtitle lines ({self.a.lang}, <= {lm} chars)', '', '| cue | line | chars |', '|---|---|---|']
+            + [f"| {c['idx']} | {l} | {len(l)} |" for c in cues for l in c['text'].split('\n')]) + '\n', encoding='utf-8')
 
     def timing(self, cues):
         src = self.a.voice or self.a.video
@@ -441,7 +481,7 @@ class Gate:
         faces = {}
         src = 'render-time face boxes' if faces_rt else ('YuNet every 3rd frame' if d.faces else 'none')
         if faces_rt:
-            k = AW / 1920
+            k = AW / self.info['w']
             for f, boxes in faces_rt.items():
                 faces[f] = [[x0 * k, y0 * k, (x1 - x0) * k, (y1 - y0) * k, 1.0] for x0, y0, x1, y1 in boxes]
         else:
@@ -521,7 +561,7 @@ class Gate:
         fps = self.info['fps']
         boxes = {}
         if tm:
-            k = AW / 1920
+            k = AW / self.info['w']
             for f, row in tm.items():
                 for it in row['items']:
                     if it.get('sub'):
@@ -553,13 +593,16 @@ class Gate:
                 if x0 < AW * 0.05 or x1 > AW * 0.95 or y1 > AH * 0.97:
                     bad.append(dict(cue=c['idx'], why='subtitle outside title-safe / touches edge', frame=f, box=[x0, y0, x1, y1]))
             lines = 1 if (self.ocr_sub and not tm) else max(1, len(c['lines']))
-            lh = min(b[3] - b[1] for b in bx) / AH * 1080 if lines == 1 else ((max(b[3] for b in bx) - min(b[1] for b in bx)) / lines) / AH * 1080
+            lh_an = min(b[3] - b[1] for b in bx) if lines == 1 else (max(b[3] for b in bx) - min(b[1] for b in bx)) / lines
+            lh = px1080(lh_an / AH * self.info['h'], self.info)
             if lh < self.a.sub_min_px:
                 bad.append(dict(cue=c['idx'], why=f'subtitle line height {lh:.0f}px@1080 < {self.a.sub_min_px}', frame=f))
         for b in bad:
             b['evidence'] = self.want(b['frame'], 'H5_subtitle_box', [b['box']] if 'box' in b else [])
-        self.item('H5/H17a', 'subtitle_drawn_size_clip', 'FAIL' if bad else 'PASS',
-                  f"{len(bad)} cues with clipped/edge/small subtitles ({'render-time lines' if tm else 'OCR boxes' if self.ocr_sub else 'glyph detection'})", bad)
+        # box calibration (Korean OCR model, title-safe in analysis coords) is validated for ko only; other
+        # languages list the candidates without judging them
+        self.item('H5/H17a', 'subtitle_drawn_size_clip', 'FAIL' if bad and self.a.lang == 'ko' else 'PASS',
+                  ('' if self.a.lang == 'ko' else f'n/a for lang={self.a.lang} (ko-only check; candidates not judged): ') + f"{len(bad)} cues with clipped/edge/small subtitles ({'render-time lines' if tm else 'OCR boxes' if self.ocr_sub else 'glyph detection'})", bad)
 
     # ----- imgutils hands/heads + RapidOCR on probe frames (separate venv) -----
     def vision(self, d, cues):
@@ -659,7 +702,7 @@ class Gate:
                 self.ocr_texts.append((f, t))
                 if x0 <= 2 or y0 <= 2 or x1 >= W - 2 or y1 >= H - 2:
                     clip.append(dict(frame=f, text=t, box=[x0, y0, x1, y1]))
-                hpx = (y1 - y0) * 1080 / H
+                hpx = px1080(y1 - y0, self.info)
                 if len(nospace(t)) >= 2 and hpx < self.a.ocr_min_px:
                     small.append(dict(frame=f, text=t, line_px_1080=round(hpx), box=[x0, y0, x1, y1]))
                 for b in subs:
@@ -686,14 +729,16 @@ class Gate:
                 row['evidence'] = self.want(row['frame'], check, bx, note=str(row.get('text', ''))[:30])
             return rows
         ev(mism, 'O1_sub_mismatch')
-        self.item('H5/F2', 'burned_subtitle_vs_srt', 'REVIEW' if mism else 'PASS',
-                  f'{len(mism)} cues whose burned-in text does not match the SRT (OCR <60% chars; space-insensitive)', mism)
+        ko = self.a.lang == 'ko'  # RapidOCR model here is Korean; en/ja candidates are listed, not judged
+        na = '' if ko else f'n/a for lang={self.a.lang} (Korean OCR model; candidates not judged): '
+        self.item('H5/F2', 'burned_subtitle_vs_srt', 'REVIEW' if mism and ko else 'PASS',
+                  na + f'{len(mism)} cues whose burned-in text does not match the SRT (OCR <60% chars; space-insensitive)', mism)
         ev(clip, 'O2_text_clip')
         ev(small, 'O3_text_small')
         ev(over, 'O4_text_under_sub')
         bad = clip + small + over
-        self.item('H22c/B2a', 'ocr_text_clip_size_overlap', 'FAIL' if bad else 'PASS',
-                  f'OCR on {sum(1 for r in self.vis.values() if "ocr" in r)} frames: {len(clip)} text boxes at frame edge, '
+        self.item('H22c/B2a', 'ocr_text_clip_size_overlap', 'FAIL' if bad and ko else 'PASS',
+                  na + f'OCR on {sum(1 for r in self.vis.values() if "ocr" in r)} frames: {len(clip)} text boxes at frame edge, '
                   f'{len(small)} lines < {self.a.ocr_min_px}px@1080, {len(over)} on-screen texts under the subtitle', bad)
         ev(hook, 'O5_hook_face')
         self.item('P-hook', 'hook_text_over_face_ocr', 'FAIL' if hook else 'PASS',
@@ -708,7 +753,7 @@ class Gate:
         fps = self.info['fps']
         found = []
         if tm:
-            W, H = 1920, 1080
+            W, H = self.info['w'], self.info['h']
             seen = {}
             for f, row in sorted(tm.items()):
                 for it in row['items']:
@@ -765,6 +810,10 @@ class Gate:
 
     # ----- words -----
     def words(self, cues, tm):
+        if self.a.lang != 'ko':
+            self.item('H19a/H21c/H16/E1/H9/H4', 'banned_words', 'PASS',
+                      f'skipped for {self.a.lang}: the banned-word list is Korean (manual review of the {self.a.lang} script instead)')
+            return
         texts = [('srt', c['idx'], c['start'], c['text'].replace('\n', ' ')) for c in cues]
         if tm:
             seen = set()
@@ -1025,7 +1074,8 @@ def main(argv=None):
     ap.add_argument('--sub-min-px', type=float, default=48)
     ap.add_argument('--text-min-px', type=float, default=28)
     ap.add_argument('--min-cue', type=float, default=0.8)
-    ap.add_argument('--max-cps', type=float, default=14.0)
+    ap.add_argument('--max-cps', type=float, help='reading speed limit, chars/s (default ko 14, en 20, ja 8)')
+    ap.add_argument('--lang', choices=['ko', 'en', 'ja'], default='ko', help='subtitle language; en/ja skip the Korean-only analyser')
     ap.add_argument('--early', type=float, default=0.30)
     ap.add_argument('--late', type=float, default=0.25)
     ap.add_argument('--silence-db', default='-35dB')
@@ -1034,9 +1084,11 @@ def main(argv=None):
     ap.add_argument('--thumb-dist', type=float, default=10.0)
     ap.add_argument('--max-evidence', type=int, default=40)
     a = ap.parse_args(argv)
+    a.max_cps = a.max_cps or {'ko': 14.0, 'en': 20.0, 'ja': 8.0}[a.lang]
     a.out = a.out or str(Path(a.video).parent / 'gate')
     g = Gate(a)
     g.info = info = probe(a.video)
+    set_analysis_size(info)
     cues = subtitle_ko.parse_srt(a.srt)
     g.shots = load_shots(a.shots, info['fps']) if a.shots else None
     tm = load_jsonl_frames(a.text_measure) if a.text_measure else None

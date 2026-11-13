@@ -57,7 +57,7 @@
    "line": "L06",
    "at": 0.45,
    "big": "$3,048",
-   "small": "to the rescue, for the puppy's care",
+   "small": "for the puppy's care",
    "calc": "FOX 5: $3,048 to LifeLine Animal Project (Decaturish $3,348; CBS \"$3,300+\")"
   },
   {
@@ -70,7 +70,7 @@
   {
    "line": "L12",
    "at": 0.55,
-   "big": "30 → 10 days",
+   "big": "30 to 10 days",
    "small": "the judge's own plan, cut",
    "calc": "Decaturish: judge said he was going to sentence 30 days, gave 10"
   }
@@ -139,10 +139,11 @@
     {
      "s": "paper",
      "lines": [
-      "LOST",
-      "label · sponsors · shows"
+      "SHE LOST",
+      "label deal",
+      "sponsors"
      ],
-     "size": 70
+     "size": 80
     }
    ]
   },
@@ -217,7 +218,7 @@
       "RESCUED",
       "puppy is safe"
      ],
-     "size": 100
+     "size": 90
     },
     {
      "s": "stamp",
@@ -275,11 +276,12 @@
    "actor": "woman",
    "shots": [
     {
-     "s": "react",
-     "look": "woman",
-     "expr": "concern",
-     "move": "nod",
-     "y": 2300
+     "s": "paper",
+     "lines": [
+      "JUDGE'S PLAN",
+      "30 days"
+     ],
+     "size": 90
     },
     {
      "s": "stamp",
@@ -322,5 +324,8 @@
    "fact": "F1",
    "shots": []
   }
+ ],
+ "cues_notes": [
+  "Pronouns: the streamer is \"she/her\" in every line and the meta. FOX 5 Atlanta: \"A DeKalb County judge sentenced Easterling to a year of punishment, ordering her to serve 10 days in jail with the rest on probation.\" / \"Easterling was credited for two days she already spent locked up\". The judge is referred to without a pronoun (quoted: \"I was going to sentence you to 30 days in jail\")."
  ]
 }

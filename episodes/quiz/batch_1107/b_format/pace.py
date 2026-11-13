@@ -101,7 +101,7 @@ def main(q):
     for i, (s, c) in enumerate(zip(spec['lines'], chosen)):
         on = 0.0 if i == 0 else onset(placed[i]); nxt = placed[i + 1] if i + 1 < len(placed) else total
         off = offset(placed[i] + c['duration'] - .3, nxt + .01)
-        lines.append(dict(s, onset=round(on, 3), offset=round(min(off, placed[i] + c['duration']), 3), placed=round(placed[i], 3), take=c['tag'], sps=c['sps'], atempo=c['atempo'], cer=c['cer'], asr=c['asr_text'], syllables=syl(s['tts'])))
+        lines.append(dict(s, **({'lip': intl.kana(s['tts'])} if L == 'ja' else {}), onset=round(on, 3), offset=round(min(off, placed[i] + c['duration']), 3), placed=round(placed[i], 3), take=c['tag'], sps=c['sps'], atempo=c['atempo'], cer=c['cer'], asr=c['asr_text'], syllables=syl(s['tts'])))
     for i, l in enumerate(lines):
         l['from_frame'] = 0 if i == 0 else max(0, math.floor(l['onset'] * FPS) - 1)
     for i, l in enumerate(lines):

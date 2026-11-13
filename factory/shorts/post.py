@@ -1,0 +1,153 @@
+"""Post-render numeric checks for a B3 package (every frame decoded at 108x192, render-time actor boxes) and the
+1 fps review sheet. Every check is a number with a fixed limit; nothing here needs taste.
+
+  .venv/bin/python -m factory.shorts.post upload/pkg/<id>_B        -> shorts_checks.json, shorts_checks.md, sheet_1fps.jpg"""
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw
+
+from factory.shorts.core import LIB, fit
+
+FPS, W, H = 30, 1080, 1920
+LIMITS = dict(motion_pct_min=95.0, static_hold_s_max=2.0, bg_changes_per_min_min=35.0, bg_changes_per_min_max=75.0,
+              longest_same_bg_s_max=5.0, loop_seam_max=25.0, subject_height_min=0.40, hook_overlap_frames_max=0)
+# gate.py items that PASS on >= 80% of the 15 hand-made reference packages (q038-q046, en001-003, ja001-003; 2026-11-13).
+# They block. The rest fail or need review on references too and are listed for REVIEW.md, not blocking.
+GATE_BLOCKING = ['static_holds', 'flash_black_frames', 'jump_cuts', 'hook_text_over_face_ocr', 'subtitle_over_face', 'small_characters',
+                 'onscreen_text_clip_size', 'hook_title_overstatement', 'loudness_true_peak', 'thumbnail_reuses_frame']
+
+
+def frames(video, w=108, h=192):
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(video), '-vf', f'scale={w}:{h}', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'],
+                         capture_output=True, check=True).stdout
+    return np.frombuffer(raw, np.uint8).reshape(-1, h, w, 3).astype(np.float32)
+
+
+def cadence(F):
+    n = len(F)
+    diff = np.abs(F[1:] - F[:-1]).mean((1, 2, 3))
+    still = diff <= .25
+    run = best = 0
+    for s in still:
+        run = run + 1 if s else 0
+        best = max(best, run)
+
+    def hist(f):
+        return np.concatenate([np.histogram(f[..., k], 16, (0, 256))[0] for k in range(3)]) / (f.shape[0] * f.shape[1])
+    Hs = np.array([hist(f) for f in F])
+    jump = .5 * np.abs(Hs[1:] - Hs[:-1]).sum(1)
+    cuts = [i + 1 for i in np.where(jump > .25)[0]]
+    segs = np.diff([0] + cuts + [n])
+    return dict(frames=n, motion_pct=round(100 * float((diff > .25).mean()), 1), static_hold_s=round((best + 1) / FPS, 2),
+                bg_changes_per_min=round(len(cuts) / (n / FPS) * 60, 1), longest_same_bg_s=round(float(segs.max()) / FPS, 2),
+                loop_seam=round(float(np.abs(F[-1] - F[0]).mean()), 1))
+
+
+def shot_spans(c):
+    """[(line id, shot index, scene, f0, f1)] exactly as B3FilmIn splits a line's frames between its shots"""
+    out = []
+    for u in c['utterances']:
+        sh = u.get('shots') or []
+        if not sh or u['mode'] == 'loop':
+            continue
+        n, seg = len(sh), round(u['dur'] / len(sh))
+        for k, s in enumerate(sh):
+            f0 = u['from_frame'] + k * seg
+            f1 = u['from_frame'] + (u['dur'] if k == n - 1 else (k + 1) * seg)
+            out.append((u['id'], k, s['s'], f0, f1))
+    return out
+
+
+def subjects(c, boxes):
+    """per shot that contains characters: tallest actor box (clipped to the frame) / frame height, max over the shot"""
+    rows = []
+    for lid, k, scene, f0, f1 in shot_spans(c):
+        hs = []
+        for f in range(f0, f1):
+            bs = boxes.get(str(f)) or []
+            hs.append(max([(min(H, b[3]) - max(0, b[1])) / H for b in bs] or [0]))
+        if max(hs or [0]) > 0:
+            rows.append(dict(line=lid, shot=k, scene=scene, frames=[f0, f1 - 1], subject_height=round(max(hs), 3)))
+    return rows
+
+
+def hook_overlap(c, boxes):
+    """frames where the hook text is on screen and an actor box reaches into the hook band"""
+    L = c.get('locale', 'ko')
+    h0, h1 = c['hook_text']
+    D = LIB['defaults']
+    s0, s1 = fit(h0, D['fixed_size']['hook1'], D['fit_box_px']['hook'], L), fit(h1, D['fixed_size']['hook2'], D['fit_box_px']['hook'], L)
+    bottom = 150 + 1.25 * s0 + 1.0 * s1
+    U = c['utterances']
+    first, last = U[0], U[-1]
+    vis = list(range(first['from_frame'], first['from_frame'] + first['dur'])) + list(range(last['from_frame'] + last['dur'] - 16, c['n']))
+    bad = [f for f in vis if any(b[1] < bottom - 10 and b[2] > 60 and b[0] < 1020 for b in boxes.get(str(f)) or [])]
+    return round(bottom), bad
+
+
+def sheet_1fps(video, out, n):
+    tmp = Path(out).with_suffix('')
+    tmp.mkdir(exist_ok=True)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(video), '-vf', 'fps=1:start_time=0.5,scale=216:384', str(tmp / '%03d.png')], check=True)
+    fs = sorted(tmp.glob('*.png'))
+    cols = 6
+    im = Image.new('RGB', (cols * 216, -(-len(fs) // cols) * 404), '#111')
+    d = ImageDraw.Draw(im)
+    for i, f in enumerate(fs):
+        x, y = i % cols * 216, i // cols * 404
+        im.paste(Image.open(f), (x, y + 20))
+        t = i + .5
+        d.text((x + 4, y + 3), f'{t:.1f}s  f{int(t * FPS)}', fill='white')
+        f.unlink()
+    tmp.rmdir()
+    im.save(out, quality=88)
+    return len(fs)
+
+
+def run(pkg):
+    P = Path(pkg)
+    c = json.loads((P / 'case.json').read_text())
+    boxes = json.loads((P / 'actor_boxes.json').read_text()) if (P / 'actor_boxes.json').exists() else {}
+    F = frames(P / 'video.mp4')
+    m = cadence(F)
+    subj = subjects(c, boxes) if boxes else []
+    small = [r for r in subj if r['subject_height'] < LIMITS['subject_height_min'] and r['scene'] not in ('react', 'cell')]
+    small += [r for r in subj if r['subject_height'] < LIMITS['subject_height_min'] and r['scene'] in ('react', 'cell')]
+    band, hook_bad = hook_overlap(c, boxes) if boxes else (None, [])
+    g = json.loads((P / 'gate/gate.json').read_text()) if (P / 'gate/gate.json').exists() else {'items': []}
+    gi = {i['check']: i for i in g['items']}
+    rows = [
+        ('motion', m['motion_pct'] >= LIMITS['motion_pct_min'], f"{m['motion_pct']}% of frame pairs move (min {LIMITS['motion_pct_min']})"),
+        ('static_hold', m['static_hold_s'] <= LIMITS['static_hold_s_max'], f"longest still run {m['static_hold_s']} s (max {LIMITS['static_hold_s_max']})"),
+        ('bg_change_rate', LIMITS['bg_changes_per_min_min'] <= m['bg_changes_per_min'] <= LIMITS['bg_changes_per_min_max'],
+         f"{m['bg_changes_per_min']} background changes/min (allowed {LIMITS['bg_changes_per_min_min']}-{LIMITS['bg_changes_per_min_max']})"),
+        ('longest_same_bg', m['longest_same_bg_s'] <= LIMITS['longest_same_bg_s_max'], f"longest same background {m['longest_same_bg_s']} s (max {LIMITS['longest_same_bg_s_max']})"),
+        ('loop_seam', m['loop_seam'] <= LIMITS['loop_seam_max'], f"last vs first frame {m['loop_seam']}/255 (max {LIMITS['loop_seam_max']})"),
+        ('subject_size', bool(boxes) and not small, (f"{len(subj)} character shots, smallest {min([r['subject_height'] for r in subj] or [0]):.2f} of frame height (min {LIMITS['subject_height_min']}); "
+                                                     f"under: {[(r['line'], r['scene'], r['subject_height']) for r in small]}") if boxes else 'no actor_boxes.json (render with the current render.cjs)'),
+        ('hook_over_actor', bool(boxes) and len(hook_bad) <= LIMITS['hook_overlap_frames_max'], f"{len(hook_bad)} hook frames with a character above y={band} (frames {hook_bad[:6]})" if boxes else 'no actor boxes'),
+    ]
+    for k in GATE_BLOCKING:
+        it = gi.get(k)
+        rows.append((f'gate:{k}', bool(it) and it['status'].startswith('PASS'), (it or {}).get('summary', 'gate item missing')[:140]))
+    nonblock = [dict(check=i['check'], id=i['id'], status=i['status'], summary=i['summary'][:160]) for i in g['items'] if i['check'] not in GATE_BLOCKING and not i['status'].startswith('PASS')]
+    sheet_n = sheet_1fps(P / 'video.mp4', P / 'sheet_1fps.jpg', m['frames'])
+    res = dict(pkg=str(P), metrics=m, limits=LIMITS, checks=[dict(check=a, ok=bool(b), detail=d) for a, b, d in rows], subjects=subj,
+               gate_pass=sum(1 for i in g['items'] if i['status'].startswith('PASS')), gate_items=len(g['items']), gate_review=nonblock, sheet_1fps=sheet_n,
+               ok=all(b for _, b, _ in rows))
+    (P / 'shorts_checks.json').write_text(json.dumps(res, ensure_ascii=False, indent=1))
+    md = [f"# shorts checks — {P.name}: {'PASS' if res['ok'] else 'FAIL'}", '', '| check | ok | detail |', '|---|---|---|']
+    md += [f"| {a} | {'PASS' if b else 'FAIL'} | {d} |" for a, b, d in rows]
+    md += ['', f"gate.py: {res['gate_pass']}/{res['gate_items']} PASS. Non-blocking items for REVIEW.md:"] + [f"- {x['check']} ({x['id']}): {x['status']} — {x['summary']}" for x in nonblock]
+    (P / 'shorts_checks.md').write_text('\n'.join(md) + '\n')
+    return res
+
+
+if __name__ == '__main__':
+    r = run(sys.argv[1])
+    print(Path(sys.argv[1], 'shorts_checks.md').read_text())
+    sys.exit(0 if r['ok'] else 1)

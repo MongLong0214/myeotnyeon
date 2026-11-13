@@ -18,7 +18,7 @@ const HEAD = 1.38;   // caricature: oversized head on a small, noodle-limbed bod
 
 export type Expr = 'pain' | 'concern' | 'normal' | 'angry' | 'shock' | 'scared' | 'tired' | 'smug' | 'talk' | 'serious' | 'dizzy';
 export type Pose = 'stand' | 'point' | 'pushed' | 'sit' | 'bust' | 'shrug' | 'cling';
-export type Look = 'B' | 'A' | 'judge' | 'cop' | 'D' | 'suit' | 'hoodie' | 'clerk' | 'granny' | 'doctor' | 'passenger' | 'driver' | 'snack' | 'migrant' | 'official' | 'sweeper' | 'sweeper2' | 'sweeper3' | 'inmate' | 'attacker' | 'inmate2' | 'rich' | 'prof' | 'woman' | 'lady';
+export type Look = 'B' | 'A' | 'chair' | 'judge' | 'cop' | 'D' | 'suit' | 'hoodie' | 'clerk' | 'granny' | 'doctor' | 'passenger' | 'driver' | 'snack' | 'migrant' | 'official' | 'sweeper' | 'sweeper2' | 'sweeper3' | 'inmate' | 'attacker' | 'inmate2' | 'rich' | 'prof' | 'woman' | 'lady';
 
 const LOOKS: Record<Look, { shirt: string; shirtSh: string; pants: string; shoe: string }> = {
   B: { shirt: '#3FB8A9', shirtSh: '#2E9285', pants: '#3E5FA8', shoe: '#F5F5F0' },
@@ -27,6 +27,7 @@ const LOOKS: Record<Look, { shirt: string; shirtSh: string; pants: string; shoe:
   cop: { shirt: '#2D3F73', shirtSh: '#22315C', pants: '#1F2A4A', shoe: '#111' },
   D: { shirt: '#C9503E', shirtSh: '#A43E2F', pants: '#4A4A52', shoe: '#2B2B2B' },
   suit: { shirt: '#3A3F4B', shirtSh: '#2B2F38', pants: '#2B2F38', shoe: '#111' },
+  chair: { shirt: '#5A4632', shirtSh: '#45362A', pants: '#2B2F38', shoe: '#111' },
   hoodie: { shirt: '#2E2E33', shirtSh: '#1F1F23', pants: '#4A5B7A', shoe: '#E4E4E4' },
   clerk: { shirt: '#2F8F5B', shirtSh: '#246F46', pants: '#2F3340', shoe: '#E4E4E4' },
   granny: { shirt: '#8C5BA8', shirtSh: '#6F4787', pants: '#5A5A64', shoe: '#2B2B2B' },
@@ -162,6 +163,7 @@ const Head: React.FC<{ look: Look; expr: Expr; talk: boolean; eye: [number, numb
     {look === 'passenger' && <g fill="#634733" stroke={OL} strokeWidth={7} strokeLinejoin="round"><path d="M-116,-506Q-135,-575 -38,-601Q52,-620 113,-559L121,-503Q71,-552 2,-546L-26,-558Q-76,-539 -116,-506Z"/><path d="M-26,-558L-22,-594" fill="none" stroke="#9C7958" strokeWidth={6}/></g>}
     {(look === 'driver' || look === 'prof') && <g fill="#77716A" stroke={OL} strokeWidth={7} strokeLinejoin="round"><path d="M-120,-510L-114,-557Q-77,-588 0,-582Q84,-590 117,-550L122,-510Q83,-538 15,-537Q-53,-546 -120,-510Z"/><path d="M-117,-510L-109,-472M117,-510L108,-474" fill="none" strokeWidth={10}/><path d="M-72,-560L-28,-567M3,-565L49,-557" fill="none" stroke="#A8A299" strokeWidth={5}/></g>}
     {look === 'A' && <path d="M-104,-540 Q-60,-600 0,-588 Q60,-600 104,-540 Q70,-560 30,-548 Q0,-570 -30,-548 Q-70,-560 -104,-540 Z" fill="#5A2E1A" stroke={OL} strokeWidth={6} />}
+    {look === 'chair' && <g stroke={OL} strokeWidth={7} strokeLinejoin="round"><path d="M-120,-496Q-130,-590 -30,-612Q70,-622 116,-566Q132,-536 120,-496Q108,-548 70,-562Q20,-578 -40,-570Q-96,-560 -120,-496Z" fill="#A7A29A"/><path d="M-70,-596Q-10,-588 60,-560M-80,-580Q-20,-572 50,-546M-60,-608Q10,-604 90,-576" fill="none" stroke="#E6E2DA" strokeWidth={6}/></g>}
     {look === 'suit' && <path d="M-114,-500 Q-116,-604 0,-608 Q104,-604 118,-512 Q96,-566 30,-566 Q-10,-588 -60,-560 Q-96,-548 -114,-500 Z" fill="#1E1E22" stroke={OL} strokeWidth={8} strokeLinejoin="round" />}
     {look === 'hoodie' && <path d="M-112,-506 Q-104,-598 0,-602 Q104,-598 112,-506 Q60,-546 0,-548 Q-60,-546 -112,-506 Z" fill="#3B302A" stroke={OL} strokeWidth={7} />}
     {(look === 'clerk' || look === 'woman') && (
@@ -285,7 +287,7 @@ export const Guy: React.FC<{
             transform={P.legs === 'none' ? 'translate(0 0)' : undefined} />
           <path d="M32,-312 Q50,-260 44,-176" stroke={L.shirtSh} strokeWidth={14} fill="none" strokeLinecap="round" />
           {look === 'judge' && <path d="M-26,-318 L0,-270 L26,-318" fill="#FFFFFF" stroke={OL} strokeWidth={6} />}
-          {look === 'suit' && (
+          {(look === 'suit' || look === 'chair') && (
             <g stroke={OL} strokeWidth={5} strokeLinejoin="round">
               <path d="M-26,-318 L0,-262 L26,-318 Z" fill="#FFFFFF" />
               <path d="M-7,-306 L7,-306 L11,-236 L0,-222 L-11,-236 Z" fill="#C8372D" />

@@ -1,0 +1,7 @@
+"Guess The Sentence" (EN) · Antonio Brown, 2 shots at fight night · B3 + look v2, grave (no subscribe gag) · maker self-check, NOT uploaded
+Content: frame 0 = generic original character firing off-frame outside a "FIGHT NIGHT" sign, muzzle flash + BANG; nobody is hit on screen. No likeness, jersey number, team logo (coordinator rule). Wording: "pleaded guilty", "no conviction on his record", "3 years of probation"; never "convicted".
+Twist 5.9 s "but the other man stopped cooperating." Choices 20 years prison / 18 months jail / 3 yrs probation; answer C; twist 2 "No jail, and no conviction on his record."
+Facts: facts_source.md. Miami-Dade circuit court, plea + sentence 2026-11-06. Pops: up to 30 years / 20-year mandatory minimum (original charge), 3 yrs = 36 months, 0 days in jail.
+Sources: NBC, ESPN, CBS Miami (AP), ABC (AP) all 200.
+Self review: all 13 full contact sheets viewed. After the first gate: removed the full-frame white flash on each shot (gate flash_black_frames, photosensitivity) — only the muzzle flash + BANG remain; the loop flash also fires on the last frames so the end matches frame 0; card text sizes cut to pass the new overflow check.
+Known weaknesses: voice not checked by ear; public figure — the title names him (court-confirmed facts only).
