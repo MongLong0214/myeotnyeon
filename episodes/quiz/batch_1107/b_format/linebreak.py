@@ -9,6 +9,7 @@ from pathlib import Path
 D = Path(__file__).resolve().parent
 EN_MAX, JA_MAX = 32, 14
 NOSTART = set('ゃゅょぁぃぅぇぉっャュョァィゥェォッー、。，．,.!?！？」』）)・…〜')
+WEAK = {'a','an','the','to','of','in','on','at','and','or','but','her','his','with','for','by','from','that','it','its','did','much','very','had','has','was'}
 def balance(units, mx, sep=''):
     """split a list of unbreakable units into lines <= mx chars: balanced lengths, breaks after punctuation preferred,
     no orphan lines (DP over break points)."""
@@ -20,12 +21,18 @@ def balance(units, mx, sep=''):
         for i in range(j):
             ln = L(i, j)
             if ln > mx and j - i > 1: continue
-            c = (ln - ideal) ** 2 + (400 if ln < 5 and n > 1 else 0) - (60 if re.search(r'[,.?!:;、。？！]$', units[j - 1]) and j < n else 0) + 20
+            c = (ln - ideal) ** 2 + (400 if ln < 5 and n > 1 else 0) + (300 if j < n and re.sub(r'[^a-z]', '', units[j - 1].lower()) in WEAK else 0) - (60 if re.search(r'[,.?!:;、。？！]$', units[j - 1]) and j < n else 0) + 20
             if best[i] + c < best[j]: best[j] = best[i] + c; prev[j] = i
     out, j = [], n
     while j > 0: i = prev[j]; out.append(sep.join(units[i:j])); j = i
     return out[::-1]
-def en_chunks(t, mx=EN_MAX): return balance(t.split(), mx, ' ')
+EN_B3 = 28  # B3 phrase cues: aim shorter than the 32-char line limit so captions stay big inside title-safe
+def en_chunks(t, mx=EN_B3):
+    toks = []
+    for w in t.split():  # a number stays with the word after it ("10 minutes", "$3,048 fine")
+        if toks and re.fullmatch(r'\$?\d(?:[\d,.]*\d)?', toks[-1]): toks[-1] += ' ' + w
+        else: toks.append(w)
+    return balance(toks, mx, ' ')
 _T = None
 def bunsetsu(t):
     global _T

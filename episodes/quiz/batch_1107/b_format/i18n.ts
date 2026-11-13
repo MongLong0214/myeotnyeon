@@ -24,4 +24,4 @@ export const em=(L:Locale,line:string)=>[...line].reduce((a,ch)=>a+(/[\u3000-\u9
 // caption size: 72px unless the longest line would overflow the 1000px caption box (Latin glyphs ~0.56em, CJK 1em)
 export const captionSize=(c:unknown,text:string)=>{const L=localeOf(c);if(L==='ko')return 72;
  const w=Math.max(...text.split('\n').map(l=>em(L,l)));
- return Math.max(44,Math.min(72,Math.floor(980/Math.max(1,w))));};
+ return Math.max(44,Math.min(72,Math.floor(860/Math.max(1,w))));};

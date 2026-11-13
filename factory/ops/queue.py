@@ -203,8 +203,14 @@ def verify_rows(entries, items, reg):
         vid, key = e.get('video_id'), e.get('channel', 'myeotnyeon')
         i = got.get(vid)
         want_at = e.get('publish_at') or e.get('date')
-        if e.get('state') in ('deleted', 'replaced'):
+        if e.get('state') == 'deleted':
             out.append((e, 'ok-gone' if i is None else 'STILL-EXISTS'))
+            continue
+        if e.get('state') == 'replaced':
+            # Replacements go private and unscheduled; they are never deleted. Older ones may be gone already.
+            st = (i or {}).get('status', {})
+            ok = i is None or (st.get('privacyStatus') == 'private' and not st.get('publishAt'))
+            out.append((e, ('ok-gone' if i is None else 'ok-private') if ok else 'BAD replaced-but-' + str(st.get('privacyStatus'))))
             continue
         if i is None:
             out.append((e, 'MISSING'))

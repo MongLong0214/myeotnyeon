@@ -502,9 +502,28 @@ export const ScanStage:React.FC<{s:number}>=({s})=>{
   <svg width={W} height={H} style={{position:'absolute'}}><g transform={`translate(540 ${660+40*(1-lift)}) rotate(${-4+2*Math.sin(T*.15)}) scale(${.9+.1*lift})`}>
    <rect x={-190} y={-150} width={380} height={290} rx={10} fill="#F4F4F0" stroke={INK} strokeWidth={8}/><rect x={-165} y={-125} width={330} height={210} fill="#111" stroke="none"/>
    <path d="M0 -115L-130 75H130Z" fill="#4A4A4A"/><ellipse cx={-35} cy={-5} rx={30} ry={20} fill="#C8C8C8"/><ellipse cx={40} cy={10} rx={30} ry={20} fill="#C8C8C8"/>
-   <text x={-150} y={120} fontFamily="Quiet Sans" fontWeight={800} fontSize={26} fill={INK}>ULTRASOUND</text>
+   <text x={-150} y={120} fontFamily="Quiet Sans" fontWeight={800} fontSize={36} fill={INK}>ULTRASOUND</text>
    {fake&&s>-30&&<g transform={`rotate(-14) scale(${1+.06*Math.sin(T*.6)})`}><rect x={-140} y={-58} width={280} height={116} rx={14} fill="none" stroke={RED} strokeWidth={13}/><text y={36} textAnchor="middle" fontFamily="Quiet Sans" fontWeight={800} fontSize={96} fill={RED}>FAKE</text></g>}
   </g></svg>
+ </AbsoluteFill></AbsoluteFill>;
+};
+// ---- en002 streamer room: LIVE monitor, chat floods "STOP"; the streamer glares down off-frame. The animal is never shown. ----
+export const StreamStage:React.FC<{s:number}>=({s})=>{
+ const f=useCurrentFrame(),T=s+900,turn=s<0?kf(s,[[-60,0],[-15,1]]):1,jolt=.5+.5*Math.sin(T*.7),live=Math.floor(T/10)%2===0;
+ const chat=['STOP','wtf???','STOP!!','report her','omg','STOP IT','no no no','mods??'];
+ return <AbsoluteFill style={{overflow:'hidden'}}><AbsoluteFill style={{transform:`translate(${9*Math.sin(s*.05)+3*Math.sin(f*.9)*turn}px,${5*Math.sin(s*.04)}px) rotate(${.6*Math.sin(s*.03)}deg) scale(${1.07+.03*Math.sin(s*.045)})`,transformOrigin:'50% 55%'}}>
+  <Bg c="#2A1E3A" c2="#5A3A7A"/>
+  <svg width={W} height={H} style={{position:'absolute'}} {...S}>
+   <path d="M0 0H1080V1300H0Z" fill="#3A2A52"/>{[0,1,2,3,4].map(k=><path key={k} d={`M0 ${200+k*180}H1080`} stroke="#6A3AA0" strokeWidth={10} opacity={.5+.3*Math.sin(T*.2+k)}/>)}
+   <g transform="translate(560 640)"><rect x={-330} y={-250} width={660} height={430} rx={18} fill="#14121C" strokeWidth={10}/><rect x={-300} y={-220} width={420} height={370} fill="#2E2440" stroke="none"/>
+    <rect x={-290} y={-210} width={110} height={50} rx={8} fill={live?RED:'#7A2020'} stroke="none"/><text x={-235} y={-174} textAnchor="middle" fontFamily="Quiet Sans" fontWeight={800} fontSize={34} fill="#FFF" stroke="none">LIVE</text>
+    <rect x={130} y={-220} width={170} height={370} fill="#1E1A28" stroke="none"/>
+    {chat.map((m,k)=>{const y=-190+((k*46+T*4)%370);return <text key={k} x={142} y={y} fontFamily="Quiet Sans" fontWeight={800} fontSize={28} fill={k%2?'#FF6B6B':'#FFE07A'} stroke="none">{m}</text>;})}
+   </g>
+   <circle cx={140} cy={420} r={90} fill="none" stroke="#FFF7E0" strokeWidth={22} opacity={.85}/>
+   <path d="M0 1300H1080V1920H0Z" fill="#241A30"/><path d="M0 1300H1080" strokeWidth={9}/><path d="M60 1290H1020V1350H60Z" fill="#4A3A5A" strokeWidth={8}/>
+  </svg>
+  <P3 look="woman" x={560} y={1780} s={1.25} expr="angry" phase={.2} eye={[-14,10*turn]} pose={(r)=>{r.torso=-6*turn-3*jolt;r.hands=[[-200-40*jolt*turn,-380-80*jolt*turn],[120,-220]];r.handProps=[{pose:'open'},{pose:'fist'}];r.head=-8*turn+3*jolt;}}/>
  </AbsoluteFill></AbsoluteFill>;
 };
 const SCENES:Record<string,React.FC<P>>={receipt:Receipt,saltwork:SaltWork,chase:Chase,gold:Gold,plane:Plane,dog:DogCare,phonecall:PhoneCall,helmets:Helmets,clock:Clock,river:River,memorial:Memorial,tv:Tv,tally:Tally,trip:Trip,cctv:Cctv,bubble:Bubble,poster:Poster,cake:Cake,paper:PaperShot,stamp:StampShot,judge:JudgeShot,prosecutor:Prosecutor,phone:Phone,money:Money,calendar:Calendar,cell:CellShot,react:React1};
@@ -527,6 +546,7 @@ const StageBody:React.FC<{shot:Shot;t:number;dur:number;i:number}>=({shot,t,dur,
  if(shot.s==='glare')return <GlareStage s={t}/>;
  if(shot.s==='busargue')return <BusArgueStage s={t}/>;
  if(shot.s==='scan')return <ScanStage s={t}/>;
+ if(shot.s==='stream')return <StreamStage s={t}/>;
  if(shot.s==='voucher')return <VoucherStage s={t}/>;
  if(shot.s==='bank')return <BankStage s={t}/>;
  const C=SCENES[shot.s];return C?<C t={t} dur={dur} p={shot} i={i}/>:null;};
