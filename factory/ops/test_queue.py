@@ -67,5 +67,20 @@ class QueueTests(unittest.TestCase):
         self.assertEqual(got, ['ok', 'BAD channel', 'ok-gone', 'MISSING', 'ok-private', 'BAD replaced-but-public'])
 
 
+    def test_judge_kill_rule(self):
+        rule = dict(first_uploads=3, views_48h_below=500, engaged_share_below=0.30, rejudge_every_days=7, action='stop')
+        now = dt.datetime(2026, 11, 20, tzinfo=self.q.KST)
+        low = lambda v, e: dict(views_48h=v, engaged_views_48h=e)
+        self.assertEqual(self.q.judge(rule, [low(100, 10)] * 2, now=now)['verdict'], 'pending')
+        self.assertEqual(self.q.judge(rule, [low(499, 149)] * 3, now=now)['verdict'], 'stop')
+        # one upload over 500 views keeps the channel alive
+        self.assertEqual(self.q.judge(rule, [low(100, 10), low(500, 10), low(100, 10)], now=now)['verdict'], 'continue')
+        # low views but a strong engaged share (>= 30%) also keeps it alive
+        got = self.q.judge(rule, [low(100, 10), low(100, 30), low(100, 10)], [low(1000, 500)] * 3, now=now)
+        self.assertEqual((got['verdict'], got['next_review'], got['ratio_to_baseline']), ('continue', '2026-11-27', 0.1))
+        # zero views counts as share 0, not a crash
+        self.assertEqual(self.q.judge(rule, [low(0, 0)] * 3, now=now)['verdict'], 'stop')
+
+
 if __name__ == '__main__':
     unittest.main()
