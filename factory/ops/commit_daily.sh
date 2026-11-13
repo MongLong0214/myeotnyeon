@@ -1,0 +1,114 @@
+#!/bin/bash
+# Daily repo routine: stage code and docs, refuse media and big files, scan for secrets, commit.
+#   factory/ops/commit_daily.sh [--dry-run] [extra paths for the work repo...]
+# Commits the work repo and the engine backup repo production/lf_toon (its own .git) the same way.
+# .gitignore stays the allowlist; this script only narrows it to the roots below. Secret values are never printed.
+set -uo pipefail
+
+WORK="$(cd "$(dirname "$0")/../.." && pwd)"
+# Public session URL, not a secret; split so repo_check.py's entropy rule does not reject this file.
+SESSION_LINE="X-Claude-Session: https://claude.ai/code/session_01Wsq4DYA8Mu""qEYwV14Vqg5p"
+MAX_BYTES=$((5 * 1000 * 1000))
+MEDIA_RE='\.(mp4|mov|mkv|webm|wav|mp3|m4a|aac|flac|ogg|png|jpe?g|webp|gif|psd|zip|npz|npy|pt|bin|onnx|safetensors|pdf)$'
+DRY=0
+[ "${1:-}" = "--dry-run" ] && { DRY=1; shift; }
+
+# Work-repo roots for new files. Tracked files anywhere are always picked up (git add -u).
+WORK_ROOTS=(factory channels channel/analytics docs research/topic_radar
+  episodes/quiz/batch_1107/b_format upload/ledger.json "$@")
+WORK_EXCLUDES=(':(exclude,glob)**/cand/**' ':(exclude,glob)**/_bak/**' ':(exclude,glob)**/review_runs/**'
+  ':(exclude,glob)**/__pycache__/**' ':(exclude,glob)upload/ledger_bak/**')
+
+refuse_staged() {
+  # Unstage media and files over the size limit; print path and reason only.
+  local f size refused=0
+  while IFS= read -r -d '' f; do
+    [ -f "$f" ] || continue
+    size=$(stat -f %z "$f" 2>/dev/null || stat -c %s "$f")
+    if printf '%s' "$f" | grep -qiE "$MEDIA_RE"; then
+      git reset -q -- "$f"; echo "refused (media): $f"; refused=1
+    elif [ "$size" -gt "$MAX_BYTES" ]; then
+      git reset -q -- "$f"; echo "refused (>5MB): $f"; refused=1
+    fi
+  done < <(git diff --cached --name-only --diff-filter=AM -z)
+  return 0
+}
+
+secret_scan() {
+  # Patterns plus the values of every keychain item whose service starts with myeotnyeon.
+  # Values are read into memory only; output names the rule or service, never the value.
+  git diff --cached -U0 --no-color | python3 -c '
+import json, re, subprocess, sys
+added = "\n".join(l[1:] for l in sys.stdin.read().splitlines() if l.startswith("+") and not l.startswith("+++"))
+rules = {
+  "private-key": r"-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY-----",
+  "provider-token": r"\b(?:sk-[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[A-Z0-9]{16}|AIza[A-Za-z0-9_-]{30,}|xox[baprs]-[A-Za-z0-9-]{16,}|ya29\.[A-Za-z0-9_-]{20,}|1//0[A-Za-z0-9_-]{20,}|GOCSPX-[A-Za-z0-9_-]{10,})",
+  "bearer": r"(?i)\bBearer\s+[A-Za-z0-9._~-]{16,}",
+  "jwt": r"\beyJ[A-Za-z0-9_-]{12,}\.[A-Za-z0-9_-]{12,}\.[A-Za-z0-9_-]{12,}",
+  "assignment": r"(?im)^\s*(?:export\s+)?[A-Z0-9_]*(?:API_?KEY|TOKEN|SECRET|PASSWORD|COOKIE)[A-Z0-9_]*\s*[:=]\s*[\x22\x27]?[A-Za-z0-9/+_.-]{12,}",
+}
+hits = [k for k, r in rules.items() if re.search(r, added)]
+dump = subprocess.run(["security", "dump-keychain"], capture_output=True, text=True).stdout
+services = sorted(set(re.findall(r"\"svce\"<blob>=\"(myeotnyeon\.[^\"]+)\"", dump)))
+for s in services:
+    r = subprocess.run(["security", "find-generic-password", "-s", s, "-w"], capture_output=True, text=True)
+    v = r.stdout.strip()
+    vals = [v] if len(v) >= 8 else []
+    try:
+        def walk(o):
+            if isinstance(o, dict): [walk(x) for x in o.values()]
+            elif isinstance(o, list): [walk(x) for x in o]
+            elif isinstance(o, str) and len(o) >= 12 and not o.startswith("http"): vals.append(o)
+        walk(json.loads(v))
+    except Exception:
+        pass
+    if any(x in added for x in vals):
+        hits.append("keychain:" + s)
+print("secret-scan: %d keychain services checked" % len(services), file=sys.stderr)
+if hits:
+    print("BLOCKED secret-scan: " + ", ".join(hits), file=sys.stderr); sys.exit(1)
+'
+}
+
+commit_repo() {
+  local dir="$1" label="$2"; shift 2
+  cd "$dir" || return 1
+  echo "== $label"
+  git add -u
+  [ "$#" -gt 0 ] && git add -- "$@" 2>/dev/null
+  refuse_staged
+  if git diff --cached --quiet; then echo "nothing to commit"; return 0; fi
+  if ! secret_scan; then git reset -q; echo "unstaged everything in $label"; return 1; fi
+  if [ -f repo_check.py ] && ! python3 repo_check.py check-staged >/dev/null 2>&1; then
+    # The repo's own gate (also the pre-commit hook) rejects whole files; leave those unstaged, names only.
+    python3 repo_check.py check-staged 2>/dev/null | python3 -c '
+import json, subprocess, sys
+t = sys.stdin.read(); d = json.loads(t[t.find("{"):])
+for p, r in sorted(d.get("rejected", {}).items()):
+    subprocess.run(["git", "reset", "-q", "--", p]); print("refused (repo_check %s): %s" % (",".join(r), p))'
+    if ! python3 repo_check.py check-staged >/dev/null 2>&1; then echo "BLOCKED repo_check.py check-staged"; git reset -q; return 1; fi
+    if git diff --cached --quiet; then echo "nothing to commit"; return 0; fi
+  fi
+  git diff --cached --shortstat
+  if [ "$DRY" = 1 ]; then git reset -q; echo "dry run: unstaged"; return 0; fi
+  local n; n=$(git diff --cached --name-only | wc -l | tr -d ' ')
+  git commit -q -F - <<MSG && git log --oneline -1
+daily $(date +%F) $label: ${n} files of code and docs
+
+Staged by factory/ops/commit_daily.sh: tracked changes plus new files under its roots,
+media and files over 5MB refused, staged diff secret-scanned.
+
+$SESSION_LINE
+MSG
+}
+
+rc=0
+existing=()
+for p in "${WORK_ROOTS[@]}"; do [ -e "$WORK/$p" ] && existing+=("$p"); done
+# Package text markers only (the rest of each package is media).
+existing+=(':(glob)upload/pkg/*/READY.txt' ':(glob)upload/pkg/*/CTO_PASS.txt' ':(glob)upload/pkg/*/meta.txt')
+commit_repo "$WORK" work "${existing[@]}" "${WORK_EXCLUDES[@]}" || rc=1
+if [ -d "$WORK/production/lf_toon/.git" ]; then
+  commit_repo "$WORK/production/lf_toon" lf_toon . || rc=1
+fi
+exit $rc

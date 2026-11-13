@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "note": "Read-only channel data. No secrets. Slot times are KST (Asia/Seoul, UTC+9, no DST). Package dirs live in upload/pkg/<prefix><n>_B.",
+  "experiment_kill_rule": {
+    "applies_to": "status=experiment",
+    "window": "first 14 uploads or 21 days after the first upload, whichever comes later",
+    "kill_if": "median views per upload < 300 AND subscribers gained < 30 over the window",
+    "action": "stop scheduling new uploads, keep published videos, report to CEO with the numbers",
+    "source": "CTO default 2026-11-13; confirm or replace with the CEO-agreed rule"
+  },
+  "channels": [
+    {
+      "key": "myeotnyeon",
+      "name": "몇년나옴",
+      "channel_id": "UCw5vw6Yf-tV9klm05p-0O0A",
+      "handle": "@몇년나옴",
+      "language": "ko",
+      "format": "court-case sentence quiz Shorts (B3)",
+      "publish_slots_kst": ["12:00", "19:00"],
+      "uploads_per_day": 2,
+      "status": "active",
+      "package_prefix": "q",
+      "package_glob": "q*_B"
+    },
+    {
+      "key": "guessthesentence",
+      "name": "Guess The Sentence",
+      "channel_id": "UCSCDifMQsFnajHCOrr5YITg",
+      "handle": "@guessthesentence",
+      "language": "en",
+      "format": "court-case sentence quiz Shorts (B3, en locale)",
+      "publish_slots_kst": ["09:00"],
+      "slot_note": "09:00 KST = 19:00 US Eastern (EST); 20:00 EDT in summer",
+      "uploads_per_day": 1,
+      "status": "experiment",
+      "package_prefix": "en",
+      "package_glob": "en*_B"
+    },
+    {
+      "key": "nannenderu",
+      "name": "何年出る 判決クイズ",
+      "channel_id": "UC31gC7rrhZbZJgCZHhk7EEA",
+      "handle": "@nannenderu",
+      "language": "ja",
+      "format": "court-case sentence quiz Shorts (B3, ja locale)",
+      "publish_slots_kst": ["19:00"],
+      "slot_note": "JST = KST",
+      "uploads_per_day": 1,
+      "status": "experiment",
+      "package_prefix": "ja",
+      "package_glob": "ja*_B"
+    },
+    {
+      "key": "beastclash",
+      "name": "Beast Clash",
+      "channel_id": "UC7oNve8s4AOcQokpnvZUjtA",
+      "handle": "@beastclashtoon",
+      "language": "en",
+      "format": "animal versus cartoon Shorts",
+      "publish_slots_kst": ["09:00"],
+      "slot_note": "09:00 KST = 19:00 US Eastern (EST)",
+      "uploads_per_day": 1,
+      "status": "experiment",
+      "package_prefix": "bc",
+      "package_glob": "bc*_B"
+    }
+  ]
+}
