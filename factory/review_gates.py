@@ -10,13 +10,15 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 try:
     from . import visual_gates as visual
+    from . import composition_gates as composition
 except ImportError:
     import visual_gates as visual
+    import composition_gates as composition
 
 ROOT = Path(__file__).resolve().parents[1]
 HERE = Path(__file__).resolve().parent
 LIMIT = '실시간 재생 미검수'
-SIGNED = {'A1','A3','B1','B2','B4','B5','C2','C4','D1','D2','E2','E3','E4','F1','F4'}
+SIGNED = {'A1','A3','B1','B2','B4','B5','C2','C4','D1','D2','E2','E3','E4','F1','F4','H15'}
 OPERATIONS = {'F3','G1','G2'}
 FONT = '/System/Library/Fonts/AppleSDGothicNeo.ttc'
 
@@ -53,6 +55,7 @@ def sec(row, edge, fps):
     # v2 stores start/end in seconds alongside explicit encoded-frame bounds.
     # Legacy start/end without a unit remain frame numbers.
     if edge+'_frame' in row:return float(row[edge+'_frame'])/fps
+    if edge=='start' and 'from_' in row:return float(row['from_'])/fps
     key = edge if edge in row else ('from' if edge=='start' else 'to')
     if key in row: return float(row[key])/fps
     if edge=='end' and 'dur' in row: return sec(row,'start',fps)+row['dur']/fps
@@ -231,7 +234,7 @@ def scan_frames(c, exhaustive=True, write_frames=True):
     c.markdown('F1', '# 전 프레임 검수\n\n'+f'Decoded {n} / expected {c.frames} frames. Full episode is the changed range.\n\n'+'\n'.join(f'![frames]({Path(p).name})' for p in pages))
 
 
-def ocr_frames(c):
+def ocr_frames(c,coverage=None):
     """macOS Vision Korean OCR, falling back to installed Tesseract languages."""
     frames=[dict(frame=n,path=str(p.resolve())) for n,p in sorted(c.images.items())]
     payload='\n'.join(json.dumps(x) for x in frames)+'\n'
@@ -266,7 +269,7 @@ def ocr_frames(c):
         except (OSError,subprocess.CalledProcessError) as e:
             c.errors.append('OCR unavailable: '+str(e));engine='unavailable'
     complete=len(rows)==c.media.get('decoded_frames') and {x['frame'] for x in rows}==set(range(c.media.get('decoded_frames',0)))
-    c.media.update(ocr=rows,ocr_engine=engine,ocr_korean=('ko-KR' in engine or 'kor+' in engine),ocr_complete=complete,ocr_coverage='Every encoded frame at 640px; no temporal sampling. OCR can still miss small, stylized or low-contrast text.')
+    c.media.update(ocr=rows,ocr_engine=engine,ocr_korean=('ko-KR' in engine or 'kor+' in engine),ocr_complete=complete,ocr_coverage=coverage or 'Every encoded frame at 640px; no temporal sampling. OCR can still miss small, stylized or low-contrast text.')
     write_json(c.out/'ocr.json',dict(engine=engine,coverage=c.media['ocr_coverage'],frames=rows))
     checks,engine=detect_figures(c,c.shots[::max(1,len(c.shots)//12)])
     c.media['figure_spot_checks']=checks;c.media['figure_detector']=engine
@@ -274,6 +277,7 @@ def ocr_frames(c):
 
 def detect_figures(c,shots):
     """Use an installed native model; never download detector weights."""
+    if not shots:return [],'No shot metadata for figure spot checks'
     frames=[dict(frame=i,path=str(c.frame((s['start_s']+s['end_s'])/2)),only_people=True) for i,s in enumerate(shots)]
     if sys.platform=='darwin' and (HERE/'.ocr_vision').exists():
         try:
@@ -829,7 +833,38 @@ def e4(c):
 def g1(c):return dict(status='FAIL',review_state='OPERATIONAL',evidence=dict(checklist=str(HERE/'upload_precheck.md'),reason='사람이 업로드 직전 Studio의 KST 당일 업로드(교체 포함)를 세고 1 이상이면 중단.'))
 def g2(c):return dict(status='FAIL',review_state='OPERATIONAL',evidence=dict(checklist=str(HERE/'upload_precheck.md'),reason='사람이 교체 비공개 잔존본 0 및 ledger–Studio 일치를 업로드 전후 확인.'))
 
-ITEMS={f.__name__.upper():f for f in [a1,a2,a3,b1,b2,b3,b4,b5,b6,c1,c2,c3,c4,d1,d2,d3,e1,e2,e3,e4,f1,f2,f3,f4,g1,g2]}
+def h15(c):
+    evidence=composition.composition_evidence(c)
+    overview=sheet(c,'H15_overview',[(float(t),'Whole-film overview / CTO review') for t in np.arange(0,c.duration,10)])
+    candidates=evidence['presenter_candidates']
+    presenter_pages=sheet(c,'H15_presenters',[(t,f"Presenter candidate / {s['shot'] or '1 s window'}")
+                         for s in candidates for t in s['times_s']]) if candidates else []
+    repeated=[cl for cl in evidence['clusters'] if cl['fail']]
+    repeat_pages=sheet(c,'H15_repetition',[(evidence['samples'][s['sample_indices'][0]]['time_s'],
+                       f"Cluster {cl['cluster']} / segment {i+1}")
+                       for cl in repeated for i,s in enumerate(cl['segments'])]) if repeated else []
+    evidence.update(overview_pages=overview,presenter_pages=presenter_pages,repetition_pages=repeat_pages,
+                    overview_interval_s=10,requires_cto_signoff=True)
+    report=c.out/'H15_composition.json';write_json(report,evidence)
+    path=c.markdown('H15','# Composition repetition and presenter review\n\n'
+        'CTO: inspect the whole-film 10 s overview, repeated clusters and presenter candidates. '
+        'Reject idle standing presenters beside props/boards. Inspect action, reaction, inserts and camera variety '
+        'against LONGFORM_ANIMATION_BIBLE.md; a clean heuristic is not a semantic approval.\n\n'
+        +'\n'.join(f'![H15 evidence]({p})' for p in overview+repeat_pages+presenter_pages))
+    for p in [report,*[c.out/p for p in overview+repeat_pages+presenter_pages]]:c.artifacts[str(p.resolve())]=digest(p)
+    c.bind(Path(composition.__file__));c.bind(HERE/'figure_shapes.py');c.bind(ROOT/'production/lf_toon/LONGFORM_ANIMATION_BIBLE.md')
+    ev=dict(report=str(report.resolve()),sheet=path,**evidence)
+    return result(False,ev) if evidence['repetition_fail'] else pending(ev)
+
+def h16(c):
+    evidence=composition.numeral_evidence(c)
+    report=c.out/'H16_subtitle_numbers.json';write_json(report,evidence)
+    c.artifacts[str(report.resolve())]=digest(report);c.bind(Path(composition.__file__))
+    evidence=dict(report=str(report.resolve()),**evidence)
+    if evidence['hits']:return result(False,evidence)
+    return result(True,evidence) if evidence['text_available'] else input_missing(dict(evidence,reason='No subtitle text or complete Korean OCR'))
+
+ITEMS={f.__name__.upper():f for f in [a1,a2,a3,b1,b2,b3,b4,b5,b6,c1,c2,c3,c4,d1,d2,d3,e1,e2,e3,e4,f1,f2,f3,f4,g1,g2,h15,h16]}
 
 def apply_calibration(g,c=None):
     path=HERE/'gate_calibration.json'
@@ -837,7 +872,7 @@ def apply_calibration(g,c=None):
     if c is not None and path.exists():c.bind(path)
     for name,item in g.items():
         item['false_fail_count']=counts.get(name)
-        item['advisory']=name not in {'B6','E4'} and (name=='FRAME_QA' or counts.get(name,0)>0)
+        item['advisory']=name not in {'B6','E4','H15','H16'} and (name=='FRAME_QA' or counts.get(name,0)>0 or bool(item.get('report_only')))
     return g
 
 
@@ -889,13 +924,53 @@ def frame_qa_advisory(c):
     return advisory
 
 
+def code_lint_gate(c):
+    """Measured picture lint (lib/code_lint.py). Blocks only on measured face cut, text on face and
+    subtitle overflow; static/repeats/pops/subtitle-rule findings are report-only."""
+    try:
+        try:
+            from .lib import code_lint
+        except ImportError:
+            from lib import code_lint
+        faces=c.config.get('face_boxes')
+        if faces is None and c.config.get('face_boxes_file'):faces=read_json(c.config['face_boxes_file'])
+        geometry=c.config.get('caption_box')
+        if geometry is None and c.format=='longform' and c.width*9==c.height*16:geometry=code_lint.LONGFORM_CAPTION
+        g=code_lint.lint(c.video,c.width,c.height,c.fps,c.duration,c.shots,c.subtitles,faces,c.config.get('text_boxes',[]),
+                         geometry,line_max=18 if c.format=='longform' else 16,measure_video=c.config.get('code_lint_video',True),
+                         scene_loudness=c.config.get('scene_loudness',False),variety=c.config.get('variety',False))
+        c.bind(Path(code_lint.__file__));c.bind(Path(code_lint.SCENE_CHECK))
+        report=c.out/'CODE_LINT.json';write_json(report,g['evidence']);g['evidence']=dict(g['evidence'],report=str(report.resolve()))
+        return g
+    except Exception as e:
+        return dict(status='ADVISORY',report_only=True,evidence=dict(error=str(e)))
+
+
+def shorts_rules_gate(c):
+    """Report-only Shorts format numbers (shorts_rules.py): setting change rate, first word, pauses, loop diff;
+    plus spec timing issues when review_inputs carries `shorts_spec`."""
+    try:
+        try:
+            from . import shorts_rules
+        except ImportError:
+            import shorts_rules
+        g=shorts_rules.measure(c.video,[dict(text=w.get('text',''),start=float(w['start']),end=float(w['end'])) for w in c.words])
+        if c.config.get('shorts_spec'):g['evidence']['spec_issues']=shorts_rules.check_spec(c.config['shorts_spec'])
+        c.bind(Path(shorts_rules.__file__))
+        report=c.out/'SHORTS_RULES.json';write_json(report,g['evidence']);g['evidence']['report']=str(report.resolve())
+        return g
+    except Exception as e:
+        return dict(status='ADVISORY',report_only=True,evidence=dict(error=str(e)))
+
+
 def evaluate(c,measure=True):
     c.normalize()
     if measure:
         print('Review: final-mix local ASR / audio',flush=True);final_asr(c)
         print('Review: every encoded frame / exhaustive sheets',flush=True);scan_frames(c)
         print('Review: local Korean OCR / figure spot checks',flush=True);ocr_frames(c)
-    gates={'FRAME_QA':frame_qa_advisory(c)}
+    gates={'FRAME_QA':frame_qa_advisory(c),'CODE_LINT':code_lint_gate(c)}
+    if c.format=='shorts':gates['SHORTS_RULES']=shorts_rules_gate(c)
     c.bind(HERE/'lib/frame_qa.py')
     for name,fn in ITEMS.items():
         print('Review:',name,flush=True)
@@ -924,7 +999,10 @@ def load_review(video,out,shots,script,facts,alignment=None,review_inputs=None,f
         for r in config.get('references',[]):r['video']=str((review_inputs.parent/r['video']).resolve())
         for r in [*config.get('sources',[]),*config.get('interest_evidence',[])]:r['file']=str((review_inputs.parent/r['file']).resolve())
         if config.get('style_bible'):config['style_bible']=str((review_inputs.parent/config['style_bible']).resolve())
-    subs=doc.get('subtitles',doc.get('captions',[]));narration=doc.get('narration',[])
+        config['subtitle_files']=[str((review_inputs.parent/p).resolve()) for p in config.get('subtitle_files',[])]
+    config['subtitle_files']=list(dict.fromkeys([*config.get('subtitle_files',[]),
+        *[str(p.resolve()) for p in [root/'subtitles.srt',root/'timeline.json',root/'captions.json'] if p.is_file()]]))
+    subs=doc.get('subtitles',doc.get('captions',doc.get('subtitle_cues',[])));narration=doc.get('narration',[])
     if not subs and (root/'subtitles.srt').exists():
         srt=root/'subtitles.srt';companions.append(srt)
         def timestamp(s):
@@ -956,6 +1034,9 @@ def shorts_review(p,out,doc,audio,asr,loudness=None,normalizer=None,asr_accuracy
     facts_path=ROOT/'episodes/quiz'/q/'facts.md'
     facts=facts_path.read_text() if facts_path.is_file() else ''
     config_path=p/'review_inputs.json';config=read_json(config_path) if config_path.exists() else {}
+    config['subtitle_files']=[str((p/f).resolve()) for f in config.get('subtitle_files',[])]
+    config['subtitle_files']=list(dict.fromkeys([*config.get('subtitle_files',[]),
+        *[str(f.resolve()) for f in [p/'subtitles.srt',p/'timeline.json',p/'captions.json'] if f.is_file()]]))
     research=p/'research.json'
     if research.exists():
         config.setdefault('sources',read_json(research).get('sources',[]))
