@@ -2868,3 +2868,8 @@ episodes/quiz/batch_1107/remake_std/sources/
 episodes/quiz/batch_1107/std_v3/*_body.txt
 research/format_v4/sources/
 research/refs/*/cases/*_article.txt
+# fetched article texts and article-quoting QA dumps, X post captures: local only
+research/raw/
+**/qa.json
+research/x-*/
+research/raw*/
