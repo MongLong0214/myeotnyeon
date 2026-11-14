@@ -76,8 +76,8 @@
   {
    "id": "L02",
    "mode": "stat",
-   "tts": "Record male orca: twenty-two thousand pounds! Biggest white sharks: forty-five hundred!",
-   "shown": "Record male orca: 22,000 lbs! Biggest white sharks: 4,500!",
+   "tts": "Record male orca: twenty-two thousand pounds, biggest white sharks: forty-five hundred!",
+   "shown": "Record male orca: 22,000 lbs, biggest white sharks: 4,500!",
    "k": 0,
    "speed": 1.35
   },
@@ -147,7 +147,7 @@
     }
    ],
    "hold": 0.0,
-   "speed": 1.2
+   "speed": 1.08
   },
   {
    "id": "L09",

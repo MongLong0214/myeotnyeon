@@ -63,7 +63,7 @@
   {
    "line": "L06",
    "at": 0.45,
-   "big": "14 → 4",
+   "big": "14 to 4",
    "small": "felony charges → guilty pleas",
    "calc": "Charged with 14 felonies; pleaded guilty to 4 counts (2 fraudulent schemes, perjury, identity) — USA Today/FOX 10"
   },
@@ -78,8 +78,8 @@
    "line": "L12",
    "at": 0.55,
    "big": "7 yrs probation",
-   "small": "+12 months jail if she violates it",
-   "calc": "USA Today/FOX 10: seven years of probation plus a deferred 12-month jail term on violation"
+   "small": "+12 months deferred jail",
+   "calc": "azfamily: 30 days flat time plus 12 months of deferred jail starting Oct. 22, 2027; seven years of probation"
   }
  ],
  "lines": [
@@ -202,7 +202,7 @@
       "PATERNITY CASE",
       "perjury"
      ],
-     "size": 84
+     "size": 70
     }
    ]
   },
@@ -281,7 +281,7 @@
      "look": "lady",
      "expr": "smug",
      "move": "nod",
-     "y": 2300
+     "y": 2090
     },
     {
      "s": "stamp",
@@ -290,6 +290,38 @@
      ],
      "stamp": "7 YRS",
      "size": 100
+    }
+   ]
+  },
+  {
+   "id": "L12b",
+   "mode": "answer2",
+   "tts": "The judge also imposed twelve months of deferred jail, starting October twenty-second, twenty twenty-seven.",
+   "shown": "The judge also imposed 12 months of deferred jail, starting Oct. 22, 2027.",
+   "chunks": [
+    "The judge also imposed",
+    "12 months",
+    "of deferred jail,",
+    "starting Oct. 22, 2027."
+   ],
+   "fact": "F5",
+   "shots": [
+    {
+     "s": "stamp",
+     "lines": [
+      "DEFERRED JAIL"
+     ],
+     "stamp": "12 MONTHS",
+     "size": 76
+    },
+    {
+     "s": "paper",
+     "lines": [
+      "DEFERRED JAIL",
+      "FROM",
+      "OCT 22, 2027"
+     ],
+     "size": 72
     }
    ]
   },
