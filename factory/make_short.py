@@ -270,6 +270,8 @@ class Build:
             if u['dur'] / n < 15 and u['mode'] not in ('loop', 'choices'):
                 E.append(f'{u["id"]}: {u["dur"]} frames for {n} shots (< 0.5 s per shot) -> lengthen the line or drop a shot')
         E += [f'two shots in a row look the same ({r}) -> change the scene or expression of the second shot' for r in core.repeated_shots(c['utterances'])]
+        E += core.still_shot_errors([(u['id'] + f' ({u["mode"]})', u['dur'] / 30, [x['s'] for x in u.get('shots') or []])
+                                     for u in c['utterances'] if u['mode'] not in ('loop', 'choices', 'options')])
         for s in c['subtitles']:
             if s['end_s'] - s['start_s'] < .4:
                 E.append(f'subtitle "{s["text"]}" shows {s["end_s"] - s["start_s"]:.2f}s (< 0.4 s) -> merge with a neighbour (fewer commas)')

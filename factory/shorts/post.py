@@ -117,6 +117,21 @@ def gate_face_detail(c, it):
     return '; '.join(out)
 
 
+def gate_hold_detail(c, it):
+    """gate static_holds per span: the line and shot that sit still, and what to use instead"""
+    out = []
+    for fd in (it or {}).get('findings', [])[:4]:
+        f0, f1 = fd['frames']
+        w = where(c, f0, f1)
+        if w:
+            lid, k, scene, mode = w
+            out.append(f"{lid} ({mode}) shot {k + 1} `{scene}` frames {f0}-{f1} ({fd.get('dur')} s still) -> replace that shot with a moving one "
+                       f"(react with a \"move\", bubble, money) or add a 2nd shot to the line so it is on screen for less time; rerun --from compile")
+        else:
+            out.append(f"frames {f0}-{f1} ({fd.get('dur')} s still): open/loop line -> pick another stage")
+    return '; '.join(out)
+
+
 def bg_rate_hint(c, m, cuts):
     """which lines to cut shots from (or add to) so background changes/min lands inside the limit"""
     mins = m['frames'] / FPS / 60
@@ -288,6 +303,8 @@ def run(pkg):
         det = (it or {}).get('summary', 'gate item missing')[:140]
         if k == 'subtitle_over_face' and not ok and it:
             det += ' -- ' + gate_face_detail(c, it)
+        if k == 'static_holds' and not ok and it:
+            det += ' -- ' + gate_hold_detail(c, it)
         rows.append((f'gate:{k}', ok, det))
     nonblock = [dict(check=i['check'], id=i['id'], status=i['status'], summary=i['summary'][:160]) for i in g['items'] if i['check'] not in GATE_BLOCKING and not i['status'].startswith('PASS')]
     sheet_n = sheet_1fps(P / 'video.mp4', P / 'sheet_1fps.jpg', m['frames'])
