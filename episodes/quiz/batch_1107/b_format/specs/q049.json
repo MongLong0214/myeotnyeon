@@ -141,13 +141,6 @@
       "그대로 쓰러짐"
      ],
      "size": 150
-    },
-    {
-     "s": "react",
-     "look": "hoodie",
-     "expr": "serious",
-     "move": "nod",
-     "y": 2090
     }
    ]
   },
@@ -167,7 +160,7 @@
     {
      "s": "react",
      "look": "hoodie",
-     "expr": "shock",
+     "expr": "serious",
      "move": "nod",
      "y": 2090
     },

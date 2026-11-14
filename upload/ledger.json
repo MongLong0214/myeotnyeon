@@ -824,6 +824,19 @@
     "readback private publishAt 2026-11-18T00:00:00Z processed; sha 8761a0c16fa0; CEO conditional PASS msg_7e006f96"
    ],
    "recorded_at": "2026-11-14T22:21:07+09:00"
+  },
+  {
+   "qid": "bc006",
+   "pkg": "bc006_B",
+   "channel": "beastclash",
+   "video_id": "bbRk40AnzsI",
+   "state": "scheduled",
+   "date": "2026-11-19T09:00:00+09:00",
+   "publish_at": "2026-11-19T09:00:00+09:00",
+   "evidence": [
+    "readback private publishAt 2026-11-19T00:00:00Z processed; sha 094b143cda00; CEO conditional PASS msg_be3f1e8e"
+   ],
+   "recorded_at": "2026-11-15T00:35:05+09:00"
   }
  ]
 }
