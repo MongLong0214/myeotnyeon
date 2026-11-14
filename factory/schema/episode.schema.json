@@ -969,7 +969,13 @@
       "jaguar",
       "anaconda",
       "badger",
-      "cobra"
+      "cobra",
+      "orca",
+      "shark",
+      "elephant",
+      "rhino",
+      "hippo",
+      "croc"
      ]
     },
     "b": {
@@ -979,7 +985,13 @@
       "jaguar",
       "anaconda",
       "badger",
-      "cobra"
+      "cobra",
+      "orca",
+      "shark",
+      "elephant",
+      "rhino",
+      "hippo",
+      "croc"
      ]
     },
     "winner": {
@@ -992,7 +1004,10 @@
      "enum": [
       "ice",
       "jungle",
-      "scrub"
+      "scrub",
+      "ocean",
+      "savanna",
+      "river"
      ]
     },
     "voice": {

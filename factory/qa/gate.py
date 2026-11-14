@@ -257,6 +257,14 @@ class Decoder:
 
 
 # ---------------- checks ----------------
+def min_cue_for(text, a):
+    """Shortest time a subtitle cue may stay on screen. fixed: a.min_cue for every cue. per_word (Beast Clash variant
+    only, opt-in with --cue-rule per_word): 0.25 s per word and never under 0.35 s (1 word 0.35, 2 words 0.5, 3 words 0.75)."""
+    if getattr(a, 'cue_rule', 'fixed') == 'per_word':
+        return max(0.35, 0.25 * len(str(text).split()))
+    return a.min_cue
+
+
 class Gate:
     def __init__(self, a):
         self.a = a
@@ -327,8 +335,9 @@ class Gate:
         bad = []
         for k, c in enumerate(cues):
             dur = c['end'] - c['start']
-            if dur < self.a.min_cue:
-                bad.append(dict(cue=c['idx'], code='min_duration', why=f'{dur:.2f}s < {self.a.min_cue}s', start=c['start']))
+            need = min_cue_for(c.get('text', ''), self.a)
+            if dur < need - 1e-6:
+                bad.append(dict(cue=c['idx'], code='min_duration', why=f'{dur:.2f}s < {need:.2f}s', start=c['start']))
             if k + 1 < len(cues) and cues[k + 1]['start'] < c['end'] - 0.01:
                 bad.append(dict(cue=c['idx'], code='overlap', why=f"ends {c['end']:.2f} after next starts {cues[k + 1]['start']:.2f}",
                                 start=c['start']))
@@ -1074,6 +1083,9 @@ def main(argv=None):
     ap.add_argument('--sub-min-px', type=float, default=48)
     ap.add_argument('--text-min-px', type=float, default=28)
     ap.add_argument('--min-cue', type=float, default=0.8)
+    ap.add_argument('--cue-rule', choices=['fixed', 'per_word'], default='fixed',
+                    help='fixed: every cue >= --min-cue (default). per_word: 0.25 s per word, never under 0.35 s; Beast Clash only '
+                         '(1-3 word captions at >= 3.4 words/s cannot hold 0.8 s; reference study 2026-11-14)')
     ap.add_argument('--max-cps', type=float, help='reading speed limit, chars/s (default ko 14, en 20, ja 8)')
     ap.add_argument('--lang', choices=['ko', 'en', 'ja'], default='ko', help='subtitle language; en/ja skip the Korean-only analyser')
     ap.add_argument('--early', type=float, default=0.30)
