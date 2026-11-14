@@ -40,6 +40,10 @@ def units_of(text, keep=()):
     out, k = [], 0
     while k < len(ws):
         m = next((len(p) for p in ph if tuple(low[k:k + len(p)]) == p), 0)
+        # a qualifier stays with its number: "up to 9,920 pounds", "about 20 feet" (CEO bc004: "up / to 3 in." read badly)
+        q = 2 if low[k:k + 2] == ['up', 'to'] else 1 if low[k] in ('about', 'over', 'nearly', 'almost', 'around', 'roughly') else 0
+        if not m and q and k + q < len(ws) and re.match(r'^[\d,.]+[!?,.:]*$', ws[k + q]):
+            m = q + 1 + (1 if k + q + 1 < len(ws) and re.match('^' + UNIT + r'\b\.?[!?,.:]*$', ws[k + q + 1], re.I) else 0)
         if not m and re.match(r'^[\d,.]+$', ws[k]) and k + 1 < len(ws) and re.match('^' + UNIT + r'\b\.?[!?,.:]*$', ws[k + 1], re.I):
             m = 2
         if not m and k + 1 < len(ws) and bare(ws[k + 1]) in PARTICLES and bare(ws[k]) not in FUNCTION and not ends_sentence(ws[k]) \
