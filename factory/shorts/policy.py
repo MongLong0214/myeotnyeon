@@ -71,7 +71,11 @@ def check_facts(spec, fetched):
             if st.startswith('error'):
                 continue
             if norm_ws(q['text']) not in norm_ws(text):
-                E.append(f'facts {f["id"]}: quote not found in {q["source"]}: "{q["text"][:50]}" -> copy the sentence exactly from the article')
+                short = len(text) < 4000
+                E.append(f'facts {f["id"]}: quote not found in {q["source"]}: "{q["text"][:50]}" -> copy the sentence exactly from '
+                         f'{snapshot_dir(spec).relative_to(ROOT)}/{q["source"]}.txt' + (
+                             f' (that file has only {len(text)} chars: the page body is probably drawn by script; paste the full article '
+                             f'text into it by hand, keeping the first line "url: ...", then rerun)' if short else ''))
     if E:
         raise Fail('facts', E)
 

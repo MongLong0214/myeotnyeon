@@ -12,6 +12,7 @@ import {Stage,CAM0,type LightKey} from './look/BLook';
 import {Actor2} from './look/v2/Actor2';
 import {talkTrack2,LIPDATA,type Track2} from './look/v2/Lip';
 import {useStr,str,em,localeOf,LocaleCtx} from './i18n';
+import STAGE_LIB from '../../../../factory/shorts/library.json';
 // opt-in look layer (spec "look":"full"): every B3 character becomes a lit, sprung Actor and every shot sits in a Stage
 type LookC={on:boolean;v2?:boolean;light:LightKey;track?:{from:number;v:any[]};track2?:Track2};
 const LookCtx=React.createContext<LookC>({on:false,light:'court'});
@@ -66,8 +67,8 @@ const PaperShot:React.FC<P>=({t,dur,p,i})=><AbsoluteFill><Bg c={DESK[i%5][0]}/><
  <Paper x={540} y={760} w={700} h={520} lines={p.lines as string[]} size={(p.size as number)??90} rot={-3+2*Math.sin(t*.08)} stack={2}/></Cam></AbsoluteFill>;
 const StampShot:React.FC<P>=({t,dur,p,i})=>{const L_=React.useContext(LocaleCtx),at=6,sp=t>=at?Math.min(1,(t-at)/4):0;return <AbsoluteFill><Bg c={DESK[(i+2)%5][0]}/><Cam t={t} dur={dur} i={i}><svg width={W} height={H} style={{position:'absolute'}} {...S}><path d="M0 1050H1080V1920H0Z" fill={DESK[(i+2)%5][1]} strokeWidth={8}/></svg>
  <Paper x={540} y={760} w={720} h={520} lines={p.lines as string[]} size={(p.size as number)??90} rot={-2} stack={2}/>
- {t>=at&&<svg width={W} height={H} style={{position:'absolute'}}><g transform={`translate(560 860) rotate(-12) scale(${2.2-1.2*sp})`} opacity={sp}><rect x={-190} y={-80} width={380} height={160} rx={18} fill="none" stroke={RED} strokeWidth={16}/><text y={44} textAnchor="middle" fontFamily="Quiet Sans" fontWeight={800} fontSize={L_==='ko'?120:Math.min(120,Math.floor(340/Math.max(1,em(L_,String(p.stamp)))))} fill={RED}>{p.stamp as string}</text></g></svg>}
- <Burst x={560} y={860} t={t-at} s={1.8}/></Cam></AbsoluteFill>;};
+ {t>=at&&<svg width={W} height={H} style={{position:'absolute'}}><g transform={`translate(560 ${(p.sy as number)??860}) rotate(-12) scale(${2.2-1.2*sp})`} opacity={sp}><rect x={-190} y={-80} width={380} height={160} rx={18} fill="none" stroke={RED} strokeWidth={16}/><text y={44} textAnchor="middle" fontFamily="Quiet Sans" fontWeight={800} fontSize={L_==='ko'?120:Math.min(120,Math.floor(340/Math.max(1,em(L_,String(p.stamp)))))} fill={RED}>{p.stamp as string}</text></g></svg>}
+ <Burst x={560} y={(p.sy as number)??860} t={t-at} s={1.8}/></Cam></AbsoluteFill>;};
 const JudgeShot:React.FC<P>=({t,dur,i})=>{const lean=kf(t,[[0,0],[10,1]]);return <AbsoluteFill><CourtBackground dark/><Cam t={t} dur={dur} i={i} origin="50% 35%">
  <P3 look="judge" x={540} y={1990} s={2.5} expr="serious" phase={.3} eye={[0,-2+5*lean]} pose={(r)=>{r.head=-5*lean+1.5*Math.sin(t*.3);r.torso=-3*lean;}}/></Cam></AbsoluteFill>;};
 const Prosecutor:React.FC<P>=({t,dur,i})=>{const S_=useStr(),g=kf(t,[[2,0],[10,1]]),w=t>14?50*Math.sin((t-14)*.35):0;return <AbsoluteFill><CourtBackground/><Cam t={t} dur={dur} i={i}>
@@ -90,6 +91,8 @@ const CellShot:React.FC<P>=({t,dur,p,i})=>{const rat=Math.sin(t*1.4)*10*clamp01(
  <P3 look={p.look as Look} x={540} y={1640} s={1.45} expr={(p.expr as Expr)??'tired'} phase={.8} eye={[-10*turn,6]} pose={(r)=>{r.hands=[[-200+rat,-330],[200+rat,-330]];r.handProps=[{pose:'fist'},{pose:'fist'}];r.head=rat*.4-5*turn;}}/>
  <Bars xs={[235,845]} dx={rat*.5}/></Cam></AbsoluteFill>;};
 // ---- reaction close-up: big expression, 1-2 s ----
+// optional p.sc shrinks the whole drawn character with a CSS scale around its foot point; passing a smaller s to P3 instead
+// would switch on Actor2's s<2 face/torso shade, which reads as a second offset head at close-up size (en003 L12, 11-14)
 const BG:Record<string,[string,string]>={smug:['#3E2E4F','#7C5BA0'],shock:['#4A1F24','#C9503E'],scared:['#1F3A4A','#4F8DB0'],tired:['#2B3138','#5A6470'],concern:['#2B3138','#6B7A86'],normal:['#2D4A3E','#5FA08A'],angry:['#4A1F24','#C9503E']};
 const React1:React.FC<P>=({t,dur,p,i})=>{const ex=(p.expr as Expr)??'shock',mv=(p.move as string)??'nod',[c1,c2]=BG[ex]??BG.normal;
  const pose=(r:Parameters<NonNullable<React.ComponentProps<typeof Who>['pose']>>[0])=>{
@@ -98,7 +101,7 @@ const React1:React.FC<P>=({t,dur,p,i})=>{const ex=(p.expr as Expr)??'shock',mv=(
   if(mv==='recoil'){const k=kf(t,[[0,0],[6,1]]);r.hip[1]+=30*k;r.torso=-8*k;r.hands=[[-120*k-70,-200-250*k],[120*k+70,-200-250*k]];r.handProps=[{pose:'open'},{pose:'open'}];r.head=-6*k;}
   if(mv==='shrug'){const k=Math.max(0,Math.sin(t*.25));r.hands=[[-160-60*k,-260-120*k],[160+60*k,-260-120*k]];r.handProps=[{pose:'open'},{pose:'open'}];r.head=6*Math.sin(t*.2);}};
  return <AbsoluteFill><Bg c={c1} c2={c2}/><Rays color="#FFFFFF" t={t}/><Cam t={t} dur={dur} i={i} origin="50% 40%">
-  <P3 look={p.look as Look} x={540} y={(p.y as number)??1960} s={2.45} expr={ex} talk={false} phase={.4} eye={[0,0]} pose={pose}/>{(ex==='shock'||ex==='scared')&&<Sweat x={780} y={560} t={t} s={1.4}/>}</Cam></AbsoluteFill>;};
+  <AbsoluteFill style={p.sc?{transform:`scale(${(p.sc as number)/2.45})`,transformOrigin:`540px ${(p.y as number)??1960}px`}:undefined}><P3 look={p.look as Look} x={540} y={(p.y as number)??1960} s={2.45} expr={ex} talk={false} phase={.4} eye={[0,0]} pose={pose}/></AbsoluteFill>{(ex==='shock'||ex==='scared')&&<Sweat x={780} y={560} t={t} s={1.4}/>}</Cam></AbsoluteFill>;};
 const Bubble:React.FC<P>=({t,dur,p,i})=>{const a=kf(t,[[0,.6],[6,1]]);return <AbsoluteFill><Bg c="#2E4A5A" c2="#5C8FA8"/><Rays color="#FFFFFF" t={t}/><Cam t={t} dur={dur} i={i}><svg width={W} height={H} {...S}>
  <g transform={`translate(540 760) scale(${a}) rotate(${-3+3*Math.sin(t*.12)})`}><path d="M-400 -260Q-400 -330 -330 -330H330Q400 -330 400 -260V180Q400 250 330 250H-60L-180 380L-150 250H-330Q-400 250 -400 180Z" fill="#FFFFFF" strokeWidth={12}/>
  <text y={-10} textAnchor="middle" fontFamily="Quiet Sans" fontWeight={800} fontSize={(p.size as number)??130} fill={INK} stroke="none">{(p.lines as string[])[0]}</text>{(p.lines as string[])[1]&&<text y={140} textAnchor="middle" fontFamily="Quiet Sans" fontWeight={800} fontSize={90} fill={RED} stroke="none">{(p.lines as string[])[1]}</text>}</g>
@@ -203,7 +206,7 @@ export const FireStage:React.FC<{s:number}>=({s})=>{
     <circle cx={90} cy={210} r={45} fill="#23252B" strokeWidth={7}/><circle cx={340} cy={210} r={45} fill="#23252B" strokeWidth={7}/></g>
    <path d={`M780 1500Q${660+30*Math.sin(s*.3)} 1100 ${560+20*Math.sin(s*.25)} 900`} fill="none" stroke="#BFE6FF" strokeWidth={22} opacity={.8*g}/>
   </svg>
-  <P3 look="official" x={880} y={1930} s={1.0} expr="serious" phase={.4} eye={[-12,-8]} pose={(r)=>{r.hands=[[-120,-260],[-60,-300]];r.handProps=[{pose:'fist'},{pose:'fist'}];r.torso=-6+3*Math.sin(s*.15);r.head=-4+3*Math.sin(s*.2);r.hip[0]+=10*Math.sin(s*.1);}}/>
+  <P3 look="official" x={880} y={2070} s={1.0} expr="serious" phase={.4} eye={[-12,-8]} pose={(r)=>{r.hands=[[-120,-260],[-60,-300]];r.handProps=[{pose:'fist'},{pose:'fist'}];r.torso=-6+3*Math.sin(s*.15);r.head=-4+3*Math.sin(s*.2);r.hip[0]+=10*Math.sin(s*.1);}}/>
   {boom>0&&<AbsoluteFill style={{background:'#FFE6B0',opacity:.4*boom}}/>}
  </AbsoluteFill></AbsoluteFill>;
 };
@@ -381,7 +384,7 @@ export const GlareStage:React.FC<{s:number}>=({s})=>{
    <path d="M0 1280H1080V1920H0Z" fill="#30364A"/><path d="M0 1280H1080" strokeWidth={9}/>
    {[0,1,2,3].map(k=><path key={k} d={`M${((k*330-T*2)%1400+1400)%1400-160} 1700h150`} stroke="#5A6078" strokeWidth={10}/>)}
   </svg>
-  <P3 look="passenger" x={830} y={1620} s={.95} expr={jab>.6?'scared':'concern'} phase={.5} eye={[-14,0]} pose={(r)=>{r.torso=6+4*jab;r.hands=[[-120,-260],[30,-240]];r.handProps=[{pose:'open'},{pose:'open'}];r.head=6;r.feet=[[-40-20*jab,0],[40,0]];}}/>
+  <P3 look="passenger" x={830} y={1440} s={.95} expr={jab>.6?'scared':'concern'} phase={.5} eye={[-14,0]} pose={(r)=>{r.torso=6+4*jab;r.hands=[[-120,-260],[30,-240]];r.handProps=[{pose:'open'},{pose:'open'}];r.head=6;r.feet=[[-40-20*jab,0],[40,0]];}}/>
   <P3 look="hoodie" x={-60+390*step} y={1640} s={1.12} expr="angry" phase={.2} eye={[16,0]} pose={(r)=>{r.torso=-4-5*jab;r.hands=[[-120,-190],[200+50*jab,-250-20*jab]];r.handProps=[{pose:'fist'},{pose:'point'}];r.head=-4+3*jab;r.feet=[[-40,0],[50+20*jab,0]];}}/>
  </AbsoluteFill></AbsoluteFill>;
 };
@@ -399,10 +402,10 @@ export const BusArgueStage:React.FC<{s:number}>=({s})=>{
    <rect x={20} y={300} width={300} height={960} fill="#2E4B7A" strokeWidth={8}/><path d="M20 1060H330M20 1160H360M20 1260H400" stroke="#1E1E22" strokeWidth={10}/>
    <path d="M0 1260H1080V1920H0Z" fill="#5A5F66"/><path d="M0 1260H1080" strokeWidth={9}/>
    <rect x={760} y={1080} width={240} height={180} rx={10} fill="#3A3F48" strokeWidth={6}/><ellipse cx={880} cy={1060} rx={90} ry={90} fill="none" stroke="#1E1E22" strokeWidth={18}/>
-   <g transform={`translate(600 ${700-10*talk}) scale(${.8*pop*burst})`} opacity={pop}><path d="M-170 -80L-120 -130L-60 -95L0 -150L60 -100L130 -140L160 -70L210 -40L150 10L180 80L90 60L40 120L-20 70L-100 110L-120 40L-200 20Z" fill="#FFD45A" strokeWidth={8}/><text y={20} textAnchor="middle" fontFamily="Quiet Sans" fontWeight={900} fontSize={84} fill="#C9302C" stroke="none">#@%!</text></g>
+   <g transform={`translate(600 ${560-10*talk}) scale(${.8*pop*burst})`} opacity={pop}><path d="M-170 -80L-120 -130L-60 -95L0 -150L60 -100L130 -140L160 -70L210 -40L150 10L180 80L90 60L40 120L-20 70L-100 110L-120 40L-200 20Z" fill="#FFD45A" strokeWidth={8}/><text y={20} textAnchor="middle" fontFamily="Quiet Sans" fontWeight={900} fontSize={84} fill="#C9302C" stroke="none">#@%!</text></g>
   </svg>
-  <P3 look="passenger" x={880} y={1700} s={.9} expr={talk>.6?'angry':'concern'} phase={.4} eye={[-14,0]} pose={(r)=>{r.hands=[[-170,-220],[110,-200]];r.handProps=[{pose:'open'},{pose:'fist'}];r.head=-4*talk;}}/>
-  <P3 look="prof" x={330} y={1760} s={1.1} expr="angry" phase={.2} eye={[14,0]} pose={(r)=>{r.torso=-3-4*talk;r.hands=[[-120,-200],[180+40*talk,-300-30*talk]];r.handProps=[{pose:'fist'},{pose:'point'}];r.head=-3+4*talk;r.feet=[[-40,0],[50,-40]];}}/>
+  <P3 look="passenger" x={880} y={1440} s={.9} expr={talk>.6?'angry':'concern'} phase={.4} eye={[-14,0]} pose={(r)=>{r.hands=[[-170,-220],[110,-200]];r.handProps=[{pose:'open'},{pose:'fist'}];r.head=-4*talk;}}/>
+  <P3 look="prof" x={330} y={1500} s={1.1} expr="angry" phase={.2} eye={[14,0]} pose={(r)=>{r.torso=-3-4*talk;r.hands=[[-120,-200],[180+40*talk,-300-30*talk]];r.handProps=[{pose:'fist'},{pose:'point'}];r.head=-3+4*talk;r.feet=[[-40,0],[50,-40]];}}/>
  </AbsoluteFill></AbsoluteFill>;
 };
 // ---- night office: an admin worker at a desk keeps clicking "pay" with a corporate card; gift vouchers stream out, a counter climbs. ----
@@ -472,7 +475,7 @@ export const PledgeStage:React.FC<{s:number}>=({s})=>{
    <g transform={`translate(${640+160*push} ${940+10*Math.sin(T*.3)}) rotate(${-8+4*Math.sin(T*.2)}) scale(1.35)`}><rect x={-110} y={-70} width={220} height={140} rx={6} fill="#FFFFFF" strokeWidth={6}/><text y={-14} textAnchor="middle" fontFamily="Quiet Sans" fontWeight={900} fontSize={42} fill={INK} stroke="none">사직 각서</text><path d="M-80 26H80M-80 50H40" stroke="#B4A58C" strokeWidth={6}/></g>
    <g transform={`translate(860 ${580-12*slam}) scale(${.7+.2*slam})`} opacity={.4+.6*slam}><path d="M-120 -60L-80 -100L-30 -70L20 -110L70 -70L120 -95L130 -30L170 0L120 30L130 90L60 70L20 110L-30 70L-90 95L-100 30L-150 10Z" fill="#FFD45A" strokeWidth={7}/><text y={20} textAnchor="middle" fontFamily="Quiet Sans" fontWeight={900} fontSize={70} fill="#C9302C" stroke="none">#@%!</text></g>
   </svg>
-  <P3 look="passenger" x={900} y={2050} s={1.25} expr={slam>.6?'scared':'concern'} phase={.5} eye={[-14,0]} pose={(r)=>{r.torso=5+3*slam;r.hands=[[-150,-230],[40,-220]];r.handProps=[{pose:'open'},{pose:'open'}];r.head=5;}}/>
+  <P3 look="passenger" x={900} y={2330} s={1.25} expr={slam>.6?'scared':'concern'} phase={.5} eye={[-14,0]} pose={(r)=>{r.torso=5+3*slam;r.hands=[[-150,-230],[40,-220]];r.handProps=[{pose:'open'},{pose:'open'}];r.head=5;}}/>
   <P3 look="official" x={360} y={1900} s={2.0} expr="angry" phase={.2} eye={[16,0]} pose={(r)=>{r.torso=-4-5*slam;r.hands=[[-130,-170],[170,-150+40*slam]];r.handProps=[{pose:'fist'},{pose:'open'}];r.head=-3+4*slam;}}/>
  </AbsoluteFill></AbsoluteFill>;
 };
@@ -489,7 +492,7 @@ export const YardStage:React.FC<{s:number}>=({s})=>{
    <g transform="translate(790 1000) scale(1.25)"><rect x={-170} y={-120} width={340} height={170} fill="none" stroke="#9AA3AE" strokeWidth={8}/>{Array.from({length:8}).map((_,k)=><path key={k} d={`M${-170+k*48} -120V50`} stroke="#9AA3AE" strokeWidth={4}/>)}{[0,1,2].map(k=><path key={k} d={`M-170 ${-80+k*45}H170`} stroke="#9AA3AE" strokeWidth={4}/>)}<path d={`M170 -120L${230+6*sway} -40`} stroke="#9AA3AE" strokeWidth={8}/><ellipse cx={40} cy={30} rx={60} ry={14} fill="#D8D4C8" strokeWidth={5}/><path d="M10 26q30 -14 60 0l10 -8v16z" fill="#8AA0B0" strokeWidth={4}/></g>
    <g transform="translate(940 640) scale(1.3)"><rect x={-60} y={0} width={120} height={20} fill="#6A4E38" strokeWidth={6}/><path d="M-50 20V120M50 20V120" stroke="#6A4E38" strokeWidth={10}/><rect x={-20} y={-90} width={40} height={90} rx={8} fill="#C9302C" strokeWidth={5}/><path d="M-6 -90V-120H30" stroke="#555" strokeWidth={10} fill="none"/></g>
   </svg>
-  <P3 look="driver" x={280} y={2010} s={1.75} expr="serious" phase={.2} eye={[14,0]} pose={(r)=>{r.torso=2*sway;r.hands=[[-160,-150],[150,-150]];r.handProps=[{pose:'relaxed'},{pose:'relaxed'}];r.head=-2+3*sway;}}/>
+  <P3 look="driver" x={300} y={1800} s={1.75} expr="serious" phase={.2} eye={[14,0]} pose={(r)=>{r.torso=2*sway;r.hands=[[-160,-150],[150,-150]];r.handProps=[{pose:'relaxed'},{pose:'relaxed'}];r.head=-2+3*sway;}}/>
  </AbsoluteFill></AbsoluteFill>;
 };
 const PHONE_IN_HAND=<g stroke="#1E1712" strokeWidth={5}><rect x={-26} y={-90} width={52} height={96} rx={10} fill="#2A2F3A"/><rect x={-18} y={-80} width={36} height={70} rx={4} fill="#9FC3D9"/></g>;
@@ -505,8 +508,8 @@ export const HolidayStage:React.FC<{s:number}>=({s})=>{
    <path d="M0 1240H1080V1920H0Z" fill="#8A6A4E"/><path d="M0 1240H1080" strokeWidth={9}/>
    <g transform="translate(560 1330)"><rect x={-220} y={-30} width={440} height={60} rx={10} fill="#6A4E38" strokeWidth={6}/><g transform={`translate(260 -560) rotate(${-6+2*Math.sin(T*.2)}) scale(1.3)`}><rect x={-80} y={-44} width={160} height={88} rx={6} fill="#FFFFFF" strokeWidth={6}/><text y={14} textAnchor="middle" fontFamily="Quiet Sans" fontWeight={900} fontSize={40} fill={INK} stroke="none">5만 원</text></g></g>
   </svg>
-  <P3 look="granny" x={860} y={1880} s={1.0} expr="scared" phase={.5} eye={[-14,0]} pose={(r)=>{r.torso=-6;r.hands=[[-220,-300+20*yell],[-60,-220]];r.handProps=[{pose:'open'},{pose:'open'}];r.head=-4;}}/>
-  <P3 look="attacker" x={330} y={1960} s={1.85} expr="angry" phase={.2} eye={[14,0]} talk pose={(r)=>{r.torso=-3-4*yell;r.hands=[[-150,-160],[120,-430+20*yell]];r.handProps=[{pose:'fist'},{pose:'grip',anchor:'wrist',side:'left',rot:0,object:PHONE_IN_HAND}];r.head=-4+5*yell;}}/>
+  <P3 look="granny" x={860} y={2120} s={1.0} expr="scared" phase={.5} eye={[-14,0]} pose={(r)=>{r.torso=-6;r.hands=[[-220,-300+20*yell],[-60,-220]];r.handProps=[{pose:'open'},{pose:'open'}];r.head=-4;}}/>
+  <P3 look="attacker" x={330} y={1800} s={1.75} expr="angry" phase={.2} eye={[14,0]} talk pose={(r)=>{r.torso=-3-4*yell;r.hands=[[-150,-160],[120,-430+20*yell]];r.handProps=[{pose:'fist'},{pose:'grip',anchor:'wrist',side:'left',rot:0,object:PHONE_IN_HAND}];r.head=-4+5*yell;}}/>
  </AbsoluteFill></AbsoluteFill>;
 };
 // ---- salt field: workers seen only from behind as small distant silhouettes raking salt; dawn-to-night sky; a clock races. ----
@@ -554,6 +557,7 @@ const Receipt:React.FC<P>=({t,dur,i})=>{const a=kf(t,[[0,.6],[8,1]]);return <Abs
 </svg></Cam></AbsoluteFill>;};
 // ---- en001 living room: a woman holds up an ultrasound print toward a stunned man; a red FAKE stamp flickers on the print. ----
 const SCAN=<g stroke="#1E1712" strokeWidth={5} strokeLinejoin="round"><rect x={-95} y={-190} width={190} height={150} rx={8} fill="#111"/><path d="M0 -180L-70 -60H70Z" fill="#555" stroke="none"/><ellipse cx={-18} cy={-95} rx={16} ry={11} fill="#BBB" stroke="none"/><ellipse cx={22} cy={-88} rx={16} ry={11} fill="#BBB" stroke="none"/></g>;
+// layout 2026-11-13: heads end above the subtitle band (y 1192) and the print sits above the heads, below the hook band
 export const ScanStage:React.FC<{s:number}>=({s})=>{
  const f=useCurrentFrame(),T=s+900,lift=s<0?kf(s,[[-60,.2],[-18,1]]):1,shake=.5+.5*Math.sin(T*.5),fake=Math.floor(T/9)%3!==0;
  return <AbsoluteFill style={{overflow:'hidden'}}><AbsoluteFill style={{transform:`translate(${10*Math.sin(s*.05)}px,${5*Math.sin(s*.04)}px) rotate(${.7*Math.sin(s*.03)}deg) scale(${1.07+.03*Math.sin(s*.045)})`,transformOrigin:'50% 55%'}}>
@@ -563,9 +567,9 @@ export const ScanStage:React.FC<{s:number}>=({s})=>{
    <rect x={640} y={340} width={300} height={220} rx={8} fill="#F4EBD3" strokeWidth={7}/><path d="M680 420Q790 360 900 440" fill="none" stroke="#C98A3E" strokeWidth={10}/>
    <path d="M0 1260H1080V1920H0Z" fill="#7A6070"/><path d="M0 1260H1080" strokeWidth={9}/>
   </svg>
-  <P3 look="passenger" x={820} y={1660} s={1.12} expr={shake>.5?'shock':'scared'} phase={.5} eye={[-14,-4]} pose={(r)=>{r.torso=-5-3*shake;r.hands=[[-150,-330-30*shake],[120,-200]];r.handProps=[{pose:'open'},{pose:'open'}];r.head=-5;}}/>
-  <P3 look="lady" x={330} y={1660} s={1.15} expr="smug" phase={.2} eye={[10,-10]} pose={(r)=>{r.torso=3;r.hands=[[-80,-170],[150,-330-60*lift]];r.handProps=[{pose:'relaxed'},{pose:'point'}];r.head=-3+2*Math.sin(T*.2);}}/>
-  <svg width={W} height={H} style={{position:'absolute'}}><g transform={`translate(540 ${660+40*(1-lift)}) rotate(${-4+2*Math.sin(T*.15)}) scale(${.9+.1*lift})`}>
+  <P3 look="passenger" x={820} y={1470} s={1.05} expr={shake>.5?'shock':'scared'} phase={.5} eye={[-14,-4]} pose={(r)=>{r.torso=-5-3*shake;r.hands=[[-150,-330-30*shake],[120,-200]];r.handProps=[{pose:'open'},{pose:'open'}];r.head=-5;}}/>
+  <P3 look="lady" x={300} y={1470} s={1.05} expr="smug" phase={.2} eye={[10,-10]} pose={(r)=>{r.torso=3;r.hands=[[-80,-170],[150,-330-60*lift]];r.handProps=[{pose:'relaxed'},{pose:'point'}];r.head=-3+2*Math.sin(T*.2);}}/>
+  <svg width={W} height={H} style={{position:'absolute'}}><g transform={`translate(540 ${540+30*(1-lift)}) rotate(${-4+2*Math.sin(T*.15)}) scale(${.72*(.9+.1*lift)})`}>
    <rect x={-190} y={-150} width={380} height={290} rx={10} fill="#F4F4F0" stroke={INK} strokeWidth={8}/><rect x={-165} y={-125} width={330} height={210} fill="#111" stroke="none"/>
    <path d="M0 -115L-130 75H130Z" fill="#4A4A4A"/><ellipse cx={-35} cy={-5} rx={30} ry={20} fill="#C8C8C8"/><ellipse cx={40} cy={10} rx={30} ry={20} fill="#C8C8C8"/>
    <text x={-150} y={120} fontFamily="Quiet Sans" fontWeight={800} fontSize={36} fill={INK}>ULTRASOUND</text>
@@ -584,12 +588,12 @@ export const StreamStage:React.FC<{s:number}>=({s})=>{
    <g transform="translate(720 780) scale(.75)"><rect x={-330} y={-250} width={660} height={430} rx={18} fill="#14121C" strokeWidth={10}/><rect x={-300} y={-220} width={420} height={370} fill="#2E2440" stroke="none"/>
     <rect x={-290} y={-210} width={110} height={50} rx={8} fill={live?RED:'#7A2020'} stroke="none"/><text x={-235} y={-174} textAnchor="middle" fontFamily="Quiet Sans" fontWeight={800} fontSize={34} fill="#FFF" stroke="none">LIVE</text>
     <rect x={130} y={-220} width={170} height={370} fill="#1E1A28" stroke="none"/>
-    {chat.slice(0,6).map((m,k)=>{const y=-170+((k*62+T*4)%372);return <text key={k} x={140} y={y} fontFamily="Quiet Sans" fontWeight={800} fontSize={38} fill={k%2?'#FF6B6B':'#FFE07A'} stroke="none">{m}</text>;})}
+    {chat.slice(0,6).map((m,k)=>{const y=-170+((k*62+T*11)%372);return <text key={k} x={140} y={y} fontFamily="Quiet Sans" fontWeight={800} fontSize={38} fill={k%2?'#FF6B6B':'#FFE07A'} stroke="none">{m}</text>;})}
    </g>
    <circle cx={150} cy={620} r={80} fill="none" stroke="#FFF7E0" strokeWidth={20} opacity={.85}/>
    <path d="M0 1300H1080V1920H0Z" fill="#241A30"/><path d="M0 1300H1080" strokeWidth={9}/><path d="M60 1290H1020V1350H60Z" fill="#4A3A5A" strokeWidth={8}/>
   </svg>
-  <P3 look="woman" x={360} y={2160} s={1.25} expr="angry" phase={.2} eye={[-14,10*turn]} pose={(r)=>{r.torso=-6*turn-3*jolt;r.hands=[[-200-40*jolt*turn,-380-80*jolt*turn],[120,-220]];r.handProps=[{pose:'open'},{pose:'fist'}];r.head=-8*turn+3*jolt;}}/>
+  <P3 look="woman" x={360} y={2160} s={1.25} expr="angry" phase={.2} eye={[-14,10*turn]} pose={(r)=>{r.torso=-6*turn-8*jolt;r.hands=[[-200-90*jolt*turn,-380-160*jolt*turn],[120+60*jolt,-220-80*jolt]];r.handProps=[{pose:'open'},{pose:'fist'}];r.head=-8*turn+7*jolt;}}/>
  </AbsoluteFill></AbsoluteFill>;
 };
 // ---- en003 street outside a fight night: a man fires a handgun off-frame; crowd silhouettes duck. Nobody is hit on screen. ----
@@ -606,22 +610,22 @@ export const ShotsStage:React.FC<{s:number}>=({s})=>{
    <path d="M0 1300H1080V1920H0Z" fill="#2C3040"/><path d="M0 1300H1080" strokeWidth={9}/>
    {flash&&<g transform="translate(720 900)"><path d="M0 0L70 -30L50 0L90 20L40 18L60 60Z" fill="#FFE07A" stroke={RED} strokeWidth={6}/><text x={-40} y={-80} fontFamily="Quiet Sans" fontWeight={800} fontSize={110} fill="#FFE07A" stroke={INK} strokeWidth={8} paintOrder="stroke">BANG</text></g>}
   </svg>
-  <P3 look="rich" x={330} y={1600} s={1.05} expr="angry" phase={.2} eye={[16,-2]} pose={(r)=>{r.torso=-4-6*kick;r.hands=[[-120,-200],[150+250*aim,-330-60*aim+20*kick]];r.handProps=[{pose:'fist'},{pose:'grip',anchor:'wrist',side:'left',rot:-8-20*kick,object:GUN}];r.head=-3-3*kick;}}/>
+  <P3 look="rich" x={400} y={1600} s={1.3} expr="angry" phase={.2} eye={[16,-2]} pose={(r)=>{r.torso=-4-6*kick;r.hands=[[-120,-200],[150+250*aim,-330-60*aim+20*kick]];r.handProps=[{pose:'fist'},{pose:'grip',anchor:'wrist',side:'left',rot:-8-20*kick,object:GUN}];r.head=-3-3*kick;}}/>
  </AbsoluteFill></AbsoluteFill>;
 };
-// ---- ja001 night street: a cash bag lies on the pavement; a man bends, grabs it and glances around. ----
-export const CashStage:React.FC<{s:number}>=({s})=>{
+// ---- ja001 street (2026-11-14: man and bag 500 px up so the whole head stays above the subtitle band y1192-1342; below it the figure would be under 0.4 of frame height): a cash bag lies on the pavement; a man bends, grabs it and glances around. Night by default; shot "day":true = daytime palette (ja001: 正午ごろ). ----
+export const CashStage:React.FC<{s:number;day?:boolean}>=({s,day=false})=>{
  const f=useCurrentFrame(),T=s+900,grab=s<0?kf(s,[[-60,0],[-12,1]]):1,look=Math.sin(T*.25),bag=1-.6*grab;
  return <AbsoluteFill style={{overflow:'hidden'}}><AbsoluteFill style={{transform:`translate(${9*Math.sin(s*.05)}px,${5*Math.sin(s*.04)}px) rotate(${.6*Math.sin(s*.03)}deg) scale(${1.07+.03*Math.sin(s*.045)})`,transformOrigin:'50% 55%'}}>
-  <Bg c="#121A2C" c2="#26324C"/>
+  {day?<Bg c="#9FCFEA" c2="#D6EEF8"/>:<Bg c="#121A2C" c2="#26324C"/>}
   <svg width={W} height={H} style={{position:'absolute'}} {...S}>
-   <path d="M0 0H1080V1280H0Z" fill="#1A2238"/>{Array.from({length:12}).map((_,k)=><rect key={k} x={60+(k%4)*250} y={420+Math.floor(k/4)*210} width={120} height={120} fill={(k*5+1)%4<2?'#F2D27A':'#3A4462'} opacity={.8} strokeWidth={5}/>)}
-   <path d="M0 1280H1080V1920H0Z" fill="#30364A"/><path d="M0 1280H1080" strokeWidth={9}/>
-   <g transform={`translate(${760-140*grab} ${1820-120*grab}) rotate(${-10+18*grab})`}><path d="M-110 -40Q-120 80 0 90Q120 80 110 -40Q60 -80 0 -70Q-60 -80 -110 -40Z" fill="#8A7A5A" strokeWidth={8}/><path d="M-40 -66Q0 -110 40 -66" fill="none" strokeWidth={8}/>
+   {day&&<path d="M0 0H1080V330H0Z" fill="#A9D8F0" stroke="none"/>}<path d={day?"M0 330H1080V1280H0Z":"M0 0H1080V1280H0Z"} fill={day?'#C9B9A0':'#1A2238'}/>{Array.from({length:12}).map((_,k)=><rect key={k} x={60+(k%4)*250} y={420+Math.floor(k/4)*210} width={120} height={120} fill={day?((k*5+1)%4<2?'#BFE0F0':'#8FB8D0'):(k*5+1)%4<2?'#F2D27A':'#3A4462'} opacity={.8} strokeWidth={5}/>)}
+   <path d="M0 1280H1080V1920H0Z" fill={day?'#9A9488':'#30364A'}/><path d="M0 1280H1080" strokeWidth={9}/>
+   <g transform={`translate(${760-140*grab} ${1320-120*grab}) rotate(${-10+18*grab})`}><path d="M-110 -40Q-120 80 0 90Q120 80 110 -40Q60 -80 0 -70Q-60 -80 -110 -40Z" fill="#8A7A5A" strokeWidth={8}/><path d="M-40 -66Q0 -110 40 -66" fill="none" strokeWidth={8}/>
     <text y={40} textAnchor="middle" fontFamily="Quiet Sans" fontWeight={800} fontSize={80} fill="#FFE07A" stroke={INK} strokeWidth={6} paintOrder="stroke">¥</text></g>
-   {[0,1,2].map(k=><g key={k} opacity={bag} transform={`translate(${640+k*90} ${1830+18*k}) rotate(${-14+12*k})`}><rect x={-60} y={-28} width={120} height={56} rx={5} fill="#C9B88A" strokeWidth={5}/><circle r={14} fill="none" stroke="#7A6A3A" strokeWidth={4}/></g>)}
+   {[0,1,2].map(k=><g key={k} opacity={bag} transform={`translate(${640+k*90} ${1330+18*k}) rotate(${-14+12*k})`}><rect x={-60} y={-28} width={120} height={56} rx={5} fill="#C9B88A" strokeWidth={5}/><circle r={14} fill="none" stroke="#7A6A3A" strokeWidth={4}/></g>)}
   </svg>
-  <P3 look="driver" x={420} y={2030} s={1.15} expr="shock" phase={.3} eye={[24*look,-4]} pose={(r)=>{r.torso=10*(1-grab)+3;r.hands=[[-120,-200],[170+60*(1-grab),-200+150*(1-grab)]];r.handProps=[{pose:'open'},{pose:'fist'}];r.head=6*look;}}/>
+  <P3 look="driver" x={420} y={1530} s={1.15} expr="shock" phase={.3} eye={[24*look,-4]} pose={(r)=>{r.torso=10*(1-grab)+3;r.hands=[[-120,-200],[170+60*(1-grab),-200+150*(1-grab)]];r.handProps=[{pose:'open'},{pose:'fist'}];r.head=6*look;}}/>
  </AbsoluteFill></AbsoluteFill>;
 };
 // ---- ja002 night expressway: a dark car streaks past light trails; a speedometer needle pins at 144. No driver is drawn. ----
@@ -695,7 +699,7 @@ const StageBody:React.FC<{shot:Shot;t:number;dur:number;i:number}>=({shot,t,dur,
  if(shot.s==='scan')return <ScanStage s={t}/>;
  if(shot.s==='stream')return <StreamStage s={t}/>;
  if(shot.s==='shots')return <ShotsStage s={t}/>;
- if(shot.s==='cash')return <CashStage s={t}/>;
+ if(shot.s==='cash')return <CashStage s={t} day={shot.day===true}/>;
  if(shot.s==='speed')return <SpeedStage s={t}/>;
  if(shot.s==='like')return <LikeStage s={t}/>;
  if(shot.s==='voucher')return <VoucherStage s={t}/>;
@@ -705,8 +709,14 @@ const StageBody:React.FC<{shot:Shot;t:number;dur:number;i:number}>=({shot,t,dur,
  if(shot.s==='yard')return <YardStage s={t}/>;
  if(shot.s==='holiday')return <HolidayStage s={t}/>;
  const C=SCENES[shot.s];return C?<C t={t} dur={dur} p={shot} i={i}/>:null;};
-const StageFor:React.FC<{shot:Shot;t:number;dur:number;i:number}>=(p)=>{const L=React.useContext(LookCtx);if(!L.on)return <StageBody {...p}/>;const light=LIGHT_OF[p.shot.s]??'court';
- return <LookCtx.Provider value={{...L,light}}><Stage cam={CAM0} light={light}><StageBody {...p}/></Stage></LookCtx.Provider>;};
+// layout 2026-11-13 (cash, fire, glare, busargue, scan): heads moved out of the subtitle band; audit: factory/shorts/stage_audit.cjs
+// per-stage framing from factory/shorts/library.json (stages[].frame = {origin:'top'|'bottom', zoom}): a zoom about the top or
+// bottom edge moves the characters' heads out of the subtitle band (y 1192-1342) without leaving empty borders.
+const FRAME:Record<string,{origin:string;zoom:number}>=Object.fromEntries(Object.entries((STAGE_LIB as {stages:Record<string,{frame?:{origin:string;zoom:number}}>}).stages).filter(([,v])=>v.frame).map(([k,v])=>[k,v.frame!]));
+const Framed:React.FC<{s:string;children:React.ReactNode}>=({s,children})=>{const fr=FRAME[s];if(!fr)return <>{children}</>;
+ return <AbsoluteFill style={{overflow:'hidden'}}><AbsoluteFill style={{transform:`scale(${fr.zoom})`,transformOrigin:`50% ${fr.origin==='top'?'0%':'100%'}`}}>{children}</AbsoluteFill></AbsoluteFill>;};
+const StageFor:React.FC<{shot:Shot;t:number;dur:number;i:number}>=(p)=>{const L=React.useContext(LookCtx);if(!L.on)return <Framed s={p.shot.s}><StageBody {...p}/></Framed>;const light=LIGHT_OF[p.shot.s]??'court';
+ return <LookCtx.Provider value={{...L,light}}><Stage cam={CAM0} light={light}><Framed s={p.shot.s}><StageBody {...p}/></Framed></Stage></LookCtx.Provider>;};
 type L3=Line&{shots?:Shot[]};
 export const B3Film:React.FC<{c:Case;u:Line;t:number}>=(p)=>{const lk=(p.c as Case&{look?:string}).look,on=lk==='full'||lk==='full2',u=p.u;
  if(!on)return <B3FilmIn {...p}/>;

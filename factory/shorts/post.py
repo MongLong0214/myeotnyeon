@@ -10,7 +10,9 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
-from factory.shorts.core import LIB, fit
+import math
+
+from factory.shorts.core import LIB, fit, em
 
 FPS, W, H = 30, 1080, 1920
 LIMITS = dict(motion_pct_min=95.0, static_hold_s_max=2.0, bg_changes_per_min_min=35.0, bg_changes_per_min_max=75.0,
@@ -89,6 +91,32 @@ def hook_overlap(c, boxes):
     return round(bottom), bad
 
 
+def caption_boxes(cue, L):
+    """drawn subtitle box in canvas px (BStandard captionStyle: centre x540, band y1192-1342, 72 px ko / fitted en, ja)"""
+    lines = cue['text'].split('\n')
+    size = 72 if L == 'ko' else max(44, min(72, math.floor(860 / max(1e-6, max(em(x, L) for x in lines)))))
+    w = max(em(x, L) for x in lines) * size + 20  # + 10 px outline each side
+    h = len(lines) * size * 1.04 + 20
+    cy = 1192 + 75
+    return [540 - w / 2, cy - h / 2, 540 + w / 2, cy + h / 2]
+
+
+def subtitle_over_head(c, heads, limit=0.12):
+    """frames where a drawn subtitle covers more than `limit` of a character's head box (render-time boxes)"""
+    L = c.get('locale', 'ko')
+    bad = []
+    for cue in c['subtitles']:
+        sb = caption_boxes(cue, L)
+        for f in range(int(cue['start_s'] * FPS), int(cue['end_s'] * FPS)):
+            for hb in heads.get(str(f)) or []:
+                ix = max(0, min(sb[2], hb[2]) - max(sb[0], hb[0]))
+                iy = max(0, min(sb[3], hb[3]) - max(sb[1], hb[1]))
+                area = max(1, (hb[2] - hb[0]) * (hb[3] - hb[1]))
+                if ix * iy / area > limit:
+                    bad.append((f, cue['parent'], round(ix * iy / area, 2)))
+    return bad
+
+
 def sheet_1fps(video, out, n):
     tmp = Path(out).with_suffix('')
     tmp.mkdir(exist_ok=True)
@@ -118,6 +146,8 @@ def run(pkg):
     small = [r for r in subj if r['subject_height'] < LIMITS['subject_height_min'] and r['scene'] not in ('react', 'cell')]
     small += [r for r in subj if r['subject_height'] < LIMITS['subject_height_min'] and r['scene'] in ('react', 'cell')]
     band, hook_bad = hook_overlap(c, boxes) if boxes else (None, [])
+    heads = json.loads((P / 'head_boxes.json').read_text()) if (P / 'head_boxes.json').exists() else None
+    sub_head = subtitle_over_head(c, heads) if heads is not None else None
     g = json.loads((P / 'gate/gate.json').read_text()) if (P / 'gate/gate.json').exists() else {'items': []}
     gi = {i['check']: i for i in g['items']}
     rows = [
@@ -129,6 +159,9 @@ def run(pkg):
         ('loop_seam', m['loop_seam'] <= LIMITS['loop_seam_max'], f"last vs first frame {m['loop_seam']}/255 (max {LIMITS['loop_seam_max']})"),
         ('subject_size', bool(boxes) and not small, (f"{len(subj)} character shots, smallest {min([r['subject_height'] for r in subj] or [0]):.2f} of frame height (min {LIMITS['subject_height_min']}); "
                                                      f"under: {[(r['line'], r['scene'], r['subject_height']) for r in small]}") if boxes else 'no actor_boxes.json (render with the current render.cjs)'),
+        ('subtitle_over_head', sub_head is not None and not sub_head,
+         (f"{len(sub_head)} frames where the subtitle covers >12% of a head; lines {sorted({x[1] for x in sub_head})}, frames {[x[0] for x in sub_head][:6]}"
+          if sub_head is not None else 'no head_boxes.json (render with the current render.cjs)')),
         ('hook_over_actor', bool(boxes) and len(hook_bad) <= LIMITS['hook_overlap_frames_max'], f"{len(hook_bad)} hook frames with a character above y={band} (frames {hook_bad[:6]})" if boxes else 'no actor boxes'),
     ]
     for k in GATE_BLOCKING:

@@ -4,10 +4,10 @@
 set -e
 cd "$(dirname $0)"; q=$1; W=/Users/isaac/projects/verdict-kr/work; K=$W/research/tts_kokoro/.venv/bin/python; V=$W/.venv/bin/python; P=$W/upload/pkg/${q}_B
 $K pace.py $q 2>&1 | grep -E "RETAKE|DONE" | cut -c1-160
-$K b3post.py $q 2>&1 | grep "B3 cues"
+$K b3post.py $q 2>&1 | grep "B3 cues"; (( ${pipestatus[1]} == 0 )) || exit 1
 python3 look/v2/lipdata.py $q >/dev/null && python3 lip_case.py $q >/dev/null
 if [[ "$2" == stills ]]; then B3_BUNDLE=bundle_$q node render.cjs $q stills $3 | tail -1; exit 0; fi
-B3_BUNDLE=bundle_$q node render.cjs $q video 2>&1 | grep -E "DONE|EMPTY|MISMATCH|Error" | head -3
+B3_BUNDLE=bundle_$q node render.cjs $q video > /private/tmp/claude-501/render_$q.log 2>&1 || { echo "RENDER FAILED $q"; tail -3 /private/tmp/claude-501/render_$q.log; exit 1; }; grep -E "DONE" /private/tmp/claude-501/render_$q.log
 B3_BUNDLE=bundle_$q node render.cjs $q cover 2>&1 | tail -1
 $V mix.py $q | tail -1
 $V cues.py $q > /dev/null; python3 cues_pops.py $q

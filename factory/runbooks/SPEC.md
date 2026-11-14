@@ -2,7 +2,8 @@
 
 Input: the spec from RESEARCH.md. Output: a complete `episodes/specs/<id>.json` that passes
 `.venv/bin/python factory/make_short.py validate episodes/specs/<id>.json`. Schema: `factory/schema/episode.schema.json`.
-Copy the closest golden spec and change it: `q044.json` (ko), `en001.json` (en), `bc001.json` (Beast Clash).
+Copy the closest golden spec from `factory/specs/golden/` and change it: `q044.json` (ko), `en001.json` (en), `ja001.json` (ja),
+`bc001.json` (Beast Clash: beats face, stat×3, prompt, clash 2-5, verdict 1-2, loop; animals and backgrounds in `factory/shorts/library.json` → `bc`).
 
 ## Fill in this order
 1. `stage`: run `.venv/bin/python factory/make_short.py stages --tags money,bank --channel myeotnyeon`; take the top

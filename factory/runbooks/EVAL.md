@@ -4,8 +4,9 @@ Purpose: prove that output quality comes from the system. A coordinator (any mod
 through two operators that see only the runbooks, then compares numbers. No step may rely on the operator's taste.
 
 ## Setup (coordinator)
-1. Pick one new case from `python3 factory/topic_radar.py report --top 15` that passes policy. Write down only:
-   case name, 2-3 article URLs, channel key. Do **not** write facts or lines.
+1. Case pack: `factory/specs/eval/CASE_ko_eval1.md` (raw facts + URLs, no spec). For a new pack, copy its shape: pick a
+   case from `python3 factory/topic_radar.py report --scan <latest scan>` that passes policy; write only raw facts, URLs,
+   channel and an answer key for yourself. Golden specs per format: `factory/specs/golden/{q044,en001,ja001,bc001}.json`.
 2. Ids: `zzh<NNN>` for Haiku, `zzs<NNN>` for Sonnet (same NNN = the next free number of the channel, so the
    history checks see the same previous episodes). `zz` ids are never uploaded and never match the queue globs.
 3. Start two fresh sessions (`claude --model haiku`, `claude --model sonnet`) in `/Users/isaac/projects/verdict-kr/work`

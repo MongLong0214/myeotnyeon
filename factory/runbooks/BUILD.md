@@ -15,7 +15,7 @@ builds of the same id. Each step prints `PASS <step>` or stops with `FAIL <step>
 | schema / facts / policy / compile (layout) | edit the spec field named in the message, rerun `build` (or `--from compile`) |
 | voice | message shows what whisper heard. If it says "applied synonym rewrite", rerun exactly the printed command. Otherwise rewrite that line with plainer words, rerun `--from compile --force-tts` |
 | timing | follow the message (merge commas, lengthen or shorten a line), rerun `--from compile` |
-| render | a card is empty or an actor mismatches: fix the line, rerun `--from compile` |
+| render | a card is empty or an actor mismatches: fix the line, rerun `--from compile`. "subtitle covers a face" on the open/loop line = stage layout bug: pick another stage and report it; on other lines change that line's shots |
 | post | read `upload/pkg/<id>_B/shorts_checks.md`; each FAIL row names a number and its limit. Change shots of the named line (more shots for static/bg rate, react instead of a wide stage shot for subject size), rerun `--from compile` |
 | gate | gate.py crashed: send `gate.log` tail to the coordinator; do not retry more than once |
 
@@ -23,10 +23,10 @@ Reruns reuse TTS takes (`raw/<id>/`) unless you pass `--force-tts` (needed after
 
 ## Never do
 - Never edit `b_format/specs/<id>.json`, `case.json`, TSX, or gate thresholds to make a check pass.
-- Never build a golden id (`q044`, `en001`, `bc001`): the builder refuses legacy packages; use a new id.
+- Never build a golden id (`q044`, `en001`, `ja001`, `bc001`): the builder refuses legacy packages; use a new id.
 - Never write `READY.txt` yourself. Never upload from BUILD.
-- Beast Clash (`variant: BC`): `build` stops after compile; then run in `episodes/beastclash`:
-  `research/tts_kokoro/.venv/bin/python synth.py <id>`, `.venv/bin/python build.py <id>`, `./finish.sh <id>` (post.py needs an EP entry: ask the coordinator).
+- Beast Clash (`variant: BC`, en) builds with the same command. ja needs the VOICEVOX engine; the builder starts it
+  (port 50121) and stops with a message if it cannot.
 
 ## Done when
 The last line is `PASS` and `READY.txt` exists. Go to REVIEW.md.

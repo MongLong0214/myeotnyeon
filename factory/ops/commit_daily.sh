@@ -1,8 +1,10 @@
 #!/bin/bash
 # Daily repo routine: stage code and docs, refuse media and big files, scan for secrets, commit.
-#   factory/ops/commit_daily.sh [--dry-run] [extra paths for the work repo...]
-# Commits the work repo and the engine backup repo production/lf_toon (its own .git) the same way.
-# .gitignore stays the allowlist; this script only narrows it to the roots below. Secret values are never printed.
+#   factory/ops/commit_daily.sh [--dry-run] [--lf-toon] [extra paths for the work repo...]
+# Stages ONLY factory-owned paths (FACTORY_PATHS below, tracked changes and new files) plus the extra paths named on the
+# command line; other sessions' edits elsewhere in the tree are never swept up. Pass a shared library file you changed
+# (e.g. episodes/quiz/batch_1107/b_format/render.cjs) explicitly. production/lf_toon (its own .git) is committed only
+# with --lf-toon. .gitignore stays the allowlist. Secret values are never printed.
 set -uo pipefail
 
 WORK="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -11,11 +13,14 @@ SESSION_LINE="X-Claude-Session: https://claude.ai/code/session_01Wsq4DYA8Mu""qEY
 MAX_BYTES=$((5 * 1000 * 1000))
 MEDIA_RE='\.(mp4|mov|mkv|webm|wav|mp3|m4a|aac|flac|ogg|png|jpe?g|webp|gif|psd|zip|npz|npy|pt|bin|onnx|safetensors|pdf)$'
 DRY=0
-[ "${1:-}" = "--dry-run" ] && { DRY=1; shift; }
+LF=0
+while [ "$#" -gt 0 ]; do
+  case "$1" in --dry-run) DRY=1; shift ;; --lf-toon) LF=1; shift ;; *) break ;; esac
+done
 
-# Work-repo roots for new files. Tracked files anywhere are always picked up (git add -u).
-WORK_ROOTS=(factory channels channel/analytics docs research/topic_radar
-  episodes/quiz/batch_1107/b_format upload/ledger.json "$@")
+# Factory-owned paths (allowlist). Nothing outside them is staged unless named on the command line.
+FACTORY_PATHS=(factory episodes/specs research/topic_radar upload/ledger.json)
+WORK_ROOTS=("${FACTORY_PATHS[@]}" "$@")
 WORK_EXCLUDES=(':(exclude,glob)**/cand/**' ':(exclude,glob)**/_bak/**' ':(exclude,glob)**/review_runs/**'
   ':(exclude,glob)**/__pycache__/**' ':(exclude,glob)upload/ledger_bak/**')
 
@@ -74,8 +79,7 @@ commit_repo() {
   local dir="$1" label="$2"; shift 2
   cd "$dir" || return 1
   echo "== $label"
-  git add -u
-  [ "$#" -gt 0 ] && git add -- "$@" 2>/dev/null
+  [ "$#" -gt 0 ] && { git add -u -- "$@" 2>/dev/null; git add -- "$@" 2>/dev/null; }
   refuse_staged
   if git diff --cached --quiet; then echo "nothing to commit"; return 0; fi
   if ! secret_scan; then git reset -q; echo "unstaged everything in $label"; return 1; fi
@@ -105,10 +109,14 @@ MSG
 rc=0
 existing=()
 for p in "${WORK_ROOTS[@]}"; do [ -e "$WORK/$p" ] && existing+=("$p"); done
-# Package text markers only (the rest of each package is media).
-existing+=(':(glob)upload/pkg/*/READY.txt' ':(glob)upload/pkg/*/CTO_PASS.txt' ':(glob)upload/pkg/*/meta.txt')
+# Package text markers of factory-built packages only (make_short.py writes build.json); the rest is media.
+for b in "$WORK"/upload/pkg/*_B/build.json; do
+  [ -e "$b" ] || continue
+  d="${b%/build.json}"; d="${d#$WORK/}"
+  for m in READY.txt CTO_PASS.txt meta.txt build.json shorts_checks.md; do [ -e "$WORK/$d/$m" ] && existing+=("$d/$m"); done
+done
 commit_repo "$WORK" work "${existing[@]}" "${WORK_EXCLUDES[@]}" || rc=1
-if [ -d "$WORK/production/lf_toon/.git" ]; then
+if [ "$LF" = 1 ] && [ -d "$WORK/production/lf_toon/.git" ]; then
   commit_repo "$WORK/production/lf_toon" lf_toon . || rc=1
 fi
 exit $rc

@@ -889,5 +889,38 @@
   "cctv",
   "poster",
   "cake"
- ]
+ ],
+ "bc": {
+  "_about": "Beast Clash library: episodes/beastclash/Beasts.tsx (kinds) and Film.tsx (backgrounds, clash scenes). A new animal is library work.",
+  "animals": {
+   "polar": "POLAR BEAR",
+   "walrus": "WALRUS",
+   "jaguar": "JAGUAR",
+   "anaconda": "ANACONDA",
+   "badger": "HONEY BADGER",
+   "cobra": "KING COBRA"
+  },
+  "bgs": {
+   "ice": "arctic ice",
+   "jungle": "river jungle",
+   "scrub": "dry scrub (default)"
+  },
+  "scenes": {
+   "charge": "who runs at the other",
+   "rear": "who rears up",
+   "strike": "who strikes",
+   "impact": "hit lands on who (tank: absorbs it, pin: pinned)",
+   "retreat": "who backs away"
+  },
+  "beats": "face, stat, stat, stat, prompt, clash (2-5), verdict (1-2), loop",
+  "speeds": {
+   "face": 1.3,
+   "stat": 1.25,
+   "default": 1.12
+  },
+  "holds": {
+   "clash": 0.33,
+   "last_clash": 0.5
+  }
+ }
 }
