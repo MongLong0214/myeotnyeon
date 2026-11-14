@@ -37,7 +37,7 @@ def main():
     f=B/'sources'/f'sillim_{pub}_body.txt';f.write_text('URL: '+d['url']+'\nPUBLISHER: '+pub+'\nSNAPSHOT: '+str(raw.relative_to(W))+'\nSNAPSHOT_SHA256: '+sha(raw)+'\n\n'+text+'\n')
     sources.append(dict(id='sillim_'+pub,publisher=pub,file=str(f.relative_to(W)),url=d['url'],sha256=sha(f)))
   elif c['candidate']=='rolls':
-   entries=[('헤럴드경제','rolls_17501c02d5.json','[헤럴드경제=안세연 기자]','notstrong@heraldcorp.com'),('뉴스핌','rolls_3a3cb7e400.json','[서울=뉴스핌]','hyun9@newspim.com')]
+   entries=[('헤럴드경제','rolls_17501c02d5.json','[헤럴드경제=안세연 기자]','[email removed]'),('뉴스핌','rolls_3a3cb7e400.json','[서울=뉴스핌]','[email removed]')]
    for pub,name,startmark,endmark in entries:
     raw=W/'research/topic_scores/sources'/name;d=load(raw) if 'load' in globals() else json.loads(raw.read_text());text=BeautifulSoup(d['body'],'html.parser').get_text(' ',strip=True)
     a=text.find(startmark);b=text.find(endmark,a);assert a>=0 and b>a,(name,a,b)

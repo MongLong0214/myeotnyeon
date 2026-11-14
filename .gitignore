@@ -2863,3 +2863,8 @@ research/topic_radar/discovered*.json
 research/tesseract/demo/
 !**/zzen001.json
 !**/zzq044.json
+# full article texts (copyrighted; may carry reporter contacts) stay local
+episodes/quiz/batch_1107/remake_std/sources/
+episodes/quiz/batch_1107/std_v3/*_body.txt
+research/format_v4/sources/
+research/refs/*/cases/*_article.txt
