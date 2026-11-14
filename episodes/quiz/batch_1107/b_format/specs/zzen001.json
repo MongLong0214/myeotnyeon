@@ -207,16 +207,16 @@
    "actor": "lady",
    "shots": [
     {
-     "s": "tally",
-     "n": 4,
-     "label": "GUILTY PLEAS"
-    },
-    {
      "s": "react",
      "look": "lady",
      "expr": "concern",
      "move": "shrug",
      "y": 2090
+    },
+    {
+     "s": "tally",
+     "n": 4,
+     "label": "GUILTY PLEAS"
     }
    ]
   },
