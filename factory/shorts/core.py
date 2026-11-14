@@ -277,10 +277,15 @@ def parse_value(kind, text, L):
         if d and g(d) is not None:
             return Val('duration', ('d', g(d)))
     if kind == 'measure':
-        m = re.search(r'(\d[\d,]*(?:\.\d+)?)\s*(lbs?|pounds?|ft|feet|foot|in|inches|mph|kg|m|km/h)\b', t, re.I)
+        m = re.search(r'(\d[\d,]*(?:\.\d+)?)\s*(lbs?|pounds?|tons?|ft|feet|foot|in|inches|miles per hour|mph|kg|m|km/h)\b', t, re.I)
         if m:
             return Val('measure', float(m.group(1).replace(',', '')), m.group(2).lower())
     return None
+
+
+def fmt_num(v):
+    """a measure as the source wrote it: 16.5 stays 16.5 (never rounded to 16), 3000 -> 3,000"""
+    return f'{v:,.0f}' if float(v) == int(v) else f'{v:,}'
 
 
 def fmt_int(n, L):
@@ -334,7 +339,7 @@ def fmt(v, L):
     if v.kind in UNIT_FMT:
         return UNIT_FMT[v.kind][L].format(fmt_int(v.v, L))
     if v.kind == 'measure':
-        return f'{v.v:,.0f} {v.unit}'
+        return f'{fmt_num(v.v)} {v.unit}'
     return fmt_int(v.v, L)
 
 

@@ -10,16 +10,23 @@ from factory.shorts.core import BC_DIR, LIB, ROOT, Fail
 
 ORDER = re.compile(r'^face (stat ){3}prompt (clash ){2,5}(verdict ){1,2}loop$')
 CONV = {'lb': ('kg', .4536), 'lbs': ('kg', .4536), 'pounds': ('kg', .4536), 'pound': ('kg', .4536), 'ft': ('m', .3048), 'feet': ('m', .3048),
-        'foot': ('m', .3048), 'in': ('cm', 2.54), 'inches': ('cm', 2.54), 'mph': ('km/h', 1.609), 'kg': ('lb', 2.2046), 'm': ('ft', 3.281), 'km/h': ('mph', .6214)}
-CANON = {'lbs': 'LB', 'lb': 'LB', 'pounds': 'LB', 'pound': 'LB', 'inches': 'IN', 'in': 'IN', 'feet': 'FT', 'foot': 'FT', 'ft': 'FT', 'mph': 'MPH', 'kg': 'KG', 'm': 'M', 'km/h': 'KM/H'}
+        'foot': ('m', .3048), 'in': ('cm', 2.54), 'inches': ('cm', 2.54), 'mph': ('km/h', 1.609), 'kg': ('lb', 2.2046), 'm': ('ft', 3.281), 'km/h': ('mph', .6214),
+        'miles per hour': ('km/h', 1.609)}
+NO_CONV = {'ton', 'tons'}  # short, long and metric tons differ: show the source's word, never a conversion
+CANON = {'lbs': 'LB', 'lb': 'LB', 'pounds': 'LB', 'pound': 'LB', 'inches': 'IN', 'in': 'IN', 'feet': 'FT', 'foot': 'FT', 'ft': 'FT', 'mph': 'MPH', 'kg': 'KG', 'm': 'M', 'km/h': 'KM/H',
+         'miles per hour': 'MPH', 'ton': 'TON', 'tons': 'TONS'}
 GATE_BLOCKING = ['static_holds', 'jump_cuts', 'hook_text_over_face_ocr', 'subtitle_over_face', 'onscreen_text_clip_size', 'hook_title_overstatement',
                  'loudness_true_peak', 'thumbnail_reuses_frame']
 MATCH_MIN = .85
 
 
 def stat(v):
-    u, f = CONV.get(v.unit, (v.unit, 1))
-    return {'big': f'{v.v:,.0f} {CANON.get(v.unit, v.unit.upper())}', 'small': f'{v.v * f:,.0f} {u}'}
+    big = f'{core.fmt_num(v.v)} {CANON.get(v.unit, v.unit.upper())}'
+    if v.unit in NO_CONV or v.unit not in CONV:
+        return {'big': big, 'small': ''}
+    u, f = CONV[v.unit]
+    c = v.v * f
+    return {'big': big, 'small': f'{c:,.1f} {u}' if c < 20 and v.v != int(v.v) else f'{c:,.0f} {u}'}
 
 
 def compile_spec(spec):
@@ -54,6 +61,8 @@ def compile_spec(spec):
             E.append(f'lines[{i}] (clash): needs 1-2 shots (charge, rear, strike, impact, retreat)')
         if ln['beat'] != 'clash' and ln.get('shots'):
             E.append(f'lines[{i}] ({ln["beat"]}): only clash lines have shots')
+        if re.search(r'\bcomment\b', ln['text'] + ' ' + ln.get('say', ''), re.I):
+            E.append(f'lines[{i}]: asks viewers to comment -> the owner does not want comment calls-to-action; use "Who wins? Take your pick!"')
         if len(ln['text']) > 64:
             E.append(f'lines[{i}]: too long')
     for k, x in enumerate(bc['stats']):
@@ -90,7 +99,8 @@ def compile_spec(spec):
     win = bc[bc['winner']]
     leg = dict(id=spec['id'], voice=bc.get('voice', 'af_bella'), speed=sp['default'], a=bc['a'], b=bc['b'], winner=bc['winner'], bg=bc['bg'],
                title=[names[bc['a']], names[bc['b']]], tag=[stats[0].get('a', {}).get('big', ''), stats[0].get('b', {}).get('big', '')],
-               stats=stats, verdict=dict(head='WINNER', name=names[win], **bc['verdict']), lines=lines)
+               gap=LIB['bc']['holds'].get('gap', .14), caps='words',
+               keep=sorted({names[bc['a']].lower(), names[bc['b']].lower(), *LIB['bc'].get('aliases', {}).get(bc['a'], []), *LIB['bc'].get('aliases', {}).get(bc['b'], [])}), stats=stats, verdict=dict(**bc['verdict'], head='HYPOTHETICAL WINNER', name=names[win]), lines=lines)
     return E, W, leg
 
 
@@ -106,17 +116,48 @@ def step_tts(b):
     return f'{len(list((BC_DIR / "cand" / b.id).glob("*.wav")))} takes in {time.time() - t:.0f}s'
 
 
+PACE_MAX = 3.9  # caption words per second a line may reach: gate --cue-rule per_word needs 0.25 s per word
+
+
+def _slow_fast_lines(b):
+    """Lower the TTS speed of every line whose on-screen words pass faster than PACE_MAX; -> [(id, pace, new speed)]"""
+    c = json.loads((b.P / 'case.json').read_text())
+    p = BC_DIR / 'specs' / f'{b.id}.json'
+    leg = json.loads(p.read_text())
+    out = []
+    import importlib.util
+    cs = importlib.util.spec_from_file_location('bc_captions', BC_DIR / 'captions.py')
+    cap = importlib.util.module_from_spec(cs)
+    cs.loader.exec_module(cap)
+    for ln, u in zip(leg['lines'], c['lines']):
+        span = max(.1, u['offset'] - u['onset'])
+        pace = len((ln['shown'] or '').split()) / span
+        need = sum(cap.need_s(x) for x in cap.split(ln['shown'] or '', leg.get('keep', []))) / .97  # every caption's minimum must fit
+        k = max(pace / (PACE_MAX - .1), need / span)
+        if pace > PACE_MAX or need > span:
+            ln['speed'] = round(ln.get('speed', leg['speed']) / k, 2)
+            out.append((ln['id'], round(pace, 2), ln['speed']))
+    if out:
+        p.write_text(json.dumps(leg, ensure_ascii=False, indent=1))
+    return out
+
+
 def step_voice(b):
     from factory.make_short import K, V
     notes = []
-    for rnd in range(3):
+    for rnd in range(5):
         _sh(b, [V, 'build.py', b.id], tail=4)
         rep = json.loads((b.P / 'whisper.json').read_text())
         bad = [r for r in rep if r['match'] < MATCH_MIN]
         if not bad:
+            pace = _slow_fast_lines(b)
+            if pace and rnd < 4:  # a line spoken faster than captions can follow: slower take, then check it again
+                notes.append(pace)
+                _sh(b, [K, 'synth.py', b.id], tail=3)
+                continue
             return {'rounds': rnd + 1, 'min_match': min(r['match'] for r in rep), 'notes': notes}
         notes.append([(r['id'], r['match'], r['heard']) for r in bad])
-        if rnd == 2:
+        if rnd == 4:
             break
         p = BC_DIR / 'specs' / f'{b.id}.json'
         leg = json.loads(p.read_text())
@@ -165,7 +206,7 @@ def step_gate(b):
     from factory.make_short import V, sh
     sh(['rm', '-rf', str(b.P / 'gate')], cwd=ROOT)
     rc, out = sh([V, 'factory/qa/gate.py', b.P / 'video.mp4', '--srt', b.P / 'subs.srt', '--out', b.P / 'gate', '--format', 'shorts', '--lang', 'en',
-                  '--voice', b.P / 'narration.wav', '--thumbnail', b.P / 'cover.jpg', '--max-cps', 22, '--line-max', 28], cwd=ROOT, check=False)
+                  '--voice', b.P / 'narration.wav', '--thumbnail', b.P / 'cover.jpg', '--max-cps', 22, '--line-max', 28, '--cue-rule', 'per_word'], cwd=ROOT, check=False)
     (b.P / 'gate.log').write_text('\n'.join(out))
     if not (b.P / 'gate/gate.json').exists():
         raise Fail('gate', ['gate.py crashed: ' + ' | '.join(out[-4:])])
@@ -207,7 +248,7 @@ def step_package(b):
             'Stats come from the sources below; cards convert units (1 lb = 0.4536 kg, 1 in = 2.54 cm, 1 mph = 1.609 km/h).', '',
             'Original 2D cartoon animals; this is a fun what-if based on published facts, not real footage.',
             'Narration: synthesized locally with Kokoro-82M, an AI text-to-speech model.', ' '.join(s['hashtags']), '',
-            '[Pinned comment]', 'Who wins? Comment A or B!', '', '[Sources]'] + [f"{x['outlet']} | {x['url']}" for x in s['sources']]
+            '[Pinned comment]', 'Who wins? Take your pick!', '', '[Sources]'] + [f"{x['outlet']} | {x['url']}" for x in s['sources']]
     (b.P / 'meta.txt').write_text('\n'.join(meta) + '\n')
     fs = [f'# {s["title"]}', '']
     for f in s['facts']:
