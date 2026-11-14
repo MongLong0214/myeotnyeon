@@ -119,7 +119,7 @@
   }
  ],
  "title": "Elephant vs Rhino — Who Wins?",
- "description": "An African elephant against a white rhino. San Diego Zoo reports the largest elephant on record, an adult male savanna elephant, at about 24,000 pounds and 13 feet at the shoulder; the heaviest rhino, the white rhino, at 6,000 pounds. In Hluhluwe-Umfolozi Park, elephants killed 58 white and 5 black rhinos between 1991 and 2001, mostly young males entering musth. Hypothetical matchup.",
+ "description": "An African elephant against a white rhino. San Diego Zoo reports the largest elephant on record, an adult male savanna elephant, at about 24,000 pounds and 13 feet at the shoulder; the heaviest rhino, the white rhino, at 6,000 pounds. In Hluhluwe-Umfolozi Park, elephants killed 58 white and 5 black rhinos between 1991 and 2001, mostly young males entering musth. The on-screen verdict is based on the listed weights only; it is not evidence of who would win a real fight. Hypothetical matchup.",
  "hashtags": [
   "#animals",
   "#versus",
@@ -135,35 +135,40 @@
   "voice": "af_bella",
   "stats": [
    {
-    "label": "TOP WEIGHT",
+    "label": "WEIGHT",
     "a": "F1.weight",
     "b": "F2.weight",
-    "win": "a"
+    "win": "a",
+    "a_cond": "RECORD INDIVIDUAL",
+    "b_cond": "HEAVIEST SPECIES"
    },
    {
-    "label": "TOP HEIGHT",
+    "label": "HEIGHT",
     "a": "F1.height",
     "b": "F2.height",
-    "win": "a"
+    "win": "a",
+    "a_cond": "RECORD SHOULDER HEIGHT",
+    "b_cond": "UP TO"
    },
    {
-    "label": "MAX LENGTH",
+    "label": "LENGTH",
     "b": "F6.length",
-    "win": "b"
+    "win": "b",
+    "b_cond": "UP TO"
    }
   ],
   "verdict": {
-   "note": "HYPOTHETICAL · RECORD-SIZE BULL",
-   "note2": "MOSTLY YOUNG MALES IN MUSTH",
+   "note": "HYPOTHETICAL · RECORD BULL",
+   "note2": "BASED ON WEIGHT ONLY",
    "pop1": "HEAVIER RECORD: ELEPHANT",
-   "pop2": "IN ONE PARK, 1991-2001"
+   "pop2": "BASED ON WEIGHT ONLY"
   }
  },
  "lines": [
   {
    "beat": "face",
    "text": "Elephant vs rhino!",
-   "fact": "F3"
+   "fact": "F1"
   },
   {
    "beat": "stat",
@@ -183,7 +188,7 @@
   {
    "beat": "prompt",
    "text": "Who wins? Take your pick!",
-   "fact": "F3"
+   "fact": "F1"
   },
   {
    "beat": "clash",
@@ -226,7 +231,7 @@
   {
    "beat": "clash",
    "text": "The rhino backs away!",
-   "fact": "F3",
+   "fact": "F1",
    "shots": [
     {
      "scene": "retreat",
@@ -236,18 +241,18 @@
   },
   {
    "beat": "verdict",
-   "text": "In a park, elephants killed white and black rhinos.",
-   "fact": "F3"
+   "text": "The record elephant outweighs a white rhino's listed weight.",
+   "fact": "F1"
   },
   {
    "beat": "verdict",
    "text": "This matchup is hypothetical.",
-   "fact": "F4"
+   "fact": "F1"
   },
   {
    "beat": "loop",
    "text": "Rematch? Round 2!",
-   "fact": "F3"
+   "fact": "F1"
   }
  ],
  "notes": "Hypothetical. Winner rests on S3 killing record (mostly young males in musth, one park, 1991-2001). Needs new animals elephant and rhino."

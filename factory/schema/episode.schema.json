@@ -1048,6 +1048,18 @@
          "a",
          "b"
         ]
+       },
+       "a_cond": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 22,
+        "description": "condition shown under this side's number on the card, e.g. RECORD INDIVIDUAL, HEAVIEST SPECIES, UP TO (CEO bc006)"
+       },
+       "b_cond": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 22,
+        "description": "condition shown under this side's number on the card, e.g. RECORD INDIVIDUAL, HEAVIEST SPECIES, UP TO (CEO bc006)"
        }
       }
      }

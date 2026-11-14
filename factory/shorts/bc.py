@@ -109,7 +109,7 @@ def compile_spec(spec):
             ref = x.get(side)
             fv = spec_value_text(spec, ref) if ref else None
             mq = max_quote(spec, ref, fv) if fv else None
-            if mq and not MAX_LABEL.search(x['label'].upper()):
+            if mq and not MAX_LABEL.search(x['label'].upper() + ' ' + x.get(side + '_cond', '').upper()):
                 E.append(f'bc.stats[{k}]: the source gives {fv} as an upper bound ("...{mq}") -> the label must say so on the card '
                          f'(e.g. "MAX {x["label"]}"), and the stat line should say it too (CEO bc004)')
     stat_lines = [ln for ln in spec['lines'] if ln['beat'] == 'stat']
@@ -119,7 +119,12 @@ def compile_spec(spec):
             E.append(f'stat line {k + 1} "{ln["text"]}" does not say the card number(s) {sorted(need)} of bc.stats[{k}]')
     if E:
         return E, W, None
-    stats = [dict(label=x['label'], **({'a': stat(vals[x['a']])} if x.get('a') else {}), **({'b': stat(vals[x['b']])} if x.get('b') else {}), win=x['win'])
+    def side(x, s):
+        st = stat(vals[x[s]])
+        if x.get(s + '_cond'):  # the source condition sits on the card next to the number (CEO bc006)
+            st['small'] = x[s + '_cond'].upper() + (' · ' + st['small'] if st['small'] else '')
+        return st
+    stats = [dict(label=x['label'], **({'a': side(x, 'a')} if x.get('a') else {}), **({'b': side(x, 'b')} if x.get('b') else {}), win=x['win'])
              for x in bc['stats']]
     sp = LIB['bc']['speeds']
     clashes = [i for i, ln in enumerate(spec['lines']) if ln['beat'] == 'clash']
