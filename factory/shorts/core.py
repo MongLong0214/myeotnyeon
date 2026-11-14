@@ -547,6 +547,34 @@ def split_number(left, right):
     return bool(_NUM_HEAD.search(left.rstrip(' ,')) and re.match(r'\d', right.lstrip()))
 
 
+
+# Card-like scenes that stop moving once they have popped in. A shot of one of these held longer than the cap shows up
+# as a gate static_holds FAIL after the full render (EVAL4 zzh057: a 2.1 s calendar card). Caps = the longest shot of
+# that scene in a build that passed post (calendar 1.73, cell 1.87, tally 1.90, judge 1.80, prosecutor 2.07 s).
+STILL_CAP_S = {'calendar': 1.75, 'cell': 1.9, 'tally': 1.9, 'judge': 1.8, 'prosecutor': 2.1}
+MOVING_ALTS = 'react with a "move" (nod/shrug/...), bubble, money, paper'
+KO_CHARS_PER_S = 8.4  # narration pace measured on zzh057/q049 builds (chars of the subtitle text per second)
+
+
+def still_shot_errors(rows, estimated=False):
+    """rows: [(line id/beat, duration s, [scene, ...])] -> errors for still-prone shots longer than STILL_CAP_S"""
+    E = []
+    for lid, dur, scenes in rows:
+        if not scenes:
+            continue
+        per = dur / len(scenes)
+        for k, sc in enumerate(scenes):
+            cap = STILL_CAP_S.get(sc)
+            if cap and per > cap + .02:  # caps are observed passing maxima; .02 s absorbs frame rounding
+                E.append(f'{lid} shot {k + 1} `{sc}`: {"about " if estimated else ""}{per:.1f} s on screen, but a `{sc}` card stops moving after '
+                         f'~{cap} s and the render fails static_holds -> split the line into two lines, shorten it, or use a moving scene '
+                         f'({MOVING_ALTS}) for shot {k + 1}')
+    return E
+
+
+def predicted_bg_per_min(n_shots, dur_s):
+    return n_shots / max(dur_s, 1e-6) * 60
+
 def repeated_shots(utterances):
     """adjacent shots across the whole cut that would look the same (same scene and, for people, same look and face); zzs054 R6"""
     seq = [(u['id'], sh) for u in utterances for sh in (u.get('shots') or [])]
@@ -700,13 +728,21 @@ def shot_legacy(sh, ln, spec, values, L):
     raise ValueError(s)
 
 
+
+def quiz_of(spec):
+    """(choices, answer index, answer_text). result_first may give `sentence` instead of a quiz block: one choice, no board."""
+    q = spec.get('quiz')
+    if q:
+        return q['choices'], q['answer'], q.get('answer_text')
+    return [spec.get('sentence', '')], 0, None
+
 def compile_b3(spec, values):
     """Episode spec -> the legacy b_format spec that synth/pace/b3post/render already consume."""
     rf = spec.get('format', 'quiz') == 'result_first'  # no A/B/C board and no answer line; answer2 is the sentence card
     L, F = spec['locale'], FIXED[spec['locale']]
     keys = beat_keys(spec['lines'])
     ids = legacy_ids(keys)
-    ch, ans = spec['quiz']['choices'], spec['quiz']['answer']
+    ch, ans, at_ = quiz_of(spec)
     letter = 'ABC'[ans]
     out_lines = []
     sfx = [[spec['stage'], 0, LIB['defaults']['sfx']['open']], ['twist', 0, LIB['defaults']['sfx']['twist']]]
@@ -734,7 +770,7 @@ def compile_b3(spec, values):
             opts = F['sep'].join(sc[:2]) + F['last'] + sc[2] + F['end']
             out_lines.append(mk('L09', 'choices', F['choices']))
             out_lines.append(dict(mk('L10', 'options', opts), tts=opts, shown=None, chunks=None, hold_after=.45, **({'target': 5.6} if L == 'ko' else {})))
-            said = spec['quiz'].get('answer_text') or ch[ans]  # answer_text: longer answer wording (ja001: 実刑 -> 実刑判決, whisper mishears a bare 実刑)
+            said = at_ or ch[ans]  # answer_text: longer answer wording (ja001: 実刑 -> 実刑判決, whisper mishears a bare 実刑)
             a = F['answer'].format(L=letter, c=said)
             ac = [a] if L == 'ko' and len(a) <= 14 else 'auto' if L != 'ko' else chunk_ko(a)
             if isinstance(ac, list) and len(ac) > 1 and re.fullmatch(r'정답은? \S+,', ac[0]) and len(ac[0]) + 1 + len(ac[1]) <= 14:  # longer: b3post joins the short cue as 2 lines  # never a standalone "정답 C," cue (0.27 s in q049)
@@ -805,7 +841,7 @@ VERDICT_TOKENS = {'ko': [['집행유예', '집유'], ['금고'], ['벌금'], ['�
 def early_reveal(spec):
     """errors for answer-identifying words on any line, card or pop before the quiz (beats before answer2, and the hook)"""
     L = spec['locale']
-    ch, ans = spec['quiz']['choices'], spec['quiz']['answer']
+    ch, ans, _ = quiz_of(spec)
     low = lambda x: str(x).lower()
     wrong = ' '.join(low(c) for i, c in enumerate(ch) if i != ans)
     toks = [g for g in VERDICT_TOKENS.get(L, []) if any(t in low(ch[ans]) for t in g) and not any(t in wrong for t in g)]
@@ -837,19 +873,81 @@ def early_reveal(spec):
 
 # B: ko option cards / answer heading, sized as BStandard.tsx draws them (letterSpacing -.04em / -.03em, word-break keep-all)
 def choice_fit_ko(spec):
-    ch, ans = spec['quiz']['choices'], spec['quiz']['answer']
+    ch, ans, at_ = quiz_of(spec)
     E = []
-    for i, c in enumerate(ch):
+    for i, c in enumerate(ch if spec.get('quiz') else []):  # result_first without a quiz has no option cards
         if em(c, 'ko') * 84 * .96 > 660:  # quiz row card: 860 px wide, 84 px type, ~660 px for the text
             E.append(f'quiz.choices[{i}] "{c}" is too wide for the option card ({em(c, "ko"):.1f} em > 8.2 em, ~8 Hangul) -> shorten it, e.g. "금고1년 집유2년"')
         size = 40 if len(c) > 6 else 46
         for w in c.split():
             if em(w, 'ko') * size * .96 > 245:  # answer column card: 273 px wide, words never break
                 E.append(f'quiz.choices[{i}] word "{w}" does not fit the 273 px answer card (max ~6 Hangul per word) -> shorten it')
-    a = spec['quiz'].get('answer_text') or ch[ans]
+    a = at_ or ch[ans]
     size = 118 if len(a) > 8 else 150
     if em(a, 'ko') * size * .97 > 1000:
         E.append(f'answer heading "{a}" wraps ({em(a, "ko"):.1f} em at {size} px > {1000 / size / .97:.1f} em; max ~{int(1000 / size / .97)} Hangul) -> shorten the correct choice / answer_text')
+    return E
+
+
+# A number the source qualifies ("약 200만원 상당", "about 30", "約1800万円") must stay qualified on screen (EVAL4 zzh057:
+# "술값 200만 원은 내지 않고" from "약 200만원 상당의 술값"). Markers before or after the number span.
+APPROX_BEFORE = re.compile(r'(?:약|대략|about|around|nearly|almost|roughly|approximately|some|約|およそ|ほぼ)\s*$', re.I)
+APPROX_AFTER = re.compile(r'^\s*(?:가량|여|쯤|상당|정도|남짓|안팎|or so|余り|余|ほど|程度|前後|近く)', re.I)
+NUM_SPAN = re.compile(r'\d[\d,.]*(?:\s*(?:억|만|천|万|億|million|billion|thousand))*(?:\s*(?:원|円|달러|dollars?|명|人|개월|か月|년|年|일|日|시간|時間|ml|mL|L|리터|kg|km|lb|pounds?|feet|ft|%))?', re.I)
+
+
+def _approx_spans(text, L):
+    """[(values, approximate?, snippet, number text)] for each number span in text"""
+    out = []
+    for m in NUM_SPAN.finditer(text):
+        vals = nums_in(m.group(0), L)
+        if not vals:
+            continue
+        ap = bool(APPROX_BEFORE.search(text[max(0, m.start() - 14):m.start()]) or APPROX_AFTER.search(text[m.end():m.end() + 6]))
+        out.append((vals, ap, text[max(0, m.start() - 12):m.end() + 6], m.group(0).strip()))
+    return out
+
+
+def approx_errors(spec):
+    """lines that drop the source's approximation marker from a number"""
+    L, E = spec['locale'], []
+    facts = {f['id']: f for f in spec.get('facts', [])}
+    for k, ln in zip(beat_keys(spec['lines']), spec['lines']):
+        f = facts.get(ln.get('fact'))
+        if not f:
+            continue
+        qs = [sp for q in f['quotes'] for sp in _approx_spans(q['text'], L)]
+        approx_only = {v for vals, ap, _, _ in qs if ap for v in vals} - {v for vals, ap, _, _ in qs if not ap for v in vals}
+        for vals, ap, snip, num in _approx_spans(ln['text'], L):
+            hit = vals & approx_only
+            if hit and not ap:
+                q = next(sn for vs, a, sn, _ in qs if a and vs & hit)
+                mark = {'ko': '약 ', 'ja': '約'}.get(L, 'about ')
+                E.append(f'lines[{k}]: "{snip.strip()}" drops the source\'s approximation ("...{q.strip()}...") -> keep it approximate: '
+                         f'write "{mark}{num}" (or the source\'s 가량/상당/余)')
+    return E
+
+
+# Stage must fit the case on its own words (EVAL4: a bar revenge-threat case took the parking-garage `kick` stage because
+# "폭행" in a fact quote hit its assault tag). Place tags must be hit by the open line / hook / cover text itself, and a
+# violent stage needs a violence word there too. `home` is too generic to require.
+PLACE_TAGS = {'parking', 'bar', 'drink', 'party', 'bank', 'bus', 'taxi', 'motel', 'factory', 'kitchen', 'office', 'street', 'workplace'}
+VIOLENCE_WORDS = {'ko': ['폭행', '때리', '때려', '폭력', '주먹', '흉기', '걷어차', '발로 차', '구타', '상해'],
+                  'en': ['assault', 'beat', 'punch', 'kick', 'stab', 'attack'], 'ja': ['暴行', '殴', '蹴', '刺']}
+
+
+def stage_fit_errors(spec):
+    st = LIB['stages'].get(spec.get('stage'), {})
+    L = spec['locale']
+    hay = ' '.join([(spec.get('lines') or [{}])[0].get('text', ''), ' '.join(spec.get('hook') or []), spec.get('cover') or ''])
+    E = []
+    place = [t for t in st.get('tags', []) if t in PLACE_TAGS]
+    if place and not tag_hit(place, hay, L):
+        E.append(f'stage: {spec["stage"]} shows "{st.get("about")}", but the open line, hook and cover never name that place '
+                 f'({place}) -> pick a stage whose place the case happens in (`make_short.py stages --tags ...`), or name the place in the open line if it is true')
+    if st.get('violent') and not any(w.lower() in hay.lower() for w in VIOLENCE_WORDS.get(L, [])):
+        E.append(f'stage: {spec["stage"]} shows violence ("{st.get("about")}"), but the open line, hook and cover describe none '
+                 f'-> a violent stage needs a beating/weapon in the case itself; pick a non-violent stage')
     return E
 
 
@@ -877,15 +975,25 @@ def check_b3(spec, values):
         if len({q['source'] for q in sf['quotes']}) < 2:
             E.append(f'facts {sf["id"]} (the sentence) needs quotes from 2 different sources')
         sq = [q['text'] for q in sf['quotes']]
-        E += sentence_errors('quiz.answer (the correct choice)', spec['quiz']['choices'][spec['quiz']['answer']], sq, L)
-        if spec['quiz'].get('answer_text'):
-            E += sentence_errors('quiz.answer_text', spec['quiz']['answer_text'], sq, L)
+        qc, qa, qt = quiz_of(spec)
+        if spec.get('quiz') or qc[0]:
+            E += sentence_errors('quiz.answer (the correct choice)' if spec.get('quiz') else 'sentence', qc[qa], sq, L)
+        if qt:
+            E += sentence_errors('quiz.answer_text', qt, sq, L)
         if spec.get('format') == 'result_first':  # the hook is the sentence outcome
             for i, h in enumerate(spec['hook']):
                 E += sentence_errors(f'hook[{i}]', h, sq, L, nums=False)
-    at = spec['quiz'].get('answer_text')
-    if at and spec['quiz']['choices'][spec['quiz']['answer']] not in at:
-        E.append(f'quiz.answer_text "{at}" must contain the correct choice "{spec["quiz"]["choices"][spec["quiz"]["answer"]]}"')
+    rf = spec.get('format', 'quiz') == 'result_first'
+    if not spec.get('quiz') and not (rf and spec.get('sentence')):
+        E.append('quiz: missing -> a quiz-format spec needs "quiz" (3 choices + answer); a "format": "result_first" spec needs "sentence" '
+                 '(the real sentence as the answer card shows it, e.g. "징역 1년 6개월") and no quiz')
+    if spec.get('quiz') and spec.get('sentence'):
+        E.append('sentence: give either "quiz" or "sentence", not both')
+    if spec.get('sentence') and not rf:
+        E.append('sentence: only for "format": "result_first"; a quiz spec puts the real sentence in quiz.choices')
+    qc, qa, at = quiz_of(spec)
+    if at and qc[qa] not in at:
+        E.append(f'quiz.answer_text "{at}" must contain the correct choice "{qc[qa]}"')
     if keys and keys[0] == 'open' and lines[0]['fact'] in facts and stage.get('tags'):
         f0 = facts[lines[0]['fact']]
         hay0 = lines[0]['text'] + ' ' + f0['claim'] + ' ' + ' '.join(q['text'] for q in f0['quotes'])
@@ -938,7 +1046,7 @@ def check_b3(spec, values):
                     E.append(f'{sw}: shows {lk} on a line about {actor} -> remove look, or set "other": true if the line is about {lk}')
                 if spec['case']['grave'] and s['expr'] in LIB['comic_exprs']:
                     E.append(f'{sw}: expression {s["expr"]} is a gag; not allowed in a grave case')
-            if sc == 'cell' and not (tag_hit(['jail'], hay, L) or (k == 'answer2' and tag_hit(['jail'], spec['quiz']['choices'][spec['quiz']['answer']], L))):
+            if sc == 'cell' and not (tag_hit(['jail'], hay, L) or (k == 'answer2' and tag_hit(['jail'], quiz_of(spec)[0][quiz_of(spec)[1]], L))):
                 E.append(f'{sw}: a prison cell needs a prison/jail line (or answer2 after a prison sentence)')
             if sc in ('judge', 'prosecutor', 'money', 'phone') and not tag_hit(LIB['scenes'][sc]['tags'], hay, L):
                 E.append(f'{sw}: nothing in the line or its fact matches this prop ({LIB["scenes"][sc]["tags"]}) -> pick a prop the line talks about')
@@ -1028,12 +1136,26 @@ def check_b3(spec, values):
                 E.append(f'pops[{p["beat"]}].small: "{small}" too long')
         except (ValueError, KeyError, TypeError, AttributeError) as e:
             E.append(f'pops[{p["beat"]}]: {e}')
+    E += approx_errors(spec)
+    E += stage_fit_errors(spec)
+    # still cards and background-change rate, predicted before any audio exists (ko pace); the timing step repeats the
+    # still check on real durations, so a miss here still fails before the render
+    if L == 'ko':
+        est = [(f'lines[{k}]', len(ln['text']) / KO_CHARS_PER_S, [x['scene'] for x in ln.get('shots', [])]) for k, ln in zip(keys, lines)]
+        E += still_shot_errors(est, estimated=True)
+        if spec.get('format', 'quiz') == 'result_first':
+            n_sh = sum(max(1, len(ln.get('shots', []))) for ln in lines)
+            bg = predicted_bg_per_min(n_sh, sum(d for _, d, _ in est))
+            if bg < 34:
+                E.append(f'about {bg:.0f} background changes/min predicted (render needs >= 35) -> add a fact line with 2 shots, or a 2nd shot to a 1-shot line')
+            elif bg < 40:
+                W.append(f'about {bg:.0f} background changes/min predicted, near the 35 floor the render checks -> safer with one more fact line (2 shots)')
     # channel history: stage repeat and answer-position streaks
     hist = history(spec)
     if hist and hist[0][1] == spec['stage']:
         E.append(f'stage: {spec["stage"]} was the stage of the previous episode {hist[0][0]} -> pick another stage')
     qh = [h for h in hist if h[3] != 'result_first']  # result_first never shows the choice order: not checked, not counted
-    if spec.get('format', 'quiz') != 'result_first' and len(qh) >= 2 and qh[0][2] == qh[1][2] == spec['quiz']['answer']:
+    if spec.get('format', 'quiz') != 'result_first' and spec.get('quiz') and len(qh) >= 2 and qh[0][2] == qh[1][2] == spec['quiz']['answer']:
         E.append(f'quiz.answer: answer {"ABC"[spec["quiz"]["answer"]]} would be the 3rd in a row ({qh[1][0]}, {qh[0][0]}) -> reorder the choices')
     return E, W
 

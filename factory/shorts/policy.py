@@ -10,7 +10,7 @@ import subprocess
 import urllib.request
 from pathlib import Path
 
-from factory.shorts.core import ROOT, Fail, norm_ws, beat_keys, FINALITY_TEXT, FINALITY_TEXT_JA, nums_missing
+from factory.shorts.core import ROOT, Fail, norm_ws, beat_keys, FINALITY_TEXT, FINALITY_TEXT_JA, nums_missing, quiz_of
 
 UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36'
 
@@ -154,7 +154,7 @@ def meta_numbers(spec):
     rows = [('title', spec['title']), ('description', spec['description'])]
     if spec['variant'] == 'B3':
         rows += [('cover', spec['cover']), ('hook[0]', spec['hook'][0]), ('hook[1]', spec['hook'][1]),
-                 ('quiz.choices[answer]', spec['quiz']['choices'][spec['quiz']['answer']])]
+                 (('quiz.choices[answer]' if spec.get('quiz') else 'sentence'), quiz_of(spec)[0][quiz_of(spec)[1]])]
     E = []
     for where, t in rows:
         miss = nums_missing(t, quotes, spec['locale'])
@@ -168,7 +168,7 @@ def texts(spec):
     out = [('title', spec['title'], 'meta'), ('description', spec['description'], 'meta')]
     if spec['variant'] == 'B3':
         out += [('cover', spec['cover'], 'screen'), ('hook[0]', spec['hook'][0], 'screen'), ('hook[1]', spec['hook'][1], 'screen')]
-        out += [(f'quiz.choices[{i}]', c, 'screen') for i, c in enumerate(spec['quiz']['choices'])]
+        out += [(f'quiz.choices[{i}]', c, 'screen') for i, c in enumerate(spec['quiz']['choices'])] if spec.get('quiz') else [('sentence', spec.get('sentence', ''), 'screen')]
     for k, ln in zip(beat_keys(spec['lines']), spec['lines']):
         out.append((f'lines[{k}].text', ln['text'], 'screen'))
         for j, s in enumerate(ln.get('shots', [])):

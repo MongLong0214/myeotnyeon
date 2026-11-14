@@ -150,6 +150,12 @@
    "type": "string",
    "minLength": 1,
    "description": "meta.txt pinned comment; default: the ending card text (result_first: write a one-line factual summary)"
+  },
+  "sentence": {
+   "type": "string",
+   "minLength": 2,
+   "maxLength": 24,
+   "description": "result_first only, instead of quiz: the real sentence as the answer card shows it (e.g. \"징역 1년 6개월\"). Must use the type, number and unit of the sentence_fact quotes."
   }
  },
  "allOf": [
@@ -167,7 +173,6 @@
      "defendant",
      "pops",
      "case",
-     "quiz",
      "hook",
      "cover"
     ]
