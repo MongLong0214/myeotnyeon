@@ -112,14 +112,14 @@ def main(q):
         end = min(l['offset'] + .12, lines[i + 1]['onset'] if i + 1 < len(lines) else n / FPS)
         subs.append(dict(start_s=l['onset'], end_s=round(end, 3), text=l['shown'], parent=l['id'], **({'emphasis': l['emphasis']} if l.get('emphasis') else {})))
     case = dict({k: v for k, v in spec.items() if k != 'lines'}, n=n, duration=n / FPS, utterances=lines, subtitles=subs,
-                choice_frame=next(l['from_frame'] for l in lines if l['mode'] == 'choices'),
-                answer_frame=next(l['from_frame'] for l in lines if l['mode'] == 'answer'),
-                opinion_frame=next(l['from_frame'] for l in lines if l['mode'] == 'opinion'),
-                options_frame=next(l['from_frame'] for l in lines if l['mode'] == 'options'))
+                choice_frame=next((l['from_frame'] for l in lines if l['mode'] == 'choices'), None),  # None: result_first format (no quiz)
+                answer_frame=next((l['from_frame'] for l in lines if l['mode'] == 'answer'), None),
+                opinion_frame=next((l['from_frame'] for l in lines if l['mode'] == 'opinion'), None),
+                options_frame=next((l['from_frame'] for l in lines if l['mode'] == 'options'), None))
     # option onsets inside L10 (for card beats): silences inside the options clip
-    opt = next(l for l in lines if l['mode'] == 'options'); nxt = next(l for l in lines if l['mode'] == 'answer')
+    opt = next((l for l in lines if l['mode'] == 'options'), None)
     # measured inside the chosen options clip (silencedetect -30dB / whisper word starts), stored in the spec
-    case['option_onsets'] = [round(opt['placed'] + o, 3) for o in spec['option_offsets']]
+    case['option_onsets'] = [round(opt['placed'] + o, 3) for o in spec['option_offsets']] if opt else []
     (P / 'case.json').write_text(json.dumps(case, ensure_ascii=False, indent=1))
     (P / 'audio.json').write_text(json.dumps(dict(engine=spec.get('engine', 'Qwen3-TTS 12Hz-1.7B CustomVoice 6-bit MLX (local, offline)'), voice=spec.get('voice', 'Sohee'),
         processing='pauses>0.18s->0.17s, per-line atempo to target syll/s (default 6.4, cap 1.4x); best take by local whisper-large-v3-turbo CER; silencedetect onsets',

@@ -373,7 +373,7 @@ export const ArticulatedGuy: React.FC<{look:Look;x:number;y:number;scale:number;
   {arm0==='front'&&arm(0)}
   <path d={`M${neck[0]},${neck[1]+8}L${neck[0]},${neck[1]-32}`} stroke={OL} strokeWidth={30} strokeLinecap="round"/>
   <path d={`M${neck[0]},${neck[1]+6}L${neck[0]},${neck[1]-32}`} stroke={skin} strokeWidth={18} strokeLinecap="round"/>
-  <g transform={`translate(${neck[0]} ${neck[1]}) rotate(${rig.head}) scale(${HEAD*(1+(rig.squash??0)*.11)} ${HEAD*(1-(rig.squash??0)*.09)}) translate(0 312)`}>
+  <g data-head="1" transform={`translate(${neck[0]} ${neck[1]}) rotate(${rig.head}) scale(${HEAD*(1+(rig.squash??0)*.11)} ${HEAD*(1-(rig.squash??0)*.09)}) translate(0 312)`}>
    <Head look={look} expr={expr} talk={talk} eye={eye} f={f} anonymous={anonymous} mouth={mouth} blink={blink} hair={hair} noBrows={noBrows}/>
    {headExtra}
   </g>

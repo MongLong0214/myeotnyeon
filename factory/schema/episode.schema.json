@@ -138,6 +138,18 @@
   "notes": {
    "type": "string",
    "maxLength": 600
+  },
+  "format": {
+   "enum": [
+    "quiz",
+    "result_first"
+   ],
+   "description": "quiz (default): A/B/C board + answer line. result_first (format B): sentence in the frame-0 hook caption, no board, answer2 = sentence card"
+  },
+  "pinned": {
+   "type": "string",
+   "minLength": 1,
+   "description": "meta.txt pinned comment; default: the ending card text (result_first: write a one-line factual summary)"
   }
  },
  "allOf": [
@@ -207,7 +219,8 @@
     "factory",
     "pledge",
     "yard",
-    "holiday"
+    "holiday",
+    "bar"
    ]
   },
   "look": {
@@ -543,10 +556,11 @@
     },
     "shots": {
      "type": "array",
-     "maxItems": 2,
+     "maxItems": 3,
      "items": {
       "$ref": "#/$defs/shot"
-     }
+     },
+     "description": "1-2 shots; up to 3 with \"format\": \"result_first\" (checked in compile)"
     }
    }
   },

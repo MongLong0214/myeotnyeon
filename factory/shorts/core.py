@@ -319,6 +319,20 @@ def norm_ws(s):
     return re.sub(r'\s+', ' ', s).strip()
 
 
+def human_calc(p, values, L):
+    """description line for a pop's computed vars, without fact ids: 'months(F3.sentence)' -> '1년 = 12개월'; plain fact refs are dropped
+    (q049 meta leaked 'amt = F1.bet = 500만')"""
+    out = []
+    for k, e in p['vars'].items():
+        e = e.strip()
+        if re.fullmatch(r'F\d+\.\w+', e):
+            continue
+        h = re.sub(r'F\d+\.\w+', lambda m: fmt(values[m.group()], L) if m.group() in values else m.group(), e)
+        h = re.sub(r'^\w+\((.*)\)$', r'\1', h)
+        out.append(f'{h} = {fmt(evaluate(e, values), L)}')
+    return out
+
+
 def render_pop(p, values, L):
     """-> (big, small, calc) with every {var} computed from fact values."""
     got = {k: evaluate(e, values) for k, e in p['vars'].items()}
@@ -572,6 +586,7 @@ def shot_legacy(sh, ln, spec, values, L):
 
 def compile_b3(spec, values):
     """Episode spec -> the legacy b_format spec that synth/pace/b3post/render already consume."""
+    rf = spec.get('format', 'quiz') == 'result_first'  # no A/B/C board and no answer line; answer2 is the sentence card
     L, F = spec['locale'], FIXED[spec['locale']]
     keys = beat_keys(spec['lines'])
     ids = legacy_ids(keys)
@@ -596,7 +611,7 @@ def compile_b3(spec, values):
         shots = [{'s': spec['stage'], **({'day': True} if spec.get('stage_day') else {})}] if k == 'open' else [] if k == 'loop' else [shot_legacy(s, ln, spec, values, L) for s in ln.get('shots', [])]
         if ln.get('sfx'):
             sfx.append([mode, 0, ln['sfx']])
-        if k == 'answer2':
+        if k == 'answer2' and not rf:
             sc = [say(c, L) for c in ch]
             if L == 'en':
                 sc = [sc[0]] + [x[:1].lower() + x[1:] for x in sc[1:]]
@@ -605,20 +620,23 @@ def compile_b3(spec, values):
             out_lines.append(dict(mk('L10', 'options', opts), tts=opts, shown=None, chunks=None, hold_after=.45, **({'target': 5.6} if L == 'ko' else {})))
             said = spec['quiz'].get('answer_text') or ch[ans]  # answer_text: longer answer wording (ja001: 実刑 -> 実刑判決, whisper mishears a bare 実刑)
             a = F['answer'].format(L=letter, c=said)
-            out_lines.append(dict(mk('L11', 'answer', a, emphasis=said), chunks=[a] if L == 'ko' and len(a) <= 14 else 'auto' if L != 'ko' else chunk_ko(a)))
+            ac = [a] if L == 'ko' and len(a) <= 14 else 'auto' if L != 'ko' else chunk_ko(a)
+            if isinstance(ac, list) and len(ac) > 1 and re.fullmatch(r'정답 \S+,', ac[0]) and len(ac[0]) + 1 + len(ac[1]) <= 14:  # longer: b3post joins the short cue as 2 lines  # never a standalone "정답 C," cue (0.27 s in q049)
+                ac = [ac[0] + ' ' + ac[1]] + ac[2:]
+            out_lines.append(dict(mk('L11', 'answer', a, emphasis=said), chunks=ac))
         out_lines.append(mk(i, mode, ln['text'], ln, shots))
-        if k == 'answer2':
+        if k == 'answer2' and not rf:  # result_first ends on the sentence reveal, then loops (owner 11-14: no comment card)
             op = LIB['defaults']['opinion_shot']
             out_lines.append(dict(mk('L13', 'opinion', None, None, [{'s': 'react', 'look': spec['defendant'], 'expr': op['expr'], 'move': op['move'], 'y': LIB['defaults']['react_framing_y'][op['framing']]}]),
                                   tts=F['opinion_tts'], shown=None, chunks=None, actor=spec['defendant'], hold_after=.3))
     pops = []
     for p in spec.get('pops', []):
         big, small, calc = render_pop(p, values, L)
-        pops.append(dict(line=ids[keys.index(p['beat'])], at=p['at'], big=big, small=small, calc=calc))
+        pops.append(dict(line=ids[keys.index(p['beat'])], at=p['at'], big=big, small=small, calc=calc, human=human_calc(p, values, L)))
     c = spec['case']
     leg = dict(qid=spec['id'], locale=L, variant='B3', b3=True, look='full2', grave=c['grave'], kind=spec['stage'], number_label='',
                stage=spec['stage'], cover_text=spec['cover'], defendant=spec['defendant'], choices=ch, correct=ans, answer=ch[ans],
-               answer_label=c['court'], opinion=F['opinion'], option_offsets=[0.0, 0.33, 0.66], hook_text=spec['hook'], sfx=sfx, pops=pops,
+               answer_label=c['court'], opinion='' if rf else F['opinion'], format=spec.get('format', 'quiz'), option_offsets=[0.0, 0.33, 0.66], hook_text=spec['hook'], sfx=sfx, pops=pops,
                lines=out_lines, source_spec=f'episodes/specs/{spec["id"]}.json')
     if L == 'en':
         v, sp = KOKORO_VOICE[L]
@@ -657,6 +675,63 @@ def history(spec):
     return [r[1:] for r in sorted(rows, reverse=True)]
 
 
+# A: words that name the sentence type; a pre-quiz line using one that only the correct choice has gives the answer away (q049 "집행유예였습니다")
+VERDICT_TOKENS = {'ko': [['집행유예', '집유'], ['금고'], ['벌금'], ['무죄'], ['선고유예'], ['사회봉사']],
+                  'en': [['suspended'], ['probation'], ['fine'], ['acquit', 'not guilty']],
+                  'ja': [['執行猶予'], ['罰金'], ['無罪'], ['禁錮']]}
+
+
+def early_reveal(spec):
+    """errors for answer-identifying words on any line, card or pop before the quiz (beats before answer2, and the hook)"""
+    L = spec['locale']
+    ch, ans = spec['quiz']['choices'], spec['quiz']['answer']
+    low = lambda x: str(x).lower()
+    wrong = ' '.join(low(c) for i, c in enumerate(ch) if i != ans)
+    toks = [g for g in VERDICT_TOKENS.get(L, []) if any(t in low(ch[ans]) for t in g) and not any(t in wrong for t in g)]
+    toks = [t for g in toks for t in g] + [ch[ans]]
+    keys = beat_keys(spec['lines'])
+    E = []
+    def scan(where, field, text):
+        for t in toks:
+            if text and low(t) in low(text):
+                E.append(f'{where}: {field} "{text}" says "{t}" before the quiz -> the correct choice is "{ch[ans]}"; hold it for the reveal (say e.g. "판결은 의외였습니다")')
+                return
+    for x in spec.get('hook', []):
+        scan('hook', 'hook text', x)
+    for k, ln in zip(keys, spec['lines']):
+        if k in ('answer2', 'loop'):
+            break
+        scan(f'lines[{k}]', 'narration', ln['text'])
+        for j, sh in enumerate(ln.get('shots', [])):
+            for f in ('lines', 'msgs', 'label', 'stamp', 'caption'):
+                v = sh.get(f)
+                for x in (v if isinstance(v, list) else [v] if v else []):
+                    scan(f'lines[{k}].shots[{j}]({sh["scene"]})', f, x)
+    for p in spec.get('pops', []):
+        if p['beat'] in keys and keys.index(p['beat']) < keys.index('answer2'):
+            for f in ('big', 'small'):
+                scan(f'pops[{p["beat"]}]', f, p.get(f))
+    return E
+
+
+# B: ko option cards / answer heading, sized as BStandard.tsx draws them (letterSpacing -.04em / -.03em, word-break keep-all)
+def choice_fit_ko(spec):
+    ch, ans = spec['quiz']['choices'], spec['quiz']['answer']
+    E = []
+    for i, c in enumerate(ch):
+        if em(c, 'ko') * 84 * .96 > 660:  # quiz row card: 860 px wide, 84 px type, ~660 px for the text
+            E.append(f'quiz.choices[{i}] "{c}" is too wide for the option card ({em(c, "ko"):.1f} em > 8.2 em, ~8 Hangul) -> shorten it, e.g. "금고1년 집유2년"')
+        size = 40 if len(c) > 6 else 46
+        for w in c.split():
+            if em(w, 'ko') * size * .96 > 245:  # answer column card: 273 px wide, words never break
+                E.append(f'quiz.choices[{i}] word "{w}" does not fit the 273 px answer card (max ~6 Hangul per word) -> shorten it')
+    a = spec['quiz'].get('answer_text') or ch[ans]
+    size = 118 if len(a) > 8 else 150
+    if em(a, 'ko') * size * .97 > 1000:
+        E.append(f'answer heading "{a}" wraps ({em(a, "ko"):.1f} em at {size} px > {1000 / size / .97:.1f} em; max ~{int(1000 / size / .97)} Hangul) -> shorten the correct choice / answer_text')
+    return E
+
+
 def check_b3(spec, values):
     """Every pre-render check decidable from the spec. Returns (errors, warnings)."""
     E, W, L = [], [], spec['locale']
@@ -689,6 +764,8 @@ def check_b3(spec, values):
         E.append(f'quiz.answer_text "{at}" must contain the correct choice "{spec["quiz"]["choices"][spec["quiz"]["answer"]]}"')
     if spec.get('stage_day') and spec['stage'] != 'cash':
         E.append('stage_day: only the cash stage has a day variant -> remove stage_day')
+    # result_first (format B, owner A/B test 11-14): the sentence is on frame 0 on purpose, so gap A does not apply; B and C still do
+    E += (early_reveal(spec) if spec.get('format', 'quiz') == 'quiz' else []) + (choice_fit_ko(spec) if L == 'ko' else [])
     used = {q['source'] for f in spec['facts'] for q in f['quotes']}
     if len(used) < 2:
         E.append('sources: quotes must come from at least 2 different sources')
@@ -707,8 +784,9 @@ def check_b3(spec, values):
             if shots:
                 E.append(f'{where}.shots: leave empty; the builder sets {"the stage" if k == "open" else "the loop replay"}')
             continue
-        if not shots:
-            E.append(f'{where}.shots: needs 1-2 shots')
+        mx = 3 if spec.get('format', 'quiz') == 'result_first' else 2  # result_first has no quiz board to carry background changes (11-14 decision)
+        if not shots or len(shots) > mx:
+            E.append(f'{where}.shots: needs 1-{mx} shots' + (' (3 only with "format": "result_first")' if len(shots) > mx else ''))
             continue
         est = units(ln.get('say') or say(ln['text'], L), L) / RATE[L]
         if est / len(shots) > 2.6:
@@ -828,6 +906,51 @@ def check_b3(spec, values):
 # Placeholder tokens that must never reach the screen (ja001: chunks "auto" left unexpanded rendered as "a/u", "t/o").
 PLACEHOLDERS = {'', 'auto', 'todo', 'tbd', 'tbc', 'xxx', 'xx', '...', '\u2026', '?', '??', '???', '-', 'placeholder', 'lorem', 'fixme', 'null', 'none'}
 SCREEN_KEYS = ('text', 'say', 'hook', 'cover', 'choices', 'emphasis', 'label', 'caption', 'title', 'shown', 'chunks', 'tts')
+
+
+# Hook rules from the 2026-11-14 channel analysis: static title-card openings with the first sound at ~2 s had the worst swipe-away.
+LEAD_SILENCE_MAX = 0.30
+TITLE_KO_MAX = 30
+TITLE_KO_ENDINGS = ('몇 년?', '몇 년 나왔을까?', '형량은?')
+TITLE_KO_BANNED = ('쟁점', '어떤 형', '최후')
+
+
+def title_rules_ko(title):
+    """R4: ko meta title <= 30 chars, ends with a '몇 년' style question, no 쟁점/어떤 형/최후"""
+    t = (title or '').strip()
+    E = []
+    if len(t) > TITLE_KO_MAX:
+        E.append(f'title R4: {len(t)} chars > {TITLE_KO_MAX} -> shorten "{t}" (drop a modifier, keep the number and the person)')
+    if not t.endswith(TITLE_KO_ENDINGS):
+        E.append(f'title R4: must end with one of {" / ".join(TITLE_KO_ENDINGS)} -> e.g. "..., 몇 년?"')
+    E += [f'title R4: contains "{w}" -> remove it (weak hook word)' for w in TITLE_KO_BANNED if w in t]
+    return E
+
+
+def first_sound_s(wav, db=-38.0):
+    """seconds from the start of `wav` to the first sample louder than `db` dBFS (None if silent)"""
+    import numpy as np
+    import soundfile as sf
+    x, sr = sf.read(str(wav), dtype='float32', always_2d=True)
+    hit = np.nonzero(np.abs(x).max(1) > 10 ** (db / 20))[0]
+    return round(float(hit[0]) / sr, 3) if len(hit) else None
+
+
+def lead_silence_rule(t0, take=''):
+    """R2: the first narration sound must start within 0.30 s of frame 0"""
+    if t0 is None:
+        return ['narration R2: no audible narration found -> rerun --from tts']
+    if t0 > LEAD_SILENCE_MAX:
+        return [f'narration R2: first sound at {t0:.2f} s > {LEAD_SILENCE_MAX} s after frame 0 (take {take}) -> trim the lead silence of the L01 take '
+                f'or pick another take (rerun --from tts --force-tts), then --from timing']
+    return []
+
+
+def meta_leaks(text):
+    """C: internal tokens that must never reach meta.txt (fact ids, formula notation, placeholders)"""
+    E = [f'meta: internal token "{m.group()}" -> write the conversion in words or drop the line' for m in re.finditer(r'(?: = )?F\d+\.\w*| = F\d*', text)]
+    E += [f'meta: placeholder "{m.group()}"' for m in re.finditer(r'\b(TODO|TBD)\b|\{\w+\}', text)]
+    return E
 
 
 def placeholder_text(obj, keys=SCREEN_KEYS, path='$'):
