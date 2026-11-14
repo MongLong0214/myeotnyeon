@@ -105,19 +105,19 @@
   "voice": "af_bella",
   "stats": [
    {
-    "label": "WEIGHT",
+    "label": "MAX WEIGHT",
     "a": "F1.weight",
     "b": "F2.weight",
     "win": "a"
    },
    {
-    "label": "LENGTH",
+    "label": "MAX LENGTH",
     "a": "F1.length",
     "b": "F2.length",
     "win": "b"
    },
    {
-    "label": "CANINES",
+    "label": "MAX CANINES",
     "a": "F4.canine",
     "win": "a"
    }
@@ -137,17 +137,17 @@
   },
   {
    "beat": "stat",
-   "text": "9,920 pounds vs 1,650 pounds!",
+   "text": "Male hippo: up to 9,920 pounds! Croc: up to 1,650!",
    "fact": "F1"
   },
   {
    "beat": "stat",
-   "text": "16.5 feet vs 20 feet!",
+   "text": "Up to 16.5 feet vs about 20 feet!",
    "fact": "F2"
   },
   {
    "beat": "stat",
-   "text": "Hippo canines reach 20 inches!",
+   "text": "Hippo canines: up to 20 inches!",
    "fact": "F4"
   },
   {
