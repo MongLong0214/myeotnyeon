@@ -233,7 +233,7 @@ const HI:Tone={base:'#A8879A',shade:'#735A6C',rim:'#D2BBCB'},HIF:Tone={base:'#83
 const CR:Tone={base:'#74924C',shade:'#4B6534',rim:'#B0C980'},CRF:Tone={base:'#587339',shade:'#43592B',rim:'#63803F'},HORN:Tone={base:'#EFE6CC',shade:'#C2B48C',rim:'#FFFFFF'};
 const fold=(d:string,c:string)=><path d={d} stroke={c} strokeWidth={8} fill="none" opacity={.8} {...R}/>;
 const QUAD:Record<QK,QC>={
- elephant:{tone:EL,far:ELF,HP:[-200,-300],SH:[170,-290],NB:[250,-470],lf:[150,140,118,108],lh:[150,140,132,112],ankle:36,step:90,lift:50,gait:.55,rearA:26,crouchY:50,head0:0,foot:'toe',head:[100,-40],
+ elephant:{legUp:.5,tone:EL,far:ELF,HP:[-200,-300],SH:[170,-290],NB:[250,-470],lf:[150,140,118,108],lh:[150,140,132,112],ankle:36,step:90,lift:50,gait:.55,rearA:26,crouchY:50,head0:0,foot:'toe',head:[100,-40],
   torso:'M-330 -330C-340 -470 -230 -572 -80 -562C40 -556 150 -592 240 -542C312 -500 312 -380 282 -300C250 -240 150 -224 40 -228C-100 -232 -220 -218 -290 -250C-320 -270 -330 -300 -330 -330Z',
   kids:<>{fold('M120 -560C80 -480 90 -360 150 -270M-120 -556C-70 -470 -80 -350 -150 -262M-10 -250q20 14 44 0M-240 -420q16 12 34 2M60 -420q16 12 34 2','#5C6177')}</>,
   back:(p,t)=><g><path d={`M-326 -420C-370 -380 -372 -300 -356 -${230+10*Math.sin(t*.1)}`} stroke={INK} strokeWidth={30} fill="none" {...R}/><path d={`M-326 -420C-370 -380 -372 -300 -356 -${230+10*Math.sin(t*.1)}`} stroke={EL.base} strokeWidth={12} fill="none" {...R}/><path d="M-372 -240l8 46l14 -40l12 38l4 -44Z" fill="#3B3340" stroke={INK} strokeWidth={6} {...R}/></g>,
@@ -248,7 +248,7 @@ const QUAD:Record<QK,QC>={
     <g transform={`rotate(${fl} -20 -90)`}><Part d="M-10 -150C-140 -214 -262 -110 -244 30C-228 140 -128 186 -52 116C-12 60 0 -50 -10 -150Z" tone={EL} sh={[14,-30]}><path d="M-30 -110C-130 -150 -210 -70 -200 20C-190 100 -120 130 -70 86" stroke="#C08C96" strokeWidth={12} fill="none" opacity={.55} {...R}/></Part></g>
     <Eye2 x={104} y={-44} r={16} p={p} t={t} iris="#4A3020" skin={EL.base}/>{p.sweat>.5&&<Drop x={20} y={-200} t={t}/>}
    </g>;}},
- rhino:{tone:RH,far:RHF,HP:[-190,-215],SH:[150,-225],NB:[225,-335],lf:[112,108,108,92],lh:[112,108,122,96],ankle:34,step:100,lift:60,gait:.75,rearA:34,crouchY:50,head0:14,foot:'toe',head:[150,-20],
+ rhino:{legUp:.3,tone:RH,far:RHF,HP:[-190,-215],SH:[150,-225],NB:[225,-335],lf:[112,108,108,92],lh:[112,108,122,96],ankle:34,step:100,lift:60,gait:.75,rearA:14,crouchY:50,head0:14,foot:'toe',head:[150,-20],
   torso:'M-300 -260C-310 -380 -220 -440 -100 -430C-20 -425 60 -472 150 -452C232 -432 272 -360 262 -280C250 -200 160 -170 40 -172C-90 -175 -200 -165 -260 -190C-290 -210 -300 -235 -300 -260Z',
   kids:<>{fold('M96 -456C56 -380 66 -270 120 -200M-110 -428C-66 -360 -76 -260 -134 -196M-40 -300q22 12 46 0M190 -330q16 14 6 40','#666058')}</>,
   back:(p,t)=><g><path d={`M-298 -300C-336 -280 -338 -230 -${326+6*Math.sin(t*.12)} -180`} stroke={INK} strokeWidth={26} fill="none" {...R}/><path d={`M-298 -300C-336 -280 -338 -230 -${326+6*Math.sin(t*.12)} -180`} stroke={RH.base} strokeWidth={10} fill="none" {...R}/></g>,

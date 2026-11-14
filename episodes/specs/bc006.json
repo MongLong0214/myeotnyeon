@@ -101,6 +101,21 @@
      "text": "13 feet"
     }
    }
+  },
+  {
+   "id": "F7",
+   "claim": "A record elephant stood 13 feet at the shoulder; the tallest rhino, the white rhino, stands up to 6 feet.",
+   "quotes": [
+    {
+     "source": "S1",
+     "text": "He weighed about 24,000 pounds (10,886 kilograms) and was 13 feet (3.96 meters) tall at the shoulder"
+    },
+    {
+     "source": "S2",
+     "text": "Tallest - white rhino, up to 6 feet"
+    }
+   ],
+   "values": {}
   }
  ],
  "title": "Elephant vs Rhino — Who Wins?",
@@ -152,17 +167,17 @@
   },
   {
    "beat": "stat",
-   "text": "24,000 pounds vs 6,000 pounds!",
+   "text": "Record elephant: about 24,000 pounds! Biggest rhino: 6,000!",
    "fact": "F1"
   },
   {
    "beat": "stat",
-   "text": "13 feet vs 6 feet tall!",
-   "fact": "F2"
+   "text": "13 feet tall vs up to 6 feet!",
+   "fact": "F7"
   },
   {
    "beat": "stat",
-   "text": "Rhino length: 13 feet!",
+   "text": "Rhino length: up to 13 feet!",
    "fact": "F6"
   },
   {
@@ -183,11 +198,11 @@
   },
   {
    "beat": "clash",
-   "text": "Up rears the rhino. Horn first!",
+   "text": "The rhino lunges. Horn first!",
    "fact": "F2",
    "shots": [
     {
-     "scene": "rear",
+     "scene": "charge",
      "who": "b"
     },
     {
