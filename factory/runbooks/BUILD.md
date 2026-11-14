@@ -16,7 +16,7 @@ builds of the same id. Each step prints `PASS <step>` or stops with `FAIL <step>
 | voice | message shows what whisper heard. If it says "applied synonym rewrite", rerun exactly the printed command. Otherwise rewrite that line with plainer words, rerun `--from compile --force-tts` |
 | timing | follow the message (merge commas, lengthen or shorten a line), rerun `--from compile` |
 | render | a card is empty or an actor mismatches: fix the line, rerun `--from compile`. "subtitle covers a face" on the open/loop line = stage layout bug: pick another stage and report it; on other lines change that line's shots |
-| post | read `upload/pkg/<id>_B/shorts_checks.md`; each FAIL row names a number and its limit. Change shots of the named line (more shots for static/bg rate, react instead of a wide stage shot for subject size), rerun `--from compile` |
+| post | read `upload/pkg/<id>_B/shorts_checks.md`; each FAIL row names a number and its limit. Change shots of the named line (more shots for static/bg rate, react instead of a wide stage shot for subject size), rerun `--from compile`. A FAIL on L01 is the stage itself (L01 shots are ignored): change spec `stage` and report it |
 | gate | gate.py crashed: send `gate.log` tail to the coordinator; do not retry more than once |
 
 Reruns reuse TTS takes (`raw/<id>/`) unless you pass `--force-tts` (needed after changing any line text).

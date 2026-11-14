@@ -176,7 +176,7 @@ def step_gate(b):
 def step_post(b):
     from factory.shorts import post
     F = post.frames(b.P / 'video.mp4')
-    m = post.cadence(F)
+    m, _ = post.cadence(F)
     L = post.LIMITS
     g = json.loads((b.P / 'gate/gate.json').read_text())
     gi = {i['check']: i for i in g['items']}

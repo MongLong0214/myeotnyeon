@@ -61,6 +61,22 @@ if L != 'ko':  # en/ja: a phrase cue shorter than 0.8 s joins its neighbour of t
             nxt = subs[i + 1]['start_s'] if i + 1 < len(subs) else c['n'] / 30
             subs[i]['end_s'] = round(min(subs[i]['start_s'] + MIN + .02, nxt), 3)
         i += 1
+else:  # ko: a cue shorter than 0.4 s (q049 "정답 C," 0.27 s, "이 내기를" 0.37 s) joins its shorter same-line neighbour
+    MIN = .4
+    i = 0
+    while i < len(subs):
+        if subs[i]['end_s'] - subs[i]['start_s'] < MIN:
+            nb = [j for j in (i - 1, i + 1) if 0 <= j < len(subs) and subs[j]['parent'] == subs[i]['parent']
+                  and subs[j]['text'].count('\n') + subs[i]['text'].count('\n') < 1]
+            if nb:
+                j = min(nb, key=lambda j: subs[j]['end_s'] - subs[j]['start_s']); a, b = sorted((i, j))
+                t = subs[a]['text'] + (' ' if len(subs[a]['text']) + len(subs[b]['text']) < 16 else '\n') + subs[b]['text']
+                m = dict(subs[a], end_s=subs[b]['end_s'], text=t)
+                if subs[b].get('emphasis') and not m.get('emphasis'): m['emphasis'] = subs[b]['emphasis']
+                subs[a:b + 1] = [m]; i = a; continue
+            nxt = subs[i + 1]['start_s'] if i + 1 < len(subs) else c['n'] / 30
+            subs[i]['end_s'] = round(min(subs[i]['start_s'] + MIN + .02, nxt), 3)
+        i += 1
 c['subtitles'] = subs
 (P / 'case.json').write_text(json.dumps(c, ensure_ascii=False, indent=1))
 print('B3 cues', len(subs), 'max chars', max(len(s['text']) for s in subs), 'shortest', round(min(s['end_s'] - s['start_s'] for s in subs), 2))

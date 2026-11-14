@@ -68,6 +68,8 @@ class Build:
     def s_schema(self):
         e = core.validate(self.spec, core.SCHEMA)
         e = e or core.placeholder_text(self.spec)
+        if not e and self.L == 'ko' and self.spec.get('variant') != 'BC':
+            e = core.title_rules_ko(self.spec.get('title'))
         if e:
             raise Fail('schema', e)
         return 'valid'
@@ -157,7 +159,14 @@ class Build:
     # ---- 5-6
     def s_tts(self):
         R = BF / 'raw' / self.id
-        if R.exists() and any(R.glob('*.wav')) and not self.force_tts:
+        # takes are reused only when every line's spoken text is unchanged (q049 11-14: a rewritten spec reused the old takes by line id)
+        want = {l['id']: l['tts'] for l in json.loads((BF / 'specs' / f'{self.id}.json').read_text())['lines'] if l.get('tts')}
+        man = R / '_tts.json'
+        same = man.exists() and json.loads(man.read_text()) == want
+        if R.exists() and any(R.glob('*.wav')) and not self.force_tts and same:
+            return f'reused {len(list(R.glob("*.wav")))} takes (use --force-tts to redo)'
+        if R.exists() and any(R.glob('*.wav')) and not self.force_tts and not man.exists():
+            man.write_text(json.dumps(want, ensure_ascii=False))  # first run with the manifest: trust the existing takes once
             return f'reused {len(list(R.glob("*.wav")))} takes (use --force-tts to redo)'
         t = time.time()
         if self.L == 'ko':
@@ -168,6 +177,7 @@ class Build:
             sh([K, 'synth_voicevox.py', self.id], tail=3)
         else:
             sh([K, 'synth_kokoro.py', self.id], tail=3)
+        man.write_text(json.dumps(want, ensure_ascii=False))
         return f'{len(list(R.glob("*.wav")))} takes in {time.time() - t:.0f}s'
 
     def voicevox_up(self):
@@ -242,7 +252,7 @@ class Build:
         sh(['python3', 'look/v2/lipdata.py', self.id])
         sh(['python3', 'lip_case.py', self.id])
         c = json.loads((self.P / 'case.json').read_text())
-        E = []
+        E = core.lead_silence_rule(core.first_sound_s(self.P / 'narration.wav'), c['utterances'][0].get('take', '')) if self.L == 'ko' else []
         for u in c['utterances']:
             n = len(u.get('shots') or []) or 1
             if u['dur'] / n < 15 and u['mode'] not in ('loop', 'choices'):
@@ -321,10 +331,13 @@ class Build:
             'ja': ['次の判決もチャンネルで。', '', '判決・報道をもとにしたオリジナルキャラクターの2Dアニメ再構成です。実際の映像ではありません。', 'ナレーション: VOICEVOX:冥鳴ひまり（ローカル音声合成）。'],
         }[self.L]
         leg = json.loads((BF / 'specs' / f'{self.id}.json').read_text())
-        calc = [p['calc'] for p in leg['pops']]
+        calc = [h for p in leg['pops'] for h in p.get('human', [])]
         conv = {'ko': '화면의 환산은 이해를 돕기 위한 계산입니다: ', 'en': 'On-screen conversions are arithmetic: ', 'ja': '画面の換算は計算です: '}[self.L]
-        desc = [s['description'], core.FINALITY_TEXT[c['finality']], conv + ' / '.join(calc), ''] + foot + [' '.join(s['hashtags'])]
-        meta = ['[제목]', s['title'], '', '[설명]', '\n'.join(desc), '', '[고정 댓글]', leg['opinion'], '', '[출처]'] + [f"{x['outlet']} | {x['url']}" for x in s['sources']]
+        desc = [s['description'], core.FINALITY_TEXT[c['finality']]] + ([conv + ' / '.join(calc)] if calc else []) + [''] + foot + [' '.join(s['hashtags'])]
+        meta = ['[제목]', s['title'], '', '[설명]', '\n'.join(desc), '', '[고정 댓글]', s.get('pinned') or leg['opinion'], '', '[출처]'] + [f"{x['outlet']} | {x['url']}" for x in s['sources']]
+        leak = core.meta_leaks('\n'.join(meta))
+        if leak:
+            raise Fail('package', leak)
         (self.P / 'meta.txt').write_text('\n'.join(meta) + '\n')
         fs = [f'# {s["title"]}', '', f'court {c["court"]} · {c["instance"]} · {c["finality"]} · verdict {c["verdict_date"]}', '']
         for f in s['facts']:

@@ -52,7 +52,9 @@ def options(q):
     P = PKG / f'{q}_B'
     c = json.loads((P / 'case.json').read_text())
     L = c.get('locale', 'ko')
-    u = next(x for x in c['utterances'] if x['mode'] == 'options')
+    u = next((x for x in c['utterances'] if x['mode'] == 'options'), None)
+    if u is None:  # result_first format: no options line
+        return {'offsets': [], 'how': 'no quiz'}
     M = next(Path('/Users/isaac/.cache/huggingface/hub/models--mlx-community--whisper-large-v3-turbo/snapshots').glob('*/weights.safetensors')).parent
     r = mlx_whisper.transcribe(str(BF / 'cand' / q / f"{u['take']}.wav"), path_or_hf_repo=str(M), language=intl.WL[L], word_timestamps=True,
                                temperature=0, condition_on_previous_text=False, verbose=None)

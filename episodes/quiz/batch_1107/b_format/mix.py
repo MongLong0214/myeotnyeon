@@ -32,8 +32,9 @@ def main(q):
         u = next((u for u in c['utterances'] if u['mode'] == mode), None)
         if u is None: print('SFX SKIP unknown mode', mode); continue
         events.append(((u['from_frame'] + off) / 30, kind))
-    for i in range(3): events.append(((c['choice_frame'] + 3 + i * 5) / 30, 'tick'))
-    events.append(((c['answer_frame'] - 1) / 30, 'knock'))
+    if c.get('choice_frame') is not None:  # result_first format has no quiz
+        for i in range(3): events.append(((c['choice_frame'] + 3 + i * 5) / 30, 'tick'))
+        events.append(((c['answer_frame'] - 1) / 30, 'knock'))
     for at, kind in events:
         y = KIND[kind]() if kind != 'tick' else tick()
         s = int(at * SR); n = min(len(y), len(fx) - s)

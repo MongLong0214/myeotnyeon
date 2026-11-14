@@ -11,7 +11,7 @@ import {Q021Film,OpenCover} from './Q021';
 import {Q023Film,CrashCover} from './Q023';
 import {Q024Film,OpenCover as Q024Cover} from './Q024';
 import {Q025Film,SpeedCover} from './Q025';
-import {B3Film,Pops,SubGag,HookText,DealStage,KickStage,MotelStage,TaxiStage,FireStage,KettleStage,BBStage,FleeStage,ForgeStage,VaultStage,SojuStage,CabStage,BusStage,SaltStage,PrintStage,GlareStage,BusArgueStage,VoucherStage,BankStage,FactoryStage,PledgeStage,YardStage,HolidayStage,ScanStage,StreamStage,ShotsStage,CashStage,SpeedStage,LikeStage} from './B3Kit';
+import {B3Film,Pops,SubGag,HookText,DealStage,KickStage,MotelStage,TaxiStage,FireStage,KettleStage,BBStage,FleeStage,ForgeStage,VaultStage,SojuStage,CabStage,BusStage,SaltStage,PrintStage,GlareStage,BusArgueStage,VoucherStage,BankStage,FactoryStage,PledgeStage,YardStage,HolidayStage,ScanStage,StreamStage,ShotsStage,CashStage,SpeedStage,LikeStage,BarStage} from './B3Kit';
 
 export type Line={id:string;mode:string;tts:string;shown:string|null;from_frame:number;dur:number;onset:number;offset:number};
 export type Cue={start_s:number;end_s:number;text:string;emphasis?:string};
@@ -37,7 +37,7 @@ const Cards:React.FC<{c:Case;answer?:boolean}>=({c,answer=false})=>{
    const ink=answer&&!lit?'#D0D5DC':INK;
    return <div data-choice={'ABC'[i]} data-answer-lit={lit} key={text} style={{width:wide?860:273,height:wide?165:150,background:answer&&!lit?'#40505D':COLORS[i],border:`${lit||beat?9:7}px solid ${lit||beat?'#FFF8C3':INK}`,borderRadius:9,display:'flex',flexDirection:wide?'row':'column',alignItems:'center',justifyContent:'center',gap:wide?45:0,boxSizing:'border-box',opacity:answer&&!lit?.3:1,boxShadow:`7px 9px 0 ${INK}`,transform:!answer&&d<4?`translateY(${(4-d)*7}px) scale(${1+.04*(4-d)})`:'none'}}>
     <span style={{fontFamily:'Quiet Sans',fontWeight:800,fontSize:wide?70:34,color:ink}}>{'ABC'[i]}</span>
-    <span style={{fontFamily:'Quiet Sans',fontWeight:800,fontSize:localeOf(c)==='ko'?(wide?84:text.length>6?40:46):Math.min(wide?84:46,Math.floor((wide?660:250)/Math.max(1,em(localeOf(c),text)))),letterSpacing:'-.04em',color:ink}}>{text}</span>
+    <span style={{fontFamily:'Quiet Sans',fontWeight:800,fontSize:localeOf(c)==='ko'?(wide?84:text.length>6?40:46):Math.min(wide?84:46,Math.floor((wide?660:250)/Math.max(1,em(localeOf(c),text)))),letterSpacing:'-.04em',wordBreak:'keep-all',color:ink}}>{text}</span>
    </div>;})}
  </div>;
 };
@@ -99,12 +99,12 @@ const AnswerB3:React.FC<{c:Case;t:number}>=({c,t})=>{
   {t>=1&&t<10&&<svg width={1080} height={1920} style={{position:'absolute'}}><g transform={`translate(540 430) scale(${1+.15*t})`} opacity={1-t/10}>{Array.from({length:16}).map((_,k)=><path key={k} d="M0 -60L-14 -260H14Z" fill={GOLD} transform={`rotate(${k*22.5})`}/>)}</g></svg>}
   <div style={{...type,position:'absolute',left:30,top:190,width:1020,zIndex:22,transform:`scale(${pop})`,transformOrigin:'50% 40%'}}>
    <div style={{fontFamily:'Quiet Sans',fontSize:50,color:PAPER,WebkitTextStroke:`5px ${INK}`,marginBottom:14}}>{str(c).answer('ABC'[c.correct],c.answer_label)}</div>
-   <div style={{fontSize:localeOf(c)==='ko'?(c.answer.length>8?118:150):fitc(c,c.answer,150),color:GOLD,letterSpacing:'-.03em'}}>{c.answer}</div>
+   <div style={{fontSize:localeOf(c)==='ko'?(c.answer.length>8?118:150):fitc(c,c.answer,150),color:GOLD,letterSpacing:'-.03em',wordBreak:'keep-all'}}>{c.answer}</div>
   </div>
  </AbsoluteFill>;
 };
 const AnswerHeader:React.FC<{c:Case}>=({c})=><div style={{...type,position:'absolute',left:65,top:200,width:950,zIndex:21,color:GOLD}}>
- <div style={{fontFamily:'Quiet Sans',fontSize:50,color:PAPER,WebkitTextStroke:`5px ${INK}`,marginBottom:20}}>{str(c).answer('ABC'[c.correct],c.answer_label)}</div>
+ <div style={{fontFamily:'Quiet Sans',fontSize:50,color:PAPER,WebkitTextStroke:`5px ${INK}`,marginBottom:20}}>{(c as Case&{format?:string}).format==='result_first'?c.answer_label:str(c).answer('ABC'[c.correct],c.answer_label)}</div>
  <div style={{fontSize:fitc(c,c.answer,118),letterSpacing:'-.03em'}}>{c.answer}</div>
 </div>;
 const Opinion:React.FC<{c:Case;t:number}>=({c,t})=>{
@@ -122,7 +122,7 @@ export type LookOpt={film?:React.FC<{c:Case;u:Line;t:number}>;post?:React.FC<{c:
 export const BStandard:React.FC<{c:Case;cover?:boolean;look?:LookOpt}>=(p)=>{useFonts(p.c);return <LocaleCtx.Provider value={localeOf(p.c)}><BStandardIn {...p}/></LocaleCtx.Provider>;};
 const BStandardIn:React.FC<{c:Case;cover?:boolean;look?:LookOpt}>=({c,cover=false,look})=>{
  const b3=!!(c as Case&{b3?:boolean}).b3,f=useCurrentFrame(),u=lineAt(c,f),t=f-u.from_frame,Film=look?.film??(b3?B3Film:FILMS[c.qid]),Post=look?.post;
- if(cover){const st=(c as Case&{stage?:string}).stage,Shot=b3?(()=> st==='kick'?<KickStage s={6}/>:st==='motel'?<MotelStage s={6}/>:st==='taxi'?<TaxiStage s={6}/>:st==='fire'?<FireStage s={20}/>:st==='kettle'?<KettleStage s={10}/>:st==='bb'?<BBStage s={10}/>:st==='flee'?<FleeStage s={10}/>:st==='forge'?<ForgeStage s={10}/>:st==='vault'?<VaultStage s={10}/>:st==='soju'?<SojuStage s={10}/>:st==='cab'?<CabStage s={10}/>:st==='bus'?<BusStage s={10}/>:st==='salt'?<SaltStage s={10}/>:st==='printshop'?<PrintStage s={10}/>:st==='glare'?<GlareStage s={10}/>:st==='busargue'?<BusArgueStage s={10}/>:st==='scan'?<ScanStage s={10}/>:st==='stream'?<StreamStage s={10}/>:st==='shots'?<ShotsStage s={10}/>:st==='cash'?<CashStage s={10}/>:st==='speed'?<SpeedStage s={10}/>:st==='like'?<LikeStage s={10}/>:st==='voucher'?<VoucherStage s={10}/>:st==='bank'?<BankStage s={10}/>:st==='factory'?<FactoryStage s={10}/>:st==='pledge'?<PledgeStage s={10}/>:st==='yard'?<YardStage s={10}/>:st==='holiday'?<HolidayStage s={10}/>:<DealStage s={20}/>) as React.FC<{t:number;dur:number}>:COVER_SHOT[c.qid];return <AbsoluteFill data-owner-canvas style={{background:'#1E2328',overflow:'hidden'}}>
+ if(cover){const st=(c as Case&{stage?:string}).stage,Shot=b3?(()=> st==='kick'?<KickStage s={6}/>:st==='motel'?<MotelStage s={6}/>:st==='taxi'?<TaxiStage s={6}/>:st==='fire'?<FireStage s={20}/>:st==='kettle'?<KettleStage s={10}/>:st==='bb'?<BBStage s={10}/>:st==='flee'?<FleeStage s={10}/>:st==='forge'?<ForgeStage s={10}/>:st==='vault'?<VaultStage s={10}/>:st==='soju'?<SojuStage s={10}/>:st==='cab'?<CabStage s={10}/>:st==='bus'?<BusStage s={10}/>:st==='salt'?<SaltStage s={10}/>:st==='printshop'?<PrintStage s={10}/>:st==='glare'?<GlareStage s={10}/>:st==='busargue'?<BusArgueStage s={10}/>:st==='scan'?<ScanStage s={10}/>:st==='stream'?<StreamStage s={10}/>:st==='shots'?<ShotsStage s={10}/>:st==='cash'?<CashStage s={10} day={(c.utterances[0] as Line&{shots?:{day?:boolean}[]})?.shots?.[0]?.day===true}/>:st==='speed'?<SpeedStage s={10}/>:st==='like'?<LikeStage s={10}/>:st==='bar'?<BarStage s={10}/>:st==='voucher'?<VoucherStage s={10}/>:st==='bank'?<BankStage s={10}/>:st==='factory'?<FactoryStage s={10}/>:st==='pledge'?<PledgeStage s={10}/>:st==='yard'?<YardStage s={10}/>:st==='holiday'?<HolidayStage s={10}/>:<DealStage s={20}/>) as React.FC<{t:number;dur:number}>:COVER_SHOT[c.qid];return <AbsoluteFill data-owner-canvas style={{background:'#1E2328',overflow:'hidden'}}>
   {(c as Case&{grave?:boolean}).grave&&<style>{'[data-anger-mark]{display:none}'}</style>}
   <AbsoluteFill style={{transform:'translateY(250px)'}}><Shot t={0} dur={30}/></AbsoluteFill>
   <AbsoluteFill style={{background:'linear-gradient(#1E2328 0,#1E2328 300px,rgba(30,35,40,0) 520px)'}}/>

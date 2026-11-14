@@ -46,7 +46,7 @@ def cadence(F):
     segs = np.diff([0] + cuts + [n])
     return dict(frames=n, motion_pct=round(100 * float((diff > .25).mean()), 1), static_hold_s=round((best + 1) / FPS, 2),
                 bg_changes_per_min=round(len(cuts) / (n / FPS) * 60, 1), longest_same_bg_s=round(float(segs.max()) / FPS, 2),
-                loop_seam=round(float(np.abs(F[-1] - F[0]).mean()), 1))
+                loop_seam=round(float(np.abs(F[-1] - F[0]).mean()), 1)), [int(x) for x in cuts]
 
 
 def shot_spans(c):
@@ -75,6 +75,79 @@ def subjects(c, boxes):
         if max(hs or [0]) > 0:
             rows.append(dict(line=lid, shot=k, scene=scene, frames=[f0, f1 - 1], subject_height=round(max(hs), 3)))
     return rows
+
+
+def where(c, f0, f1):
+    """(line id, shot index, scene, line mode) of the shot holding most of frames f0..f1"""
+    best = None
+    for lid, k, scene, a, b in shot_spans(c):
+        ov = min(b, f1 + 1) - max(a, f0)
+        if ov > 0 and (best is None or ov > best[0]):
+            best = (ov, lid, k, scene)
+    if best is None:
+        return None
+    mode = next((u['mode'] for u in c['utterances'] if u['id'] == best[1]), '')
+    return best[1], best[2], best[3], mode
+
+
+def fix_hint(c, lid, k, scene, mode, what):
+    """the concrete operator action for a too-small character / subtitle over a face in one shot"""
+    if lid == 'L01' or mode == c.get('stage'):
+        return (f"the open line always shows the spec stage (its shots are ignored): `{scene}` stage layout bug in B3Kit.tsx -> "
+                f"set spec \"stage\" to another stage with a character and report `{scene}` to the CTO; changing L01 shots does nothing")
+    if scene == 'react':
+        if what == 'face':
+            return f"replace {lid} shot {k + 1} with a non-character shot (paper/stamp/money/bubble), or set its y to 1960 (head higher)"
+        return f"{lid} shot {k + 1} react: remove sc (or sc >= 2.45) and use y 1960-2090"
+    return f"replace {lid} shot {k + 1} `{scene}` with a react close-up shot, rerun --from compile"
+
+
+def gate_face_detail(c, it):
+    """gate subtitle_over_face per span: line, shot, scene, frames, fix"""
+    out = []
+    for fd in (it or {}).get('findings', [])[:4]:
+        f0, f1 = fd['frames']
+        w = where(c, f0, f1)
+        if w:
+            lid, k, scene, mode = w
+            out.append(f"{lid} shot {k + 1} `{scene}` frames {f0}-{f1} ({fd['seconds'][0]}-{fd['seconds'][1]} s, see gate/{fd.get('evidence')}): "
+                       f"subtitle covers >12% of the detected face -> " + fix_hint(c, lid, k, scene, mode, 'face'))
+        else:
+            out.append(f"frames {f0}-{f1}: subtitle covers >12% of the detected face (loop line: fix the stage)")
+    return '; '.join(out)
+
+
+def bg_rate_hint(c, m, cuts):
+    """which lines to cut shots from (or add to) so background changes/min lands inside the limit"""
+    mins = m['frames'] / FPS / 60
+    hi = m['bg_changes_per_min'] > LIMITS['bg_changes_per_min_max']
+    need = (math.ceil(len(cuts) - LIMITS['bg_changes_per_min_max'] * mins + 1e-9) if hi
+            else math.ceil(LIMITS['bg_changes_per_min_min'] * mins - len(cuts) - 1e-9))
+    per = []
+    for u in c['utterances']:
+        n = sum(1 for f in cuts if u['from_frame'] <= f < u['from_frame'] + u['dur'])
+        per.append((u['id'], u['mode'], len(u.get('shots') or []), n))
+    if hi:
+        top = sorted([p for p in per if p[3]], key=lambda p: -p[3])[:4]
+        stagey = [a for a, b, k, n in top if n > k + 2]
+        cut = [p for p in sorted(per, key=lambda p: -p[3]) if p[2] > 1 and p[0] != 'L01' and p[1] != 'loop']
+        msg = f"; {len(cuts)} changes, remove >= {need}. Most changes: " + ', '.join(f"{a} ({b}, {k} shots, {n} changes)" for a, b, k, n in top)
+        if stagey:
+            msg += (f". {', '.join(stagey)} change far more often than their shots: the stage itself flickers (frames "
+                    f"{[f for f in cuts if any(u['id'] in stagey and u['from_frame'] <= f < u['from_frame'] + u['dur'] for u in c['utterances'])][:6]}) -> "
+                    f"stage layout bug in B3Kit.tsx: set spec \"stage\" to another stage and report it")
+        if cut:
+            msg += ". Otherwise drop 1 shot each from " + ', '.join(f"{a} ({b})" for a, b, k, n in cut[:need + 1]) + " (keep <= 2.6 s of speech per shot), rerun --from compile"
+        return msg
+    cand = [p for p in per if p[1] not in ('loop', 'choices', 'options', 'opinion', 'answer') and p[0] != 'L01' and p[2] < 2]  # a line takes 1-2 shots
+    msg = f"; {len(cuts)} changes, add >= {need}"
+    if cand:
+        msg += ": give a 2nd shot to " + ', '.join(f"{a} ({b})" for a, b, k, _ in cand[:need])
+    if len(cand) < need:
+        n_fact = sum(1 for p in per if p[1].startswith('fact'))
+        msg += (f"{' and' if cand else ':'} add {min(need - len(cand), 4 - n_fact)} fact line(s) with 2 shots each (spec allows 1-4 fact lines, now {n_fact})"
+                if n_fact < 4 else "; every line already has 2 shots and 4 facts -> split a long line in two")
+    return msg + ", rerun --from compile"
 
 
 def hook_overlap(c, boxes):
@@ -141,7 +214,7 @@ def run(pkg):
     c = json.loads((P / 'case.json').read_text())
     boxes = json.loads((P / 'actor_boxes.json').read_text()) if (P / 'actor_boxes.json').exists() else {}
     F = frames(P / 'video.mp4')
-    m = cadence(F)
+    m, cuts = cadence(F)
     subj = subjects(c, boxes) if boxes else []
     small = [r for r in subj if r['subject_height'] < LIMITS['subject_height_min'] and r['scene'] not in ('react', 'cell')]
     small += [r for r in subj if r['subject_height'] < LIMITS['subject_height_min'] and r['scene'] in ('react', 'cell')]
@@ -154,11 +227,12 @@ def run(pkg):
         ('motion', m['motion_pct'] >= LIMITS['motion_pct_min'], f"{m['motion_pct']}% of frame pairs move (min {LIMITS['motion_pct_min']})"),
         ('static_hold', m['static_hold_s'] <= LIMITS['static_hold_s_max'], f"longest still run {m['static_hold_s']} s (max {LIMITS['static_hold_s_max']})"),
         ('bg_change_rate', LIMITS['bg_changes_per_min_min'] <= m['bg_changes_per_min'] <= LIMITS['bg_changes_per_min_max'],
-         f"{m['bg_changes_per_min']} background changes/min (allowed {LIMITS['bg_changes_per_min_min']}-{LIMITS['bg_changes_per_min_max']})"),
+         f"{m['bg_changes_per_min']} background changes/min (allowed {LIMITS['bg_changes_per_min_min']}-{LIMITS['bg_changes_per_min_max']})"
+         + ('' if LIMITS['bg_changes_per_min_min'] <= m['bg_changes_per_min'] <= LIMITS['bg_changes_per_min_max'] else bg_rate_hint(c, m, cuts))),
         ('longest_same_bg', m['longest_same_bg_s'] <= LIMITS['longest_same_bg_s_max'], f"longest same background {m['longest_same_bg_s']} s (max {LIMITS['longest_same_bg_s_max']})"),
         ('loop_seam', m['loop_seam'] <= LIMITS['loop_seam_max'], f"last vs first frame {m['loop_seam']}/255 (max {LIMITS['loop_seam_max']})"),
         ('subject_size', bool(boxes) and not small, (f"{len(subj)} character shots, smallest {min([r['subject_height'] for r in subj] or [0]):.2f} of frame height (min {LIMITS['subject_height_min']}); "
-                                                     f"under: {[(r['line'], r['scene'], r['subject_height']) for r in small]}") if boxes else 'no actor_boxes.json (render with the current render.cjs)'),
+                                                     "under: " + '; '.join(f"{r['line']} shot {r['shot'] + 1} `{r['scene']}` frames {r['frames'][0]}-{r['frames'][1]}: character {r['subject_height']:.3f} < {LIMITS['subject_height_min']} of frame height -> " + fix_hint(c, r['line'], r['shot'], r['scene'], next((u['mode'] for u in c['utterances'] if u['id'] == r['line']), ''), 'size') for r in small)) if boxes else 'no actor_boxes.json (render with the current render.cjs)'),
         ('subtitle_over_head', sub_head is not None and not sub_head,
          (f"{len(sub_head)} frames where the subtitle covers >12% of a head; lines {sorted({x[1] for x in sub_head})}, frames {[x[0] for x in sub_head][:6]}"
           if sub_head is not None else 'no head_boxes.json (render with the current render.cjs)')),
@@ -166,7 +240,11 @@ def run(pkg):
     ]
     for k in GATE_BLOCKING:
         it = gi.get(k)
-        rows.append((f'gate:{k}', bool(it) and it['status'].startswith('PASS'), (it or {}).get('summary', 'gate item missing')[:140]))
+        ok = bool(it) and it['status'].startswith('PASS')
+        det = (it or {}).get('summary', 'gate item missing')[:140]
+        if k == 'subtitle_over_face' and not ok and it:
+            det += ' -- ' + gate_face_detail(c, it)
+        rows.append((f'gate:{k}', ok, det))
     nonblock = [dict(check=i['check'], id=i['id'], status=i['status'], summary=i['summary'][:160]) for i in g['items'] if i['check'] not in GATE_BLOCKING and not i['status'].startswith('PASS')]
     sheet_n = sheet_1fps(P / 'video.mp4', P / 'sheet_1fps.jpg', m['frames'])
     res = dict(pkg=str(P), metrics=m, limits=LIMITS, checks=[dict(check=a, ok=bool(b), detail=d) for a, b, d in rows], subjects=subj,
