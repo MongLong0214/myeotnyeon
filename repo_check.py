@@ -52,6 +52,33 @@ def git(*args, data=None):
                           stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True).stdout
 
 
+# Public source citations are not credentials, but long news/PDF paths trip the entropy rule. Only these URL fields are
+# exempt from entropy (never from the pattern rules, which run on the full text first): episode spec "url" values,
+# the "url: " first line of a source snapshot, and "outlet | url" lines in package meta.txt. Userinfo URLs, URLs with a
+# query string or fragment, and hosts that carry secrets in the path (webhooks) are never exempt.
+SOURCE_FIELD = {
+    'spec': (re.compile(r'^episodes/specs/[^/]+\.json$|^factory/specs/golden/[^/]+\.json$|^factory/specs/eval/[^/]+\.json$'),
+             re.compile(r'"url"\s*:\s*"(https?://[^"\s]+)"')),
+    'snapshot': (re.compile(r'^(?:episodes/specs|factory/specs/(?:golden|eval))/[^/]+\.sources/S\d\.txt$'), re.compile(r'\Aurl: (https?://\S+)')),
+    'meta': (re.compile(r'^upload/pkg/[^/]+/meta\.txt$'), re.compile(r'(?m)^[^|\n]{2,80} \| (https?://\S+)$')),
+    'case_pack': (re.compile(r'^factory/specs/eval/[^/]+\.md$'), re.compile(r'(?m)^- S\d [^\n]{1,40}? (https?://\S+)')),
+}
+SECRET_PATH_HOSTS = re.compile(r'(?i)^https?://(?:hooks\.slack\.com|(?:[a-z0-9-]+\.)?discord(?:app)?\.com/api/webhooks|[^/]*webhook|[^/]*\.logic\.azure\.com|outlook\.office\.com/webhook)')
+
+
+def citation_urls_removed(text, path):
+    """text with exempt citation URLs blanked, for the entropy scan only"""
+    for rx_path, rx_url in SOURCE_FIELD.values():
+        if path and rx_path.search(path):
+            def blank(m):
+                u = m.group(1)
+                if re.search(r'[?#]|://[^/]*@', u) or SECRET_PATH_HOSTS.search(u):
+                    return m.group(0)
+                return m.group(0).replace(u, 'https://citation')
+            text = rx_url.sub(blank, text)
+    return text
+
+
 def findings(data, path=None):
     if b'\0' in data:
         return ['binary']
@@ -69,7 +96,7 @@ def findings(data, path=None):
     if any(not PLACEHOLDER.search(m.group(1)) for pattern in (ASSIGN, UNQUOTED)
            for m in pattern.finditer(text)):
         hits.add('credential-assignment')
-    for match in TOKEN.finditer(text):
+    for match in TOKEN.finditer(citation_urls_removed(text, path)):
         value = match.group()
         if not (re.search('[a-zA-Z]', value) and re.search('[0-9]', value)):
             continue
