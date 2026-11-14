@@ -21,7 +21,8 @@
    "channel_id": "UCw5vw6Yf-tV9klm05p-0O0A",
    "handle": "@몇년나옴",
    "language": "ko",
-   "format": "court-case sentence quiz Shorts (B3)",
+   "format": "court-case result-first Shorts (B3, no quiz board, no comment prompt; owner 11-14)",
+   "spec_format": "result_first",
    "publish_slots_kst": [
     "12:00",
     "19:00"
