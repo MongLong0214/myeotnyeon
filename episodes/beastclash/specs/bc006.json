@@ -22,43 +22,43 @@
  ],
  "stats": [
   {
-   "label": "TOP WEIGHT",
+   "label": "WEIGHT",
    "a": {
     "big": "24,000 LB",
-    "small": "≈11,000 kg"
+    "small": "RECORD INDIVIDUAL · ≈11,000 kg"
    },
    "b": {
     "big": "6,000 LB",
-    "small": "≈2,700 kg"
+    "small": "HEAVIEST SPECIES · ≈2,700 kg"
    },
    "win": "a"
   },
   {
-   "label": "TOP HEIGHT",
+   "label": "HEIGHT",
    "a": {
     "big": "13 FT",
-    "small": "≈4 m"
+    "small": "RECORD SHOULDER HEIGHT · ≈4 m"
    },
    "b": {
     "big": "6 FT",
-    "small": "≈1.8 m"
+    "small": "UP TO · ≈1.8 m"
    },
    "win": "a"
   },
   {
-   "label": "MAX LENGTH",
+   "label": "LENGTH",
    "b": {
     "big": "13 FT",
-    "small": "≈4 m"
+    "small": "UP TO · ≈4 m"
    },
    "win": "b"
   }
  ],
  "verdict": {
-  "note": "HYPOTHETICAL · RECORD-SIZE BULL",
-  "note2": "MOSTLY YOUNG MALES IN MUSTH",
+  "note": "HYPOTHETICAL · RECORD BULL",
+  "note2": "BASED ON WEIGHT ONLY",
   "pop1": "HEAVIER RECORD: ELEPHANT",
-  "pop2": "IN ONE PARK, 1991-2001",
+  "pop2": "BASED ON WEIGHT ONLY",
   "head": "HYPOTHETICAL WINNER",
   "name": "ELEPHANT"
  },
@@ -164,10 +164,9 @@
   {
    "id": "L10",
    "mode": "verdict",
-   "tts": "In a park, elephants killed white and black rhinos.",
-   "shown": "In a park, elephants killed white and black rhinos.",
-   "k": 0,
-   "speed": 1.13
+   "tts": "The record elephant outweighs a white rhino's listed weight.",
+   "shown": "The record elephant outweighs a white rhino's listed weight.",
+   "k": 0
   },
   {
    "id": "L11",
