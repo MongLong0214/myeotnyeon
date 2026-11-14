@@ -209,13 +209,13 @@
   },
   {
    "beat": "guess",
-   "text": "700ml를 1분 만에 마시고, 그대로 쓰러졌습니다.",
+   "text": "약 700ml를 1분 만에 마시고, 그대로 쓰러졌습니다.",
    "fact": "F1",
    "shots": [
     {
      "scene": "paper",
      "lines": [
-      "양주 700ml",
+      "양주 약 700ml",
       "1분 만에"
      ]
     },
@@ -242,7 +242,7 @@
    "shots": [
     {
      "scene": "react",
-     "expr": "serious",
+     "expr": "shock",
      "move": "nod"
     },
     {
@@ -384,7 +384,7 @@
    "beat": "hook",
    "at": 0.45,
    "big": "{amt} 내기",
-   "small": "양주 {vol}ml 원샷",
+   "small": "양주 약 {vol}ml 원샷",
    "vars": {
     "amt": "F1.bet",
     "vol": "F1.vol"
@@ -394,7 +394,7 @@
    "beat": "guess",
    "at": 0.5,
    "big": "{t}분 만에 원샷",
-   "small": "양주 {vol}ml",
+   "small": "양주 약 {vol}ml",
    "vars": {
     "t": "F1.span",
     "vol": "F1.vol"
