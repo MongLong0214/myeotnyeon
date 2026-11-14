@@ -10,7 +10,7 @@ import subprocess
 import urllib.request
 from pathlib import Path
 
-from factory.shorts.core import ROOT, Fail, norm_ws, beat_keys, FINALITY_TEXT
+from factory.shorts.core import ROOT, Fail, norm_ws, beat_keys, FINALITY_TEXT, FINALITY_TEXT_JA, nums_missing
 
 UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36'
 
@@ -76,8 +76,27 @@ def check_facts(spec, fetched):
                          f'{snapshot_dir(spec).relative_to(ROOT)}/{q["source"]}.txt' + (
                              f' (that file has only {len(text)} chars: the page body is probably drawn by script; paste the full article '
                              f'text into it by hand, keeping the first line "url: ...", then rerun)' if short else ''))
+    E += verdict_date_errors(spec, [t for st, t in fetched.values() if not st.startswith('error')])
     if E:
         raise Fail('facts', E)
+
+
+MONTHS_EN = 'January February March April May June July August September October November December'.split()
+
+
+def verdict_date_errors(spec, source_texts=()):
+    """a verdict date must be written in a quote or a source text (10월 20일 / Oct. 20 / 10月20日); otherwise it is "unknown" """
+    d = spec.get('case', {}).get('verdict_date')
+    if not d or d == 'unknown':
+        return []
+    m, day = int(d[5:7]), int(d[8:10])
+    mon = MONTHS_EN[m - 1] if 1 <= m <= 12 else 'x'
+    rx = rf'(?<!\d){m}\s?[월月]\s?{day}\s?[일日]|\b{mon[:3]}[a-z]*\.?\s+{day}(?!\d)|(?<!\d){day}\s+{mon[:3]}'
+    hay = [q['text'] for f in spec['facts'] for q in f['quotes']] + list(source_texts)
+    if any(re.search(rx, t, re.I) for t in hay):
+        return []
+    return [f'case.verdict_date: {d} ({m}월 {day}일 / {mon[:3]}. {day} / {m}月{day}日) is not written in any quote or source text -> a report date is not a '
+            f'verdict date; set "verdict_date": "unknown" or quote the sentence that gives the date']
 
 
 SEX = {'ko': r'성폭행|성폭력|강간|성추행|추행|성범죄|불법\s?촬영|몰카|성착취|성매매|음란', 'en': r'\brape|sexual|molest|indecent|porn|prostitut',
@@ -88,7 +107,38 @@ GAG = {'ko': r'ㅋ|ㅎㅎ|웃기|개웃|꿀잼', 'en': r'\blol\b|lmao|haha|funny
 PLACEHOLDER = r'#N\b|#\d+\b|\bTBD\b|\bTODO\b|\bXXX\b|\?\?\?|lorem|placeholder|미정|확인\s?필요|\[[^\]]*\]|\{[^}]*\}|＿＿|__'
 EN_NUMWORD = r'\b(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million)\b'
 JA_KANJI_NUM = r'[一二三四五六七八九十百千]{2,}'
-NOT_FINAL = {'ko': r'(?<!미)확정(?!되지|돼지|되지 않|이 아니)', 'en': r'\bfinal\b|\bupheld\b', 'ja': r'確定(?!して|せず|していない)'}
+# says "final" in the non-negated form (not: 확정 전 / 확정되지 / 확정 안 / 미확정, not final / isn't final / not yet final, 未確定 / 確定していません)
+NOT_FINAL = {'ko': r'(?<!미)확정(?!\s?전|되지|돼지|\s?안\s|이 아니)', 'en': r"(?<!\bnot )(?<!n't )(?<!not yet )\bfinal(?:ized)?\b|\bupheld\b",
+             'ja': r'(?<!未)確定(?!していません|していない|しておらず|せず)'}
+SAYS_FINAL = '|'.join([NOT_FINAL['ko'], NOT_FINAL['en'].split('|')[0], NOT_FINAL['ja']])
+SAYS_APPEAL = r'항소|상고|appeal|控訴|上告'
+
+
+def finality_errors(spec):
+    """P0-3: a declared finality needs a fact quote that says so"""
+    fin = spec.get('case', {}).get('finality')
+    quotes = [q['text'] for f in spec.get('facts', []) for q in f['quotes']]
+    fix = 'set 항소 미확인 / appeal_unknown or add the quote'
+    if fin in ('확정', 'final') and not any(re.search(SAYS_FINAL, q, re.I) for q in quotes):
+        return [f'case.finality: "{fin}" but no fact quote says the verdict is final (확정 / final / finalized / 確定) -> {fix}']
+    if fin in ('항소', '상고', 'appealed') and not any(re.search(SAYS_APPEAL, q, re.I) for q in quotes):
+        return [f'case.finality: "{fin}" but no fact quote mentions an appeal (항소 / 상고 / appeal / 控訴 / 上告) -> {fix}']
+    return []
+
+
+def meta_numbers(spec):
+    """P0-4: numbers in title, description, hook, cover and the correct choice must be in some fact's quotes (wrong choices are exempt)"""
+    quotes = '\n'.join(q['text'] for f in spec.get('facts', []) for q in f['quotes'])
+    rows = [('title', spec['title']), ('description', spec['description'])]
+    if spec['variant'] == 'B3':
+        rows += [('cover', spec['cover']), ('hook[0]', spec['hook'][0]), ('hook[1]', spec['hook'][1]),
+                 ('quiz.choices[answer]', spec['quiz']['choices'][spec['quiz']['answer']])]
+    E = []
+    for where, t in rows:
+        miss = nums_missing(t, quotes, spec['locale'])
+        if miss:
+            E.append(f'{where}: numbers {miss} are not in any fact quote (same number and unit) -> write the number as a source writes it, or add the quote that has it')
+    return E
 
 
 def texts(spec):
@@ -161,6 +211,7 @@ def lint(spec):
     else:
         if len(spec['title']) > (60 if L == 'en' else 40):
             E.append(f'title: too long for {L}')
-    if spec['variant'] == 'B3' and c.get('finality') not in FINALITY_TEXT:
-        E.append(f'case.finality: "{c.get("finality")}" has no standard sentence')
+    if spec['variant'] == 'B3' and c.get('finality') not in (FINALITY_TEXT_JA if L == 'ja' else FINALITY_TEXT):
+        E.append(f'case.finality: "{c.get("finality")}" has no standard sentence' + (' in ja -> use final / appeal_unknown / appealed / not_final' if L == 'ja' else ''))
+    E += finality_errors(spec) + meta_numbers(spec)
     return E, W

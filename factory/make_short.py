@@ -165,9 +165,7 @@ class Build:
         same = man.exists() and json.loads(man.read_text()) == want
         if R.exists() and any(R.glob('*.wav')) and not self.force_tts and same:
             return f'reused {len(list(R.glob("*.wav")))} takes (use --force-tts to redo)'
-        if R.exists() and any(R.glob('*.wav')) and not self.force_tts and not man.exists():
-            man.write_text(json.dumps(want, ensure_ascii=False))  # first run with the manifest: trust the existing takes once
-            return f'reused {len(list(R.glob("*.wav")))} takes (use --force-tts to redo)'
+        # no manifest: nothing says what the old takes speak, so they are synthesized again, never reused
         t = time.time()
         if self.L == 'ko':
             for style, take in [('normal', 1), ('fast', 1), ('normal', 2), ('fast', 2)]:
@@ -252,7 +250,7 @@ class Build:
         sh(['python3', 'look/v2/lipdata.py', self.id])
         sh(['python3', 'lip_case.py', self.id])
         c = json.loads((self.P / 'case.json').read_text())
-        E = core.lead_silence_rule(core.first_sound_s(self.P / 'narration.wav'), c['utterances'][0].get('take', '')) if self.L == 'ko' else []
+        E = core.lead_silence_rule(core.first_sound_s(self.P / 'narration.wav'), c['utterances'][0].get('take', ''))  # R2, every locale
         for u in c['utterances']:
             n = len(u.get('shots') or []) or 1
             if u['dur'] / n < 15 and u['mode'] not in ('loop', 'choices'):
@@ -333,13 +331,13 @@ class Build:
         leg = json.loads((BF / 'specs' / f'{self.id}.json').read_text())
         calc = [h for p in leg['pops'] for h in p.get('human', [])]
         conv = {'ko': '화면의 환산은 이해를 돕기 위한 계산입니다: ', 'en': 'On-screen conversions are arithmetic: ', 'ja': '画面の換算は計算です: '}[self.L]
-        desc = [s['description'], core.FINALITY_TEXT[c['finality']]] + ([conv + ' / '.join(calc)] if calc else []) + [''] + foot + [' '.join(s['hashtags'])]
+        desc = [s['description'], core.finality_text(c['finality'], self.L)] + ([conv + ' / '.join(calc)] if calc else []) + [''] + foot + [' '.join(s['hashtags'])]
         meta = ['[제목]', s['title'], '', '[설명]', '\n'.join(desc), '', '[고정 댓글]', s.get('pinned') or leg['opinion'], '', '[출처]'] + [f"{x['outlet']} | {x['url']}" for x in s['sources']]
         leak = core.meta_leaks('\n'.join(meta))
         if leak:
             raise Fail('package', leak)
         (self.P / 'meta.txt').write_text('\n'.join(meta) + '\n')
-        fs = [f'# {s["title"]}', '', f'court {c["court"]} · {c["instance"]} · {c["finality"]} · verdict {c["verdict_date"]}', '']
+        fs = [f'# {s["title"]}', '', f'court {c["court"]} · {c["instance"]} · {c["finality"]} · {"verdict date not in sources" if c["verdict_date"] == "unknown" else "verdict " + c["verdict_date"]}', '']
         for f in s['facts']:
             fs.append(f'- {f["id"]}: {f["claim"]}')
             fs += [f'  - {q["source"]}: "{q["text"]}"' for q in f['quotes']]

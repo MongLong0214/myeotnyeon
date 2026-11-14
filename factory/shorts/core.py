@@ -139,6 +139,90 @@ def nums_in(text, L):
     return out
 
 
+# number + unit: "징역 3년" must not pass on a quote that only has "3억 원" (review 11-14 P0-1)
+UNITS = {'ko': {'년': 'year', '개월': 'month', '일': 'day', '시간': 'hour', '원': 'money', '차례': 'times', '번': 'times', '회': 'times', '명': 'people', '%': '%'},
+         'en': {'year': 'year', 'yr': 'year', 'month': 'month', 'mo': 'month', 'day': 'day', 'hour': 'hour', 'dollar': 'money', '%': '%'},
+         'ja': {'年': 'year', 'か月': 'month', 'ヶ月': 'month', 'カ月': 'month', 'ケ月': 'month', '日': 'day', '時間': 'hour', '円': 'money', '人': 'people', '%': '%'}}
+_NUM = r'\d[\d,]*(?:\.\d+)?'
+_ENW = '|'.join(sorted(EN_WORDS, key=len, reverse=True))
+
+
+def _num(x):
+    x = x.replace(',', '')
+    return float(x) if '.' in x else int(x)
+
+
+def unit_tokens(text, L):
+    """([(pos, number, unit, as written)], rest): numbers written with a unit (ko/ja 억·만 amounts count as money), and the
+    text with those blanked so the bare-number fallback (nums_in) sees only numbers that have no unit"""
+    t = text.replace('\u00a0', ' ')
+    U = UNITS[L]
+    alt = '|'.join(sorted(map(re.escape, U), key=len, reverse=True))
+    toks = []
+
+    def take(m, n, u):
+        toks.append((m.start(), n, u, m.group(0).strip()))
+        return ' ' * len(m.group(0))
+    if L in ('ko', 'ja'):
+        big, man, won = ('억', '만', '원') if L == 'ko' else ('億', '万', '円')
+        rx = rf'(?=\d)(?:(\d[\d,]*)\s*{big})?\s*(?:(\d[\d,]*)\s*{man})?(?:\s*(\d[\d,]*)\s*{won})?(?:\s*({alt}))?'
+        t = re.sub(rx, lambda m: take(m, _int(m.group(1) or '0') * 10 ** 8 + _int(m.group(2) or '0') * 10 ** 4 + _int(m.group(3) or '0'), U.get(m.group(4), 'money'))
+                   if m.group(1) or m.group(2) else m.group(0), t)
+        t = re.sub(rf'({_NUM})\s*({alt})', lambda m: take(m, _num(m.group(1)), U[m.group(2)]), t)
+    else:
+        t = re.sub(rf'\$\s?({_NUM})(?:\s*(thousand|million|billion))?',
+                   lambda m: take(m, int(float(m.group(1).replace(',', '')) * {None: 1, 'thousand': 1e3, 'million': 1e6, 'billion': 1e9}[m.group(2) and m.group(2).lower()]), 'money'), t, flags=re.I)
+        num = rf'{_NUM}|(?:{_ENW})(?:[- ](?:{_ENW}))?'
+        t = re.sub(rf'(?<![a-z\d])({num})[\s-]*({alt})s?(?![a-z])',
+                   lambda m: take(m, en_num(m.group(1)) if not m.group(1)[0].isdigit() else _num(m.group(1)), U[m.group(2).lower()]), t, flags=re.I)
+    return sorted(toks), t
+
+
+def nums_missing(text, quotes, L):
+    """numbers in `text` the quotes do not carry, as written: a number with a unit needs the same number + unit in the quotes
+    (3년 is not 3억 원); a number without a unit falls back to the bare number"""
+    tt, rest = unit_tokens(text, L)
+    have = {(n, u) for _, n, u, _ in unit_tokens(quotes, L)[0]}
+    return list(dict.fromkeys(raw for _, n, u, raw in tt if (n, u) not in have)) + [str(n) for n in sorted(nums_in(rest, L) - nums_in(quotes, L))]
+
+
+# sentence type words; a type word in the answer must be in the sentence quotes, with its own number + unit
+SENTENCE_TYPES = {'ko': {'징역': '징역', '금고': '금고', '벌금': '벌금', '집행유예': '집행유예', '집유': '집행유예', '무죄': '무죄', '선고유예': '선고유예', '사회봉사': '사회봉사', '무기': '무기'},
+                  'en': {'prison': 'prison', 'jail': 'jail', 'probation': 'probation', r'\bfine': 'fine', 'suspend': 'suspended', 'acquit': 'acquitted', r'\blife\b': 'life'},
+                  'ja': {'懲役': '懲役', '拘禁刑': '拘禁刑', '禁錮': '禁錮', '罰金': '罰金', '執行猶予': '執行猶予', '無罪': '無罪'}}
+_TYPE_UNITS = {'벌금': {'money'}, 'fine': {'money'}, '罰金': {'money'}, '사회봉사': {'hour'}}
+
+
+def sentence_pairs(text, L):
+    """(type words, {(type, number, unit)}): each number + unit goes to the type word before it in the same sentence
+    (en: the nearest one on either side), e.g. "금고 1년에 집행유예 2년" -> (금고, 1, year), (집행유예, 2, year)"""
+    T = SENTENCE_TYPES[L]
+    low = text.lower()
+    marks = sorted((m.start(), m.end(), T[rx]) for rx in T for m in re.finditer(rx if L == 'en' else re.escape(rx), low))
+    pairs = set()
+    for pos, n, u, raw in unit_tokens(text, L)[0]:
+        cand = [(pos - e, w) for s, e, w in marks if e <= pos and not re.search(r'[.!?]\s|[。\n]', low[e:pos])]
+        if L == 'en':
+            cand += [(s - pos - len(raw), w) for s, e, w in marks if s >= pos and not re.search(r'[.!?]\s|[。\n]', low[pos:s])]
+        cand = [(d, w) for d, w in cand if u in _TYPE_UNITS.get(w, {'year', 'month', 'day'})]
+        if cand:
+            pairs.add((min(cand)[1], n, u))
+    return {w for _, _, w in marks}, pairs
+
+
+def sentence_errors(where, text, quotes, L, nums=True):
+    """P0-1a: type words and (type, number + unit) pairs of an answer text must be in the sentence quotes"""
+    q = '\n'.join(quotes)
+    tw, tp = sentence_pairs(text, L)
+    qw, qp = sentence_pairs(q, L)
+    E = [f'{where}: "{text}" says "{w}" but the sentence quotes do not -> use the sentence type the source writes' for w in sorted(tw - qw)]
+    E += [f'{where}: "{text}" says {w} {n} {u} but the sentence quotes do not give {w} that number -> copy the sentence from the quote' for w, n, u in sorted(tp - qp, key=str) if w in qw]
+    miss = nums_missing(text, q, L) if nums else []  # hook numbers may come from any fact (policy.meta_numbers)
+    if miss:
+        E.append(f'{where}: "{text}" has numbers {miss} not in the sentence quotes (same number and unit)')
+    return E
+
+
 class Val:
     """A typed fact value. amount: int (won / dollars / yen); count: int; date: (y, m); duration: ('m'|'d', n)."""
     def __init__(self, kind, v, unit=None):
@@ -531,6 +615,15 @@ FINALITY_TEXT = {
     'final': 'The sentence is final.', 'appeal_unknown': 'No appeal has been reported.', 'appealed': 'The sentence has been appealed and is not final.',
     'not_final': 'The judgment is not final.',
 }
+FINALITY_TEXT_JA = {'final': '判決は確定しました。', 'appeal_unknown': '控訴の有無は確認されていません。', 'appealed': '控訴され、判決は確定していません。',
+                    'not_final': '判決は確定していません。'}
+
+
+def finality_text(fin, L):
+    """the standard finality sentence of the description, in the episode's language"""
+    return (FINALITY_TEXT_JA if L == 'ja' else FINALITY_TEXT)[fin]
+
+
 KOKORO_VOICE = {'en': ('af_heart', [1.0, 1.1, 1.2]), 'ja': ('jf_alpha', [1.0, 1.1, 1.2])}
 
 
@@ -651,13 +744,18 @@ def tag_hit(tags, hay, L):
     return any(w.lower() in hay_l for t in tags for w in LIB['tag_words'].get(t, {}).get(L, []))
 
 
+def stages_for(hay, L):
+    """stage keys whose tags match the text (the `stages` command, driven by the case text instead of --tags)"""
+    return [k for k, s in LIB['stages'].items() if tag_hit(s['tags'], hay, L)]
+
+
 def bigrams(s):
     s = re.sub(r'[^0-9A-Za-z가-힣぀-ヿ一-鿿]', '', s.lower())
     return {s[i:i + 2] for i in range(len(s) - 1)}
 
 
 def history(spec):
-    """previous packages of the same channel (numeric id below this one), newest first: [(id, stage, correct)]"""
+    """previous packages of the same channel (numeric id below this one), newest first: [(id, stage, correct, format)]"""
     reg = json.loads((ROOT / 'factory/channels/registry.json').read_text())
     ch = next(c for c in reg['channels'] if c['key'] == spec['channel'])
     pre = ch['package_prefix']
@@ -671,7 +769,7 @@ def history(spec):
                 c = json.loads(cj.read_text())
             except ValueError:
                 continue
-            rows.append((n, p.name[:-2], c.get('stage'), c.get('correct')))
+            rows.append((n, p.name[:-2], c.get('stage'), c.get('correct'), c.get('format') or 'quiz'))
     return [r[1:] for r in sorted(rows, reverse=True)]
 
 
@@ -755,13 +853,22 @@ def check_b3(spec, values):
         sf = facts[spec['case']['sentence_fact']]
         if len({q['source'] for q in sf['quotes']}) < 2:
             E.append(f'facts {sf["id"]} (the sentence) needs quotes from 2 different sources')
-        need = nums_in(spec['quiz']['choices'][spec['quiz']['answer']], L)
-        have = nums_in(' '.join(q['text'] for q in sf['quotes']), L)
-        if need - have:
-            E.append(f'quiz.answer: the correct choice "{spec["quiz"]["choices"][spec["quiz"]["answer"]]}" has numbers {sorted(need - have)} not in the sentence quotes')
+        sq = [q['text'] for q in sf['quotes']]
+        E += sentence_errors('quiz.answer (the correct choice)', spec['quiz']['choices'][spec['quiz']['answer']], sq, L)
+        if spec['quiz'].get('answer_text'):
+            E += sentence_errors('quiz.answer_text', spec['quiz']['answer_text'], sq, L)
+        if spec.get('format') == 'result_first':  # the hook is the sentence outcome
+            for i, h in enumerate(spec['hook']):
+                E += sentence_errors(f'hook[{i}]', h, sq, L, nums=False)
     at = spec['quiz'].get('answer_text')
     if at and spec['quiz']['choices'][spec['quiz']['answer']] not in at:
         E.append(f'quiz.answer_text "{at}" must contain the correct choice "{spec["quiz"]["choices"][spec["quiz"]["answer"]]}"')
+    if keys and keys[0] == 'open' and lines[0]['fact'] in facts and stage.get('tags'):
+        f0 = facts[lines[0]['fact']]
+        hay0 = lines[0]['text'] + ' ' + f0['claim'] + ' ' + ' '.join(q['text'] for q in f0['quotes'])
+        if not tag_hit(stage['tags'], hay0, L):
+            E.append(f'stage: nothing in the open line or its fact matches stage {spec["stage"]} tags {stage["tags"]} -> pick a stage the case happens in; '
+                     f'stages that match: {", ".join(stages_for(hay0, L)) or "none (ask the coordinator)"}')
     if spec.get('stage_day') and spec['stage'] != 'cash':
         E.append('stage_day: only the cash stage has a day variant -> remove stage_day')
     # result_first (format B, owner A/B test 11-14): the sentence is on frame 0 on purpose, so gap A does not apply; B and C still do
@@ -775,10 +882,11 @@ def check_b3(spec, values):
         if not f:
             E.append(f'{where}.fact: {ln["fact"]} is not a fact id')
             continue
-        hay = ln['text'] + ' ' + f['claim'] + ' ' + ' '.join(q['text'] for q in f['quotes'])
-        missing = nums_in(ln['text'], L) - nums_in(' '.join(q['text'] for q in f['quotes']) + ' ' + f['claim'], L)
+        fq = '\n'.join(q['text'] for q in f['quotes'])
+        hay = ln['text'] + ' ' + f['claim'] + ' ' + fq
+        missing = nums_missing(ln['text'], fq, L)  # quotes only: a claim is the operator's paraphrase
         if missing:
-            E.append(f'{where}: numbers {sorted(missing)} in "{ln["text"]}" are not in {f["id"]} quotes -> use the number as the source writes it')
+            E.append(f'{where}: numbers {missing} in "{ln["text"]}" are not in {f["id"]} quotes (same number and unit) -> use the number as the source writes it')
         shots = ln.get('shots', [])
         if k in ('open', 'loop'):
             if shots:
@@ -817,8 +925,8 @@ def check_b3(spec, values):
                 elif not any(bigrams(x) & bigrams(hay) for x in texts if x.strip()) and not (sc == 'bubble' and k == 'guess'):
                     E.append(f'{sw}: card text {texts} shares no word with the line or its fact -> write what the line says')
                 for x in texts:
-                    if nums_in(x, L) - nums_in(hay, L):
-                        E.append(f'{sw}: card number in "{x}" is not in the line or fact quotes')
+                    if nums_missing(str(x), ln['text'] + '\n' + fq, L):
+                        E.append(f'{sw}: card number in "{x}" is not in the line or fact quotes (same number and unit)')
             if sc == 'calendar':
                 v = values.get(s['date'])
                 if not v or v.kind != 'date':
@@ -898,8 +1006,9 @@ def check_b3(spec, values):
     hist = history(spec)
     if hist and hist[0][1] == spec['stage']:
         E.append(f'stage: {spec["stage"]} was the stage of the previous episode {hist[0][0]} -> pick another stage')
-    if len(hist) >= 2 and hist[0][2] == hist[1][2] == spec['quiz']['answer']:
-        E.append(f'quiz.answer: answer {"ABC"[spec["quiz"]["answer"]]} would be the 3rd in a row ({hist[1][0]}, {hist[0][0]}) -> reorder the choices')
+    qh = [h for h in hist if h[3] != 'result_first']  # result_first never shows the choice order: not checked, not counted
+    if spec.get('format', 'quiz') != 'result_first' and len(qh) >= 2 and qh[0][2] == qh[1][2] == spec['quiz']['answer']:
+        E.append(f'quiz.answer: answer {"ABC"[spec["quiz"]["answer"]]} would be the 3rd in a row ({qh[1][0]}, {qh[0][0]}) -> reorder the choices')
     return E, W
 
 
