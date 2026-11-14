@@ -164,9 +164,10 @@
   {
    "id": "L10",
    "mode": "verdict",
-   "tts": "The record elephant outweighs a white rhino's listed weight.",
-   "shown": "The record elephant outweighs a white rhino's listed weight.",
-   "k": 0
+   "tts": "On these numbers, the elephant is heavier.",
+   "shown": "On these numbers, the elephant is heavier.",
+   "k": 0,
+   "speed": 1.28
   },
   {
    "id": "L11",
