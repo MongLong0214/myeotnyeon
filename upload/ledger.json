@@ -369,12 +369,14 @@
    "pkg": "q024_B",
    "channel": "myeotnyeon",
    "video_id": "2zK8SJ5NJUs",
-   "state": "scheduled",
-   "date": "2026-11-14T19:00:00+09:00",
-   "publish_at": "2026-11-14T19:00:00+09:00",
+   "state": "replaced",
+   "date": "2026-11-24T12:00:00+09:00",
+   "publish_at": "2026-11-24T12:00:00+09:00",
    "evidence": [
     "owner task 2026-11-13; YouTube Data API videos.list 2026-11-13 (status+snippet)"
-   ]
+   ],
+   "rescheduled": "2026-11-14 breaking-verdict reorder (CTO)",
+   "note": "excluded 2026-11-14: family violence (CEO 3d725a36); unscheduled, kept private, not deleted, no replacement"
   },
   {
    "qid": "q027",
@@ -382,11 +384,12 @@
    "channel": "myeotnyeon",
    "video_id": "YLddvCr5yZY",
    "state": "scheduled",
-   "date": "2026-11-15T12:00:00+09:00",
-   "publish_at": "2026-11-15T12:00:00+09:00",
+   "date": "2026-11-21T19:00:00+09:00",
+   "publish_at": "2026-11-21T19:00:00+09:00",
    "evidence": [
     "owner task 2026-11-13; YouTube Data API videos.list 2026-11-13 (status+snippet)"
-   ]
+   ],
+   "rescheduled": "2026-11-14 breaking-verdict reorder (CTO)"
   },
   {
    "qid": "q025",
@@ -394,11 +397,12 @@
    "channel": "myeotnyeon",
    "video_id": "jdGgTtp25N0",
    "state": "scheduled",
-   "date": "2026-11-15T19:00:00+09:00",
-   "publish_at": "2026-11-15T19:00:00+09:00",
+   "date": "2026-11-18T19:00:00+09:00",
+   "publish_at": "2026-11-18T19:00:00+09:00",
    "evidence": [
     "owner task 2026-11-13; YouTube Data API videos.list 2026-11-13 (status+snippet)"
-   ]
+   ],
+   "rescheduled": "2026-11-14 breaking-verdict reorder (CTO)"
   },
   {
    "qid": "q028",
@@ -430,12 +434,13 @@
    "pkg": "q031_B",
    "channel": "myeotnyeon",
    "video_id": "MamNcZl2w_A",
-   "state": "scheduled",
+   "state": "replaced",
    "date": "2026-11-17T12:00:00+09:00",
    "publish_at": "2026-11-17T12:00:00+09:00",
    "evidence": [
     "owner task 2026-11-13; YouTube Data API videos.list 2026-11-13 (status+snippet)"
-   ]
+   ],
+   "note": "excluded 2026-11-14: family violence (CEO 3d725a36); unscheduled, kept private, not deleted, no replacement"
   },
   {
    "qid": "q032",
@@ -467,11 +472,12 @@
    "channel": "myeotnyeon",
    "video_id": "vJcH92XK22s",
    "state": "scheduled",
-   "date": "2026-11-18T19:00:00+09:00",
-   "publish_at": "2026-11-18T19:00:00+09:00",
+   "date": "2026-11-15T19:00:00+09:00",
+   "publish_at": "2026-11-15T19:00:00+09:00",
    "evidence": [
     "owner task 2026-11-13; YouTube Data API videos.list 2026-11-13 (status+snippet)"
-   ]
+   ],
+   "rescheduled": "2026-11-14 breaking-verdict reorder (CTO)"
   },
   {
    "qid": "q035",
@@ -539,11 +545,12 @@
    "channel": "myeotnyeon",
    "video_id": "KBpo4aKTu7I",
    "state": "scheduled",
-   "date": "2026-11-21T19:00:00+09:00",
-   "publish_at": "2026-11-21T19:00:00+09:00",
+   "date": "2026-11-15T12:00:00+09:00",
+   "publish_at": "2026-11-15T12:00:00+09:00",
    "evidence": [
     "owner task 2026-11-13; YouTube Data API videos.list 2026-11-13 (status+snippet)"
-   ]
+   ],
+   "rescheduled": "2026-11-14 breaking-verdict reorder (CTO)"
   },
   {
    "qid": "q041",
@@ -563,12 +570,13 @@
    "pkg": "q042_B",
    "channel": "myeotnyeon",
    "video_id": "mJKRum5JEUk",
-   "state": "scheduled",
+   "state": "replaced",
    "date": "2026-11-22T19:00:00+09:00",
    "publish_at": "2026-11-22T19:00:00+09:00",
    "evidence": [
     "owner task 2026-11-13; YouTube Data API videos.list 2026-11-13 (status+snippet)"
-   ]
+   ],
+   "note": "replaced by UCjE-_pJn6A (q042 v2 a1ab7a60, CEO PASS 50efd538)"
   },
   {
    "qid": "q043",
@@ -587,13 +595,14 @@
    "pkg": "q041_B",
    "channel": "myeotnyeon",
    "video_id": "924FQKoMMwY",
-   "state": "scheduled",
+   "state": "replaced",
    "date": "2026-11-22T12:00:00+09:00",
    "publish_at": "2026-11-22T12:00:00+09:00",
    "evidence": [
     "coordinator 2026-11-13: q041 video_v2 replaces i8Quq6xq2mc"
    ],
-   "recorded_at": "2026-11-13T18:49:13+09:00"
+   "recorded_at": "2026-11-13T18:49:13+09:00",
+   "note": "replaced by oQWJKw6MwUg (q041 v3 4268b19d, CEO PASS 50efd538)"
   },
   {
    "qid": "q044",
@@ -617,6 +626,191 @@
    "evidence": [],
    "recorded_at": "2026-11-13T19:16:35+09:00",
    "note": "held private 11-13 by CEO order pending review; not deleted"
+  },
+  {
+   "qid": "q046",
+   "pkg": "q046_B",
+   "channel": "myeotnyeon",
+   "video_id": "qKrUdihjWUk",
+   "state": "scheduled",
+   "date": "2026-11-24T19:00:00+09:00",
+   "publish_at": "2026-11-24T19:00:00+09:00",
+   "evidence": [
+    "CEO PASS buzz 1794578337; sha256 8ad31ccc191a (prefix; full hash in the package); Studio sch 2026. 11. 24. 오후 7:00 GMT+0900"
+   ],
+   "recorded_at": "2026-11-13T23:46:26+09:00"
+  },
+  {
+   "qid": "q045",
+   "pkg": "q045_B",
+   "channel": "myeotnyeon",
+   "video_id": "Mg81LJ8Lkjo",
+   "state": "scheduled",
+   "date": "2026-11-14T19:00:00+09:00",
+   "publish_at": "2026-11-14T19:00:00+09:00",
+   "evidence": [
+    "CEO conditional PASS buzz 1794578321 + CTO verified L12 fix; sha256 61e73de2cb1d (prefix; full hash in the package)"
+   ],
+   "recorded_at": "2026-11-13T23:59:31+09:00",
+   "rescheduled": "2026-11-14 breaking-verdict reorder (CTO)"
+  },
+  {
+   "qid": "upload/pkg/q041",
+   "pkg": "upload/pkg/q041_B",
+   "channel": "myeotnyeon",
+   "video_id": "oQWJKw6MwUg",
+   "state": "scheduled",
+   "date": "2026-11-22T12:00:00+09:00",
+   "publish_at": "2026-11-22T12:00:00+09:00",
+   "evidence": [],
+   "recorded_at": "2026-11-14T03:40:16+09:00"
+  },
+  {
+   "qid": "upload/pkg/q042",
+   "pkg": "upload/pkg/q042_B",
+   "channel": "myeotnyeon",
+   "video_id": "UCjE-_pJn6A",
+   "state": "scheduled",
+   "date": "2026-11-22T19:00:00+09:00",
+   "publish_at": "2026-11-22T19:00:00+09:00",
+   "evidence": [],
+   "recorded_at": "2026-11-14T03:40:16+09:00"
+  },
+  {
+   "qid": "upload/pkg/en002",
+   "pkg": "upload/pkg/en002_B",
+   "channel": "guessthesentence",
+   "video_id": "kc1r5cK0UhA",
+   "state": "scheduled",
+   "date": "2026-11-14T09:00:00+09:00",
+   "publish_at": "2026-11-14T09:00:00+09:00",
+   "evidence": [],
+   "recorded_at": "2026-11-14T03:47:55+09:00"
+  },
+  {
+   "qid": "upload/pkg/q047",
+   "pkg": "upload/pkg/q047_B",
+   "channel": "myeotnyeon",
+   "video_id": "5hh6BcTlXrw",
+   "state": "scheduled",
+   "date": "2026-11-25T12:00:00+09:00",
+   "publish_at": "2026-11-25T12:00:00+09:00",
+   "evidence": [],
+   "recorded_at": "2026-11-14T07:11:21+09:00"
+  },
+  {
+   "qid": "upload/pkg/bc001",
+   "pkg": "upload/pkg/bc001_B",
+   "channel": "beastclash",
+   "video_id": "3GEeGnyFLFo",
+   "state": "scheduled",
+   "date": "2026-11-14T09:00:00+09:00",
+   "publish_at": "2026-11-14T09:00:00+09:00",
+   "evidence": [],
+   "recorded_at": "2026-11-14T07:28:09+09:00"
+  },
+  {
+   "qid": "upload/pkg/bc002",
+   "pkg": "upload/pkg/bc002_B",
+   "channel": "beastclash",
+   "video_id": "27u6CEWwNwA",
+   "state": "scheduled",
+   "date": "2026-11-15T09:00:00+09:00",
+   "publish_at": "2026-11-15T09:00:00+09:00",
+   "evidence": [],
+   "recorded_at": "2026-11-14T07:28:09+09:00"
+  },
+  {
+   "qid": "upload/pkg/bc003",
+   "pkg": "upload/pkg/bc003_B",
+   "channel": "beastclash",
+   "video_id": "IyK0n7mM2Cg",
+   "state": "scheduled",
+   "date": "2026-11-16T09:00:00+09:00",
+   "publish_at": "2026-11-16T09:00:00+09:00",
+   "evidence": [],
+   "recorded_at": "2026-11-14T07:28:09+09:00"
+  },
+  {
+   "qid": "upload/pkg/ja002",
+   "pkg": "upload/pkg/ja002_B",
+   "channel": "nannenderu",
+   "video_id": "iUWOo3grqdo",
+   "state": "scheduled",
+   "date": "2026-11-14T19:00:00+09:00",
+   "publish_at": "2026-11-14T19:00:00+09:00",
+   "evidence": [],
+   "recorded_at": "2026-11-14T08:25:05+09:00"
+  },
+  {
+   "qid": "upload/pkg/ja003",
+   "pkg": "upload/pkg/ja003_B",
+   "channel": "nannenderu",
+   "video_id": "LZBd-JECvXY",
+   "state": "scheduled",
+   "date": "2026-11-15T19:00:00+09:00",
+   "publish_at": "2026-11-15T19:00:00+09:00",
+   "evidence": [],
+   "recorded_at": "2026-11-14T08:25:05+09:00"
+  },
+  {
+   "qid": "upload/pkg/en003",
+   "pkg": "upload/pkg/en003_B",
+   "channel": "guessthesentence",
+   "video_id": "VEXVWQO9Pi4",
+   "state": "scheduled",
+   "date": "2026-11-15T09:00:00+09:00",
+   "publish_at": "2026-11-15T09:00:00+09:00",
+   "evidence": [],
+   "recorded_at": "2026-11-14T08:33:06+09:00"
+  },
+  {
+   "qid": "upload/pkg/en001",
+   "pkg": "upload/pkg/en001_B",
+   "channel": "guessthesentence",
+   "video_id": "d8A9ioMx_rs",
+   "state": "scheduled",
+   "date": "2026-11-16T09:00:00+09:00",
+   "publish_at": "2026-11-16T09:00:00+09:00",
+   "evidence": [],
+   "recorded_at": "2026-11-14T08:46:33+09:00"
+  },
+  {
+   "qid": "upload/pkg/ja001",
+   "pkg": "upload/pkg/ja001_B",
+   "channel": "nannenderu",
+   "video_id": "sCT9jy7FxI8",
+   "state": "scheduled",
+   "date": "2026-11-16T19:00:00+09:00",
+   "publish_at": "2026-11-16T19:00:00+09:00",
+   "evidence": [],
+   "recorded_at": "2026-11-14T09:22:46+09:00"
+  },
+  {
+   "qid": "q049",
+   "pkg": "q049_B",
+   "channel": "myeotnyeon",
+   "video_id": "IuXTwnYTo6I",
+   "state": "scheduled",
+   "date": "2026-11-17T12:00:00+09:00",
+   "publish_at": "2026-11-17T12:00:00+09:00",
+   "evidence": [
+    "readback private publishAt 2026-11-17T03:00:00Z processed; sha fb746454; CEO PASS msg_dd99060a"
+   ],
+   "recorded_at": "2026-11-14T16:24:29+09:00"
+  },
+  {
+   "qid": "bc004",
+   "pkg": "bc004_B",
+   "channel": "beastclash",
+   "video_id": "h_63eLF2bPY",
+   "state": "scheduled",
+   "date": "2026-11-17T09:00:00+09:00",
+   "publish_at": "2026-11-17T09:00:00+09:00",
+   "evidence": [
+    "readback private publishAt 2026-11-17T00:00:00Z processed; sha 7e49ff1e; CEO conditional PASS msg_174ae432"
+   ],
+   "recorded_at": "2026-11-14T18:48:22+09:00"
   }
  ]
 }

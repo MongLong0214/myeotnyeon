@@ -3,7 +3,7 @@
  "variant": "B3",
  "b3": true,
  "look": "full2",
- "grave": false,
+ "grave": true,
  "kind": "holiday",
  "number_label": "",
  "stage": "holiday",
@@ -210,7 +210,7 @@
      "look": "granny",
      "expr": "scared",
      "move": "recoil",
-     "y": 2090,
+     "y": 1780,
      "other": true
     },
     {

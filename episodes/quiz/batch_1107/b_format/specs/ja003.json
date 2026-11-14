@@ -102,10 +102,10 @@
   {
    "id": "L02",
    "mode": "hook",
-   "tts": "この女性、何年出た？",
-   "shown": "この女性、何年出た？",
+   "tts": "判決は？",
+   "shown": "判決は？",
    "chunks": [
-    "この女性、何年出た？"
+    "判決は？"
    ],
    "fact": "F4",
    "actor": "woman",
@@ -115,14 +115,15 @@
      "look": "woman",
      "expr": "smug",
      "move": "nod",
-     "y": 2090
+     "y": 1750
     },
     {
      "s": "calendar",
      "year": "2026",
      "month": 6
     }
-   ]
+   ],
+   "hold_after": 0.25
   },
   {
    "id": "L03",

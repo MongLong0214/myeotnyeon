@@ -139,11 +139,10 @@
     {
      "s": "paper",
      "lines": [
-      "SHE LOST",
-      "label deal",
-      "sponsors"
+      "THE DEFENSE",
+      "\"10 minutes\""
      ],
-     "size": 80
+     "size": 76
     }
    ]
   },
@@ -223,10 +222,13 @@
     {
      "s": "stamp",
      "lines": [
-      "NO DOGS"
+      "NO DOGS",
+      "DURING 1-YEAR",
+      "PROBATION"
      ],
      "stamp": "BANNED",
-     "size": 100
+     "size": 72,
+     "sy": 950
     }
    ]
   },
@@ -266,11 +268,14 @@
   {
    "id": "L12",
    "mode": "answer2",
-   "tts": "The judge had planned thirty, and called it symbolic.",
-   "shown": "The judge had planned 30, and called it \"symbolic.\"",
+   "tts": "The judge had planned thirty days, but imposed ten, and called that sentence symbolic.",
+   "shown": "The judge had planned 30 days, but imposed 10—and called that sentence \"symbolic.\"",
    "chunks": [
-    "The judge had planned 30,",
-    "and called it \"symbolic.\""
+    "The judge had planned",
+    "30 days,",
+    "but imposed 10—",
+    "and called that sentence",
+    "\"symbolic.\""
    ],
    "fact": "F7",
    "actor": "woman",
@@ -281,7 +286,7 @@
       "JUDGE'S PLAN",
       "30 days"
      ],
-     "size": 90
+     "size": 76
     },
     {
      "s": "stamp",

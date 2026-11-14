@@ -187,7 +187,7 @@
      "look": "passenger",
      "expr": "scared",
      "move": "recoil",
-     "y": 2090,
+     "y": 1820,
      "other": true
     },
     {
@@ -196,7 +196,7 @@
       "2 SHOTS",
       "\"grazed my neck\""
      ],
-     "size": 78
+     "size": 66
     }
    ]
   },
@@ -225,7 +225,7 @@
       "DUBAI to MIAMI"
      ],
      "stamp": "EXTRADITED",
-     "size": 76
+     "size": 62
     }
    ]
   },
@@ -266,11 +266,11 @@
   {
    "id": "L12",
    "mode": "answer2",
-   "tts": "No jail, and no conviction on his record.",
-   "shown": "No jail, and no conviction on his record.",
+   "tts": "He pleaded guilty to a lesser charge.",
+   "shown": "He pleaded guilty to a lesser charge.",
    "chunks": [
-    "No jail,",
-    "and no conviction on his record."
+    "He pleaded guilty",
+    "to a lesser charge."
    ],
    "fact": "S",
    "actor": "rich",
@@ -280,15 +280,17 @@
      "look": "rich",
      "expr": "smug",
      "move": "nod",
-     "y": 2090
+     "y": 1642,
+     "sc": 1.6
     },
     {
      "s": "stamp",
      "lines": [
-      "CONVICTION"
+      "LESSER",
+      "CHARGE"
      ],
-     "stamp": "NONE",
-     "size": 100
+     "stamp": "GUILTY PLEA",
+     "size": 90
     }
    ]
   },
