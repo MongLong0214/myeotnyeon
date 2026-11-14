@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """One command from an episode spec to an upload package. Fixed order, fail closed, actionable errors.
 
+  .venv/bin/python factory/make_short.py fetch    episodes/specs/<id>.json     download sources[] of a skeleton spec (before validate)
   .venv/bin/python factory/make_short.py validate episodes/specs/<id>.json     steps 1-4 (seconds; no TTS, no render)
   .venv/bin/python factory/make_short.py build    episodes/specs/<id>.json [--from STEP] [--force-tts]
   .venv/bin/python factory/make_short.py stages   [--tags money,bank] [--channel myeotnyeon]
@@ -120,6 +121,9 @@ class Build:
                 if len(x) > mx:
                     errs.append(f'{ln["id"]} subtitle chunk "{x}" is {len(x)} chars > {mx} -> add a comma or shorten the line')
         if self.L == 'ko':
+            flat = [x for ln in leg['lines'] for x in (ln.get('chunks') or [])]
+            errs += [f'subtitle break "{a} / {b}" splits one amount in two cues -> remove the comma or reword so the amount stays together'
+                     for a, b in zip(flat, flat[1:]) if core.split_number(a, b)]
             from factory.qa import subtitle_ko
             cues = [dict(idx=i, lines=[x], text=x, start=0, end=0) for i, x in enumerate(x for ln in leg['lines'] for x in (ln.get('chunks') or []))]
             rows, _ = subtitle_ko.lint_cues(cues, line_max=14)
@@ -237,11 +241,21 @@ class Build:
                 rw.setdefault(key, []).append(pair)
                 applied.append((lid, *pair))
         if not applied or len(applied) < len(bad):
-            raise Fail('voice', [f'{lid}: whisper heard "{heard}" (CER {e}) for "{by_id[lid]["tts"]}" after 3 rounds of takes -> rewrite this line in '
-                                 f'{self.path.name} with plainer words (no rare names, no abbreviations), then rebuild with --from compile'
+            raise Fail('voice', [self.voice_fix(lid, e, heard, by_id[lid], id2key.get(lid))
                                  for lid, e, heard in bad if lid not in [a[0] for a in applied]] + [f'rewrote {a}' for a in applied])
         self.path.with_suffix('.rewrites.json').write_text(json.dumps(rw, ensure_ascii=False, indent=1))
         raise Fail('voice', [f'applied synonym rewrite {a[0]}: "{a[1]}" -> "{a[2]}"; rerun: make_short.py build {self.path} --from compile --force-tts' for a in applied])
+
+    def voice_fix(self, lid, e, heard, ln, key):
+        """one exact instruction per misheard line: which spec field to edit and the command to run next (zzh054: the operator stopped here)"""
+        rel = os.path.relpath(self.path, ROOT)
+        cmd = f'.venv/bin/python factory/make_short.py build {rel} --from compile --force-tts'
+        head = f'{lid}: whisper heard "{heard}" (CER {e}) for "{ln["tts"]}" after 3 rounds of takes'
+        if key is None:  # compiler-made line (choices, options, answer, opinion): the operator cannot reword it
+            return f'{head} -> this line is fixed compiler text, not yours to edit: stop and report "{lid} {ln["mode"]} misheard" to the coordinator'
+        n = core.beat_keys(self.spec['lines']).index(key)
+        return (f'{head} -> edit lines[{n}].text (beat {key}) in {rel}: use plainer words with the same meaning (no rare names, no abbreviations, '
+                f'no letters), keep every fact value, then run: {cmd}')
 
     def s_timing(self):
         _, out = sh([self.py, '-m', 'factory.shorts.voice', 'options', self.id], cwd=ROOT)
@@ -255,6 +269,7 @@ class Build:
             n = len(u.get('shots') or []) or 1
             if u['dur'] / n < 15 and u['mode'] not in ('loop', 'choices'):
                 E.append(f'{u["id"]}: {u["dur"]} frames for {n} shots (< 0.5 s per shot) -> lengthen the line or drop a shot')
+        E += [f'two shots in a row look the same ({r}) -> change the scene or expression of the second shot' for r in core.repeated_shots(c['utterances'])]
         for s in c['subtitles']:
             if s['end_s'] - s['start_s'] < .4:
                 E.append(f'subtitle "{s["text"]}" shows {s["end_s"] - s["start_s"]:.2f}s (< 0.4 s) -> merge with a neighbour (fewer commas)')
@@ -452,9 +467,28 @@ def stages(tags, channel):
     return 0
 
 
+def fetch(spec_path, refresh=False):
+    """Download every source of a spec that may still be a skeleton (only sources[].id/url needed), so the article text
+    can be read and quoted before the spec is complete (zzh054 11-14: validate stops at schema before any fetch)."""
+    spec = json.loads(Path(spec_path).read_text())
+    src = [x for x in spec.get('sources') or [] if isinstance(x, dict) and x.get('id') and x.get('url')]
+    if not spec.get('id') or not src:
+        print('fetch needs "id" and "sources": [{"id": "S1", "url": "https://..."}] in the spec')
+        return 1
+    got = policy.fetch_sources({'id': spec['id'], 'sources': src}, refresh=refresh)
+    d = policy.snapshot_dir(spec)
+    for k, (st, text) in got.items():
+        print(f'{k}: {st}, {len(text or "")} chars -> {os.path.relpath(d / f"{k}.txt", ROOT)}')
+    bad = [k for k, (st, _) in got.items() if st.startswith('error')]
+    if bad:
+        print(f'not fetched: {bad} -> find another article for those ids (same facts, another outlet) and run fetch again')
+    return 1 if bad else 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('cmd', choices=['validate', 'build', 'stages', 'selftest', 'post'])
+    ap.add_argument('cmd', choices=['fetch', 'validate', 'build', 'stages', 'selftest', 'post'])
+    ap.add_argument('--refresh', action='store_true', help='fetch: download again even when a snapshot exists')
     ap.add_argument('target', nargs='?')
     ap.add_argument('--from', dest='start', default='schema', choices=STEPS)
     ap.add_argument('--force-tts', action='store_true')
@@ -470,6 +504,8 @@ def main(argv=None):
         r = post.run(a.target)
         print(Path(a.target, 'shorts_checks.md').read_text())
         return 0 if r['ok'] else 1
+    if a.cmd == 'fetch':
+        return fetch(a.target, a.refresh)
     b = Build(a.target, force_tts=a.force_tts)
     if a.cmd == 'validate':
         b.dry = True

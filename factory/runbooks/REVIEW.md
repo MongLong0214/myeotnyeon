@@ -13,14 +13,14 @@ video is "good"; you answer fixed questions with frame numbers. Numbers were alr
 | id | question (look at sheet_1fps.jpg) |
 |---|---|
 | R1 | Is any face missing eyes, nose or mouth? |
-| R2 | Is any text cut by the frame edge or covered by another element? |
-| R3 | Does the big hook text (first tile) cover a face? |
+| R2 | In the tile image itself: is a letter of any text cut off by the frame edge, or hidden under another element? (A gate row saying "text box at frame edge" is not an answer; it also fires on approved videos. Put it in R9.) |
+| R3 | In the first three tiles: does a letter of the big hook text lie on top of a face (eyes, nose or mouth hidden)? Text above a head is "no". (gate `hook_text_over_face` goes to R9, not here.) |
 | R4 | Is any card (paper, bubble, stamp, calendar, tally) blank or showing a different number than the subtitle under it? |
-| R5 | Does a person appear smaller than about a third of the tile height in a tile without a card? |
-| R6 | Do two tiles in a row look the same (same background, same pose)? Count them. |
+| R5 | In a tile whose main subject is a person (react, cell, judge, prosecutor), is that person shorter than a third of the tile height? Tiles whose main subject is a board, card or prop (quiz choices board, paper, stamp, tally, bubble, money, the opening stage with desks) are "no" even if small people appear in them. |
+| R6 | Count the cuts where the next shot looks the same as the one before it (same background, same person, same pose). Use the shots in order from `case.json` → `utterances[].shots` (BUILD already blocks two identical people shots in a row), not tiles: two tiles inside one shot that lasts over a second are one shot and never count. |
 | R7 | Does the answer card show the same sentence as `meta.txt` and the quiz answer? |
 | R8 | Does any subtitle line start with a particle or a split number (`건`, `을`, `,000`)? (subtitle_breaks.md) |
-| R9 | For each non-blocking gate row: copy its id and the frames it lists. |
+| R9 | For each non-blocking gate row: copy its id and the frames it lists. These rows are leads only; they never turn R1-R8 into "yes" unless you see it in the tile. |
 
 ## Verdict rule (mechanical)
 - Any "yes" on R1-R5, R7, R8 → `"verdict": "FAIL"`, list the tiles, send to the coordinator. Do not fix by hand.
