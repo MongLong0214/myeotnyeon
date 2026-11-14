@@ -3,6 +3,10 @@
 Input: `upload/pkg/<id>_B/` after BUILD passed. Output: `upload/pkg/<id>_B/review.json`. You do not judge whether the
 video is "good"; you answer fixed questions with frame numbers. Numbers were already checked by the builder.
 
+Who runs this step: a Sonnet-class model or stronger. RESEARCH, SPEC and BUILD can run on Haiku. Measured 11-14: Haiku
+answered R1 "no" twice on zzh056 while faces_1fps.jpg plainly shows an envelope over the mouth at 0.5-2.5 s; Sonnet
+caught it on zzs056.
+
 ## Read, in this order
 1. `shorts_checks.md` — every row must say PASS (BUILD guarantees it). Copy `metrics` into review.json.
 2. `gate/gate.md` — note the non-PASS rows listed under "Non-blocking items for REVIEW.md".
