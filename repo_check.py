@@ -17,7 +17,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parent
-LIMIT = 1_000_000  # decimal MB, deliberately stricter than MiB
+LIMIT = 50_000_000  # owner 11-14: loosened from 1 MB
 START = '# BEGIN repo_check generated exclusions'
 END = '# END repo_check generated exclusions'
 SKIP = {'.git', 'node_modules', '.venv', 'venv', '__pycache__', '.cache',
@@ -36,11 +36,12 @@ PATTERNS = {
     'provider-token': r'\b(?:sk-[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[A-Z0-9]{16}|AIza[A-Za-z0-9_-]{30,}|xox[baprs]-[A-Za-z0-9-]{16,})\b',
     'bearer': r'(?i)\bBearer\s+[A-Za-z0-9._~-]{16,}',
     'jwt': r'\beyJ[A-Za-z0-9_-]{12,}\.[A-Za-z0-9_-]{12,}\.[A-Za-z0-9_-]{12,}',
-    'email': r'(?i)(?<![\w.+-])[\w.+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}(?![\w.-])',
-    'phone': r'(?<!\d)(?:\+82[- .]?(?:10|11|16|17|18|19)[- .]?\d{3,4}[- .]?\d{4}|01[016789][- .]?\d{3,4}[- .]?\d{4}|\+\d{1,3}[- .]\d{2,4}[- .]\d{3,4}[- .]\d{4}|\(\d{3}\)[- .]?\d{3}[- .]?\d{4})(?!\d)',
     'credential-url': r'(?i)\b[a-z][a-z0-9+.-]*://[^\s/:@]+:[^\s/@]+@',
 }
 COMPILED = {k: re.compile(v) for k, v in PATTERNS.items()}
+# owner 11-14 "보안 최대한 느슨하게": entropy, email and phone rules are off; only rules that match real credential
+# formats stay (private keys, provider tokens, bearer/JWT, credential URLs, credential assignments).
+ENTROPY_RULE = False
 ASSIGN = re.compile(r'''(?ix)(?:api[_-]?key|token|client[_-]?(?:secret|id)|secret|password|passwd|authorization|cookie|session[_-]?(?:id|key))[a-z0-9_]{0,64}["']?\s*[:=]\s*["']([^"'\r\n]{4,})["']''')
 UNQUOTED = re.compile(r'(?im)^\s*(?:export\s+)?[A-Z0-9_]*(?:API_?KEY|TOKEN|SECRET|PASSWORD|PASSWD|COOKIE)[A-Z0-9_]*\s*[:=]\s*([^\s\x22\x27#]{4,})\s*(?:#.*)?$')
 TOKEN = re.compile(r'(?<![A-Za-z0-9_])[A-Za-z0-9_+/=-]{24,160}(?![A-Za-z0-9_])')
@@ -96,7 +97,7 @@ def findings(data, path=None):
     if any(not PLACEHOLDER.search(m.group(1)) for pattern in (ASSIGN, UNQUOTED)
            for m in pattern.finditer(text)):
         hits.add('credential-assignment')
-    for match in TOKEN.finditer(citation_urls_removed(text, path)):
+    for match in (TOKEN.finditer(citation_urls_removed(text, path)) if ENTROPY_RULE else ()):
         value = match.group()
         if not (re.search('[a-zA-Z]', value) and re.search('[0-9]', value)):
             continue
