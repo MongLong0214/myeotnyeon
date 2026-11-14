@@ -925,6 +925,29 @@ def approx_errors(spec):
                 mark = {'ko': '약 ', 'ja': '約'}.get(L, 'about ')
                 E.append(f'lines[{k}]: "{snip.strip()}" drops the source\'s approximation ("...{q.strip()}...") -> keep it approximate: '
                          f'write "{mark}{num}" (or the source\'s 가량/상당/余)')
+    # on-screen text too: card lines, labels and number pops (q049: pop "양주 {vol}ml 원샷" showed 700ml without 약)
+    allq = [sp for f in facts.values() for q in f['quotes'] for sp in _approx_spans(q['text'], L)]
+    approx_all = {v for vals, ap, _, _ in allq if ap for v in vals} - {v for vals, ap, _, _ in allq if not ap for v in vals}
+    mark = {'ko': '약 ', 'ja': '約'}.get(L, 'about ')
+
+    def val_text(ref):
+        fid, key = (ref.split('.') + [''])[:2]
+        return str(((facts.get(fid) or {}).get('values', {}).get(key) or {}).get('text', ''))
+    screen = []
+    for k, ln in zip(beat_keys(spec['lines']), spec['lines']):
+        for j, sh in enumerate(ln.get('shots') or []):
+            for t in list(sh.get('lines') or []) + [sh.get('label') or '', sh.get('stamp') or '']:
+                screen.append((f'lines[{k}].shots[{j}]', str(t)))
+    for j, pp in enumerate(spec.get('pops', [])):
+        for fld in ('big', 'small'):
+            t = str(pp.get(fld) or '')
+            for name, ref in (pp.get('vars') or {}).items():
+                t = t.replace('{' + name + '}', re.sub(r'[^\d.,]', '', val_text(ref)) or val_text(ref))
+            screen.append((f'pops[{j}].{fld}', t))
+    for where, t in screen:
+        for vals, ap, snip, num in _approx_spans(t, L):
+            if vals & approx_all and not ap:
+                E.append(f'{where}: "{t}" shows {num} without the source\'s approximation -> write "{mark}{num}" on screen too')
     return E
 
 
