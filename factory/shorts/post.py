@@ -209,6 +209,50 @@ def sheet_1fps(video, out, n):
     return len(fs)
 
 
+def face_crop_box(box, w, h, margin=.18):
+    """head box [x0,y0,x1,y1] grown by margin of its size on each side, clamped to the frame; None if nothing is left"""
+    x0, y0, x1, y1 = box
+    mx, my = (x1 - x0) * margin, (y1 - y0) * margin
+    a, b, c, d = max(0, int(x0 - mx)), max(0, int(y0 - my)), min(w, int(x1 + mx)), min(h, int(y1 + my))
+    return (a, b, c, d) if c - a >= 8 and d - b >= 8 else None
+
+
+def faces_1fps(video, boxes_path, out, height=220, cols=8):
+    """every head box at the same 1 fps times as sheet_1fps (t+0.5 s), cropped and tiled, so R1 (anything over eyes,
+    nose or mouth) is answered from close crops instead of 216 px tiles. Returns the number of crops."""
+    hb = json.loads(Path(boxes_path).read_text())
+    keys = sorted(int(k) for k in hb)
+    if not keys:
+        return 0
+    tmp = Path(out).with_suffix('')
+    tmp.mkdir(exist_ok=True)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(video), '-vf', 'fps=1:start_time=0.5', str(tmp / '%03d.png')], check=True)
+    crops = []
+    for i, f in enumerate(sorted(tmp.glob('*.png'))):
+        t = i + .5
+        fr = int(t * FPS)
+        k = min(keys, key=lambda z: abs(z - fr))
+        fim = Image.open(f).convert('RGB')
+        for j, box in enumerate(hb[str(k)] if abs(k - fr) <= 3 else []):
+            cb = face_crop_box(box, *fim.size)
+            if cb:
+                c = fim.crop(cb)
+                crops.append((f'{t:.1f}s f{fr} #{j}', c.resize((max(1, round(c.width * height / c.height)), height))))
+        f.unlink()
+    tmp.rmdir()
+    if not crops:
+        return 0
+    cw = max(c.width for _, c in crops)
+    im = Image.new('RGB', (cols * cw, -(-len(crops) // cols) * (height + 20)), '#111')
+    d = ImageDraw.Draw(im)
+    for i, (lab, c) in enumerate(crops):
+        x, y = i % cols * cw, i // cols * (height + 20)
+        im.paste(c, (x, y + 20))
+        d.text((x + 4, y + 3), lab, fill='white')
+    im.save(out, quality=88)
+    return len(crops)
+
+
 def run(pkg):
     P = Path(pkg)
     c = json.loads((P / 'case.json').read_text())
@@ -247,6 +291,8 @@ def run(pkg):
         rows.append((f'gate:{k}', ok, det))
     nonblock = [dict(check=i['check'], id=i['id'], status=i['status'], summary=i['summary'][:160]) for i in g['items'] if i['check'] not in GATE_BLOCKING and not i['status'].startswith('PASS')]
     sheet_n = sheet_1fps(P / 'video.mp4', P / 'sheet_1fps.jpg', m['frames'])
+    if (P / 'head_boxes.json').exists():
+        faces_1fps(P / 'video.mp4', P / 'head_boxes.json', P / 'faces_1fps.jpg')
     res = dict(pkg=str(P), metrics=m, limits=LIMITS, checks=[dict(check=a, ok=bool(b), detail=d) for a, b, d in rows], subjects=subj,
                gate_pass=sum(1 for i in g['items'] if i['status'].startswith('PASS')), gate_items=len(g['items']), gate_review=nonblock, sheet_1fps=sheet_n,
                ok=all(b for _, b, _ in rows))
