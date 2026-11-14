@@ -229,6 +229,8 @@ def step_post(b):
     rows += [(f'gate:{k}', bool(gi.get(k)) and gi[k]['status'].startswith('PASS'), (gi.get(k) or {}).get('summary', 'missing')[:140]) for k in GATE_BLOCKING]
     review = [dict(check=i['check'], id=i['id'], status=i['status'], summary=i['summary'][:160]) for i in g['items'] if i['check'] not in GATE_BLOCKING and not i['status'].startswith('PASS')]
     n = post.sheet_1fps(b.P / 'video.mp4', b.P / 'sheet_1fps.jpg', m['frames'])
+    if (b.P / 'head_boxes.json').exists():
+        post.faces_1fps(b.P / 'video.mp4', b.P / 'head_boxes.json', b.P / 'faces_1fps.jpg')
     res = dict(pkg=str(b.P), variant='BC', metrics=m, limits=L, checks=[dict(check=a, ok=bool(x), detail=d) for a, x, d in rows],
                gate_pass=sum(1 for i in g['items'] if i['status'].startswith('PASS')), gate_items=len(g['items']), gate_review=review, sheet_1fps=n,
                ok=all(x for _, x, _ in rows), note='BC: no character-box checks (animals are not ArticulatedGuy); subject size is a REVIEW question')

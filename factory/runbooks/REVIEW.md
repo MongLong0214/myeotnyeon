@@ -8,11 +8,12 @@ video is "good"; you answer fixed questions with frame numbers. Numbers were alr
 2. `gate/gate.md` — note the non-PASS rows listed under "Non-blocking items for REVIEW.md".
 3. `sheet_1fps.jpg` — one tile per second, labelled `t s / frame`. Open it with the image viewer (Read tool).
 4. `gate/subtitle_breaks.md` and `cues.md`.
+5. `faces_1fps.jpg` (when the package has one) — every detected head at the same times, cropped close and labelled `t s fN #k`. Open it with the Read tool for R1. Some crops are not faces (cards, props the detector mistook); skip those.
 
 ## Answer each question: `"no"`, or `"yes"` + the tile times (e.g. `["3.5s", "12.5s"]`)
 | id | question (look at sheet_1fps.jpg) |
 |---|---|
-| R1 | Is any face missing eyes, nose or mouth? |
+| R1 | Is any face missing eyes, nose or mouth, or is anything (a prop, text, hand, another character) covering the eyes, nose or mouth? Answer from `faces_1fps.jpg` crop by crop, then check the same times in `sheet_1fps.jpg`. Give the crop labels' times. |
 | R2 | In the tile image itself: is a letter of any text cut off by the frame edge, or hidden under another element? (A gate row saying "text box at frame edge" is not an answer; it also fires on approved videos. Put it in R9.) |
 | R3 | In the first three tiles: does a letter of the big hook text lie on top of a face (eyes, nose or mouth hidden)? Text above a head is "no". (gate `hook_text_over_face` goes to R9, not here.) |
 | R4 | Is any card (paper, bubble, stamp, calendar, tally) blank or showing a different number than the subtitle under it? |
