@@ -103,3 +103,47 @@ Retarget/pose ~70 s. A 30 s short is about 1.5 h. Cycles was not rerun (v1: 239 
   - Scanned-quality heads with facial rigs and strand groom (MetaHuman in Unreal, or a paid Character Creator / scanned head).
   - Or keep faces out of close-up: silhouette, back, hands, eyes in shadow.
 - **A real slam:** a dedicated mocap or keyed hand-acting pass framed for it, roughly half a day.
+
+# Round 3 (원일 위임 "너가 알아서 해" → CTO 결정: 얼굴 없는 연출) — src/scene_v3.py, src/composite_v3.sh
+
+Build: `blender -b --python src/scene_v3.py -- --video` then `src/composite_v3.sh` -> out/test_v3.mp4 (1080x1920, 20 s),
+out/test_v3_small.mp4 (720p, ~3.4 MB), out/sheet_v3.jpg (one mid frame per shot).
+MetaHuman was not used: it needs an Epic account login that only 원일 can do.
+
+## What changed from v2
+- **Rule: no readable face in any frame.** Same set, CMU mocap and film look as v2; 20 s, 8 shots:
+  1. 35 mm back follow through the door (kept from v2). 2. 24 mm floor: shoes and shadow.
+  3. 50 mm high over his left shoulder, back of the cap. 4. 24 mm high corner top-down: the employee's back, the man's cap brim.
+  5. 50 mm high over his right shoulder: the right hand rises fully in frame and slams (camera jolt, glasses rattle).
+  6. 50 mm on his back after the slam. 7. 28 mm floor behind the bar: the employee's feet stumble back.
+  8. 40 mm slow push on his silhouette against the back-bar glow.
+- **Framing is computed, not eyeballed.** Each camera is keyed every 2 frames from the stored root/head positions.
+  - `below()` lowers the look point until the frame's top edge passes under every chin (head bone base minus a margin).
+  - `behind()` puts the camera on the employee→man line, low enough that the ray over his head clears the employee's head top. His back hides the employee in shots 6 and 8.
+- **Cap on the man** so the card hair never reads as a helmet.
+  - Bone parenting drifted in background renders (the cap ended up at the floor), so the cap is keyed to the head-bone matrix every frame instead.
+  - Its size is taken from the evaluated body mesh; the raw mesh includes MakeHuman helper geometry.
+- Expression units were removed, since faces are never on screen. The mirror is rough (0.38), so reflections are soft.
+- Timeline is stretched to 600 frames: the slam moves 160→330 and the employee's startle moves 225→395.
+- Dropped during iteration:
+  - A low side insert at counter height for the slam: the man leans so low that his face came into profile.
+  - A bar-top insert along the counter: chin clearance forced the camera into the counter.
+  - A chest-down 135 mm on the employee: it was too dark and mushy.
+
+## Cost
+EEVEE 720x1280, 32 TAA samples, 64 volumetric samples, raytracing, motion blur: **1.64 s/frame, 986.6 s (16.4 min) for 600 frames**
+(v2: 5.78 s/frame at 1080x1920 with 64 samples). Posing takes 142 s. Composite (lanczos upscale to 1080x1920 + grain) is about 1 min.
+**A 20 s short takes about 20 min end to end**; a 30 s one about 30 min.
+
+## Verdict (2 fps sheet out/qa_v3_2fps.jpg plus 1080p crops of shots 1 and 4)
+- **No readable face in any sampled frame.**
+  - The employee in the shot 1 background is a defocused blur.
+  - Shot 4 shows only the cap from above.
+  - Shot 7 cuts at the waist and chest.
+- **Strongest shots:** 1 (door), 5 (the slam reads), 8 (silhouette push).
+- **Remaining defects:**
+  - Shot 4 holds about 3.7 s with little motion.
+  - Seen from behind, the cap dome reads as a smooth bald head: it is too light and has no seam or logo detail.
+  - Shot 3 does not show the palms landing; the body covers them.
+  - The shot 2 floor shot is dark.
+  - Wrist twist is still not retargeted.
