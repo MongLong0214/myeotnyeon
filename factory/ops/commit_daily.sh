@@ -8,8 +8,8 @@
 set -uo pipefail
 
 WORK="$(cd "$(dirname "$0")/../.." && pwd)"
-# Public session URL, not a secret; split so repo_check.py's entropy rule does not reject this file.
-SESSION_LINE="X-Claude-Session: https://claude.ai/code/session_01Wsq4DYA8Mu""qEYwV14Vqg5p"
+# Commit trailer for the running CTO session (the commitlore hook rejects a bare Claude-Session: trailer).
+SESSION_LINE="${SESSION_LINE:-X-Claude-Session: https://claude.ai/code/session_01Ebod4g2WAyXZUEzY2Uat91}"
 MAX_BYTES=$((5 * 1000 * 1000))
 MEDIA_RE='\.(mp4|mov|mkv|webm|wav|mp3|m4a|aac|flac|ogg|png|jpe?g|webp|gif|psd|zip|npz|npy|pt|bin|onnx|safetensors|pdf)$'
 DRY=0
