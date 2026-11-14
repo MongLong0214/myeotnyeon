@@ -27,6 +27,19 @@ def page_text(raw, ctype=''):
     return re.sub(r'\s+', ' ', t).strip()
 
 
+READER = 'https://r.jina.ai/'
+
+
+def reader_text(url):
+    """Article text as a browser renders it (public reader service; only the article URL is sent). '' on any failure."""
+    try:
+        req = urllib.request.Request(READER + url)  # a browser User-Agent gets 403 from the reader (11-14)
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return re.sub(r'\s+', ' ', r.read().decode('utf-8', 'ignore')).strip()
+    except Exception:  # noqa: BLE001
+        return ''
+
+
 def snapshot_dir(spec):
     return ROOT / 'episodes/specs' / f'{spec["id"]}.sources'
 
@@ -50,8 +63,17 @@ def fetch_sources(spec, refresh=False):
                 t = re.sub(r'\s+', ' ', subprocess.run(['pdftotext', '-q', '-', '-'], input=raw, capture_output=True).stdout.decode('utf-8', 'ignore'))
             else:
                 t = page_text(raw, ctype)
+        except Exception as e:  # noqa: BLE001 - the reader fallback below may still get the article
+            t, direct_err = '', e
+        else:
+            direct_err = None
+        if len(t) < 4000:  # script-drawn article bodies (news1 11-14: headline only) -> the page as a browser renders it
+            rt = reader_text(s['url'])
+            if len(rt) > len(t):
+                t = rt
+        try:
             if len(t) < 300:
-                raise ValueError('page has almost no text')
+                raise direct_err or ValueError('page has almost no text')
             p.write_text(f'url: {s["url"]}\n{t}')
             out[s['id']] = ('fetched', t)
         except Exception as e:  # noqa: BLE001 - every failure becomes an actionable message
