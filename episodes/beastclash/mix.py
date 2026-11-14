@@ -67,6 +67,9 @@ fx = np.zeros(len(x), np.float64)
 for at, kind in ev:
     y = KIND[kind](); s = int(at * SR); n = min(len(y), len(fx) - s)
     if n > 0: fx[s:s + n] += y[:n]
+# duck SFX ~10 dB under narration so effects never mask words (CEO bc004 review: stat SFX hid "Record male")
+w = int(.05 * SR); env = np.sqrt(np.convolve(np.asarray(x, np.float64) ** 2, np.ones(w) / w, 'same'))
+duck = np.where(env > .01, .32, 1.0); duck = np.convolve(duck, np.ones(int(.08 * SR)) / int(.08 * SR), 'same'); fx *= duck
 bed = noise(len(x) / SR, 60, 420 if c['bg'] == 'ocean' else 900)[:len(x)]; bed = bed * (.75 + .25 * np.sin(2 * np.pi * .23 * np.arange(len(bed)) / SR)) * .012
 fx = (.42 * fx + bed).astype(np.float32); fx = np.tanh(fx * 1.4) / 1.4
 sf.write(P / 'sfx.wav', fx, SR, subtype='PCM_24'); sf.write(P / 'mix_pre.wav', x + fx, SR, subtype='PCM_24')

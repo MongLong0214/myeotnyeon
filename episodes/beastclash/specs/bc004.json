@@ -11,8 +11,8 @@
   "WHITE SHARK"
  ],
  "tag": [
-  "22,000 LB",
-  "4,500 LB"
+  "UP TO 22,000 LB",
+  "UP TO 4,500 LB"
  ],
  "gap": 0.03,
  "caps": "words",
@@ -24,34 +24,34 @@
  ],
  "stats": [
   {
-   "label": "WEIGHT",
+   "label": "MAX WEIGHT",
    "a": {
     "big": "22,000 LB",
-    "small": "9,979 kg"
+    "small": "RECORD MALE · ≈10,000 kg"
    },
    "b": {
     "big": "4,500 LB",
-    "small": "2,041 kg"
+    "small": "UPPER LIMIT · ≈2,000 kg"
    },
    "win": "a"
   },
   {
-   "label": "LENGTH",
+   "label": "MAX LENGTH",
    "a": {
     "big": "32 FT",
-    "small": "10 m"
+    "small": "RECORD MALE · ≈9.8 m"
    },
    "b": {
     "big": "21 FT",
-    "small": "6 m"
+    "small": "UPPER LIMIT · ≈6 m"
    },
    "win": "a"
   },
   {
-   "label": "TEETH",
+   "label": "MAX TOOTH",
    "a": {
     "big": "3 IN",
-    "small": "8 cm"
+    "small": "UP TO ≈8 cm"
    },
    "win": "a"
   }
@@ -75,26 +75,26 @@
   {
    "id": "L02",
    "mode": "stat",
-   "tts": "Twenty-two thousand pounds versus four thousand five hundred pounds!",
-   "shown": "22,000 lbs vs 4,500 pounds!",
+   "tts": "Record male orca: twenty-two thousand pounds! Biggest white sharks: forty-five hundred!",
+   "shown": "Record male orca: 22,000 lbs! Biggest white sharks: 4,500!",
    "k": 0,
    "speed": 1.35
   },
   {
    "id": "L03",
    "mode": "stat",
-   "tts": "Thirty-two ft versus twenty-one feet!",
-   "shown": "32 ft vs 21 feet!",
+   "tts": "Record lengths: thirty-two feet versus twenty-one!",
+   "shown": "Record lengths: 32 ft vs 21!",
    "k": 1,
    "speed": 1.35
   },
   {
    "id": "L04",
    "mode": "stat",
-   "tts": "Orca teeth: three inches long!",
-   "shown": "Orca teeth: 3 in. long!",
+   "tts": "Orca... teeth: up to three inches long!",
+   "shown": "Orca teeth: up to 3 in. long!",
    "k": 2,
-   "speed": 1.35
+   "speed": 1.22
   },
   {
    "id": "L05",
