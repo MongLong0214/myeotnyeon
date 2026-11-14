@@ -222,7 +222,7 @@ const Prompt:React.FC<{c:Case;t:number;dur:number;line:Line}>=({c,t,line})=>{
  const badge=(r:Side)=>{const h=H(r),sx=540+(h[0]-cam.cx-540)*cam.z*1.03,on=lit(r),s=(.6+.4*pop(t-(r==='a'?2:6)))*(on?1.25:1);return <div key={r} style={{position:'absolute',left:r==='a'?120+0*sx:740,top:470,width:220,height:220,borderRadius:110,background:r==='a'?GOLD:TEAL,border:`12px solid ${on?'#FFFFFF':INK}`,boxShadow:`0 12px 0 ${INK}`,display:'flex',alignItems:'center',justifyContent:'center',transform:`scale(${s}) rotate(${r==='a'?-6:6}deg)`,zIndex:13}}><span style={{fontFamily:'Lilita',fontSize:170,color:INK}}>{r.toUpperCase()}</span></div>;};
  return <AbsoluteFill><World c={c} cam={cam} sh={foc?3:0}><B c={c} r="a" x={x.a} p={P('a')} t={f}/><B c={c} r="b" x={x.b} p={P('b')} t={f+17}/></World>
   <AbsoluteFill style={{background:'linear-gradient(rgba(45,42,58,.92) 0%,rgba(45,42,58,.75) 30%,rgba(45,42,58,0) 60%)'}}/>
-  <div style={{...txt,position:'absolute',left:0,top:150,width:1080,fontSize:180,color:GOLD,transform:`scale(${.5+.5*pop(t)}) rotate(-3deg)`,zIndex:12}}>WHO WINS?</div>
+  <div style={{...txt,position:'absolute',left:0,top:150,width:1080,fontSize:156,color:GOLD,transform:`scale(${.5+.5*pop(t)}) rotate(-3deg)`,zIndex:12}}>WHO WINS?</div>
   {badge('a')}{badge('b')}
  </AbsoluteFill>;
 };
@@ -252,7 +252,7 @@ const shotState=(c:Case,s:Shot,T:number,D:number,d0:Dist):St=>{
   return {d,y:one(o,60*arc(hop)) as St['y'],p:P2(pw,pose('dodge',undefined,0,{squeeze:T>=hit&&T<hit+5?1:0})),sq:{[w]:T>=hit?-.1*Math.exp(-(T-hit)/4):.08*dn,[o]:hop<1?.1*arc(hop):land(T-hit-1)} as St['sq'],
    ghost:one(w,T>3&&T<hit?[dw*60,70] as Pt:undefined) as St['ghost'],front:w,sh:T>=hit&&T<hit+14?15*(1-(T-hit)/14):0,snap:T>=hit?Math.exp(-(T-hit)/5):0,pre:T<hit?dn:0,imp:T-hit,impAt:[ix,GROUND-40],victim:o,
    fx:<><Ring x={ix} t={T-hit}/><Debris c={c} x={ix} t={T-hit} n={14}/><Dust c={c} x={ix} t={T-hit} n={6} s={1.3} dir={1}/><Dust c={c} x={ix} t={T-hit} n={6} s={1.3} dir={-1}/><Dust c={c} x={xo()} t={T-hit-1} n={4} s={.7} dir={dw}/></>,
-   word:<Word t={T-hit} text="MISS!" y={430} color={PAPER} size={170}/>,emote:T>=hit?['bang',o]:undefined};}
+   word:<Word t={T-hit} text="MISS!" y={430} color={PAPER} size={170}/>};} // no 'bang' emote: its "!" landed on MISS! and clipped the top edge (bc004 v3 sheets f392-432)
  if(s.s==='impact'){const hit=CH.impact.hit,ct=Math.round(D*CH.impact.counter),ap=clamp01(T/hit),gapx=d0[w]+d0[o];d[w]=d0[w]-gapx*ap*ap;
   const kw=kindOf(c,w),ko=kindOf(c,o),ix=posOf(c,o,d0[o]-20),iy=GROUND-GEO[ko].top*GEO[ko].sc*.5;
   if(s.tank){const bo=kf(T,[[hit,0],[hit+10,1]]),fl=clamp01((T-ct)/11),an=kf(T,[[ct-9,0],[ct-2,1],[ct,0]]),lun=kf(T,[[ct-5,0],[ct,1],[ct+12,0]]);

@@ -20,7 +20,8 @@
   "great white shark",
   "killer whale",
   "orca",
-  "white shark"
+  "white shark",
+  "about 3 in"
  ],
  "stats": [
   {
@@ -48,10 +49,10 @@
    "win": "a"
   },
   {
-   "label": "MAX TOOTH",
+   "label": "TEETH",
    "a": {
-    "big": "3 IN",
-    "small": "UP TO ≈8 cm"
+    "big": "ABOUT 3 IN",
+    "small": "≈7.6 cm"
    },
    "win": "a"
   }
@@ -91,8 +92,8 @@
   {
    "id": "L04",
    "mode": "stat",
-   "tts": "Orca... teeth: up to three inches long!",
-   "shown": "Orca teeth: up to 3 in. long!",
+   "tts": "Orca... teeth: about three inches long!",
+   "shown": "Orca teeth: about 3 in. long!",
    "k": 2,
    "speed": 1.22
   },
