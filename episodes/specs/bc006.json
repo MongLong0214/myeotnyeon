@@ -120,19 +120,19 @@
   "voice": "af_bella",
   "stats": [
    {
-    "label": "WEIGHT",
+    "label": "MAX WEIGHT",
     "a": "F1.weight",
     "b": "F2.weight",
     "win": "a"
    },
    {
-    "label": "HEIGHT",
+    "label": "MAX HEIGHT",
     "a": "F1.height",
     "b": "F2.height",
     "win": "a"
    },
    {
-    "label": "RHINO LENGTH",
+    "label": "MAX LENGTH",
     "b": "F6.length",
     "win": "b"
    }

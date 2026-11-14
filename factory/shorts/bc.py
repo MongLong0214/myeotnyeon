@@ -25,8 +25,41 @@ def stat(v):
     if v.unit in NO_CONV or v.unit not in CONV:
         return {'big': big, 'small': ''}
     u, f = CONV[v.unit]
-    c = v.v * f
-    return {'big': big, 'small': f'{c:,.1f} {u}' if c < 20 and v.v != int(v.v) else f'{c:,.0f} {u}'}
+    return {'big': big, 'small': f'≈{approx(v.v * f)} {u}'}
+
+
+def approx(c):
+    """2 significant figures: a converted value never looks more precise than the rounded source (CEO bc004: 22,000 lb -> ≈10,000 kg, not 9,979)"""
+    if c <= 0:
+        return '0'
+    from math import floor, log10
+    r = round(c, 1 - int(floor(log10(c))))
+    return f'{r:,.1f}' if r < 10 and r != int(r) else f'{int(r):,}'
+
+
+MAX_CUE = re.compile(r'\b(up to|as much as|largest|biggest|record|maximum|max\.?|can reach|reach(?:es)?|at most|to)\s*$', re.I)
+MAX_LABEL = re.compile(r'\b(MAX|UP TO|RECORD|TOP|LARGEST|BIGGEST)\b')
+
+
+def max_quote(spec, ref, val):
+    """the quote snippet when the source states this value as an upper bound ('weigh up to 9,920 pounds'), else None"""
+    fid = ref.split('.')[0]
+    for f in spec.get('facts', []):
+        if f['id'] != fid:
+            continue
+        for q in f['quotes']:
+            i = q['text'].find(val)
+            if i > 0 and MAX_CUE.search(q['text'][max(0, i - 24):i]):
+                return q['text'][max(0, i - 24):i + len(val)]
+    return None
+
+
+def spec_value_text(spec, ref):
+    fid, key = (ref.split('.') + [''])[:2]
+    for f in spec.get('facts', []):
+        if f['id'] == fid:
+            return (f.get('values', {}).get(key) or {}).get('text')
+    return None
 
 
 def compile_spec(spec):
@@ -72,6 +105,13 @@ def compile_spec(spec):
             ref = x.get(side)
             if ref and (ref not in vals or vals[ref].kind != 'measure'):
                 E.append(f'bc.stats[{k}].{side}: {ref} must name a measure value (e.g. "3,000 pounds" with kind measure)')
+        for side in ('a', 'b'):
+            ref = x.get(side)
+            fv = spec_value_text(spec, ref) if ref else None
+            mq = max_quote(spec, ref, fv) if fv else None
+            if mq and not MAX_LABEL.search(x['label'].upper()):
+                E.append(f'bc.stats[{k}]: the source gives {fv} as an upper bound ("...{mq}") -> the label must say so on the card '
+                         f'(e.g. "MAX {x["label"]}"), and the stat line should say it too (CEO bc004)')
     stat_lines = [ln for ln in spec['lines'] if ln['beat'] == 'stat']
     for k, (x, ln) in enumerate(zip(bc['stats'], stat_lines)):
         need = {int(vals[x[s]].v) for s in ('a', 'b') if x.get(s) in vals}
