@@ -1,0 +1,228 @@
+"""Beast Clash (variant BC, locale en) for make_short.py: spec checks, compile to episodes/beastclash/specs/<id>.json,
+and the build steps that drive the existing episodes/beastclash scripts (synth.py, build.py, render.cjs, mix.py)."""
+import hashlib
+import json
+import re
+import time
+
+from factory.shorts import core
+from factory.shorts.core import BC_DIR, LIB, ROOT, Fail
+
+ORDER = re.compile(r'^face (stat ){3}prompt (clash ){2,5}(verdict ){1,2}loop$')
+CONV = {'lb': ('kg', .4536), 'lbs': ('kg', .4536), 'pounds': ('kg', .4536), 'pound': ('kg', .4536), 'ft': ('m', .3048), 'feet': ('m', .3048),
+        'foot': ('m', .3048), 'in': ('cm', 2.54), 'inches': ('cm', 2.54), 'mph': ('km/h', 1.609), 'kg': ('lb', 2.2046), 'm': ('ft', 3.281), 'km/h': ('mph', .6214)}
+CANON = {'lbs': 'LB', 'lb': 'LB', 'pounds': 'LB', 'pound': 'LB', 'inches': 'IN', 'in': 'IN', 'feet': 'FT', 'foot': 'FT', 'ft': 'FT', 'mph': 'MPH', 'kg': 'KG', 'm': 'M', 'km/h': 'KM/H'}
+GATE_BLOCKING = ['static_holds', 'jump_cuts', 'hook_text_over_face_ocr', 'subtitle_over_face', 'onscreen_text_clip_size', 'hook_title_overstatement',
+                 'loudness_true_peak', 'thumbnail_reuses_frame']
+MATCH_MIN = .85
+
+
+def stat(v):
+    u, f = CONV.get(v.unit, (v.unit, 1))
+    return {'big': f'{v.v:,.0f} {CANON.get(v.unit, v.unit.upper())}', 'small': f'{v.v * f:,.0f} {u}'}
+
+
+def compile_spec(spec):
+    """-> (errors, warnings, legacy spec)"""
+    E, W = [], []
+    bc, L = spec['bc'], 'en'
+    vals = core.fact_values(spec)
+    if spec['locale'] != 'en':
+        E.append('locale: Beast Clash is en only')
+    if bc['a'] == bc['b']:
+        E.append('bc: a and b must be different animals')
+    beats = ' '.join(ln['beat'] for ln in spec['lines'])
+    if not ORDER.match(beats):
+        E.append(f'lines: beat order is "{beats}" -> must be {LIB["bc"]["beats"]}')
+    facts = {f['id']: f for f in spec['facts']}
+    names = LIB['bc']['animals']
+    for i, ln in enumerate(spec['lines']):
+        f = facts.get(ln['fact'])
+        if not f:
+            E.append(f'lines[{i}].fact: {ln["fact"]} is not a fact id')
+            continue
+        quotes = ' '.join(q['text'] for q in f['quotes']) + ' ' + f['claim']
+        allowed = core.nums_in(quotes, L)
+        if ln['beat'] == 'stat':  # a stat line may say every number of its card (facts of both animals)
+            k = [x for x in spec['lines'][:i] if x['beat'] == 'stat'].__len__()
+            st = bc['stats'][k] if k < len(bc['stats']) else {}
+            allowed |= {int(vals[st[sd]].v) for sd in ('a', 'b') if st.get(sd) in vals}
+        miss = core.nums_in(ln['text'], L) - allowed if ln['beat'] != 'loop' else set()
+        if miss:
+            E.append(f'lines[{i}] ({ln["beat"]}): numbers {sorted(miss)} are not in {f["id"]} quotes')
+        if ln['beat'] == 'clash' and not ln.get('shots'):
+            E.append(f'lines[{i}] (clash): needs 1-2 shots (charge, rear, strike, impact, retreat)')
+        if ln['beat'] != 'clash' and ln.get('shots'):
+            E.append(f'lines[{i}] ({ln["beat"]}): only clash lines have shots')
+        if len(ln['text']) > 64:
+            E.append(f'lines[{i}]: too long')
+    for k, x in enumerate(bc['stats']):
+        if not (x.get('a') or x.get('b')):
+            E.append(f'bc.stats[{k}]: needs a value for a, b or both')
+        for side in ('a', 'b'):
+            ref = x.get(side)
+            if ref and (ref not in vals or vals[ref].kind != 'measure'):
+                E.append(f'bc.stats[{k}].{side}: {ref} must name a measure value (e.g. "3,000 pounds" with kind measure)')
+    stat_lines = [ln for ln in spec['lines'] if ln['beat'] == 'stat']
+    for k, (x, ln) in enumerate(zip(bc['stats'], stat_lines)):
+        need = {int(vals[x[s]].v) for s in ('a', 'b') if x.get(s) in vals}
+        if need and not need & core.nums_in(ln['text'], L):
+            E.append(f'stat line {k + 1} "{ln["text"]}" does not say the card number(s) {sorted(need)} of bc.stats[{k}]')
+    if E:
+        return E, W, None
+    stats = [dict(label=x['label'], **({'a': stat(vals[x['a']])} if x.get('a') else {}), **({'b': stat(vals[x['b']])} if x.get('b') else {}), win=x['win'])
+             for x in bc['stats']]
+    sp = LIB['bc']['speeds']
+    clashes = [i for i, ln in enumerate(spec['lines']) if ln['beat'] == 'clash']
+    lines, ks, kv = [], 0, 0
+    for i, ln in enumerate(spec['lines']):
+        d = dict(id=f'L{i + 1:02d}', mode=ln['beat'], tts=ln.get('say') or core.say(ln['text'], 'en'), shown=ln['text'])
+        if ln['beat'] == 'stat':
+            d['k'], ks = ks, ks + 1
+        if ln['beat'] == 'verdict':
+            d['k'], kv = kv, kv + 1
+        if ln['beat'] == 'clash':
+            d['shots'] = [dict(s=x['scene'], who=x['who'], **{k: True for k in ('tank', 'pin') if x.get(k)}) for x in ln['shots']]
+            d['hold'] = LIB['bc']['holds']['last_clash' if i == clashes[-1] else 'clash']
+        if ln['beat'] in sp:
+            d['speed'] = sp[ln['beat']]
+        lines.append(d)
+    win = bc[bc['winner']]
+    leg = dict(id=spec['id'], voice=bc.get('voice', 'af_bella'), speed=sp['default'], a=bc['a'], b=bc['b'], winner=bc['winner'], bg=bc['bg'],
+               title=[names[bc['a']], names[bc['b']]], tag=[stats[0].get('a', {}).get('big', ''), stats[0].get('b', {}).get('big', '')],
+               stats=stats, verdict=dict(head='WINNER', name=names[win], **bc['verdict']), lines=lines)
+    return E, W, leg
+
+
+def _sh(b, cmd, **kw):
+    from factory.make_short import sh
+    return sh(cmd, cwd=BC_DIR, **kw)
+
+
+def step_tts(b):
+    from factory.make_short import K
+    t = time.time()
+    _sh(b, [K, 'synth.py', b.id], tail=3)
+    return f'{len(list((BC_DIR / "cand" / b.id).glob("*.wav")))} takes in {time.time() - t:.0f}s'
+
+
+def step_voice(b):
+    from factory.make_short import K, V
+    notes = []
+    for rnd in range(3):
+        _sh(b, [V, 'build.py', b.id], tail=4)
+        rep = json.loads((b.P / 'whisper.json').read_text())
+        bad = [r for r in rep if r['match'] < MATCH_MIN]
+        if not bad:
+            return {'rounds': rnd + 1, 'min_match': min(r['match'] for r in rep), 'notes': notes}
+        notes.append([(r['id'], r['match'], r['heard']) for r in bad])
+        if rnd == 2:
+            break
+        p = BC_DIR / 'specs' / f'{b.id}.json'
+        leg = json.loads(p.read_text())
+        for ln in leg['lines']:  # slower read for the misheard lines, then a fresh take
+            if ln['id'] in {r['id'] for r in bad}:
+                ln['speed'] = round(ln.get('speed', leg['speed']) - .1, 2)
+        p.write_text(json.dumps(leg, ensure_ascii=False, indent=1))
+        _sh(b, [K, 'synth.py', b.id], tail=3)
+    raise Fail('voice', [f'{r["id"]}: whisper heard "{r["heard"]}" for "{r["expected"]}" (match {r["match"]} < {MATCH_MIN}) after 3 rounds -> '
+                         f'rewrite that line with plainer words, rerun --from compile --force-tts' for r in bad])
+
+
+def step_timing(b):
+    c = json.loads((b.P / 'case.json').read_text())
+    E = []
+    if not 18 <= c['n'] / 30 <= 40:
+        E.append(f'duration {c["n"] / 30:.1f}s outside 18-40 s -> {"add" if c["n"] / 30 < 18 else "cut"} a clash line')
+    for s in c['subs']:
+        if s['e'] - s['s'] < .4:
+            E.append(f'subtitle "{s["text"]}" shows {s["e"] - s["s"]:.2f}s (< 0.4 s) -> shorten the line or merge')
+    if E:
+        raise Fail('timing', E)
+    return {'duration_s': round(c['n'] / 30, 2), 'cues': len(c['subs'])}
+
+
+def step_render(b):
+    t = time.time()
+    _, out = _sh(b, ['node', 'render.cjs', b.id, 'video'], tail=4)
+    if not any(x.startswith('DONE') for x in out):
+        raise Fail('render', out[-3:])
+    _sh(b, ['node', 'render.cjs', b.id, 'cover'])
+    return f'{time.time() - t:.0f}s'
+
+
+def step_assemble(b):
+    from factory.make_short import V
+    _sh(b, [V, 'mix.py', b.id])
+    _sh(b, ['rm', '-rf', str(b.P / 'sheets')])
+    _sh(b, [V, str(core.BF / 'sheets.py'), b.P / 'video.mp4', b.P / 'sheets', 60])
+    _, out = _sh(b, [V, str(core.BF / 'measure_b3.py'), b.P / 'video.mp4'])
+    (b.P / 'measure.json').write_text(out[-1])
+    return json.loads(out[-1])
+
+
+def step_gate(b):
+    from factory.make_short import V, sh
+    sh(['rm', '-rf', str(b.P / 'gate')], cwd=ROOT)
+    rc, out = sh([V, 'factory/qa/gate.py', b.P / 'video.mp4', '--srt', b.P / 'subs.srt', '--out', b.P / 'gate', '--format', 'shorts', '--lang', 'en',
+                  '--voice', b.P / 'narration.wav', '--thumbnail', b.P / 'cover.jpg', '--max-cps', 22, '--line-max', 28], cwd=ROOT, check=False)
+    (b.P / 'gate.log').write_text('\n'.join(out))
+    if not (b.P / 'gate/gate.json').exists():
+        raise Fail('gate', ['gate.py crashed: ' + ' | '.join(out[-4:])])
+    g = json.loads((b.P / 'gate/gate.json').read_text())
+    return {'pass': sum(1 for i in g['items'] if i['status'].startswith('PASS')), 'items': len(g['items'])}
+
+
+def step_post(b):
+    from factory.shorts import post
+    F = post.frames(b.P / 'video.mp4')
+    m = post.cadence(F)
+    L = post.LIMITS
+    g = json.loads((b.P / 'gate/gate.json').read_text())
+    gi = {i['check']: i for i in g['items']}
+    rows = [('motion', m['motion_pct'] >= L['motion_pct_min'], f"{m['motion_pct']}% (min {L['motion_pct_min']})"),
+            ('static_hold', m['static_hold_s'] <= L['static_hold_s_max'], f"{m['static_hold_s']} s (max {L['static_hold_s_max']})"),
+            ('bg_change_rate', L['bg_changes_per_min_min'] <= m['bg_changes_per_min'] <= L['bg_changes_per_min_max'], f"{m['bg_changes_per_min']}/min"),
+            ('longest_same_bg', m['longest_same_bg_s'] <= L['longest_same_bg_s_max'], f"{m['longest_same_bg_s']} s"),
+            ('loop_seam', m['loop_seam'] <= L['loop_seam_max'], f"{m['loop_seam']}/255 (max {L['loop_seam_max']})")]
+    rows += [(f'gate:{k}', bool(gi.get(k)) and gi[k]['status'].startswith('PASS'), (gi.get(k) or {}).get('summary', 'missing')[:140]) for k in GATE_BLOCKING]
+    review = [dict(check=i['check'], id=i['id'], status=i['status'], summary=i['summary'][:160]) for i in g['items'] if i['check'] not in GATE_BLOCKING and not i['status'].startswith('PASS')]
+    n = post.sheet_1fps(b.P / 'video.mp4', b.P / 'sheet_1fps.jpg', m['frames'])
+    res = dict(pkg=str(b.P), variant='BC', metrics=m, limits=L, checks=[dict(check=a, ok=bool(x), detail=d) for a, x, d in rows],
+               gate_pass=sum(1 for i in g['items'] if i['status'].startswith('PASS')), gate_items=len(g['items']), gate_review=review, sheet_1fps=n,
+               ok=all(x for _, x, _ in rows), note='BC: no character-box checks (animals are not ArticulatedGuy); subject size is a REVIEW question')
+    (b.P / 'shorts_checks.json').write_text(json.dumps(res, ensure_ascii=False, indent=1))
+    md = [f"# shorts checks — {b.P.name} (BC): {'PASS' if res['ok'] else 'FAIL'}", '', '| check | ok | detail |', '|---|---|---|']
+    md += [f"| {a} | {'PASS' if x else 'FAIL'} | {d} |" for a, x, d in rows]
+    md += ['', f"gate.py: {res['gate_pass']}/{res['gate_items']} PASS. Non-blocking items for REVIEW.md:"] + [f"- {x['check']}: {x['status']} — {x['summary']}" for x in review]
+    (b.P / 'shorts_checks.md').write_text('\n'.join(md) + '\n')
+    if not res['ok']:
+        raise Fail('post', [f'{a}: {d}' for a, x, d in rows if not x])
+    return {'metrics': m, 'gate_pass': res['gate_pass']}
+
+
+def step_package(b):
+    s = b.spec
+    meta = ['[Title]', s['title'], '', '[Description]', s['description'], '',
+            'Stats come from the sources below; cards convert units (1 lb = 0.4536 kg, 1 in = 2.54 cm, 1 mph = 1.609 km/h).', '',
+            'Original 2D cartoon animals; this is a fun what-if based on published facts, not real footage.',
+            'Narration: synthesized locally with Kokoro-82M, an AI text-to-speech model.', ' '.join(s['hashtags']), '',
+            '[Pinned comment]', 'Who wins? Comment A or B!', '', '[Sources]'] + [f"{x['outlet']} | {x['url']}" for x in s['sources']]
+    (b.P / 'meta.txt').write_text('\n'.join(meta) + '\n')
+    fs = [f'# {s["title"]}', '']
+    for f in s['facts']:
+        fs.append(f'- {f["id"]}: {f["claim"]}')
+        fs += [f'  - {q["source"]}: "{q["text"]}"' for q in f['quotes']]
+    fs += ['', 'Sources:'] + [f"- {x['id']} {x['outlet']} {x['url']}" for x in s['sources']]
+    (b.P / 'facts_source.md').write_text('\n'.join(fs) + '\n')
+    sha = hashlib.sha256((b.P / 'video.mp4').read_bytes()).hexdigest()
+    chk = json.loads((b.P / 'shorts_checks.json').read_text())
+    m = chk['metrics']
+    ev = b.id.startswith('zz')
+    (b.P / 'READY.txt').write_text('\n'.join([
+        ('EVAL BUILD — never upload. ' if ev else '') + f'{b.id.upper()}_B · {s["title"]} · Beast Clash · make_short.py (spec {b.path.name}) · producer self-check, no upload',
+        f'file: upload/pkg/{b.id}_B/video.mp4  SHA256 {sha}',
+        f'{m["frames"]} frames ({m["frames"] / 30:.2f}s) · motion {m["motion_pct"]}% · bg {m["bg_changes_per_min"]}/min · loop {m["loop_seam"]}/255',
+        f'shorts checks: all PASS · gate.py {chk["gate_pass"]}/{chk["gate_items"]} PASS; review items: ' + ', '.join(x['check'] for x in chk['gate_review']),
+        'next: factory/runbooks/REVIEW.md, then UPLOAD.md']) + '\n')
+    return {'sha256': sha[:12], 'eval_build': ev}

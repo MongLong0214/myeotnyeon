@@ -54,7 +54,7 @@ def asr(path):
 def candidate(q, s, raw):
     C = D / 'cand' / q; C.mkdir(parents=True, exist_ok=True)
     tag = Path(raw).stem; out = C / f'{tag}.wav'; meta = C / f'{tag}.json'
-    if meta.exists(): return json.loads(meta.read_text())
+    if meta.exists() and meta.stat().st_mtime >= Path(raw).stat().st_mtime: return json.loads(meta.read_text())  # a re-synthesised take (--force-tts) must not reuse the old take's ASR
     target = s.get('target', intl.TARGET[L]); n = syl(s['tts'])
     x0, sr = sf.read(raw, dtype='float32'); x, lp = squeeze(x0, sr)
     native = n / (len(x) / sr); f = min(LIMIT, target / native)

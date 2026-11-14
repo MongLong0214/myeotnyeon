@@ -67,6 +67,7 @@ class Build:
     # ---- 1-3
     def s_schema(self):
         e = core.validate(self.spec, core.SCHEMA)
+        e = e or core.placeholder_text(self.spec)
         if e:
             raise Fail('schema', e)
         return 'valid'
@@ -104,7 +105,7 @@ class Build:
             if json.loads(o[-1]):
                 raise Fail('layout', ['subtitle chunks: ' + ' | '.join(json.loads(o[-1]))])
         leg = json.loads(out_path.read_text())
-        bad = self.lint_chunks(leg) + core.desk_repeats(leg)
+        bad = core.placeholder_text(leg, ('shown', 'chunks')) + self.lint_chunks(leg) + core.desk_repeats(leg)
         if bad:
             raise Fail('layout', bad)
         return {'warnings': w, 'lines': len(leg['lines']), 'pops': [p['big'] for p in leg['pops']]}
@@ -141,49 +142,20 @@ class Build:
         return json.loads(p.read_text()) if p.exists() else {}
 
     def compile_bc(self):
-        s, bc = self.spec, self.spec['bc']
-        vals = core.fact_values(s)
-        conv = {'lb': ('kg', .4536), 'lbs': ('kg', .4536), 'pounds': ('kg', .4536), 'ft': ('m', .3048), 'feet': ('m', .3048), 'in': ('cm', 2.54), 'inches': ('cm', 2.54), 'mph': ('km/h', 1.609)}
-
-        def stat(ref):
-            v = vals[ref]
-            u, f = conv.get(v.unit, (v.unit, 1))
-            canon = {'lbs': 'LB', 'lb': 'LB', 'pounds': 'LB', 'pound': 'LB', 'inches': 'IN', 'in': 'IN', 'feet': 'FT', 'foot': 'FT', 'ft': 'FT', 'mph': 'MPH'}
-            return {'big': f'{v.v:,.0f} {canon.get(v.unit, v.unit.upper())}', 'small': f'{v.v * f:,.0f} {u}'}
-        names = {'polar': 'POLAR BEAR', 'walrus': 'WALRUS', 'jaguar': 'JAGUAR', 'anaconda': 'ANACONDA', 'badger': 'HONEY BADGER', 'cobra': 'KING COBRA'}
-        stats = [dict(label=x['label'], **({'a': stat(x['a'])} if x.get('a') else {}), **({'b': stat(x['b'])} if x.get('b') else {}), win=x['win']) for x in bc['stats']]
-        lines, k_stat, k_ver = [], 0, 0
-        for i, ln in enumerate(s['lines'], 1):
-            d = dict(id=f'L{i:02d}', mode=ln['beat'], tts=ln.get('say') or core.say(ln['text'], 'en'), shown=ln['text'])
-            if ln['beat'] == 'stat':
-                d['k'] = k_stat
-                k_stat += 1
-            if ln['beat'] == 'verdict':
-                d['k'] = k_ver
-                k_ver += 1
-            if ln['beat'] == 'clash':
-                d['shots'] = [dict(s=x['scene'], who=x['who'], **({'tank': True} if x.get('tank') else {})) for x in ln.get('shots', [])]
-                d['hold'] = .35
-            if ln['beat'] == 'face':
-                d['speed'] = 1.3
-            elif ln['beat'] in ('stat', 'clash', 'verdict'):
-                d['speed'] = 1.22
-            lines.append(d)
-        win = bc[bc['winner']]
-        leg = dict(id=s['id'], voice=bc.get('voice', 'af_bella'), speed=1.12, a=bc['a'], b=bc['b'], winner=bc['winner'], bg=bc['bg'],
-                   title=[names[bc['a']], names[bc['b']]], tag=[stats[0]['a']['big'] if 'a' in stats[0] else '', stats[0]['b']['big'] if 'b' in stats[0] else ''],
-                   stats=stats, verdict=dict(head='WINNER', name=names[win], **bc['verdict']), lines=lines, source_spec=str(self.path.relative_to(ROOT)))
-        out = core.BC_DIR / 'specs' / f'{s["id"]}.json'
+        from factory.shorts import bc
+        e, w, leg = bc.compile_spec(self.spec)
+        if e:
+            raise Fail('layout', e)
+        leg['source_spec'] = str(self.path.relative_to(ROOT))
+        out = core.BC_DIR / 'specs' / f'{self.id}.json'
         if self.dry or (out.exists() and 'source_spec' not in json.loads(out.read_text())):
-            out = ROOT / 'episodes/specs/_compiled' / f'{s["id"]}.bc.json'  # never overwrite a hand-made BC spec
+            out = ROOT / 'episodes/specs/_compiled' / f'{self.id}.bc.json'  # never overwrite a hand-made BC spec
         out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(json.dumps(leg, ensure_ascii=False))
-        return {'bc_spec': str(out.relative_to(ROOT)), 'note': 'BC build: run episodes/beastclash synth.py, build.py, finish.sh (BUILD.md)'}
+        out.write_text(json.dumps(leg, ensure_ascii=False, indent=1))
+        return {'warnings': w, 'bc_spec': str(out.relative_to(ROOT)), 'stats': [[x.get('a', {}).get('big'), x.get('b', {}).get('big')] for x in leg['stats']]}
 
     # ---- 5-6
     def s_tts(self):
-        if self.spec['variant'] == 'BC':
-            raise Fail('tts', ['BC is compiled only (episodes/beastclash/specs/<id>.json); render it with episodes/beastclash synth.py, build.py, finish.sh as BUILD.md says'])
         R = BF / 'raw' / self.id
         if R.exists() and any(R.glob('*.wav')) and not self.force_tts:
             return f'reused {len(list(R.glob("*.wav")))} takes (use --force-tts to redo)'
@@ -191,9 +163,31 @@ class Build:
         if self.L == 'ko':
             for style, take in [('normal', 1), ('fast', 1), ('normal', 2), ('fast', 2)]:
                 sh([MLX, 'synth.py', self.id, style, take], tail=3)
+        elif self.L == 'ja':
+            self.voicevox_up()
+            sh([K, 'synth_voicevox.py', self.id], tail=3)
         else:
             sh([K, 'synth_kokoro.py', self.id], tail=3)
         return f'{len(list(R.glob("*.wav")))} takes in {time.time() - t:.0f}s'
+
+    def voicevox_up(self):
+        import urllib.request
+        def ok():
+            try:
+                return urllib.request.urlopen('http://127.0.0.1:50121/version', timeout=2).status == 200
+            except OSError:
+                return False
+        if ok():
+            return
+        run = ROOT / 'research/tts_voicevox/macos-arm64/run'
+        if not run.exists():
+            raise Fail('tts', [f'VOICEVOX engine missing at {run} -> ask the coordinator'])
+        subprocess.Popen([str(run), '--port', '50121'], cwd=run.parent, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        for _ in range(60):
+            time.sleep(2)
+            if ok():
+                return
+        raise Fail('tts', ['VOICEVOX engine did not start on port 50121 within 120 s'])
 
     def s_voice(self):
         notes = []
@@ -213,11 +207,14 @@ class Build:
                     sh([MLX, 'synth.py', self.id, style, 3 + rnd, *ids], tail=3)
             else:
                 spec = json.loads((BF / 'specs' / f'{self.id}.json').read_text())
+                key = 'vv_speeds' if self.L == 'ja' else 'speeds'
                 for ln in spec['lines']:
                     if ln['id'] in ids:
-                        ln['speeds'] = [[1.05, 1.15], [0.95, 1.25]][rnd]
+                        ln[key] = [[1.05, 1.15], [0.95, 1.25]][rnd] if self.L == 'en' else [[0.95, 1.1], [0.9, 1.2]][rnd]
                 (BF / 'specs' / f'{self.id}.json').write_text(json.dumps(spec, ensure_ascii=False, indent=1))
-                sh([K, 'synth_kokoro.py', self.id, *ids], tail=3)
+                if self.L == 'ja':
+                    self.voicevox_up()
+                sh([K, 'synth_voicevox.py' if self.L == 'ja' else 'synth_kokoro.py', self.id, *ids], tail=3)
         # deterministic rewording from the synonym table, then a fresh compile + tts for those lines
         leg = json.loads((BF / 'specs' / f'{self.id}.json').read_text())
         by_id = {ln['id']: ln for ln in leg['lines']}
@@ -267,6 +264,12 @@ class Build:
         bad = [x for x in out if re.search(r'EMPTY|MISMATCH|Error', x)]
         if bad or not any(x.startswith('DONE') for x in out):
             raise Fail('render', bad or out[-3:])
+        from factory.shorts import post
+        c = json.loads((self.P / 'case.json').read_text())
+        bad = post.subtitle_over_head(c, json.loads((self.P / 'head_boxes.json').read_text()))
+        if bad:
+            raise Fail('render', [f'subtitle covers a face on {sorted({x[1] for x in bad})} (frames {[x[0] for x in bad][:6]}) -> use a react shot or another '
+                                  f'stage for those lines; if it is the stage itself, the stage layout is a library bug: report it, do not edit TSX'])
         sh(['node', 'render.cjs', self.id, 'cover'], env=env)
         return f'{time.time() - t:.0f}s'
 
@@ -315,7 +318,7 @@ class Build:
             'en': ['More verdicts coming on this channel.', '',
                    'This is a 2D animated reconstruction with original characters, based on court records and news reports. It is not real footage, and the characters do not depict anyone\'s real appearance.',
                    'Narration: synthesized locally with Kokoro-82M, an AI text-to-speech model.'],
-            'ja': ['次の判決もチャンネルで。', '', '判決・報道をもとにしたオリジナルキャラクターの2Dアニメ再構成です。実際の映像ではありません。', 'ナレーション: Kokoro-82M(ローカルAI音声合成)。'],
+            'ja': ['次の判決もチャンネルで。', '', '判決・報道をもとにしたオリジナルキャラクターの2Dアニメ再構成です。実際の映像ではありません。', 'ナレーション: VOICEVOX:冥鳴ひまり（ローカル音声合成）。'],
         }[self.L]
         leg = json.loads((BF / 'specs' / f'{self.id}.json').read_text())
         calc = [p['calc'] for p in leg['pops']]
@@ -353,7 +356,11 @@ class Build:
         for name in steps:
             t = time.time()
             try:
-                detail = getattr(self, 's_' + name)()
+                fn = getattr(self, 's_' + name)
+                if self.spec.get('variant') == 'BC' and name not in ('schema', 'facts', 'policy', 'compile'):
+                    from factory.shorts import bc
+                    fn = lambda: getattr(bc, 'step_' + name)(self)  # noqa: E731
+                detail = fn()
                 self.log['steps'].append(dict(step=name, status='PASS', seconds=round(time.time() - t, 1), detail=detail))
                 print(f'PASS {name:9s} {json.dumps(detail, ensure_ascii=False, default=str)[:160]}', flush=True)
             except Fail as e:

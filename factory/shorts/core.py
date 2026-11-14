@@ -593,7 +593,7 @@ def compile_b3(spec, values):
         return d
     for k, i, ln in zip(keys, ids, spec['lines']):
         mode = spec['stage'] if k == 'open' else k
-        shots = [{'s': spec['stage']}] if k == 'open' else [] if k == 'loop' else [shot_legacy(s, ln, spec, values, L) for s in ln.get('shots', [])]
+        shots = [{'s': spec['stage'], **({'day': True} if spec.get('stage_day') else {})}] if k == 'open' else [] if k == 'loop' else [shot_legacy(s, ln, spec, values, L) for s in ln.get('shots', [])]
         if ln.get('sfx'):
             sfx.append([mode, 0, ln['sfx']])
         if k == 'answer2':
@@ -603,8 +603,9 @@ def compile_b3(spec, values):
             opts = F['sep'].join(sc[:2]) + F['last'] + sc[2] + F['end']
             out_lines.append(mk('L09', 'choices', F['choices']))
             out_lines.append(dict(mk('L10', 'options', opts), tts=opts, shown=None, chunks=None, hold_after=.45, **({'target': 5.6} if L == 'ko' else {})))
-            a = F['answer'].format(L=letter, c=ch[ans])
-            out_lines.append(dict(mk('L11', 'answer', a, emphasis=ch[ans]), chunks=[a] if L == 'ko' and len(a) <= 14 else 'auto' if L != 'ko' else chunk_ko(a)))
+            said = spec['quiz'].get('answer_text') or ch[ans]  # answer_text: longer answer wording (ja001: 実刑 -> 実刑判決, whisper mishears a bare 実刑)
+            a = F['answer'].format(L=letter, c=said)
+            out_lines.append(dict(mk('L11', 'answer', a, emphasis=said), chunks=[a] if L == 'ko' and len(a) <= 14 else 'auto' if L != 'ko' else chunk_ko(a)))
         out_lines.append(mk(i, mode, ln['text'], ln, shots))
         if k == 'answer2':
             op = LIB['defaults']['opinion_shot']
@@ -619,9 +620,11 @@ def compile_b3(spec, values):
                stage=spec['stage'], cover_text=spec['cover'], defendant=spec['defendant'], choices=ch, correct=ans, answer=ch[ans],
                answer_label=c['court'], opinion=F['opinion'], option_offsets=[0.0, 0.33, 0.66], hook_text=spec['hook'], sfx=sfx, pops=pops,
                lines=out_lines, source_spec=f'episodes/specs/{spec["id"]}.json')
-    if L != 'ko':
+    if L == 'en':
         v, sp = KOKORO_VOICE[L]
         leg.update(engine='Kokoro-82M v1.0 (Apache-2.0, local, offline)', voice=v, kokoro_speeds=sp)
+    if L == 'ja':  # owner-adopted ja voice (ja001-ja003): VOICEVOX 冥鳴ひまり
+        leg.update(engine='VOICEVOX 0.26.1 (local engine), VOICEVOX:冥鳴ひまり', voice='冥鳴ひまり ノーマル (style 14)', vv_style=14, vv_speeds=[1.0, 1.05, 1.15, 1.25, 1.35])
     return leg
 
 
@@ -681,6 +684,11 @@ def check_b3(spec, values):
         have = nums_in(' '.join(q['text'] for q in sf['quotes']), L)
         if need - have:
             E.append(f'quiz.answer: the correct choice "{spec["quiz"]["choices"][spec["quiz"]["answer"]]}" has numbers {sorted(need - have)} not in the sentence quotes')
+    at = spec['quiz'].get('answer_text')
+    if at and spec['quiz']['choices'][spec['quiz']['answer']] not in at:
+        E.append(f'quiz.answer_text "{at}" must contain the correct choice "{spec["quiz"]["choices"][spec["quiz"]["answer"]]}"')
+    if spec.get('stage_day') and spec['stage'] != 'cash':
+        E.append('stage_day: only the cash stage has a day variant -> remove stage_day')
     used = {q['source'] for f in spec['facts'] for q in f['quotes']}
     if len(used) < 2:
         E.append('sources: quotes must come from at least 2 different sources')
@@ -748,6 +756,11 @@ def check_b3(spec, values):
                         E.append(f'{sw}: tally of {v.v}; the board fits 1-15 marks (3 groups of 5) -> use paper with the number instead')
                     if v.v not in nums_in(ln['text'], L):
                         E.append(f'{sw}: tally shows {v.v} but the line text does not say {v.v}')
+                    else:  # the tally must be on screen while its number is spoken (shots split the line evenly)
+                        pos = [m.start() / max(1, len(ln['text'])) for m in re.finditer(r'(?<![\d,])' + str(v.v) + r'(?![\d,])', ln['text'])]
+                        n = len(shots)
+                        if pos and not any(j / n - .15 <= x <= (j + 1) / n + .15 for x in pos):
+                            E.append(f'{sw}: tally of {v.v} is shot {j + 1} of {n} but "{v.v}" is said in another part of the line -> reorder the shots')
             # text fit (pixels of the B3Kit cards)
             D = LIB['defaults']
             if sc == 'bubble':
@@ -810,6 +823,32 @@ def check_b3(spec, values):
     if len(hist) >= 2 and hist[0][2] == hist[1][2] == spec['quiz']['answer']:
         E.append(f'quiz.answer: answer {"ABC"[spec["quiz"]["answer"]]} would be the 3rd in a row ({hist[1][0]}, {hist[0][0]}) -> reorder the choices')
     return E, W
+
+
+# Placeholder tokens that must never reach the screen (ja001: chunks "auto" left unexpanded rendered as "a/u", "t/o").
+PLACEHOLDERS = {'', 'auto', 'todo', 'tbd', 'tbc', 'xxx', 'xx', '...', '\u2026', '?', '??', '???', '-', 'placeholder', 'lorem', 'fixme', 'null', 'none'}
+SCREEN_KEYS = ('text', 'say', 'hook', 'cover', 'choices', 'emphasis', 'label', 'caption', 'title', 'shown', 'chunks', 'tts')
+
+
+def placeholder_text(obj, keys=SCREEN_KEYS, path='$'):
+    """errors for on-screen / spoken text equal to a placeholder token (or empty), and for chunks that are not yet a list"""
+    E = []
+    bad = lambda x: isinstance(x, str) and x.strip().lower() in PLACEHOLDERS  # noqa: E731
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            p = f'{path}.{k}'
+            if k == 'chunks' and isinstance(v, str):
+                E.append(f'{p} is "{v}", not a list of subtitle chunks -> run the chunk step (make_short.py compile / linebreak.py) or write the list')
+            elif k in keys and bad(v):
+                E.append(f'{p} is "{v}" (placeholder) -> write the real text')
+            elif k in keys and isinstance(v, list) and all(isinstance(x, str) for x in v):
+                E += [f'{p}[{i}] is "{x}" (placeholder) -> write the real text' for i, x in enumerate(v) if bad(x)]
+            else:
+                E += placeholder_text(v, keys, p)
+    elif isinstance(obj, list):
+        for i, v in enumerate(obj):
+            E += placeholder_text(v, keys, f'{path}[{i}]')
+    return E
 
 
 def desk_repeats(leg):

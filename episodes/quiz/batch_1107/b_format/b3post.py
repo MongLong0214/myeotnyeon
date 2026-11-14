@@ -19,6 +19,9 @@ def words(path):
     r = mlx_whisper.transcribe(str(path), path_or_hf_repo=str(M), language=intl.WL[L], word_timestamps=True, temperature=0, condition_on_previous_text=False, verbose=None)
     return [(w['word'], float(w['start'])) for s in r['segments'] for w in s.get('words', [])]
 subs = []; U = c['utterances']
+PH = {'', 'auto', 'todo', 'tbd', 'tbc', 'xxx', 'xx', '...', '\u2026', '?', '??', '???', '-', 'placeholder', 'lorem', 'fixme', 'null', 'none'}
+ph = [f"{u['id']} chunks {u['chunks']!r}" for u in U if isinstance(u.get('chunks'), str) or any(str(x).strip().lower() in PH for x in u.get('chunks') or [])]
+if ph: print('B3 cues FAIL placeholder subtitle text (expand chunks with linebreak.py, or write them): ' + '; '.join(ph)); sys.exit(1)
 for i, u in enumerate(U):
     ch = u.get('chunks')
     if not ch: continue
