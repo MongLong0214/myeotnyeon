@@ -539,6 +539,23 @@ RATE = {'ko': 6.4, 'en': 4.6, 'ja': 8.0}
 
 
 # ---------------------------------------------------------------- subtitle chunks (ko); en/ja use linebreak.py
+_NUM_HEAD = re.compile(r'\d[\d,.]*\s*(년|억|만|천|시간|분)$')
+
+
+def split_number(left, right):
+    """True when a break between left and right cuts one amount in two: '징역 1년' / '6개월' (zzs054 R8), '4억' / '5천만 원'"""
+    return bool(_NUM_HEAD.search(left.rstrip(' ,')) and re.match(r'\d', right.lstrip()))
+
+
+def repeated_shots(utterances):
+    """adjacent shots across the whole cut that would look the same (same scene and, for people, same look and face); zzs054 R6"""
+    seq = [(u['id'], sh) for u in utterances for sh in (u.get('shots') or [])]
+    key = lambda sh: (sh.get('s'), sh.get('look'), sh.get('expr'), sh.get('move'), sh.get('y'))  # noqa: E731
+    # props (paper, stamp, tally...) carry different text each time, so only people shots count
+    return [f'{a} -> {b}: {key(x)[0]}' + (f' {key(x)[1]}/{key(x)[2]}' if key(x)[1] else '')
+            for (a, x), (b, y) in zip(seq, seq[1:]) if x.get('look') and key(x) == key(y)]
+
+
 def chunk_ko(text, mx=12, mn=3):
     """One-line B3 cues: split after , . ? ! then balance each long piece at spaces; a break the Korean analyser
     rates FAIL is never chosen, REVIEW costs extra."""
@@ -564,6 +581,7 @@ def chunk_ko(text, mx=12, mn=3):
                 if j < n:
                     v = subtitle_ko.judge(' '.join(words[:j]), ' '.join(words[j:]))
                     c += 1e6 if v and v[0] == 'FAIL' else 60 if v else 0
+                    c += 1e6 if split_number(' '.join(words[:j]), ' '.join(words[j:])) else 0
                 if best[i] + c < best[j]:
                     best[j], prev[j] = best[i] + c, i
         segs, j = [], n
@@ -610,7 +628,7 @@ def confusable(a, b, pal=None, shirt_max=45, pants_max=45):
 # ---------------------------------------------------------------- B3: beats, compile, pre-render checks
 B3_ORDER = re.compile(r'^open hook guess twist (fact ){1,4}answer2 loop$')
 FIXED = {
-    'ko': dict(choices='실제 형량은?', answer='정답 {L}, {c}.', opinion_tts='가볍다 적당 무겁다?', opinion='이 형량,\n가볍다 / 적당 / 무겁다?', sep=', ', last=', ', end='.'),
+    'ko': dict(choices='실제 형량은?', answer='정답은 {L}, {c}.', opinion_tts='가볍다 적당 무겁다?', opinion='이 형량,\n가볍다 / 적당 / 무겁다?', sep=', ', last=', ', end='.'),
     'en': dict(choices='The sentence?', answer='Answer {L}. {c}.', opinion_tts='Too light, fair, or too harsh?', opinion='This sentence:\nToo light / Fair / Too harsh?', sep=', ', last=', or ', end='?'),
     'ja': dict(choices='判決は？', answer='正解は{L}、{c}。', opinion_tts='軽い、妥当、重い？', opinion='この判決、\n軽い / 妥当 / 重い？', sep='、', last='、それとも', end='？'),
 }
@@ -719,7 +737,7 @@ def compile_b3(spec, values):
             said = spec['quiz'].get('answer_text') or ch[ans]  # answer_text: longer answer wording (ja001: 実刑 -> 実刑判決, whisper mishears a bare 実刑)
             a = F['answer'].format(L=letter, c=said)
             ac = [a] if L == 'ko' and len(a) <= 14 else 'auto' if L != 'ko' else chunk_ko(a)
-            if isinstance(ac, list) and len(ac) > 1 and re.fullmatch(r'정답 \S+,', ac[0]) and len(ac[0]) + 1 + len(ac[1]) <= 14:  # longer: b3post joins the short cue as 2 lines  # never a standalone "정답 C," cue (0.27 s in q049)
+            if isinstance(ac, list) and len(ac) > 1 and re.fullmatch(r'정답은? \S+,', ac[0]) and len(ac[0]) + 1 + len(ac[1]) <= 14:  # longer: b3post joins the short cue as 2 lines  # never a standalone "정답 C," cue (0.27 s in q049)
                 ac = [ac[0] + ' ' + ac[1]] + ac[2:]
             out_lines.append(dict(mk('L11', 'answer', a, emphasis=said), chunks=ac))
         out_lines.append(mk(i, mode, ln['text'], ln, shots))
