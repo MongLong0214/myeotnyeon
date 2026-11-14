@@ -225,11 +225,6 @@
       "1분 만에",
       "그대로 쓰러짐"
      ]
-    },
-    {
-     "scene": "react",
-     "expr": "serious",
-     "move": "nod"
     }
    ],
    "actor": "hoodie"
@@ -242,7 +237,7 @@
    "shots": [
     {
      "scene": "react",
-     "expr": "shock",
+     "expr": "serious",
      "move": "nod"
     },
     {
