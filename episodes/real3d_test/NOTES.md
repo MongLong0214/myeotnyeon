@@ -53,3 +53,53 @@ Cycles is only slightly better here (softer bounce light on the face, hair), so 
 6. **AI video generation (out of this test):** text/image-to-video models reach near-photoreal faces and motion.
    - They need a paid API.
    - They carry a high risk of looking like real footage of a real case, so labels and a CEO policy decision come first.
+
+# Round 2 (원일: "안돼 더깎아") — src/scene_v2.py, src/retarget.py, src/composite_v2.sh
+
+Build: `blender -b --python src/scene_v2.py -- --video` then `src/composite_v2.sh` -> out/test_v2.mp4, out/sheet_v2.jpg.
+Licences of the mocap data: LICENSES.md (CMU: free for research and commercial use; acknowledgment text recorded).
+
+## What changed
+- **Mocap:** CMU BVH (cgspeed conversion, GitHub mirror una-dinosauria/cmu-mocap) retargeted by world-direction matching
+  (retarget.py: each MPFB bone aimed along its CMU bone; yaw from the hip line; hips from CMU root; per-frame foot re-grounding).
+  - 08_11 slow walk drives the walk-in.
+  - 22_18 "stares down, leans with hands on a high stool" is played backwards, so he leans into the counter with real weight shift.
+  - 76_11 "quick large steps backwards" drives the employee's startle.
+  - Hands are blended onto the door, the counter top and a defensive guard with a two-bone solve on top of the mocap.
+- **Faces:** MakeHuman expression unit targets (brow down, eye slit, nose elevation, mouth compression/depression for the
+  man; inner-brow up, eyes opened, mouth open/retraction for the employee) loaded under ARKit container names so MPFB
+  carries them to brows/lashes, and keyframed.
+- **Skin and eyes:** pore micro-bump and roughness variation on the SSS skin; glossy coated eyes.
+- **Hair:** particle strand hair was tried and dropped. On the deforming MPFB hair proxy the strand tips landed metres
+  away and blacked out frames. Instead the card texture is kept, darkened, with a light coat.
+- **Set:** about 240 labelled bottles with necks and caps, mirror, glow strips, whisky tumblers with ice and coasters, ice
+  bucket, ashtray, beer taps, stools, foot rail, "BAR 24" neon + blue tube, door with window. Noise roughness/bump on all big surfaces.
+- **Camera:**
+  - 35 mm follow (shot 1), 50 mm low push-in with a slam jolt (2a), 85 mm face (2b), 85 mm over the shoulder with rack focus (3).
+  - Handheld noise on the camera and target, motion blur, AgX, beam haze (light volume factor 3–4).
+  - Post: chromatic aberration, vignette, grain, 재연 label.
+
+## Cost
+EEVEE (64 samples, raytracing, high shadows, volumetrics, motion blur): **5.78 s/frame, 28.9 min per 10 s** (v1: 3.83).
+Retarget/pose ~70 s. A 30 s short is about 1.5 h. Cycles was not rerun (v1: 239 s/frame for a marginal gain).
+
+## Honest verdict (self-review at 100%)
+- **Before (v1):** stiff keyed poses, robot walk, NPC faces, empty set.
+- **After (v2):**
+  - The body now moves like a person: the walk, the shoulder sway and the lean with weight shift come from real capture.
+  - The bar reads as a real place: clutter, reflections, labelled bottles, beams.
+  - Shot 1 and the over-the-shoulder rack-focus shot are the strongest.
+- **Still not live-action. The biggest gap is the face.**
+  - The MPFB head is a low-detail game face.
+  - Expression units move the brows and mouth, but the result reads as an odd grimace, not menace. The employee's "fear" reads closer to a laugh (f230).
+  - The hair is still a card helmet.
+- **Other gaps:**
+  - The slamming hand rises partly out of the 50 mm frame and the impact is weak.
+  - Twist is not retargeted, so wrists and palms can look off.
+  - The 50 mm push-in shows the man too low behind the counter because the CMU lean was captured over a stool, not a bar.
+
+## Biggest remaining gap and what would close it
+- **Faces and hair.** The options:
+  - Scanned-quality heads with facial rigs and strand groom (MetaHuman in Unreal, or a paid Character Creator / scanned head).
+  - Or keep faces out of close-up: silhouette, back, hands, eyes in shadow.
+- **A real slam:** a dedicated mocap or keyed hand-acting pass framed for it, roughly half a day.
