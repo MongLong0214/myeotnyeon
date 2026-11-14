@@ -13,7 +13,7 @@
   "court": "부산지법",
   "instance": "심급 미표기",
   "finality": "항소 미확인",
-  "verdict_date": "2026-11-11",
+  "verdict_date": "unknown",
   "sentence_fact": "F4"
  },
  "sources": [
@@ -127,7 +127,7 @@
    "quotes": [
     {
      "source": "S1",
-     "text": "40대 A씨에게 징역 3년을 선고했다."
+     "text": "부산지법 형사5부(부장판사 김현순)는 특정경제범죄 가중처벌 등에 관한 법률 위반(횡령), 업무상횡령, 사문서위조 등 혐의로 기소된 40대 A씨에게 징역 3년을 선고했다."
     },
     {
      "source": "S2",

@@ -4,7 +4,7 @@ Goal: one case that passes policy, with 2+ sources and verbatim quotes saved loc
 and `facts` blocks of `episodes/specs/<id>.json` plus `episodes/specs/<id>.sources/S*.txt`.
 
 ## Commands
-1. `python3 factory/topic_radar.py report --top 15` → pick the top row that is **not** excluded.
+1. `python3 factory/topic_radar.py report --scan "$(ls -t research/topic_radar/scan_*.json | head -1)" --top 15` (the newest scan; `report` fails without `--scan`) → pick the top row that is **not** excluded.
 2. Find 2-3 news articles on the verdict (search the case name + 판결/징역/sentenced).
 3. Write `sources` (S1..S3: outlet, url, published) into a new spec `episodes/specs/<id>.json` copied from a golden spec in `factory/specs/golden/` (q044 ko, en001 en, ja001 ja, bc001 animal).
 4. `.venv/bin/python factory/make_short.py validate episodes/specs/<id>.json` — it fetches every URL into `<id>.sources/`.

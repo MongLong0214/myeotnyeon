@@ -7,11 +7,16 @@ Copy the closest golden spec from `factory/specs/golden/` and change it: `q044.j
 
 ## Fill in this order
 1. `stage`: run `.venv/bin/python factory/make_short.py stages --tags money,bank --channel myeotnyeon`; take the top
-   match that is not marked "previous episode". `defendant`: a look from the stage's chars (or any look in the schema).
-2. `quiz`: 3 choices, `answer` = index of the real sentence (validate rejects a 3rd same answer in a row: reorder).
+   match that is not marked "previous episode". The open line or its fact must match the stage tags. `stage_day: true`
+   only with the `cash` stage (day variant). `defendant`: a look from the stage's chars (or any look in the schema).
+2. `quiz`: 3 choices, `answer` = index of the real sentence (validate rejects a 3rd same answer in a row: reorder; not in
+   `result_first`). The correct choice must use the sentence type, number and unit of the `sentence_fact` quotes.
+   `answer_text` (optional) = a longer answer wording that contains the correct choice (ja001: `実刑` → `実刑判決`).
+   `format: "result_first"` (optional): no quiz board; `hook` = the sentence outcome, 1-3 shots per line, and write
+   `pinned` (one-line factual summary for the pinned comment).
 3. `lines` — exactly this beat order: `open, hook, guess, twist, fact (1-4), answer2, loop`.
    - `text` = the subtitle, numbers as digits (`14억`, `12번`, `30 days`). Do not write `say`; the builder makes the spoken form.
-   - `fact` = the fact id the line comes from. Every number in `text` must appear in that fact's quotes.
+   - `fact` = the fact id the line comes from. Every number in `text` must appear in that fact's quotes with the same unit (the `claim` does not count).
    - `shots`: `open` and `loop` have none. Others 1-2 shots, at most ~2.6 s of speech per shot.
      `react`/`cell` show the line `actor` (default the defendant); set `look` + `"other": true` only for someone else.
      Cards (`paper`, `bubble`, `stamp`, `phone`) must reuse words of the line; `tally.count` and `calendar.date` name a value (`F3.count`, `F1.start`).
@@ -19,8 +24,9 @@ Copy the closest golden spec from `factory/specs/golden/` and change it: `q044.j
    - The builder adds choices, options, answer and the opinion question; do not write them.
 4. `pops` (number pop-ups): `big`/`small` are templates with **no digits**; numbers come from `vars`:
    `F2.loan`, `F2.loan - F2.request`, `span(F1.start, F1.end)`, `months(F4.sentence)`, `days(...)`, `hours(...)`.
-5. `hook` (2 short lines), `cover` (≤2 lines, `\n`), `title` (ko ≤45 chars), `description` (facts only; the builder
-   adds finality, disclaimer, TTS credit, hashtags, sources), `hashtags` (3-6).
+5. `hook` (2 short lines), `cover` (≤2 lines, `\n`), `title` (ko ≤30 chars, ends with `몇 년?` / `몇 년 나왔을까?` / `형량은?`,
+   no 쟁점/어떤 형/최후), `description` (facts only; the builder adds finality, disclaimer, TTS credit, hashtags, sources),
+   `hashtags` (3-6). Numbers in title, description, hook and cover must be in a fact quote.
 
 ## Never do
 - No free TSX, no new stage names, no colours, sizes or coordinates: they are computed.
