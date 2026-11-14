@@ -21,7 +21,7 @@ const P3:React.FC<WhoP>=(o)=>{const L=React.useContext(LookCtx);if(!L.on)return 
  const base=(r:any,f:number)=>{r.hands=[[-78,-118],[78,-118]];o.pose?.(r,f);};
  if(L.v2)return <Actor2 look={o.look} x={o.x} y={o.y} s={o.s} expr={o.expr} eye={o.eye} ik={o.ik} pose={base} light={L.light} seed={Math.round((o.phase??0)*7)} weight={4} talk={o.talk?L.track2:undefined} springs={{props:null}} shade={o.s<2}/>;
  return <Actor look={o.look} x={o.x} y={o.y} s={o.s} expr={o.expr} eye={o.eye} ik={o.ik} pose={base} light={L.light} seed={Math.round((o.phase??0)*7)} weight={4} talk={o.talk?L.track:undefined} springs={{props:null}}/>;};
-const LIGHT_OF:Record<string,LightKey>={holiday:'homeNight',yard:'nightStreet',pledge:'court',factory:'street',bank:'court',scan:'homeNight',voucher:'homeNight',busargue:'court',glare:'nightStreet',printshop:'homeNight',receipt:'courtDark',salt:'street',saltwork:'street',bus:'court',cab:'nightStreet',soju:'nightStreet',chase:'nightStreet',forge:'homeNight',flee:'nightStreet',plane:'street',bb:'street',dog:'cell',kettle:'homeNight',phonecall:'courtDark',fire:'street',helmets:'courtDark',taxi:'nightStreet',deal:'street',kick:'nightStreet',motel:'homeNight',trip:'nightStreet',river:'nightStreet',cell:'cell',tv:'cell',judge:'courtDark',prosecutor:'court',react:'street',memorial:'street',cctv:'nightStreet',bar:'homeNight'};
+const LIGHT_OF:Record<string,LightKey>={holiday:'homeNight',yard:'nightStreet',pledge:'court',factory:'street',bank:'court',scan:'homeNight',voucher:'homeNight',busargue:'court',glare:'nightStreet',printshop:'homeNight',receipt:'courtDark',salt:'street',saltwork:'street',bus:'court',cab:'nightStreet',soju:'nightStreet',chase:'nightStreet',forge:'homeNight',flee:'nightStreet',plane:'street',bb:'street',dog:'cell',kettle:'homeNight',phonecall:'courtDark',fire:'street',helmets:'courtDark',taxi:'nightStreet',deal:'court',kick:'nightStreet',motel:'homeNight',trip:'nightStreet',river:'nightStreet',cell:'cell',tv:'cell',judge:'courtDark',prosecutor:'court',react:'street',memorial:'street',cctv:'nightStreet',bar:'homeNight'};
 import {MemorialShot} from './Q021';
 import {Car,WHEEL,DRIVER,driverPose,Street,Watch} from './Q023';
 
@@ -44,7 +44,7 @@ const Cafe:React.FC=()=><AbsoluteFill style={{background:'#C9B79A'}}><svg width=
 </svg></AbsoluteFill>;
 const ENV=(x:number,y:number,r:number)=><g transform={`translate(${x} ${y}) rotate(${r})`} {...S} strokeWidth={6}><path d="M-80 -50H80V50H-80Z" fill="#F4EBD3"/><path d="M-80 -50L0 10L80 -50" fill="none"/><path d="M-30 20H30" stroke="#5E8C5A" strokeWidth={10}/></g>;
 export const DealStage:React.FC<{s:number}>=({s})=>{
- const f=useCurrentFrame(),e=clamp01((s+40)/80),ex=820-480*e,ey=1010-90*Math.sin(Math.PI*e),talk=Math.sin(f*.5);
+ const f=useCurrentFrame(),e=clamp01((s+40)/80),ex=820-420*e,ey=1185-40*Math.sin(Math.PI*e),talk=Math.sin(f*.5);
  return <AbsoluteFill style={{overflow:'hidden'}}><AbsoluteFill style={{transform:`scale(${1.06+.02*Math.sin(f*.05)}) translate(${8*Math.sin(f*.04)}px,0)`,transformOrigin:'50% 45%'}}><Cafe/>
   <P3 look="granny" x={290} y={1620} s={1.45} expr="smug" talk phase={.3} eye={[12,2]} pose={(r)=>{r.hands=[[90,-330+20*talk],[150+60*e,-300]];r.handProps=[{pose:'point'},{pose:'open'}];r.head=3*talk;}}/>
   <P3 look="passenger" x={820} y={1640} s={1.42} expr="normal" phase={.7} eye={[-12,2]} pose={(r)=>{r.hands=[[-130-60*(1-e),-300],[60,-160]];r.handProps=[{pose:'open'},{pose:'relaxed'}];r.head=-2;}}/>
