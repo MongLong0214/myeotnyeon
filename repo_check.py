@@ -94,7 +94,8 @@ def findings(data, path=None):
         _, after = rest.split(END, 1)
         text = before + after
     hits = {k for k, pat in COMPILED.items() if pat.search(text)}
-    if any(not PLACEHOLDER.search(m.group(1)) for pattern in (ASSIGN, UNQUOTED)
+    # a value with whitespace is a message or expression, not a secret (owner 11-14 loosening)
+    if any(not PLACEHOLDER.search(m.group(1)) and not re.search(r'\s', m.group(1)) for pattern in (ASSIGN, UNQUOTED)
            for m in pattern.finditer(text)):
         hits.add('credential-assignment')
     for match in (TOKEN.finditer(citation_urls_removed(text, path)) if ENTROPY_RULE else ()):
