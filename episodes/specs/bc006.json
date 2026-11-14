@@ -135,13 +135,13 @@
   "voice": "af_bella",
   "stats": [
    {
-    "label": "MAX WEIGHT",
+    "label": "TOP WEIGHT",
     "a": "F1.weight",
     "b": "F2.weight",
     "win": "a"
    },
    {
-    "label": "MAX HEIGHT",
+    "label": "TOP HEIGHT",
     "a": "F1.height",
     "b": "F2.height",
     "win": "a"
@@ -155,8 +155,8 @@
   "verdict": {
    "note": "HYPOTHETICAL · RECORD-SIZE BULL",
    "note2": "MOSTLY YOUNG MALES IN MUSTH",
-   "pop1": "ELEPHANT > WHITE RHINO",
-   "pop2": "ELEPHANTS KILLED RHINOS, 1991-2001"
+   "pop1": "HEAVIER RECORD: ELEPHANT",
+   "pop2": "IN ONE PARK, 1991-2001"
   }
  },
  "lines": [
