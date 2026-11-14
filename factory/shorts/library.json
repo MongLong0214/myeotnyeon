@@ -828,6 +828,92 @@
     "投稿",
     "ネット"
    ]
+  },
+  "drink": {
+   "ko": [
+    "마시",
+    "술",
+    "음주",
+    "원샷",
+    "양주",
+    "소주"
+   ],
+   "en": [
+    "drink",
+    "drank",
+    "shot"
+   ],
+   "ja": [
+    "飲",
+    "酒"
+   ]
+  },
+  "bar": {
+   "ko": [
+    "주점",
+    "술집",
+    "유흥"
+   ],
+   "en": [
+    "bar",
+    "pub",
+    "club"
+   ],
+   "ja": [
+    "バー",
+    "居酒屋",
+    "スナック"
+   ]
+  },
+  "party": {
+   "ko": [
+    "파티",
+    "생일",
+    "회식",
+    "모임"
+   ],
+   "en": [
+    "party",
+    "birthday"
+   ],
+   "ja": [
+    "パーティー",
+    "誕生日",
+    "宴会"
+   ]
+  },
+  "bet": {
+   "ko": [
+    "내기",
+    "도박",
+    "베팅"
+   ],
+   "en": [
+    "bet",
+    "wager",
+    "dare"
+   ],
+   "ja": [
+    "賭け",
+    "賭博"
+   ]
+  },
+  "alcohol": {
+   "ko": [
+    "알코올",
+    "혈중",
+    "만취",
+    "중독"
+   ],
+   "en": [
+    "alcohol",
+    "drunk",
+    "intoxicat"
+   ],
+   "ja": [
+    "アルコール",
+    "泥酔"
+   ]
   }
  },
  "defaults": {
@@ -946,13 +1032,29 @@
   },
   "aliases": {
    "_about": "multi-word names a caption must never split (lower case)",
-   "polar": ["polar bear"],
-   "shark": ["great white shark", "white shark"],
-   "badger": ["honey badger"],
-   "cobra": ["king cobra"],
-   "rhino": ["white rhino"],
-   "croc": ["nile crocodile", "nile croc"],
-   "orca": ["killer whale"]
+   "polar": [
+    "polar bear"
+   ],
+   "shark": [
+    "great white shark",
+    "white shark"
+   ],
+   "badger": [
+    "honey badger"
+   ],
+   "cobra": [
+    "king cobra"
+   ],
+   "rhino": [
+    "white rhino"
+   ],
+   "croc": [
+    "nile crocodile",
+    "nile croc"
+   ],
+   "orca": [
+    "killer whale"
+   ]
   },
   "pace": "v2 (2026-11-14 reference study): narration >= 3.4 words/s with no gaps, 1-3 word captions, stats <= 2 s each on action, one verdict line"
  }
