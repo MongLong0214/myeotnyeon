@@ -225,7 +225,7 @@ const Swimmer:React.FC<{k:'orca'|'shark';p:PX;t:number}>=({k,p,t})=>{
 
 // ---------------- generic heavy quadruped: elephant, rhino, hippo, crocodile ----------------
 type QK='elephant'|'rhino'|'hippo'|'croc';
-type QC={tone:Tone;far:Tone;HP:Pt;SH:Pt;NB:Pt;torso:string;lf:[number,number,number,number];lh:[number,number,number,number];ankle:number;step:number;lift:number;gait:number;rearA:number;crouchY:number;head0:number;foot:'paw'|'toe';head:Pt;
+type QC={legUp?:number;tone:Tone;far:Tone;HP:Pt;SH:Pt;NB:Pt;torso:string;lf:[number,number,number,number];lh:[number,number,number,number];ankle:number;step:number;lift:number;gait:number;rearA:number;crouchY:number;head0:number;foot:'paw'|'toe';head:Pt;
  kids:React.ReactNode;back:(p:PX,t:number)=>React.ReactNode;face:(p:PX,t:number)=>React.ReactNode};
 const EL:Tone={base:'#A3A8B8',shade:'#6E7389',rim:'#D3D8E2'},ELF:Tone={base:'#7C8196',shade:'#62677B',rim:'#8A8FA3'};
 const RH:Tone={base:'#B3ADA2',shade:'#7C766D',rim:'#DCD8CF'},RHF:Tone={base:'#8C867C',shade:'#6F6A62',rim:'#989288'};
@@ -263,7 +263,7 @@ const QUAD:Record<QK,QC>={
     {p.grit>.5&&p.jaw<.3&&<path d="M150 92H244" stroke={INK} strokeWidth={9} {...R}/>}
     <Eye2 x={112} y={-40} r={15} p={p} t={t} iris="#4A3020" skin={RH.base}/>{p.sweat>.5&&<Drop x={10} y={-170} t={t}/>}
    </g>;}},
- hippo:{tone:HI,far:HIF,HP:[-200,-175],SH:[170,-180],NB:[225,-315],lf:[88,84,112,98],lh:[88,84,124,102],ankle:34,step:80,lift:44,gait:.7,rearA:30,crouchY:36,head0:4,foot:'toe',head:[130,-30],
+ hippo:{legUp:.3,tone:HI,far:HIF,HP:[-200,-175],SH:[170,-180],NB:[225,-315],lf:[88,84,112,98],lh:[88,84,124,102],ankle:34,step:80,lift:44,gait:.7,rearA:12,crouchY:36,head0:4,foot:'toe',head:[130,-30],
   torso:'M-310 -230C-320 -360 -210 -420 -60 -415C60 -412 180 -420 250 -370C292 -330 292 -230 252 -170C200 -130 60 -120 -80 -122C-200 -124 -290 -150 -310 -230Z',
   kids:<><path d="M300 -210C200 -150 0 -140 -320 -170L-320 -90L300 -90Z" fill="#E2B0AC" opacity={.6}/>{fold('M110 -416C76 -350 84 -250 130 -180M-130 -412C-86 -350 -94 -250 -150 -176M-20 -160q22 12 46 0','#5E4758')}</>,
   back:(p,t)=><path d={`M-306 -290q-36 14 -${34+8*Math.sin(t*.2)} 60`} stroke={INK} strokeWidth={24} fill="none" {...R}/>,
@@ -305,7 +305,7 @@ const Quadruped:React.FC<{k:QK;p:PX;t:number}>=({k,p,t})=>{
  const gf=(bx:number,phase:number):Pt=>[bx+q.step*s*Math.cos(ph+phase),-q.ankle-q.lift*s*Math.max(0,Math.sin(ph+phase))];
  const up=(o:Pt,deg:number):Pt=>[o[0]+fl*Math.cos(rad(deg)),o[1]+fl*Math.sin(rad(deg))];
  const dxF=q.lf[2]*.5,shF:Pt=[sh[0]+dxF,sh[1]+2],hipF:Pt=[hip[0]+dxF,hip[1]+2],th=mix(40,66,sw)-(1-r)*0;
- const rest=q.SH[0]+12,fN=mixP(gf(rest+(sh[0]-q.SH[0])*.5,0),up(sh,th),r),fF=mixP(gf(rest+dxF+(sh[0]-q.SH[0])*.5,2),up(shF,th-22),r),hN=gf(hip[0]-8,3.3),hF=gf(hipF[0],4.6);
+ const rest=q.SH[0]+12,fN=mixP(gf(rest+(sh[0]-q.SH[0])*.5,0),up(sh,th),r*(q.legUp??1)),fF=mixP(gf(rest+dxF+(sh[0]-q.SH[0])*.5,2),up(shF,th-22),r*(q.legUp??1)),hN=gf(hip[0]-8,3.3),hF=gf(hipF[0],4.6);
  const tg=`translate(${X.hp[0]} ${X.hp[1]}) rotate(${X.A}) translate(${-q.HP[0]} ${-q.HP[1]})`,hg=`translate(${X.nb[0]} ${X.nb[1]}) rotate(${X.ha})`,air=(f:Pt)=>Math.max(0,Math.min(1,(-q.ankle-f[1])/50));
  const leg=(a:Pt,f:Pt,L:[number,number,number,number],bend:number,tone:Tone,k2=1)=><PawLeg a={a} f={f} l1={L[0]} l2={L[1]} bend={bend} w1={L[2]*k2} w2={L[3]*k2} tone={tone} air={air(f)} foot={q.foot}/>;
  return <g>

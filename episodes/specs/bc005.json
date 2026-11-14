@@ -44,10 +44,6 @@
     {
      "source": "S2",
      "text": "can reach a maximum size of about 20 feet and can weigh up to 1,650 pounds"
-    },
-    {
-     "source": "S1",
-     "text": "Males can reach lengths of 10.8 to 16.5 feet"
     }
    ],
    "values": {
@@ -86,6 +82,21 @@
      "text": "will attack almost anything unfortunate enough to cross its path, including zebras, small hippos, porcupines, birds"
     }
    ]
+  },
+  {
+   "id": "F6",
+   "claim": "Male hippos reach up to 16.5 feet; Nile crocodiles reach about 20 feet at most.",
+   "quotes": [
+    {
+     "source": "S1",
+     "text": "Males can reach lengths of 10.8 to 16.5 feet, and weigh up to 9,920 pounds"
+    },
+    {
+     "source": "S2",
+     "text": "can reach a maximum size of about 20 feet and can weigh up to 1,650 pounds"
+    }
+   ],
+   "values": {}
   }
  ],
  "title": "Hippo vs Nile Crocodile — Who Wins?",
@@ -142,8 +153,8 @@
   },
   {
    "beat": "stat",
-   "text": "Up to 16.5 feet vs about 20 feet!",
-   "fact": "F2"
+   "text": "Hippo: up to 16.5 feet! Croc: about 20!",
+   "fact": "F6"
   },
   {
    "beat": "stat",
