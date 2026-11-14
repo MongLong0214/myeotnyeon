@@ -894,6 +894,9 @@ def check_b3(spec, values):
                      f'stages that match: {", ".join(stages_for(hay0, L)) or "none (ask the coordinator)"}')
     if spec.get('stage_day') and spec['stage'] != 'cash':
         E.append('stage_day: only the cash stage has a day variant -> remove stage_day')
+    want = next((c.get('spec_format') for c in json.loads((ROOT / 'factory/channels/registry.json').read_text())['channels'] if c['key'] == spec['channel']), None)
+    if want and spec.get('format', 'quiz') != want:
+        E.append(f'format: channel {spec["channel"]} requires "format": "{want}" (registry spec_format; owner 11-14: no quiz board, no comment prompt) -> set it and follow SPEC.md for that format')
     # result_first (format B, owner A/B test 11-14): the sentence is on frame 0 on purpose, so gap A does not apply; B and C still do
     E += (early_reveal(spec) if spec.get('format', 'quiz') == 'quiz' else []) + (choice_fit_ko(spec) if L == 'ko' else [])
     used = {q['source'] for f in spec['facts'] for q in f['quotes']}

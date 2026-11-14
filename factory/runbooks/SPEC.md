@@ -12,7 +12,7 @@ Copy the closest golden spec from `factory/specs/golden/` and change it: `q044.j
 2. `quiz`: 3 choices, `answer` = index of the real sentence (validate rejects a 3rd same answer in a row: reorder; not in
    `result_first`). The correct choice must use the sentence type, number and unit of the `sentence_fact` quotes.
    `answer_text` (optional) = a longer answer wording that contains the correct choice (ja001: `実刑` → `実刑判決`).
-   `format: "result_first"` (optional): no quiz board; `hook` = the sentence outcome, 1-3 shots per line, and write
+   `format: "result_first"` (required when the channel has `spec_format: "result_first"` in factory/channels/registry.json — myeotnyeon does; skip `quiz` then): no quiz board; `hook` = the sentence outcome, 1-3 shots per line, and write
    `pinned` (one-line factual summary for the pinned comment).
 3. `lines` — exactly this beat order: `open, hook, guess, twist, fact (1-4), answer2, loop`.
    - `text` = the subtitle, numbers as digits (`14억`, `12번`, `30 days`). Do not write `say`; the builder makes the spoken form.
