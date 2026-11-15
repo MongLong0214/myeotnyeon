@@ -960,7 +960,8 @@
          "court",
          "cell",
          "gate",
-         "saltfarm"
+         "saltfarm",
+         "storehouse"
         ]
        },
        "action": {

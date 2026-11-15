@@ -206,7 +206,7 @@
     },
     {
      "scene": "act",
-     "set": "saltfarm",
+     "set": "storehouse",
      "action": "hang",
      "cam": "low",
      "who": "attacker",
@@ -215,7 +215,7 @@
     },
     {
      "scene": "act",
-     "set": "saltfarm",
+     "set": "storehouse",
      "action": "flinchl",
      "cam": "wide",
      "who": "hoodie"
@@ -239,7 +239,7 @@
     },
     {
      "scene": "act",
-     "set": "saltfarm",
+     "set": "storehouse",
      "action": "flinchr",
      "cam": "dutch",
      "who": "hoodie"
@@ -285,18 +285,19 @@
     },
     {
      "scene": "act",
-     "set": "saltfarm",
-     "action": "wanderr",
-     "cam": "wide",
-     "who": "hoodie",
-     "night": true
+     "set": "storehouse",
+     "action": "wander",
+     "cam": "low",
+     "who": "hoodie"
     },
     {
      "scene": "act",
      "set": "saltfarm",
-     "action": "wander",
-     "cam": "pov",
-     "who": "hoodie"
+     "action": "call",
+     "cam": "wide",
+     "who": "passenger",
+     "other": "hoodie",
+     "night": true
     }
    ]
   },
