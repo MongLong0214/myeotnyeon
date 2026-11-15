@@ -704,14 +704,14 @@ def shot_legacy(sh, ln, spec, values, L):
         return {'s': 'story', 'story': spec['id'], 'scene': sh['place'], 'cut': sh['cut'], **({'crop': sh['crop']} if sh.get('crop') else {})}
     if s == 'act':  # reenactment act (library "acts", look/v2/Acts.tsx): carries its own set, light and camera
         if sh.get('set'):  # kit shot: set x action x cam (look/v2/Kit3.tsx)
-            out = {'s': 'act', 'kit': True, **{k: sh[k] for k in ('set', 'action', 'cam', 'other', 'item', 'label', 'night') if k in sh}}
+            out = {'s': 'act', 'kit': True, **{k: sh[k] for k in ('set', 'action', 'cam', 'other', 'item', 'label', 'night', 'crop') if k in sh}}
             out['who'] = sh.get('who') or ln.get('actor') or spec['defendant']
-            if sh['action'] == 'sentence':
+            if sh['action'] == 'sentence' and ln.get('beat') != 'answer2':  # answer2 already carries the AnswerHeader (court + sentence): a second verdict text would double it (q055/q056 11-16)
                 ch, ans, _ = quiz_of(spec)
                 out['text'] = ch[ans]
             return out
         out = {'s': 'act', 'act': sh['act']}
-        if sh['act'] == 'gavel':
+        if sh['act'] == 'gavel' and ln.get('beat') != 'answer2':
             ch, ans, _ = quiz_of(spec)
             out['text'] = ch[ans]
         if sh.get('label'):

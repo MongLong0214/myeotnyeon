@@ -150,27 +150,21 @@
     {
      "scene": "act",
      "set": "road",
-     "action": "pullaway",
+     "action": "drag",
      "cam": "wide",
      "who": "hoodie",
-     "other": "cop"
-    },
-    {
-     "scene": "act",
-     "set": "street",
-     "action": "windowin",
-     "cam": "push",
-     "who": "hoodie",
-     "other": "cop"
+     "other": "cop",
+     "night": true,
+     "crop": "exit"
     },
     {
      "scene": "act",
      "set": "road",
-     "action": "pullaway",
-     "cam": "low",
+     "action": "windowin",
+     "cam": "dutch",
      "who": "hoodie",
      "other": "cop",
-     "night": true
+     "night": false
     }
    ]
   },
@@ -183,18 +177,26 @@
     {
      "scene": "act",
      "set": "road",
-     "action": "wheel",
-     "cam": "close",
+     "action": "cruise",
+     "cam": "wide",
      "who": "hoodie",
      "night": false
     },
     {
      "scene": "act",
      "set": "road",
-     "action": "wheel",
+     "action": "cruise",
      "cam": "low",
      "who": "hoodie",
      "night": true
+    },
+    {
+     "scene": "act",
+     "set": "road",
+     "action": "cruisex",
+     "cam": "wide",
+     "who": "hoodie",
+     "night": false
     }
    ]
   },
@@ -242,7 +244,7 @@
      "scene": "act",
      "set": "road",
      "action": "windowin",
-     "cam": "dutch",
+     "cam": "push",
      "who": "hoodie",
      "other": "cop",
      "night": true
@@ -267,11 +269,12 @@
     {
      "scene": "act",
      "set": "road",
-     "action": "tumble",
+     "action": "drag",
      "cam": "low",
      "who": "hoodie",
      "other": "cop",
-     "night": true
+     "night": false,
+     "crop": "exit"
     }
    ]
   },
