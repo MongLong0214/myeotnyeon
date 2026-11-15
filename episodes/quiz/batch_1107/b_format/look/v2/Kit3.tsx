@@ -128,7 +128,7 @@ export const ACTIONS:Record<string,ActionFn>={
  sentence:(c)=>{const k=at(c,.45),GAV=<g stroke={INK} strokeWidth={5}><rect x={-8} y={-10} width={16} height={110} fill="#8A5A2A"/><rect x={-60} y={-50} width={120} height={46} rx={10} fill="#6A3E1E"/></g>;
   const j=base('judge',540,c.light,{y:1500,s:1.3,expr:ff=>ff-c.t0<k?'serious':'angry',springs:{hands:null,props:null},eye:[0,6],pose:(r,ff)=>{const s=ff-c.t0,up=kf(s,[[0,0],[k-6,1]]),dn=s>=k?1:0;r.hands=[[-78,-160],[160,-260-220*up*(1-dn)+40*dn]];r.handProps=[hand(0,'relaxed'),hand(1,'grip',GAV,dn?-80:-20+30*up)];}});
   const tx=c.tt<k?0:1+.25*Math.exp(-(c.tt-k)/3);
-  return {actors:[j],front:<SV><path d="M-200 1360H1280V2100H-200Z" fill="#5A3A22" strokeWidth={10}/><path d="M-200 1400H1280" stroke="#7A5434" strokeWidth={12}/></SV>,hits:[[c.t0+k,22]],focus:[700,1200],key:k,impact:k,
+  return {actors:[j],front:<SV><path d="M-200 1360H1280V2100H-200Z" fill="#5A3A22" strokeWidth={10}/><path d="M-200 1400H1280" stroke="#7A5434" strokeWidth={12}/></SV>,hits:[[c.t0+k,22]],focus:[700,1200],key:k,
    over:tx>0&&c.text?<div style={{...type,position:'absolute',left:40,top:200,width:1000,zIndex:22,transform:`scale(${tx})`,transformOrigin:'50% 70%'}}><div style={{fontSize:Math.min(200,Math.floor(1900/Math.max(1,c.text.length))),color:'#FFE14D',WebkitTextStroke:`18px ${INK}`,paintOrder:'stroke fill'}}>{c.text}</div></div>:undefined};},
  jailed:(c)=>{const k=at(c,.35),sl=kf(c.tt,[[0,0],[k,1]]),o=base(c.A,540,c.light,{s:1.25,y:1620,expr:'tired',eye:[0,6],breath:1.6,pose:(r)=>{r.hands=[[-70,-120],[70,-120]];r.handProps=[hand(0,'relaxed'),hand(1,'relaxed')];r.head=-5;}});
   return {actors:[o],front:<ForeBars xs={[180,360,540,720,900].map(x=>x-1100*(1-sl))}/>,hits:[[c.t0+k,20]],focus:[540,1050],key:k,
@@ -141,9 +141,9 @@ export const CAMS:Record<string,(c:Ctx,b:Blk)=>Cam>={
  wide:(c,b)=>mkCam({zoom:1.02+.04*clamp01(c.tt/c.dur),x:30*Math.sin(c.tt*.03)},c.f,b.hits,1,3),
  push:(c,b)=>mkCam({zoom:slowPush(c.f,c.t0,c.dur,.14)*1.02,x:(b.focus[0]-540)*.25*clamp01(c.tt/c.dur),y:(b.focus[1]-960)*.2*clamp01(c.tt/c.dur)},c.f,b.hits,.8,4),
  low:(c,b)=>mkCam({zoom:1.12+.04*clamp01(c.tt/c.dur),y:140,rot:dutch(c.f,c.t0,c.dur,-2.5)},c.f,b.hits,1,5),
- close:(c,b)=>mkCam({zoom:1.38+.06*clamp01(c.tt/c.dur),x:(b.focus[0]-540)*.7,y:-120},c.f,b.hits,.8,6),
+ close:(c,b)=>mkCam({zoom:1.38+.06*clamp01(c.tt/c.dur),x:(b.focus[0]-540)*.7,y:90},c.f,b.hits,.8,6), // screen_y = 960 + zoom*(Y-960-y): y>0 lifts heads clear of the subtitle band
  snap:(c,b)=>{const s=snapZoom(c.f,c.t0+b.key,1.18,b.focus);return mkCam({zoom:s.zoom*1.03,x:s.x,y:s.y,rot:dutch(c.f,c.t0+b.key,4,2.5)},c.f,b.hits,1,7);},
- whip:(c,b)=>{const [xa,xb]=b.pair??[300,780],w=whipBetween(c.f,c.t0+Math.round(c.dur*.45),6,(xa-540)*.8,(xb-540)*.8);return mkCam({zoom:1.25,x:c.tt<c.dur*.45?(xa-540)*.8:w.x,blurX:w.blurX},c.f,b.hits,1,8);},
+ whip:(c,b)=>{const [xa,xb]=b.pair??[300,780],w=whipBetween(c.f,c.t0+Math.round(c.dur*.45),6,(xa-540)*.8,(xb-540)*.8);return mkCam({zoom:1.25,y:60,x:c.tt<c.dur*.45?(xa-540)*.8:w.x,blurX:w.blurX},c.f,b.hits,1,8);},
  pov:(c,b)=>mkCam({zoom:1.22-.12*clamp01(c.tt/c.dur),x:-90+60*clamp01(c.tt/c.dur),focus:1,focusAmt:20},c.f,b.hits,.8,9),
  dutch:(c,b)=>mkCam({zoom:slowPush(c.f,c.t0,c.dur,.1)*1.05,rot:-5},c.f,b.hits,1,2),
 };

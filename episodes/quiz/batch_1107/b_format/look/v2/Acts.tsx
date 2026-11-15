@@ -204,7 +204,7 @@ export const ActGavel:React.FC<ActP>=({t,dur,p})=>{
   pose:(r,ff)=>{const s=ff-t0,up=kf(s,[[0,0],[hit-6,1]]),dn=s>=hit?1:0;r.hands=[[-78,-160],[160,-260-220*up*(1-dn)+40*dn]];r.handProps=[hand(0,'relaxed'),hand(1,'grip',GAV,dn?-80:-20+30*up)];r.torso+=3*dn;}};
  const sz=snapZoom(f,t0+hit,1.12,[700,1200]),c=cam({x:sz.x,y:sz.y+80,zoom:sz.zoom*1.04,rot:dutch(f,t0+hit,5,-2)},f,[[t0+hit,22]],1,7);
  const txt=tt<hit?0:1+.25*Math.exp(-(tt-hit)/3);
- return <AbsoluteFill style={{overflow:'hidden'}}><Stage cam={c} light="courtDark" impact={tt-hit}>
+ return <AbsoluteFill style={{overflow:'hidden'}}><Stage cam={c} light="courtDark">
   <Layer depth={.86}><CourtWall/></Layer>
   <Layer depth={1}><Actor2 {...j}/><SV><path d="M-200 1360H1280V2100H-200Z" fill="#5A3A22" strokeWidth={10}/><path d="M-200 1400H1280" stroke="#7A5434" strokeWidth={12}/>
    <g transform="translate(540 1680)"><path d="M-200 0H200" stroke={GOLD} strokeWidth={14}/></g></SV></Layer>
@@ -234,7 +234,7 @@ export const ActPast:React.FC<ActP>=({t,dur,p})=>{
  const o:Actor2Opt={look:looks[k],x:540,y:1680,s:1.4,expr:'tired',seed:4+k,light:'cell',cast:true,eye:[0,6],springs:{props:null},pose:(r)=>{r.head=-4;r.hands=[[-70,-120],[70,-120]];}};
  const c=cam({zoom:1.08-.04*k+.03*clamp01(u/per),rot:[-2,2,-1][k]},f,[[t0+k*per+5,18]],.7,3+k);
  const xs=[180,360,540,720,900].map(x=>x-1100*(1-slam));
- return <AbsoluteFill style={{overflow:'hidden',filter:k<2?'grayscale(.7) sepia(.35)':undefined}}><Stage cam={c} light="cell" impact={u-5}>
+ return <AbsoluteFill style={{overflow:'hidden',filter:k<2?'grayscale(.7) sepia(.35)':undefined}}><Stage cam={c} light="cell">
   <Layer depth={.3}><CellOut/></Layer><Layer depth={.88}><CellWall/></Layer>
   <Layer depth={1}><Actor2 {...o}/></Layer><Layer depth={1.2}><ForeBars xs={xs}/></Layer>
  </Stage>{p?.label&&<Txt x={540} y={170} s={110} c="#FFE14D">{p.label}</Txt>}</AbsoluteFill>;

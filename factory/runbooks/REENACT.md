@@ -81,6 +81,11 @@ The other actions need no particular word:
 ## Directing rules
 
 - Change the action or the camera every shot.
+- Two acted shots in a row must not share a set (two preset acts are exempt). The gate reads same-place cuts as
+  jump cuts: the first q034 reshoot had 4 of 18. Put another place, or a card, between them. Compile and reshoot
+  both check this.
+- Impact flashes (inverted frames) are kept only for `strike` and `caught`; the gate allows at most one flash per second.
+- The loop line replays the first act of L01 with a slow pull-out, so the loop never holds still.
 - Use one `snap` per line, on its key moment.
 - A violent action is allowed only when the line or its fact says it. Show it as a suggestion; never draw an injury.
 - Keep cards (paper, stamp) for a number or a legal word, such as 미수 or 누범. Each card must sit between two acts.

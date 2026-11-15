@@ -820,6 +820,24 @@ def is_reenact(scene, spec):
     return scene == 'act' or (scene == 'stage' and bool(LIB['stages'].get(spec.get('stage'), {}).get('chars')))
 
 
+def act_set(s):
+    """the place an acted shot shows (kit: its set; preset: library acts.<name>.set), else None"""
+    if s.get('scene', s.get('s')) != 'act':
+        return None
+    return s.get('set') or LIB['acts'].get(s.get('act'), {}).get('set')
+
+
+def same_set_errors(seq):
+    """seq: [(where, shot)] in screen order. The gate reads two cuts in one place as a jump cut (q034 reshoot 11-15)."""
+    E = []
+    for (wa, a), (wb, b) in zip(seq, seq[1:]):
+        sa, sb = act_set(a), act_set(b)
+        kit = not ('act' in a and 'act' in b)  # two presets are drawn as distinct framings (sneak POV -> lit grab)
+        if sa and sa == sb and kit:
+            E.append(f'{wa} and {wb}: two acted shots in a row in set {sa} (gate jump_cuts) -> put another place between them')
+    return E
+
+
 def reenact_errors(spec, est, keys):
     """Owner 11-15 on q054 v1 (reaction faces and paper cards with one empty-room stage): 'too stale; it needs a lot of
     reenactment and some directing'. result_first episodes keep the acted share of screen time >= defaults.reenact_min
@@ -837,6 +855,8 @@ def reenact_errors(spec, est, keys):
     share = act / tot if tot else 0
     if share < LIB['defaults']['reenact_min']:
         E.append(f'reenactment: acted shots fill ~{share:.0%} of the time (min {LIB["defaults"]["reenact_min"]:.0%}) -> replace react/paper/bubble/stamp/judge shots with acts (library "acts")')
+    shots = [(f'lines[{k}].shots[{j}]', s) for k, ln in zip(keys, spec['lines']) if k != 'loop' for j, s in enumerate(ln.get('shots') or [])]
+    E += same_set_errors(shots)
     for (wa, a), (wb, b) in zip(seq, seq[1:]):
         if not is_reenact(a, spec) and not is_reenact(b, spec):
             E.append(f'reenactment: {wa}({a}) and {wb}({b}) are two non-acted shots back to back -> make one of them an act')

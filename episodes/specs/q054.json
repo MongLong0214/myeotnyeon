@@ -249,14 +249,14 @@
    "shots": [
     {
      "scene": "act",
-     "act": "past",
-     "label": "2006년부터"
-    },
-    {
-     "scene": "act",
      "set": "gate",
      "action": "walk",
      "cam": "dutch"
+    },
+    {
+     "scene": "act",
+     "act": "past",
+     "label": "2006년부터"
     }
    ]
   },
@@ -285,18 +285,18 @@
    "actor": "hoodie",
    "shots": [
     {
-     "scene": "act",
-     "set": "office",
-     "action": "walk",
-     "cam": "push",
-     "who": "official"
-    },
-    {
      "scene": "paper",
      "lines": [
       "피해 보상",
       "합의 없음"
      ]
+    },
+    {
+     "scene": "act",
+     "set": "office",
+     "action": "walk",
+     "cam": "push",
+     "who": "official"
     }
    ]
   },

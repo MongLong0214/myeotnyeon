@@ -1209,7 +1209,8 @@
    "tags": [
     "office"
    ],
-   "about": "summer day, management office: he takes the desk fan and one rice tray off the shelf and heads for the door; snap zoom on the grab"
+   "about": "summer day, management office: he takes the desk fan and one rice tray off the shelf and heads for the door; snap zoom on the grab",
+   "set": "office"
   },
   "sneak": {
    "chars": [
@@ -1225,7 +1226,8 @@
     "theft",
     "窃盗",
     "盗"
-   ]
+   ],
+   "set": "office"
   },
   "reach": {
    "chars": [
@@ -1234,7 +1236,8 @@
    "tags": [
     "office"
    ],
-   "about": "December night, close on the office shelf: his hand gathers three rice trays one by one; snow in the window"
+   "about": "December night, close on the office shelf: his hand gathers three rice trays one by one; snow in the window",
+   "set": "office"
   },
   "caught": {
    "chars": [
@@ -1251,7 +1254,8 @@
     "붙잡",
     "caught",
     "見つか"
-   ]
+   ],
+   "set": "office"
   },
   "fridge": {
    "chars": [
@@ -1268,7 +1272,8 @@
     "starv",
     "空腹",
     "生活"
-   ]
+   ],
+   "set": "home"
   },
   "hungry": {
    "chars": [
@@ -1282,7 +1287,8 @@
     "hungry",
     "starv",
     "空腹"
-   ]
+   ],
+   "set": "street"
   },
   "heat": {
    "chars": [
@@ -1297,7 +1303,8 @@
     "hot",
     "heat",
     "暑"
-   ]
+   ],
+   "set": "street"
   },
   "plead": {
    "chars": [
@@ -1306,7 +1313,8 @@
    "tags": [
     "verdict"
    ],
-   "about": "courtroom dock: he stands with his head bowed, slow push in"
+   "about": "courtroom dock: he stands with his head bowed, slow push in",
+   "set": "court"
   },
   "gavel": {
    "chars": [
@@ -1316,7 +1324,8 @@
    "tags": [
     "verdict"
    ],
-   "about": "low angle on the bench: the judge lifts and slams the gavel; the spec sentence (\"sentence\" / quiz answer) snaps in"
+   "about": "low angle on the bench: the judge lifts and slams the gavel; the spec sentence (\"sentence\" / quiz answer) snaps in",
+   "set": "court"
   },
   "bars": {
    "chars": [
@@ -1325,7 +1334,8 @@
    "tags": [
     "jail"
    ],
-   "about": "cell: the barred door slides shut in front of him (철컹), slow push"
+   "about": "cell: the barred door slides shut in front of him (철컹), slow push",
+   "set": "cell"
   },
   "past": {
    "chars": [
@@ -1336,7 +1346,8 @@
    "tags": [
     "jail"
    ],
-   "about": "repeat-offender montage: the cell door slams three times on the same man, the older takes in sepia; \"label\" (required, from the line or its fact, e.g. 2006년부터) on top"
+   "about": "repeat-offender montage: the cell door slams three times on the same man, the older takes in sepia; \"label\" (required, from the line or its fact, e.g. 2006년부터) on top",
+   "set": "cell"
   },
   "release": {
    "chars": [
@@ -1349,12 +1360,13 @@
     "석방",
     "released",
     "出所"
-   ]
+   ],
+   "set": "gate"
   }
  },
  "acts_about": "Reenactment acts (owner 11-15: 재연이 많이 들어가야 돼; min share 85% of screen time). spec shot {\"scene\":\"act\",\"act\":name[,\"label\"]}. tags: the line/fact must hit one tag word; needs: or contain one of these words. result_first episodes must keep the reenactment share >= defaults.reenact_min and never put two non-reenactment shots back to back.",
  "kit": {
-  "_about": "composable reenactment shot (look/v2/Kit3.tsx): {\"scene\":\"act\",\"set\":S,\"action\":A,\"cam\":C,\"who\":look,\"other\":look,\"item\":I,\"label\":text,\"night\":bool}. who defaults to the line actor/defendant. A set must match the line, its fact or the episode stage tags; an action with needs must find one of its words in the line or its fact.",
+  "_about": "composable reenactment shot (look/v2/Kit3.tsx): {\"scene\":\"act\",\"set\":S,\"action\":A,\"cam\":C,\"who\":look,\"other\":look,\"item\":I,\"label\":text,\"night\":bool}. who defaults to the line actor/defendant. A set must match the line, its fact or the episode stage tags; an action with needs must find one of its words in the line or its fact. Two acted shots in a row must not share a set (preset acts carry acts.<name>.set): the gate reads same-place cuts as jump cuts (q034 reshoot: 4 of 18 cuts).",
   "sets": {
    "office": {
     "tags": [

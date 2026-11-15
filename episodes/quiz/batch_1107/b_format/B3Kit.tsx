@@ -767,8 +767,11 @@ const FRAME:Record<string,{origin:string;zoom:number}>=Object.fromEntries(Object
 const Framed:React.FC<{s:string;children:React.ReactNode}>=({s,children})=>{const fr=FRAME[s];if(!fr)return <>{children}</>;
  return <AbsoluteFill style={{overflow:'hidden'}}><AbsoluteFill style={{transform:`scale(${fr.zoom})`,transformOrigin:`50% ${fr.origin==='top'?'0%':'100%'}`}}>{children}</AbsoluteFill></AbsoluteFill>;};
 const StageFor:React.FC<{shot:Shot;t:number;dur:number;i:number}>=(p)=>{const L=React.useContext(LookCtx);
- if(p.shot.s==='act'&&p.shot.kit)return <KitAct t={p.t} dur={p.dur} p={p.shot as unknown as KitShot}/>;
- if(p.shot.s==='act'){const A=ACTS[String(p.shot.act)];if(!A)throw new Error('unknown act '+String(p.shot.act));return <A t={p.t} dur={p.dur} p={p.shot as {text?:string;label?:string}}/>;} // reenactment acts carry their own Stage, light and camera
+ if(p.shot.s==='act'){ // reenactment acts carry their own Stage, light and camera. During the loop line (t<0) the act holds its first pose,
+  // so a slow pull-out that lands exactly on scale 1 at t=0 keeps the loop moving (gate static_holds) and seamless.
+  const A=p.shot.kit?null:ACTS[String(p.shot.act)];if(!p.shot.kit&&!A)throw new Error('unknown act '+String(p.shot.act));
+  const body=p.shot.kit?<KitAct t={p.t} dur={p.dur} p={p.shot as unknown as KitShot}/>:A?<A t={p.t} dur={p.dur} p={p.shot as {text?:string;label?:string}}/>:null;
+  return p.t<0?<AbsoluteFill style={{overflow:'hidden'}}><AbsoluteFill style={{transform:`scale(${1+.004*(-p.t)}) translate(${.6*p.t}px,0)`,transformOrigin:'50% 45%'}}>{body}</AbsoluteFill></AbsoluteFill>:body;} // reenactment acts carry their own Stage, light and camera
  if(!L.on)return <Framed s={p.shot.s}><StageBody {...p}/></Framed>;const light=LIGHT_OF[p.shot.s]??'court';
  return <LookCtx.Provider value={{...L,light}}><Stage cam={CAM0} light={light}><Framed s={p.shot.s}><StageBody {...p}/></Framed></Stage></LookCtx.Provider>;};
 type L3=Line&{shots?:Shot[]};
