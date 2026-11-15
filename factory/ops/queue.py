@@ -128,6 +128,10 @@ def next_slots(reg, led, channel, n=4, now=None):
         at = e.get('publish_at') or e.get('date')
         if at:
             taken.add(parse_at(at).astimezone(KST).replace(second=0, microsecond=0))
+    # protected_slots: slots deliberately left empty (e.g. an excluded video's slot); never offered as free
+    for p in led.get('protected_slots', []):
+        if p.get('channel', 'myeotnyeon') == channel and p.get('publish_at'):
+            taken.add(parse_at(p['publish_at']).astimezone(KST).replace(second=0, microsecond=0))
     slots, day = [], now.astimezone(KST).date()
     while len(slots) < n:
         for hm in c['publish_slots_kst']:
