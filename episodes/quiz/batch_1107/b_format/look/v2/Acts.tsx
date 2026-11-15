@@ -187,12 +187,12 @@ export const ActHeat:React.FC<ActP>=({t,dur})=>{
 // =============== plead: courtroom, he stands at the dock, head bowed, slow push in ===============
 export const ActPlead:React.FC<ActP>=({t,dur})=>{
  const {f,t0}=useAct(t);
- const o=MAN(540,1700,1.5,'court',{expr:'concern',eye:[0,8],breath:1.6,pose:(r)=>{r.hands=[[-30,-160],[30,-160]];r.handProps=[hand(0,'relaxed'),hand(1,'relaxed')];r.head=-6;r.torso=-2;}});
- const c=cam({zoom:slowPush(f,t0,dur,.12)*1.02,y:-60*clamp01(t/dur),focus:1,focusAmt:20},f,[],.7,2);
+ const o=MAN(540,1640,1.35,'court',{expr:'concern',eye:[0,8],breath:1.6,pose:(r)=>{r.hands=[[-30,-160],[30,-160]];r.handProps=[hand(0,'relaxed'),hand(1,'relaxed')];r.head=-6;r.torso=-2;}});
+ const c=cam({zoom:slowPush(f,t0,dur,.12)*1.02,y:40+40*clamp01(t/dur),focus:1,focusAmt:20},f,[],.7,2); // y>0 lifts: chin stays above the subtitle band (q054 L05)
  return <AbsoluteFill style={{overflow:'hidden'}}><Stage cam={c} light="court">
   <Layer depth={.3}><CourtOut/></Layer><Layer depth={.86}><CourtWall/><CourtDais/></Layer>
   <Layer depth={.92}><Beam id="pl" pts={[[105,130],[255,130],[760,1300],[420,1300]]} color="#F4FAFF" opacity={.22}/><Motes box={[150,200,600,1000]} n={24}/></Layer>
-  <Layer depth={1}><Actor2 {...o}/><SV><path d="M180 1430H900V1500H180Z" fill="#8A6A4E" strokeWidth={8}/><path d="M220 1500V1920M860 1500V1920" strokeWidth={14}/></SV></Layer>
+  <Layer depth={1}><Actor2 {...o}/><SV><path d="M180 1400H900V1470H180Z" fill="#8A6A4E" strokeWidth={8}/><path d="M220 1470V1920M860 1470V1920" strokeWidth={14}/></SV></Layer>
  </Stage></AbsoluteFill>;
 };
 
@@ -243,7 +243,7 @@ export const ActPast:React.FC<ActP>=({t,dur,p})=>{
 // =============== release: the prison gate rolls open; he walks out into daylight (then, in the next shot, back to the office) ===============
 export const ActRelease:React.FC<ActP>=({t,dur})=>{
  const {f,t0,tt}=useAct(t),k1=Math.round(dur*.35),open=kf(tt,[[0,0],[k1,1]]);
- const o=MAN(540,1640,1.05,'street',{expr:'normal',eye:[0,4],walk:{x0:540,v:0,from:t0},pose:(r,ff)=>{const s=ff-t0;r.hip[1]+=0;r.head=-2;}});
+ const o=MAN(540,1540,1.05,'street',{expr:'normal',eye:[0,4],walk:{x0:540,v:0,from:t0},pose:(r,ff)=>{const s=ff-t0;r.hip[1]+=0;r.head=-2;}});
  const scale=1+.35*clamp01((tt-k1)/(dur-k1)),c=cam({zoom:1.02*slowPush(f,t0,dur,.08)},f,[[t0+k1,6]],.8,5);
  return <AbsoluteFill style={{overflow:'hidden'}}><Stage cam={c} light="street">
   <Layer depth={.9}><SV><path d="M-200 -100H1280V1200H-200Z" fill="#9FB4C2" stroke="none"/>
@@ -252,7 +252,7 @@ export const ActRelease:React.FC<ActP>=({t,dur})=>{
    <path d={`M200 520H${540-340*open}V1200H200Z`} fill="#5A646C" strokeWidth={8}/><path d={`M${540+340*open} 520H880V1200H${540+340*open}Z`} fill="#5A646C" strokeWidth={8}/>
    <path d="M-200 1200H1280V2100H-200Z" fill="#A79C88" stroke="none"/><path d="M-200 1200H1280" strokeWidth={9}/>
    <path d="M380 1200L700 1200L1000 2100H80Z" fill="#F4F0DA" stroke="none" opacity={.35*open}/></SV></Layer>
-  <Layer depth={1}>{tt>k1*.6&&<g style={{transform:`scale(${scale})`,transformOrigin:'540px 1640px'}}><Actor2 {...o}/></g>}</Layer>
+  <Layer depth={1}>{tt>k1*.6&&<g style={{transform:`scale(${scale})`,transformOrigin:'540px 1540px'}}><Actor2 {...o}/></g>}</Layer>
  </Stage></AbsoluteFill>;
 };
 
