@@ -215,37 +215,53 @@
   },
   {
    "beat": "twist",
-   "text": "차가 달아나는 사이, 경찰관은 도로에 굴러 넘어져 무릎 염좌를 입었습니다.",
+   "text": "차가 달아나는 사이, 경찰관은 도로에 굴러 넘어졌습니다.",
    "fact": "F1",
    "actor": "hoodie",
    "shots": [
     {
      "scene": "act",
      "set": "road",
-     "action": "distant",
-     "cam": "wide",
+     "action": "fling",
      "who": "hoodie",
      "other": "cop",
-     "night": true,
-     "crop": "exit"
-    },
-    {
-     "scene": "act",
-     "set": "road",
-     "action": "overhead",
      "cam": "wide",
-     "who": "hoodie",
-     "other": "cop",
      "night": true
     },
     {
      "scene": "act",
      "set": "road",
-     "action": "rearview",
-     "cam": "wide",
+     "action": "tumblelow",
      "who": "hoodie",
      "other": "cop",
+     "cam": "wide",
      "night": false
+    }
+   ]
+  },
+  {
+   "beat": "fact",
+   "text": "무릎 염좌를 입었습니다.",
+   "fact": "F1",
+   "actor": "hoodie",
+   "shots": [
+    {
+     "scene": "act",
+     "set": "road",
+     "action": "kneehit",
+     "who": "hoodie",
+     "other": "cop",
+     "cam": "wide",
+     "night": true
+    },
+    {
+     "scene": "act",
+     "set": "road",
+     "action": "taillights",
+     "who": "hoodie",
+     "other": "cop",
+     "cam": "wide",
+     "night": true
     }
    ]
   },
@@ -258,11 +274,11 @@
     {
      "scene": "act",
      "set": "road",
-     "action": "sitclutch",
-     "cam": "close",
+     "action": "painface",
      "who": "hoodie",
      "other": "cop",
-     "night": true
+     "cam": "push",
+     "night": false
     }
    ]
   },

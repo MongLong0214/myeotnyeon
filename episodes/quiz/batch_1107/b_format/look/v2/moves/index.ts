@@ -25,6 +25,11 @@ import {move as move_distant} from './distant';
 import {move as move_overhead} from './overhead';
 import {move as move_rearview} from './rearview';
 import {move as move_sitclutch} from './sitclutch';
+import {move as move_fling} from './fling';
+import {move as move_tumblelow} from './tumblelow';
+import {move as move_kneehit} from './kneehit';
+import {move as move_taillights} from './taillights';
+import {move as move_painface} from './painface';
 export const MOVES:Record<string,ActionFn>={
  toil:move_toil,
  haul:move_haul,
@@ -35,6 +40,11 @@ export const MOVES:Record<string,ActionFn>={
  wander:move_wander,
  call:move_call,
  drag:move_drag,
+ fling:move_fling,
+ tumblelow:move_tumblelow,
+ kneehit:move_kneehit,
+ taillights:move_taillights,
+ painface:move_painface,
  armcut:move_armcut,
  frontview:move_frontview,
  lowwheel:move_lowwheel,

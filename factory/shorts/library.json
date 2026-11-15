@@ -1694,6 +1694,28 @@
     "needs": ["전치", "부상"],
     "about": "officer sitting on the road clutching the knee"
    },
+   "fling": {
+    "needs": ["가속", "달아", "넘어"],
+    "about": "medium shot: the arm slips out and the officer is flung off the moving car; ghost-blurred car, cap flies off"
+   },
+   "tumblelow": {
+    "needs": ["굴러", "넘어"],
+    "establishing": true,
+    "about": "road-level low angle: officer tumbles toward camera, dust, skid marks"
+   },
+   "kneehit": {
+    "needs": ["무릎", "염좌"],
+    "about": "insert: the knee hits the asphalt, flash and shake (no face)"
+   },
+   "taillights": {
+    "needs": ["무릎", "염좌", "달아"],
+    "establishing": true,
+    "about": "wide: officer clutches the knee while the taillights shrink into the distance"
+   },
+   "painface": {
+    "needs": ["전치", "부상"],
+    "about": "close-up: pained face and hand on the knee, slow push-in"
+   },
    "flinchl": {
     "needs": [
      "폭행",
