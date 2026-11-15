@@ -92,7 +92,7 @@ const PartySc:Sc=({t,dur,cut,f})=>{
    if(cut==='cheer'){const b=Math.abs(Math.sin(ff*.4+1));r.hands=[[-100,-430-100*b],[100,-470-140*b]];r.handProps=[hand(0,'fist'),hand(1,'fist')];return;}
    r.hands=[[-120,-330],[60,-330]];}});
  const G=staffO({eye:cut==='cake'?[0,4]:[8,4],pose:(r,ff)=>{r.hands=cut==='point'?[[-40,-300],[70,-336-20*u(ff-t0,dur)]]:[[-58,-118],[58,-118]];if(cut==='point')r.handProps=[hand(0,'relaxed'),hand(1,'open')];r.head+=cut==='cake'?0:-4;}});
- const camOf=():Cam=>{const m:Record<string,Cam>={cake:lerpCam(on(560,1040,1.0,540,760),on(560,1040,1.06,540,750),p),lean:lerpCam(on(560,1040,1.04,540,760),on(560,1040,1.1,540,750),p),slap:p<.55?lerpCam(on(330,1060,1.3,470,900),on(350,1060,1.45,480,900),p/.55):on(350,1060,1.5,480,900),bottle:lerpCam(on(780,1060,1.4,640,760),on(740,1060,1.3,620,760),p),ots:lerpCam(on(560,1040,1.02,540,770),on(560,1040,1.1,540,760),p),cheer:lerpCam(on(560,1040,1.04,540,760),on(560,1040,1.1,540,750),p),point:lerpCam(on(560,1040,1.0,540,770),on(520,1040,1.06,540,760),p)};return m[cut]??on(560,1040,1,540,770);};
+ const camOf=():Cam=>{const m:Record<string,Cam>={cake:lerpCam(on(560,1040,1.0,540,880),on(560,1040,1.06,540,870),p),lean:lerpCam(on(560,1040,1.04,540,880),on(560,1040,1.1,540,870),p),slap:p<.55?lerpCam(on(330,1060,1.3,470,980),on(350,1060,1.45,480,980),p/.55):on(350,1060,1.5,480,980),bottle:lerpCam(on(780,1060,1.4,640,760),on(740,1060,1.3,620,760),p),ots:lerpCam(on(560,1040,1.02,540,770),on(560,1040,1.1,540,760),p),cheer:lerpCam(on(560,1040,1.04,540,760),on(560,1040,1.1,540,750),p),point:lerpCam(on(560,1040,1.0,540,770),on(520,1040,1.06,540,760),p)};return m[cut]??on(560,1040,1,540,770);};
  if(cut==='cash'){ // insert: hands on the table; cash slapped down, bottle and glass slid toward her
   const slam=kf(p,[[0,0],[.35,1],[1,1]]),push=kf(p,[[.3,0],[.9,1]]);
   return <Stage cam={live(lerpCam(on(560,1220,1.1,540,900),on(560,1180,1.3,540,880),p),f,[[t0+Math.round(dur*.35),14]],1,2)} light="homeNight"><Layer depth={1}><SV>
@@ -104,7 +104,7 @@ const PartySc:Sc=({t,dur,cut,f})=>{
   <Layer depth={.9}><Room f={f}/></Layer>
   <Layer depth={1}>{cut!=='ots'?<Sil o={G}/>:null}<Actor2 {...A}/><Actor2 {...B}/></Layer>
   <Layer depth={1.02}><Table><Cake x={430} f={f}/>{cashDown&&<CashStack x={560}/>}{bottleOn&&<Bottle x={cut==='bottle'?kf(p,[[0,830],[.6,700]]):700}/>}{bottleOn&&<Glass x={cut==='bottle'?kf(p,[[.3,640],[.8,600]]):600}/>}</Table></Layer>
-  {cut==='ots'&&<Layer depth={1.3}><SV><g opacity={.97}><circle cx={150} cy={780} r={190} fill="#05060A" stroke="none"/><path d="M-200 1010Q60 830 400 970V2100H-200Z" fill="#05060A" stroke="none"/></g></SV></Layer>}
+  {cut==='ots'&&<Layer depth={1.3}><SV><g opacity={.97}><circle cx={20} cy={1000} r={120} fill="#05060A" stroke="none"/><path d="M-200 1200Q0 1050 230 1130V2100H-200Z" fill="#05060A" stroke="none"/></g></SV></Layer>}
   {cut==='slap'&&p>.55&&p<.7&&<SpeedLines t={Math.round((p-.55)*dur)} dur={6} center={[470,1260]} inner={200} n={18} color="#FFFFFF" opacity={.7}/>}
  </Stage>;
 };
@@ -177,7 +177,7 @@ const LeaveSc:Sc=({t,dur,cut,f})=>{
   const walkOn=cut==='door';
   const A=ownerA({expr:'normal',eye:[30,2],x:345,
    walk:walkOn?{x0:345,v:16,from:t0,cycle:20,stance:.5,lift:18,arms:12}:undefined,
-   pose:(r,ff)=>{if(walkOn)return;const s=ff-t0,up=kf(s,[[0,0],[dur*.6,1]]);r.hands=[[-110,-330-230*up],[110,-330-230*up]];r.handProps=[hand(0,'open'),hand(1,'open')];r.torso+=-4*up;r.head+=-5*up;}});
+   pose:(r,ff)=>{if(walkOn)return;const s=ff-t0,up=kf(s,[[0,0],[dur*.6,1]]);r.hands=[[-90,-330-120*up],[90,-330-120*up]];r.handProps=[hand(0,'grip',JACKET,0),hand(1,'grip',JACKET,0)];r.torso+=-4*up;}});
   const B=ownerB({expr:'normal',eye:[30,2],x:790,
    walk:walkOn?{x0:790,v:15,from:t0+2,cycle:20,stance:.5,lift:18,arms:12}:undefined,
    pose:(r,ff)=>{if(walkOn)return;const s=ff-t0,up=kf(s,[[4,0],[dur*.6,1]]);r.hands=[[-100,-330-120*up],[70,-300-80*up]];r.handProps=[hand(0,'grip',BAGN,0),hand(1,'relaxed')];r.torso+=3*Math.sin(s*.2);}});
