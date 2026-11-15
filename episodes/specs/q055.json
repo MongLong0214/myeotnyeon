@@ -1,0 +1,331 @@
+{
+ "spec_version": 2,
+ "locale": "ko",
+ "variant": "B3",
+ "channel": "myeotnyeon",
+ "id": "q055",
+ "case": {
+  "category": "labor_abuse",
+  "grave": true,
+  "deaths": 0,
+  "victim_minor": false,
+  "sexual_offence": false,
+  "court": "광주지법",
+  "instance": "1심",
+  "finality": "항소 미확인",
+  "verdict_date": "unknown",
+  "sentence_fact": "F4"
+ },
+ "sources": [
+  {
+   "id": "S1",
+   "outlet": "한겨레",
+   "url": "https://www.hani.co.kr/arti/area/honam/1286841.html",
+   "published": "2026-11-11"
+  },
+  {
+   "id": "S2",
+   "outlet": "머니투데이",
+   "url": "https://www.mt.co.kr/index.php/society/2026/11/11/2026111119055290500",
+   "published": "2026-11-11"
+  },
+  {
+   "id": "S3",
+   "outlet": "서울경제",
+   "url": "https://www.sedaily.com/article/20113203",
+   "published": "2026-11-12"
+  }
+ ],
+ "facts": [
+  {
+   "id": "F1",
+   "claim": "염전 업주는 장애인 직원 3명에게 하루 평균 17시간씩 일을 시키고 3억원 상당의 임금을 주지 않은 혐의로 재판에 넘겨졌다.",
+   "quotes": [
+    {
+     "source": "S1",
+     "text": "ㄱ씨는 전남광주통합특별시 영광군에서 염전을 운영하며 2021년 7월부터 지난 6월까지 장애인 직원 3명에게 하루 평균 17시간씩 일을 시키고 임금을 지급하지 않은 혐의로 재판에 넘겨졌다."
+    },
+    {
+     "source": "S2",
+     "text": "심신장애가 있는 50~60대 남성 3명에게 하루 평균 17시간씩 일하게 하고도 3억원 상당의 임금을 주지 않은 혐의로 재판에 넘겨졌다."
+    }
+   ],
+   "values": {
+    "hours": {
+     "kind": "count",
+     "text": "17시간"
+    },
+    "people": {
+     "kind": "count",
+     "text": "3명"
+    }
+   }
+  },
+  {
+   "id": "F2",
+   "claim": "조사 결과 업주 지시를 받은 염전 관계자들은 피해자들을 폭행하고, 손목을 빨랫줄로 묶어 대들보에 매달거나 차량 트렁크에 가뒀다.",
+   "quotes": [
+    {
+     "source": "S2",
+     "text": "A씨의 지시에 따라 염전 관계자들은 피해자들을 폭행하고 손목을 빨랫줄로 묶어 대들보에 매달거나 차량 트렁크에 가두는 등 가혹행위를 일삼은 것으로 조사됐다."
+    },
+    {
+     "source": "S3",
+     "text": "수사 결과 A씨 지시를 받은 관계자들은 피해자의 손을 빨랫줄로 묶어 대들보에 매달거나 차량 적재함에 가뒀다."
+    },
+    {
+     "source": "S1",
+     "text": "ㄱ씨는 또 피해자들이 일을 제대로 하지 않았다며 손으로 때리고 소금창고에 묶어놓거나 차량 트렁크에 가둔 혐의도 받고 있다."
+    }
+   ]
+  },
+  {
+   "id": "F3",
+   "claim": "범행은 지난 5월 '얼굴 부은 사람이 횡설수설하면서 다닌다'는 경찰 신고가 접수되면서 드러났다.",
+   "quotes": [
+    {
+     "source": "S2",
+     "text": "A씨 등의 범행은 지난 5월 경찰에 '얼굴 부은 사람이 횡설수설하면서 다닌다'는 신고가 접수되면서 드러난 것으로 알려졌다."
+    }
+   ],
+   "values": {
+    "month": {
+     "kind": "count",
+     "text": "5월"
+    }
+   }
+  },
+  {
+   "id": "F4",
+   "claim": "광주지법 형사13부는 염전 업주에게 징역 4년6개월을 선고했다.",
+   "quotes": [
+    {
+     "source": "S1",
+     "text": "광주지법 형사13부(재판장 이정호)는 11일 준사기, 중감금 등의 혐의로 구속 기소된 ㄱ(61)씨에게 징역 4년6개월을 선고했다."
+    },
+    {
+     "source": "S2",
+     "text": "광주지법 형사13부(부장판사 이정호)는 중감금과 준사기 등 혐의로 기소된 염전 업주 A씨(61)에게 징역 4년 6개월을 선고하고 장애인 관련 기관에 5년간 취업제한도 명령했다."
+    }
+   ],
+   "values": {
+    "sentence": {
+     "kind": "duration",
+     "text": "징역 4년6개월"
+    }
+   }
+  }
+ ],
+ "title": "'하루 17시간' 장애인 부린 염전 업주, 몇 년?",
+ "description": "전남 영광의 염전 업주는 2021년 7월부터 올해 6월까지 장애인 직원 3명에게 하루 평균 17시간씩 일을 시키고 3억원 상당의 임금을 주지 않은 혐의로 재판에 넘겨졌습니다. 조사 결과 업주 지시를 받은 관계자들은 피해자들을 폭행하고 손목을 빨랫줄로 묶어 대들보에 매달거나 차량 트렁크에 가뒀습니다. 범행은 지난 5월 '얼굴 부은 사람이 횡설수설하면서 다닌다'는 경찰 신고가 접수되면서 드러났습니다.\n광주지법 형사13부는 11일 업주에게 징역 4년6개월을 선고했습니다.",
+ "hashtags": [
+  "#염전",
+  "#중감금",
+  "#판결",
+  "#몇년나옴",
+  "#shorts"
+ ],
+ "cover": "염전 업주가\n장애인 3명을 부렸다",
+ "hook": [
+  "염전 업주, 장애인 3명 부려",
+  "징역 4년6개월"
+ ],
+ "stage": "salt",
+ "defendant": "suit",
+ "format": "result_first",
+ "sentence": "징역 4년6개월",
+ "pinned": "실제 판결: 염전 업주 징역 4년6개월(광주지법 형사13부 1심, 항소 여부는 보도에서 확인되지 않음).",
+ "lines": [
+  {
+   "beat": "open",
+   "text": "염전 업주가, 장애인 3명에게 하루 17시간 일을 시켰습니다.",
+   "fact": "F1",
+   "actor": "suit",
+   "shots": [
+    {
+     "scene": "act",
+     "set": "saltfarm",
+     "action": "toil",
+     "cam": "wide",
+     "who": "hoodie",
+     "other": "suit"
+    },
+    {
+     "scene": "act",
+     "set": "saltfarm",
+     "action": "haul",
+     "cam": "wide",
+     "who": "hoodie"
+    },
+    {
+     "scene": "act",
+     "set": "saltfarm",
+     "action": "haul",
+     "cam": "close",
+     "who": "hoodie"
+    }
+   ]
+  },
+  {
+   "beat": "hook",
+   "text": "조사 결과, 관계자들은 폭행했고,",
+   "fact": "F2",
+   "actor": "suit",
+   "shots": [
+    {
+     "scene": "act",
+     "set": "saltfarm",
+     "action": "beat",
+     "cam": "dutch",
+     "who": "attacker",
+     "other": "hoodie"
+    },
+    {
+     "scene": "act",
+     "set": "saltfarm",
+     "action": "flinch",
+     "cam": "close",
+     "who": "hoodie",
+     "night": true
+    }
+   ]
+  },
+  {
+   "beat": "guess",
+   "text": "손목을 빨랫줄로 묶어, 대들보에 매달았습니다.",
+   "fact": "F2",
+   "actor": "suit",
+   "shots": [
+    {
+     "scene": "act",
+     "set": "saltfarm",
+     "action": "tie",
+     "cam": "push",
+     "who": "attacker",
+     "other": "hoodie"
+    },
+    {
+     "scene": "act",
+     "set": "saltfarm",
+     "action": "hang",
+     "cam": "low",
+     "who": "attacker",
+     "other": "hoodie",
+     "night": true
+    },
+    {
+     "scene": "act",
+     "set": "saltfarm",
+     "action": "flinchl",
+     "cam": "wide",
+     "who": "hoodie"
+    }
+   ]
+  },
+  {
+   "beat": "twist",
+   "text": "차량 트렁크에도, 가뒀습니다.",
+   "fact": "F2",
+   "actor": "suit",
+   "shots": [
+    {
+     "scene": "act",
+     "set": "saltfarm",
+     "action": "trunk",
+     "cam": "wide",
+     "who": "attacker",
+     "other": "hoodie",
+     "night": true
+    },
+    {
+     "scene": "act",
+     "set": "saltfarm",
+     "action": "flinchr",
+     "cam": "dutch",
+     "who": "hoodie"
+    }
+   ]
+  },
+  {
+   "beat": "fact",
+   "text": "지난 5월, 경찰에 신고가 접수됐습니다.",
+   "fact": "F3",
+   "actor": "suit",
+   "shots": [
+    {
+     "scene": "act",
+     "set": "saltfarm",
+     "action": "call",
+     "cam": "dutch",
+     "who": "passenger",
+     "other": "hoodie"
+    },
+    {
+     "scene": "act",
+     "set": "saltfarm",
+     "action": "wander",
+     "cam": "close",
+     "who": "hoodie",
+     "night": true
+    }
+   ]
+  },
+  {
+   "beat": "fact",
+   "text": "신고 내용은, 얼굴 부은 사람이 횡설수설하면서 다닌다는 것이었습니다.",
+   "fact": "F3",
+   "actor": "suit",
+   "shots": [
+    {
+     "scene": "act",
+     "set": "saltfarm",
+     "action": "wanderl",
+     "cam": "wide",
+     "who": "hoodie"
+    },
+    {
+     "scene": "act",
+     "set": "saltfarm",
+     "action": "wanderr",
+     "cam": "wide",
+     "who": "hoodie",
+     "night": true
+    },
+    {
+     "scene": "act",
+     "set": "saltfarm",
+     "action": "wander",
+     "cam": "pov",
+     "who": "hoodie"
+    }
+   ]
+  },
+  {
+   "beat": "answer2",
+   "text": "징역 4년6개월이 선고됐습니다.",
+   "fact": "F4",
+   "actor": "suit",
+   "shots": [
+    {
+     "scene": "act",
+     "set": "court",
+     "action": "sentence",
+     "cam": "push"
+    },
+    {
+     "scene": "act",
+     "set": "cell",
+     "action": "jailed",
+     "cam": "close",
+     "who": "suit"
+    }
+   ]
+  },
+  {
+   "beat": "loop",
+   "text": "염전 업주가,",
+   "fact": "F1"
+  }
+ ],
+ "pops": []
+}

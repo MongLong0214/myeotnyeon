@@ -581,6 +581,30 @@
     "双子"
    ]
   },
+  "labor": {
+   "ko": [
+    "노동착취",
+    "노예"
+   ],
+   "en": [
+    "forced labor"
+   ],
+   "ja": [
+    "強制労働"
+   ]
+  },
+  "salt": {
+   "ko": [
+    "염전",
+    "소금"
+   ],
+   "en": [
+    "salt"
+   ],
+   "ja": [
+    "塩田"
+   ]
+  },
   "verdict": {
    "ko": [
     "판결",
@@ -1441,6 +1465,13 @@
      "jail"
     ],
     "about": "prison wall and gate"
+   },
+   "saltfarm": {
+    "tags": [
+     "salt",
+     "labor"
+    ],
+    "about": "solar salt farm: brine pans, salt heaps, a wooden shed with a roof beam"
    }
   },
   "actions": {
@@ -1558,6 +1589,76 @@
    "jailed": {
     "needs": [],
     "about": "barred door slides shut on who, 철컹 (cell set; a prison line)"
+   },
+   "toil": {
+    "needs": [],
+    "about": "two faceless workers rake salt in the pans while the owner watches, arms crossed"
+   },
+   "haul": {
+    "needs": [],
+    "about": "a faceless worker carries a heavy salt sack across the pans"
+   },
+   "beat": {
+    "needs": ["폭행", "때리", "때려", "때렸", "주먹"],
+    "about": "who hits other (faceless worker) with a hand; impact flash, recoil, no injury"
+   },
+   "tie": {
+    "needs": ["묶"],
+    "about": "close: who winds a clothesline round the wrists of other (faceless)"
+   },
+   "hang": {
+    "needs": ["매달"],
+    "about": "other (faceless) hangs by the wrists from a roof beam; who stands by, arms crossed"
+   },
+   "trunk": {
+    "needs": ["트렁크"],
+    "about": "who shoves other (faceless) toward a car; trunk lid slams, 쾅"
+   },
+   "wander": {
+    "needs": ["횡설수설", "다닌다"],
+    "about": "a faceless worker sways alone away from the farm"
+   },
+   "call": {
+    "needs": ["신고", "전화"],
+    "about": "a passer-by phones while a faceless figure sways down the track"
+   },
+   "flinch": {
+    "needs": [
+     "폭행",
+     "때리",
+     "묶",
+     "매달",
+     "가뒀"
+    ],
+    "about": "a faceless worker cowers, forearms over the head (reaction to violence; nothing shown being hurt)"
+   },
+   "flinchl": {
+    "needs": [
+     "폭행",
+     "때리",
+     "묶",
+     "매달",
+     "가뒀"
+    ],
+    "about": "(left/right placement) a faceless worker cowers, forearms over the head (reaction to violence; nothing shown being hurt)"
+   },
+   "flinchr": {
+    "needs": [
+     "폭행",
+     "때리",
+     "묶",
+     "매달",
+     "가뒀"
+    ],
+    "about": "(left/right placement) a faceless worker cowers, forearms over the head (reaction to violence; nothing shown being hurt)"
+   },
+   "wanderl": {
+    "needs": ["횡설수설", "다닌다"],
+    "about": "(left/right placement) a faceless worker sways alone away from the farm"
+   },
+   "wanderr": {
+    "needs": ["횡설수설", "다닌다"],
+    "about": "(left/right placement) a faceless worker sways alone away from the farm"
    }
   },
   "cams": {

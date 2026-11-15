@@ -959,7 +959,8 @@
          "factory",
          "court",
          "cell",
-         "gate"
+         "gate",
+         "saltfarm"
         ]
        },
        "action": {
@@ -976,7 +977,20 @@
          "arrest",
          "plead",
          "sentence",
-         "jailed"
+         "jailed",
+         "toil",
+         "haul",
+         "beat",
+         "tie",
+         "hang",
+         "trunk",
+         "wander",
+         "call",
+         "flinch",
+         "flinchl",
+         "flinchr",
+         "wanderl",
+         "wanderr"
         ]
        },
        "cam": {
