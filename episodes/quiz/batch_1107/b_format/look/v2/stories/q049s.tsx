@@ -118,10 +118,10 @@ const DrinkSc:Sc=({t,dur,cut,f})=>{
  const level=cut==='count'?1:cut==='gulp'?kf(p,[[0,1],[1,.55]]):cut==='faces'?kf(p,[[0,.55],[1,.15]]):.05,glassLvl=cut==='count'?1:cut==='gulp'?kf(p,[[0,1],[.9,.1]]):cut==='faces'?kf(p,[[0,.1],[1,0]]):0;
  const shock=cut==='fall'&&p>.3;
  const A=ownerA({expr:shock?'shock':'talk',pose:(r,ff)=>{
-   if(shock){POSE.recoil(r,kf(ff-t0,[[dur*.3,0],[dur*.3+8,1]]),-1);return;}
+   if(shock){POSE.recoil(r,.6*kf(ff-t0,[[dur*.3,0],[dur*.3+8,1]]),-1);return;}
    const b=Math.abs(Math.sin(ff*.4));r.hands=[[-100,-470-140*b],[100,-430-100*b]];r.handProps=[hand(0,'fist'),hand(1,'fist')];}});
  const B=ownerB({expr:shock?'shock':'talk',pose:(r,ff)=>{
-   if(shock){POSE.recoil(r,kf(ff-t0,[[dur*.3+3,0],[dur*.3+11,1]]),1);return;}
+   if(shock){POSE.recoil(r,.2*kf(ff-t0,[[dur*.3+3,0],[dur*.3+11,1]]),1);return;}
    const b=Math.abs(Math.sin(ff*.4+1));r.hands=[[-100,-430-100*b],[100,-470-140*b]];r.handProps=[hand(0,'fist'),hand(1,'fist')];}});
  const drinkUp=cut==='count'?kf(p,[[0,0],[.6,.5]]):cut==='gulp'||cut==='faces'?1:0;
  const wob=cut==='fall'?kf(p,[[0,0],[.3,1]]):0,down=cut==='fall'?kf(p,[[.28,0],[.8,1]]):0;
@@ -148,18 +148,12 @@ const DrinkSc:Sc=({t,dur,cut,f})=>{
 const FLOOR=['sit','turn','still'];
 const FloorSc:Sc=({t,dur,cut,f})=>{
  const p=u(t,dur),t0=f-t;
- const A=ownerA({x:330,expr:'serious',eye:[40,6],sit:()=>1,seat:100,pose:(r,ff)=>{const s=ff-t0;
+ const A=ownerA({x:330,expr:cut==='still'?'smug':'serious',eye:[40,6],sit:()=>1,seat:100,pose:(r,ff)=>{const s=ff-t0;
    if(cut==='turn'){const w=kf(s,[[0,0],[10,1]]);r.hands=[[-70,-330],[110+80*w,-330-80*w]];r.handProps=[hand(0,'fist'),hand(1,'open')];r.head+=4*Math.sin(s*.3);return;}
    r.hands=[[-150,-520],[150,-520]];r.handProps=[hand(0,'fist'),hand(1,'fist')];r.torso+=-6;}});
- const B=ownerB({x:790,expr:'serious',eye:[-40,4],pose:(r,ff)=>{const s=ff-t0;r.hands=[[-100,-300],[100,-300]];r.handProps=[hand(0,'fist'),hand(1,'fist')];
+ const B=ownerB({x:790,expr:cut==='still'?'smug':'serious',eye:[-40,4],pose:(r,ff)=>{const s=ff-t0;r.hands=[[-100,-300],[100,-300]];r.handProps=[hand(0,'fist'),hand(1,'fist')];
    POSE.armsCrossed(r,1);r.hands[1]=[110+60*Math.max(0,Math.sin(s*.25)),-330-60*Math.max(0,Math.sin(s*.25))];r.torso+=3*Math.sin(s*.15);r.head+=cut==='turn'?-6+3*Math.sin(s*.2):-3;r.hip[0]+=cut==='turn'?8*kf(s,[[0,0],[12,1]]):0;}});
- const camOf=():Cam=>{const m:Record<string,Cam>={sit:rt(lerpCam(on(560,1250,1.02,540,760),on(560,1250,1.08,540,750),p),-6),turn:lerpCam(on(790,1040,1.5,540,790),on(770,1040,1.6,540,780),p)};return m[cut]??on(560,1560,1,540,820);};
- if(cut==='still'){
-  return <Stage cam={live(rt(lerpCam(on(700,1500,.8,540,760),on(620,1500,.9,540,760),p),-12),f,[],.7,3)} light="homeNight"><Layer depth={1}><SV>
-   <path d="M-900 -700H2000V3000H-900Z" fill="#3A2848" stroke="none"/><path d="M-900 1100H2000V3000H-900Z" fill="#2A2030" stroke="none"/><path d="M-900 1100H2000" strokeWidth={9}/>
-   <path d="M64 1100H1016V1170H64Z" fill="#6A4430" strokeWidth={8}/>
-   <path d="M300 1100V1540M420 1100V1540" stroke="#0E0A14" strokeWidth={70}/><path d={`M${700+700*kf(p,[[.1,0],[1,1]])} 1100V1540M${820+700*kf(p,[[.1,0],[1,1]])} 1100V1540`} stroke="#0E0A14" strokeWidth={70}/>
-   <Shadow x={560} y={1760}/><Lying x={470} y={1730} breath={Math.sin(f*.14)}/></SV></Layer></Stage>;}
+ const camOf=():Cam=>{const m:Record<string,Cam>={sit:rt(lerpCam(on(560,1250,1.02,540,760),on(560,1250,1.08,540,750),p),-6),turn:lerpCam(on(790,1040,1.5,540,790),on(770,1040,1.6,540,780),p),still:rt(lerpCam(on(560,1000,1.0,540,640),on(560,1000,1.08,540,630),p),-4)};return m[cut]??on(560,1560,1,540,820);};
  return <Stage cam={live(camOf(),f,[],.8,2)} light="homeNight">
   <Layer depth={.9}><Room f={f}/></Layer>
   <Layer depth={1}><Actor2 {...A}/><Actor2 {...B}/></Layer>
