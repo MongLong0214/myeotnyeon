@@ -17,8 +17,14 @@ import {move as move_wanderr} from './wanderr';
 import {move as move_windowin} from './windowin';
 import {move as move_ignore} from './ignore';
 import {move as move_drag} from './drag';
-import {move as move_cruise} from './cruise';
 import {move as move_cruisex} from './cruisex';
+import {move as move_armcut} from './armcut';
+import {move as move_frontview} from './frontview';
+import {move as move_lowwheel} from './lowwheel';
+import {move as move_distant} from './distant';
+import {move as move_overhead} from './overhead';
+import {move as move_rearview} from './rearview';
+import {move as move_sitclutch} from './sitclutch';
 export const MOVES:Record<string,ActionFn>={
  toil:move_toil,
  haul:move_haul,
@@ -29,7 +35,13 @@ export const MOVES:Record<string,ActionFn>={
  wander:move_wander,
  call:move_call,
  drag:move_drag,
- cruise:move_cruise,
+ armcut:move_armcut,
+ frontview:move_frontview,
+ lowwheel:move_lowwheel,
+ distant:move_distant,
+ overhead:move_overhead,
+ rearview:move_rearview,
+ sitclutch:move_sitclutch,
  cruisex:move_cruisex,
  ignore:move_ignore,
  windowin:move_windowin,
