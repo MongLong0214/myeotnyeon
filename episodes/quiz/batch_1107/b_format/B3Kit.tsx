@@ -21,7 +21,7 @@ const P3:React.FC<WhoP>=(o)=>{const L=React.useContext(LookCtx);if(!L.on)return 
  const base=(r:any,f:number)=>{r.hands=[[-78,-118],[78,-118]];o.pose?.(r,f);};
  if(L.v2)return <Actor2 look={o.look} x={o.x} y={o.y} s={o.s} expr={o.expr} eye={o.eye} ik={o.ik} pose={base} light={L.light} seed={Math.round((o.phase??0)*7)} weight={4} talk={o.talk?L.track2:undefined} springs={{props:null}} shade={o.s<2}/>;
  return <Actor look={o.look} x={o.x} y={o.y} s={o.s} expr={o.expr} eye={o.eye} ik={o.ik} pose={base} light={L.light} seed={Math.round((o.phase??0)*7)} weight={4} talk={o.talk?L.track:undefined} springs={{props:null}}/>;};
-const LIGHT_OF:Record<string,LightKey>={holiday:'homeNight',yard:'nightStreet',pledge:'court',factory:'street',bank:'court',scan:'homeNight',voucher:'homeNight',busargue:'court',glare:'nightStreet',printshop:'homeNight',receipt:'courtDark',salt:'street',saltwork:'street',bus:'court',cab:'nightStreet',soju:'nightStreet',chase:'nightStreet',forge:'homeNight',flee:'nightStreet',plane:'street',bb:'street',dog:'cell',kettle:'homeNight',phonecall:'courtDark',fire:'street',helmets:'courtDark',taxi:'nightStreet',deal:'court',kick:'nightStreet',motel:'homeNight',trip:'nightStreet',river:'nightStreet',cell:'cell',tv:'cell',judge:'courtDark',prosecutor:'court',react:'street',memorial:'street',cctv:'nightStreet',bar:'homeNight'};
+const LIGHT_OF:Record<string,LightKey>={holiday:'homeNight',yard:'nightStreet',pledge:'court',factory:'street',bank:'court',scan:'homeNight',voucher:'homeNight',busargue:'court',glare:'nightStreet',printshop:'homeNight',receipt:'courtDark',salt:'street',saltwork:'street',bus:'court',cab:'nightStreet',soju:'nightStreet',chase:'nightStreet',forge:'homeNight',flee:'nightStreet',plane:'street',bb:'street',dog:'cell',kettle:'homeNight',phonecall:'courtDark',fire:'street',helmets:'courtDark',taxi:'nightStreet',deal:'court',kick:'nightStreet',motel:'homeNight',trip:'nightStreet',river:'nightStreet',cell:'cell',tv:'cell',judge:'courtDark',prosecutor:'court',react:'street',memorial:'street',cctv:'nightStreet',bar:'homeNight',mgmt:'court'};
 import {MemorialShot} from './Q021';
 import {Car,WHEEL,DRIVER,driverPose,Street,Watch} from './Q023';
 
@@ -668,6 +668,33 @@ export const BarStage:React.FC<{s:number}>=({s})=>{
   </svg>
  </AbsoluteFill></AbsoluteFill>;
 };
+// ---- mgmt (q054, 2026-11-15): apartment management office, nobody on screen. A desk fan spins on a steel shelf of instant-rice
+// trays; the door plate reads 관리사무소 and one tray slides off toward the half-open door. Indoor light, no time of day. ----
+const RICE=(k:number,x:number,y:number,o:number)=><g key={k} transform={`translate(${x} ${y})`} opacity={o}><rect x={-80} y={-60} width={160} height={60} rx={16} fill="#F4F2EC" strokeWidth={5}/><rect x={-68} y={-54} width={136} height={34} rx={8} fill="#E8503A" stroke="none"/><text x={0} y={-27} textAnchor="middle" fontFamily="Quiet Sans" fontWeight={800} fontSize={28} fill="#FFF" stroke="none">즉석밥</text></g>;
+export const MgmtStage:React.FC<{s:number}>=({s})=>{
+ const T=s+900,spin=T*.9,take=s<-20?kf(s,[[-70,0],[-25,1]]):1,sh=.85+.15*Math.sin(T*.05),flick=Math.floor(T/3)%41===0?.6:1;
+ return <AbsoluteFill style={{overflow:'hidden'}}><AbsoluteFill style={{transform:`translate(${16*Math.sin(T*.06)}px,${8*Math.sin(T*.045)}px) scale(${1.06+.04*Math.sin(T*.05)})`,transformOrigin:'50% 50%'}}>
+  <Bg c="#36443F" c2="#5A6C64"/>
+  <svg width={W} height={H} style={{position:'absolute'}} {...S}>
+   <rect x={240} y={120} width={600} height={34} rx={10} fill="#EEF6F2" opacity={.9*flick} stroke="none"/>
+   
+   <rect x={360} y={380} width={220} height={260} rx={8} fill="#B8875A" strokeWidth={6}/>{[0,1,2].map(k=><rect key={k} x={380+k*68} y={404+(k%2)*30} width={56} height={74} fill="#F4F0E4" strokeWidth={3} transform={`rotate(${-4+4*k} ${408+k*68} 440)`}/>)}
+   <path d="M20 430H330V1000H20Z" fill="#1A1E1C" strokeWidth={8}/><path d="M330 430L230 460V1000L330 1000Z" fill="#7A8A84" strokeWidth={7}/><circle cx={250} cy={720} r={11} fill="#C9B47A" strokeWidth={4}/><g transform="translate(215 520)"><rect x={-140} y={-46} width={280} height={92} rx={10} fill="#1F3A5A" strokeWidth={7}/><text y={18} textAnchor="middle" fontFamily="Quiet Sans" fontWeight={800} fontSize={46} fill="#FFFFFF" stroke="none">관리사무소</text></g>
+   <path d="M0 1000H1080V1920H0Z" fill="#4A4E48"/><path d="M-20 990H1100V1012H-20Z" fill="#2E322E" stroke="none"/>
+   <path d={`M30 1000L300 1000L${520+80*sh} 1420L${-40} 1420Z`} fill="#F3E6B8" opacity={.22} stroke="none"/>
+   
+   <rect x={640} y={420} width={380} height={580} fill="#8C9894" strokeWidth={8}/>{[0,1,2].map(k=><rect key={k} x={640} y={600+k*190} width={380} height={14} fill="#5E6A66" strokeWidth={4}/>)}
+   {[0,1].map(c=>RICE(c,742+c*172,790,1))}{RICE(2,914,980,1)}
+   {RICE(9,742-420*take,980,1-take)}
+   <g transform="translate(830 500)"><rect x={-14} y={0} width={28} height={92} fill="#DDE6EA" strokeWidth={5}/><ellipse cx={0} cy={96} rx={60} ry={14} fill="#DDE6EA" strokeWidth={5}/>
+    <circle r={78} fill="#EAF3F6" opacity={.5} strokeWidth={6}/><g transform={`rotate(${spin*57.3})`}>{[0,1,2].map(k=><path key={k} d="M0 0Q22 -40 0 -70Q-22 -40 0 0Z" fill="#7FB8D8" strokeWidth={4} transform={`rotate(${k*120})`}/>)}</g><circle r={13} fill="#3A4A52" stroke="none"/>
+    {[0,1,2,3].map(k=><path key={k} d={`M${-78+k*52} -78V78`} stroke="#9AA8AE" strokeWidth={3} opacity={.6}/>)}</g>
+   <path d="M-20 1440H1100V1500H-20Z" fill="#7A5A44" strokeWidth={8}/><path d="M0 1500H1080V1920H0Z" fill="#5C4334"/>
+   <g transform="translate(820 1440)"><rect x={-70} y={-40} width={140} height={40} rx={10} fill="#2A2E30" strokeWidth={5}/><path d="M-60 -40Q0 -90 60 -40" fill="none" stroke="#2A2E30" strokeWidth={16}/></g>
+   <rect x={180} y={1404} width={260} height={36} fill="#F4F0E4" strokeWidth={4} transform="rotate(-3 310 1420)"/>
+  </svg>
+ </AbsoluteFill></AbsoluteFill>;
+};
 export const LikeStage:React.FC<{s:number}>=({s})=>{
  const f=useCurrentFrame(),T=s+900,n=s<0?Math.max(1,Math.min(14,Math.floor((s+80)/5))):14,tap=((T%10)+10)%10,press=tap<3?1:0;
  return <AbsoluteFill style={{overflow:'hidden'}}><AbsoluteFill style={{transform:`translate(${24*Math.sin(T*.11)}px,${14*Math.sin(T*.09)}px) rotate(${-2+2.5*Math.sin(T*.07)}deg) scale(${1.07+.06*Math.sin(T*.13)})`,transformOrigin:'50% 50%'}}>
@@ -723,6 +750,7 @@ const StageBody:React.FC<{shot:Shot;t:number;dur:number;i:number}>=({shot,t,dur,
  if(shot.s==='speed')return <SpeedStage s={t}/>;
  if(shot.s==='like')return <LikeStage s={t}/>;
  if(shot.s==='bar')return <BarStage s={t}/>;
+ if(shot.s==='mgmt')return <MgmtStage s={t}/>;
  if(shot.s==='voucher')return <VoucherStage s={t}/>;
  if(shot.s==='bank')return <BankStage s={t}/>;
  if(shot.s==='factory')return <FactoryStage s={t}/>;

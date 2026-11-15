@@ -358,6 +358,14 @@
     "money"
    ],
    "about": "bar table at a staff party, a whisky bottle pours into a glass beside a cash stack; nobody shown"
+  },
+  "mgmt": {
+   "chars": [],
+   "tags": [
+    "office",
+    "theft"
+   ],
+   "about": "apartment management office, nobody shown; a desk fan spins on a shelf of instant-rice trays, the door plate reads 관리사무소, one tray slides off toward the door"
   }
  },
  "scenes": {
@@ -993,7 +1001,9 @@
    "ko": [
     "사무실",
     "사무국",
-    "회사"
+    "회사",
+    "관리사무소",
+    "사무소"
    ],
    "en": [
     "office"
