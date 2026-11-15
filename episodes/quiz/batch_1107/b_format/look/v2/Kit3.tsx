@@ -76,7 +76,7 @@ const Gate:SetDef['Back']=()=><SV>
 const Street:SetDef['Back']=({night})=><><AlleyOut night={night}/><AlleyWall night={night}/></>;
 const Home:SetDef['Back']=()=><><HomeOut/><HomeWall/></>;
 const Court:SetDef['Back']=()=><><CourtOut/><CourtWall/><CourtDais/></>;
-const CellB:SetDef['Back']=()=><><CellOut/><CellWall/></>;
+const CellB:SetDef['Back']=()=><><CellOut/><CellWall/><SV><path d="M40 330H290V620H40Z" fill="#6F7A82" stroke="none"/><path d="M40 480H290" stroke="#66717A" strokeWidth={6}/></SV></>;
 const OfficeB:SetDef['Back']=({f,night})=><Office rice={3} fan spin={f*40} night={night}/>;
 export const SETS:Record<string,SetDef>={
  office:{light:'court',Back:OfficeB},bar:{light:'homeNight',night:true,Back:Bar,counter:true},road:{light:'nightStreet',night:true,Back:Road},
@@ -129,7 +129,7 @@ export const ACTIONS:Record<string,ActionFn>={
   const j=base('judge',540,c.light,{y:1500,s:1.3,expr:ff=>ff-c.t0<k?'serious':'angry',springs:{hands:null,props:null},eye:[0,6],pose:(r,ff)=>{const s=ff-c.t0,up=kf(s,[[0,0],[k-6,1]]),dn=s>=k?1:0;r.hands=[[-78,-160],[160,-260-220*up*(1-dn)+40*dn]];r.handProps=[hand(0,'relaxed'),hand(1,'grip',GAV,dn?-80:-20+30*up)];}});
   const tx=c.tt<k?0:1+.25*Math.exp(-(c.tt-k)/3);
   return {actors:[j],front:<SV><path d="M-200 1360H1280V2100H-200Z" fill="#5A3A22" strokeWidth={10}/><path d="M-200 1400H1280" stroke="#7A5434" strokeWidth={12}/></SV>,hits:[[c.t0+k,22]],focus:[700,1200],key:k,
-   over:tx>0&&c.text?<div style={{...type,position:'absolute',left:40,top:200,width:1000,zIndex:22,transform:`scale(${tx})`,transformOrigin:'50% 70%'}}><div style={{fontSize:Math.min(200,Math.floor(1180/Math.max(1,c.text.length))),color:'#FFE14D',WebkitTextStroke:`18px ${INK}`,paintOrder:'stroke fill'}}>{c.text}</div></div>:undefined};},
+   over:tx>0&&c.text?<div style={{...type,position:'absolute',left:40,top:470,width:1000,zIndex:22,transform:`scale(${tx})`,transformOrigin:'50% 70%'}}><div style={{fontSize:Math.min(200,Math.floor(1180/Math.max(1,c.text.length))),color:'#FFE14D',WebkitTextStroke:`18px ${INK}`,paintOrder:'stroke fill'}}>{c.text}</div></div>:undefined};},
  jailed:(c)=>{const k=at(c,.35),sl=kf(c.tt,[[0,0],[k,1]]),o=base(c.A,540,c.light,{s:1.25,y:1620,expr:'tired',eye:[0,6],breath:1.6,pose:(r)=>{r.hands=[[-70,-120],[70,-120]];r.handProps=[hand(0,'relaxed'),hand(1,'relaxed')];r.head=-5;}});
   return {actors:[o],front:<ForeBars xs={[180,360,540,720,900].map(x=>x-1100*(1-sl))}/>,hits:[[c.t0+k,20]],focus:[540,1050],key:k,
    over:c.tt>=k&&c.tt<k+8?<div style={{...type,position:'absolute',left:40,top:260,width:1000,fontSize:120,color:'#E8EEF0',WebkitTextStroke:`13px ${INK}`,paintOrder:'stroke fill',zIndex:22}}>철컹</div>:undefined};},

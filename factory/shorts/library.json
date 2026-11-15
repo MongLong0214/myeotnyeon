@@ -1472,6 +1472,13 @@
      "labor"
     ],
     "about": "solar salt farm: brine pans, salt heaps, a wooden shed with a roof beam"
+   },
+   "storehouse": {
+    "tags": [
+     "salt",
+     "labor"
+    ],
+    "about": "inside the salt shed: plank walls, salt sacks, roof beam, bright door gap"
    }
   },
   "actions": {

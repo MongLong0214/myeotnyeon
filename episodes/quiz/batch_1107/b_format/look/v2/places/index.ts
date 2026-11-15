@@ -2,6 +2,8 @@
 // register it here with ONE line `<name>:<import>,` and add library.json kit.sets.<name> + the schema enum (selftest checks all three).
 import type {SetDef} from '../Kit3';
 import {place as place_saltfarm} from './saltfarm';
+import {place as place_storehouse} from './storehouse';
 export const PLACES:Record<string,SetDef>={
  saltfarm:place_saltfarm,
+ storehouse:place_storehouse,
 };
