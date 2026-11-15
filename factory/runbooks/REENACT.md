@@ -137,3 +137,21 @@ The 19 scheduled episodes (q025-q049) have no spec in `episodes/specs/`. Each on
    - The narration, timing and subtitles are unchanged. Only `video.mp4`, `cover.jpg`, the sheets and the gate results change.
 4. Review the 1 fps sheet yourself, then follow REVIEW.md and UPLOAD.md. The UPLOAD replacement order applies,
    because these videos are already scheduled.
+
+## Story reenactment (2026-11-15; supersedes cut-by-cut acts for a full episode)
+
+Owner on the kit reshoot of q034: "how is that a reenactment? there's no story." An episode is now told as 3-5
+scenes in time order, for example room → courtroom → clinic → hearing → verdict.
+- Inside a scene, the actors keep one blocking and one clock across all its cuts. The clock is T, frames since the
+  scene began; reshoot stamps each shot with its scene start frame (`from`).
+- A cut only changes the camera: wide, over-the-shoulder, close, insert or reaction. Actions continue through cuts,
+  and props pass from hand to hand.
+- One file per case: `look/v2/stories/<qid>.tsx`. Each scene is a component `({T, cut, f})`. Aim the camera with
+  `on(X, Y, zoom, sx, sy)`. A seated face sits about 456·s above the feet, a standing face about 570·s; keep faces at
+  screen y ≤ 760.
+- Register the story in `B3Kit STORIES` and in `library.json stories.<qid>`, with each scene's cuts and its `interact`
+  cuts (cuts where characters act on each other).
+- Shot: `{"scene":"story","story":"<qid>","place":"<scene>","cut":"<cut>"}`. Example: `episodes/reenact_shots/q034.json`.
+- reshoot checks: 3-6 scene runs, at least 3 cuts per run, and at least 40% interacting cuts.
+- The same-set rule is removed. The gate's colour-histogram `jump_cuts` check is waived only for cuts inside one
+  story scene (`post.story_scene_cuts`); any other finding still blocks.

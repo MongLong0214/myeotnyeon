@@ -856,7 +856,7 @@ def reenact_errors(spec, est, keys):
     if share < LIB['defaults']['reenact_min']:
         E.append(f'reenactment: acted shots fill ~{share:.0%} of the time (min {LIB["defaults"]["reenact_min"]:.0%}) -> replace react/paper/bubble/stamp/judge shots with acts (library "acts")')
     shots = [(f'lines[{k}].shots[{j}]', s) for k, ln in zip(keys, spec['lines']) if k != 'loop' for j, s in enumerate(ln.get('shots') or [])]
-    E += same_set_errors(shots)
+    # same_set_errors is no longer applied (11-15: forbidding same-place cuts broke scene continuity; stories change place per scene)
     for (wa, a), (wb, b) in zip(seq, seq[1:]):
         if not is_reenact(a, spec) and not is_reenact(b, spec):
             E.append(f'reenactment: {wa}({a}) and {wb}({b}) are two non-acted shots back to back -> make one of them an act')
