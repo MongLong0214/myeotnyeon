@@ -4,7 +4,7 @@
   queue.py status [--channel KEY]          package state per upload/pkg/*_B with READY.txt
   queue.py next-slots --channel KEY [--n 4] next free publish slots (KST) from ledger + registry
   queue.py record --pkg P --video ID --publish-at ISO --channel KEY [--state scheduled|published]
-  queue.py mark --video ID --state deleted|replaced [--note TEXT]
+  queue.py mark --video ID --state deleted|replaced|held [--note TEXT]   (held = pulled from schedule, private, awaiting rebuild)
   queue.py verify [--channel KEY]          read-only YouTube Data API check of privacy, publishAt, channel
   queue.py judge --channel KEY [--stats F --baseline F]   experiment kill rule (registry experiment_kill_rule)
 
@@ -231,8 +231,8 @@ def verify_rows(entries, items, reg):
         if e.get('state') == 'deleted':
             out.append((e, 'ok-gone' if i is None else 'STILL-EXISTS'))
             continue
-        if e.get('state') == 'replaced':
-            # Replacements go private and unscheduled; they are never deleted. Older ones may be gone already.
+        if e.get('state') in ('replaced', 'held'):
+            # Replacements and held videos go private and unscheduled; they are never deleted. Older ones may be gone already.
             st = (i or {}).get('status', {})
             ok = i is None or (st.get('privacyStatus') == 'private' and not st.get('publishAt'))
             out.append((e, ('ok-gone' if i is None else 'ok-private') if ok else 'BAD replaced-but-' + str(st.get('privacyStatus'))))
@@ -367,7 +367,7 @@ def main(argv=None):
     for k in ('--pkg', '--video', '--publish-at', '--channel'):
         x.add_argument(k, required=True)
     x.add_argument('--state', choices=LIVE, default='scheduled'); x.add_argument('--evidence')
-    x = s.add_parser('mark'); x.add_argument('--video', required=True); x.add_argument('--state', choices=('deleted', 'replaced'), required=True); x.add_argument('--note'); x.set_defaults(f=cmd_mark)
+    x = s.add_parser('mark'); x.add_argument('--video', required=True); x.add_argument('--state', choices=('deleted', 'replaced', 'held'), required=True); x.add_argument('--note'); x.set_defaults(f=cmd_mark)
     x = s.add_parser('verify'); x.add_argument('--channel'); x.set_defaults(f=cmd_verify)
     x = s.add_parser('judge'); x.add_argument('--channel', required=True); x.add_argument('--stats'); x.add_argument('--baseline'); x.set_defaults(f=cmd_judge)
     a = p.parse_args(argv)
