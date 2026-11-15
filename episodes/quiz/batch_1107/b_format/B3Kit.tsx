@@ -13,7 +13,8 @@ import {Actor2} from './look/v2/Actor2';
 import {ACTS} from './look/v2/Acts';
 import {KitAct,type KitShot} from './look/v2/Kit3';
 import {Q034Shot,type StoryShot} from './look/v2/stories/q034';
-const STORIES:Record<string,React.FC<{p:StoryShot;t:number}>>={q034:Q034Shot};
+import {Q028sShot} from './look/v2/stories/q028s';
+const STORIES:Record<string,React.FC<{p:StoryShot;t:number;dur?:number}>>={q034:Q034Shot,q028s:Q028sShot};
 import {talkTrack2,LIPDATA,type Track2} from './look/v2/Lip';
 import {useStr,str,em,localeOf,LocaleCtx} from './i18n';
 import STAGE_LIB from '../../../../factory/shorts/library.json';
@@ -770,7 +771,7 @@ const Framed:React.FC<{s:string;children:React.ReactNode}>=({s,children})=>{cons
  return <AbsoluteFill style={{overflow:'hidden'}}><AbsoluteFill style={{transform:`scale(${fr.zoom})`,transformOrigin:`50% ${fr.origin==='top'?'0%':'100%'}`}}>{children}</AbsoluteFill></AbsoluteFill>;};
 const StageFor:React.FC<{shot:Shot;t:number;dur:number;i:number}>=(p)=>{const L=React.useContext(LookCtx);
  if(p.shot.s==='story'){ // story reenactment: one scene clock across cuts (look/v2/stories/<qid>.tsx); loop replay pulls out to frame 0
-  const St=STORIES[String(p.shot.story)];if(!St)throw new Error('unknown story '+String(p.shot.story));const body=<St p={p.shot as unknown as StoryShot} t={p.t}/>;
+  const St=STORIES[String(p.shot.story)];if(!St)throw new Error('unknown story '+String(p.shot.story));const body=<St p={p.shot as unknown as StoryShot} t={p.t} dur={p.dur}/>;
   return p.t<0?<AbsoluteFill style={{overflow:'hidden'}}><AbsoluteFill style={{transform:`scale(${1+.004*(-p.t)}) translate(${.6*p.t}px,0)`,transformOrigin:'50% 45%'}}>{body}</AbsoluteFill></AbsoluteFill>:body;}
  if(p.shot.s==='act'){ // reenactment acts carry their own Stage, light and camera. During the loop line (t<0) the act holds its first pose,
   // so a slow pull-out that lands exactly on scale 1 at t=0 keeps the loop moving (gate static_holds) and seamless.

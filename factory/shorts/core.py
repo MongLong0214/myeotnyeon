@@ -700,6 +700,8 @@ def shot_legacy(sh, ln, spec, values, L):
     D, s = LIB['defaults'], sh['scene']
     if s == 'stage':
         return {'s': spec['stage']}
+    if s == 'story':  # story reenactment cut: scene clock stamped at render (make_short.story_errors)
+        return {'s': 'story', 'story': spec['id'], 'scene': sh['place'], 'cut': sh['cut']}
     if s == 'act':  # reenactment act (library "acts", look/v2/Acts.tsx): carries its own set, light and camera
         if sh.get('set'):  # kit shot: set x action x cam (look/v2/Kit3.tsx)
             out = {'s': 'act', 'kit': True, **{k: sh[k] for k in ('set', 'action', 'cam', 'other', 'item', 'label', 'night') if k in sh}}
@@ -817,7 +819,7 @@ def compile_b3(spec, values):
 
 def is_reenact(scene, spec):
     """an acted shot: a reenactment act, or a stage that shows characters"""
-    return scene == 'act' or (scene == 'stage' and bool(LIB['stages'].get(spec.get('stage'), {}).get('chars')))
+    return scene in ('act', 'story') or (scene == 'stage' and bool(LIB['stages'].get(spec.get('stage'), {}).get('chars')))
 
 
 def act_set(s):
@@ -1114,7 +1116,7 @@ def check_b3(spec, values):
             if shots:
                 E.append(f'{where}.shots: leave empty; the builder sets the loop replay')
             continue
-        if k == 'open' and shots[0]['scene'] not in ('act', 'stage'):
+        if k == 'open' and shots[0]['scene'] not in ('act', 'stage', 'story'):
             E.append(f'{where}.shots[0]: the open line starts on a reenactment act or the stage (frame 0 is the hook frame)')
         mx = 3 if spec.get('format', 'quiz') == 'result_first' else 2  # result_first has no quiz board to carry background changes (11-14 decision)
         if not shots or len(shots) > mx:
@@ -1140,6 +1142,11 @@ def check_b3(spec, values):
                 E.append(f'{sw}: a prison cell needs a prison/jail line (or answer2 after a prison sentence)')
             if sc in ('judge', 'prosecutor', 'money', 'phone') and not tag_hit(LIB['scenes'][sc]['tags'], hay, L):
                 E.append(f'{sw}: nothing in the line or its fact matches this prop ({LIB["scenes"][sc]["tags"]}) -> pick a prop the line talks about')
+            if sc == 'story':
+                st = LIB['stories'].get(spec['id'], {})
+                if s['cut'] not in st.get(s['place'], {}).get('cuts', []):
+                    E.append(f'{sw}: story {spec["id"]} has no scene/cut {s["place"]}/{s["cut"]} (library stories.{spec["id"]})')
+                continue
             if sc == 'act' and ('act' in s) == bool(s.get('set') or s.get('action')):
                 E.append(f'{sw}: an act names either "act" (a preset) or "set" + "action" (a kit shot), not both or neither')
                 continue

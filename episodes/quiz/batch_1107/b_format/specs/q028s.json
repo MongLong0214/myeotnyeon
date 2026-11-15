@@ -1,0 +1,346 @@
+{
+ "qid": "q028s",
+ "locale": "ko",
+ "variant": "B3",
+ "b3": true,
+ "look": "full2",
+ "grave": true,
+ "kind": "motel",
+ "number_label": "",
+ "stage": "motel",
+ "cover_text": "숙박비 4만 원 시비로\n살인, 무기징역 확정",
+ "defendant": "clerk",
+ "choices": [
+  "무기징역"
+ ],
+ "correct": 0,
+ "answer": "무기징역",
+ "answer_label": "대법원",
+ "opinion": "",
+ "format": "result_first",
+ "option_offsets": [
+  0.0,
+  0.33,
+  0.66
+ ],
+ "hook_text": [
+  "숙박비 4만 원 시비 살인",
+  "무기징역 확정"
+ ],
+ "sfx": [
+  [
+   "motel",
+   0,
+   "thud"
+  ],
+  [
+   "twist",
+   0,
+   "clank"
+  ]
+ ],
+ "pops": [
+  {
+   "line": "L04",
+   "at": 0.3,
+   "big": "숙박비 4만 원",
+   "small": "그의 경찰 진술",
+   "calc": "amt = F1.amt = 4만",
+   "human": []
+  }
+ ],
+ "lines": [
+  {
+   "id": "L01",
+   "mode": "motel",
+   "tts": "숙박비 시비 끝에, 모텔 투숙객을 살해한 남자.",
+   "shown": "숙박비 시비 끝에, 모텔 투숙객을 살해한 남자.",
+   "chunks": [
+    "숙박비 시비 끝에,",
+    "모텔 투숙객을",
+    "살해한 남자."
+   ],
+   "fact": "F2",
+   "actor": "clerk",
+   "shots": [
+    {
+     "s": "story",
+     "story": "q028s",
+     "scene": "counter",
+     "cut": "wide"
+    },
+    {
+     "s": "story",
+     "story": "q028s",
+     "scene": "counter",
+     "cut": "ots"
+    },
+    {
+     "s": "story",
+     "story": "q028s",
+     "scene": "counter",
+     "cut": "stare"
+    }
+   ]
+  },
+  {
+   "id": "L02",
+   "mode": "hook",
+   "tts": "대법원에서 무기징역이 확정됐습니다.",
+   "shown": "대법원에서 무기징역이 확정됐습니다.",
+   "chunks": [
+    "대법원에서 무기징역이",
+    "확정됐습니다."
+   ],
+   "fact": "F6",
+   "actor": "clerk",
+   "shots": [
+    {
+     "s": "story",
+     "story": "q028s",
+     "scene": "flash",
+     "cut": "gavel"
+    },
+    {
+     "s": "story",
+     "story": "q028s",
+     "scene": "flash",
+     "cut": "confirm"
+    },
+    {
+     "s": "story",
+     "story": "q028s",
+     "scene": "flash",
+     "cut": "dock"
+    }
+   ]
+  },
+  {
+   "id": "L03",
+   "mode": "guess",
+   "tts": "그가 일하던 모텔에서, 투숙객이 반말을 하며 시비를 걸고,",
+   "shown": "그가 일하던 모텔에서, 투숙객이 반말을 하며 시비를 걸고,",
+   "chunks": [
+    "그가 일하던 모텔에서,",
+    "투숙객이 반말을",
+    "하며 시비를 걸고,"
+   ],
+   "fact": "F1",
+   "actor": "clerk",
+   "shots": [
+    {
+     "s": "story",
+     "story": "q028s",
+     "scene": "counter2",
+     "cut": "lean"
+    },
+    {
+     "s": "story",
+     "story": "q028s",
+     "scene": "counter2",
+     "cut": "ots2"
+    },
+    {
+     "s": "story",
+     "story": "q028s",
+     "scene": "counter2",
+     "cut": "bell"
+    }
+   ]
+  },
+  {
+   "id": "L04",
+   "mode": "twist",
+   "tts": "숙박비 사만 원을 주지 않았다고, 경찰에서 진술했습니다.",
+   "shown": "숙박비 4만 원을 주지 않았다고, 경찰에서 진술했습니다.",
+   "chunks": [
+    "숙박비 4만 원을",
+    "주지 않았다고,",
+    "경찰에서 진술했습니다."
+   ],
+   "fact": "F1",
+   "actor": "clerk",
+   "shots": [
+    {
+     "s": "story",
+     "story": "q028s",
+     "scene": "counter2",
+     "cut": "tray"
+    },
+    {
+     "s": "story",
+     "story": "q028s",
+     "scene": "counter2",
+     "cut": "turn"
+    },
+    {
+     "s": "story",
+     "story": "q028s",
+     "scene": "counter2",
+     "cut": "glare"
+    }
+   ]
+  },
+  {
+   "id": "L05",
+   "mode": "fact1",
+   "tts": "그는 투숙객을 살해하고, 시신을 한강에 버렸습니다.",
+   "shown": "그는 투숙객을 살해하고, 시신을 한강에 버렸습니다.",
+   "chunks": [
+    "그는 투숙객을",
+    "살해하고,",
+    "시신을 한강에",
+    "버렸습니다."
+   ],
+   "fact": "F2",
+   "actor": "clerk",
+   "shots": [
+    {
+     "s": "story",
+     "story": "q028s",
+     "scene": "night",
+     "cut": "door"
+    },
+    {
+     "s": "story",
+     "story": "q028s",
+     "scene": "night",
+     "cut": "bridge"
+    },
+    {
+     "s": "story",
+     "story": "q028s",
+     "scene": "night",
+     "cut": "ripple"
+    }
+   ]
+  },
+  {
+   "id": "L06",
+   "mode": "fact2",
+   "tts": "경찰에 자수했지만, 유족에게 용서를 구하고 싶지 않고 사형을 당해도 괜찮다고 말했습니다.",
+   "shown": "경찰에 자수했지만, 유족에게 용서를 구하고 싶지 않고 사형을 당해도 괜찮다고 말했습니다.",
+   "chunks": [
+    "경찰에 자수했지만,",
+    "유족에게 용서를",
+    "구하고 싶지 않고",
+    "사형을 당해도",
+    "괜찮다고 말했습니다."
+   ],
+   "fact": "F4",
+   "actor": "clerk",
+   "shots": [
+    {
+     "s": "story",
+     "story": "q028s",
+     "scene": "station",
+     "cut": "enter"
+    },
+    {
+     "s": "story",
+     "story": "q028s",
+     "scene": "station",
+     "cut": "desk"
+    },
+    {
+     "s": "story",
+     "story": "q028s",
+     "scene": "station",
+     "cut": "face"
+    }
+   ]
+  },
+  {
+   "id": "L07",
+   "mode": "fact3",
+   "tts": "검찰은 일 이 심 모두 사형을 구형했고,",
+   "shown": "검찰은 1, 2심 모두 사형을 구형했고,",
+   "chunks": [
+    "검찰은 1,",
+    "2심 모두",
+    "사형을 구형했고,"
+   ],
+   "fact": "F5",
+   "actor": "clerk",
+   "shots": [
+    {
+     "s": "story",
+     "story": "q028s",
+     "scene": "court",
+     "cut": "pros"
+    },
+    {
+     "s": "story",
+     "story": "q028s",
+     "scene": "court",
+     "cut": "dock"
+    }
+   ]
+  },
+  {
+   "id": "L08",
+   "mode": "fact4",
+   "tts": "자수 감경도, 받지 못했습니다.",
+   "shown": "자수 감경도, 받지 못했습니다.",
+   "chunks": [
+    "자수 감경도,",
+    "받지 못했습니다."
+   ],
+   "fact": "F7",
+   "actor": "clerk",
+   "shots": [
+    {
+     "s": "story",
+     "story": "q028s",
+     "scene": "court",
+     "cut": "judge"
+    },
+    {
+     "s": "story",
+     "story": "q028s",
+     "scene": "court",
+     "cut": "paper"
+    }
+   ]
+  },
+  {
+   "id": "L12",
+   "mode": "answer2",
+   "tts": "판결은 무기징역, 대법원에서 그대로 확정됐습니다.",
+   "shown": "판결은 무기징역, 대법원에서 그대로 확정됐습니다.",
+   "chunks": [
+    "판결은 무기징역,",
+    "대법원에서 그대로",
+    "확정됐습니다."
+   ],
+   "fact": "F6",
+   "actor": "clerk",
+   "shots": [
+    {
+     "s": "story",
+     "story": "q028s",
+     "scene": "court",
+     "cut": "slam"
+    },
+    {
+     "s": "story",
+     "story": "q028s",
+     "scene": "court",
+     "cut": "confirm"
+    }
+   ]
+  },
+  {
+   "id": "L14",
+   "mode": "loop",
+   "tts": "숙박비 사만 원,",
+   "shown": "숙박비 4만 원,",
+   "chunks": [
+    "숙박비 4만 원,"
+   ],
+   "fact": "F1",
+   "shots": []
+  }
+ ],
+ "source_spec": "episodes/specs/q028s.json"
+}

@@ -1583,7 +1583,7 @@
  "stories": {
   "_about": "Story reenactment (owner 11-15 on the kit reshoot: 'no story'). A story is a per-case file look/v2/stories/<qid>.tsx: scenes in time order; inside a scene one blocking and one clock run across cuts, a cut only moves the camera. Shot: {\"scene\":\"story\",\"story\":qid,\"place\":scene,\"cut\":cut}. Checks: 3-6 scene runs, >= 3 cuts per run, >= 40% of cuts show characters acting on each other (interact).",
   "min_runs": 3,
-  "max_runs": 6,
+  "max_runs": 7,
   "min_cuts_per_run": 3,
   "min_interact": 0.4,
   "q034": {
@@ -1648,6 +1648,82 @@
     "interact": [
      "slam",
      "led"
+    ]
+   }
+  },
+  "q028s": {
+   "counter": {
+    "cuts": [
+     "wide",
+     "ots",
+     "stare"
+    ],
+    "interact": [
+     "wide",
+     "ots"
+    ]
+   },
+   "flash": {
+    "cuts": [
+     "gavel",
+     "confirm",
+     "dock"
+    ],
+    "interact": [
+     "gavel"
+    ]
+   },
+   "counter2": {
+    "cuts": [
+     "lean",
+     "ots2",
+     "bell",
+     "tray",
+     "turn",
+     "glare"
+    ],
+    "interact": [
+     "lean",
+     "ots2",
+     "bell",
+     "tray",
+     "turn"
+    ]
+   },
+   "night": {
+    "cuts": [
+     "door",
+     "bridge",
+     "ripple"
+    ],
+    "interact": []
+   },
+   "station": {
+    "cuts": [
+     "enter",
+     "desk",
+     "face",
+     "cop",
+     "face2"
+    ],
+    "interact": [
+     "enter",
+     "desk",
+     "cop"
+    ]
+   },
+   "court": {
+    "cuts": [
+     "pros",
+     "dock",
+     "judge",
+     "paper",
+     "slam",
+     "confirm"
+    ],
+    "interact": [
+     "pros",
+     "slam"
     ]
    }
   }

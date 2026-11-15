@@ -16,20 +16,20 @@ import {Motes} from '../Look2';
 
 type Point=[number,number];
 export type StoryShot={s:'story';story:string;scene:string;cut:string;from:number};
-const SV:React.FC<{children:React.ReactNode}>=({children})=><BlurSvg svgProps={S as React.SVGProps<SVGSVGElement>}>{children}</BlurSvg>;
-const box=(x:number,y:number,w:number,h:number)=>`M${x} ${y}h${w}v${h}h${-w}Z`;
-const sm=(u:number)=>{u=clamp01(u);return u*u*(3-2*u);};
+export const SV:React.FC<{children:React.ReactNode}>=({children})=><BlurSvg svgProps={S as React.SVGProps<SVGSVGElement>}>{children}</BlurSvg>;
+export const box=(x:number,y:number,w:number,h:number)=>`M${x} ${y}h${w}v${h}h${-w}Z`;
+export const sm=(u:number)=>{u=clamp01(u);return u*u*(3-2*u);};
 // seated actors (sit) put the face ~456*s above the feet, standing ~570*s: aim close cams at the face and keep it at screen y <= 760
 // frame the world point (X,Y) at screen (sx,sy) with zoom z. Layer: screen = 960 + z*(Y-960-y), same for x about 540.
-const on=(X:number,Y:number,z:number,sx=540,sy=820):Cam=>({x:X-540-(sx-540)/z,y:Y-960-(sy-960)/z,zoom:z,rot:0,focus:1,focusAmt:12,blurX:0,blurY:0});
-const lerpCam=(a:Cam,b:Cam,u:number):Cam=>{const w=sm(u);return {...a,x:a.x+(b.x-a.x)*w,y:a.y+(b.y-a.y)*w,zoom:a.zoom+(b.zoom-a.zoom)*w,rot:a.rot+(b.rot-a.rot)*w};};
-const live=(c:Cam,f:number,hits:[number,number][]=[],hh=1,salt=3):Cam=>{const s=shakeAt(f,hits),d=drift(f,hh,salt);return {...c,x:c.x+s.x+d.x,y:c.y+s.y+d.y,rot:c.rot+s.r+d.r*.5};};
-const Cap:React.FC<{y:number;s:number;c?:string;children:React.ReactNode;sc?:number}>=({y,s,c='#FFE14D',children,sc=1})=>
+export const on=(X:number,Y:number,z:number,sx=540,sy=820):Cam=>({x:X-540-(sx-540)/z,y:Y-960-(sy-960)/z,zoom:z,rot:0,focus:1,focusAmt:12,blurX:0,blurY:0});
+export const lerpCam=(a:Cam,b:Cam,u:number):Cam=>{const w=sm(u);return {...a,x:a.x+(b.x-a.x)*w,y:a.y+(b.y-a.y)*w,zoom:a.zoom+(b.zoom-a.zoom)*w,rot:a.rot+(b.rot-a.rot)*w};};
+export const live=(c:Cam,f:number,hits:[number,number][]=[],hh=1,salt=3):Cam=>{const s=shakeAt(f,hits),d=drift(f,hh,salt);return {...c,x:c.x+s.x+d.x,y:c.y+s.y+d.y,rot:c.rot+s.r+d.r*.5};};
+export const Cap:React.FC<{y:number;s:number;c?:string;children:React.ReactNode;sc?:number}>=({y,s,c='#FFE14D',children,sc=1})=>
  <div style={{...type,position:'absolute',left:40,top:y,width:1000,fontSize:s,color:c,WebkitTextStroke:`${Math.round(s/9)}px ${INK}`,paintOrder:'stroke fill',zIndex:22,transform:`scale(${sc})`,transformOrigin:'50% 50%'}}>{children}</div>;
-const DOC=(label:string,w=150,stamp?:string)=><g {...S} strokeWidth={5}><path d={box(-w/2,-w*.66,w,w*1.32)} fill="#FFFFFF"/><text y={-w*.4} textAnchor="middle" fontFamily="Quiet Sans" fontWeight={800} fontSize={w*.16} fill={INK} stroke="none">{label}</text>
+export const DOC=(label:string,w=150,stamp?:string)=><g {...S} strokeWidth={5}><path d={box(-w/2,-w*.66,w,w*1.32)} fill="#FFFFFF"/><text y={-w*.4} textAnchor="middle" fontFamily="Quiet Sans" fontWeight={800} fontSize={w*.16} fill={INK} stroke="none">{label}</text>
  {[-.15,0,.15,.3].map(k=><path key={k} d={`M${-w*.36} ${w*k}H${w*.36}`} stroke="#9C9580" strokeWidth={4}/>)}{stamp&&<g transform={`translate(${w*.2} ${w*.42}) rotate(-12)`}><rect x={-w*.3} y={-w*.13} width={w*.6} height={w*.26} rx={6} fill="none" stroke={RED} strokeWidth={6}/><text y={w*.08} textAnchor="middle" fontFamily="Quiet Sans" fontWeight={800} fontSize={w*.17} fill={RED} stroke="none">{stamp}</text></g>}</g>;
 const CASH=<g {...S} strokeWidth={5}><path d="M-80 -50H80V50H-80Z" fill="#E8D8A8"/><path d="M-80 -50L0 4L80 -50" fill="none"/>{[0,1,2].map(k=><rect key={k} x={-60+k*8} y={-70-k*10} width={110} height={26} rx={4} fill="#8CC08A"/>)}</g>;
-const GAVEL=<g stroke={INK} strokeWidth={5}><rect x={-8} y={-10} width={16} height={110} fill="#8A5A2A"/><rect x={-60} y={-50} width={120} height={46} rx={10} fill="#6A3E1E"/></g>;
+export const GAVEL=<g stroke={INK} strokeWidth={5}><rect x={-8} y={-10} width={16} height={110} fill="#8A5A2A"/><rect x={-60} y={-50} width={120} height={46} rx={10} fill="#6A3E1E"/></g>;
 const STETH=<g fill="none" stroke="#3A4048" strokeWidth={7}><path d="M-30 -60Q-40 20 0 30Q40 20 30 -60"/><circle cx={0} cy={44} r={14} fill="#C9CED6"/></g>;
 
 type Sc=React.FC<{T:number;cut:string;f:number}>;
