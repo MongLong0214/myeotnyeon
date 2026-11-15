@@ -992,11 +992,11 @@
          "flinchr",
          "wanderl",
          "wanderr",
-         "pullaway",
          "windowin",
          "ignore",
-         "tumble",
-         "wheel"
+         "drag",
+         "cruise",
+         "cruisex"
         ]
        },
        "cam": {

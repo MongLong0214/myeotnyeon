@@ -165,6 +165,30 @@ def bg_rate_hint(c, m, cuts):
     return msg + ", rerun --from compile"
 
 
+def verdict_texts(c):
+    """frames where two verdict texts are visible at once (q055/q056 11-16: the AnswerHeader of answer2 plus the kit `sentence` overlay doubled the verdict).
+    Sources counted per frame: the hook overlay (hook_in .. end of line 1, and the last 24 frames), the answer2 AnswerHeader, and a shot's own `text` overlay
+    (kit sentence / gavel: from 45% of its shot to the shot end). Returns the offending frames."""
+    n, U = c['n'], c['utterances']
+    cnt = [0] * n
+    def add(a, b):
+        for f in range(max(0, a), min(n, b)):
+            cnt[f] += 1
+    first, last = U[0], U[-1]
+    if c.get('hook_text'):
+        add(first['from_frame'] + round(c.get('hook_in_s', 0) * FPS) + 6, first['from_frame'] + first['dur'])
+        add(last['from_frame'] + last['dur'] - 16, n)
+    for u in U:
+        if u['mode'] == 'answer2':
+            add(u['from_frame'], u['from_frame'] + u['dur'])
+        sh = u.get('shots') or []
+        for k, x in enumerate(sh):
+            if x.get('text') and u['mode'] != 'loop':
+                seg = round(u['dur'] / len(sh)); a = u['from_frame'] + k * seg
+                add(a + round(seg * .45), a + (u['dur'] - k * seg if k == len(sh) - 1 else seg))
+    return [f for f in range(n) if cnt[f] > 1]
+
+
 def hook_overlap(c, boxes):
     """frames where the hook text is on screen and an actor box reaches into the hook band"""
     L = c.get('locale', 'ko')
@@ -290,6 +314,7 @@ def run(pkg):
     small = [r for r in subj if r['subject_height'] < LIMITS['subject_height_min'] and r['scene'] not in ('react', 'cell')]
     small += [r for r in subj if r['subject_height'] < LIMITS['subject_height_min'] and r['scene'] in ('react', 'cell')]
     band, hook_bad = hook_overlap(c, boxes) if boxes else (None, [])
+    twice = verdict_texts(c)
     heads = json.loads((P / 'head_boxes.json').read_text()) if (P / 'head_boxes.json').exists() else None
     sub_head = subtitle_over_head(c, heads) if heads is not None else None
     g = json.loads((P / 'gate/gate.json').read_text()) if (P / 'gate/gate.json').exists() else {'items': []}
@@ -307,6 +332,7 @@ def run(pkg):
         ('subtitle_over_head', sub_head is not None and not sub_head,
          (f"{len(sub_head)} frames where the subtitle covers >12% of a head; lines {sorted({x[1] for x in sub_head})}, frames {[x[0] for x in sub_head][:6]}"
           if sub_head is not None else 'no head_boxes.json (render with the current render.cjs)')),
+        ('verdict_once', not twice, f"{len(twice)} frames show two verdict texts at once (frames {twice[:6]})" if twice else 'one verdict text per frame'),
         ('hook_over_actor', bool(boxes) and len(hook_bad) <= LIMITS['hook_overlap_frames_max'], f"{len(hook_bad)} hook frames with a character above y={band} (frames {hook_bad[:6]})" if boxes else 'no actor boxes'),
     ]
     # hook-first (11-15 analytics): non-acted share of the 25%-75% window, from the compiled shot timeline; blocking for hook-first specs only
