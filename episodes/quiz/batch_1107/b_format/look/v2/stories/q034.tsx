@@ -7,7 +7,7 @@
 import React from 'react';
 import {AbsoluteFill,useCurrentFrame} from 'remotion';
 import {type} from '../../../CourtDynamic';
-import {PAPER,GOLD,RED,INK,S,kf,clamp01} from '../../../Kit';
+import {PAPER,GOLD,RED,INK,S,kf,clamp01,FitText} from '../../../Kit';
 import {hand} from '../../BActing';
 import {Stage,Layer,Beam,Contact,BlurSvg,SpeedLines,shakeAt,drift,type Cam,type LightKey} from '../../BLook';
 import {CourtOut,CourtWall,CourtDais,HomeOut,HomeWall} from '../../Sets';
@@ -26,8 +26,8 @@ export const lerpCam=(a:Cam,b:Cam,u:number):Cam=>{const w=sm(u);return {...a,x:a
 export const live=(c:Cam,f:number,hits:[number,number][]=[],hh=1,salt=3):Cam=>{const s=shakeAt(f,hits),d=drift(f,hh,salt);return {...c,x:c.x+s.x+d.x,y:c.y+s.y+d.y,rot:c.rot+s.r+d.r*.5};};
 export const Cap:React.FC<{y:number;s:number;c?:string;children:React.ReactNode;sc?:number}>=({y,s,c='#FFE14D',children,sc=1})=>
  <div style={{...type,position:'absolute',left:40,top:y,width:1000,fontSize:s,color:c,WebkitTextStroke:`${Math.round(s/9)}px ${INK}`,paintOrder:'stroke fill',zIndex:22,transform:`scale(${sc})`,transformOrigin:'50% 50%'}}>{children}</div>;
-export const DOC=(label:string,w=150,stamp?:string)=><g {...S} strokeWidth={5}><path d={box(-w/2,-w*.66,w,w*1.32)} fill="#FFFFFF"/><text y={-w*.4} textAnchor="middle" fontFamily="Quiet Sans" fontWeight={800} fontSize={w*.16} fill={INK} stroke="none">{label}</text>
- {[-.15,0,.15,.3].map(k=><path key={k} d={`M${-w*.36} ${w*k}H${w*.36}`} stroke="#9C9580" strokeWidth={4}/>)}{stamp&&<g transform={`translate(${w*.2} ${w*.42}) rotate(-12)`}><rect x={-w*.3} y={-w*.13} width={w*.6} height={w*.26} rx={6} fill="none" stroke={RED} strokeWidth={6}/><text y={w*.08} textAnchor="middle" fontFamily="Quiet Sans" fontWeight={800} fontSize={w*.17} fill={RED} stroke="none">{stamp}</text></g>}</g>;
+export const DOC=(label:string,w=150,stamp?:string)=><g {...S} strokeWidth={5}><g data-fitgroup=""><path data-fitbox="" d={box(-w/2,-w*.66,w,w*1.32)} fill="#FFFFFF"/><FitText text={label} y={-w*.4} boxW={w*.84} max={w*.16} min={w*.11}/></g>
+ {[-.15,0,.15,.3].map(k=><path key={k} d={`M${-w*.36} ${w*k}H${w*.36}`} stroke="#9C9580" strokeWidth={4}/>)}{stamp&&<g data-fitgroup="" transform={`translate(${w*.2} ${w*.42}) rotate(-12)`}><rect data-fitbox="" x={-w*.3} y={-w*.13} width={w*.6} height={w*.26} rx={6} fill="none" stroke={RED} strokeWidth={6}/><FitText text={stamp} y={w*.06} boxW={w*.52} max={w*.17} min={w*.1} fill={RED}/></g>}</g>;
 const CASH=<g {...S} strokeWidth={5}><path d="M-80 -50H80V50H-80Z" fill="#E8D8A8"/><path d="M-80 -50L0 4L80 -50" fill="none"/>{[0,1,2].map(k=><rect key={k} x={-60+k*8} y={-70-k*10} width={110} height={26} rx={4} fill="#8CC08A"/>)}</g>;
 export const GAVEL=<g stroke={INK} strokeWidth={5}><rect x={-8} y={-10} width={16} height={110} fill="#8A5A2A"/><rect x={-60} y={-50} width={120} height={46} rx={10} fill="#6A3E1E"/></g>;
 const STETH=<g fill="none" stroke="#3A4048" strokeWidth={7}><path d="M-30 -60Q-40 20 0 30Q40 20 30 -60"/><circle cx={0} cy={44} r={14} fill="#C9CED6"/></g>;

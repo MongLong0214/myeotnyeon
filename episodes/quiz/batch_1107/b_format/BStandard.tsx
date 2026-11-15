@@ -5,7 +5,7 @@ import {AbsoluteFill,continueRender,delayRender,staticFile,useCurrentFrame} from
 import {ArticulatedGuy} from './FightRig';
 import {standing} from './FightScene';
 import {CourtBackground,type,INK,PAPER,GOLD,TEAL} from './CourtDynamic';
-import {Who,Push,breathe,kf,Sweat,S,solve} from './Kit';
+import {Who,Push,breathe,kf,Sweat,S,solve,emW} from './Kit';
 import {Q019Film,StompShot} from './Q019';
 import {Q021Film,OpenCover} from './Q021';
 import {Q023Film,CrashCover} from './Q023';
@@ -48,9 +48,9 @@ const Chips:React.FC<{c:Case;answer:boolean}>=({c,answer})=>{
  const f=useCurrentFrame(),read=c.option_onsets.map(o=>Math.round(o*30)),cur=read.filter(r=>f>=r).length-1;
  return <div data-choice-group style={{position:'absolute',left:40,top:170,width:1000,display:'flex',gap:18,zIndex:23}}>
   {c.choices.map((text,i)=>{const lit=answer?c.correct===i:cur===i,dim=answer&&!lit,at=c.choice_frame+i*4,d=f-at,pop=d<0?0:Math.min(1,.5+d/6);
-   return <div data-choice={'ABC'[i]} data-answer-lit={answer&&lit} key={text} style={{flex:1,height:120,background:dim?'#40505D':COLORS[i],border:`${lit?9:6}px solid ${lit?'#FFF8C3':INK}`,borderRadius:14,display:'flex',alignItems:'center',justifyContent:'center',gap:12,boxSizing:'border-box',opacity:(dim?.35:1)*pop,transform:`scale(${(lit?1.08:1)*(.85+.15*pop)})`}}>
+   return <div data-fitbox="" data-choice={'ABC'[i]} data-answer-lit={answer&&lit} key={text} style={{flex:1,minWidth:0,height:120,background:dim?'#40505D':COLORS[i],border:`${lit?9:6}px solid ${lit?'#FFF8C3':INK}`,borderRadius:14,display:'flex',alignItems:'center',justifyContent:'center',gap:12,boxSizing:'border-box',opacity:(dim?.35:1)*pop,transform:`scale(${(lit?1.08:1)*(.85+.15*pop)})`}}>
     <span style={{fontFamily:'Quiet Sans',fontWeight:800,fontSize:40,color:dim?'#D0D5DC':INK}}>{'ABC'[i]}</span>
-    <span style={{fontFamily:'Quiet Sans',fontWeight:800,fontSize:localeOf(c)==='ko'?(text.length>6?34:42):Math.min(42,Math.floor(230/Math.max(1,em(localeOf(c),text)))),letterSpacing:'-.04em',wordBreak:'keep-all',color:dim?'#D0D5DC':INK}}>{text}</span>
+    <span style={{fontFamily:'Quiet Sans',fontWeight:800,fontSize:Math.min(42,Math.floor(230/Math.max(1,localeOf(c)==='ko'?emW(text):em(localeOf(c),text)))),letterSpacing:'-.04em',whiteSpace:'nowrap',color:dim?'#D0D5DC':INK}}>{text}</span>
    </div>;})}
  </div>;
 };

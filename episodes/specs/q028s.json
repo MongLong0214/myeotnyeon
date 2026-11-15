@@ -136,7 +136,7 @@
    ]
   }
  ],
- "title": "숙박비 4만 원 시비로 투숙객 살해, 형량은?",
+ "title": "'숙박비 4만 원' 탓한 투숙객 살해범, 형량은?",
  "description": "이른바 '한강 몸통시신 사건'. 장대호는 자신이 일하던 모텔에서 투숙객을 살해하고 시신을 한강에 버렸습니다. 그는 투숙객이 반말을 하며 시비를 걸고 숙박비 4만 원을 주지 않아 범행했다고 경찰에서 진술했습니다.\n그는 경찰에 자수했지만 \"유족에게 용서를 구하고 싶지 않고 사형을 당해도 괜찮다\"고 말했습니다. 검찰은 1, 2심 모두 사형을 구형했고, 1·2심은 무기징역을 선고했습니다. 대법원은 무기징역을 선고한 원심을 확정했고, 자수 감경을 하지 않은 원심도 위법하지 않다고 봤습니다.",
  "hashtags": [
   "#살인",
@@ -145,22 +145,22 @@
   "#몇년나옴",
   "#shorts"
  ],
- "cover": "숙박비 4만 원 시비로\n살인, 무기징역 확정",
+ "cover": "'숙박비 4만 원' 탓한 살인범,\n무기징역 확정",
  "hook": [
-  "숙박비 4만 원 시비 살인",
+  "'숙박비 4만 원' 탓한 살인",
   "무기징역 확정"
  ],
  "stage": "motel",
- "defendant": "clerk",
+ "defendant": "hoodie",
  "format": "result_first",
  "sentence": "무기징역",
  "pinned": "실제 판결: 무기징역(대법원 확정). 검찰은 1, 2심 모두 사형을 구형했고, 대법원은 자수 감경을 하지 않은 원심이 위법하지 않다고 봤습니다.",
  "lines": [
   {
    "beat": "open",
-   "text": "숙박비 시비 끝에, 모텔 투숙객을 살해한 남자.",
-   "fact": "F2",
-   "actor": "clerk",
+   "text": "모텔 투숙객을 살해한 남자가 말한 이유는, 숙박비 4만 원 시비였습니다.",
+   "fact": "F1",
+   "actor": "hoodie",
    "shots": [
     {
      "scene": "story",
@@ -183,7 +183,7 @@
    "beat": "hook",
    "text": "대법원에서 무기징역이 확정됐습니다.",
    "fact": "F6",
-   "actor": "clerk",
+   "actor": "hoodie",
    "shots": [
     {
      "scene": "story",
@@ -206,7 +206,7 @@
    "beat": "guess",
    "text": "그가 일하던 모텔에서, 투숙객이 반말을 하며 시비를 걸고,",
    "fact": "F1",
-   "actor": "clerk",
+   "actor": "hoodie",
    "shots": [
     {
      "scene": "story",
@@ -229,7 +229,7 @@
    "beat": "twist",
    "text": "숙박비 4만 원을 주지 않았다고, 경찰에서 진술했습니다.",
    "fact": "F1",
-   "actor": "clerk",
+   "actor": "hoodie",
    "shots": [
     {
      "scene": "story",
@@ -252,7 +252,7 @@
    "beat": "fact",
    "text": "그는 투숙객을 살해하고, 시신을 한강에 버렸습니다.",
    "fact": "F2",
-   "actor": "clerk",
+   "actor": "hoodie",
    "shots": [
     {
      "scene": "story",
@@ -275,13 +275,8 @@
    "beat": "fact",
    "text": "경찰에 자수했지만, 유족에게 용서를 구하고 싶지 않고 사형을 당해도 괜찮다고 말했습니다.",
    "fact": "F4",
-   "actor": "clerk",
+   "actor": "hoodie",
    "shots": [
-    {
-     "scene": "story",
-     "place": "station",
-     "cut": "enter"
-    },
     {
      "scene": "story",
      "place": "station",
@@ -291,6 +286,11 @@
      "scene": "story",
      "place": "station",
      "cut": "face"
+    },
+    {
+     "scene": "story",
+     "place": "station",
+     "cut": "cop"
     }
    ]
   },
@@ -298,7 +298,7 @@
    "beat": "fact",
    "text": "검찰은 1, 2심 모두 사형을 구형했고,",
    "fact": "F5",
-   "actor": "clerk",
+   "actor": "hoodie",
    "shots": [
     {
      "scene": "story",
@@ -316,7 +316,7 @@
    "beat": "fact",
    "text": "자수 감경도, 받지 못했습니다.",
    "fact": "F7",
-   "actor": "clerk",
+   "actor": "hoodie",
    "shots": [
     {
      "scene": "story",
@@ -334,7 +334,7 @@
    "beat": "answer2",
    "text": "판결은 무기징역, 대법원에서 그대로 확정됐습니다.",
    "fact": "F6",
-   "actor": "clerk",
+   "actor": "hoodie",
    "shots": [
     {
      "scene": "story",
@@ -350,14 +350,21 @@
   },
   {
    "beat": "loop",
-   "text": "숙박비 4만 원,",
+   "text": "그가 말한 이유는,",
    "fact": "F1"
   }
  ],
  "pops": [
   {
+   "beat": "guess",
+   "at": 0.02,
+   "big": "반말·시비",
+   "small": "그의 경찰 진술",
+   "vars": {}
+  },
+  {
    "beat": "twist",
-   "at": 0.3,
+   "at": 0.02,
    "big": "숙박비 {amt} 원",
    "small": "그의 경찰 진술",
    "vars": {
