@@ -991,7 +991,12 @@
          "flinchl",
          "flinchr",
          "wanderl",
-         "wanderr"
+         "wanderr",
+         "pullaway",
+         "windowin",
+         "ignore",
+         "tumble",
+         "wheel"
         ]
        },
        "cam": {

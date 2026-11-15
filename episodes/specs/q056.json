@@ -1,0 +1,313 @@
+{
+ "spec_version": 2,
+ "locale": "ko",
+ "variant": "B3",
+ "channel": "myeotnyeon",
+ "id": "q056",
+ "case": {
+  "category": "drunk_driving",
+  "grave": false,
+  "deaths": 0,
+  "victim_minor": false,
+  "sexual_offence": false,
+  "court": "수원지법",
+  "instance": "1심",
+  "finality": "항소 미확인",
+  "verdict_date": "unknown",
+  "sentence_fact": "F4"
+ },
+ "sources": [
+  {
+   "id": "S1",
+   "outlet": "연합뉴스",
+   "url": "https://www.yna.co.kr/amp/view/AKR20261113061200061",
+   "published": "2026-11-15"
+  },
+  {
+   "id": "S2",
+   "outlet": "YTN",
+   "url": "https://m.ytn.co.kr/news_view.amp.php?param=0103_202611151638315435",
+   "published": "2026-11-15"
+  },
+  {
+   "id": "S3",
+   "outlet": "강원일보",
+   "url": "https://www.kwnews.co.kr/article/20261115500335",
+   "published": "2026-11-15"
+  }
+ ],
+ "facts": [
+  {
+   "id": "F1",
+   "claim": "전직 경찰관 A씨는 단속 경찰관이 운전석 창문 안으로 오른팔을 넣고 있는 상태에서 가속해 달아났고, 경감은 도로에 굴러 넘어져 전치 3주의 부상을 입었다.",
+   "quotes": [
+    {
+     "source": "S1",
+     "text": "A씨는 B 경감이 운전석 창문 안으로 오른팔을 넣고 있는 상태에서 가속해 달아났고, B 경감은 도로에 굴러 넘어져 무릎 염좌 등 전치 3주의 부상을 입었다."
+    },
+    {
+     "source": "S3",
+     "text": "그러나 A씨가 그대로 차량을 가속해 달아나면서 B 경감은 도로에 굴러 넘어졌다."
+    },
+    {
+     "source": "S2",
+     "text": "A 씨는 지난 6월 경기 수원시 영통구 도로에서 만취 상태로 4㎞ 거리를 운전하고, 경찰 하차 요구에 불응한 뒤 차량을 몰다가 승용차 창문 안에 팔을 넣고 있던 경찰관에게 전치 3주의 부상을 입힌 혐의 등으로 기소됐습니다."
+    }
+   ],
+   "values": {
+    "weeks": {
+     "kind": "count",
+     "text": "3주"
+    }
+   }
+  },
+  {
+   "id": "F2",
+   "claim": "A씨는 면허 취소 수준의 음주 상태로 수원 시내 약 4㎞ 구간을 운전했고 경찰의 하차 요구에 불응했다.",
+   "quotes": [
+    {
+     "source": "S2",
+     "text": "A 씨는 지난 6월 경기 수원시 영통구 도로에서 만취 상태로 4㎞ 거리를 운전하고, 경찰 하차 요구에 불응한 뒤 차량을 몰다가 승용차 창문 안에 팔을 넣고 있던 경찰관에게 전치 3주의 부상을 입힌 혐의 등으로 기소됐습니다."
+    },
+    {
+     "source": "S1",
+     "text": "A씨는 당시 면허 취소 수준의 음주 상태로 수원 시내 약 4㎞ 구간을 운전한 혐의도 있다."
+    }
+   ],
+   "values": {
+    "dist": {
+     "kind": "count",
+     "text": "4㎞"
+    }
+   }
+  },
+  {
+   "id": "F3",
+   "claim": "재판부는 범행을 인정하고 반성하는 점, 피해자가 처벌을 원하지 않는 점 등을 고려했다.",
+   "quotes": [
+    {
+     "source": "S1",
+     "text": "다만 \"피고인이 범행을 모두 인정하며 반성하고 있고 벌금형을 초과하는 범죄 전력이 없는 점, 피해자가 처벌을 원하지 않는 점 등을 고려했다\"며 양형 이유를 밝혔다."
+    },
+    {
+     "source": "S2",
+     "text": "재판부는 피해자가 입은 상해가 가볍지 않고 긴 시간 경찰로 근무한 이력이 있는데도 범행을 저질렀다고 질타하면서도 피해자가 처벌을 원하지 않는 점 등을 고려했다고 이유를 밝혔습니다."
+    }
+   ]
+  },
+  {
+   "id": "F4",
+   "claim": "수원지법은 A씨에게 징역 2년에 집행유예 3년을 선고했다.",
+   "quotes": [
+    {
+     "source": "S1",
+     "text": "수원지법 형사15부(정윤섭 부장판사)는 특수공무집행방해치상 및 도로교통법 위반(음주운전) 혐의로 기소된 A씨에게 징역 2년에 집행유예 3년을 선고했다."
+    },
+    {
+     "source": "S2",
+     "text": "수원지방법원은 60대 A 씨에게 1심에서 징역 2년에 집행유예 3년을 선고하고, 사회봉사 80시간과 준법운전 강의 40시간 수강을 명령했습니다."
+    }
+   ],
+   "values": {
+    "sentence": {
+     "kind": "duration",
+     "text": "징역 2년"
+    },
+    "susp": {
+     "kind": "duration",
+     "text": "집행유예 3년"
+    }
+   }
+  }
+ ],
+ "title": "단속 경찰관 팔 낀 채 가속한 전직 경찰, 몇 년?",
+ "description": "6월 수원 영통구 도로에서 전직 경찰관 A씨(60대)는 면허 취소 수준의 음주 상태로 약 4㎞를 운전하다 단속에 적발됐습니다. 단속 경찰관이 하차를 요구하며 운전석 창문 안으로 오른팔을 넣고 있었지만 A씨는 그대로 차량을 가속해 달아났고, 경찰관은 도로에 굴러 넘어져 무릎 염좌 등 전치 3주의 부상을 입었습니다.\n수원지법 형사15부는 A씨에게 징역 2년에 집행유예 3년을 선고했습니다. 재판부는 범행을 인정하고 반성하는 점, 피해자가 처벌을 원하지 않는 점 등을 고려했습니다.",
+ "hashtags": [
+  "#음주운전",
+  "#집행유예",
+  "#판결",
+  "#몇년나옴",
+  "#shorts"
+ ],
+ "cover": "단속 경찰관 팔이 낀 채\n가속한 전직 경찰",
+ "hook": [
+  "팔 낀 채 가속, 전직 경찰",
+  "징역2년 집유3년"
+ ],
+ "stage": "soju",
+ "defendant": "hoodie",
+ "format": "result_first",
+ "sentence": "징역2년 집유3년",
+ "pinned": "실제 판결: 징역 2년, 집행유예 3년, 사회봉사 80시간·준법운전 강의 40시간(수원지법 형사15부 1심, 항소 여부는 보도에서 확인되지 않음).",
+ "pops": [],
+ "lines": [
+  {
+   "beat": "open",
+   "text": "경찰관이 창문 안에 팔을 넣고 있는데, 운전자는 그대로 가속했습니다.",
+   "fact": "F1",
+   "actor": "hoodie",
+   "shots": [
+    {
+     "scene": "act",
+     "set": "road",
+     "action": "pullaway",
+     "cam": "wide",
+     "who": "hoodie",
+     "other": "cop"
+    },
+    {
+     "scene": "act",
+     "set": "street",
+     "action": "windowin",
+     "cam": "push",
+     "who": "hoodie",
+     "other": "cop"
+    },
+    {
+     "scene": "act",
+     "set": "road",
+     "action": "pullaway",
+     "cam": "low",
+     "who": "hoodie",
+     "other": "cop",
+     "night": true
+    }
+   ]
+  },
+  {
+   "beat": "hook",
+   "text": "운전자는 만취 상태로, 4㎞를 운전했고,",
+   "fact": "F2",
+   "actor": "hoodie",
+   "shots": [
+    {
+     "scene": "act",
+     "set": "road",
+     "action": "wheel",
+     "cam": "close",
+     "who": "hoodie",
+     "night": false
+    },
+    {
+     "scene": "act",
+     "set": "road",
+     "action": "wheel",
+     "cam": "low",
+     "who": "hoodie",
+     "night": true
+    }
+   ]
+  },
+  {
+   "beat": "guess",
+   "text": "경찰의 하차 요구는 무시했습니다.",
+   "fact": "F2",
+   "actor": "hoodie",
+   "shots": [
+    {
+     "scene": "act",
+     "set": "street",
+     "action": "ignore",
+     "cam": "wide",
+     "who": "hoodie",
+     "other": "cop"
+    },
+    {
+     "scene": "act",
+     "set": "street",
+     "action": "ignore",
+     "cam": "dutch",
+     "who": "hoodie",
+     "other": "cop",
+     "night": true
+    },
+    {
+     "scene": "act",
+     "set": "street",
+     "action": "windowin",
+     "cam": "dutch",
+     "who": "hoodie",
+     "other": "cop",
+     "night": false
+    }
+   ]
+  },
+  {
+   "beat": "twist",
+   "text": "하차를 요구하며, 창문 안에 팔을 넣고 있었는데,",
+   "fact": "F1",
+   "actor": "hoodie",
+   "shots": [
+    {
+     "scene": "act",
+     "set": "road",
+     "action": "windowin",
+     "cam": "dutch",
+     "who": "hoodie",
+     "other": "cop",
+     "night": true
+    },
+    {
+     "scene": "act",
+     "set": "road",
+     "action": "ignore",
+     "cam": "wide",
+     "who": "hoodie",
+     "other": "cop",
+     "night": false
+    }
+   ]
+  },
+  {
+   "beat": "fact",
+   "text": "경찰관은 도로에 굴러 넘어졌습니다.",
+   "fact": "F1",
+   "actor": "hoodie",
+   "shots": [
+    {
+     "scene": "act",
+     "set": "road",
+     "action": "tumble",
+     "cam": "low",
+     "who": "hoodie",
+     "other": "cop",
+     "night": true
+    }
+   ]
+  },
+  {
+   "beat": "fact",
+   "text": "무릎 염좌 등, 전치 3주였습니다.",
+   "fact": "F1",
+   "actor": "hoodie",
+   "shots": [
+    {
+     "scene": "act",
+     "set": "street",
+     "action": "wander",
+     "cam": "low",
+     "who": "cop"
+    }
+   ]
+  },
+  {
+   "beat": "answer2",
+   "text": "징역 2년, 집행유예 3년 선고.",
+   "fact": "F4",
+   "actor": "hoodie",
+   "shots": [
+    {
+     "scene": "act",
+     "set": "court",
+     "action": "sentence",
+     "cam": "push"
+    }
+   ]
+  },
+  {
+   "beat": "loop",
+   "text": "단속 경찰관이,",
+   "fact": "F1"
+  }
+ ]
+}
