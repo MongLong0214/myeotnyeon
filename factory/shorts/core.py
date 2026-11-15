@@ -1270,7 +1270,7 @@ def check_b3(spec, values):
                 need_set = {'sentence': ('court',), 'plead': ('court',), 'jailed': ('cell',)}.get(s['action'])
                 if need_set and s['set'] not in need_set:
                     E.append(f'{sw}: action {s["action"]} plays in set {need_set[0]}')
-                if s['action'] in ('give', 'shove', 'strike', 'argue', 'arrest') and not s.get('other') and s['action'] != 'arrest':
+                if s['action'] in ('give', 'shove', 'strike', 'argue', 'arrest', 'toil', 'beat', 'tie', 'hang', 'trunk', 'call') and not s.get('other') and s['action'] != 'arrest':
                     E.append(f'{sw}: action {s["action"]} needs "other" (the second character\'s look)')
                 if s.get('other'):
                     looks.add(s['other'])
