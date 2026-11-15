@@ -1622,7 +1622,7 @@
     "about": "who shoves other (faceless) toward a car; trunk lid slams, 쾅"
    },
    "wander": {
-    "needs": ["횡설수설", "다닌다"],
+    "needs": ["횡설수설", "다닌다","전치","부상"],
     "about": "a faceless worker sways alone away from the farm"
    },
    "call": {
@@ -1638,6 +1638,29 @@
      "가뒀"
     ],
     "about": "a faceless worker cowers, forearms over the head (reaction to violence; nothing shown being hurt)"
+   },
+   "pullaway": {
+    "needs": ["가속", "달아", "몰고"],
+    "about": "side view already moving: car speeds off, faceless officer runs beside it, arm in the window"
+   },
+   "windowin": {
+    "needs": ["창문"],
+    "about": "close pair: faceless officer leans an arm through the driver window; car shudders"
+   },
+   "ignore": {
+    "needs": ["하차", "불응", "무시"],
+    "about": "faceless officer points to the ground; driver stays in the car"
+   },
+   "tumble": {
+    "needs": ["굴러", "넘어"],
+    "about": "car speeds off right; faceless officer goes down and slides (suggested, no injury)"
+   },
+   "wheel": {
+    "needs": [
+     "운전",
+     "차량"
+    ],
+    "about": "the driver at the wheel, road lights streaking"
    },
    "flinchl": {
     "needs": [

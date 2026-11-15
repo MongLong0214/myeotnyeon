@@ -14,6 +14,11 @@ import {move as move_flinchl} from './flinchl';
 import {move as move_flinchr} from './flinchr';
 import {move as move_wanderl} from './wanderl';
 import {move as move_wanderr} from './wanderr';
+import {move as move_pullaway} from './pullaway';
+import {move as move_windowin} from './windowin';
+import {move as move_ignore} from './ignore';
+import {move as move_tumble} from './tumble';
+import {move as move_wheel} from './wheel';
 export const MOVES:Record<string,ActionFn>={
  toil:move_toil,
  haul:move_haul,
@@ -23,6 +28,11 @@ export const MOVES:Record<string,ActionFn>={
  trunk:move_trunk,
  wander:move_wander,
  call:move_call,
+ wheel:move_wheel,
+ tumble:move_tumble,
+ ignore:move_ignore,
+ windowin:move_windowin,
+ pullaway:move_pullaway,
  flinch:move_flinch,
  wanderr:move_wanderr,
  wanderl:move_wanderl,
