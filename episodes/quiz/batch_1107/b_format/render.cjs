@@ -4,6 +4,16 @@ const W=path.resolve(__dirname,'../../../..'),root=path.join(W,'production/compo
 const req=require('node:module').createRequire(path.join(root,'package.json'));
 req('./src/v4/offline.cjs');
 const {bundle}=req('@remotion/bundler'),{selectComposition,renderStill,renderMedia}=req('@remotion/renderer');
+// watchdog: a render must never hang. Descendants are found by ppid walk and killed by exact PID only.
+const {execFileSync}=require('node:child_process');
+const kids=()=>{try{const rows=execFileSync('ps',['-A','-o','pid=,ppid=,command='],{encoding:'utf8'}).trim().split('\n').map(l=>{const m=l.trim().match(/^(\d+)\s+(\d+)\s+(.*)$/);return m&&{pid:+m[1],ppid:+m[2],cmd:m[3]};}).filter(Boolean);
+ const out=[],q=[process.pid];while(q.length){const a=q.shift();for(const r of rows)if(r.ppid===a&&r.pid!==process.pid){out.push(r);q.push(r.pid);}}return out;}catch{return [];}};
+const stall=(why,frame)=>{console.error('RENDER STALLED at frame '+frame+' ('+why+')');for(const k of kids()){try{process.kill(k.pid,'SIGKILL');}catch{}}process.exit(6);};
+let lastFrame=-1,lastMove=Date.now(),sawBrowser=false,wd=null;
+const STALL_MS=+process.env.B3_STALL_MS||90000,DELAY_MS=60000;
+const startWatchdog=()=>{lastMove=Date.now();wd=setInterval(()=>{const ks=kids(),hasB=ks.some(k=>/chrome-headless-shell|chromium\.sh/.test(k.cmd));
+ if(hasB)sawBrowser=true;else if(sawBrowser)stall('browser process gone',lastFrame);
+ if(Date.now()-lastMove>STALL_MS)stall('no progress '+Math.round((Date.now()-lastMove)/1000)+'s',lastFrame);},2000);};
 (async()=>{
  const [q,mode,list]=process.argv.slice(2),p=path.join(W,'upload/pkg',q+'_B'),c=JSON.parse(fs.readFileSync(path.join(p,'case.json')));
  // B3 prop cards must never render empty: fail the render before it starts
@@ -39,7 +49,7 @@ const {bundle}=req('@remotion/bundler'),{selectComposition,renderStill,renderMed
   wrong.push('lines with react/cell shots must declare "actor": '+c.utterances.filter(u=>(u.shots||[]).some(sh=>['react','cell'].includes(sh.s))&&!u.actor&&!['opinion','choices','options','answer'].includes(u.mode)).map(u=>u.id).join(','));
  if(wrong.length){console.error('ACTOR MISMATCH',wrong.join(' '));process.exit(3);}
  const serveUrl=await bundle({entryPoint:path.join(__dirname,'entry.tsx'),outDir:path.join(__dirname,process.env.B3_BUNDLE||'bundle'),publicDir:path.join(__dirname,'public'),webpackOverride:config=>({...config,cache:false,resolve:{...config.resolve,modules:[path.join(root,'node_modules'),'node_modules']}})});
- const opts={serveUrl,browserExecutable:path.join(root,'src/v4spike/chromium.sh'),inputProps:{c,...(process.env.FIT_OFF?{fitOff:true}:{})},logLevel:'error'};
+ const opts={serveUrl,browserExecutable:path.join(root,'src/v4spike/chromium.sh'),inputProps:{c,...(process.env.FIT_OFF?{fitOff:true}:{})},logLevel:'error',timeoutInMilliseconds:DELAY_MS};
  if(mode==='cover'){const comp=await selectComposition({...opts,id:'COVER',inputProps:{c,cover:true}});await renderStill({...opts,inputProps:{c,cover:true},composition:comp,frame:0,output:path.join(p,'cover.jpg'),imageFormat:'jpeg',jpegQuality:93});console.log('COVER');return;}
  const seek=req('./node_modules/@remotion/renderer/dist/seek-to-frame.js'),orig=seek.seekToFrame,hands={},actors={},headsF={},textOv={},cardsF={};
  seek.seekToFrame=async o=>{await orig(o);if(o.composition!=='VIDEO')return;const r=await o.page.evaluate(()=>{const c=document.querySelector('[data-owner-canvas]').getBoundingClientRect();
@@ -59,7 +69,10 @@ const {bundle}=req('@remotion/bundler'),{selectComposition,renderStill,renderMed
   hands[o.frame]=r.h;actors[o.frame]=r.a;headsF[o.frame]=r.hd;if(r.ov.length)textOv[o.frame]=r.ov;if(r.cards.length)cardsF[o.frame]=r.cards;};
  const composition=await selectComposition({...opts,id:'VIDEO'});
  if(mode==='stills'){const out=path.join(__dirname,'stills',q);fs.mkdirSync(out,{recursive:true});for(const frame of list.split(',').map(Number))await renderStill({...opts,composition,frame,output:path.join(out,`f${String(frame).padStart(4,'0')}.png`),imageFormat:'png'});fs.writeFileSync(path.join(out,'boxes.json'),JSON.stringify({actors,heads:headsF,textOv,cards:cardsF}));console.log('STILLS',list);return;}
- await renderMedia({...opts,composition,outputLocation:path.join(p,'video_muted.mp4'),codec:'h264',crf:16,pixelFormat:'yuv420p',colorSpace:'bt709',muted:true,concurrency:4,onProgress:x=>{if(x.renderedFrames%150===0||x.progress===1)console.log(q,x.renderedFrames);}});
+ if(process.env.B3_TEST_HANG==='1'){startWatchdog();await new Promise(()=>{});}
+ startWatchdog();
+ await renderMedia({...opts,composition,outputLocation:path.join(p,'video_muted.mp4'),codec:'h264',crf:16,pixelFormat:'yuv420p',colorSpace:'bt709',muted:true,concurrency:+process.env.B3_CONCURRENCY||2,onProgress:x=>{if(x.renderedFrames!==lastFrame){lastFrame=x.renderedFrames;lastMove=Date.now();}if(x.renderedFrames%150===0||x.progress===1)console.log(q,x.renderedFrames);}});
+ clearInterval(wd);
  fs.writeFileSync(path.join(p,'hand_boxes.json'),JSON.stringify(hands));fs.writeFileSync(path.join(p,'actor_boxes.json'),JSON.stringify(actors));fs.writeFileSync(path.join(p,'head_boxes.json'),JSON.stringify(headsF));fs.writeFileSync(path.join(p,'text_overflow.json'),JSON.stringify(textOv));fs.writeFileSync(path.join(p,'card_boxes.json'),JSON.stringify(cardsF));
  console.log('DONE',q,composition.durationInFrames);
 })().catch(e=>{console.error(e);process.exit(1)});
