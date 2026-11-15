@@ -285,6 +285,12 @@ class Build:
     # ---- 7-9
     def s_render(self):
         env = {'B3_BUNDLE': f'bundle_{self.id}'}
+        cj = json.loads((self.P / 'case.json').read_text())
+        if any(s.get('s') == 'story' for u in cj['utterances'] for s in u.get('shots') or []):
+            E = story_errors(cj)  # stamps each story shot with its scene start frame
+            if E:
+                raise Fail('render', E)
+            (self.P / 'case.json').write_text(json.dumps(cj, ensure_ascii=False, indent=1))
         t = time.time()
         _, out = sh(['node', 'render.cjs', self.id, 'video'], env=env, tail=4)
         bad = [x for x in out if re.search(r'EMPTY|MISMATCH|Error', x)]
@@ -320,6 +326,13 @@ class Build:
                '--thumbnail', self.P / 'cover.jpg', '--out', self.P / 'gate']
         if self.L == 'ko':
             cmd += ['--voice', self.P / 'narration.wav']
+        spec = getattr(self, 'spec', None)
+        if spec and spec.get('facts'):  # without --facts the hook/title overstatement item can only say 'no facts file' (q028s 11-15)
+            ff = self.P / 'facts_gate.md'
+            ff.write_text('\n'.join(f['claim'] + '\n' + '\n'.join(q['text'] for q in f['quotes']) for f in spec['facts']) + '\n')
+            cmd += ['--facts', ff]
+        if (self.P / 'review_log.json').exists():  # human clearances of REVIEW candidates (gate --review-log)
+            cmd += ['--review-log', self.P / 'review_log.json']
         rc, out = sh(cmd, cwd=ROOT, check=False)
         (self.P / 'gate.log').write_text('\n'.join(out))
         if not (self.P / 'gate/gate.json').exists():

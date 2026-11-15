@@ -24,8 +24,8 @@
   },
   "id": {
    "type": "string",
-   "pattern": "^(q|en|ja|bc|zz[a-z]{1,3})[0-9]{3}$",
-   "description": "q=ko, en, ja, bc=Beast Clash; zz* = evaluation builds that are never uploaded"
+   "pattern": "^(q|en|ja|bc|zz[a-z]{1,3})[0-9]{3}s?$",
+   "description": "q=ko, en, ja, bc=Beast Clash; zz* = evaluation builds that are never uploaded; a trailing s = a story remake of an existing episode in its own package (q028s, 11-15)"
   },
   "locale": {
    "enum": [
@@ -596,7 +596,8 @@
       "strike",
       "impact",
       "retreat",
-      "act"
+      "act",
+      "story"
      ]
     }
    },
@@ -1016,6 +1017,32 @@
        }
       },
       "description": "either \"act\" (a preset) or \"set\" + \"action\" (+ cam, who, other, item, label, night): see library.json kit"
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "scene": {
+        "const": "story"
+       }
+      }
+     },
+     "then": {
+      "additionalProperties": false,
+      "required": [
+       "place",
+       "cut"
+      ],
+      "properties": {
+       "scene": {},
+       "place": {
+        "type": "string"
+       },
+       "cut": {
+        "type": "string"
+       }
+      },
+      "description": "story reenactment cut (look/v2/stories/<id>.tsx, library stories.<id>); the story id is the spec id"
      }
     }
    ]
