@@ -268,6 +268,18 @@ def faces_1fps(video, boxes_path, out, height=220, cols=8):
     return len(crops)
 
 
+def story_scene_cuts(c):
+    """frames where a story shot cuts to another cut of the same story scene (look/v2/stories)"""
+    seq = []
+    for u in c['utterances']:
+        sh = u.get('shots') or []
+        if u['mode'] == 'loop' or not sh:
+            continue
+        seg = round(u['dur'] / len(sh))
+        seq += [(u['from_frame'] + k * seg, s) for k, s in enumerate(sh)]
+    return [at for (_, a), (at, b) in zip(seq, seq[1:]) if a.get('s') == b.get('s') == 'story' and a.get('scene') == b.get('scene') and a.get('cut') != b.get('cut')]
+
+
 def run(pkg):
     P = Path(pkg)
     c = json.loads((P / 'case.json').read_text())
@@ -305,6 +317,14 @@ def run(pkg):
             det += ' -- ' + gate_face_detail(c, it)
         if k == 'static_holds' and not ok and it:
             det += ' -- ' + gate_hold_detail(c, it)
+        if k == 'jump_cuts' and not ok and it:  # 11-15 story reenactment: a scene cuts between camera set-ups on ONE set (wide ->
+            # over-the-shoulder -> close), which the colour-histogram check reads as a jump cut. Those cuts are exempt; any other finding still blocks.
+            sc = story_scene_cuts(c)
+            rest = [x for x in it.get('findings', []) if not any(abs(x.get('frame', -99) - b) <= 2 for b in sc)]
+            if it.get('findings') and not rest:
+                ok, det = True, f'{len(it["findings"])} same-palette cuts, all inside a story scene (camera set-up change on one set): exempt'
+            elif rest:
+                det += f' -- not story-scene cuts: frames {[x.get("frame") for x in rest][:6]}'
         rows.append((f'gate:{k}', ok, det))
     nonblock = [dict(check=i['check'], id=i['id'], status=i['status'], summary=i['summary'][:160]) for i in g['items'] if i['check'] not in GATE_BLOCKING and not i['status'].startswith('PASS')]
     sheet_n = sheet_1fps(P / 'video.mp4', P / 'sheet_1fps.jpg', m['frames'])

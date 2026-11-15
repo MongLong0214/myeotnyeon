@@ -1579,5 +1579,77 @@
    "document",
    "none"
   ]
+ },
+ "stories": {
+  "_about": "Story reenactment (owner 11-15 on the kit reshoot: 'no story'). A story is a per-case file look/v2/stories/<qid>.tsx: scenes in time order; inside a scene one blocking and one clock run across cuts, a cut only moves the camera. Shot: {\"scene\":\"story\",\"story\":qid,\"place\":scene,\"cut\":cut}. Checks: 3-6 scene runs, >= 3 cuts per run, >= 40% of cuts show characters acting on each other (interact).",
+  "min_runs": 3,
+  "max_runs": 6,
+  "min_cuts_per_run": 3,
+  "min_interact": 0.4,
+  "q034": {
+   "room": {
+    "cuts": [
+     "screen",
+     "hands",
+     "lean",
+     "grin"
+    ],
+    "interact": []
+   },
+   "court": {
+    "cuts": [
+     "pros",
+     "dock",
+     "judge",
+     "gavel",
+     "shock"
+    ],
+    "interact": [
+     "dock",
+     "gavel",
+     "shock"
+    ]
+   },
+   "clinic": {
+    "cuts": [
+     "meet",
+     "read",
+     "cash"
+    ],
+    "interact": [
+     "meet",
+     "read",
+     "cash"
+    ]
+   },
+   "hearing": {
+    "cuts": [
+     "slide",
+     "doc",
+     "nod",
+     "smirk"
+    ],
+    "interact": [
+     "slide",
+     "doc",
+     "nod",
+     "smirk"
+    ]
+   },
+   "verdict": {
+    "cuts": [
+     "nails",
+     "raise",
+     "slam",
+     "read",
+     "stamp",
+     "led"
+    ],
+    "interact": [
+     "slam",
+     "led"
+    ]
+   }
+  }
  }
 }

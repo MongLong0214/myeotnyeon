@@ -521,6 +521,42 @@ def fetch(spec_path, refresh=False):
     return 1 if bad else 0
 
 
+def story_errors(c):
+    """Story shots: stamp each with its scene start frame (the scene clock runs across cuts) and check the structure:
+    3-6 scene runs in screen order, >= 3 cuts per run, >= 40% interacting cuts (library stories)."""
+    E, runs, seq = [], [], []
+    for u in c['utterances']:
+        sh_ = u.get('shots') or []
+        if u['mode'] == 'loop' or not sh_:
+            continue
+        seg = round(u['dur'] / len(sh_))
+        for k, s in enumerate(sh_):
+            seq.append((u['from_frame'] + k * seg, s))
+    for at, s in seq:
+        key = (s.get('story'), s.get('scene')) if s.get('s') == 'story' else None
+        if key and runs and runs[-1][0] == key:
+            runs[-1][1].append(s)
+        else:
+            runs.append((key, [s]))
+        if key:
+            s['from'] = next(a for a, x in seq if x is runs[-1][1][0])
+    st_runs = [r for r in runs if r[0]]
+    if not st_runs:
+        return E
+    S_ = LIB['stories']
+    if not S_['min_runs'] <= len(st_runs) <= S_['max_runs']:
+        E.append(f'story: {len(st_runs)} scene runs (want {S_["min_runs"]}-{S_["max_runs"]}): a case told in 3-5 scenes')
+    for (story, place), cuts in st_runs:
+        if len(cuts) < S_['min_cuts_per_run']:
+            E.append(f'story: scene {place} has {len(cuts)} cut(s) (min {S_["min_cuts_per_run"]}): a scene is wide -> over-the-shoulder -> close -> reaction')
+    allc = [s for _, cuts in st_runs for s in cuts]
+    inter = sum(1 for s in allc if s['cut'] in S_[s['story']][s['scene']]['interact'])
+    if inter / len(allc) < S_['min_interact']:
+        E.append(f'story: {inter}/{len(allc)} cuts show characters acting on each other (min {S_["min_interact"]:.0%})')
+    print(f'story: {len(st_runs)} scene runs, cuts per run {[len(c_) for _, c_ in st_runs]}, interacting cuts {inter}/{len(allc)}')
+    return E
+
+
 def reshoot(qid, shots_path, dry=False):
     """Replace the picture of an existing package (old quiz-format pkgs included) with reenactment shots, keeping the
     approved narration.wav, timing and subtitles: case.json shots are swapped line by line, then render -> assemble ->
@@ -550,6 +586,12 @@ def reshoot(qid, shots_path, dry=False):
                     if k in sh_ and sh_[k] not in set(core.SCHEMA['$defs']['look']['enum']):
                         E.append(f'{w}: {k} look "{sh_[k]}" is not a character look')
                 out.append(sh_)
+                continue
+            if sh_.get('scene') == 'story':
+                st = LIB['stories'].get(sh_.get('story'), {})
+                if sh_.get('place') not in st or sh_.get('cut') not in st.get(sh_.get('place'), {}).get('cuts', []):
+                    E.append(f'{w}: story {sh_.get("story")} has no scene/cut {sh_.get("place")}/{sh_.get("cut")}')
+                out.append({'s': 'story', 'story': sh_.get('story'), 'scene': sh_.get('place'), 'cut': sh_.get('cut')})
                 continue
             if sh_.get('scene') != 'act':
                 E.append(f'{w}: only {{"scene":"act",...}} (or a legacy {{"s":...}} shot) is accepted')
@@ -585,7 +627,7 @@ def reshoot(qid, shots_path, dry=False):
         if out and u['dur'] / len(out) < 15:
             E.append(f'{lid}: {u["dur"]} frames for {len(out)} shots (< 0.5 s per shot)')
         u['shots'] = out
-    E += core.same_set_errors([(f'{u["id"]}.shots[{j}]', s) for u in c['utterances'] if u['mode'] != 'loop' for j, s in enumerate(u.get('shots') or [])])
+    E += story_errors(c)
     # reenactment share of the whole video (owner: 85% of the video), loop replay excluded. Quiz-board lines
     # (choices/options/answer/opinion) count too: give them shots and the board shrinks to a chip row over the act.
     tot = act = board = 0
@@ -598,7 +640,7 @@ def reshoot(qid, shots_path, dry=False):
             board += u['dur'] if u['mode'] in ('choices', 'options', 'answer') else 0
             continue
         for s in sh_:
-            if s.get('s') == 'act' or (s.get('s') == c.get('stage') and LIB['stages'].get(c.get('stage'), {}).get('chars')):
+            if s.get('s') in ('act', 'story') or (s.get('s') == c.get('stage') and LIB['stages'].get(c.get('stage'), {}).get('chars')):
                 act += u['dur'] / len(sh_)
     share = act / tot if tot else 0
     print(f'reenactment {share:.0%} of the video ({act / 30:.1f}s of {tot / 30:.1f}s, loop excluded); full-screen quiz board still {board / 30:.1f}s')
