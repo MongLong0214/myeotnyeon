@@ -292,8 +292,7 @@
     {
      "scene": "story",
      "place": "drink",
-     "cut": "fall",
-     "crop": "fg"
+     "cut": "fall"
     },
     {
      "scene": "story",
@@ -324,7 +323,7 @@
      "scene": "story",
      "place": "floor",
      "cut": "still",
-     "crop": "fg,insert"
+     "crop": "fg"
     }
    ]
   },
