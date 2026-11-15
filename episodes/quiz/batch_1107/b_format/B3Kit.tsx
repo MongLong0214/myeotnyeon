@@ -816,6 +816,8 @@ export const SubGag:React.FC<{c?:unknown}>=({c})=>{const f=useCurrentFrame(),t=f
 export const HookText:React.FC<{c:Case}>=({c})=>{const f=useCurrentFrame(),h=(c as Case&{hook_text?:string[]}).hook_text;if(!h)return null;
  const first=c.utterances[0],last=c.utterances[c.utterances.length-1];
  let a=0;if(f<first.from_frame+first.dur)a=1;else if(f>=last.from_frame+last.dur-24)a=clamp01((f-(last.from_frame+last.dur-24))/8);
+ // hook-first specs (compile sets hook_in_s=0.8): the overlay fades in after frame 0 so frame 0 is the act, not a legal word
+ const hin=Math.round(((c as Case&{hook_in_s?:number}).hook_in_s||0)*30);if(hin>0)a*=clamp01((f-hin)/6);
  if(a<=0)return null;
  // format "result_first" (format B A/B test, 11-14): both lines big, white / yellow with a thick outline, like top Korean verdict shorts
  if((c as Case&{format?:string}).format==='result_first')return <div style={{...type,position:'absolute',left:40,top:170,width:1000,zIndex:24,opacity:a,lineHeight:1.08}}>{h.map((x,k)=><div key={k} style={{fontSize:fit(c,x,k?200:150,980),color:k?'#FFE14D':'#FFFFFF',WebkitTextStroke:`${k?18:14}px #111`,paintOrder:'stroke fill'}}>{x}</div>)}</div>;
