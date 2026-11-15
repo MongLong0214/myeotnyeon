@@ -48,7 +48,7 @@ const Room:React.FC<{f:number;dawn?:number;door?:number;banner?:boolean}>=({f,da
  return <SV>
  <path d="M-900 -700H2000V1300H-900Z" fill="#3A2848" stroke="none"/>{Array.from({length:9}).map((_,k)=><path key={k} d={`M${-100+k*160} 0V1300`} stroke="#43304F" strokeWidth={14}/>)}
  <g transform="translate(150 420)"><rect x={-110} y={-130} width={220} height={260} fill={sky} strokeWidth={9}/><path d="M0 -130V130M-110 0H110" strokeWidth={7}/></g>
- {banner&&<g><path d="M60 250Q540 360 1020 250" fill="none" stroke="#E7B64A" strokeWidth={6}/><g transform="translate(540 330) rotate(-1)"><rect x={-250} y={-46} width={500} height={92} rx={10} fill="#F4C8D6" strokeWidth={7}/><text y={22} textAnchor="middle" fontFamily="Quiet Sans" fontWeight={800} fontSize={58} fill="#7A2848" stroke="none">생일 축하</text></g></g>}
+ {false&&banner&&<g><path d="M60 250Q540 360 1020 250" fill="none" stroke="#E7B64A" strokeWidth={6}/><g transform="translate(540 330) rotate(-1)"><rect x={-250} y={-46} width={500} height={92} rx={10} fill="#F4C8D6" strokeWidth={7}/><text y={22} textAnchor="middle" fontFamily="Quiet Sans" fontWeight={800} fontSize={58} fill="#7A2848" stroke="none">생일 축하</text></g></g>}
  {[0,1,2].map(k=><g key={k} transform={`translate(${820+k*80} ${520+k*30})`}><ellipse rx={50} ry={62} fill={['#E8573D','#4DA3E8','#E7B64A'][k]} strokeWidth={6}/><path d="M0 62Q-8 130 6 190" fill="none" strokeWidth={4}/></g>)}
  <path d="M-900 1300H2000V3000H-900Z" fill="#2A2030" stroke="none"/><path d="M-900 1300H2000" strokeWidth={9}/>
  {door!==undefined&&<g><path d="M920 380H1180V1300H920Z" fill="#F2D79A" opacity={.85*(1-door)} stroke="none"/><path d={`M920 380H${920+260*door}V1300H920Z`} fill="#4A3A30" strokeWidth={7}/><path d="M920 380H1180V1300" fill="none" strokeWidth={8}/></g>}
@@ -93,13 +93,13 @@ const PartySc:Sc=({t,dur,cut,f})=>{
    if(cut==='cheer'){const b=Math.abs(Math.sin(ff*.4+1));r.hands=[[-100,-430-100*b],[100,-470-140*b]];r.handProps=[hand(0,'fist'),hand(1,'fist')];return;}
    r.hands=[[-120,-330],[60,-330]];}});
  const G=staffO({eye:cut==='cake'?[0,4]:[8,4],pose:(r,ff)=>{r.hands=cut==='point'?[[-40,-300],[70,-336-20*u(ff-t0,dur)]]:[[-58,-118],[58,-118]];if(cut==='point')r.handProps=[hand(0,'relaxed'),hand(1,'open')];r.head+=cut==='cake'?0:-4;}});
- const camOf=():Cam=>{const m:Record<string,Cam>={cake:lerpCam(on(560,1040,1.0,540,880),on(560,1040,1.06,540,870),p),lean:rt(lerpCam(on(560,1060,1.1,540,890),on(560,1060,1.16,540,880),p),4),slap:p<.55?lerpCam(on(330,1060,1.3,470,980),on(350,1060,1.45,480,980),p/.55):on(350,1060,1.5,480,980),bottle:lerpCam(on(780,1060,1.4,640,760),on(740,1060,1.3,620,760),p),ots:lerpCam(on(560,1040,1.02,540,780),on(560,1040,1.1,540,770),p),cheer:rt(lerpCam(on(560,1100,1.0,540,720),on(560,1100,1.04,540,710),p),-5),point:lerpCam(on(620,1040,.9,540,820),on(600,1040,.95,540,810),p)};return m[cut]??on(560,1040,1,540,770);};
+ const camOf=():Cam=>{const m:Record<string,Cam>={cake:lerpCam(on(560,1040,1.0,540,880),on(560,1040,1.06,540,870),p),lean:rt(lerpCam(on(560,1060,1.1,540,890),on(560,1060,1.16,540,880),p),4),slap:p<.55?lerpCam(on(330,1060,1.3,470,980),on(350,1060,1.45,480,980),p/.55):on(350,1060,1.5,480,980),bottle:lerpCam(on(780,1060,1.4,640,760),on(740,1060,1.3,620,760),p),ots:lerpCam(on(560,1040,1.02,540,780),on(560,1040,1.1,540,770),p),cheer:rt(lerpCam(on(560,1100,1.0,540,720),on(560,1100,1.04,540,710),p),-5),point:rt(lerpCam(on(620,1040,.86,540,830),on(600,1040,.9,540,820),p),7)};return m[cut]??on(560,1040,1,540,770);};
  if(cut==='cash'){ // insert: hands on the table; cash slapped down, bottle and glass slid toward her
   const slam=kf(p,[[0,0],[.35,1],[1,1]]),push=kf(p,[[.3,0],[.9,1]]);
   return <Stage cam={live(lerpCam(on(560,1220,1.1,540,900),on(560,1180,1.3,540,880),p),f,[[t0+Math.round(dur*.35),14]],1,2)} light="homeNight"><Layer depth={1}><SV>
    <path d="M-900 -700H2000V3000H-900Z" fill="#3A2848" stroke="none"/><path d="M-900 1000H2000V3000H-900Z" fill="#8A5A3E" strokeWidth={9}/></SV>
    <SV><Bottle x={800} y={1300}/><Glass x={620+push*60} y={1340}/><g transform={`translate(0 ${-(1-slam)*220})`}><CashStack x={420} y={1330}/></g>
-   <Hand x={480} y={1180-(1-slam)*260} grab sleeve="#5A6A7A"/><Hand x={1030-push*80} y={1260} rot={180} sleeve="#2A3040"/></SV>
+   <Hand x={480} y={1180-(1-slam)*260} grab sleeve="#5A6A7A"/><Hand x={880-push*80} y={1260} rot={180} sleeve="#2A3040"/></SV>
    {slam>.95&&p<.5&&<SpeedLines t={Math.round((p-.35)*dur)} dur={8} center={[430,1250]} inner={140} n={16} color="#FFFFFF" opacity={.6}/>}</Layer></Stage>;}
  return <Stage cam={live(camOf(),f,cut==='slap'?[[t0+Math.round(dur*.55),22]]:[],.8,2)} light="homeNight">
   <Layer depth={.9}><Room f={f} banner={!(cut==='cake'||cut==='lean'||cut==='slap')}/></Layer>
@@ -176,7 +176,7 @@ const LeaveSc:Sc=({t,dur,cut,f})=>{
   const B=ownerB({expr:'normal',eye:[30,2],x:790,
    walk:walkOn?{x0:790,v:15,from:t0+2,cycle:20,stance:.5,lift:18,arms:12}:undefined,
    pose:(r,ff)=>{if(walkOn)return;const s=ff-t0,up=kf(s,[[4,0],[dur*.6,1]]);r.hands=[[-100,-330-120*up],[70,-300-80*up]];r.handProps=[hand(0,'grip',BAGN,0),hand(1,'relaxed')];r.torso+=3*Math.sin(s*.2);}});
-  const cm=cut==='coat'?rt(lerpCam(on(550,1250,1.08,540,780),on(550,1250,1.12,540,770),p),3):lerpCam(on(620,1250,1.1,540,760),on(820,1250,1.14,540,750),p);
+  const cm=cut==='coat'?lerpCam(on(400,1060,1.35,540,760),on(420,1060,1.42,540,750),p):lerpCam(on(620,1250,1.1,540,760),on(820,1250,1.14,540,750),p);
   return <AbsoluteFill><Stage cam={live(cm,f,[],.8,2)} light="homeNight">
    <Layer depth={.9}><Room f={f} dawn={dawn} door={cut==='door'?0:undefined} banner/><SV><Clock6 x={540} y={560}/></SV></Layer>
    <Layer depth={1}><Actor2 {...A}/><Actor2 {...B}/></Layer>
