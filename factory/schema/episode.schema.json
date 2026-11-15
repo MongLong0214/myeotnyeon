@@ -20,7 +20,8 @@
  ],
  "properties": {
   "spec_version": {
-   "const": 1
+   "enum": [1, 2],
+   "description": "1 = legacy; 2 = hook-first rules on (core.hook_first_errors). New spec ids get the rules whatever they write here."
   },
   "id": {
    "type": "string",

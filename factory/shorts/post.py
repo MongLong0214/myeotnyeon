@@ -174,7 +174,7 @@ def hook_overlap(c, boxes):
     bottom = 150 + 1.25 * s0 + 1.0 * s1
     U = c['utterances']
     first, last = U[0], U[-1]
-    vis = list(range(first['from_frame'], first['from_frame'] + first['dur'])) + list(range(last['from_frame'] + last['dur'] - 16, c['n']))
+    vis = list(range(first['from_frame'] + round(c.get('hook_in_s', 0) * FPS), first['from_frame'] + first['dur'])) + list(range(last['from_frame'] + last['dur'] - 16, c['n']))
     bad = [f for f in vis if any(b[1] < bottom - 10 and b[2] > 60 and b[0] < 1020 for b in boxes.get(str(f)) or [])]
     return round(bottom), bad
 
@@ -309,6 +309,13 @@ def run(pkg):
           if sub_head is not None else 'no head_boxes.json (render with the current render.cjs)')),
         ('hook_over_actor', bool(boxes) and len(hook_bad) <= LIMITS['hook_overlap_frames_max'], f"{len(hook_bad)} hook frames with a character above y={band} (frames {hook_bad[:6]})" if boxes else 'no actor boxes'),
     ]
+    # hook-first (11-15 analytics): non-acted share of the 25%-75% window, from the compiled shot timeline; blocking for hook-first specs only
+    from factory.shorts.core import middle_nonacted
+    share, bad_s, win_s = middle_nonacted([(u['dur'] / FPS, [x['s'] for x in u.get('shots') or []], u['mode'] == 'loop') for u in c['utterances']], c.get('stage'))
+    mid_ok = share <= LIB['defaults']['middle_nonacted_max'] + 1e-9
+    rows.append(('middle_nonacted', mid_ok or not c.get('hook_first'),
+                 f"{share:.0%} of the 25%-75% window non-acted ({bad_s:.1f} of {win_s:.1f} s; max {LIB['defaults']['middle_nonacted_max']:.0%})"
+                 + ('' if c.get('hook_first') else ' (legacy spec: reported, not enforced)')))
     # text fit (11-15): measured at render (render.cjs, data-fitgroup/data-fitbox/data-fittext): any label outside its box fails
     tov = json.loads((P / 'text_overflow.json').read_text()) if (P / 'text_overflow.json').exists() else None
     if tov is not None:

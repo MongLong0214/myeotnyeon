@@ -809,6 +809,8 @@ def compile_b3(spec, values):
                stage=spec['stage'], cover_text=spec['cover'], defendant=spec['defendant'], choices=ch, correct=ans, answer=ch[ans],
                answer_label=c['court'], opinion='' if rf else F['opinion'], format=spec.get('format', 'quiz'), option_offsets=[0.0, 0.33, 0.66], hook_text=spec['hook'], sfx=sfx, pops=pops,
                lines=out_lines, source_spec=f'episodes/specs/{spec["id"]}.json')
+    if hook_first_applies(spec):  # B3Kit HookText fades the result_first overlay in at hook_in_s; post reports the middle window
+        leg.update(hook_first=True, hook_in_s=LIB['defaults']['hook_overlay_in_s'])
     if L == 'en':
         v, sp = KOKORO_VOICE[L]
         leg.update(engine='Kokoro-82M v1.0 (Apache-2.0, local, offline)', voice=v, kokoro_speeds=sp)
@@ -863,6 +865,109 @@ def reenact_errors(spec, est, keys):
         if not is_reenact(a, spec) and not is_reenact(b, spec):
             E.append(f'reenactment: {wa}({a}) and {wb}({b}) are two non-acted shots back to back -> make one of them an act')
     return E
+
+
+# ---------------------------------------------------------------- hook-first rules (11-15 YouTube Analytics)
+# engagedViews/views (share of feed viewers who did not swipe away): the top videos open at 0 s on the act in progress with
+# plain narration (47% a person under a blanket being stomped; 46% a worker lifted on a forklift), the bottom ones on a
+# static face or a poster with legal text (19%, 24%), and every video loses ~30% of viewers between 25% and 50% of the
+# runtime where the quiz or the legal explanation sits.
+LEGAL_OPEN = ('구형', '선고', '징역', '집행유예', '금고', '벌금', '무기징역', '사형', '대법원', '항소', '상고', '확정', '혐의', '기소', '재판',
+              '판결', '법원', '검찰', '형량', '피고인')  # first clause of the open line; "무기" alone is a weapon, so only 무기징역
+HOOK_FIRST_BAD_FIRST = {'react', 'paper', 'stamp', 'bubble', 'judge', 'court', 'cell', 'poster', 'calendar', 'stage', 'prosecutor', 'tally', 'money', 'phone'}
+HOOK_FIRST_BAD_ACTS = {'plead', 'gavel', 'bars', 'past', 'release', 'sentence', 'jailed'}  # preset acts / kit actions that are court or cell, not the incident
+HOOK_FIRST_BAD_SETS = {'court', 'cell', 'gate'}
+HOOK_FIRST_BAD_PLACE = ('court', 'cell', 'judge', 'hearing', 'verdict', 'prison', 'jail', 'trial')  # story scene / cut names
+
+
+def hook_first_applies(spec):
+    """ko result_first specs with a NEW id (not in defaults.hook_first_legacy) or with spec_version >= defaults.hook_first_version.
+    Specs that existed on 11-15 keep rebuilding unchanged unless they opt in with spec_version 2."""
+    D = LIB['defaults']
+    return (spec.get('locale') == 'ko' and spec.get('format', 'quiz') == 'result_first'
+            and (spec.get('spec_version', 1) >= D['hook_first_version'] or spec.get('id') not in D['hook_first_legacy']))
+
+
+def _shot_strings(sh):
+    out = []
+    for k in ('label', 'lines', 'text', 'caption', 'stamp', 'date'):
+        v = sh.get(k)
+        out += [v] if isinstance(v, str) else [x for x in v if isinstance(x, str)] if isinstance(v, list) else []
+    return out
+
+
+def hook_first_errors(spec):
+    """rules 1-3 (rule 4, the middle window, needs the shot timeline: middle_nonacted_errors)"""
+    E = []
+    ln = spec['lines'][0]
+    shots = ln.get('shots') or []
+    if not shots:
+        E.append('hook-first: the open line has no shots -> give it its own first shot: an act where a character performs the incident (frame 0)')
+    else:
+        sh = shots[0]
+        sc = sh.get('scene')
+        why = None
+        if sc not in ('act', 'story'):
+            why = f'`{sc}` is not an acted incident shot'
+        elif sc == 'act':
+            if sh.get('act') in HOOK_FIRST_BAD_ACTS or sh.get('action') in HOOK_FIRST_BAD_ACTS or sh.get('set') in HOOK_FIRST_BAD_SETS \
+                    or LIB['acts'].get(sh.get('act'), {}).get('set') in HOOK_FIRST_BAD_SETS:
+                why = 'a court or cell act is the verdict, not the incident'
+        elif any(w in f'{sh.get("place", "")} {sh.get("cut", "")}'.lower() for w in HOOK_FIRST_BAD_PLACE):
+            why = 'a court or cell story scene is the verdict, not the incident'
+        if why:
+            E.append(f'hook-first lines[open].shots[0]: {why} -> open on a story/act shot where a character does the incident action '
+                     f'(not react, paper, stamp, bubble, judge, court, cell, poster, calendar or an empty stage)')
+        for t in _shot_strings(sh):  # frame 0 carries no full-screen legal word
+            w = next((w for w in LEGAL_OPEN if w in t), None)
+            if w:
+                E.append(f'hook-first lines[open].shots[0]: frame 0 shows "{t}" with the legal word {w} -> drop the label; the verdict may appear only after {LIB["defaults"]["hook_overlay_in_s"]} s (hook overlay)')
+    first = re.split(r'[,.?!…]', ln['text'].strip(), maxsplit=1)[0].strip()
+    w = next((w for w in LEGAL_OPEN if w in first), None)
+    if w:
+        E.append(f'hook-first lines[open].text: the first clause "{first}" opens with the legal term {w} -> say who did what in plain words first; put the verdict later in the line or in the hook')
+    elif len(first.split()) < 2:
+        E.append(f'hook-first lines[open].text: the first clause "{first}" is not a who-did-what -> write the act in plain words (e.g. "이불 씌우고, 밟았습니다")')
+    return E
+
+
+def hook_overlay_errors(leg):
+    """rule 3: a compiled hook-first spec must delay the result_first hook overlay to >= defaults.hook_overlay_in_s"""
+    need = LIB['defaults']['hook_overlay_in_s']
+    if leg.get('hook_first') and leg.get('format') == 'result_first' and (leg.get('hook_in_s') or 0) < need - 1e-9:
+        return [f'hook-first: hook overlay starts at {leg.get("hook_in_s") or 0} s, frame 0 would carry the verdict -> hook_in_s must be >= {need}']
+    return []
+
+
+def acted_scene(sc, stage):
+    """acted shot by scene name: spec names ('stage', 'act', 'story') or compiled names (the stage's own name)"""
+    if sc in ('act', 'story'):
+        return True
+    return (sc == 'stage' or sc in LIB['stages']) and bool(LIB['stages'].get(stage, {}).get('chars'))
+
+
+def middle_nonacted(rows, stage):
+    """rows: [(duration s, [scene, ...], is_loop)] in screen order (a line's shots split it evenly; the loop replays the first act).
+    Returns (share of the 25%-75% runtime window that is non-acted, non-acted seconds, window seconds)."""
+    segs, t = [], 0.0
+    for d, scenes, loop in rows:
+        sc = [] if loop else (scenes or ['stage'])
+        for x in (sc or [None]):
+            n = max(len(sc), 1)
+            segs.append((t, t + d / n, True if x is None else acted_scene(x, stage)))
+            t += d / n
+    lo, hi = .25 * t, .75 * t
+    bad = sum(max(0.0, min(b, hi) - max(a, lo)) for a, b, ok in segs if not ok)
+    return (bad / (hi - lo) if hi > lo else 0.0), bad, hi - lo
+
+
+def middle_nonacted_errors(rows, stage, estimated=False):
+    share, bad, win = middle_nonacted(rows, stage)
+    mx = LIB['defaults']['middle_nonacted_max']
+    if share > mx + 1e-9:
+        return [f'hook-first middle: {"about " if estimated else ""}{share:.0%} of the 25%-75% window ({bad:.1f} of {win:.1f} s) is non-acted (court, cards, quiz, explanation); max {mx:.0%} '
+                f'-> replace react/paper/bubble/stamp/judge shots in the middle lines with acts (viewers leave there: ~30% of every video)']
+    return []
 
 
 def tag_hit(tags, hay, L):
@@ -1282,6 +1387,9 @@ def check_b3(spec, values):
         E += still_shot_errors(est, estimated=True)
         if spec.get('format', 'quiz') == 'result_first' and spec['id'] not in LIB['defaults']['reenact_exempt']:
             E += reenact_errors(spec, est, keys)
+        if hook_first_applies(spec):
+            E += hook_first_errors(spec)
+            E += middle_nonacted_errors([(d, sc, k == 'loop') for (_, d, sc), k in zip(est, keys)], spec.get('stage'), estimated=True)
         if spec.get('format', 'quiz') == 'result_first':
             n_sh = sum(max(1, len(ln.get('shots', []))) for ln in lines)
             bg = predicted_bg_per_min(n_sh, sum(d for _, d, _ in est))

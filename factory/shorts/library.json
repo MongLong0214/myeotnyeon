@@ -1102,7 +1102,12 @@
    "zzh056",
    "zzh057",
    "zzs056"
-  ]
+  ],
+  "hook_first_version": 2,
+  "hook_overlay_in_s": 0.8,
+  "middle_nonacted_max": 0.15,
+  "hook_first_legacy_about": "11-15 hook-first rules (core.hook_first_applies) bind a ko result_first spec when its id is NOT in hook_first_legacy, or when it sets spec_version >= hook_first_version. Specs that existed on 11-15 stay buildable; never add a new id here to get past the rules.",
+  "hook_first_legacy": ["bc001", "bc002", "bc003", "bc004", "bc005", "bc006", "en001", "en002", "en003", "ja001", "ja002", "ja003", "q004", "q005", "q011", "q013", "q014", "q018", "q019", "q020", "q021", "q022", "q023", "q024", "q025", "q026", "q027", "q028", "q028s", "q029", "q030", "q031", "q032", "q033", "q034", "q035", "q036", "q037", "q038", "q039", "q040", "q041", "q042", "q043", "q044", "q045", "q046", "q047", "q048", "q049", "q049s", "q050", "q051", "q052", "q053", "q054", "zzen001", "zzh054", "zzh055", "zzh056", "zzh057", "zzja001", "zzq044", "zzs054", "zzs055", "zzs056"]
  },
  "moves": [
   "nod",

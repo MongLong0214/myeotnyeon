@@ -102,6 +102,8 @@ class Build:
         if e:
             raise Fail('layout', e)
         leg = core.compile_b3(self.apply_rewrites(self.spec), self.values)
+        if core.hook_overlay_errors(leg):
+            raise Fail('layout', core.hook_overlay_errors(leg))
         out_path = BF / 'specs' / f'{self.id}.json' if not self.dry else ROOT / 'episodes/specs/_compiled' / f'{self.id}.json'
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_text(json.dumps(leg, ensure_ascii=False, indent=1))
@@ -278,6 +280,9 @@ class Build:
         E += [f'two shots in a row look the same ({r}) -> change the scene or expression of the second shot' for r in core.repeated_shots(c['utterances'])]
         E += core.still_shot_errors([(u['id'] + f' ({u["mode"]})', u['dur'] / 30, [x['s'] for x in u.get('shots') or []])
                                      for u in c['utterances'] if u['mode'] not in ('loop', 'choices', 'options')])
+        if c.get('hook_first'):  # real durations: the middle window (25%-75% of the runtime) stays acted (post reports the same number)
+            E += core.middle_nonacted_errors([(u['dur'] / 30, [x['s'] for x in u.get('shots') or []], u['mode'] == 'loop')
+                                              for u in c['utterances']], c.get('stage'))
         for s in c['subtitles']:
             if s['end_s'] - s['start_s'] < .4:
                 E.append(f'subtitle "{s["text"]}" shows {s["end_s"] - s["start_s"]:.2f}s (< 0.4 s) -> merge with a neighbour (fewer commas)')

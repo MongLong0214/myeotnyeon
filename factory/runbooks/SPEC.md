@@ -28,6 +28,17 @@ Copy the closest golden spec from `factory/specs/golden/` and change it: `q044.j
    no 쟁점/어떤 형/최후), `description` (facts only; the builder adds finality, disclaimer, TTS credit, hashtags, sources),
    `hashtags` (3-6). Numbers in title, description, hook and cover must be in a fact quote.
 
+## Hook-first (11-15 analytics; compile fails without it for every new `result_first` ko spec id)
+Feed viewers who did not swipe away: 46-47% for acts at 0 s with plain narration, 19-24% for a static face or poster with legal text.
+1. `lines[open]` has its own `shots[0]`: a `story` or `act` shot where a character does the incident. Never react, paper, stamp, bubble, judge, court, cell, poster, calendar or an empty stage.
+2. The first clause of the open line says who did what in plain words. No 구형, 선고, 징역, 집행유예, 금고, 벌금, 무기징역, 사형, 대법원, 항소, 상고, 확정, 혐의, 기소, 재판 there; the verdict goes later in the line or in `hook`.
+3. Frame 0 carries no legal word: no `label` with one on shot 1. The compiler fades the `hook` overlay in at 0.8 s (`hook_in_s`).
+4. Between 25% and 75% of the runtime, non-acted time (court, cards, quiz, explanation) is at most 15%: put acts in the middle fact lines, cards only at the ends. Build checks report `middle_nonacted`.
+5. Old ids (`defaults.hook_first_legacy`) rebuild as before; a new id is always checked, and `spec_version: 2` opts an old id in. Never add an id to that list.
+
+Good: `{"beat":"open","text":"이불 씌우고, 밟았습니다.","shots":[{"scene":"act","set":"home","action":"strike","cam":"snap","who":"attacker","other":"passenger"}]}`
+Bad: `{"beat":"open","text":"검찰 구형 사형, 그 이유는.","shots":[{"scene":"react","expr":"serious","move":"nod"}]}` (legal clause, static face)
+
 ## Never do
 - No free TSX, no new stage names, no colours, sizes or coordinates: they are computed.
 - No `#N`, `TBD`, `[...]`, `미정` anywhere. No gag wording or `dizzy` in a `grave` case.
