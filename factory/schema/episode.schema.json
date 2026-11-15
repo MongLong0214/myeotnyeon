@@ -1014,6 +1014,11 @@
        },
        "night": {
         "type": "boolean"
+       },
+       "crop": {
+        "type": "string",
+        "pattern": "^(fg|insert|enter|exit|whip)(,(fg|insert|enter|exit|whip))*$",
+        "description": "intended frame-edge cut for the framing check: fg (over-the-shoulder foreground), insert, enter / exit (walks in or out), whip"
        }
       },
       "description": "either \"act\" (a preset) or \"set\" + \"action\" (+ cam, who, other, item, label, night): see library.json kit"
@@ -1040,6 +1045,11 @@
        },
        "cut": {
         "type": "string"
+       },
+       "crop": {
+        "type": "string",
+        "pattern": "^(fg|insert|enter|exit|whip)(,(fg|insert|enter|exit|whip))*$",
+        "description": "intended frame-edge cut for the framing check: fg (over-the-shoulder foreground), insert, enter / exit (walks in or out), whip"
        }
       },
       "description": "story reenactment cut (look/v2/stories/<id>.tsx, library stories.<id>); the story id is the spec id"

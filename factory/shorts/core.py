@@ -701,7 +701,7 @@ def shot_legacy(sh, ln, spec, values, L):
     if s == 'stage':
         return {'s': spec['stage']}
     if s == 'story':  # story reenactment cut: scene clock stamped at render (make_short.story_errors)
-        return {'s': 'story', 'story': spec['id'], 'scene': sh['place'], 'cut': sh['cut']}
+        return {'s': 'story', 'story': spec['id'], 'scene': sh['place'], 'cut': sh['cut'], **({'crop': sh['crop']} if sh.get('crop') else {})}
     if s == 'act':  # reenactment act (library "acts", look/v2/Acts.tsx): carries its own set, light and camera
         if sh.get('set'):  # kit shot: set x action x cam (look/v2/Kit3.tsx)
             out = {'s': 'act', 'kit': True, **{k: sh[k] for k in ('set', 'action', 'cam', 'other', 'item', 'label', 'night') if k in sh}}

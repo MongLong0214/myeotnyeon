@@ -314,6 +314,11 @@ def run(pkg):
     if tov is not None:
         bad = sorted(((int(f), x[0], x[1]) for f, xs in tov.items() for x in xs), key=lambda z: z[0])
         rows.append(('text_overflow', not bad, f'{len(bad)} label-frames outside their box' + (f': {sorted({b[1] for b in bad})[:4]} at frames {[b[0] for b in bad][:6]} (max {max(b[2] for b in bad)} px)' if bad else ' (measured every frame)')))
+    # framing (11-15, owner: nothing cut off, stable): heads/bodies/cards inside the safe area, labels in their boxes, no head jumps
+    if (P / 'actor_boxes.json').exists():
+        from factory.shorts import framing
+        fe = framing.check(P)
+        rows.append(('framing', not fe, framing.summary(fe)))
     for k in GATE_BLOCKING:
         it = gi.get(k)
         ok = bool(it) and it['status'].startswith('PASS')

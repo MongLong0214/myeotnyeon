@@ -77,19 +77,20 @@
      "s": "story",
      "story": "q028s",
      "scene": "counter",
-     "cut": "wide"
+     "cut": "slam",
+     "crop": "whip"
     },
     {
      "s": "story",
      "story": "q028s",
-     "scene": "counter",
-     "cut": "ots"
+     "scene": "night",
+     "cut": "doorslam"
     },
     {
      "s": "story",
      "story": "q028s",
-     "scene": "counter",
-     "cut": "stare"
+     "scene": "flash",
+     "cut": "gavel"
     }
    ]
   },
@@ -105,12 +106,6 @@
    "fact": "F6",
    "actor": "hoodie",
    "shots": [
-    {
-     "s": "story",
-     "story": "q028s",
-     "scene": "flash",
-     "cut": "gavel"
-    },
     {
      "s": "story",
      "story": "q028s",
@@ -181,7 +176,8 @@
      "s": "story",
      "story": "q028s",
      "scene": "counter2",
-     "cut": "turn"
+     "cut": "turn",
+     "crop": "exit"
     },
     {
      "s": "story",

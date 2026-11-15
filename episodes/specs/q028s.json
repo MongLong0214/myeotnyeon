@@ -165,17 +165,18 @@
     {
      "scene": "story",
      "place": "counter",
-     "cut": "wide"
+     "cut": "slam",
+     "crop": "whip"
     },
     {
      "scene": "story",
-     "place": "counter",
-     "cut": "ots"
+     "place": "night",
+     "cut": "doorslam"
     },
     {
      "scene": "story",
-     "place": "counter",
-     "cut": "stare"
+     "place": "flash",
+     "cut": "gavel"
     }
    ]
   },
@@ -185,11 +186,6 @@
    "fact": "F6",
    "actor": "hoodie",
    "shots": [
-    {
-     "scene": "story",
-     "place": "flash",
-     "cut": "gavel"
-    },
     {
      "scene": "story",
      "place": "flash",
@@ -239,7 +235,8 @@
     {
      "scene": "story",
      "place": "counter2",
-     "cut": "turn"
+     "cut": "turn",
+     "crop": "exit"
     },
     {
      "scene": "story",

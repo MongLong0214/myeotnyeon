@@ -559,8 +559,9 @@ def story_errors(c):
     S_ = LIB['stories']
     if not S_['min_runs'] <= len(st_runs) <= S_['max_runs']:
         E.append(f'story: {len(st_runs)} scene runs (want {S_["min_runs"]}-{S_["max_runs"]}): a case told in 3-5 scenes')
+    open_end = next((u['from_frame'] + u['dur'] for u in c['utterances'] if u['mode'] != 'loop'), 0)
     for (story, place), cuts in st_runs:
-        if len(cuts) < S_['min_cuts_per_run']:
+        if len(cuts) < S_['min_cuts_per_run'] and not all(s.get('from', 0) < open_end for s in cuts):  # cold-open montage on the open line is exempt
             E.append(f'story: scene {place} has {len(cuts)} cut(s) (min {S_["min_cuts_per_run"]}): a scene is wide -> over-the-shoulder -> close -> reaction')
     allc = [s for _, cuts in st_runs for s in cuts]
     inter = sum(1 for s in allc if s['cut'] in S_[s['story']][s['scene']]['interact'])

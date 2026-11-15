@@ -155,3 +155,20 @@ scenes in time order, for example room → courtroom → clinic → hearing → 
 - reshoot checks: 3-6 scene runs, at least 3 cuts per run, and at least 40% interacting cuts.
 - The same-set rule is removed. The gate's colour-histogram `jump_cuts` check is waived only for cuts inside one
   story scene (`post.story_scene_cuts`); any other finding still blocks.
+
+## Framing and text fit (2026-11-15; post FAILs on any finding)
+
+Owner: "every subject sits inside the frame, stable, nothing cut off — verify it mechanically", and "the 대법원·무기징역
+text spills out of the paper".
+
+render.cjs measures the painted bounding boxes of every head, body and boxed label on every frame. It writes
+head_boxes, actor_boxes, card_boxes and text_overflow, and `factory/shorts/framing.py` checks them:
+- Heads must sit fully inside a 24 px safe margin.
+- Bodies may leave the frame only through the bottom edge.
+- Cards must sit fully inside the frame.
+- Labels must sit inside their own box. Labels shrink to fit automatically (`Kit.FitText`, `fitLines`); below the
+  minimum size they wrap to two lines.
+- A head may not jump more than 60 px between two frames of one shot.
+
+An intended edge cut must be flagged on the shot with `"crop": "fg"`, `"insert"`, `"enter"`, `"exit"` or `"whip"`.
+Without the flag it fails. Mark boxed labels with `data-fitgroup`, `data-fitbox` and `data-fittext` so they are measured.
