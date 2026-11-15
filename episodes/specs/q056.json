@@ -133,7 +133,7 @@
  "lines": [
   {
    "beat": "open",
-   "text": "경찰관이 창문 안에 팔을 넣고 있는데, 차는 그대로 가속했습니다.",
+   "text": "경찰관이 운전석 창문 안에 오른팔을 넣고 있는데, 차는 그대로 가속했습니다.",
    "fact": "F1",
    "actor": "hoodie",
    "shots": [
@@ -154,14 +154,6 @@
      "cam": "wide",
      "who": "hoodie",
      "night": false
-    },
-    {
-     "scene": "act",
-     "set": "road",
-     "action": "frontview",
-     "cam": "wide",
-     "who": "hoodie",
-     "night": true
     }
    ]
   },
@@ -183,6 +175,14 @@
      "scene": "act",
      "set": "road",
      "action": "lowwheel",
+     "cam": "wide",
+     "who": "hoodie",
+     "night": true
+    },
+    {
+     "scene": "act",
+     "set": "road",
+     "action": "armcut",
      "cam": "wide",
      "who": "hoodie",
      "night": true
@@ -215,7 +215,7 @@
   },
   {
    "beat": "twist",
-   "text": "차가 달아나는 사이, 경찰관은 도로에 굴러 넘어졌습니다.",
+   "text": "차가 달아나는 사이, 경찰관은 도로에 굴러 넘어져 무릎 염좌를 입었습니다.",
    "fact": "F1",
    "actor": "hoodie",
    "shots": [
@@ -251,7 +251,7 @@
   },
   {
    "beat": "fact",
-   "text": "전치 3주의 부상을 입었습니다.",
+   "text": "전치 3주였습니다.",
    "fact": "F1",
    "actor": "hoodie",
    "shots": [

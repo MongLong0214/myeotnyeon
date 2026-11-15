@@ -5,7 +5,7 @@ usage: b3post.py <qid>"""
 import os, sys, json, re
 os.environ.update(HF_HUB_OFFLINE='1', TRANSFORMERS_OFFLINE='1')
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent)); sys.path.insert(0, str(Path(__file__).resolve().parents[4]))
 from pace import heard
 import intl
 D = Path(__file__).resolve().parent; W = D.parents[3]
@@ -37,6 +37,19 @@ for i, u in enumerate(U):
             starts.append(round(u['placed'] + cand[0], 3) if cand else None)
     except Exception as e:
         print('whisper fallback', u['id'], e); starts += [None] * (len(ch) - 1)
+    # a cue must never start before the voice: when a chunk start lies earlier than the nearest measured voice onset (silencedetect on the narration,
+    # the same measure the gate uses), move it to that onset. Late starts are left alone (continuous speech has no onset to snap to).
+    try:
+        from factory.lib.captions import silences_from_audio
+        ons = [e for s_, e in silences_from_audio(P / 'narration.wav', noise=c.get('silence_db', '-35dB'), min_dur=0.15)]
+        for k in range(1, len(ch)):
+            if starts[k] is None: continue
+            near = [o for o in ons if abs(o - starts[k]) <= .7]
+            if near:
+                o = min(near, key=lambda o: abs(o - starts[k]))
+                if starts[k] < o - .05 and starts[k - 1] is not None and o > starts[k - 1] + .3 and o < off - .3: starts[k] = round(o, 3)
+    except Exception as e:
+        print('onset snap skipped', u['id'], e)
     tot = sum(syl(x) for x in ch); t = on
     for k in range(1, len(ch)):
         if starts[k] is None or not (starts[k - 1] < starts[k] < off): starts[k] = starts[k - 1] + (off - on) * syl(ch[k - 1]) / tot
