@@ -595,7 +595,8 @@
       "rear",
       "strike",
       "impact",
-      "retreat"
+      "retreat",
+      "act"
      ]
     }
    },
@@ -909,6 +910,112 @@
         "type": "boolean"
        }
       }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "scene": {
+        "const": "act"
+       }
+      }
+     },
+     "then": {
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+       "scene": {},
+       "act": {
+        "enum": [
+         "bars",
+         "caught",
+         "fridge",
+         "gavel",
+         "grab",
+         "heat",
+         "hungry",
+         "past",
+         "plead",
+         "reach",
+         "release",
+         "sneak"
+        ]
+       },
+       "label": {
+        "type": "string",
+        "maxLength": 12,
+        "description": "act text label (past: e.g. 2006년부터); words/numbers must come from the line or its fact quotes"
+       },
+       "set": {
+        "enum": [
+         "office",
+         "bar",
+         "road",
+         "bus",
+         "home",
+         "street",
+         "factory",
+         "court",
+         "cell",
+         "gate"
+        ]
+       },
+       "action": {
+        "enum": [
+         "walk",
+         "sneak",
+         "grab",
+         "give",
+         "shove",
+         "strike",
+         "argue",
+         "drive",
+         "drink",
+         "arrest",
+         "plead",
+         "sentence",
+         "jailed"
+        ]
+       },
+       "cam": {
+        "enum": [
+         "wide",
+         "push",
+         "low",
+         "close",
+         "snap",
+         "whip",
+         "pov",
+         "dutch"
+        ]
+       },
+       "item": {
+        "enum": [
+         "rice",
+         "fan",
+         "cash",
+         "envelope",
+         "bottle",
+         "glass",
+         "phone",
+         "bag",
+         "box",
+         "card",
+         "document",
+         "none"
+        ]
+       },
+       "who": {
+        "$ref": "#/$defs/look"
+       },
+       "other": {
+        "$ref": "#/$defs/look"
+       },
+       "night": {
+        "type": "boolean"
+       }
+      },
+      "description": "either \"act\" (a preset) or \"set\" + \"action\" (+ cam, who, other, item, label, night): see library.json kit"
      }
     }
    ]

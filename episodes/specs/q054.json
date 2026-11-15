@@ -158,7 +158,17 @@
   {
    "beat": "open",
    "text": "아파트 관리사무소에서, 3만 원 상당의 선풍기와 즉석밥 1개.",
-   "fact": "F1"
+   "fact": "F1",
+   "shots": [
+    {
+     "scene": "act",
+     "act": "sneak"
+    },
+    {
+     "scene": "act",
+     "act": "grab"
+    }
+   ]
   },
   {
    "beat": "hook",
@@ -167,19 +177,14 @@
    "actor": "hoodie",
    "shots": [
     {
-     "scene": "react",
-     "expr": "serious",
-     "move": "nod"
+     "scene": "act",
+     "set": "court",
+     "action": "sentence",
+     "cam": "snap"
     },
     {
-     "scene": "paper",
-     "lines": [
-      "징역 1년",
-      "실형"
-     ]
-    },
-    {
-     "scene": "judge"
+     "scene": "act",
+     "act": "bars"
     }
    ]
   },
@@ -190,16 +195,12 @@
    "actor": "hoodie",
    "shots": [
     {
-     "scene": "bubble",
-     "lines": [
-      "즉석밥 3개",
-      "훔치려다 적발"
-     ]
+     "scene": "act",
+     "act": "reach"
     },
     {
-     "scene": "react",
-     "expr": "scared",
-     "move": "shake"
+     "scene": "act",
+     "act": "caught"
     },
     {
      "scene": "stamp",
@@ -215,21 +216,12 @@
    "actor": "hoodie",
    "shots": [
     {
-     "scene": "react",
-     "expr": "tired",
-     "move": "nod"
+     "scene": "act",
+     "act": "fridge"
     },
     {
-     "scene": "paper",
-     "lines": [
-      "일감 끊김",
-      "배고픔"
-     ]
-    },
-    {
-     "scene": "react",
-     "expr": "concern",
-     "move": "shake"
+     "scene": "act",
+     "act": "hungry"
     }
    ]
   },
@@ -240,16 +232,12 @@
    "actor": "hoodie",
    "shots": [
     {
-     "scene": "bubble",
-     "lines": [
-      "그날은 너무 덥고",
-      "배가 고팠다"
-     ]
+     "scene": "act",
+     "act": "plead"
     },
     {
-     "scene": "react",
-     "expr": "tired",
-     "move": "shake"
+     "scene": "act",
+     "act": "heat"
     }
    ]
   },
@@ -260,20 +248,15 @@
    "actor": "hoodie",
    "shots": [
     {
-     "scene": "cell",
-     "expr": "tired"
+     "scene": "act",
+     "act": "past",
+     "label": "2006년부터"
     },
     {
-     "scene": "paper",
-     "lines": [
-      "2006년부터",
-      "절도 실형"
-     ]
-    },
-    {
-     "scene": "react",
-     "expr": "serious",
-     "move": "nod"
+     "scene": "act",
+     "set": "gate",
+     "action": "walk",
+     "cam": "dutch"
     }
    ]
   },
@@ -284,14 +267,14 @@
    "actor": "hoodie",
    "shots": [
     {
-     "scene": "stamp",
-     "label": "출소 후",
-     "stamp": "누범"
+     "scene": "act",
+     "act": "release"
     },
     {
-     "scene": "react",
-     "expr": "serious",
-     "move": "shake"
+     "scene": "act",
+     "set": "office",
+     "action": "sneak",
+     "cam": "pov"
     }
    ]
   },
@@ -302,7 +285,11 @@
    "actor": "hoodie",
    "shots": [
     {
-     "scene": "judge"
+     "scene": "act",
+     "set": "office",
+     "action": "walk",
+     "cam": "push",
+     "who": "official"
     },
     {
      "scene": "paper",
@@ -310,11 +297,6 @@
       "피해 보상",
       "합의 없음"
      ]
-    },
-    {
-     "scene": "react",
-     "expr": "concern",
-     "move": "nod"
     }
    ]
   },
@@ -324,17 +306,14 @@
    "fact": "F4",
    "shots": [
     {
-     "scene": "judge"
+     "scene": "act",
+     "act": "gavel"
     },
     {
-     "scene": "stamp",
-     "label": "징역 1년",
-     "stamp": "실형"
-    },
-    {
-     "scene": "react",
-     "expr": "serious",
-     "move": "nod"
+     "scene": "act",
+     "set": "cell",
+     "action": "jailed",
+     "cam": "close"
     }
    ]
   },

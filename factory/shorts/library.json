@@ -432,6 +432,10 @@
     "phone"
    ],
    "about": "a phone with 1-3 message bubbles"
+  },
+  "act": {
+   "tags": [],
+   "about": "reenactment act: a v2 character performs a beat with its own set and camera direction (episodes/quiz/batch_1107/b_format/look/v2/Acts.tsx); name it with \"act\""
   }
  },
  "tag_words": {
@@ -590,7 +594,8 @@
     "재판",
     "무죄",
     "벌금",
-    "유죄"
+    "유죄",
+    "법정"
    ],
    "en": [
     "judge",
@@ -1088,7 +1093,16 @@
    "tally_label": 84,
    "hook1": 100,
    "hook2": 190
-  }
+  },
+  "reenact_min": 0.85,
+  "reenact_exempt": [
+   "q049",
+   "q052",
+   "q053",
+   "zzh056",
+   "zzh057",
+   "zzs056"
+  ]
  },
  "moves": [
   "nod",
@@ -1186,5 +1200,372 @@
    ]
   },
   "pace": "v2 (2026-11-14 reference study): narration >= 3.4 words/s with no gaps, 1-3 word captions, stats <= 2 s each on action, one verdict line"
+ },
+ "acts": {
+  "grab": {
+   "chars": [
+    "hoodie"
+   ],
+   "tags": [
+    "office"
+   ],
+   "about": "summer day, management office: he takes the desk fan and one rice tray off the shelf and heads for the door; snap zoom on the grab"
+  },
+  "sneak": {
+   "chars": [
+    "hoodie"
+   ],
+   "tags": [],
+   "about": "door-gap POV from inside a dark office: the door opens and he slips in, glancing both ways",
+   "needs": [
+    "범행",
+    "훔",
+    "절도",
+    "steal",
+    "theft",
+    "窃盗",
+    "盗"
+   ]
+  },
+  "reach": {
+   "chars": [
+    "hoodie"
+   ],
+   "tags": [
+    "office"
+   ],
+   "about": "December night, close on the office shelf: his hand gathers three rice trays one by one; snow in the window"
+  },
+  "caught": {
+   "chars": [
+    "hoodie",
+    "official"
+   ],
+   "tags": [
+    "office"
+   ],
+   "about": "the door bursts open, a manager's flashlight hits him holding three trays; freeze frame 적발!, then the trays drop (attempt, nothing taken)",
+   "needs": [
+    "적발",
+    "들켜",
+    "붙잡",
+    "caught",
+    "見つか"
+   ]
+  },
+  "fridge": {
+   "chars": [
+    "hoodie"
+   ],
+   "tags": [],
+   "about": "his small room at night: he opens the fridge, it is empty; the light spills on his tired face",
+   "needs": [
+    "배고",
+    "굶",
+    "생활",
+    "수급",
+    "hungry",
+    "starv",
+    "空腹",
+    "生活"
+   ]
+  },
+  "hungry": {
+   "chars": [
+    "hoodie"
+   ],
+   "tags": [],
+   "about": "hot close-up: hand on his stomach, sweat, 꼬르륵 wobbles out",
+   "needs": [
+    "배고",
+    "굶",
+    "hungry",
+    "starv",
+    "空腹"
+   ]
+  },
+  "heat": {
+   "chars": [
+    "hoodie"
+   ],
+   "tags": [],
+   "about": "midday street, blazing sun and heat haze; he trudges across the frame wiping sweat",
+   "needs": [
+    "덥",
+    "더위",
+    "폭염",
+    "hot",
+    "heat",
+    "暑"
+   ]
+  },
+  "plead": {
+   "chars": [
+    "hoodie"
+   ],
+   "tags": [
+    "verdict"
+   ],
+   "about": "courtroom dock: he stands with his head bowed, slow push in"
+  },
+  "gavel": {
+   "chars": [
+    "hoodie",
+    "judge"
+   ],
+   "tags": [
+    "verdict"
+   ],
+   "about": "low angle on the bench: the judge lifts and slams the gavel; the spec sentence (\"sentence\" / quiz answer) snaps in"
+  },
+  "bars": {
+   "chars": [
+    "hoodie"
+   ],
+   "tags": [
+    "jail"
+   ],
+   "about": "cell: the barred door slides shut in front of him (철컹), slow push"
+  },
+  "past": {
+   "chars": [
+    "hoodie",
+    "inmate",
+    "inmate2"
+   ],
+   "tags": [
+    "jail"
+   ],
+   "about": "repeat-offender montage: the cell door slams three times on the same man, the older takes in sepia; \"label\" (required, from the line or its fact, e.g. 2006년부터) on top"
+  },
+  "release": {
+   "chars": [
+    "hoodie"
+   ],
+   "tags": [],
+   "about": "the prison gate rolls open and he walks out into daylight (출소)",
+   "needs": [
+    "출소",
+    "석방",
+    "released",
+    "出所"
+   ]
+  }
+ },
+ "acts_about": "Reenactment acts (owner 11-15: 재연이 많이 들어가야 돼; min share 85% of screen time). spec shot {\"scene\":\"act\",\"act\":name[,\"label\"]}. tags: the line/fact must hit one tag word; needs: or contain one of these words. result_first episodes must keep the reenactment share >= defaults.reenact_min and never put two non-reenactment shots back to back.",
+ "kit": {
+  "_about": "composable reenactment shot (look/v2/Kit3.tsx): {\"scene\":\"act\",\"set\":S,\"action\":A,\"cam\":C,\"who\":look,\"other\":look,\"item\":I,\"label\":text,\"night\":bool}. who defaults to the line actor/defendant. A set must match the line, its fact or the episode stage tags; an action with needs must find one of its words in the line or its fact.",
+  "sets": {
+   "office": {
+    "tags": [
+     "office",
+     "workplace"
+    ],
+    "about": "office with a shelf (rice trays, desk fan) and a door plate 관리사무소"
+   },
+   "bar": {
+    "tags": [
+     "bar",
+     "drink",
+     "party"
+    ],
+    "about": "bar at night: bottle shelves, neon garland, counter"
+   },
+   "road": {
+    "tags": [
+     "car",
+     "taxi"
+    ],
+    "about": "road with scrolling buildings and lane marks (day or night)"
+   },
+   "bus": {
+    "tags": [
+     "bus"
+    ],
+    "about": "bus interior: windows with passing scenery, seats, hand straps"
+   },
+   "home": {
+    "tags": [
+     "home",
+     "kitchen"
+    ],
+    "about": "apartment living room at night (window, door, rug)"
+   },
+   "street": {
+    "tags": [
+     "street",
+     "parking"
+    ],
+    "about": "shop street / alley"
+   },
+   "factory": {
+    "tags": [
+     "factory",
+     "workplace",
+     "work"
+    ],
+    "about": "factory floor: conveyor of boxes, machines, yellow floor lines"
+   },
+   "court": {
+    "tags": [
+     "verdict",
+     "prosecution"
+    ],
+    "about": "courtroom (windows, wall, dais)"
+   },
+   "cell": {
+    "tags": [
+     "jail"
+    ],
+    "about": "prison cell (barred high window, notice)"
+   },
+   "gate": {
+    "tags": [
+     "jail"
+    ],
+    "about": "prison wall and gate"
+   }
+  },
+  "actions": {
+   "walk": {
+    "needs": [],
+    "about": "who walks across the frame"
+   },
+   "sneak": {
+    "needs": [],
+    "about": "who creeps in, crouched, glancing both ways"
+   },
+   "grab": {
+    "needs": [],
+    "about": "who takes the item off a counter (counter in the foreground)"
+   },
+   "give": {
+    "needs": [],
+    "about": "who hands the item to other; other takes it"
+   },
+   "shove": {
+    "needs": [
+     "밀",
+     "밀치",
+     "폭행",
+     "몸싸움",
+     "push",
+     "shove",
+     "assault",
+     "突き飛ば",
+     "暴行"
+    ],
+    "about": "who shoves other with both hands; other stumbles back (no injury shown)"
+   },
+   "strike": {
+    "needs": [
+     "폭행",
+     "때리",
+     "때려",
+     "주먹",
+     "가격",
+     "걷어",
+     "발로",
+     "폭력",
+     "상해",
+     "hit",
+     "punch",
+     "kick",
+     "assault",
+     "beat",
+     "殴",
+     "蹴",
+     "暴行"
+    ],
+    "about": "who swings at other; impact frame, other recoils (suggested, no blood)"
+   },
+   "argue": {
+    "needs": [],
+    "about": "who and other argue, pointing in turns"
+   },
+   "drive": {
+    "needs": [
+     "운전",
+     "차량",
+     "차를",
+     "몰고",
+     "택시",
+     "음주운전",
+     "도로",
+     "drive",
+     "driving",
+     "car",
+     "taxi",
+     "運転",
+     "車"
+    ],
+    "about": "who drives a car (side view, wheels turning, road scrolling)"
+   },
+   "drink": {
+    "needs": [
+     "술",
+     "마시",
+     "음주",
+     "원샷",
+     "소주",
+     "양주",
+     "맥주",
+     "drink",
+     "alcohol",
+     "飲"
+    ],
+    "about": "who drinks from the item (glass by default)"
+   },
+   "arrest": {
+    "needs": [
+     "체포",
+     "검거",
+     "붙잡",
+     "연행",
+     "현행범",
+     "적발",
+     "arrest",
+     "police",
+     "逮捕"
+    ],
+    "about": "other (police by default: cop) grabs who's arm; hands go behind, 철컥"
+   },
+   "plead": {
+    "needs": [],
+    "about": "who stands at the courtroom dock, head bowed (court set)"
+   },
+   "sentence": {
+    "needs": [],
+    "about": "the judge slams the gavel; the spec sentence snaps in (court set; answer2/hook lines)"
+   },
+   "jailed": {
+    "needs": [],
+    "about": "barred door slides shut on who, 철컹 (cell set; a prison line)"
+   }
+  },
+  "cams": {
+   "wide": "slow drift, everything in frame",
+   "push": "slow push toward the action",
+   "low": "low angle, slight dutch",
+   "close": "tight on who (head stays above subtitles)",
+   "snap": "snap zoom + shake on the key moment (grab, hit, gavel, arrest)",
+   "whip": "start on who, whip-pan to other",
+   "pov": "door-gap POV, dark frame edge in the foreground",
+   "dutch": "tilted push for tension"
+  },
+  "items": [
+   "rice",
+   "fan",
+   "cash",
+   "envelope",
+   "bottle",
+   "glass",
+   "phone",
+   "bag",
+   "box",
+   "card",
+   "document",
+   "none"
+  ]
  }
 }

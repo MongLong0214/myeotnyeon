@@ -15,6 +15,7 @@ The legacy b_format path (specs/<id>.json + build_intl.sh / manual ko steps) is 
 import argparse
 import datetime as dt
 import hashlib
+import shutil
 import json
 import os
 import re
@@ -418,8 +419,35 @@ def selftest():
         E.append(f'library stages != B3Kit stages: {sorted(set(LIB["stages"]) ^ stages)}')
     if set(sch['stage']['enum']) != set(LIB['stages']):
         E.append('schema stage enum != library stages')
+    acts = set(re.search(r'export const ACTS[^{]*{([^}]*)}', (BF / 'look/v2/Acts.tsx').read_text()).group(1).replace(' ', '').split(','))
+    acts = {x.split(':')[0] for x in acts}
+    if set(LIB['acts']) != acts:
+        E.append(f'library acts != Acts.tsx ACTS: {sorted(set(LIB["acts"]) ^ acts)}')
+    for c in sch['shot']['allOf']:
+        if c['if']['properties']['scene'].get('const') == 'act' and set(c['then']['properties']['act']['enum']) != set(LIB['acts']):
+            E.append('schema act enum != library acts')
+    k3 = (BF / 'look/v2/Kit3.tsx').read_text()
+    for name, key, rx in (('SETS', 'sets', r'(\w+):\{light'), ('ACTIONS', 'actions', r'^ (\w+):\(c\)'), ('CAMS', 'cams', r'^ (\w+):\(c,b\)')):
+        body = re.search(r'export const ' + name + r':[^\n]*?=\{(.*?)\n\};', k3, re.S).group(1)
+        got = set(re.findall(rx, body, re.M))
+        ext = {'sets': 'places', 'actions': 'moves'}.get(key)
+        if ext:  # one-file-per-part extensions registered in look/v2/<places|moves>/index.ts
+            got |= set(re.findall(r'^ ?(\w+):', re.search(r'=\{(.*?)\n\};', (BF / f'look/v2/{ext}/index.ts').read_text(), re.S).group(1), re.M))
+        if set(LIB['kit'][key]) != got:
+            E.append(f'library kit.{key} != Kit3 {name}: {sorted(set(LIB["kit"][key]) ^ got)}')
+    items = set(re.findall(r'^ (\w+):\(', re.search(r'export const ITEMS:[^\n]*?=\{(.*?)\n\};', k3, re.S).group(1), re.M))
+    if set(LIB['kit']['items']) != items:
+        E.append(f'library kit.items != Kit3 ITEMS: {sorted(set(LIB["kit"]["items"]) ^ items)}')
+    for k, a in LIB['kit']['sets'].items():
+        for tg in a['tags']:
+            if tg not in LIB['tag_words']:
+                E.append(f'kit set {k}: tag {tg} has no tag_words')
+    for k, a in LIB['acts'].items():
+        for t in a['tags']:
+            if t not in LIB['tag_words']:
+                E.append(f'act {k}: tag {t} has no tag_words (it could never match)')
     for s in LIB['scenes']:
-        if s != 'stage' and s not in scenes:
+        if s not in ('stage', 'act') and s not in scenes:
             E.append(f'library scene {s} missing from B3Kit SCENES')
     looks = set(re.search(r'export type Look = ([^;]+);', (BF / 'FightRig.tsx').read_text()).group(1).replace("'", '').replace(' ', '').split('|'))
     if set(sch['look']['enum']) != looks:
@@ -487,11 +515,115 @@ def fetch(spec_path, refresh=False):
     return 1 if bad else 0
 
 
+def reshoot(qid, shots_path, dry=False):
+    """Replace the picture of an existing package (old quiz-format pkgs included) with reenactment shots, keeping the
+    approved narration.wav, timing and subtitles: case.json shots are swapped line by line, then render -> assemble ->
+    gate -> post run on the same audio. shots file: {"L02": [shot, ...], ...}; a shot is spec style ({"scene":"act",...},
+    see factory/runbooks/REENACT.md) or a legacy B3 shot ({"s":...}) kept as is. case.json is backed up once."""
+    from types import SimpleNamespace
+    P = PKG / f'{qid}_B'
+    c = json.loads((P / 'case.json').read_text())
+    new = json.loads(Path(shots_path).read_text())
+    K, E = LIB['kit'], []
+    ids = {u['id']: u for u in c['utterances']}
+    ans = c.get('answer') or (c.get('choices') or [''])[c.get('correct', 0)]
+    spec_like = {'stage': c.get('stage'), 'id': qid}
+    for lid, shots in new.items():
+        u = ids.get(lid)
+        if not u:
+            E.append(f'{lid}: no such line in {qid} case.json ({sorted(ids)})')
+            continue
+        if u['mode'] in ('choices', 'options', 'loop', 'opinion', 'answer'):
+            E.append(f'{lid}: {u["mode"]} lines keep their fixed picture (quiz board / loop replay)')
+            continue
+        out = []
+        for j, sh_ in enumerate(shots):
+            w = f'{lid}.shots[{j}]'
+            if 's' in sh_:
+                out.append(sh_)
+                continue
+            if sh_.get('scene') != 'act':
+                E.append(f'{w}: only {{"scene":"act",...}} (or a legacy {{"s":...}} shot) is accepted')
+                continue
+            if 'act' in sh_:
+                if sh_['act'] not in LIB['acts']:
+                    E.append(f'{w}: unknown act {sh_["act"]}')
+                d = {'s': 'act', 'act': sh_['act'], **({'label': sh_['label']} if sh_.get('label') else {})}
+                if sh_['act'] == 'gavel':
+                    d['text'] = ans
+                out.append(d)
+                continue
+            for k, pool in (('set', K['sets']), ('action', K['actions']), ('cam', K['cams'])):
+                if k != 'cam' and k not in sh_ or k in sh_ and sh_[k] not in pool:
+                    E.append(f'{w}: {k} {sh_.get(k)} not in kit {sorted(pool)}')
+            nd = K['actions'].get(sh_.get('action'), {}).get('needs') or []
+            said = ' '.join(str(x.get('shown') or x.get('tts') or '') for x in c['utterances'])
+            if nd and not any(w.lower() in said.lower() for w in nd):  # old pkgs carry no facts: the narration must say it
+                E.append(f'{w}: action {sh_["action"]} needs the narration to say one of {nd}')
+            if sh_.get('action') in ('give', 'shove', 'strike', 'argue') and not sh_.get('other'):
+                E.append(f'{w}: action {sh_["action"]} needs "other"')
+            if sh_.get('item', 'none') not in K['items']:
+                E.append(f'{w}: item {sh_.get("item")} not in kit')
+            d = {'s': 'act', 'kit': True, **{k: sh_[k] for k in ('set', 'action', 'cam', 'other', 'item', 'label', 'night') if k in sh_}}
+            d['who'] = sh_.get('who') or u.get('actor') or c.get('defendant') or 'hoodie'
+            if sh_.get('action') == 'sentence':
+                d['text'] = ans
+            out.append(d)
+        if out and u['dur'] / len(out) < 15:
+            E.append(f'{lid}: {u["dur"]} frames for {len(out)} shots (< 0.5 s per shot)')
+        u['shots'] = out
+    # reenactment share on real durations; fixed quiz-board lines (choices/options/opinion) and the loop are reported apart
+    tot = act = board = 0
+    for u in c['utterances']:
+        if u['mode'] in ('choices', 'options', 'opinion', 'loop') or (u['mode'] == 'answer' and not u.get('shots')):
+            board += u['dur'] if u['mode'] != 'loop' else 0
+            continue
+        sh_ = u.get('shots') or [{'s': c.get('stage')}]
+        for s in sh_:
+            tot += u['dur'] / len(sh_)
+            if s.get('s') == 'act' or (s.get('s') == c.get('stage') and LIB['stages'].get(c.get('stage'), {}).get('chars')):
+                act += u['dur'] / len(sh_)
+    share = act / tot if tot else 0
+    print(f'reenactment {share:.0%} of shot time ({act / 30:.1f}s of {tot / 30:.1f}s); fixed board lines {board / 30:.1f}s')
+    if share < LIB['defaults']['reenact_min']:
+        E.append(f'reenactment {share:.0%} < {LIB["defaults"]["reenact_min"]:.0%} -> more lines/shots as acts')
+    if E:
+        print('FAIL reshoot:')
+        for x in E:
+            print('  -', x)
+        return 1
+    if dry:
+        print('PASS reshoot check (dry run, case.json untouched)')
+        return 0
+    bak = P / 'case.pre_reshoot.json'
+    if not bak.exists():
+        shutil.copy(P / 'case.json', bak)
+    for f in ('video.mp4',):
+        if (P / f).exists() and not (P / f'video.pre_reshoot.mp4').exists():
+            shutil.copy(P / f, P / 'video.pre_reshoot.mp4')
+    (P / 'case.json').write_text(json.dumps(c, ensure_ascii=False, indent=1))
+    ns = SimpleNamespace(id=qid, P=P, L=c.get('locale', 'ko'))
+    for name in ('render', 'assemble', 'gate', 'post'):
+        try:
+            r = getattr(Build, f's_{name}')(ns)
+            print(f'PASS {name:9s} {json.dumps(r, ensure_ascii=False)[:160]}')
+        except Fail as e:
+            print(f'FAIL {name}:')
+            for x in getattr(e, 'errors', [str(e)]):
+                print('  -', x)
+            return 1
+    sha = hashlib.sha256((P / 'video.mp4').read_bytes()).hexdigest()
+    print(f'video {P / "video.mp4"} sha256 {sha}')
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('cmd', choices=['fetch', 'validate', 'build', 'stages', 'selftest', 'post'])
+    ap.add_argument('cmd', choices=['fetch', 'validate', 'build', 'stages', 'selftest', 'post', 'reshoot'])
+    ap.add_argument('--dry', action='store_true', help='reshoot: check only')
     ap.add_argument('--refresh', action='store_true', help='fetch: download again even when a snapshot exists')
     ap.add_argument('target', nargs='?')
+    ap.add_argument('shots', nargs='?', help='reshoot: JSON file {line id: [shots]}')
     ap.add_argument('--from', dest='start', default='schema', choices=STEPS)
     ap.add_argument('--force-tts', action='store_true')
     ap.add_argument('--tags')
@@ -508,6 +640,8 @@ def main(argv=None):
         return 0 if r['ok'] else 1
     if a.cmd == 'fetch':
         return fetch(a.target, a.refresh)
+    if a.cmd == 'reshoot':
+        return reshoot(a.target, a.shots, a.dry)
     b = Build(a.target, force_tts=a.force_tts)
     if a.cmd == 'validate':
         b.dry = True

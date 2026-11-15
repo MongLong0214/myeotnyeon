@@ -700,6 +700,21 @@ def shot_legacy(sh, ln, spec, values, L):
     D, s = LIB['defaults'], sh['scene']
     if s == 'stage':
         return {'s': spec['stage']}
+    if s == 'act':  # reenactment act (library "acts", look/v2/Acts.tsx): carries its own set, light and camera
+        if sh.get('set'):  # kit shot: set x action x cam (look/v2/Kit3.tsx)
+            out = {'s': 'act', 'kit': True, **{k: sh[k] for k in ('set', 'action', 'cam', 'other', 'item', 'label', 'night') if k in sh}}
+            out['who'] = sh.get('who') or ln.get('actor') or spec['defendant']
+            if sh['action'] == 'sentence':
+                ch, ans, _ = quiz_of(spec)
+                out['text'] = ch[ans]
+            return out
+        out = {'s': 'act', 'act': sh['act']}
+        if sh['act'] == 'gavel':
+            ch, ans, _ = quiz_of(spec)
+            out['text'] = ch[ans]
+        if sh.get('label'):
+            out['label'] = sh['label']
+        return out
     if s in ('judge', 'prosecutor'):
         return {'s': s}
     if s == 'react':
@@ -760,7 +775,9 @@ def compile_b3(spec, values):
         return d
     for k, i, ln in zip(keys, ids, spec['lines']):
         mode = spec['stage'] if k == 'open' else k
-        shots = [{'s': spec['stage'], **({'day': True} if spec.get('stage_day') else {})}] if k == 'open' else [] if k == 'loop' else [shot_legacy(s, ln, spec, values, L) for s in ln.get('shots', [])]
+        # open: the stage shot, unless the open line names its own shots (2026-11-15: reenactment-led episodes open on an act;
+        # the loop line replays the first open shot with negative time, which acts hold at their first pose)
+        shots = ([shot_legacy(s, ln, spec, values, L) for s in ln['shots']] if ln.get('shots') else [{'s': spec['stage'], **({'day': True} if spec.get('stage_day') else {})}]) if k == 'open' else [] if k == 'loop' else [shot_legacy(s, ln, spec, values, L) for s in ln.get('shots', [])]
         if ln.get('sfx'):
             sfx.append([mode, 0, ln['sfx']])
         if k == 'answer2' and not rf:
@@ -796,6 +813,34 @@ def compile_b3(spec, values):
     if L == 'ja':  # owner-adopted ja voice (ja001-ja003): VOICEVOX 冥鳴ひまり
         leg.update(engine='VOICEVOX 0.26.1 (local engine), VOICEVOX:冥鳴ひまり', voice='冥鳴ひまり ノーマル (style 14)', vv_style=14, vv_speeds=[1.0, 1.05, 1.15, 1.25, 1.35])
     return leg
+
+
+def is_reenact(scene, spec):
+    """an acted shot: a reenactment act, or a stage that shows characters"""
+    return scene == 'act' or (scene == 'stage' and bool(LIB['stages'].get(spec.get('stage'), {}).get('chars')))
+
+
+def reenact_errors(spec, est, keys):
+    """Owner 11-15 on q054 v1 (reaction faces and paper cards with one empty-room stage): 'too stale; it needs a lot of
+    reenactment and some directing'. result_first episodes keep the acted share of screen time >= defaults.reenact_min
+    (shots split a line evenly; the open line without shots is the stage) and never cut two non-acted shots back to back."""
+    E, tot, act, seq = [], 0.0, 0.0, []
+    for (where, d, scenes), k in zip(est, keys):
+        if k == 'loop':
+            continue
+        scenes = scenes or ['stage']
+        for j, sc in enumerate(scenes):
+            tot += d / len(scenes)
+            if is_reenact(sc, spec):
+                act += d / len(scenes)
+            seq.append((f'{where}.shots[{j}]', sc))
+    share = act / tot if tot else 0
+    if share < LIB['defaults']['reenact_min']:
+        E.append(f'reenactment: acted shots fill ~{share:.0%} of the time (min {LIB["defaults"]["reenact_min"]:.0%}) -> replace react/paper/bubble/stamp/judge shots with acts (library "acts")')
+    for (wa, a), (wb, b) in zip(seq, seq[1:]):
+        if not is_reenact(a, spec) and not is_reenact(b, spec):
+            E.append(f'reenactment: {wa}({a}) and {wb}({b}) are two non-acted shots back to back -> make one of them an act')
+    return E
 
 
 def tag_hit(tags, hay, L):
@@ -1045,10 +1090,12 @@ def check_b3(spec, values):
         if missing:
             E.append(f'{where}: numbers {missing} in "{ln["text"]}" are not in {f["id"]} quotes (same number and unit) -> use the number as the source writes it')
         shots = ln.get('shots', [])
-        if k in ('open', 'loop'):
+        if k == 'loop' or (k == 'open' and not shots):
             if shots:
-                E.append(f'{where}.shots: leave empty; the builder sets {"the stage" if k == "open" else "the loop replay"}')
+                E.append(f'{where}.shots: leave empty; the builder sets the loop replay')
             continue
+        if k == 'open' and shots[0]['scene'] not in ('act', 'stage'):
+            E.append(f'{where}.shots[0]: the open line starts on a reenactment act or the stage (frame 0 is the hook frame)')
         mx = 3 if spec.get('format', 'quiz') == 'result_first' else 2  # result_first has no quiz board to carry background changes (11-14 decision)
         if not shots or len(shots) > mx:
             E.append(f'{where}.shots: needs 1-{mx} shots' + (' (3 only with "format": "result_first")' if len(shots) > mx else ''))
@@ -1073,6 +1120,46 @@ def check_b3(spec, values):
                 E.append(f'{sw}: a prison cell needs a prison/jail line (or answer2 after a prison sentence)')
             if sc in ('judge', 'prosecutor', 'money', 'phone') and not tag_hit(LIB['scenes'][sc]['tags'], hay, L):
                 E.append(f'{sw}: nothing in the line or its fact matches this prop ({LIB["scenes"][sc]["tags"]}) -> pick a prop the line talks about')
+            if sc == 'act' and ('act' in s) == bool(s.get('set') or s.get('action')):
+                E.append(f'{sw}: an act names either "act" (a preset) or "set" + "action" (a kit shot), not both or neither')
+                continue
+            if sc == 'act' and 'act' not in s:
+                K = LIB['kit']
+                if not s.get('set') or not s.get('action'):
+                    E.append(f'{sw}: a kit shot needs both "set" and "action"')
+                    continue
+                st_tags = K['sets'][s['set']]['tags']
+                if not (tag_hit(st_tags, hay, L) or tag_hit(st_tags, ' '.join(str(x) for x in stage.get('tags', [])), L) or set(st_tags) & set(stage.get('tags', []))
+                        or (s['set'] in ('court',) and s['action'] in ('plead', 'sentence')) or (s['set'] in ('cell', 'gate') and tag_hit(['jail'], hay + ' ' + quiz_of(spec)[0][quiz_of(spec)[1]], L))):
+                    E.append(f'{sw}: set {s["set"]} ({K["sets"][s["set"]]["about"]}) is not where this line happens: the line, its fact or the episode stage needs a {st_tags} word')
+                nd = K['actions'][s['action']]['needs']
+                if nd and not any(w.lower() in hay.lower() for w in nd):
+                    E.append(f'{sw}: action {s["action"]} shows something the line does not say: the line or its fact needs one of {nd}')
+                need_set = {'sentence': ('court',), 'plead': ('court',), 'jailed': ('cell',)}.get(s['action'])
+                if need_set and s['set'] not in need_set:
+                    E.append(f'{sw}: action {s["action"]} plays in set {need_set[0]}')
+                if s['action'] in ('give', 'shove', 'strike', 'argue', 'arrest') and not s.get('other') and s['action'] != 'arrest':
+                    E.append(f'{sw}: action {s["action"]} needs "other" (the second character\'s look)')
+                if s.get('other'):
+                    looks.add(s['other'])
+                if s.get('label'):
+                    if nums_missing(s['label'], ln['text'] + '\n' + fq, L):
+                        E.append(f'{sw}: label number in "{s["label"]}" is not in the line or fact quotes')
+                    elif not bigrams(s['label']) & bigrams(hay):
+                        E.append(f'{sw}: label "{s["label"]}" shares no word with the line or its fact')
+            if sc == 'act' and 'act' in s:
+                a = LIB['acts'].get(s['act'], {})
+                ok_t = not a.get('tags') or tag_hit(a['tags'], hay, L) or (k == 'answer2' and tag_hit(a['tags'], quiz_of(spec)[0][quiz_of(spec)[1]], L))
+                ok_n = not a.get('needs') or any(w.lower() in hay.lower() for w in a['needs'])
+                if not (ok_t and ok_n):  # both conditions when the act has both (caught: an office line that says 적발)
+                    E.append(f'{sw}: act {s["act"]} ({a.get("about", "")}) does not match this line: the line or its fact needs ' + ' and '.join(x for x in (a.get('tags') and f'a {a["tags"]} tag word', a.get('needs') and f'one of {a["needs"]}') if x))
+                if s['act'] == 'past' and not s.get('label'):
+                    E.append(f'{sw}: act past needs a "label" from the line or fact (e.g. the first year)')
+                if s.get('label'):
+                    if nums_missing(s['label'], ln['text'] + '\n' + fq, L):
+                        E.append(f'{sw}: label number in "{s["label"]}" is not in the line or fact quotes')
+                    elif not bigrams(s['label']) & bigrams(hay):
+                        E.append(f'{sw}: label "{s["label"]}" shares no word with the line or its fact')
             if sc == 'stage' and not tag_hit(stage.get('tags', []), hay, L):
                 E.append(f'{sw}: the line does not match stage tags {stage.get("tags")}')
             if sc in ('bubble', 'paper', 'phone', 'stamp'):
@@ -1166,6 +1253,8 @@ def check_b3(spec, values):
     if L == 'ko':
         est = [(f'lines[{k}]', len(ln['text']) / KO_CHARS_PER_S, [x['scene'] for x in ln.get('shots', [])]) for k, ln in zip(keys, lines)]
         E += still_shot_errors(est, estimated=True)
+        if spec.get('format', 'quiz') == 'result_first' and spec['id'] not in LIB['defaults']['reenact_exempt']:
+            E += reenact_errors(spec, est, keys)
         if spec.get('format', 'quiz') == 'result_first':
             n_sh = sum(max(1, len(ln.get('shots', []))) for ln in lines)
             bg = predicted_bg_per_min(n_sh, sum(d for _, d, _ in est))
