@@ -572,6 +572,7 @@ def reshoot(qid, shots_path, dry=False):
         if out and u['dur'] / len(out) < 15:
             E.append(f'{lid}: {u["dur"]} frames for {len(out)} shots (< 0.5 s per shot)')
         u['shots'] = out
+    E += core.same_set_errors([(f'{u["id"]}.shots[{j}]', s) for u in c['utterances'] if u['mode'] != 'loop' for j, s in enumerate(u.get('shots') or [])])
     # reenactment share of the whole video (owner: 85% of the video), loop replay excluded. Quiz-board lines
     # (choices/options/answer/opinion) count too: give them shots and the board shrinks to a chip row over the act.
     tot = act = board = 0
