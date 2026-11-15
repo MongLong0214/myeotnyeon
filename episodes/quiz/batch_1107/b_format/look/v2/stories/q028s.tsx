@@ -4,7 +4,7 @@
 // Each scene keeps one set and one blocking; t = frames into the cut, dur = cut length, T = frames since the scene began.
 import React from 'react';
 import {AbsoluteFill,useCurrentFrame} from 'remotion';
-import {PAPER,RED,INK,kf,clamp01} from '../../../Kit';
+import {PAPER,RED,INK,kf,clamp01,FitText} from '../../../Kit';
 import {hand} from '../../BActing';
 import {Stage,Layer,Beam,SpeedLines,type Cam} from '../../BLook';
 import {CourtOut,CourtWall,CourtDais} from '../../Sets';
@@ -26,14 +26,14 @@ const Lobby:React.FC<{f:number;flick?:number}>=({f,flick=1})=><SV>
  <path d="M-200 1240H1280V2100H-200Z" fill="#1E1A24" stroke="none"/><path d="M-200 1240H1280" strokeWidth={9}/>
 </SV>;
 const Counter:React.FC<{bell?:boolean}>=({bell=true})=><SV><path d="M460 1300H1120V1370H460Z" fill="#7A5A44" strokeWidth={9}/><path d="M480 1370H1100V1920H480Z" fill="#5A4030" strokeWidth={8}/>{bell&&<g transform="translate(560 1300)"><path d="M-34 0A34 34 0 0 1 34 0Z" fill="#D9C27A" strokeWidth={5}/><circle cy={-38} r={7} fill="#D9C27A" strokeWidth={4}/></g>}</SV>;
-const clerkO=(f:number,o:Partial<Actor2Opt>):Actor2Opt=>({look:'clerk',x:800,y:1640,s:1.05,expr:'serious',seed:3,light:'homeNight',cast:false,eye:[-14,2],springs:{props:null},breath:1.2,...o});
+const clerkO=(f:number,o:Partial<Actor2Opt>):Actor2Opt=>({look:'hoodie',x:800,y:1640,s:1.05,expr:'serious',seed:3,light:'homeNight',cast:false,eye:[-14,2],springs:{props:null},breath:1.2,...o});
 const guestO=(o:Partial<Actor2Opt>):Actor2Opt=>({look:'passenger',x:320,y:1640,s:1.05,expr:'normal',seed:8,light:'homeNight',cast:false,eye:[14,0],springs:{props:null},...o});
 
 const CounterSc:Sc=({T,t,dur,cut,f})=>{ // open: the guest walks in, the clerk looks up
  const t0=f-T;
  const g=guestO({walk:{x0:-160,v:9,from:t0,to:t0+52,cycle:20,stance:.5,lift:20,arms:14}});
- const c=clerkO(f,{lookAt:ff=>kf(ff-t0,[[10,0],[20,-1]])});
- const cams:Record<string,Cam>={wide:lerpCam(on(560,1150,1.0,540,960),on(600,1120,1.1,540,940),u(t,dur)),ots:lerpCam(on(780,1095,1.4,620,840),on(800,1095,1.5,620,830),u(t,dur)),stare:lerpCam(on(800,1095,1.6,540,850),on(800,1095,1.7,540,845),u(t,dur))};
+ const c=clerkO(f,{lookAt:ff=>kf(ff-t0,[[10,0],[20,-1]])+.4*Math.sin((ff-t0)*.09),expr:ff=>ff-t0<40?'serious':'concern',pose:(r,ff)=>{const s=ff-t0;r.hands=[[-60+30*Math.sin(s*.12),-300],[60,-300+20*Math.sin(s*.17)]];r.head=3*Math.sin(s*.11);r.torso=2*Math.sin(s*.07);}});
+ const cams:Record<string,Cam>={wide:lerpCam(on(560,1150,1.0,540,960),on(600,1120,1.1,540,940),u(t,dur)),ots:lerpCam(on(700,1095,1.3,620,860),on(820,1095,1.62,600,830),u(t,dur)),stare:lerpCam(on(760,1095,1.4,500,860),on(800,1095,1.82,560,850),u(t,dur))};
  return <Stage cam={live(cams[cut]??cams.wide,f,[],.8,2)} light="homeNight">
   <Layer depth={.9}><Lobby f={f}/></Layer>
   <Layer depth={1}><Actor2 {...c}/><Counter/>{cut!=='stare'&&<Sil o={g}/>}</Layer>
@@ -43,8 +43,8 @@ const CounterSc:Sc=({T,t,dur,cut,f})=>{ // open: the guest walks in, the clerk l
 const Counter2Sc:Sc=({T,t,dur,cut,f})=>{ // guess+twist: he talks down and jabs a finger, the money tray stays empty, he turns away; the clerk hardens
  const t0=f-T,talk=(ff:number)=>Math.max(0,Math.sin((ff-t0)*.32));
  const leave=cut==='turn'||cut==='glare';
- const g=guestO({x:470,expr:'angry',eye:[16,-2],walk:leave?{x0:470,v:-7,from:f-t+6,cycle:22,stance:.5,lift:18,arms:10}:undefined,
-  pose:(r,ff)=>{if(leave)return;const p=talk(ff);POSE.point(r,.4+.6*p,1);r.torso+=-4-3*p;r.head+=4*Math.sin((ff-t0)*.5);r.hip[0]+=10*p;}});
+ const g=guestO({x:330,expr:'angry',eye:[16,-2],walk:leave?{x0:330,v:-7,from:f-t+6,cycle:22,stance:.5,lift:18,arms:10}:undefined,
+  pose:(r,ff)=>{if(leave)return;const p=talk(ff);POSE.point(r,.25+.35*p,1);r.torso+=-4-3*p;r.head+=4*Math.sin((ff-t0)*.5);r.hip[0]+=10*p;}});
  const anger=cut==='glare'?1:cut==='turn'?.6:cut==='tray'?.4:.15;
  const c=clerkO(f,{expr:anger>.5?'angry':'concern',eye:[-16,2],pose:(r)=>{r.hands=[[-60,-300],[60,-300]];r.handProps=[hand(0,anger>.5?'fist':'relaxed'),hand(1,anger>.5?'fist':'relaxed')];r.head=-4*anger;}});
  if(cut==='tray'||cut==='bell'){ // inserts on the counter top
@@ -56,13 +56,13 @@ const Counter2Sc:Sc=({T,t,dur,cut,f})=>{ // guess+twist: he talks down and jabs 
    :<g><g transform={`translate(${560+14*Math.sin(t*1.3)} ${1080-40*Math.abs(Math.sin(t*.55))}) rotate(${12*Math.sin(t*1.1)})`}><path d="M-120 0A120 120 0 0 1 120 0Z" fill="#D9C27A" strokeWidth={8}/><circle cy={-128} r={20} fill="#D9C27A" strokeWidth={6}/><path d="M-150 0H150" strokeWidth={10}/></g>
      {(()=>{const hit=Math.max(0,Math.sin(t*.55)),sh=hit>.9?8*Math.sin(t*3):0;return <g transform={`translate(${sh} 0)`}>{hit>.85&&[0,1,2,3,4].map(k=><path key={k} d="M0 -150V-230" stroke="#FFF2C8" strokeWidth={10} transform={`translate(560 1080) rotate(${-60+30*k})`}/>)}</g>;})()}</g>}
   </SV></Layer></Stage>;}
- const cams:Record<string,Cam>={lean:lerpCam(on(640,1120,1.15,540,920),on(640,1100,1.3,540,900),u(t,dur)),ots2:lerpCam(on(560,1060,1.55,420,800),on(540,1060,1.7,420,780),u(t,dur)),
+ const cams:Record<string,Cam>={lean:lerpCam(on(640,1120,1.15,540,920),on(640,1100,1.3,540,900),u(t,dur)),ots2:lerpCam(on(800,1095,1.45,640,820),on(800,1095,1.55,640,810),u(t,dur)),
   turn:lerpCam(on(600,1120,1.05,540,920),on(520,1120,1.12,540,920),u(t,dur)),glare:lerpCam(on(800,1095,1.7,540,760),on(800,1095,2.0,540,740),u(t,dur))};
  const flick=1; // no full-frame flicker: gate flash_black_frames (q028s first build)
  return <Stage cam={live(cams[cut]??cams.lean,f,[],.8,3)} light="homeNight">
   <Layer depth={.9}><Lobby f={f} flick={flick}/></Layer>
-  <Layer depth={1}><Actor2 {...c}/><Counter/>{cut!=='glare'&&<Sil o={g}/>}</Layer>
-  {cut==='ots2'&&<Layer depth={1.3}><SV><g opacity={.95}><circle cx={960} cy={740} r={190} fill="#05060A" stroke="none"/><path d="M1280 1000Q1000 820 700 960V2100H1280Z" fill="#05060A" stroke="none"/></g></SV></Layer>}
+  <Layer depth={1}>{cut!=='glare'&&cut!=='ots2'&&<Sil o={g}/>}<Actor2 {...c}/><Counter/></Layer>
+  {cut==='ots2'&&<Layer depth={1.3}><SV><g opacity={.95}><circle cx={140} cy={760} r={180} fill="#05060A" stroke="none"/><path d="M-200 1000Q60 820 360 960V2100H-200Z" fill="#05060A" stroke="none"/></g></SV></Layer>}
   {flick<1&&<AbsoluteFill style={{background:'rgba(0,0,0,.45)'}}/>}
  </Stage>;
 };
@@ -99,16 +99,17 @@ const NightSc:Sc=({t,dur,cut,f})=>{
 // ================= police station: he walks in and turns himself in; cold close-up as his words are read =================
 const StationSc:Sc=({T,t,dur,cut,f})=>{
  const t0=f-T,offer=kf(T,[[40,0],[52,1]]);
- const c=clerkO(f,{x:300,y:1620,s:1.05,light:'court',expr:'serious',eye:[16,2],walk:{x0:-140,v:8,from:t0,to:t0+40,cycle:20,stance:.5,lift:18,arms:12},
+ const c=clerkO(f,{x:300,y:1620,s:1.05,light:'court',expr:'serious',eye:[16,2],walk:{x0:-20,v:8,from:t0,to:t0+40,cycle:20,stance:.5,lift:18,arms:12},
   pose:(r)=>{r.hands=[[-60+120*offer,-140-140*offer],[60+150*offer,-140-140*offer]];r.handProps=[hand(0,offer>.5?'fist':'relaxed'),hand(1,offer>.5?'fist':'relaxed')];r.head=-2;}});
  const cop:Actor2Opt={look:'cop',x:780,y:1620,s:1.05,expr:T<46?'normal':'shock',take:[{at:t0+46,from:'normal',amt:1.2}],seed:6,light:'court',eye:[-16,0],springs:{props:null},sit:ff=>ff-t0<46?1:1-kf(ff-t0,[[46,0],[56,1]]),
   pose:(r)=>{r.hands=[[-90,-300],[90,-300]];}};
- const cams:Record<string,Cam>={enter:lerpCam(on(540,1150,1.0,540,960),on(560,1130,1.1,540,940),u(t,dur)),desk:lerpCam(on(540,1080,1.3,540,880),on(560,1060,1.45,540,860),u(t,dur)),face:lerpCam(on(xAt(c,f),1075,1.75,540,720),on(xAt(c,f),1075,2.05,540,700),u(t,dur))};
+ const cams:Record<string,Cam>={enter:lerpCam(on(540,1150,1.0,540,960),on(560,1130,1.1,540,940),u(t,dur)),desk:lerpCam(on(520,1100,1.15,540,900),on(540,1090,1.25,540,890),u(t,dur)),face:lerpCam(on(xAt(c,f),1075,1.6,460,740),on(xAt(c,f),1075,1.75,460,730),u(t,dur)),cop:lerpCam(on(780,1130,1.7,600,760),on(780,1130,1.9,600,740),u(t,dur))};
  return <Stage cam={live(cams[cut]??cams.enter,f,[],.7,4)} light="court">
   <Layer depth={.9}><SV><path d="M-200 -100H1280V1200H-200Z" fill="#DDE4EA" stroke="none"/><path d="M-200 700H1280V1200H-200Z" fill="#B9C6D2" stroke="none"/>
    <g transform="translate(540 300)"><rect x={-230} y={-64} width={460} height={128} rx={12} fill="#1F3A5A" strokeWidth={7}/><text y={22} textAnchor="middle" fontFamily="Quiet Sans" fontWeight={800} fontSize={64} fill="#FFFFFF" stroke="none">경찰서 민원실</text></g>
    <path d="M-200 1200H1280V2100H-200Z" fill="#8A96A2" stroke="none"/><path d="M-200 1200H1280" strokeWidth={9}/></SV></Layer>
   <Layer depth={1}><Actor2 {...cop}/><SV><path d="M560 1330H1100V1400H560Z" fill="#6A7A88" strokeWidth={8}/><path d="M580 1400H1080V1920H580Z" fill="#55626E" strokeWidth={8}/></SV><Actor2 {...c}/></Layer>
+  {cut==='face'&&<Layer depth={1.3}><SV><g opacity={.95}><circle cx={1000} cy={720} r={190} fill="#0A1220" stroke="none"/><path d="M1280 980Q1000 800 720 940V2100H1280Z" fill="#0A1220" stroke="none"/></g></SV></Layer>}
  </Stage>;
 };
 
@@ -122,16 +123,17 @@ const CourtSc=(flash:boolean):Sc=>({t,dur,cut,f})=>{
  if(cut==='confirm'||cut==='paper'){const st=kf(t,[[dur*.25,0],[dur*.45,1]]),lbl=cut==='confirm'?'대법원 · 무기징역':'자수 감경',stamp=cut==='confirm'?'확정':'불인정';
   return <Stage cam={live(lerpCam(on(540,960,1.0,540,960),on(560,920,1.15,540,960),u(t,dur)),f,[[f-t+Math.round(dur*.45),12]],1.4,8)} light="court"><Layer depth={1}><SV><path d="M-200 -100H1280V2100H-200Z" fill="#8A6A4E" stroke="none"/>
    <g transform="translate(540 900) rotate(-3)">{DOC(lbl,380)}
-    {st>.99&&<g transform="translate(60 150) rotate(-12)"><rect x={-150} y={-62} width={300} height={124} rx={12} fill="none" stroke={RED} strokeWidth={12}/><text y={34} textAnchor="middle" fontFamily="Quiet Sans" fontWeight={800} fontSize={90} fill={RED} stroke="none">{stamp}</text></g>}</g>
+    {st>.99&&<g data-fitgroup="" transform="translate(60 150) rotate(-12)"><rect data-fitbox="" x={-150} y={-62} width={300} height={124} rx={12} fill="none" stroke={RED} strokeWidth={12}/><FitText text={stamp} y={30} boxW={260} max={90} min={56} fill={RED}/></g>}</g>
    {st<.99&&<g transform={`translate(600 ${560-220*(1-st)})`}><rect x={-60} y={-200} width={120} height={160} rx={16} fill="#6A3E1E" strokeWidth={7}/><rect x={-110} y={-44} width={220} height={50} rx={8} fill={RED} strokeWidth={7}/></g>}</SV></Layer></Stage>;}
  const cams:Record<string,Cam>={gavel:on(600,760,1.6,560,800),slam:on(600,760,1.6,560,800),judge:lerpCam(on(540,640,1.7,540,720),on(560,600,2.3,540,700),u(t,dur)),
-  dock:lerpCam(on(250,1081,1.45,540,720),on(250,1081,1.65,540,700),u(t,dur)),pros:lerpCam(on(560,1150,1.0,540,960),on(720,1100,1.2,540,900),u(t,dur))};
+  dock:lerpCam(on(250,1081,1.4,440,740),on(250,1081,1.55,440,730),u(t,dur)),pros:lerpCam(on(560,1150,1.0,540,960),on(720,1100,1.2,540,900),u(t,dur))};
  const showFloor=cut==='pros'||cut==='dock';
  const txt=hitCut&&t>=slam?1+.25*Math.exp(-(t-slam)/3):0;
  return <AbsoluteFill><Stage cam={live(cams[cut]??cams.pros,f,hitCut?[[f-t+slam,22]]:[],.8,3)} light="court">
   <Layer depth={.3}><CourtOut/></Layer><Layer depth={.86}><CourtWall/></Layer>
   <Layer depth={.88}><Actor2 {...judge}/><CourtDais/></Layer><Layer depth={.92}><Motes box={[150,200,700,900]} n={16}/></Layer>
   {showFloor&&<Layer depth={1}><Actor2 {...pros}/><SV><path d="M700 1380H1000V1440H700Z" fill="#8A6A4E" strokeWidth={7}/><path d="M80 1440H420V1500H80Z" fill="#8A6A4E" strokeWidth={7}/></SV><Actor2 {...def}/></Layer>}
+  {cut==='dock'&&<Layer depth={1.3}><SV><g opacity={.95}><circle cx={1000} cy={700} r={190} fill="#2A2E3A" stroke="none"/><path d="M1280 980Q1000 800 720 940V2100H1280Z" fill="#2A2E3A" stroke="none"/></g></SV></Layer>}
   {hitCut&&t>=slam&&t<slam+6&&<SpeedLines t={t-slam} dur={6} center={[660,780]} inner={260} n={22} color="#FFFFFF" opacity={.7}/>}
  </Stage>
  {cut==='pros'&&up>.9&&<Cap y={240} s={100} c={PAPER}>검찰 사형 구형</Cap>}

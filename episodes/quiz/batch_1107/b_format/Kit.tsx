@@ -1,12 +1,28 @@
 // Shared B-format helpers: limb IK with fixed bone lengths, ambient breathing, sets, props, court pieces.
 import React from 'react';
-import {AbsoluteFill,useCurrentFrame} from 'remotion';
+import {AbsoluteFill,useCurrentFrame,getInputProps} from 'remotion';
 import {ArticulatedGuy,Expr,Look,RigPose,Point} from './FightRig';
 import {standing} from './FightScene';
 import {INK,PAPER,GOLD,RED,TEAL} from './CourtDynamic';
 import {gesture} from './CourtFix1';
 export {gesture};
 export const S={stroke:INK,strokeWidth:9,strokeLinecap:'round' as const,strokeLinejoin:'round' as const};
+// ---- text fit (2026-11-15, owner: "the 대법원·무기징역 text spills out of the paper; can't you catch layout overflow mechanically?") ----
+// Every boxed label (paper, document, stamp, chip) shrinks to its box width at render time; below the minimum it wraps to
+// two lines. The box shape carries data-fitbox and each text data-fittext inside a data-fitgroup, so render.cjs measures
+// the real painted rects every frame and writes text_overflow.json; post fails on any overflow. inputProps.fitOff turns
+// the shrink off (detector self-test only).
+const FIT_OFF=!!(getInputProps() as {fitOff?:boolean})?.fitOff;
+export const emW=(s:string)=>[...s].reduce((w,ch)=>w+(/[가-힣ㄱ-ㅎぁ-んァ-ン一-龥]/.test(ch)?1:ch===' '?.3:/[0-9]/.test(ch)?.6:/[A-Z]/.test(ch)?.68:/[.,·:;'"!?()]/.test(ch)?.35:.56),0);
+export const fitLines=(text:string,boxW:number,max:number,min:number):{size:number;lines:string[]}=>{
+ if(FIT_OFF)return {size:max,lines:[text]};
+ const one=Math.min(max,Math.floor(boxW/Math.max(.5,emW(text))));if(one>=min||!/\s|·/.test(text))return {size:Math.max(one,Math.min(min,max)*.6),lines:[text]};
+ const sp=[...text.matchAll(/\s+|·/g)].map(m=>m.index!+(m[0]==='·'?1:0));const mid=text.length/2,cut=sp.reduce((a,b)=>Math.abs(b-mid)<Math.abs(a-mid)?b:a,sp[0]);
+ const lines=[text.slice(0,cut).trim(),text.slice(cut).trim()].filter(Boolean);return {size:Math.min(max,Math.floor(boxW/Math.max(.5,...lines.map(emW)))),lines};};
+// SVG label centred at (x,y) inside a box of width boxW (same local units)
+export const FitText:React.FC<{text:string;x?:number;y:number;boxW:number;max:number;min:number;fill?:string;lh?:number}>=({text,x=0,y,boxW,max,min,fill=INK,lh=1.15})=>{
+ const {size,lines}=fitLines(text,boxW,max,min);
+ return <>{lines.map((l,i)=><text key={i} data-fittext="" x={x} y={y+(i-(lines.length-1)/2)*size*lh} textAnchor="middle" fontFamily="Quiet Sans" fontWeight={800} fontSize={size} fill={fill} stroke="none">{l}</text>)}</>;};
 export const clamp01=(u:number)=>Math.max(0,Math.min(1,u));
 export const ease=(u:number)=>{u=clamp01(u);return u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;};
 export const breathe=(f:number,phase=0)=>Math.sin(2*Math.PI*f/120+phase);
@@ -103,8 +119,8 @@ export const Sweat:React.FC<{x:number;y:number;t:number;s?:number}>=({x,y,t,s=1}
 export const Paper:React.FC<{x:number;y:number;w:number;h:number;lines:string[];size:number;rot?:number;color?:string;stack?:number}>=({x,y,w,h,lines,size,rot:r=0,color=INK,stack=0})=><svg width={1080} height={1920} style={{position:'absolute'}} {...S}>
  <g transform={`translate(${x} ${y}) rotate(${r})`}>
   {Array.from({length:stack}).map((_,i)=><path key={i} d={`M${-w/2+6*(i+1)} ${-h/2+6*(i+1)}H${w/2+6*(i+1)}V${h/2+6*(i+1)}H${-w/2+6*(i+1)}Z`} fill="#E9DFC4" strokeWidth={6}/>)}
-  <path d={`M${-w/2} ${-h/2}H${w/2}V${h/2}H${-w/2}Z`} fill={PAPER} strokeWidth={7}/>
-  <g fill={color} stroke="none" fontFamily="Quiet Sans" fontWeight={800} textAnchor="middle">{lines.map((l,i)=><text key={i} x={0} y={-h/2+size*1.25+i*size*1.18} fontSize={size}>{l}</text>)}</g>
+  <g data-fitgroup=""><path data-fitbox="" d={`M${-w/2} ${-h/2}H${w/2}V${h/2}H${-w/2}Z`} fill={PAPER} strokeWidth={7}/>
+  <g fill={color} stroke="none" fontFamily="Quiet Sans" fontWeight={800} textAnchor="middle">{lines.map((l,i)=><text key={i} data-fittext="" x={0} y={-h/2+size*1.25+i*size*1.18} fontSize={FIT_OFF?size:Math.min(size,Math.floor((w-40)/Math.max(.5,emW(l))))}>{l}</text>)}</g></g>
   {[0,1,2].map(i=><path key={i} d={`M${-w/2+40} ${-h/2+size*1.25+lines.length*size*1.18+i*28}H${w/2-40-(i%2)*50}`} fill="none" stroke="#B4A58C" strokeWidth={7}/>)}
  </g></svg>;
 export const Rail:React.FC<{y:number}>=({y})=><svg width={1080} height={1920} style={{position:'absolute'}} {...S}><path d={`M-20 ${y}H1100V${y+40}H-20Z`} fill="#C5A06F"/><path d={`M-20 ${y+40}H1100V1940H-20Z`} fill="#80573F"/>{[90,330,570,810,1050].map(x=><path key={x} d={`M${x} ${y+60}V1900`} stroke="#684630" strokeWidth={14}/>)}</svg>;

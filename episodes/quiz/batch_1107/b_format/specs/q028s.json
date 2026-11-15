@@ -8,8 +8,8 @@
  "kind": "motel",
  "number_label": "",
  "stage": "motel",
- "cover_text": "숙박비 4만 원 시비로\n살인, 무기징역 확정",
- "defendant": "clerk",
+ "cover_text": "'숙박비 4만 원' 탓한 살인범,\n무기징역 확정",
+ "defendant": "hoodie",
  "choices": [
   "무기징역"
  ],
@@ -24,7 +24,7 @@
   0.66
  ],
  "hook_text": [
-  "숙박비 4만 원 시비 살인",
+  "'숙박비 4만 원' 탓한 살인",
   "무기징역 확정"
  ],
  "sfx": [
@@ -41,8 +41,16 @@
  ],
  "pops": [
   {
+   "line": "L03",
+   "at": 0.02,
+   "big": "반말·시비",
+   "small": "그의 경찰 진술",
+   "calc": "",
+   "human": []
+  },
+  {
    "line": "L04",
-   "at": 0.3,
+   "at": 0.02,
    "big": "숙박비 4만 원",
    "small": "그의 경찰 진술",
    "calc": "amt = F1.amt = 4만",
@@ -53,15 +61,17 @@
   {
    "id": "L01",
    "mode": "motel",
-   "tts": "숙박비 시비 끝에, 모텔 투숙객을 살해한 남자.",
-   "shown": "숙박비 시비 끝에, 모텔 투숙객을 살해한 남자.",
+   "tts": "모텔 투숙객을 살해한 남자가 말한 이유는, 숙박비 사만원 시비이었습니다.",
+   "shown": "모텔 투숙객을 살해한 남자가 말한 이유는, 숙박비 4만원 시비이었습니다.",
    "chunks": [
-    "숙박비 시비 끝에,",
     "모텔 투숙객을",
-    "살해한 남자."
+    "살해한 남자가",
+    "말한 이유는,",
+    "숙박비 4만원",
+    "시비이었습니다."
    ],
-   "fact": "F2",
-   "actor": "clerk",
+   "fact": "F1",
+   "actor": "hoodie",
    "shots": [
     {
      "s": "story",
@@ -93,7 +103,7 @@
     "확정됐습니다."
    ],
    "fact": "F6",
-   "actor": "clerk",
+   "actor": "hoodie",
    "shots": [
     {
      "s": "story",
@@ -126,7 +136,7 @@
     "하며 시비를 걸고,"
    ],
    "fact": "F1",
-   "actor": "clerk",
+   "actor": "hoodie",
    "shots": [
     {
      "s": "story",
@@ -159,7 +169,7 @@
     "경찰에서 진술했습니다."
    ],
    "fact": "F1",
-   "actor": "clerk",
+   "actor": "hoodie",
    "shots": [
     {
      "s": "story",
@@ -193,7 +203,7 @@
     "버렸습니다."
    ],
    "fact": "F2",
-   "actor": "clerk",
+   "actor": "hoodie",
    "shots": [
     {
      "s": "story",
@@ -228,14 +238,8 @@
     "괜찮다고 말했습니다."
    ],
    "fact": "F4",
-   "actor": "clerk",
+   "actor": "hoodie",
    "shots": [
-    {
-     "s": "story",
-     "story": "q028s",
-     "scene": "station",
-     "cut": "enter"
-    },
     {
      "s": "story",
      "story": "q028s",
@@ -247,6 +251,12 @@
      "story": "q028s",
      "scene": "station",
      "cut": "face"
+    },
+    {
+     "s": "story",
+     "story": "q028s",
+     "scene": "station",
+     "cut": "cop"
     }
    ]
   },
@@ -261,7 +271,7 @@
     "사형을 구형했고,"
    ],
    "fact": "F5",
-   "actor": "clerk",
+   "actor": "hoodie",
    "shots": [
     {
      "s": "story",
@@ -287,7 +297,7 @@
     "받지 못했습니다."
    ],
    "fact": "F7",
-   "actor": "clerk",
+   "actor": "hoodie",
    "shots": [
     {
      "s": "story",
@@ -314,7 +324,7 @@
     "확정됐습니다."
    ],
    "fact": "F6",
-   "actor": "clerk",
+   "actor": "hoodie",
    "shots": [
     {
      "s": "story",
@@ -333,10 +343,10 @@
   {
    "id": "L14",
    "mode": "loop",
-   "tts": "숙박비 사만 원,",
-   "shown": "숙박비 4만 원,",
+   "tts": "그가 말한 이유는,",
+   "shown": "그가 말한 이유는,",
    "chunks": [
-    "숙박비 4만 원,"
+    "그가 말한 이유는,"
    ],
    "fact": "F1",
    "shots": []

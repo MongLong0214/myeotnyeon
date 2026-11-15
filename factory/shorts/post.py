@@ -309,6 +309,11 @@ def run(pkg):
           if sub_head is not None else 'no head_boxes.json (render with the current render.cjs)')),
         ('hook_over_actor', bool(boxes) and len(hook_bad) <= LIMITS['hook_overlap_frames_max'], f"{len(hook_bad)} hook frames with a character above y={band} (frames {hook_bad[:6]})" if boxes else 'no actor boxes'),
     ]
+    # text fit (11-15): measured at render (render.cjs, data-fitgroup/data-fitbox/data-fittext): any label outside its box fails
+    tov = json.loads((P / 'text_overflow.json').read_text()) if (P / 'text_overflow.json').exists() else None
+    if tov is not None:
+        bad = sorted(((int(f), x[0], x[1]) for f, xs in tov.items() for x in xs), key=lambda z: z[0])
+        rows.append(('text_overflow', not bad, f'{len(bad)} label-frames outside their box' + (f': {sorted({b[1] for b in bad})[:4]} at frames {[b[0] for b in bad][:6]} (max {max(b[2] for b in bad)} px)' if bad else ' (measured every frame)')))
     for k in GATE_BLOCKING:
         it = gi.get(k)
         ok = bool(it) and it['status'].startswith('PASS')
