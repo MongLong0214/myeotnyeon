@@ -1730,6 +1730,76 @@
      "slam"
     ]
    }
+  },
+  "q049s": {
+   "party": {
+    "cuts": [
+     "cake",
+     "lean",
+     "slap",
+     "bottle",
+     "ots",
+     "cash",
+     "cheer",
+     "point"
+    ],
+    "interact": [
+     "lean",
+     "slap",
+     "bottle",
+     "ots",
+     "cash",
+     "cheer",
+     "point"
+    ]
+   },
+   "drink": {
+    "cuts": [
+     "count",
+     "gulp",
+     "faces",
+     "fall",
+     "floor"
+    ],
+    "interact": [
+     "count",
+     "gulp",
+     "faces",
+     "fall"
+    ]
+   },
+   "floor": {
+    "cuts": [
+     "sit",
+     "turn",
+     "still"
+    ],
+    "interact": [
+     "sit",
+     "turn"
+    ]
+   },
+   "leave": {
+    "cuts": [
+     "coat",
+     "door",
+     "alone",
+     "dim",
+     "dawn",
+     "dark"
+    ],
+    "interact": []
+   },
+   "court": {
+    "cuts": [
+     "gavel",
+     "dock",
+     "stamp"
+    ],
+    "interact": [
+     "gavel"
+    ]
+   }
   }
  }
 }
