@@ -442,7 +442,13 @@ def selftest():
         for tg in a['tags']:
             if tg not in LIB['tag_words']:
                 E.append(f'kit set {k}: tag {tg} has no tag_words')
+    for lk in set(re.findall(r"(?:look:|base\(|MAN\(|'hoodie'\?)'(\w+)'", k3 + (BF / 'look/v2/Acts.tsx').read_text())) | set(re.findall(r"\?'(\w+)':c\.B", k3)) | {'clerk', 'cop', 'judge', 'official'}:
+        if lk not in set(sch['look']['enum']):  # a look missing from FightRig crashes ArticulatedGuy ('reading pants', q028/q030 'prosecutor')
+            E.append(f'Kit3/Acts use look {lk}, not a FightRig Look')
     for k, a in LIB['acts'].items():
+        for lk in a.get('chars', []):
+            if lk not in set(sch['look']['enum']):
+                E.append(f'act {k}: unknown look {lk}')
         for t in a['tags']:
             if t not in LIB['tag_words']:
                 E.append(f'act {k}: tag {t} has no tag_words (it could never match)')
@@ -540,6 +546,9 @@ def reshoot(qid, shots_path, dry=False):
         for j, sh_ in enumerate(shots):
             w = f'{lid}.shots[{j}]'
             if 's' in sh_:
+                for k in ('look', 'who', 'other'):
+                    if k in sh_ and sh_[k] not in set(core.SCHEMA['$defs']['look']['enum']):
+                        E.append(f'{w}: {k} look "{sh_[k]}" is not a character look')
                 out.append(sh_)
                 continue
             if sh_.get('scene') != 'act':
@@ -566,6 +575,10 @@ def reshoot(qid, shots_path, dry=False):
                 E.append(f'{w}: item {sh_.get("item")} not in kit')
             d = {'s': 'act', 'kit': True, **{k: sh_[k] for k in ('set', 'action', 'cam', 'other', 'item', 'label', 'night') if k in sh_}}
             d['who'] = sh_.get('who') or u.get('actor') or c.get('defendant') or 'hoodie'
+            looks = set(core.SCHEMA['$defs']['look']['enum'])  # == FightRig Look (selftest); an unknown look crashes ArticulatedGuy
+            for k in ('who', 'other'):
+                if k in d and d[k] not in looks:
+                    E.append(f'{w}: {k} look "{d[k]}" is not a character look ({sorted(looks)})')
             if sh_.get('action') == 'sentence':
                 d['text'] = ans
             out.append(d)
