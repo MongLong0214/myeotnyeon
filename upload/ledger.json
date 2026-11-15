@@ -471,13 +471,14 @@
    "pkg": "q034_B",
    "channel": "myeotnyeon",
    "video_id": "vJcH92XK22s",
-   "state": "scheduled",
+   "state": "held",
    "date": "2026-11-15T19:00:00+09:00",
    "publish_at": "2026-11-15T19:00:00+09:00",
    "evidence": [
     "owner task 2026-11-13; YouTube Data API videos.list 2026-11-13 (status+snippet)"
    ],
-   "rescheduled": "2026-11-14 breaking-verdict reorder (CTO)"
+   "rescheduled": "2026-11-14 breaking-verdict reorder (CTO)",
+   "note": "2026-11-15 원일: 예약분 전부 재연 85%로 재제작; 11-15 19:00 예약 해제, 비공개 유지"
   },
   {
    "qid": "q035",
