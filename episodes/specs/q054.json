@@ -1,0 +1,361 @@
+{
+ "spec_version": 1,
+ "id": "q054",
+ "locale": "ko",
+ "variant": "B3",
+ "channel": "myeotnyeon",
+ "case": {
+  "category": "theft",
+  "grave": false,
+  "deaths": 0,
+  "victim_minor": false,
+  "sexual_offence": false,
+  "court": "청주지법 충주지원",
+  "instance": "심급 미표기",
+  "finality": "항소 미확인",
+  "verdict_date": "unknown",
+  "sentence_fact": "F4"
+ },
+ "sources": [
+  {
+   "id": "S1",
+   "outlet": "경기일보",
+   "url": "https://n.news.naver.com/article/666/0000132068",
+   "published": "2026-11-15"
+  },
+  {
+   "id": "S2",
+   "outlet": "SBS",
+   "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008846278",
+   "published": "2026-11-15"
+  },
+  {
+   "id": "S3",
+   "outlet": "서울신문",
+   "url": "https://www.seoul.co.kr/news/society/2026/11/15/20261115500028",
+   "published": "2026-11-15"
+  }
+ ],
+ "facts": [
+  {
+   "id": "F1",
+   "claim": "A씨는 지난해 8월 충주의 한 아파트 관리사무소에 들어가 3만 원 상당의 선풍기와 즉석밥 1개를 훔쳤다.",
+   "quotes": [
+    {
+     "source": "S2",
+     "text": "A씨는 지난해 8월 충주의 한 아파트 관리사무소에 들어가 3만 원 상당의 선풍기와 즉석밥 1개를 훔친 혐의로 재판에 넘겨졌습니다."
+    },
+    {
+     "source": "S3",
+     "text": "A씨는 지난해 8월 충주의 한 아파트 관리사무소에 들어가 3만원 상당의 선풍기와 즉석밥 1개를 훔친 혐의를 받고 있다."
+    }
+   ],
+   "values": {
+    "amt": {
+     "kind": "amount",
+     "text": "3만 원"
+    }
+   }
+  },
+  {
+   "id": "F2",
+   "claim": "같은 해 12월 같은 곳에서 즉석밥 3개를 훔치려다 관리사무소장에게 적발돼 미수에 그쳤다.",
+   "quotes": [
+    {
+     "source": "S2",
+     "text": "그는 같은 해 12월 동일한 장소에서 즉석밥 3개를 훔치려다가 관리사무소장에게 적발돼 미수에 그친 혐의도 있습니다."
+    },
+    {
+     "source": "S3",
+     "text": "그는 같은 해 12월 동일한 장소에서 즉석밥 3개를 훔치려다가 관리사무소장에게 적발돼 미수에 그친 혐의도 추가됐다."
+    }
+   ],
+   "values": {
+    "rice": {
+     "kind": "count",
+     "text": "3개"
+    }
+   }
+  },
+  {
+   "id": "F3",
+   "claim": "기초생활수급자인 A씨는 일감이 끊겨 배고픔을 참지 못해 범행했다고 진술했고, 법정에서 그날은 너무 덥고 배가 고팠다고 했다.",
+   "quotes": [
+    {
+     "source": "S2",
+     "text": "기초생활수급자인 A씨는 일용직으로 생계를 이어왔으나 몇 달째 일감이 끊겨 배고픔을 참지 못해 범행했다고 진술했습니다."
+    },
+    {
+     "source": "S3",
+     "text": "기초생활수급자인 A씨는 일용직으로 생계를 이어왔으나 일감이 끊겨 배고픔을 참지 못해 범행했다고 진술했다."
+    },
+    {
+     "source": "S2",
+     "text": "원래 돈이 없으면 참고 마는데 그날은 너무 덥고 배가 고팠다"
+    }
+   ]
+  },
+  {
+   "id": "F4",
+   "claim": "청주지법 충주지원 형사2단독은 특가법 위반(절도) 혐의로 기소된 30대 A씨에게 징역 1년을 선고했다.",
+   "quotes": [
+    {
+     "source": "S3",
+     "text": "청주지법 충주지원 형사2단독 김주현 부장판사는 특정범죄 가중처벌 등에 관한 법률 위반(절도) 혐의로 기소된 A(36)씨에게 징역 1년을 선고했다."
+    },
+    {
+     "source": "S2",
+     "text": "청주지법 충주지원 형사2단독 김주현 부장판사는 특정범죄 가중처벌 등에 관한 법률 위반(절도) 혐의로 기소된 A(36)씨에게 징역 1년을 선고했다고 오늘(15일) 밝혔습니다."
+    },
+    {
+     "source": "S3",
+     "text": "여러 차례 절도죄로 처벌받은 30대가 또다시 남의 물건에 손을 댔다가 징역 1년의 실형을 선고받았다."
+    }
+   ],
+   "values": {
+    "sentence": {
+     "kind": "duration",
+     "text": "징역 1년"
+    }
+   }
+  },
+  {
+   "id": "F5",
+   "claim": "재판부는 2006년부터 절도죄로 여러 차례 실형을 복역하고도 누범기간 중 또 범행했고, 피해 보상이나 합의가 없었던 점 등을 종합해 형을 정했다.",
+   "quotes": [
+    {
+     "source": "S2",
+     "text": "2006년부터 현재까지 절도죄로 여러 차례 실형을 복역했음에도 누범기간 중 또다시 범행을 저질렀다"
+    },
+    {
+     "source": "S1",
+     "text": "출소 후 누범 기간 중에 또다시 범행을 저질렀다"
+    },
+    {
+     "source": "S3",
+     "text": "피해 규모는 크지 않지만 피해 보상이나 합의가 이뤄지지 않은 점 등을 종합해 형을 정했다"
+    }
+   ]
+  }
+ ],
+ "title": "즉석밥·선풍기 훔친 30대, 몇 년 나왔을까?",
+ "description": "충북 충주의 한 아파트 관리사무소에 들어가 3만 원 상당의 선풍기와 즉석밥 1개를 훔친 30대 A씨. 같은 해 12월에는 같은 곳에서 즉석밥 3개를 훔치려다 관리사무소장에게 적발돼 미수에 그쳤습니다.\n기초생활수급자인 A씨는 일감이 끊겨 배고픔을 참지 못해 범행했다고 진술했습니다.\n청주지법 충주지원은 특정범죄 가중처벌 등에 관한 법률 위반(절도) 혐의로 A씨에게 징역 1년을 선고했습니다. 재판부는 2006년부터 절도죄로 여러 차례 실형을 복역했는데도 누범기간 중 다시 범행했고, 피해 보상이나 합의가 이뤄지지 않은 점 등을 종합해 형을 정했다고 밝혔습니다.",
+ "hashtags": [
+  "#절도",
+  "#누범",
+  "#실형",
+  "#몇년나옴",
+  "#shorts"
+ ],
+ "cover": "즉석밥 훔친 30대\n징역 1년 실형",
+ "hook": [
+  "즉석밥·선풍기 훔친 30대",
+  "징역 1년 실형"
+ ],
+ "stage": "mgmt",
+ "defendant": "hoodie",
+ "lines": [
+  {
+   "beat": "open",
+   "text": "아파트 관리사무소에서, 3만 원 상당의 선풍기와 즉석밥 1개.",
+   "fact": "F1"
+  },
+  {
+   "beat": "hook",
+   "text": "이걸 훔친 30대에게, 징역 1년 실형이 선고됐습니다.",
+   "fact": "F4",
+   "actor": "hoodie",
+   "shots": [
+    {
+     "scene": "react",
+     "expr": "serious",
+     "move": "nod"
+    },
+    {
+     "scene": "paper",
+     "lines": [
+      "징역 1년",
+      "실형"
+     ]
+    },
+    {
+     "scene": "judge"
+    }
+   ]
+  },
+  {
+   "beat": "guess",
+   "text": "같은 해 12월엔, 같은 곳에서 즉석밥 3개를 훔치려다 적발됐습니다.",
+   "fact": "F2",
+   "actor": "hoodie",
+   "shots": [
+    {
+     "scene": "bubble",
+     "lines": [
+      "즉석밥 3개",
+      "훔치려다 적발"
+     ]
+    },
+    {
+     "scene": "react",
+     "expr": "scared",
+     "move": "shake"
+    },
+    {
+     "scene": "stamp",
+     "label": "즉석밥 3개",
+     "stamp": "미수"
+    }
+   ]
+  },
+  {
+   "beat": "twist",
+   "text": "기초생활수급자인 그는, 일감이 끊겨 배고픔을 참지 못했다고 했습니다.",
+   "fact": "F3",
+   "actor": "hoodie",
+   "shots": [
+    {
+     "scene": "react",
+     "expr": "tired",
+     "move": "nod"
+    },
+    {
+     "scene": "paper",
+     "lines": [
+      "일감 끊김",
+      "배고픔"
+     ]
+    },
+    {
+     "scene": "react",
+     "expr": "concern",
+     "move": "shake"
+    }
+   ]
+  },
+  {
+   "beat": "fact",
+   "text": "법정에선, 그날은 너무 덥고 배가 고팠다고 말했습니다.",
+   "fact": "F3",
+   "actor": "hoodie",
+   "shots": [
+    {
+     "scene": "bubble",
+     "lines": [
+      "그날은 너무 덥고",
+      "배가 고팠다"
+     ]
+    },
+    {
+     "scene": "react",
+     "expr": "tired",
+     "move": "shake"
+    }
+   ]
+  },
+  {
+   "beat": "fact",
+   "text": "하지만 그는, 2006년부터 절도로 여러 차례 실형을 살았습니다.",
+   "fact": "F5",
+   "actor": "hoodie",
+   "shots": [
+    {
+     "scene": "cell",
+     "expr": "tired"
+    },
+    {
+     "scene": "paper",
+     "lines": [
+      "2006년부터",
+      "절도 실형"
+     ]
+    },
+    {
+     "scene": "react",
+     "expr": "serious",
+     "move": "nod"
+    }
+   ]
+  },
+  {
+   "beat": "fact",
+   "text": "출소 뒤에도, 누범기간에 다시 범행했습니다.",
+   "fact": "F5",
+   "actor": "hoodie",
+   "shots": [
+    {
+     "scene": "stamp",
+     "label": "출소 후",
+     "stamp": "누범"
+    },
+    {
+     "scene": "react",
+     "expr": "serious",
+     "move": "shake"
+    }
+   ]
+  },
+  {
+   "beat": "fact",
+   "text": "피해 보상이나 합의도, 이뤄지지 않았습니다.",
+   "fact": "F5",
+   "actor": "hoodie",
+   "shots": [
+    {
+     "scene": "judge"
+    },
+    {
+     "scene": "paper",
+     "lines": [
+      "피해 보상",
+      "합의 없음"
+     ]
+    },
+    {
+     "scene": "react",
+     "expr": "concern",
+     "move": "nod"
+    }
+   ]
+  },
+  {
+   "beat": "answer2",
+   "text": "법원의 선고는, 징역 1년이었습니다.",
+   "fact": "F4",
+   "shots": [
+    {
+     "scene": "judge"
+    },
+    {
+     "scene": "stamp",
+     "label": "징역 1년",
+     "stamp": "실형"
+    },
+    {
+     "scene": "react",
+     "expr": "serious",
+     "move": "nod"
+    }
+   ]
+  },
+  {
+   "beat": "loop",
+   "text": "지난해 8월,",
+   "fact": "F1"
+  }
+ ],
+ "pops": [
+  {
+   "beat": "hook",
+   "at": 0.45,
+   "big": "{amt} 원 상당",
+   "small": "선풍기와 즉석밥",
+   "vars": {
+    "amt": "F1.amt"
+   }
+  }
+ ],
+ "format": "result_first",
+ "sentence": "징역 1년",
+ "pinned": "실제 판결: 징역 1년(실형). 재판부는 2006년부터 절도죄로 여러 차례 실형을 복역하고도 누범기간 중 다시 범행했고, 피해 보상이나 합의가 없었던 점 등을 종합해 형을 정했습니다."
+}

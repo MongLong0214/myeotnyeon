@@ -1,0 +1,353 @@
+{
+ "qid": "q054",
+ "locale": "ko",
+ "variant": "B3",
+ "b3": true,
+ "look": "full2",
+ "grave": false,
+ "kind": "mgmt",
+ "number_label": "",
+ "stage": "mgmt",
+ "cover_text": "즉석밥 훔친 30대\n징역 1년 실형",
+ "defendant": "hoodie",
+ "choices": [
+  "징역 1년"
+ ],
+ "correct": 0,
+ "answer": "징역 1년",
+ "answer_label": "청주지법 충주지원",
+ "opinion": "",
+ "format": "result_first",
+ "option_offsets": [
+  0.0,
+  0.33,
+  0.66
+ ],
+ "hook_text": [
+  "즉석밥·선풍기 훔친 30대",
+  "징역 1년 실형"
+ ],
+ "sfx": [
+  [
+   "mgmt",
+   0,
+   "thud"
+  ],
+  [
+   "twist",
+   0,
+   "clank"
+  ]
+ ],
+ "pops": [
+  {
+   "line": "L02",
+   "at": 0.45,
+   "big": "3만 원 상당",
+   "small": "선풍기와 즉석밥",
+   "calc": "amt = F1.amt = 3만",
+   "human": []
+  }
+ ],
+ "lines": [
+  {
+   "id": "L01",
+   "mode": "mgmt",
+   "tts": "아파트 관리사무소에서, 삼만 원 상당의 선풍기와 즉석밥 한 개.",
+   "shown": "아파트 관리사무소에서, 3만 원 상당의 선풍기와 즉석밥 1개.",
+   "chunks": [
+    "아파트 관리사무소에서,",
+    "3만 원 상당의",
+    "선풍기와 즉석밥 1개."
+   ],
+   "fact": "F1",
+   "shots": [
+    {
+     "s": "mgmt"
+    }
+   ]
+  },
+  {
+   "id": "L02",
+   "mode": "hook",
+   "tts": "이걸 훔친 서른 대에게, 징역 일 년 실형이 선고됐습니다.",
+   "shown": "이걸 훔친 30대에게, 징역 1년 실형이 선고됐습니다.",
+   "chunks": [
+    "이걸 훔친 30대에게,",
+    "징역 1년 실형이",
+    "선고됐습니다."
+   ],
+   "fact": "F4",
+   "actor": "hoodie",
+   "shots": [
+    {
+     "s": "react",
+     "look": "hoodie",
+     "expr": "serious",
+     "move": "nod",
+     "y": 2090
+    },
+    {
+     "s": "paper",
+     "lines": [
+      "징역 1년",
+      "실형"
+     ],
+     "size": 110
+    },
+    {
+     "s": "judge"
+    }
+   ]
+  },
+  {
+   "id": "L03",
+   "mode": "guess",
+   "tts": "같은 해 십이 월엔, 같은 곳에서 즉석밥 세 개를 훔치려다 적발됐습니다.",
+   "shown": "같은 해 12월엔, 같은 곳에서 즉석밥 3개를 훔치려다 적발됐습니다.",
+   "chunks": [
+    "같은 해 12월엔,",
+    "같은 곳에서",
+    "즉석밥 3개를",
+    "훔치려다 적발됐습니다."
+   ],
+   "fact": "F2",
+   "actor": "hoodie",
+   "shots": [
+    {
+     "s": "bubble",
+     "lines": [
+      "즉석밥 3개",
+      "훔치려다 적발"
+     ],
+     "size": 140
+    },
+    {
+     "s": "react",
+     "look": "hoodie",
+     "expr": "scared",
+     "move": "shake",
+     "y": 2090
+    },
+    {
+     "s": "stamp",
+     "lines": [
+      "즉석밥 3개"
+     ],
+     "stamp": "미수",
+     "size": 100
+    }
+   ]
+  },
+  {
+   "id": "L04",
+   "mode": "twist",
+   "tts": "기초생활수급자인 그는, 일감이 끊겨 배고픔을 참지 못했다고 했습니다.",
+   "shown": "기초생활수급자인 그는, 일감이 끊겨 배고픔을 참지 못했다고 했습니다.",
+   "chunks": [
+    "기초생활수급자인 그는,",
+    "일감이 끊겨",
+    "배고픔을 참지",
+    "못했다고 했습니다."
+   ],
+   "fact": "F3",
+   "actor": "hoodie",
+   "shots": [
+    {
+     "s": "react",
+     "look": "hoodie",
+     "expr": "tired",
+     "move": "nod",
+     "y": 2090
+    },
+    {
+     "s": "paper",
+     "lines": [
+      "일감 끊김",
+      "배고픔"
+     ],
+     "size": 110
+    },
+    {
+     "s": "react",
+     "look": "hoodie",
+     "expr": "concern",
+     "move": "shake",
+     "y": 2090
+    }
+   ]
+  },
+  {
+   "id": "L05",
+   "mode": "fact1",
+   "tts": "법정에선, 그날은 너무 덥고 배가 고팠다고 말했습니다.",
+   "shown": "법정에선, 그날은 너무 덥고 배가 고팠다고 말했습니다.",
+   "chunks": [
+    "법정에선,",
+    "그날은 너무 덥고 배가",
+    "고팠다고 말했습니다."
+   ],
+   "fact": "F3",
+   "actor": "hoodie",
+   "shots": [
+    {
+     "s": "bubble",
+     "lines": [
+      "그날은 너무 덥고",
+      "배가 고팠다"
+     ],
+     "size": 90
+    },
+    {
+     "s": "react",
+     "look": "hoodie",
+     "expr": "tired",
+     "move": "shake",
+     "y": 2090
+    }
+   ]
+  },
+  {
+   "id": "L06",
+   "mode": "fact2",
+   "tts": "하지만 그는, 이천육 년부터 절도로 여러 차례 실형을 살았습니다.",
+   "shown": "하지만 그는, 2006년부터 절도로 여러 차례 실형을 살았습니다.",
+   "chunks": [
+    "하지만 그는,",
+    "2006년부터 절도로",
+    "여러 차례 실형을",
+    "살았습니다."
+   ],
+   "fact": "F5",
+   "actor": "hoodie",
+   "shots": [
+    {
+     "s": "cell",
+     "look": "hoodie",
+     "expr": "tired"
+    },
+    {
+     "s": "paper",
+     "lines": [
+      "2006년부터",
+      "절도 실형"
+     ],
+     "size": 108
+    },
+    {
+     "s": "react",
+     "look": "hoodie",
+     "expr": "serious",
+     "move": "nod",
+     "y": 2090
+    }
+   ]
+  },
+  {
+   "id": "L07",
+   "mode": "fact3",
+   "tts": "출소 뒤에도, 누범기간에 다시 범행했습니다.",
+   "shown": "출소 뒤에도, 누범기간에 다시 범행했습니다.",
+   "chunks": [
+    "출소 뒤에도,",
+    "누범기간에 다시",
+    "범행했습니다."
+   ],
+   "fact": "F5",
+   "actor": "hoodie",
+   "shots": [
+    {
+     "s": "stamp",
+     "lines": [
+      "출소 후"
+     ],
+     "stamp": "누범",
+     "size": 100
+    },
+    {
+     "s": "react",
+     "look": "hoodie",
+     "expr": "serious",
+     "move": "shake",
+     "y": 2090
+    }
+   ]
+  },
+  {
+   "id": "L08",
+   "mode": "fact4",
+   "tts": "피해 보상이나 합의도, 이뤄지지 않았습니다.",
+   "shown": "피해 보상이나 합의도, 이뤄지지 않았습니다.",
+   "chunks": [
+    "피해 보상이나 합의도,",
+    "이뤄지지 않았습니다."
+   ],
+   "fact": "F5",
+   "actor": "hoodie",
+   "shots": [
+    {
+     "s": "judge"
+    },
+    {
+     "s": "paper",
+     "lines": [
+      "피해 보상",
+      "합의 없음"
+     ],
+     "size": 110
+    },
+    {
+     "s": "react",
+     "look": "hoodie",
+     "expr": "concern",
+     "move": "nod",
+     "y": 2090
+    }
+   ]
+  },
+  {
+   "id": "L12",
+   "mode": "answer2",
+   "tts": "법원의 선고는, 징역 일 년이었습니다.",
+   "shown": "법원의 선고는, 징역 1년이었습니다.",
+   "chunks": [
+    "법원의 선고는,",
+    "징역 1년이었습니다."
+   ],
+   "fact": "F4",
+   "actor": "hoodie",
+   "shots": [
+    {
+     "s": "judge"
+    },
+    {
+     "s": "stamp",
+     "lines": [
+      "징역 1년"
+     ],
+     "stamp": "실형",
+     "size": 100
+    },
+    {
+     "s": "react",
+     "look": "hoodie",
+     "expr": "serious",
+     "move": "nod",
+     "y": 2090
+    }
+   ]
+  },
+  {
+   "id": "L14",
+   "mode": "loop",
+   "tts": "지난해 팔 월,",
+   "shown": "지난해 8월,",
+   "chunks": [
+    "지난해 8월,"
+   ],
+   "fact": "F1",
+   "shots": []
+  }
+ ],
+ "source_spec": "episodes/specs/q054.json"
+}
