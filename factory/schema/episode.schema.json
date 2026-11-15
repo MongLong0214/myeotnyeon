@@ -1002,7 +1002,12 @@
          "distant",
          "overhead",
          "rearview",
-         "sitclutch"
+         "sitclutch",
+         "fling",
+         "tumblelow",
+         "kneehit",
+         "taillights",
+         "painface"
         ]
        },
        "cam": {
