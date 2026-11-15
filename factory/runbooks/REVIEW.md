@@ -26,10 +26,11 @@ caught it on zzs056.
 | R7 | Does the answer card show the same sentence as `meta.txt` and the quiz answer? |
 | R8 | Does any subtitle line start with a particle or a split number (`건`, `을`, `,000`)? (subtitle_breaks.md) |
 | R8b | For each fact line, compare its verb with the quote it cites: attempted vs done ("나가려 했다" is not "나갔다"), suspected/charged vs convicted, reported vs confirmed. Any line that states more than its quote is "yes"; give the line and the quote words. |
+| R8c | Is any head, body, card or label cut by the frame edge or spilling out of its box in a tile? Shots flagged "crop" (fg / insert / enter / exit / whip) are the only allowed cuts. post already fails on measured framing/text_overflow findings; this is the eye check of the same rule. |
 | R9 | For each non-blocking gate row: copy its id and the frames it lists. These rows are leads only; they never turn R1-R8 into "yes" unless you see it in the tile. |
 
 ## Verdict rule (mechanical)
-- Any "yes" on R1-R5, R7, R8, R8b → `"verdict": "FAIL"`, list the tiles, send to the coordinator. Do not fix by hand.
+- Any "yes" on R1-R5, R7, R8, R8b, R8c → `"verdict": "FAIL"`, list the tiles, send to the coordinator. Do not fix by hand.
 - R6 count ≥ 3 → FAIL. Otherwise PASS.
 - review.json shape: `{"id": "<id>", "metrics": {...}, "answers": {"R1": "no", ...}, "gate_review": [...], "verdict": "PASS"}`.
 

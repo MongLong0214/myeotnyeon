@@ -1581,7 +1581,7 @@
   ]
  },
  "stories": {
-  "_about": "Story reenactment (owner 11-15 on the kit reshoot: 'no story'). A story is a per-case file look/v2/stories/<qid>.tsx: scenes in time order; inside a scene one blocking and one clock run across cuts, a cut only moves the camera. Shot: {\"scene\":\"story\",\"story\":qid,\"place\":scene,\"cut\":cut}. Checks: 3-6 scene runs, >= 3 cuts per run, >= 40% of cuts show characters acting on each other (interact).",
+  "_about": "Story reenactment (owner 11-15 on the kit reshoot: 'no story'). A story is a per-case file look/v2/stories/<qid>.tsx: scenes in time order; inside a scene one blocking and one clock run across cuts, a cut only moves the camera. Shot: {\"scene\":\"story\",\"story\":qid,\"place\":scene,\"cut\":cut}. Checks: 3-6 scene runs, >= 3 cuts per run, >= 40% of cuts show characters acting on each other (interact). The open line may be a cold-open montage: its scene runs are exempt from the 3-cut minimum.",
   "min_runs": 3,
   "max_runs": 7,
   "min_cuts_per_run": 3,
@@ -1656,11 +1656,13 @@
     "cuts": [
      "wide",
      "ots",
-     "stare"
+     "stare",
+     "slam"
     ],
     "interact": [
      "wide",
-     "ots"
+     "ots",
+     "slam"
     ]
    },
    "flash": {
@@ -1694,7 +1696,8 @@
     "cuts": [
      "door",
      "bridge",
-     "ripple"
+     "ripple",
+     "doorslam"
     ],
     "interact": []
    },
