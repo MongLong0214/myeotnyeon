@@ -278,7 +278,8 @@
     {
      "scene": "story",
      "place": "drink",
-     "cut": "faces"
+     "cut": "faces",
+     "crop": "fg"
     }
    ]
   },
@@ -291,12 +292,14 @@
     {
      "scene": "story",
      "place": "drink",
-     "cut": "fall"
+     "cut": "fall",
+     "crop": "fg"
     },
     {
      "scene": "story",
      "place": "drink",
-     "cut": "floor"
+     "cut": "floor",
+     "crop": "insert"
     }
    ]
   },
@@ -314,12 +317,14 @@
     {
      "scene": "story",
      "place": "floor",
-     "cut": "turn"
+     "cut": "turn",
+     "crop": "fg,insert"
     },
     {
      "scene": "story",
      "place": "floor",
-     "cut": "still"
+     "cut": "still",
+     "crop": "fg,insert"
     }
    ]
   },
@@ -357,7 +362,8 @@
     {
      "scene": "story",
      "place": "leave",
-     "cut": "dim"
+     "cut": "dim",
+     "crop": "insert"
     },
     {
      "scene": "story",
@@ -390,7 +396,8 @@
     {
      "scene": "story",
      "place": "court",
-     "cut": "stamp"
+     "cut": "stamp",
+     "crop": "fg"
     }
    ],
    "say": "업주 둘 각각 금고 일 년, 집행유예 이 년. 형은 확정됐습니다."
