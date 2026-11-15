@@ -36,8 +36,13 @@ STEPS = ['schema', 'facts', 'policy', 'compile', 'tts', 'voice', 'timing', 'rend
 SYN = json.loads((ROOT / 'factory/shorts/synonyms.json').read_text())
 
 
-def sh(cmd, cwd=BF, env=None, check=True, tail=6):
-    r = subprocess.run([str(x) for x in cmd], cwd=cwd, capture_output=True, text=True, env={**os.environ, **(env or {})})
+def sh(cmd, cwd=BF, env=None, check=True, tail=6, timeout=None):
+    try:
+        r = subprocess.run([str(x) for x in cmd], cwd=cwd, capture_output=True, text=True, env={**os.environ, **(env or {})}, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        if check:
+            raise Fail('run', [f'{" ".join(str(x) for x in cmd[:3])} timed out after {timeout}s'])
+        return 124, [f'timed out after {timeout}s']
     out = (r.stdout + r.stderr).strip().splitlines()
     if check and r.returncode != 0:
         raise Fail('run', [f'{" ".join(str(x) for x in cmd[:3])} exited {r.returncode}: ' + ' | '.join(out[-tail:])])
@@ -292,7 +297,15 @@ class Build:
                 raise Fail('render', E)
             (self.P / 'case.json').write_text(json.dumps(cj, ensure_ascii=False, indent=1))
         t = time.time()
-        _, out = sh(['node', 'render.cjs', self.id, 'video'], env=env, tail=4)
+        # render.cjs exits 6 on a stall/browser crash (watchdog); retry once at lower concurrency. A hard timeout bounds each try.
+        rc, out = sh(['node', 'render.cjs', self.id, 'video'], env=env, tail=4, check=False, timeout=900)
+        if rc in (1, 6, 124) and not any(re.search(r'EMPTY|MISMATCH|OVERFLOW|OVER FACE', x) for x in out):
+            print(f'render failed (exit {rc}): retrying once at B3_CONCURRENCY=1', flush=True)
+            rc, out = sh(['node', 'render.cjs', self.id, 'video'], env={**env, 'B3_CONCURRENCY': '1'}, tail=4, check=False, timeout=900)
+            if rc != 0:
+                raise Fail('render', [f'render failed twice (last exit {rc}, stall/crash/timeout); not retrying further'] + out[-3:])
+        elif rc != 0:
+            raise Fail('render', [f'render.cjs exited {rc}'] + out[-4:])
         bad = [x for x in out if re.search(r'EMPTY|MISMATCH|Error', x)]
         if bad or not any(x.startswith('DONE') for x in out):
             raise Fail('render', bad or out[-3:])
