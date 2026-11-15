@@ -533,8 +533,8 @@ def reshoot(qid, shots_path, dry=False):
         if not u:
             E.append(f'{lid}: no such line in {qid} case.json ({sorted(ids)})')
             continue
-        if u['mode'] in ('choices', 'options', 'loop', 'opinion', 'answer'):
-            E.append(f'{lid}: {u["mode"]} lines keep their fixed picture (quiz board / loop replay)')
+        if u['mode'] == 'loop':
+            E.append(f'{lid}: the loop line replays the first shot of L01')
             continue
         out = []
         for j, sh_ in enumerate(shots):
@@ -572,19 +572,22 @@ def reshoot(qid, shots_path, dry=False):
         if out and u['dur'] / len(out) < 15:
             E.append(f'{lid}: {u["dur"]} frames for {len(out)} shots (< 0.5 s per shot)')
         u['shots'] = out
-    # reenactment share on real durations; fixed quiz-board lines (choices/options/opinion) and the loop are reported apart
+    # reenactment share of the whole video (owner: 85% of the video), loop replay excluded. Quiz-board lines
+    # (choices/options/answer/opinion) count too: give them shots and the board shrinks to a chip row over the act.
     tot = act = board = 0
     for u in c['utterances']:
-        if u['mode'] in ('choices', 'options', 'opinion', 'loop') or (u['mode'] == 'answer' and not u.get('shots')):
-            board += u['dur'] if u['mode'] != 'loop' else 0
+        if u['mode'] == 'loop':
             continue
-        sh_ = u.get('shots') or [{'s': c.get('stage')}]
+        tot += u['dur']
+        sh_ = u.get('shots') or []
+        if not sh_:
+            board += u['dur'] if u['mode'] in ('choices', 'options', 'answer') else 0
+            continue
         for s in sh_:
-            tot += u['dur'] / len(sh_)
             if s.get('s') == 'act' or (s.get('s') == c.get('stage') and LIB['stages'].get(c.get('stage'), {}).get('chars')):
                 act += u['dur'] / len(sh_)
     share = act / tot if tot else 0
-    print(f'reenactment {share:.0%} of shot time ({act / 30:.1f}s of {tot / 30:.1f}s); fixed board lines {board / 30:.1f}s')
+    print(f'reenactment {share:.0%} of the video ({act / 30:.1f}s of {tot / 30:.1f}s, loop excluded); full-screen quiz board still {board / 30:.1f}s')
     if share < LIB['defaults']['reenact_min']:
         E.append(f'reenactment {share:.0%} < {LIB["defaults"]["reenact_min"]:.0%} -> more lines/shots as acts')
     if E:

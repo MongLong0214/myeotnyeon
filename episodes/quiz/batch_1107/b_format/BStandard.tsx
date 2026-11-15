@@ -41,6 +41,19 @@ const Cards:React.FC<{c:Case;answer?:boolean}>=({c,answer=false})=>{
    </div>;})}
  </div>;
 };
+// 2026-11-15 (owner: no full-screen quiz board; >= 85% of the video is reenactment): when a choices/options/answer line
+// carries shots, the reenactment plays full frame and the choices ride on top as one compact chip row (y 170-290, ~6% of
+// the frame; faces sit just above the subtitle band, so the row goes at the top, where hook/answer text lives).
+const Chips:React.FC<{c:Case;answer:boolean}>=({c,answer})=>{
+ const f=useCurrentFrame(),read=c.option_onsets.map(o=>Math.round(o*30)),cur=read.filter(r=>f>=r).length-1;
+ return <div data-choice-group style={{position:'absolute',left:40,top:170,width:1000,display:'flex',gap:18,zIndex:23}}>
+  {c.choices.map((text,i)=>{const lit=answer?c.correct===i:cur===i,dim=answer&&!lit,at=c.choice_frame+i*4,d=f-at,pop=d<0?0:Math.min(1,.5+d/6);
+   return <div data-choice={'ABC'[i]} data-answer-lit={answer&&lit} key={text} style={{flex:1,height:120,background:dim?'#40505D':COLORS[i],border:`${lit?9:6}px solid ${lit?'#FFF8C3':INK}`,borderRadius:14,display:'flex',alignItems:'center',justifyContent:'center',gap:12,boxSizing:'border-box',opacity:(dim?.35:1)*pop,transform:`scale(${(lit?1.08:1)*(.85+.15*pop)})`}}>
+    <span style={{fontFamily:'Quiet Sans',fontWeight:800,fontSize:40,color:dim?'#D0D5DC':INK}}>{'ABC'[i]}</span>
+    <span style={{fontFamily:'Quiet Sans',fontWeight:800,fontSize:localeOf(c)==='ko'?(text.length>6?34:42):Math.min(42,Math.floor(230/Math.max(1,em(localeOf(c),text)))),letterSpacing:'-.04em',wordBreak:'keep-all',color:dim?'#D0D5DC':INK}}>{text}</span>
+   </div>;})}
+ </div>;
+};
 const GAVEL=<g stroke="#1E1712" strokeWidth={6} strokeLinejoin="round"><path d="M-8 10V-103H8V10Z" fill="#A17442"/><rect x={-61} y={-135} width={122} height={45} rx={6} fill="#AD7944"/><path d="M-44 -135V-90M44 -135V-90" fill="none" stroke="#D1AE78" strokeWidth={5}/></g>;
 // Judge holds the gavel through the choice hold: rest -> slow raise -> strike that lands 1f before the answer cut.
 const GavelJudge:React.FC<{x:number;y:number;s:number;impact:number}>=({x,y,s,impact})=>{
@@ -130,13 +143,15 @@ const BStandardIn:React.FC<{c:Case;cover?:boolean;look?:LookOpt}>=({c,cover=fals
   {c.number_label&&<div style={{position:'absolute',right:46,bottom:60,fontFamily:'Quiet Sans',fontWeight:800,fontSize:44,color:PAPER,WebkitTextStroke:`4px ${INK}`,paintOrder:'stroke fill'}}>{c.number_label}</div>}
  </AbsoluteFill>;}
  const cue=c.subtitles.find(s=>f/30>=s.start_s&&f/30<s.end_s);
- const choice=u.mode==='choices'||u.mode==='options',answer=u.mode==='answer'||u.mode==='answer2';
+ const choice=u.mode==='choices'||u.mode==='options',answer=u.mode==='answer'||u.mode==='answer2',acted=b3&&((u as Line&{shots?:unknown[]}).shots?.length??0)>0&&(choice||u.mode==='answer');
  return <AbsoluteFill data-owner-canvas style={{background:'#D7CCB3',overflow:'hidden'}}>
   <style>{`svg path[stroke="#9FD8FF"]{display:none}${(c as Case&{grave?:boolean}).grave?' [data-anger-mark]{display:none}':''}`}</style>
-  {b3&&choice?<AbsoluteFill style={{transform:`translate(${14*Math.sin(f*.09)}px,${8*Math.sin(f*.07)}px) scale(${1.03+.025*Math.sin(f*.05)}) rotate(${.5*Math.sin(f*.06)}deg)`,transformOrigin:'50% 40%'}}><ChoiceShot c={c}/></AbsoluteFill>
+  {acted?<Film c={c} u={u} t={t}/>
+   :b3&&choice?<AbsoluteFill style={{transform:`translate(${14*Math.sin(f*.09)}px,${8*Math.sin(f*.07)}px) scale(${1.03+.025*Math.sin(f*.05)}) rotate(${.5*Math.sin(f*.06)}deg)`,transformOrigin:'50% 40%'}}><ChoiceShot c={c}/></AbsoluteFill>
    :choice?<ChoiceShot c={c}/>
    :b3&&u.mode==='answer'?<AnswerB3 c={c} t={t}/>
    :u.mode==='answer'?<AnswerShot c={c} t={t}/>:<Film c={c} u={u} t={t}/>}
+  {acted&&<Chips c={c} answer={u.mode==='answer'}/>}
   {answer&&!(b3&&u.mode==='answer')&&<AnswerHeader c={c}/>}{u.mode==='answer'&&!b3&&<Cards c={c} answer/>}
   {Post&&<Post c={c} u={u} t={t}/>}
   {u.mode==='opinion'&&<Opinion c={c} t={t}/>}

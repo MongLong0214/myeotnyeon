@@ -768,7 +768,8 @@ const Framed:React.FC<{s:string;children:React.ReactNode}>=({s,children})=>{cons
  return <AbsoluteFill style={{overflow:'hidden'}}><AbsoluteFill style={{transform:`scale(${fr.zoom})`,transformOrigin:`50% ${fr.origin==='top'?'0%':'100%'}`}}>{children}</AbsoluteFill></AbsoluteFill>;};
 const StageFor:React.FC<{shot:Shot;t:number;dur:number;i:number}>=(p)=>{const L=React.useContext(LookCtx);
  if(p.shot.s==='act'&&p.shot.kit)return <KitAct t={p.t} dur={p.dur} p={p.shot as unknown as KitShot}/>;
- if(p.shot.s==='act'){const A=ACTS[String(p.shot.act)];if(!A)throw new Error('unknown act '+String(p.shot.act));return <A t={p.t} dur={p.dur} p={p.shot as {text?:string;label?:string}}/>;} // reenactment acts carry their own Stage, light and cameraif(!L.on)return <Framed s={p.shot.s}><StageBody {...p}/></Framed>;const light=LIGHT_OF[p.shot.s]??'court';
+ if(p.shot.s==='act'){const A=ACTS[String(p.shot.act)];if(!A)throw new Error('unknown act '+String(p.shot.act));return <A t={p.t} dur={p.dur} p={p.shot as {text?:string;label?:string}}/>;} // reenactment acts carry their own Stage, light and camera
+ if(!L.on)return <Framed s={p.shot.s}><StageBody {...p}/></Framed>;const light=LIGHT_OF[p.shot.s]??'court';
  return <LookCtx.Provider value={{...L,light}}><Stage cam={CAM0} light={light}><Framed s={p.shot.s}><StageBody {...p}/></Framed></Stage></LookCtx.Provider>;};
 type L3=Line&{shots?:Shot[]};
 export const B3Film:React.FC<{c:Case;u:Line;t:number}>=(p)=>{const lk=(p.c as Case&{look?:string}).look,on=lk==='full'||lk==='full2',u=p.u;
