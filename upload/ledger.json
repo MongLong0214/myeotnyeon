@@ -855,5 +855,19 @@
    ],
    "recorded_at": "2026-11-15T02:32:20+09:00"
   }
+ ],
+ "protected_slots": [
+  {
+   "channel": "myeotnyeon",
+   "publish_at": "2026-11-24T12:00:00+09:00",
+   "qid": "q024",
+   "reason": "excluded (family violence); slot deliberately left empty"
+  },
+  {
+   "channel": "myeotnyeon",
+   "publish_at": "2026-11-17T12:00:00+09:00",
+   "qid": "q031",
+   "reason": "excluded (family violence); slot deliberately left empty"
+  }
  ]
 }

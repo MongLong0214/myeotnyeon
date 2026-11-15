@@ -67,6 +67,15 @@ class QueueTests(unittest.TestCase):
         self.assertEqual(got, ['ok', 'BAD channel', 'ok-gone', 'MISSING', 'ok-private', 'BAD replaced-but-public'])
 
 
+    def test_protected_slot_not_free(self):
+        now = dt.datetime(2026, 11, 20, tzinfo=self.q.KST)
+        led = dict(entries=[], protected_slots=[dict(channel='a', publish_at='2026-11-21T12:00:00+09:00', qid='qX', reason='excluded')])
+        got = self.q.next_slots(self.q.registry(), led, 'a', 4, now=now)
+        self.assertNotIn(dt.datetime(2026, 11, 21, 12, 0, tzinfo=self.q.KST), got)
+        self.assertIn(dt.datetime(2026, 11, 21, 19, 0, tzinfo=self.q.KST), got)
+        # other channel unaffected
+        self.assertIn(dt.datetime(2026, 11, 21, 9, 0, tzinfo=self.q.KST), self.q.next_slots(self.q.registry(), led, 'b', 3, now=now))
+
     def test_judge_kill_rule(self):
         rule = dict(first_uploads=3, views_48h_below=500, engaged_share_below=0.30, rejudge_every_days=7, action='stop')
         now = dt.datetime(2026, 11, 20, tzinfo=self.q.KST)
