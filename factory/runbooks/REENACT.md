@@ -112,14 +112,18 @@ Render a test with `node render.cjs <qid> stills <frames>` and look at the frame
 The 19 scheduled episodes (q025-q049) have no spec in `episodes/specs/`. Each one only has `upload/pkg/<qid>_B/`
 (case.json, narration.wav, subs.srt), and some of them include quiz-board lines.
 
-1. Write `{line id: [shots]}` for every line that has shots, using the line ids in case.json `utterances`.
-   Use spec-style shots from the vocabulary above.
-   - Lines whose mode is choices, options, answer (without shots), opinion or loop keep their fixed picture.
-     The check reports their time apart from the shot time.
-   - Shot length is the line duration divided by the number of shots, and each shot must be at least 0.5 s.
+1. Write `{line id: [shots]}` into `episodes/reenact_shots/<qid>.json` for every line except the loop.
+   Use the line ids from case.json `utterances`. Example: `episodes/reenact_shots/q034.json`.
+   - Quiz lines (choices, options, answer, opinion) take shots too. The act then plays full frame, and the choices
+     ride on top as one compact chip row at y 170-290, about 6% of the frame. The options line lights the option
+     being read; the answer line lights the correct chip. The full-screen quiz board is no longer used.
+   - The chip row sits at the top, not above the subtitles, because faces sit just above the subtitle band.
+   - The loop line replays the first shot of L01.
+   - A shot runs for the line duration divided by its number of shots, and must be at least 0.5 s.
    - The story for each line is in `episodes/reenact_storyboards/<qid>.md`.
-2. Check: `.venv/bin/python factory/make_short.py reshoot <qid> shots.json --dry`.
-   - It prints the reenactment share of shot time, which must be ≥ 85%.
+2. Check: `.venv/bin/python factory/make_short.py reshoot <qid> episodes/reenact_shots/<qid>.json --dry`.
+   - It prints the reenactment share of the **whole video**, loop excluded, which must be ≥ 85%.
+   - It counts a quiz line left without shots as non-acted.
    - It also checks names, `other`, and action words. Old packages carry no facts, so the narration has to say the word.
 3. Build: `.venv/bin/python factory/make_short.py reshoot <qid> shots.json`.
    - It backs up `case.pre_reshoot.json` and `video.pre_reshoot.mp4` once.
