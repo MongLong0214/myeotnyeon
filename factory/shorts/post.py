@@ -68,6 +68,10 @@ def subjects(c, boxes):
     """per shot that contains characters: tallest actor box (clipped to the frame) / frame height, max over the shot"""
     rows = []
     for lid, k, scene, f0, f1 in shot_spans(c):
+        u = next((x for x in c['utterances'] if x['id'] == lid), None)
+        shs = (u or {}).get('shots') or []
+        if k < len(shs) and LIB['kit']['actions'].get(shs[k].get('action'), {}).get('establishing'):
+            continue  # a deliberate distant / overhead establishing shot: small people are the point
         hs = []
         for f in range(f0, f1):
             bs = boxes.get(str(f)) or []
@@ -163,6 +167,49 @@ def bg_rate_hint(c, m, cuts):
         msg += (f"{' and' if cand else ':'} add {min(need - len(cand), 4 - n_fact)} fact line(s) with 2 shots each (spec allows 1-4 fact lines, now {n_fact})"
                 if n_fact < 4 else "; every line already has 2 shots and 4 facts -> split a long line in two")
     return msg + ", rerun --from compile"
+
+
+def layout_sig(boxes_mid):
+    """foreground layout of one shot: the character boxes (x0, y0, x1, y1) at a mid frame, sorted left to right. The background is ignored on purpose."""
+    return sorted([tuple(b[:4]) for b in boxes_mid or []], key=lambda b: (b[0] + b[2]) / 2)
+
+
+def same_layout(a, b, tol_pos=70, tol_size=.15):
+    """two layouts match when they have the same number of characters and every box has a counterpart with a close centre and a close size"""
+    if not a or not b or len(a) != len(b):
+        return False
+    for p, q in zip(a, b):
+        cx, cy = (p[0] + p[2]) / 2 - (q[0] + q[2]) / 2, (p[1] + p[3]) / 2 - (q[1] + q[3]) / 2
+        pw, ph, qw, qh = p[2] - p[0], p[3] - p[1], q[2] - q[0], q[3] - q[1]
+        if abs(cx) > tol_pos or abs(cy) > tol_pos or abs(pw - qw) > tol_size * max(pw, qw, 1) or abs(ph - qh) > tol_size * max(ph, qh, 1):
+            return False
+    return True
+
+
+def layout_repeats(sigs, limit=2):
+    """sigs: [(label, layout_sig)] in shot order. Groups shots whose foreground layouts match; returns the groups with more than `limit` shots."""
+    groups = []
+    for lab, sg in sigs:
+        if not sg:
+            continue
+        for g in groups:
+            if same_layout(g[0][1], sg):
+                g.append((lab, sg)); break
+        else:
+            groups.append([(lab, sg)])
+    return [[x[0] for x in g] for g in groups if len(g) > limit]
+
+
+def foreground_layouts(c, boxes):
+    """per shot: (label, layout) from the actor boxes at the middle frame of the shot (loop line excluded)"""
+    out = []
+    for lid, k, scene, f0, f1 in shot_spans(c):
+        u = next((x for x in c['utterances'] if x['id'] == lid), None)
+        if not u or u.get('mode') == 'loop':
+            continue
+        fm = (f0 + f1) // 2
+        out.append((f'{lid}#{k + 1}@{fm}', layout_sig(boxes.get(str(fm)))))
+    return out
 
 
 def verdict_texts(c):
@@ -315,6 +362,7 @@ def run(pkg):
     small += [r for r in subj if r['subject_height'] < LIMITS['subject_height_min'] and r['scene'] in ('react', 'cell')]
     band, hook_bad = hook_overlap(c, boxes) if boxes else (None, [])
     twice = verdict_texts(c)
+    lay = layout_repeats(foreground_layouts(c, boxes)) if boxes else []
     heads = json.loads((P / 'head_boxes.json').read_text()) if (P / 'head_boxes.json').exists() else None
     sub_head = subtitle_over_head(c, heads) if heads is not None else None
     g = json.loads((P / 'gate/gate.json').read_text()) if (P / 'gate/gate.json').exists() else {'items': []}
@@ -333,6 +381,7 @@ def run(pkg):
          (f"{len(sub_head)} frames where the subtitle covers >12% of a head; lines {sorted({x[1] for x in sub_head})}, frames {[x[0] for x in sub_head][:6]}"
           if sub_head is not None else 'no head_boxes.json (render with the current render.cjs)')),
         ('verdict_once', not twice, f"{len(twice)} frames show two verdict texts at once (frames {twice[:6]})" if twice else 'one verdict text per frame'),
+        ('layout_repeat', not lay, (f"{len(lay)} foreground layouts repeat in more than 2 shots: " + '; '.join(', '.join(g) for g in lay)) if lay else 'no foreground layout repeats in more than 2 shots'),
         ('hook_over_actor', bool(boxes) and len(hook_bad) <= LIMITS['hook_overlap_frames_max'], f"{len(hook_bad)} hook frames with a character above y={band} (frames {hook_bad[:6]})" if boxes else 'no actor boxes'),
     ]
     # hook-first (11-15 analytics): non-acted share of the 25%-75% window, from the compiled shot timeline; blocking for hook-first specs only

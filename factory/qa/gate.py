@@ -557,7 +557,23 @@ class Gate:
                   f'{len(sks)} spans where >{self.a.skin_frac:.0%} of the subtitle box background is skin tone (hands, faces)', sks)
         # small characters in empty frames: per shot the largest face height
         small = []
+        est = []  # deliberate distant / overhead / low-angle establishing kit shots (library kit.actions.<name>.establishing): small people are the point
+        try:
+            import sys as _s
+            _s.path.insert(0, str(Path(__file__).resolve().parents[2]))
+            from factory.shorts.post import shot_spans as _sp
+            from factory.shorts.core import LIB as _LIB
+            _c = json.loads((self.out.parent / 'case.json').read_text())
+            for lid, k, _sc, f0, f1 in _sp(_c):
+                u = next((x for x in _c['utterances'] if x['id'] == lid), None)
+                shs = (u or {}).get('shots') or []
+                if k < len(shs) and _LIB['kit']['actions'].get(shs[k].get('action'), {}).get('establishing'):
+                    est.append((f0, f1))
+        except Exception:
+            est = []
         for a, b in self.shot_spans:
+            if any(min(b, f1) - max(a, f0) > .5 * (b - a) for f0, f1 in est):
+                continue
             hs = [bx[3] for f in range(a, b) for bx in faces.get(f, [])]
             if hs and max(hs) < self.a.small_face * AH:
                 small.append(dict(frames=[a, b], seconds=[round(a / fps, 2), round(b / fps, 2)], max_face_h=round(max(hs) / AH, 3),

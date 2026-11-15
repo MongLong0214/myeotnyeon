@@ -995,8 +995,14 @@
          "windowin",
          "ignore",
          "drag",
-         "cruise",
-         "cruisex"
+         "cruisex",
+         "armcut",
+         "frontview",
+         "lowwheel",
+         "distant",
+         "overhead",
+         "rearview",
+         "sitclutch"
         ]
        },
        "cam": {

@@ -1655,19 +1655,44 @@
     ],
     "about": "q056 core act in one shot: officer arm in the sedan window, car floors it and drags him, he is flung and rolls while the car leaves the frame"
    },
-   "cruise": {
-    "needs": [
-     "운전",
-     "차량"
-    ],
-    "about": "sedan at speed, driver visible inside, car weaves, wheels spin, road scrolls"
-   },
    "cruisex": {
     "needs": [
      "운전",
      "차량"
     ],
     "about": "exterior sedan at speed, driver visible in the window, car weaves, wheels spin"
+   },
+   "armcut": {
+    "needs": ["창문"],
+    "about": "insert close-up: arm pinned under the rising window glass, driver face behind the opening"
+   },
+   "frontview": {
+    "needs": ["운전", "만취", "음주"],
+    "about": "front view through the windshield: drunk driver behind a real steering wheel, officer arm at the pillar"
+   },
+   "lowwheel": {
+    "establishing": true,
+    "needs": ["가속", "달아", "운전"],
+    "about": "low angle: huge spinning wheel, speed streaks, dust, small driver in the window"
+   },
+   "distant": {
+    "needs": ["가속", "달아", "운전"],
+    "establishing": true,
+    "about": "distant wide: small sedan carries the small officer along the road"
+   },
+   "overhead": {
+    "needs": ["굴러", "넘어"],
+    "establishing": true,
+    "about": "overhead: officer tumbles on the asphalt, car roof leaves the frame"
+   },
+   "rearview": {
+    "establishing": true,
+    "needs": ["굴러", "넘어", "달아"],
+    "about": "rear view: car shrinks to the horizon, officer sprawled in the foreground"
+   },
+   "sitclutch": {
+    "needs": ["전치", "부상"],
+    "about": "officer sitting on the road clutching the knee"
    },
    "flinchl": {
     "needs": [
