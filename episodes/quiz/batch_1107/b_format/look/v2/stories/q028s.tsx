@@ -120,7 +120,7 @@ const StationSc:Sc=({T,t,dur,cut,f})=>{
  const t0=f-T,offer=kf(T,[[40,0],[52,1]]);
  const c=clerkO(f,{x:300,y:1620,s:1.05,light:'court',expr:'serious',eye:[16,2],lookAt:ff=>cut==='face'?.8*Math.sin((ff-t0)*.08):0,walk:{x0:270,v:1.2,from:t0,to:t0+40,cycle:20,stance:.5,lift:18,arms:12},
   pose:(r)=>{r.hands=[[-60+120*offer,-140-140*offer],[60+150*offer,-140-140*offer]];r.handProps=[hand(0,offer>.5?'fist':'relaxed'),hand(1,offer>.5?'fist':'relaxed')];r.head=-2;}});
- const cop:Actor2Opt={look:'cop',x:780,y:1620,s:1.05,expr:T<46?'normal':'shock',seed:6,light:'court',eye:[-16,0],springs:{props:null},sit:ff=>ff-t0<46?1:1-kf(ff-t0,[[46,0],[56,1]]),
+ const cop:Actor2Opt={look:'cop',x:780,y:1620,s:1.05,expr:T<46?'normal':'shock',seed:6,light:'court',eye:[-16,0],springs:{props:null},sit:ff=>ff-t0<46?1:1-kf(ff-t0,[[46,0],[64,1]]),
   pose:(r)=>{r.hands=[[-90,-300],[90,-300]];}};
  const cams:Record<string,Cam>={enter:lerpCam(on(540,1150,1.0,540,960),on(560,1130,1.1,540,940),u(t,dur)),desk:lerpCam(on(560,1110,1.0,540,920),on(560,1100,1.04,540,915),u(t,dur)),face:lerpCam(on(xAt(c,f)-40,1075,1.45,460,760),on(xAt(c,f)+30,1075,1.8,480,735),u(t,dur)),cop:lerpCam(on(780,1130,1.7,600,760),on(780,1130,1.9,600,740),u(t,dur))};
  return <Stage cam={live(cams[cut]??cams.enter,f,[],.7,4)} light="court">
@@ -138,20 +138,21 @@ const CourtSc=(flash:boolean):Sc=>({t,dur,cut,f})=>{
  const judge:Actor2Opt={look:'judge',x:540,y:1040,s:.78,expr:dn?'angry':'serious',seed:7,light:'court',eye:[-6,6],springs:{hands:null,props:null},
   pose:(r)=>{r.hands=cut==='judge'?[[-120,-330],[120,-330]]:[[-78,-200],[150,-240-260*raise*(1-dn)+40*dn]];r.handProps=cut==='judge'?[hand(0,'grip',DOC('판결문',110)),hand(1,'relaxed')]:[hand(0,'relaxed'),hand(1,'grip',GAVEL,dn?-80:-20+30*raise)];r.head=cut==='judge'?4*Math.sin(t*.3):0;}};
  const pros:Actor2Opt={look:'suit',x:840,y:1560,s:.95,expr:'angry',seed:4,light:'court',eye:[-16,0],springs:{props:null},pose:(r)=>{r.hands=[[-78-60*up,-118-260*up],[78,-118]];r.handProps=[hand(0,'grip',DOC('사형 구형',130)),hand(1,'relaxed')];}};
- const def=clerkO(f,{x:300,y:1600,s:1.0,light:'court',expr:'serious',eye:[10,2],pose:(r)=>{r.hands=[[-60,-150],[60,-150]];r.head=-3;}});
+ const isDock=cut==='dock'||cut==='dock2';
+ const def=clerkO(f,{x:300,y:1600,s:1.0,light:'court',expr:'serious',eye:[10,2],pose:(r)=>{r.hands=[[-60,-150+(isDock?8*Math.sin(t*.2):0)],[60,-150]];r.head=-3+(isDock?3*Math.sin(t*.18):0);}});
  if(cut==='confirm'||cut==='paper'){const st=kf(t,[[dur*.25,0],[dur*.45,1]]),lbl=cut==='confirm'?'대법원 · 무기징역':'자수 감경',stamp=cut==='confirm'?'확정':'불인정';
   return <Stage cam={live(lerpCam(on(540,960,1.0,540,960),on(560,920,1.15,540,960),u(t,dur)),f,[[f-t+Math.round(dur*.45),12]],1.4,8)} light="court"><Layer depth={1}><SV><path d="M-200 -100H1280V2100H-200Z" fill="#8A6A4E" stroke="none"/>
    <g transform="translate(540 900) rotate(-3)">{DOC(lbl,380)}
     {st>.99&&<g data-fitgroup="" transform="translate(60 150) rotate(-12)"><rect data-fitbox="" x={-150} y={-62} width={300} height={124} rx={12} fill="none" stroke={RED} strokeWidth={12}/><FitText text={stamp} y={30} boxW={260} max={90} min={56} fill={RED}/></g>}</g>
    {st<.99&&<g transform={`translate(600 ${560-220*(1-st)})`}><rect x={-60} y={-200} width={120} height={160} rx={16} fill="#6A3E1E" strokeWidth={7}/><rect x={-110} y={-44} width={220} height={50} rx={8} fill={RED} strokeWidth={7}/></g>}</SV></Layer></Stage>;}
  const cams:Record<string,Cam>={gavel:lerpCam(on(600,760,1.42,560,990),on(600,760,1.5,560,985),u(t,dur)),slam:on(600,760,1.6,560,800),judge:lerpCam(on(540,640,1.7,540,720),on(560,600,2.3,540,700),u(t,dur)),
-  dock:lerpCam(on(300,1081,1.4,440,760),on(300,1081,1.52,440,750),u(t,dur)),pros:lerpCam(on(560,1150,1.0,540,960),on(560,1120,1.04,540,940),u(t,dur))};
- const showFloor=cut==='pros'||cut==='dock';
+  dock:lerpCam(on(300,1081,1.4,440,760),on(300,1081,1.58,440,750),u(t,dur)),dock2:lerpCam(on(300,1081,1.12,440,760),on(300,1081,1.26,440,752),u(t,dur)),pros:lerpCam(on(560,1150,1.0,540,960),on(560,1120,1.04,540,940),u(t,dur))};
+ const showFloor=cut==='pros'||isDock;
  const txt=hitCut&&t>=slam?1+.25*Math.exp(-(t-slam)/3):0;
  return <AbsoluteFill><Stage cam={live(cams[cut]??cams.pros,f,hitCut?[[f-t+slam,22]]:[],.8,3)} light="court">
   <Layer depth={.3}><CourtOut/></Layer><Layer depth={.86}><CourtWall/></Layer>
-  <Layer depth={.88}>{cut!=='dock'&&<Actor2 {...judge}/>}<CourtDais/></Layer><Layer depth={.92}><Motes box={[150,200,700,900]} n={16}/></Layer>
-  {showFloor&&<Layer depth={1}>{cut!=='dock'&&<Actor2 {...pros}/>}<SV><path d="M700 1380H1000V1440H700Z" fill="#8A6A4E" strokeWidth={7}/><path d="M80 1440H420V1500H80Z" fill="#8A6A4E" strokeWidth={7}/></SV><Actor2 {...def}/></Layer>}
+  <Layer depth={.88}>{!isDock&&<Actor2 {...judge}/>}<CourtDais/></Layer><Layer depth={.92}><Motes box={[150,200,700,900]} n={16}/></Layer>
+  {showFloor&&<Layer depth={1}>{!isDock&&<Actor2 {...pros}/>}<SV><path d="M700 1380H1000V1440H700Z" fill="#8A6A4E" strokeWidth={7}/><path d="M80 1440H420V1500H80Z" fill="#8A6A4E" strokeWidth={7}/></SV><Actor2 {...def}/></Layer>}
   {cut==='dock'&&<Layer depth={1.3}><SV><g opacity={.95}><circle cx={1000} cy={700} r={190} fill="#2A2E3A" stroke="none"/><path d="M1280 980Q1000 800 720 940V2100H1280Z" fill="#2A2E3A" stroke="none"/></g></SV></Layer>}
   {hitCut&&t>=slam&&t<slam+6&&<SpeedLines t={t-slam} dur={6} center={[660,780]} inner={260} n={22} color="#FFFFFF" opacity={.7}/>}
  </Stage>
