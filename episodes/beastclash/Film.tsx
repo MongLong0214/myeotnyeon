@@ -531,7 +531,7 @@ const Clash:React.FC<{c:Case;s:Shot;t:number;dur:number;seed:number;d0:Dist;dm0?
  const one=(q:Side)=><B key={q} c={c} r={q} xf={xfOf(q)} dark={comp==='low'&&!c.mask} s={SG(q)[2]} fx={V?{dmg:dmg(q),expr:exprOf(q)}:undefined} x={SG(q)[0]} p={pq(q)} t={tq(q)} y={SG(q)[1]} sq={st.sq?.[q]} ghost={st.ghost?.[q]??(V?smear(q):undefined)} face={st.face?.[q]} tilt={tiltOf(q)} vel={V?vel(q):undefined}/>;
  // impact words sit above the animals, or below them when the animals reach the top (owner 11-16: no word on a silhouette)
  const wy=V?(X4c&&comp==='low'?190:wordY(cam,[bx('a'),bx('b')])-430):0;   // low: animals sit high, the word goes under them (not on the stat card)   // impact words off the animals (owner 11-16)
- return <AbsoluteFill><World c={c} cam={cam} sh={V?0:st.sh} sk={V?shakeAt(t,f,S,dirOf(w)):undefined} imp={imp} whip={whip} burst={V?undefined:k==='close'?TONES[(seed+bi)%4]:undefined} look={look}>{X4c&&comp==='low'&&!c.mask&&<rect x={-1500} y={GROUND+8} width={4200} height={1400} fill="#4A3524"/>}{ledge('a')}{ledge('b')}{(!solo||rs===back)&&one(back)}{!imp&&!c.mask&&(comp==='two'||comp==='low')&&st.fx}{(!solo||rs===frontS)&&one(frontS)}{!imp&&!c.mask&&st.emote&&(st.emote[0]==='bang'?<Bang x={H(st.emote[1])[0]} y={H(st.emote[1])[1]-170} t={bt} s={1.2}/>:<Dizzy x={H(st.emote[1])[0]} y={H(st.emote[1])[1]-150} t={A}/>)}</World>{!c.mask&&(V?<div style={{position:'absolute',left:0,top:wy,width:1080,height:1920}}>{st.word}</div>:st.word)}{panel}</AbsoluteFill>;
+ return <AbsoluteFill><World c={c} cam={cam} sh={V?0:st.sh} sk={V?shakeAt(t,f,S,dirOf(w)):undefined} imp={imp} whip={whip} burst={V?undefined:k==='close'?TONES[(seed+bi)%4]:undefined} look={look}>{X4c&&L4[comp]&&comp!=='low'&&!c.mask&&(()=>{const up=L4[comp][1],H=HAB[c.bg],gy=GROUND-up+14;return <g key="floor"><rect x={-5000} y={gy} width={11000} height={3400} fill={H.g} opacity={.9}/><rect x={-5000} y={gy} width={11000} height={10} fill={H.line??INK} opacity={.55}/>{[0,1,2].map(i=><rect key={i} x={-5000} y={gy+(up+40)*(i+1)/3.4} width={11000} height={6} fill={H.line??INK} opacity={.18}/>)}</g>;})()}{X4c&&comp==='low'&&!c.mask&&<rect x={-1500} y={GROUND+8} width={4200} height={1400} fill="#4A3524"/>}{ledge('a')}{ledge('b')}{(!solo||rs===back)&&one(back)}{!imp&&!c.mask&&(comp==='two'||comp==='low')&&st.fx}{(!solo||rs===frontS)&&one(frontS)}{!imp&&!c.mask&&st.emote&&(st.emote[0]==='bang'?<Bang x={H(st.emote[1])[0]} y={H(st.emote[1])[1]-170} t={bt} s={1.2}/>:<Dizzy x={H(st.emote[1])[0]} y={H(st.emote[1])[1]-150} t={A}/>)}</World>{!c.mask&&(V?<div style={{position:'absolute',left:0,top:wy,width:1080,height:1920}}>{st.word}</div>:st.word)}{panel}</AbsoluteFill>;
 };
 
 // ---------------- verdict: one line + one image (the winner's hero shot under the stamped heading), then the loop ----------------
@@ -598,19 +598,21 @@ const VerdictX:React.FC<{c:Case;t:number;dur:number;g:number}>=({c,t:t0,dur,g})=
  const w=c.winner,l=other(w),f=useCurrentFrame(),hit=8,S:Stop[]=[[hit,stopFrames(.6),.8]],t=hitWarp(t0,Math.max(dur,40),S);
  if(t0>=VX_HERO)return <Verdict3 c={c} t={t0-VX_HERO+40} dur={dur} k={0} g={g}/>;
  if(!BITERS.has(kindOf(c,w)))return <VerdictRam c={c} t={t0} dur={dur} g={g}/>;
- const ln=clamp01(t/hit),fl=clamp01((t-VX_FLING)/10),shk=t>=hit&&t<VX_FLING?12*Math.sin((t-hit)*2.3):0;
- const pw=t<hit?pose('roar',undefined,0,{crouch:.4*(1-ln),strike:inBack(ln,2),jaw:1}):pose('charge',undefined,0,{strike:.7,jaw:t<VX_FLING?0:.85*fl,head:shk-30*arc(fl*1.4)});
- const xw=posOf(c,w,60-100*ease(ln)),hw=headAt(c,w,xw,pw,t+5),Gl=GEO[kindOf(c,l)];
- const bl0=boxOf(c,l,0,0),lcx=(bl0[0]+bl0[2])/2,lh=bl0[3]-bl0[1];   // loser body centre relative to its x, and its height
- const mx=hw[0]+dirOf(w)*60,my=hw[1]+40;   // the bite point, just past the winner's head
- const lift=t<hit?0:Math.min(1,(t-hit)/4);
- const xl=mx-lcx+(t<hit?dirOf(w)*90*(1-ln):0)+dirOf(w)*1700*fl*fl,yl=(GROUND-my-lh*.25)*lift+1500*fl-900*fl*fl+(t<hit?0:0),tl=t>=VX_FLING?-dirOf(w)*620*fl:t>=hit?-dirOf(w)*14:0;
- const look=lookOf(g),tg=look.rx||look.rz?.93:1,cam=fitBoxes([[mx-300,my-300,mx+300,my+260]],3.2,820,tg);void Gl;
- const xfl:XFx=t<hit?{expr:'shock',k:1.1,sweat:1,twitch:f%4<1?1:0}:t<VX_FLING+3?{flat:paperFlat(t0,hit,4,12)*.8}:{expr:'cry',k:1,sweat:1,twitch:f%3<1?1:0};
+ // nape bite (coordinator 11-17): the loser stands ahead facing away, the winner comes down on its neck/shoulders from behind, so
+ // the loser's whole body stays readable in front of the jaws; then a head toss flings it up and out of frame
+ const dw=dirOf(w),ln=clamp01(t/hit),fl=clamp01((t-VX_FLING)/10),shk=t>=hit&&t<VX_FLING?10*Math.sin((t-hit)*2.3):0;
+ const bite=(a:number)=>pose('roar',undefined,0,{rear:.35*(1-a),strike:a,jaw:1-a*.9});
+ const pw=t<hit?bite(inBack(ln,2)):pose('roar',undefined,0,{strike:1,jaw:t<VX_FLING?.1:.1+.8*fl,head:shk-35*arc(fl*1.4)});   // jaws stay on the nape (the charge pose pushed the head over the loser's face)
+ const xw=posOf(c,w,40-80*ease(ln)),hwH=headAt(c,w,posOf(c,w,-40),bite(1),hit+5),hw=headAt(c,w,xw,pw,t+5);
+ const lb=boxOf(c,l,0,0,w),hx=dw>0?lb[2]:lb[0],neck=hx-dw*.45*(lb[2]-lb[0]);   // loser facing the winner's way: neck 30% back from its head
+ const xl0=hwH[0]-neck,xl=xl0+dw*1700*fl*fl+(t<hit?dw*40*(1-ln):0),yl=fl>0?1600*fl-900*fl*fl:0,tl=-dw*500*fl;
+ const mx=hw[0],my=hw[1]+30,look=lookOf(g),tg=look.rx||look.rz?.93:1;
+ const cam=fitBoxes([boxOf(c,l,xl0,0,w),boxOf(c,w,posOf(c,w,-40),0,undefined,.35)],2.6,820,tg);
+ const xfl:XFx=t<hit?{expr:'shock',k:1.1,sweat:1,twitch:f%4<1?1:0}:{expr:'cry',k:1,sweat:1,flat:paperFlat(t0,hit,4,12)*.5,twitch:f%3<1?1:0};
  const xfw:XFx=t<hit?hardX(c,w):{expr:'smug',k:1};
- return <AbsoluteFill><World c={c} cam={cam} look={look} sk={shakeAt(t0,f,S,dirOf(w))}>
-  <B c={c} r={l} x={xl} y={yl} p={pose('hit','tired',.5,{sweat:1})} t={t} tilt={tl} xf={xfl} fx={{dmg:.6,expr:'hurt'}}/>
-  <B c={c} r={w} x={xw} p={pw} t={t+5} sq={t>=hit&&t<hit+6?-.12:0} xf={xfw} fx={{dmg:.3,expr:'roar'}}/>
+ return <AbsoluteFill><World c={c} cam={cam} look={look} sk={shakeAt(t0,f,S,dw)}>
+  <B c={c} r={l} x={xl} y={yl} s={1.05} face={w} p={t<hit?pose('charge',undefined,0,{stride:.6,sweat:1}):pose('hit','tired',.5,{sweat:1})} t={t} tilt={tl} xf={xfl} fx={{dmg:.6,expr:'hurt'}}/>
+  <B c={c} r={w} x={xw} y={200*Math.min(1,ln*1.3)*(1-fl)} s={.9} p={pw} t={t+5} sq={t>=hit&&t<hit+6?-.12:0} xf={xfw} fx={{dmg:.3,expr:'roar'}}/>
   {!c.mask&&<Debris c={c} x={mx} y={my+80} t={t-hit} n={12}/>}
  </World>
  {!c.mask&&t0>=hit&&<Word t={t0-hit} text="CHOMP!" y={330} color={RED} size={250}/>}
