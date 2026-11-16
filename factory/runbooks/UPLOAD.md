@@ -6,7 +6,12 @@ never by you). Output: a scheduled Short and a ledger record.
 ## Commands (from `/Users/isaac/projects/verdict-kr/work`)
 1. `python3 factory/ops/queue.py status --channel <key>` → the package must show `approved`.
 2. `python3 factory/ops/queue.py next-slots --channel <key> --n 1` → date and time (KST).
-3. Upload in the Playwright Studio session: load `factory/ops/uploader/upfn_multi.js`, then
+3. Upload in the Aside REPL Studio session, `factory/ops/uploader/repl/` (start with `restart_all.sh`; send JS with
+   `send.sh '<js>' <secs>`; the session dir is in `repl/session_dir`, and upload files must be copied into its `files/`).
+   Aside closes an idle session after 30 min and deletes its dir; `send.sh` then recovers once. For that recovery, set
+   `REPL_STAGE="<src> <name> ..."` (files to re-copy) and `REPL_HANDLE`/`REPL_CHANNEL_ID`/`REPL_CHANNEL_NAME` (identity
+   is re-verified against the registry name; mismatch = exit 3, nothing sent). In it, use `upM` (same arguments as
+   `up` in `factory/ops/uploader/upfn_multi.js`):
    `up(channelId, file, cover, title, desc, dateStr, timeStr)` with `file = upload/pkg/<id>_B/video.mp4`,
    `cover = cover.jpg`, title and description from `meta.txt` ([제목], [설명]). `channelId` comes from
    `factory/channels/registry.json`. If the guard returns `stop`, follow its message (switch identity); never bypass it.
