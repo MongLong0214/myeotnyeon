@@ -249,15 +249,6 @@
     {
      "scene": "act",
      "set": "road",
-     "action": "kneehit",
-     "who": "hoodie",
-     "other": "cop",
-     "cam": "wide",
-     "night": true
-    },
-    {
-     "scene": "act",
-     "set": "road",
      "action": "taillights",
      "who": "hoodie",
      "other": "cop",
