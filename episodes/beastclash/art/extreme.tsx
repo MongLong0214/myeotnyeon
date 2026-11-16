@@ -6,11 +6,18 @@ import React from 'react';
 import {INK,R,Pt,cr,rot,c01,mix,hs,P2,f1,fang,TEETH,MOUTH,TONGUE,darken,lighten} from './core';
 import type {PA} from './core';
 import {QSKS,quadRig,bearRig} from './skel';
+import type {QSK} from './skel';
 import {gorRig} from './apes';
 
 export type XExpr='shock'|'rage'|'deadpan'|'dazed'|'smug'|'cry'|'mad'|'smash';
 export const XEXPRS:XExpr[]=['shock','rage','deadpan','dazed','smug','cry','mad','smash'];
-export const XKINDS=['lion','tiger','grizzly','gorilla','hippo','croc'];
+export const XKINDS=['lion','tiger','grizzly','gorilla','hippo','croc','elephant','rhino'];
+// elephant and rhino have no art v3 body: they are drawn by Rig.tsx QUAD (v2). Its skeleton table is not exported, so the two rows are copied here;
+// if Rig.tsx QUAD.elephant/rhino skeleton numbers change, change these too (otherwise the overlay drifts off the head).
+const QS2:Record<string,QSK>={
+ elephant:{legUp:.5,HP:[-200,-300],SH:[170,-290],NB:[250,-470],lf:[150,140,118,108],lh:[150,140,132,112],ankle:36,step:90,lift:50,gait:.55,rearA:26,crouchY:50,head0:0},
+ rhino:{legUp:.3,HP:[-190,-215],SH:[150,-225],NB:[225,-335],lf:[112,108,108,92],lh:[112,108,122,96],ankle:34,step:100,lift:60,gait:.75,rearA:14,crouchY:50,head0:14},
+};
 
 // ---- head frame: same transform the species art uses for its head group (hg), plus nb/ha for particle maths ----
 export const headFrame=(kind:string,p:PA,t:number):{hg:string;nb:Pt;ha:number}|null=>{
@@ -18,6 +25,7 @@ export const headFrame=(kind:string,p:PA,t:number):{hg:string;nb:Pt;ha:number}|n
  if(kind==='grizzly'){const X=bearRig(p,t);return {hg:X.hg,nb:X.nb,ha:X.ha};}
  if(kind==='gorilla'){const X=gorRig(p,t);return {hg:X.hg+' scale(.98)',nb:X.nb,ha:X.ha};}
  if(kind==='hippo'||kind==='croc'){const X=quadRig(QSKS[kind],p,t);return {hg:X.hg,nb:X.nb,ha:X.ha};}   // FACE coords are already in this frame (the art's inner scale .88/.8 is baked in)
+ if(kind==='elephant'||kind==='rhino'){const X=quadRig(QS2[kind],p,t);return {hg:X.hg,nb:X.nb,ha:X.ha};}   // v2 head group is the plain hg, FACE coords are Rig.tsx face coords
  return null;};
 
 // jt = jaw thickness scale, gp = gape-angle scale, tusk = [x,y,len,width] of one lower tooth/tusk in jaw-local coords (optional per species)
@@ -32,6 +40,10 @@ export const FACE:Record<string,FaceSpec>={
  hippo:{eye:[83,-112],far:[124,-102],r:29,skin:'#A18396',jaw:'#A18396',J:[0,32],B:[30,38],F:[284,34],rest:[272,12],nose:[266,-95],top:[30,-150],hc:[150,-30],steam:[[268,-100],[-20,-135]],sweat:[30,-135],jt:2.1,gp:.78,tusk:[262,24,64,24]},
  // croc: coords are the art's CHead coords x .8. Long low snout, eye on a top bump, slit pupils become pins/spirals
  croc:{eye:[66,-78],far:[106,-68],r:22,skin:'#6E8B45',jaw:'#E4DA90',J:[-11,18],B:[40,17],F:[262,12],rest:[258,6],nose:[250,-53],top:[30,-105],hc:[130,-30],steam:[[255,-62],[0,-100]],sweat:[30,-100],jt:.85,gp:.55,tusk:[196,2,36,12]},
+ // elephant (v2 body, Rig.tsx face coords): mouth tucked behind the trunk root, trunk and ear stay stock. Big wet eye on the skull
+ elephant:{eye:[104,-44],far:[172,-52],r:25,skin:'#A3A8B8',jaw:'#A3A8B8',J:[18,72],B:[30,68],F:[124,64],rest:[100,10],nose:[196,20],top:[40,-190],hc:[60,-30],steam:[[190,-95],[-70,-210]],sweat:[50,-190],jt:1.4,gp:.8},
+ // rhino (v2 body): wide lipless mouth under the horns, eye low behind the horn base
+ rhino:{eye:[112,-40],far:[172,-52],r:24,skin:'#B3ADA2',jaw:'#B3ADA2',J:[90,88],B:[104,88],F:[256,92],rest:[154,4],nose:[270,44],top:[60,-170],hc:[130,0],steam:[[272,30],[0,-160]],sweat:[10,-150],jt:.95,gp:.75},
 };
 const Q=(a:Pt,c:Pt,b:Pt,u:number):Pt=>{const v=1-u;return [v*v*a[0]+2*v*u*c[0]+u*u*b[0],v*v*a[1]+2*v*u*c[1]+u*u*b[1]];};
 const tooth=(x:number,y:number,l:number,w:number,dir:1|-1)=>fang(x,y,l,w,dir,0);
