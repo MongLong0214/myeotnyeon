@@ -124,6 +124,7 @@ def compile_spec(spec):
             E.append(f'lines[{i}]: asks viewers to comment -> the owner does not want comment calls-to-action; use "Who wins? Take your pick!"')
         if len(ln['text']) > 64:
             E.append(f'lines[{i}]: too long')
+    E += verdict_evidence_errors(spec)
     for k, x in enumerate(bc['stats']):
         if not (x.get('a') or x.get('b')):
             E.append(f'bc.stats[{k}]: needs a value for a, b or both')
@@ -190,6 +191,38 @@ def compile_spec(spec):
 
 
 EXTRA_KEYS = {'grizzly': ['bear'], 'polar': ['bear'], 'shark': ['great white', 'white'], 'croc': ['crocodile'], 'orca': ['whale']}
+
+
+DEFINITIVE = re.compile(r"\bedge\b|\bwins?\b|\bwinner\b|\bbeats?\b|\bstronger\b|\bwould win\b", re.I)
+PREDATION = re.compile(r"\bprey(?:ed|ing|s)?\b|\bkill(?:ed|ing|s)?\b|\bhunt(?:ed|ing|s)?\b|\bate\b|\beaten\b|\battack(?:ed|s)?\b|\bfought\b|\bfight\b", re.I)
+HYPO = re.compile(r"\bhypothetical(?:ly)?\b|\bon paper\b|\bif they met\b", re.I)
+LIMIT = re.compile(r"\bbut\b|\bthough\b|\balthough\b|\byet\b|\btoo\b|\bonly\b|\bnot always\b", re.I)
+BOTH_WAYS = re.compile(r"\b(?:also|too|both ways|vice versa|in turn)\b", re.I)
+
+
+def verdict_evidence_errors(spec):
+    """CEO rule (11-17): a verdict may not use predation or fight records (one-way, or from another species, subspecies, size class
+    or situation) as direct evidence of the matchup, and where the sources show outcomes both ways it may not name a definitive
+    winner ("Edge: X", "X wins"); it is phrased to the evidence ("Heavier, but bears have killed tigers too")."""
+    E = []
+    facts = {f['id']: f for f in spec['facts']}
+    for i, ln in enumerate(spec['lines']):
+        if ln['beat'] != 'verdict' or ln['fact'] not in facts:
+            continue
+        f = facts[ln['fact']]
+        quotes = ' '.join(q['text'] for q in f['quotes']) + ' ' + f['claim']
+        ev = f.get('evidence') or ('record' if PREDATION.search(quotes) else None)
+        both = bool(f.get('counter')) or (PREDATION.search(quotes) and BOTH_WAYS.search(quotes)) or any(
+            g.get('counter') == f['id'] for g in spec['facts'])
+        if PREDATION.search(quotes) and not f.get('evidence'):
+            E.append(f'facts {f["id"]}: predation/fight wording in a verdict fact -> set "evidence" (record, proxy or matchup) '
+                     f'and "counter" when the sources also record the opposite outcome')
+        stated = HYPO.search(ln['text']) and LIMIT.search(ln['text'])   # a hypothetical verdict that states its limits is allowed (CEO 11-17)
+        if DEFINITIVE.search(ln['text']) and (ev in ('record', 'proxy') or both) and not stated:
+            why = 'the sources record outcomes both ways' if both else f'{f["id"]} is a {ev} (not a matchup measurement)'
+            E.append(f'lines[{i}] (verdict): "{ln["text"]}" names a definitive winner but {why} -> phrase it to the evidence '
+                     f'(e.g. "Heavier, but bears have killed tigers too"), or cite a measurement fact')
+    return E
 
 
 def subject_keys(bc):

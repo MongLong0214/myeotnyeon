@@ -39,6 +39,20 @@ Feed viewers who did not swipe away: 46-47% for acts at 0 s with plain narration
 Good: `{"beat":"open","text":"이불 씌우고, 밟았습니다.","shots":[{"scene":"act","set":"home","action":"strike","cam":"snap","who":"attacker","other":"passenger"}]}`
 Bad: `{"beat":"open","text":"검찰 구형 사형, 그 이유는.","shots":[{"scene":"react","expr":"serious","move":"nod"}]}` (legal clause, static face)
 
+## Beast Clash verdicts (CEO rule 11-17; compile fails on it)
+- A verdict rests on a measurement (size, weight, speed, bite) or on a matchup between these exact animals in a comparable
+  situation. A predation or fight record is not direct evidence, least of all one from another species, subspecies, size class
+  or situation (a tiger killing a bear cub, a black bear, a captive animal).
+- Mark each verdict fact: `"evidence": "measurement" | "matchup" | "record" | "proxy"`. When the sources record the opposite outcome
+  too, add `"counter": "F<n>"` (the fact with the opposite record, or its own id when one fact quotes both).
+- With a `record` / `proxy` fact or outcomes both ways, the verdict names no winner: no "Edge: X", "X wins", "winner", "beats".
+  Say what the evidence says: "Heavier, but bears have killed tigers too." / "Tigers prey on bears, but bears have killed tigers too."
+- A hypothetical verdict is allowed when it states its limits: the word "hypothetical" (or "on paper" / "if they met") plus a
+  limiting clause that matches the evidence ("but", "though", "too", "only"): "Hypothetical edge: tiger, but bears have killed tigers too."
+- Tests: `factory/tests/test_bc_verdict_evidence.py`.
+- The validator (`factory/shorts/bc.py` `verdict_evidence_errors`) also flags predation wording in a verdict fact that has no
+  `evidence` field.
+
 ## Never do
 - No free TSX, no new stage names, no colours, sizes or coordinates: they are computed.
 - No `#N`, `TBD`, `[...]`, `미정` anywhere. No gag wording or `dizzy` in a `grave` case.
