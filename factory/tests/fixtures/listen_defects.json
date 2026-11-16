@@ -1,0 +1,48 @@
+{
+ "note": "Recipes for the listen.py calibration set (factory/shorts/listen_calib.py). Audio is generated from shipped lines at run time; re-synthesised takes are cached as git-ignored wav. A synth take is labelled defective because the recognitions heard something that is not the script (not verified by a human ear).",
+ "base": "q056:L03",
+ "other": "q049:L02",
+ "controls": [
+  "q047:L01",
+  "q047:L02",
+  "q048:L01",
+  "q048:L02",
+  "q049:L01",
+  "q054:L01",
+  "q054:L02",
+  "q055:L01",
+  "q055:L02",
+  "q056:L02",
+  "q056:L05"
+ ],
+ "synth": {
+  "wrong_word": {
+   "label": "wrong_word_resynth",
+   "text": "이미 수원 시내 약 사 킬로미터를 운동한 뒤였습니다.",
+   "expect": [
+    "both_miss",
+    "content_cer"
+   ]
+  },
+  "km_symbol_raw": {
+   "label": "km_symbol_raw_tts",
+   "text": "이미 수원 시내 약 4㎞를 운전한 뒤였습니다.",
+   "expect": [
+    "both_miss",
+    "content_cer",
+    "latin_leak"
+   ],
+   "pick": "misread",
+   "takes": 8
+  },
+  "km_as_KL": {
+   "label": "km_read_as_KL",
+   "text": "이미 수원 시내 약 4KL을 운전한 뒤였습니다.",
+   "expect": [
+    "latin_leak",
+    "both_miss",
+    "content_cer"
+   ]
+  }
+ }
+}

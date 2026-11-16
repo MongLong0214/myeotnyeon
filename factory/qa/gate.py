@@ -97,6 +97,10 @@ MANUAL_ITEMS = {  # catalogue items that need a human with evidence (sheet numbe
     'T-thumb': 'thumbnail: not a reused film frame, strong face/emotion, readable at phone size, wording matches facts',
     'H23c': 'subtitle_breaks.md read cue by cue',
 }
+# shorts only: the audio part of the sign-off. Satisfied without a human when factory.shorts.listen passed for THIS video with a calibration
+# record for the current thresholds (listen.signoff); otherwise a person listens and signs it like any other item.
+AUDIO_ITEM = ('A-listen', 'audio: narration pronunciation and content, dropped/extra/repeated words, glitches, clipping, loudness, mix over speech, pace '
+                          '(auto-satisfied by listen.py PASS with calibration evidence; else a human listens)')
 SHEET_CHECKS = ['hands', 'arms', 'props_overlap', 'floating_props', 'faces', 'acting', 'boredom', 'ai_look', 'small_in_empty',
                 'subtitle_over_face_or_text', 'continuity']
 
@@ -935,6 +939,16 @@ class Gate:
         self.item('T-thumb', 'thumbnail_reuses_frame', 'FAIL' if bad else 'PASS', f'{len(bad)} of {len(res)} thumbnails match a film frame (dist < {self.a.thumb_dist})', res)
 
     # ----- manual sign-off -----
+    def audio_items(self):
+        """{id: question} of the audio sign-off item for shorts; also records whether listen.py satisfies it (self.audio_auto = (ok, detail))"""
+        if self.a.format != 'shorts':
+            self.audio_auto = (False, 'not a short')
+            return {}
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+        from factory.shorts import listen
+        self.audio_auto = listen.signoff(Path(self.a.video).parent, sha256(self.a.video))
+        return {AUDIO_ITEM[0]: AUDIO_ITEM[1]}
+
     def manual(self, d, vsha):
         tpl = dict(video=str(self.a.video), video_sha256=vsha, reviewer='', reviewed_at='',
                    rule='Every sheet must be opened at 100 %. verdict PASS/FAIL per sheet; every check filled ok/fail/na; '
@@ -942,13 +956,14 @@ class Gate:
                    sheets=[dict(sheet=s['sheet'], frames=s['frames'], verdict='', checks={c: '' for c in SHEET_CHECKS}, notes='')
                            for s in d.sheet_files],
                    hand_sheets=[dict(sheet=h['sheet'], verdict='', notes='') for h in getattr(self, 'hand_sheets', [])],
-                   items={k: dict(question=v, verdict='', evidence='') for k, v in MANUAL_ITEMS.items()},
+                   items={k: dict(question=v, verdict='', evidence='') for k, v in {**MANUAL_ITEMS, **self.audio_items()}.items()},
                    candidates={it['check']: dict(status=it['status'], cleared='', note='') for it in self.items if it['status'] == 'REVIEW'})
         (self.out / 'review_log.template.json').write_text(json.dumps(tpl, ensure_ascii=False, indent=1), encoding='utf-8')
         log = None
         if self.a.review_log and Path(self.a.review_log).exists():
             log = json.loads(Path(self.a.review_log).read_text(encoding='utf-8'))
         probs = []
+        self.audio_items()
         if not d.sheet_files:
             probs.append('contact sheets not generated (--no-sheets): manual review impossible')
         if log is None:
@@ -973,10 +988,12 @@ class Gate:
                 probs.append(f'{len(missing)} sheets not signed (first {missing[:3]})')
             if failed:
                 probs.append(f'{len(failed)} sheets FAILED by the reviewer')
-            for k in MANUAL_ITEMS:
+            for k in {**MANUAL_ITEMS, **self.audio_items()}:
                 v = log.get('items', {}).get(k, {})
+                if k == AUDIO_ITEM[0] and self.audio_auto[0]:
+                    continue
                 if v.get('verdict') not in ('PASS', 'NA') or (v.get('verdict') == 'PASS' and not v.get('evidence')):
-                    probs.append(f'manual item {k} not passed with evidence')
+                    probs.append(f'manual item {k} not passed with evidence' + (f' (listen.py: {self.audio_auto[1]})' if k == AUDIO_ITEM[0] else ''))
             for it in self.items:
                 if it['status'] == 'REVIEW':
                     c = log.get('candidates', {}).get(it['check'], {})
@@ -985,7 +1002,8 @@ class Gate:
                     else:
                         it['status'] = 'PASS (cleared)'
         self.item('F1/H13/H21a/manual', 'manual_signoff', 'FAIL' if probs else 'PASS',
-                  f'{len(d.sheet_files)} sheets (every frame, 4x3); log: {self.a.review_log or "none"}', probs, kind='manual')
+                  f'{len(d.sheet_files)} sheets (every frame, 4x3); log: {self.a.review_log or "none"}'
+                  + (f'; audio: {"auto-signed, " if self.audio_auto[0] else "needs a listener, "}{self.audio_auto[1]}' if self.a.format == 'shorts' else ''), probs, kind='manual')
 
     # ----- evidence images -----
     def render_evidence(self):
