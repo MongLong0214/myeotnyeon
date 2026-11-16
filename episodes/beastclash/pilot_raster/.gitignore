@@ -1,0 +1,6 @@
+public/
+gen/
+out/
+*.png
+*.mp4
+*.webp
