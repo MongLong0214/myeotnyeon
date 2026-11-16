@@ -381,7 +381,8 @@ class Build:
         calc = [h for p in leg['pops'] for h in p.get('human', [])]
         conv = {'ko': '화면의 환산은 이해를 돕기 위한 계산입니다: ', 'en': 'On-screen conversions are arithmetic: ', 'ja': '画面の換算は計算です: '}[self.L]
         desc = [s['description'], core.finality_text(c['finality'], self.L)] + ([conv + ' / '.join(calc)] if calc else []) + [''] + foot + [' '.join(s['hashtags'])]
-        meta = ['[제목]', s['title'], '', '[설명]', '\n'.join(desc), '', '[고정 댓글]', s.get('pinned') or leg['opinion'], '', '[출처]'] + [f"{x['outlet']} | {x['url']}" for x in s['sources']]
+        from make import sfx_credits_for_meta
+        meta = ['[제목]', s['title'], '', '[설명]', sfx_credits_for_meta('\n'.join(desc), s.get('sfx_cues', [])), '', '[고정 댓글]', s.get('pinned') or leg['opinion'], '', '[출처]'] + [f"{x['outlet']} | {x['url']}" for x in s['sources']]
         leak = core.meta_leaks('\n'.join(meta))
         if leak:
             raise Fail('package', leak)
