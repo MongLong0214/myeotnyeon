@@ -10,21 +10,28 @@ import {gorRig} from './apes';
 
 export type XExpr='shock'|'rage'|'deadpan'|'dazed'|'smug'|'cry'|'mad'|'smash';
 export const XEXPRS:XExpr[]=['shock','rage','deadpan','dazed','smug','cry','mad','smash'];
-export const XKINDS=['lion','tiger','grizzly','gorilla'];
+export const XKINDS=['lion','tiger','grizzly','gorilla','hippo','croc'];
 
 // ---- head frame: same transform the species art uses for its head group (hg), plus nb/ha for particle maths ----
 export const headFrame=(kind:string,p:PA,t:number):{hg:string;nb:Pt;ha:number}|null=>{
  if(kind==='lion'||kind==='tiger'){const X=quadRig(QSKS[kind],p,t);return {hg:X.hg,nb:X.nb,ha:X.ha};}
  if(kind==='grizzly'){const X=bearRig(p,t);return {hg:X.hg,nb:X.nb,ha:X.ha};}
  if(kind==='gorilla'){const X=gorRig(p,t);return {hg:X.hg+' scale(.98)',nb:X.nb,ha:X.ha};}
+ if(kind==='hippo'||kind==='croc'){const X=quadRig(QSKS[kind],p,t);return {hg:X.hg,nb:X.nb,ha:X.ha};}   // FACE coords are already in this frame (the art's inner scale .88/.8 is baked in)
  return null;};
 
-export type FaceSpec={eye:Pt;far:Pt;r:number;skin:string;jaw:string;J:Pt;B:Pt;F:Pt;rest:Pt;nose:Pt;top:Pt;hc:Pt;steam:Pt[];sweat:Pt};
+// jt = jaw thickness scale, gp = gape-angle scale, tusk = [x,y,len,width] of one lower tooth/tusk in jaw-local coords (optional per species)
+export type FaceSpec={eye:Pt;far:Pt;r:number;skin:string;jaw:string;J:Pt;B:Pt;F:Pt;rest:Pt;nose:Pt;top:Pt;hc:Pt;steam:Pt[];sweat:Pt;jt?:number;gp?:number;tusk?:[number,number,number,number]};
 export const FACE:Record<string,FaceSpec>={
  lion:{eye:[150,-90],far:[216,-100],r:27,skin:'#D8A35A',jaw:'#F2DDB2',J:[84,40],B:[126,42],F:[258,8],rest:[140,12],nose:[272,-42],top:[60,-190],hc:[130,-40],steam:[[270,-70],[10,-150]],sweat:[40,-170]},
  tiger:{eye:[148,-90],far:[214,-98],r:27,skin:'#EC8430',jaw:'#FFF6E6',J:[84,40],B:[126,42],F:[258,8],rest:[140,12],nose:[270,-42],top:[40,-190],hc:[130,-40],steam:[[268,-70],[-2,-150]],sweat:[40,-170]},
  grizzly:{eye:[158,-90],far:[208,-92],r:22,skin:'#7D4B26',jaw:'#B7864F',J:[105,22],B:[136,22],F:[268,-4],rest:[157,14],nose:[288,-70],top:[60,-190],hc:[150,-40],steam:[[290,-90],[30,-170]],sweat:[40,-170]},
  gorilla:{eye:[142,-58],far:[176,-72],r:17,skin:'#45414D',jaw:'#45414D',J:[76,38],B:[96,46],F:[200,8],rest:[118,12],nose:[190,-30],top:[30,-190],hc:[90,-50],steam:[[196,-50],[20,-140]],sweat:[20,-150]},
+
+ // hippo: coords are the art's HHead coords x .88. Wide boxy mouth, eye on top bump, big lower tusk
+ hippo:{eye:[83,-112],far:[124,-102],r:29,skin:'#A18396',jaw:'#A18396',J:[0,32],B:[30,38],F:[284,34],rest:[272,12],nose:[266,-95],top:[30,-150],hc:[150,-30],steam:[[268,-100],[-20,-135]],sweat:[30,-135],jt:2.1,gp:.78,tusk:[262,24,64,24]},
+ // croc: coords are the art's CHead coords x .8. Long low snout, eye on a top bump, slit pupils become pins/spirals
+ croc:{eye:[66,-78],far:[106,-68],r:22,skin:'#6E8B45',jaw:'#E4DA90',J:[-11,18],B:[40,17],F:[262,12],rest:[258,6],nose:[250,-53],top:[30,-105],hc:[130,-30],steam:[[255,-62],[0,-100]],sweat:[30,-100],jt:.85,gp:.55,tusk:[196,2,36,12]},
 };
 const Q=(a:Pt,c:Pt,b:Pt,u:number):Pt=>{const v=1-u;return [v*v*a[0]+2*v*u*c[0]+u*u*b[0],v*v*a[1]+2*v*u*c[1]+u*u*b[1]];};
 const tooth=(x:number,y:number,l:number,w:number,dir:1|-1)=>fang(x,y,l,w,dir,0);
@@ -32,9 +39,9 @@ const IRIS='#3B2A18',BLOOD_FREE_VEIN='#D9565E';
 
 // ---- mouth: hinged lower jaw swung th degrees, cavity between lip line and jaw, upper/lower teeth, tongue ----
 const Mouth:React.FC<{S:FaceSpec;th:number;len:number;teeth:number;tongue:number;loll:number;t:number}>=({S,th,len,teeth,tongue,loll,t})=>{
- const {J,B,F,rest}=S,Bj:Pt=[B[0]-J[0],B[1]-J[1]],L=(v:Pt):Pt=>{const r=rot([v[0]*len,v[1]*len],th);return [J[0]+r[0],J[1]+r[1]];};
+ const {J,B,F,rest}=S,jt=S.jt??1,Bj:Pt=[B[0]-J[0],B[1]-J[1]],L=(v:Pt):Pt=>{const r=rot([v[0]*len,v[1]*len],th);return [J[0]+r[0],J[1]+r[1]];};
  const topF=L([rest[0],rest[1]-8]),topB=L([Bj[0],Bj[1]-4]),mid:Pt=[(B[0]+F[0])/2,(B[1]+F[1])/2+5];
- const jawPts:Pt[]=[[Bj[0]-24,Bj[1]+6],[Bj[0],Bj[1]-4],[rest[0]*.55,rest[1]*.75-8],[rest[0],rest[1]-8],[rest[0]+8,rest[1]+6],[rest[0]*.8,rest[1]+30],[rest[0]*.45,rest[1]+38],[Bj[0]-10,Bj[1]+34]];
+ const jawPts:Pt[]=[[Bj[0]-24,Bj[1]+6],[Bj[0],Bj[1]-4],[rest[0]*.55,rest[1]*.75-8],[rest[0],rest[1]-8],[rest[0]+8,rest[1]+6*jt],[rest[0]*.8,rest[1]+30*jt],[rest[0]*.45,rest[1]+38*jt],[Bj[0]-10,Bj[1]+34*jt]];
  const cav=`M${P2(B)}Q${P2(mid)} ${P2(F)}L${P2(topF)}Q${P2([(topF[0]+topB[0])/2,(topF[1]+topB[1])/2+4])} ${P2(topB)}Z`;
  const nU=6,up=Array.from({length:nU}).map((_,i)=>{const u=.96-i*.13,q=Q(B,mid,F,u);return tooth(q[0],q[1]-1,i===0?30:i===1?13:11,i===0?17:12,1);}).join('');
  const lo=Array.from({length:4}).map((_,i)=>{const u=.9-i*.17,x=rest[0]*u+Bj[0]*(1-u)*.5,y=mix(Bj[1],rest[1],u)-8;return tooth(x,y+1,i===0?15:9,10,-1);}).join('');
@@ -47,6 +54,7 @@ const Mouth:React.FC<{S:FaceSpec;th:number;len:number;teeth:number;tongue:number
   {mn&&teeth>0&&<path d={up} fill={TEETH} stroke={INK} strokeWidth={3.5} {...R}/>}
   {th>2&&<g transform={`translate(${J[0]} ${J[1]}) rotate(${th}) scale(${len})`}>
    <path d={cr(jawPts)} fill={S.jaw} stroke={INK} strokeWidth={7/len} {...R}/>
+   {S.tusk&&mn&&<path d={fang(S.tusk[0],S.tusk[1],S.tusk[2],S.tusk[3],-1,5)} fill={TEETH} stroke={INK} strokeWidth={4/len} {...R}/>}
    {teeth>0&&mn&&<path d={lo} fill={TEETH} stroke={INK} strokeWidth={3/len} {...R}/>}
   </g>}
   {loll>0&&mn&&<path d={tl} fill={TONGUE} stroke={INK} strokeWidth={5} {...R}/>}
@@ -152,7 +160,7 @@ export type XFace={expr:XExpr;k:number;t:number;seed?:number;drool?:number;sweat
 export const ExtremeFace:React.FC<XFace&{kind:string}>=({kind,expr,k,t,drool=0,sweat=0,sweatSlow=-1,steam,wobble=0,twitch=0,lag=[0,0],look=0,ha=0,spray=0})=>{
  const S=FACE[kind];if(!S||k<=0)return null;
  const K=Math.min(1.25,k),kk=c01(k),th0={shock:84,rage:7,deadpan:0,dazed:26,smug:0,cry:46,mad:38,smash:0}[expr],wb=wobble*(hs(Math.floor(t),11)-.5);
- const th=th0*kk+(expr==='cry'?Math.sin(t*1.7)*6*kk:0)+(expr==='shock'?Math.sin(t*2.4)*1.5:0),len=expr==='shock'?1+.18*K:1;
+ const th=th0*(S.gp??1)*kk+(expr==='cry'?Math.sin(t*1.7)*6*kk:0)+(expr==='shock'?Math.sin(t*2.4)*1.5:0),len=expr==='shock'?1+.18*K:1;
  const g:Pt=rot([0,1],-ha);   // world-down in head-local coordinates (drool / sweat / tears fall straight down on screen)
  const mouthOpen=th>6;
  const lip=`M${P2(S.B)}Q${P2([(S.B[0]+S.F[0])/2,(S.B[1]+S.F[1])/2+5])} ${P2(S.F)}`;
