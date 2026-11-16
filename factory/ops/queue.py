@@ -6,6 +6,9 @@
   queue.py record --pkg P --video ID --publish-at ISO --channel KEY [--state scheduled|published]
   queue.py mark --video ID --state deleted|replaced|held [--note TEXT]   (held = pulled from schedule, private, awaiting rebuild)
   queue.py verify [--channel KEY]          read-only YouTube Data API check of privacy, publishAt, channel
+  queue.py gaps [--hours 72] [--verify] [--notify]   publish slots in the next N hours with no scheduled/published ledger row
+                                           (--verify: also read the video back with the channel's OAuth token;
+                                           --notify: write factory/ops/GAPS.txt and send one Buzz message when the gap set changes)
   queue.py judge --channel KEY [--stats F --baseline F]   experiment kill rule (registry experiment_kill_rule)
 
 Readback: 몇년나옴 uses its OAuth token. A brand channel uses its own token (channel/analytics/reauth.sh <key>, pick that
@@ -288,6 +291,92 @@ def cmd_verify(a):
     sys.exit(1 if bad else 0)
 
 
+def find_gaps(reg, led, now, hours=72, ok_ids=None):
+    """Slots in (now, now+hours] of every channel with publish_slots_kst that no scheduled/published ledger row covers.
+    ok_ids: video ids that passed readback; None = trust the ledger. Held/replaced/deleted rows cover nothing."""
+    out = []
+    end = now + dt.timedelta(hours=hours)
+    for key, c in reg.items():
+        covered = set()
+        for e in live_entries(led, key):
+            at = e.get('publish_at') or e.get('date')
+            if e.get('video_id') and at and (ok_ids is None or e['video_id'] in ok_ids):
+                covered.add(parse_at(at).astimezone(KST).replace(second=0, microsecond=0))
+        day = now.astimezone(KST).date()
+        while dt.datetime(day.year, day.month, day.day, tzinfo=KST) <= end:
+            for hm in c.get('publish_slots_kst', []):
+                h, m = map(int, hm.split(':'))
+                t = dt.datetime(day.year, day.month, day.day, h, m, tzinfo=KST)
+                if now < t <= end and t not in covered:
+                    out.append((key, t))
+            day += dt.timedelta(days=1)
+    return sorted(out, key=lambda x: (x[1], x[0]))
+
+
+def readback_ok(reg, led):
+    """Ids of scheduled/published ledger videos whose readback is ok. Channels without an OAuth token (API key sees
+    public videos only) are trusted from the ledger; a failed readback counts as not verified."""
+    ok = set()
+    for key in reg:
+        group = [e for e in live_entries(led, key) if e.get('video_id')]
+        if not group:
+            continue
+        try:
+            yt, mode = youtube(key)
+            if mode != 'oauth':
+                ok |= {e['video_id'] for e in group}
+                continue
+            ids, items = [e['video_id'] for e in group], []
+            for k in range(0, len(ids), 50):
+                items += yt.videos().list(part='status,snippet', id=','.join(ids[k:k + 50])).execute().get('items', [])
+            ok |= {e['video_id'] for e, v in verify_rows(group, items, reg) if v.startswith('ok')}
+        except Exception as ex:
+            print(f'{key}: readback failed ({type(ex).__name__}); its slots count as gaps')
+    return ok
+
+
+GAPS_FILE = Path(os.environ.get('FACTORY_GAPS', ROOT / 'factory/ops/GAPS.txt'))
+GAPS_STATE = GAPS_FILE.with_name('.gaps_state.json')
+BUZZ_ROOM = 'be82cbde-f6b5-48f9-9386-1de7cf995e40'
+
+
+def gap_lines(gaps, reg):
+    return [f"{reg[k].get('name', k)} ({k}) {t.strftime('%m-%d %H:%M')} KST" for k, t in gaps]
+
+
+def notify_gaps(lines, now, send=None):
+    """Write GAPS.txt; send one Buzz message only when the gap set differs from the last run. Returns True if sent."""
+    state = load_json(GAPS_STATE, {})
+    GAPS_FILE.write_text((f'empty publish slots, next 72 h, checked {now.isoformat(timespec="minutes")}\n' + '\n'.join(lines) + '\n')
+                         if lines else f'no empty slots in the next 72 h, checked {now.isoformat(timespec="minutes")}\n')
+    if state.get('gaps') == lines:
+        return False
+    GAPS_STATE.write_text(json.dumps(dict(gaps=lines)))
+    if not lines:
+        return False
+    text = 'Empty publish slots (no scheduled video) in the next 72 h:\n' + '\n'.join(lines)
+    if send is None:
+        r = subprocess.run(['buzz', 'messages', 'send', '--channel', BUZZ_ROOM, '--content', text], capture_output=True, text=True,
+                           env=dict(os.environ, BUZZ_IDENTITY='cto-myeotnyeon'))
+        if r.returncode:  # leave state unset so the next run retries
+            GAPS_STATE.write_text(json.dumps(dict(gaps=None)))
+            print('buzz send failed', r.stderr[:200])
+            return False
+        return True
+    send(text)
+    return True
+
+
+def cmd_gaps(a):
+    reg, led = registry(), ledger()
+    now = dt.datetime.now(KST)
+    gaps = find_gaps(reg, led, now, a.hours, readback_ok(reg, led) if a.verify else None)
+    lines = gap_lines(gaps, reg)
+    print('\n'.join(lines) if lines else f'no empty slots in the next {a.hours} h')
+    if a.notify:
+        print('buzz sent' if notify_gaps(lines, now) else 'buzz not sent (unchanged or none)')
+
+
 def judge(rule, stats, baseline=None, now=None):
     """Experiment kill rule (registry experiment_kill_rule). stats: the channel's uploads in publish order, each
     {video_id, views_48h, engaged_views_48h}. baseline: the same for the baseline channel's recent uploads.
@@ -373,6 +462,7 @@ def main(argv=None):
     x.add_argument('--state', choices=LIVE, default='scheduled'); x.add_argument('--evidence')
     x = s.add_parser('mark'); x.add_argument('--video', required=True); x.add_argument('--state', choices=('deleted', 'replaced', 'held'), required=True); x.add_argument('--note'); x.set_defaults(f=cmd_mark)
     x = s.add_parser('verify'); x.add_argument('--channel'); x.set_defaults(f=cmd_verify)
+    x = s.add_parser('gaps'); x.add_argument('--hours', type=int, default=72); x.add_argument('--verify', action='store_true'); x.add_argument('--notify', action='store_true'); x.set_defaults(f=cmd_gaps)
     x = s.add_parser('judge'); x.add_argument('--channel', required=True); x.add_argument('--stats'); x.add_argument('--baseline'); x.set_defaults(f=cmd_judge)
     a = p.parse_args(argv)
     a.f(a)
