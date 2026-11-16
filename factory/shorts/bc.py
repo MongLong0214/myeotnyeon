@@ -9,6 +9,14 @@ from factory.shorts import core
 from factory.shorts.core import BC_DIR, LIB, ROOT, Fail
 
 ORDER = re.compile(r'^face (stat ){3}prompt (clash ){2,5}(verdict ){1,2}loop$')
+# fight-first format (owner 11-16, bc001-003 retention: the drop came during the stat cards before any action):
+# the open IS the first collision (contact at frame 5), each stat rides one move as a one-line overlay, one short verdict, loop.
+ORDER_FIGHT = re.compile(r'^face (clash ){3,5}(verdict ){1,2}loop$')
+FIGHT_MAX_S, VERDICT_MAX_S, CONTACT_MAX_S = 25.0, 3.0, 2.0
+SFX_ROLES = ('hit', 'slam', 'land', 'step')
+COMPS_WATER = ['chase', 'low', 'ecu', 'dive', 'diag']   # chase puts the line's mover near: a different mover mirrors it; the opening's
+# third beat is already the vertical stack
+COMPS_LAND = ['chase', 'low', 'ecu', 'dive', 'diag']   # dive on land = the mover leaps down onto the other
 CONV = {'lb': ('kg', .4536), 'lbs': ('kg', .4536), 'pounds': ('kg', .4536), 'pound': ('kg', .4536), 'ft': ('m', .3048), 'feet': ('m', .3048),
         'foot': ('m', .3048), 'in': ('cm', 2.54), 'inches': ('cm', 2.54), 'mph': ('km/h', 1.609), 'kg': ('lb', 2.2046), 'm': ('ft', 3.281), 'km/h': ('mph', .6214),
         'miles per hour': ('km/h', 1.609)}
@@ -71,9 +79,24 @@ def compile_spec(spec):
         E.append('locale: Beast Clash is en only')
     if bc['a'] == bc['b']:
         E.append('bc: a and b must be different animals')
+    fight = spec.get('format') == 'fight'
     beats = ' '.join(ln['beat'] for ln in spec['lines'])
-    if not ORDER.match(beats):
-        E.append(f'lines: beat order is "{beats}" -> must be {LIB["bc"]["beats"]}')
+    if not (ORDER_FIGHT if fight else ORDER).match(beats):
+        E.append(f'lines: beat order is "{beats}" -> must be {LIB["bc"]["beats_fight" if fight else "beats"]}')
+    if fight:
+        used = [ln['stat'] for ln in spec['lines'] if ln.get('stat') is not None]
+        if spec['lines'][0].get('stat') is None:
+            E.append('lines[0] (face): the first collision carries a stat overlay -> set "stat": 0 (fight format)')
+        if sorted(used) != list(range(len(bc['stats']))):
+            E.append(f'lines: stats used {sorted(used)} -> every bc.stats index exactly once, each on the move it explains')
+        for i, ln in enumerate(spec['lines']):
+            if ln.get('stat') is not None and ln['beat'] not in ('face', 'clash'):
+                E.append(f'lines[{i}] ({ln["beat"]}): only the face line and clash lines carry a stat overlay')
+        E += sfx_errors(spec.get('sfx_cues') or [])
+        if not spec.get('sfx_cues'):
+            E.append('sfx_cues: fight format needs the recorded SFX palette (roles hit, slam, land, step; ids from factory/assets/sfx/registry.json)')
+    elif any(ln.get('stat') is not None for ln in spec['lines']):
+        E.append('lines: "stat" overlays exist only in "format": "fight"')
     facts = {f['id']: f for f in spec['facts']}
     names = LIB['bc']['animals']
     for i, ln in enumerate(spec['lines']):
@@ -83,9 +106,9 @@ def compile_spec(spec):
             continue
         quotes = ' '.join(q['text'] for q in f['quotes']) + ' ' + f['claim']
         allowed = core.nums_in(quotes, L)
-        if ln['beat'] == 'stat':  # a stat line may say every number of its card (facts of both animals)
-            k = [x for x in spec['lines'][:i] if x['beat'] == 'stat'].__len__()
-            st = bc['stats'][k] if k < len(bc['stats']) else {}
+        if ln['beat'] == 'stat' or ln.get('stat') is not None:  # a stat line (or a fight line with an overlay) may say every number of its stat
+            k = ln['stat'] if ln.get('stat') is not None else [x for x in spec['lines'][:i] if x['beat'] == 'stat'].__len__()
+            st = bc['stats'][k] if isinstance(k, int) and k < len(bc['stats']) else {}
             allowed |= {int(vals[st[sd]].v) for sd in ('a', 'b') if st.get(sd) in vals}
         miss = core.nums_in(ln['text'], L) - allowed if ln['beat'] != 'loop' else set()
         if miss:
@@ -121,6 +144,8 @@ def compile_spec(spec):
         return E, W, None
     def side(x, s):
         st = stat(vals[x[s]])
+        if fight:  # overlay parts: condition and conversion are drawn separately on one line
+            st.update(cond=x.get(s + '_cond', '').upper(), conv=st['small'])
         if x.get(s + '_cond'):  # the source condition sits on the card next to the number (CEO bc006)
             st['small'] = x[s + '_cond'].upper() + (' · ' + st['small'] if st['small'] else '')
         return st
@@ -135,6 +160,13 @@ def compile_spec(spec):
             d['k'], ks = ks, ks + 1
         if ln['beat'] == 'verdict':
             d['k'], kv = kv, kv + 1
+        if ln.get('stat') is not None:
+            d['stat'] = ln['stat']
+        if fight and ln['beat'] == 'clash':   # one composition per clash line (Film.tsx Clash comp); no two lines share one
+            seq = COMPS_WATER if LIB['bc']['bgs'].get(bc['bg'], '').startswith('open ocean') else COMPS_LAND
+            d['comp'] = seq[[x for x in spec['lines'][:i] if x['beat'] == 'clash'].__len__() % len(seq)]
+        if fight and ln['beat'] == 'verdict' and d['k'] == 0 and spec.get('engine', 4) >= 4:
+            d['comp'] = 'ecu'   # Film.tsx VerdictX opens on the jaw ECU (bc004 r3): a declared ECU, framed as one by the gates
         if ln['beat'] == 'clash':
             d['shots'] = [dict(s=x['scene'], who=x['who'], **{k: True for k in ('tank', 'pin') if x.get(k)}) for x in ln['shots']]
             d['hold'] = LIB['bc']['holds']['last_clash' if i == clashes[-1] else 'clash']
@@ -146,7 +178,151 @@ def compile_spec(spec):
                title=[names[bc['a']], names[bc['b']]], tag=[stats[0].get('a', {}).get('big', ''), stats[0].get('b', {}).get('big', '')],
                gap=LIB['bc']['holds'].get('gap', .14), caps='words',
                keep=sorted({names[bc['a']].lower(), names[bc['b']].lower(), *LIB['bc'].get('aliases', {}).get(bc['a'], []), *LIB['bc'].get('aliases', {}).get(bc['b'], [])}), stats=stats, verdict=dict(**bc['verdict'], head='HYPOTHETICAL WINNER', name=names[win]), lines=lines)
+    if fight:
+        pal = {}
+        for x in spec['sfx_cues']:
+            pal.setdefault(x['role'], []).append(x['sfx'])
+        leg.update(format='fight', engine=spec.get('engine', 4), sfx_palette=pal, keys=subject_keys(bc))   # 4 = adult-cartoon FX (fx/); 3 keeps bc004v2 as built
     return E, W, leg
+
+
+EXTRA_KEYS = {'grizzly': ['bear'], 'polar': ['bear'], 'shark': ['great white', 'white'], 'croc': ['crocodile'], 'orca': ['whale']}
+
+
+def subject_keys(bc):
+    """words that name each animal in captions (Film.tsx cueSubj, post subject gate); a word naming both animals is dropped"""
+    names, al = LIB['bc']['animals'], LIB['bc'].get('aliases', {})
+    ks = {}
+    for side in ('a', 'b'):
+        k = bc[side]
+        w = {k, names[k].lower(), *names[k].lower().split(), *al.get(k, []), *EXTRA_KEYS.get(k, [])}
+        w |= {x[:-1] + 'ies' if x.endswith('y') else x + 's' for x in list(w)}   # plurals: 'grizzlies', 'tigers', 'sharks'
+        ks[side] = w
+    both = ks['a'] & ks['b']
+    return {s: sorted(v - both) for s, v in ks.items()}
+
+
+def side_in(keys, text):
+    """the animal named last in a caption, or None (mirror of Film.tsx sideIn)"""
+    s = ' ' + re.sub(r'[^a-z ]', ' ', text.lower()) + ' '
+    best, at = None, -1
+    for side in ('a', 'b'):
+        for k in keys.get(side, []):
+            i = s.rfind(' ' + k + ' ')
+            if i > at:
+                best, at = side, i
+    return best
+
+
+def mask_checks(b, c):
+    """engine v3 framing + subject gates on the mask pass (render.cjs mask: animal a solid red, b solid blue, on black, 270x480).
+    animal_in_frame: no animal pixel within 2 px of the frame edge on any frame (owner 11-16: every subject whole, nothing cut).
+    caption_subject: while a caption names an animal, that animal is on screen and whole on >= 90% of the caption's frames."""
+    import numpy as np
+    mk = b.P / 'mask.mp4'
+    if not mk.exists() or mk.stat().st_mtime < (b.P / 'video_muted.mp4').stat().st_mtime:   # one mask pass per render
+        _sh(b, ['node', 'render.cjs', b.id, 'mask'], tail=2)
+    import subprocess
+    W, H = 270, 480
+    data = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(b.P / 'mask.mp4'), '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True, check=True).stdout
+    F = np.frombuffer(data, np.uint8).reshape(-1, H, W, 3).astype(np.int16)
+    R, G, B_ = F[..., 0], F[..., 1], F[..., 2]
+    col = {'a': (R > 140) & (G < 110) & (B_ < 110), 'b': (B_ > 140) & (R < 110) & (G < 130)}
+    edge = np.zeros((H, W), bool); edge[:2] = edge[-2:] = True; edge[:, :2] = edge[:, -2:] = True
+    cut = {s: (m & edge).sum((1, 2)) >= 3 for s, m in col.items()}
+    area = {s: m.sum((1, 2)) for s, m in col.items()}
+    # exits allowed: the beaten animal flees out of frame in the verdict (Film.tsx VERDICT_EXIT, after the hit-stop)
+    exempt = {('a' if c['winner'] == 'b' else 'b', f) for L in c['lines'] if L['mode'] == 'verdict' and L.get('k') in (0, None)
+              for f in range(L['from'] + 8, min(len(F), L['from'] + L['dur']))}   # knocked out, flees, then the winner's pose alone
+    for L in c['lines']:   # declared head-on close-ups (ECU) crop by design
+        if L.get('comp') == 'ecu':
+            exempt |= {(s_, f) for s_ in ('a', 'b') for f in range(L['from'], min(len(F), L['from'] + L['dur']))}
+    fxe = b.P / 'fx_events.json'   # the face ECU cuts mix.py declares there (Film.tsx Ecu) are declared ECUs too: the mask still shows the wide shot
+    if fxe.exists():
+        exempt |= {(s_, f) for a_, b_, _v in json.loads(fxe.read_text()).get('inserts', []) for s_ in ('a', 'b') for f in range(a_ - 1, min(len(F), b_ + 1))}
+    for s_ in ('a', 'b'):
+        for f in np.where(cut[s_])[0]:
+            if (s_, int(f)) in exempt:
+                cut[s_][f] = False
+    bad = sorted(set(np.where(cut['a'])[0]) | set(np.where(cut['b'])[0]))
+    spans = []
+    for f in bad:
+        if spans and f == spans[-1][1] + 1:
+            spans[-1][1] = f
+        else:
+            spans.append([f, f])
+    miss = []
+    for q in c['subs']:
+        sd = side_in(c.get('keys', {}), q['text'])
+        if not sd:
+            continue
+        fr = range(int(round(q['s'] * 30)), min(len(F), int(round(q['e'] * 30))))
+        fr = [f for f in fr if (sd, f) not in exempt]   # the verdict exit (the named loser flees out of frame by design) is not judged
+        ok = sum(1 for f in fr if area[sd][f] >= 150 and not cut[sd][f])
+        if fr and ok / len(fr) < .9:
+            miss.append(f'"{q["text"]}" {q["s"]:.2f}-{q["e"]:.2f}s: {c["title"][0 if sd == "a" else 1]} whole on screen {ok}/{len(fr)} frames')
+    # subject size (owner 11-16): a two-shot pair spans >= 70% of the frame width; a solo animal >= 55% of the width (or >= 50% of the
+    # height when it rears); frames inside the verdict exit are not judged
+    from factory.shorts import post as _post
+    vid = _post.frames(b.P / 'video.mp4')
+    small = []
+    gold = np.array([255, 212, 90])   # impact frames (ink silhouettes on the gold burst) are a 4-frame stinger, not a framed shot
+    stinger = {f for f in range(min(len(F), len(vid))) if (np.abs(vid[f] - gold).sum(-1) < 60).mean() > .3}
+    for f in range(len(F)):
+        if any((s_, f) in exempt for s_ in ('a', 'b')) or f in stinger:
+            continue
+        on = [s_ for s_ in ('a', 'b') if area[s_][f] >= 150]
+        if not on:
+            continue
+        m = col['a'][f] | col['b'][f] if len(on) == 2 else col[on[0]][f]
+        xs, ys = np.where(m.any(0))[0], np.where(m.any(1))[0]
+        wf, hf = (xs.max() - xs.min() + 1) / W, (ys.max() - ys.min() + 1) / H
+        if (len(on) == 2 and wf < .70 and hf < .55) or (len(on) == 1 and wf < .55 and hf < .5):   # a stacked pair may fill the height instead
+            small.append(f)
+    judged = len(F) - len({f for _, f in exempt})
+    # composition repeat (owner 11-16): shots compared on the animal layout (mask occupancy, 9x16 grid), not on colour, so a palette
+    # swap of the same side-by-side two-shot still counts. The loop shot may match the opening shot (that is the loop).
+    _, cuts_v = _post.cadence(vid)
+    bounds = [0] + list(cuts_v) + [len(F)]
+    shots = [(a_, b2) for a_, b2 in zip(bounds, bounds[1:]) if b2 - a_ >= 6]
+    def lay(f):   # per animal: centroid x/y and box width/height as frame fractions (None when absent)
+        out = []
+        for s_ in ('a', 'b'):
+            m_ = col[s_][f]
+            if m_.sum() < 150:
+                out.append(None)
+                continue
+            ys_, xs_ = np.where(m_)
+            out.append((xs_.mean() / W, ys_.mean() / H, (xs_.max() - xs_.min()) / W, (ys_.max() - ys_.min()) / H))
+        return out
+    def same(p_, q_):
+        if [x is None for x in p_] != [x is None for x in q_]:
+            return False
+        return all(x is None or (abs(x[0] - y[0]) < .08 and abs(x[1] - y[1]) < .06 and abs(x[2] - y[2]) < .1 and abs(x[3] - y[3]) < .08) for x, y in zip(p_, q_))
+    ins = json.loads(fxe.read_text()).get('inserts', []) if fxe.exists() else []
+    sig = [lay((a_ + b2) // 2) for a_, b2 in shots]
+    reps = [f'{shots[i_][0]}-{shots[i_][1]} ~ {shots[j_][0]}-{shots[j_][1]}' for i_ in range(len(shots)) for j_ in range(i_ + 1, len(shots))
+            if not (i_ == 0 and j_ == len(shots) - 1) and not (j_ == i_ + 1 and shots[j_][0] - shots[i_][1] <= 5)   # one take split by impact frames
+            and not (any(a_ <= shots[i_][1] + 1 and shots[j_][0] <= b_ + 2 for a_, b_, _v in ins) and all(any(a_ - 1 <= shots[k_][0] and shots[k_][1] <= b_ + 2 for a_, b_, _v in ins) for k_ in range(i_ + 1, j_)))   # or by a declared face ECU
+            and not any(a_ - 1 <= shots[k_][0] and shots[k_][1] <= b_ + 1 for k_ in (i_, j_) for a_, b_, _v in ins)   # the ECU shot itself (the mask shows the wide take)
+            and (shots[j_][0] - shots[i_][0]) / 30 < 60 and same(sig[i_], sig[j_])]
+    return [('composition_repeat', not reps, f'{len(reps)} shot pairs with the same animal layout within 60 s' + (': ' + ', '.join(reps[:6]) if reps else '')),
+            ('subject_size', len(small) <= .03 * judged, f'{len(small)} of {judged} frames below size (pair >= 70% width or 55% height, solo >= 55% width or 50% height)' + (f' (first {small[:10]})' if small else '')),
+            ('animal_in_frame', not bad, f'{len(bad)} frames with an animal cut by the frame edge' + (f' (frames {spans[:8]})' if spans else '')),
+            ('caption_subject', not miss, f'{len(miss)} captions whose named animal is not whole on screen' + (': ' + ' | '.join(miss[:4]) if miss else ''))]
+
+
+def sfx_errors(cues):
+    from factory.lib.sfx_bank import PERMITTED_LICENSES, load_registry
+    reg, E = load_registry(), []
+    for k, x in enumerate(cues):
+        if x.get('sfx') not in reg:
+            E.append(f'sfx_cues[{k}]: {x.get("sfx")} is not in factory/assets/sfx/registry.json')
+        elif reg[x['sfx']]['license'] not in PERMITTED_LICENSES:
+            E.append(f'sfx_cues[{k}]: {x["sfx"]} license {reg[x["sfx"]]["license"]} is not permitted')
+        if x.get('role') not in SFX_ROLES:
+            E.append(f'sfx_cues[{k}]: role must be one of {SFX_ROLES}')
+    return E
 
 
 def _sh(b, cmd, **kw):
@@ -223,9 +399,20 @@ def step_timing(b):
     for s in c['subs']:
         if s['e'] - s['s'] < .4:
             E.append(f'subtitle "{s["text"]}" shows {s["e"] - s["s"]:.2f}s (< 0.4 s) -> shorten the line or merge')
+    extra = {}
+    if c.get('format') == 'fight':
+        ver = sum(L['offset'] - L['onset'] for L in c['lines'] if L['mode'] == 'verdict')
+        first = c['lines'][0]['from'] + 5 if c['lines'][0]['mode'] == 'face' else None   # FaceOff collides on its frame 5
+        extra = dict(first_contact_s=round(first / 30, 3) if first is not None else None, verdict_voice_s=round(ver, 2))
+        if c['n'] / 30 > FIGHT_MAX_S:
+            E.append(f'duration {c["n"] / 30:.1f}s > {FIGHT_MAX_S} s (fight format) -> shorten lines or cut a clash line')
+        if ver > VERDICT_MAX_S:
+            E.append(f'verdict speech {ver:.2f}s > {VERDICT_MAX_S} s -> one short verdict line')
+        if first is None or first / 30 > CONTACT_MAX_S:
+            E.append('first contact later than 2 s -> the open must be the face-off collision')
     if E:
         raise Fail('timing', E)
-    return {'duration_s': round(c['n'] / 30, 2), 'cues': len(c['subs'])}
+    return {'duration_s': round(c['n'] / 30, 2), 'cues': len(c['subs']), **extra}
 
 
 def step_render(b):
@@ -272,13 +459,19 @@ def step_post(b):
             ('longest_same_bg', m['longest_same_bg_s'] <= L['longest_same_bg_s_max'], f"{m['longest_same_bg_s']} s"),
             ('loop_seam', m['loop_seam'] <= L['loop_seam_max'], f"{m['loop_seam']}/255 (max {L['loop_seam_max']})")]
     rows += [(f'gate:{k}', bool(gi.get(k)) and gi[k]['status'].startswith('PASS'), (gi.get(k) or {}).get('summary', 'missing')[:140]) for k in GATE_BLOCKING]
-    review = [dict(check=i['check'], id=i['id'], status=i['status'], summary=i['summary'][:160]) for i in g['items'] if i['check'] not in GATE_BLOCKING and not i['status'].startswith('PASS')]
+    case = json.loads((b.P / 'case.json').read_text())
+    if case.get('engine', 2) >= 3:   # BC animals have no character boxes for the shared framing checks; the mask pass measures them
+        rows += mask_checks(b, case)
+        k = 'repeated_compositions'   # owner 11-16: no repeated screens; blocking for engine v3
+        rows.append((f'gate:{k}', bool(gi.get(k)) and gi[k]['status'].startswith('PASS'), (gi.get(k) or {}).get('summary', 'missing')[:140]))
+    blocking = GATE_BLOCKING + (['repeated_compositions'] if json.loads((b.P / 'case.json').read_text()).get('engine', 2) >= 3 else [])
+    review = [dict(check=i['check'], id=i['id'], status=i['status'], summary=i['summary'][:160]) for i in g['items'] if i['check'] not in blocking and not i['status'].startswith('PASS')]
     n = post.sheet_1fps(b.P / 'video.mp4', b.P / 'sheet_1fps.jpg', m['frames'])
     if (b.P / 'head_boxes.json').exists():
         post.faces_1fps(b.P / 'video.mp4', b.P / 'head_boxes.json', b.P / 'faces_1fps.jpg')
     res = dict(pkg=str(b.P), variant='BC', metrics=m, limits=L, checks=[dict(check=a, ok=bool(x), detail=d) for a, x, d in rows],
                gate_pass=sum(1 for i in g['items'] if i['status'].startswith('PASS')), gate_items=len(g['items']), gate_review=review, sheet_1fps=n,
-               ok=all(x for _, x, _ in rows), note='BC: no character-box checks (animals are not ArticulatedGuy); subject size is a REVIEW question')
+               ok=all(x for _, x, _ in rows), note='BC: no ArticulatedGuy character boxes; engine v3 cases are framed and subject-checked on the mask pass (animal_in_frame, caption_subject)')
     (b.P / 'shorts_checks.json').write_text(json.dumps(res, ensure_ascii=False, indent=1))
     md = [f"# shorts checks — {b.P.name} (BC): {'PASS' if res['ok'] else 'FAIL'}", '', '| check | ok | detail |', '|---|---|---|']
     md += [f"| {a} | {'PASS' if x else 'FAIL'} | {d} |" for a, x, d in rows]
@@ -291,11 +484,15 @@ def step_post(b):
 
 def step_package(b):
     s = b.spec
-    meta = ['[Title]', s['title'], '', '[Description]', s['description'], '',
+    fight = s.get('format') == 'fight'
+    cues = json.loads((b.P / 'sfx_cues.json').read_text()) if (b.P / 'sfx_cues.json').exists() else []
+    from factory.lib.sfx_credits import append_credits
+    desc = append_credits(s['description'], cues) if any(x.get('sfx') for x in cues) else s['description']   # CC-BY credits attach from the used cues
+    pinned = (['[Pinned comment]', s['pinned'], ''] if s.get('pinned') else []) if fight else ['[Pinned comment]', 'Who wins? Take your pick!', '']
+    meta = ['[Title]', s['title'], '', '[Description]', desc, '',
             'Stats come from the sources below; cards convert units (1 lb = 0.4536 kg, 1 in = 2.54 cm, 1 mph = 1.609 km/h).', '',
             'Original 2D cartoon animals; this is a fun what-if based on published facts, not real footage.',
-            'Narration: synthesized locally with Kokoro-82M, an AI text-to-speech model.', ' '.join(s['hashtags']), '',
-            '[Pinned comment]', 'Who wins? Take your pick!', '', '[Sources]'] + [f"{x['outlet']} | {x['url']}" for x in s['sources']]
+            'Narration: synthesized locally with Kokoro-82M, an AI text-to-speech model.', ' '.join(s['hashtags']), ''] + pinned + ['[Sources]'] + [f"{x['outlet']} | {x['url']}" for x in s['sources']]
     (b.P / 'meta.txt').write_text('\n'.join(meta) + '\n')
     fs = [f'# {s["title"]}', '']
     for f in s['facts']:
