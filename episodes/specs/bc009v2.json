@@ -1,0 +1,299 @@
+{
+ "spec_version": 1,
+ "locale": "en",
+ "variant": "BC",
+ "channel": "beastclash",
+ "format": "fight",
+ "id": "bc009v2",
+ "sources": [
+  {
+   "id": "S1",
+   "outlet": "San Diego Zoo — Tiger",
+   "url": "https://animals.sandiegozoo.org/animals/tiger"
+  },
+  {
+   "id": "S2",
+   "outlet": "Smithsonian National Zoo — Tiger",
+   "url": "https://nationalzoo.si.edu/animals/tiger"
+  },
+  {
+   "id": "S3",
+   "outlet": "Panthera — Tigers and Bears, NE Asia",
+   "url": "https://panthera.org/blog-post/dance-death-tigers-and-bears-battle-northeast-asia"
+  },
+  {
+   "id": "S4",
+   "outlet": "NPS Yellowstone — Grizzly Bear Facts",
+   "url": "https://www.nps.gov/yell/learn/yellowstone-grizzly-bear-facts.htm"
+  },
+  {
+   "id": "S5",
+   "outlet": "San Diego Zoo — Brown Bear",
+   "url": "https://animals.sandiegozoo.org/animals/brown-bear"
+  },
+  {
+   "id": "S6",
+   "outlet": "Nat Geo — A Cry for the Tiger",
+   "url": "https://www.nationalgeographic.com/magazine/article/tigers-1"
+  }
+ ],
+ "facts": [
+  {
+   "id": "F1",
+   "claim": "The Amur tiger is the largest subspecies, with males weighing up to 660 pounds.",
+   "quotes": [
+    {
+     "source": "S2",
+     "text": "the Amur tiger is the largest subspecies with males weighing up to 660 pounds (300 kilograms)"
+    }
+   ],
+   "values": {
+    "weight": {
+     "kind": "measure",
+     "text": "660 pounds"
+    }
+   }
+  },
+  {
+   "id": "F2",
+   "claim": "The heaviest known adult male grizzly in the Greater Yellowstone Ecosystem weighed 715 lb.",
+   "quotes": [
+    {
+     "source": "S4",
+     "text": "Heaviest Known Weight in GYE: adult male = 715 lb (324 kg)"
+    }
+   ],
+   "values": {
+    "weight": {
+     "kind": "measure",
+     "text": "715 lb"
+    }
+   }
+  },
+  {
+   "id": "F3",
+   "claim": "Yellowstone grizzly speed: 35-40 mph.",
+   "quotes": [
+    {
+     "source": "S4",
+     "text": "Speed: 35-40 mph"
+    }
+   ],
+   "values": {
+    "speed": {
+     "kind": "measure",
+     "text": "40 mph"
+    }
+   }
+  },
+  {
+   "id": "F4",
+   "claim": "A tiger was filmed jumping from flat ground to 13 feet in the air.",
+   "quotes": [
+    {
+     "source": "S6",
+     "text": "a tiger was captured on video jumping—flying—from flat ground to 13 feet in the air"
+    }
+   ],
+   "values": {
+    "leap": {
+     "kind": "measure",
+     "text": "13 feet"
+    }
+   }
+  },
+  {
+   "id": "F5",
+   "claim": "In northeast Asia there were numerous reports of tigers preying on brown bears, and also reports of bears killing tigers.",
+   "quotes": [
+    {
+     "source": "S3",
+     "text": "There were numerous reports of tigers preying on both brown bears and Asiatic black bears"
+    },
+    {
+     "source": "S3",
+     "text": "there were also reports of bears killing tigers"
+    }
+   ],
+   "evidence": "record",
+   "counter": "F5"
+  },
+  {
+   "id": "F6",
+   "claim": "Brown bears in interior North America are known as grizzly bears.",
+   "quotes": [
+    {
+     "source": "S5",
+     "text": "Brown bears in interior North America are known as grizzly bears"
+    }
+   ]
+  }
+ ],
+ "title": "Tiger vs Grizzly — Who Wins?",
+ "description": "An Amur (Siberian) tiger against a grizzly, the brown bear of interior North America (San Diego Zoo). Smithsonian's National Zoo: Amur tiger males weigh up to 660 pounds. NPS: the heaviest known adult male grizzly in Greater Yellowstone weighed 715 lb; grizzly speed 35-40 mph. National Geographic reports a tiger filmed jumping 13 feet in the air. Panthera: in northeast Asia there were numerous reports of tigers preying on brown bears, and also reports of bears killing tigers. Hypothetical matchup.",
+ "hashtags": [
+  "#animals",
+  "#versus",
+  "#tiger",
+  "#grizzly",
+  "#shorts"
+ ],
+ "bc": {
+  "a": "tiger",
+  "b": "grizzly",
+  "winner": "a",
+  "bg": "river",
+  "voice": "af_bella",
+  "stats": [
+   {
+    "label": "WEIGHT",
+    "a": "F1.weight",
+    "b": "F2.weight",
+    "win": "b",
+    "a_cond": "AMUR, UP TO",
+    "b_cond": "YELLOWSTONE RECORD"
+   },
+   {
+    "label": "SPEED",
+    "b": "F3.speed",
+    "win": "b",
+    "b_cond": "UP TO"
+   },
+   {
+    "label": "LEAP",
+    "a": "F4.leap",
+    "win": "a",
+    "a_cond": "UP TO, ON VIDEO"
+   }
+  ],
+  "verdict": {
+   "note": "HYPOTHETICAL · KILLS RECORDED BOTH WAYS",
+   "note2": "BEARS SOMETIMES KILL TIGERS TOO",
+   "pop1": "ON RECORD: TIGERS HUNT BEARS",
+   "pop2": "BEARS SOMETIMES WIN TOO"
+  }
+ },
+ "sfx_cues": [
+  {
+   "sfx": "kenney-impact-impact-punch-heavy-000",
+   "role": "hit"
+  },
+  {
+   "sfx": "kenney-impact-impact-punch-heavy-002",
+   "role": "hit"
+  },
+  {
+   "sfx": "kenney-impact-impact-punch-heavy-004",
+   "role": "hit"
+  },
+  {
+   "sfx": "kenney-impact-impact-soft-heavy-000",
+   "role": "slam"
+  },
+  {
+   "sfx": "kenney-impact-impact-soft-heavy-002",
+   "role": "slam"
+  },
+  {
+   "sfx": "kenney-impact-impact-soft-heavy-004",
+   "role": "land"
+  },
+  {
+   "sfx": "kenney-impact-footstep-grass-000",
+   "role": "step"
+  },
+  {
+   "sfx": "kenney-impact-footstep-grass-001",
+   "role": "step"
+  },
+  {
+   "sfx": "kenney-impact-footstep-grass-002",
+   "role": "step"
+  },
+  {
+   "sfx": "kenney-impact-footstep-grass-003",
+   "role": "step"
+  }
+ ],
+ "lines": [
+  {
+   "beat": "face",
+   "text": "Tiger vs grizzly! The bear hits first, with 715 pounds!",
+   "fact": "F2",
+   "stat": 0
+  },
+  {
+   "beat": "clash",
+   "text": "The grizzly charges in, at speeds up to 40 mph!",
+   "fact": "F3",
+   "shots": [
+    {
+     "scene": "charge",
+     "who": "b"
+    }
+   ],
+   "stat": 1
+  },
+  {
+   "beat": "clash",
+   "text": "The tiger leaps! A tiger was filmed jumping 13 feet!",
+   "fact": "F4",
+   "shots": [
+    {
+     "scene": "rear",
+     "who": "a"
+    },
+    {
+     "scene": "strike",
+     "who": "a"
+    }
+   ],
+   "stat": 2
+  },
+  {
+   "beat": "clash",
+   "text": "The bear swipes first, but the tiger strikes back!",
+   "fact": "F1",
+   "shots": [
+    {
+     "scene": "impact",
+     "who": "b",
+     "tank": true
+    }
+   ]
+  },
+  {
+   "beat": "clash",
+   "text": "BAM! The tiger lands the big hit!",
+   "fact": "F1",
+   "shots": [
+    {
+     "scene": "impact",
+     "who": "a"
+    }
+   ]
+  },
+  {
+   "beat": "clash",
+   "text": "The grizzly backs off, and the tiger holds!",
+   "fact": "F2",
+   "shots": [
+    {
+     "scene": "retreat",
+     "who": "b"
+    }
+   ]
+  },
+  {
+   "beat": "verdict",
+   "text": "Hypothetical edge: tiger, but bears have killed tigers.",
+   "fact": "F5"
+  },
+  {
+   "beat": "loop",
+   "text": "Round 2!",
+   "fact": "F1"
+  }
+ ],
+ "notes": "Fight-first format. Winner rests on F5 (Panthera: numerous reports of tigers preying on brown bears; also reports of bears killing tigers, shown on the verdict card). Grizzly = brown bear (F6)."
+}
