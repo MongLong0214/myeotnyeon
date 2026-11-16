@@ -401,6 +401,15 @@ def run(pkg):
         from factory.shorts import framing
         fe = framing.check(P)
         rows.append(('framing', not fe, framing.summary(fe)))
+    # listening QA (listen.py): what a person listening would catch; blocks like the rows above. ko only: other locales are not calibrated.
+    if c.get('locale', 'ko') == 'ko':
+        from factory.shorts import listen
+        try:
+            rows += [(f"listen:{x['check']}", x['ok'], x['detail'][:400]) for x in listen.ensure(P)['rows']]
+        except Exception as e:  # stems or models missing: the audio cannot be judged, so the gate fails instead of passing blind
+            rows.append(('listen:run', False, f'listen.py could not run: {type(e).__name__}: {str(e)[:200]}'))
+    else:
+        rows.append(('listen:locale', True, f"locale {c.get('locale')} is not calibrated for listen.py: audio not judged here"))
     for k in GATE_BLOCKING:
         it = gi.get(k)
         ok = bool(it) and it['status'].startswith('PASS')
