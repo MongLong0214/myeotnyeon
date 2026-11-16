@@ -3,6 +3,7 @@
 
   .venv/bin/python -m factory.shorts.post upload/pkg/<id>_B        -> shorts_checks.json, shorts_checks.md, sheet_1fps.jpg"""
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -236,6 +237,38 @@ def verdict_texts(c):
     return [f for f in range(n) if cnt[f] > 1]
 
 
+def verdict_ocr_frames(c, probe_rows, band=(1165, 1365)):
+    """verdict_once on the rendered pixels (q028s 11-16: header + paper card both said the sentence and the schedule check missed it).
+    probe_rows: [{"f": frame, "ocr": [[x0, y0, x1, y1, text, conf], ...]}] from gate/vision/probe.jsonl. A box counts when its text holds the verdict word
+    (hook_text line 2, first word, e.g. 무기징역; OCR slips tolerated) and it is outside the subtitle band. Overlapping boxes merge; two or more distinct boxes fail the frame."""
+    import difflib
+    ht = c.get('hook_text') or []
+    word = re.sub(r'[^가-힣0-9]', '', (ht[1].split() or [''])[0]) if len(ht) > 1 else ''
+    if len(word) < 3:
+        return word, []
+    def has(t):
+        t = re.sub(r'[^가-힣0-9]', '', t)
+        if word in t:
+            return True
+        n = len(word)
+        return any(difflib.SequenceMatcher(None, word, t[i:i + n]).ratio() >= .75 for i in range(max(1, len(t) - n + 1))) if len(t) >= n - 1 else False
+    bad = []
+    for r in probe_rows:
+        boxes = []
+        for x0, y0, x1, y1, txt, *_ in r.get('ocr') or []:
+            if not has(txt) or band[0] <= (y0 + y1) / 2 <= band[1]:
+                continue
+            for b in boxes:
+                ix = max(0, min(x1, b[2]) - max(x0, b[0])) * max(0, min(y1, b[3]) - max(y0, b[1]))
+                if ix > .5 * min((x1 - x0) * (y1 - y0), (b[2] - b[0]) * (b[3] - b[1])):
+                    break
+            else:
+                boxes.append((x0, y0, x1, y1))
+        if len(boxes) > 1:
+            bad.append(r['f'])
+    return word, bad
+
+
 def hook_overlap(c, boxes):
     """frames where the hook text is on screen and an actor box reaches into the hook band"""
     L = c.get('locale', 'ko')
@@ -362,6 +395,8 @@ def run(pkg):
     small += [r for r in subj if r['subject_height'] < LIMITS['subject_height_min'] and r['scene'] in ('react', 'cell')]
     band, hook_bad = hook_overlap(c, boxes) if boxes else (None, [])
     twice = verdict_texts(c)
+    pj = P / 'gate/vision/probe.jsonl'
+    vword, vocr = verdict_ocr_frames(c, [json.loads(l) for l in pj.read_text().splitlines() if l.strip()]) if pj.exists() else (None, None)
     lay = layout_repeats(foreground_layouts(c, boxes)) if boxes else []
     heads = json.loads((P / 'head_boxes.json').read_text()) if (P / 'head_boxes.json').exists() else None
     sub_head = subtitle_over_head(c, heads) if heads is not None else None
@@ -380,6 +415,7 @@ def run(pkg):
         ('subtitle_over_head', sub_head is not None and not sub_head,
          (f"{len(sub_head)} frames where the subtitle covers >12% of a head; lines {sorted({x[1] for x in sub_head})}, frames {[x[0] for x in sub_head][:6]}"
           if sub_head is not None else 'no head_boxes.json (render with the current render.cjs)')),
+        ('verdict_once_ocr', vocr is None or not vocr, ('no OCR probe (gate/vision/probe.jsonl) -> not checked' if vocr is None else (f'verdict word {vword}: two separate texts in rendered frames {vocr[:8]}' if vocr else f'verdict word {vword}: one text per OCR frame'))),
         ('verdict_once', not twice, f"{len(twice)} frames show two verdict texts at once (frames {twice[:6]})" if twice else 'one verdict text per frame'),
         ('layout_repeat', not lay, (f"{len(lay)} foreground layouts repeat in more than 2 shots: " + '; '.join(', '.join(g) for g in lay)) if lay else 'no foreground layout repeats in more than 2 shots'),
         ('hook_over_actor', bool(boxes) and len(hook_bad) <= LIMITS['hook_overlap_frames_max'], f"{len(hook_bad)} hook frames with a character above y={band} (frames {hook_bad[:6]})" if boxes else 'no actor boxes'),
