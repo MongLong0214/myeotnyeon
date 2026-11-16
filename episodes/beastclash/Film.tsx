@@ -475,7 +475,14 @@ const Clash:React.FC<{c:Case;s:Shot;t:number;dur:number;seed:number;d0:Dist;dm0?
  const ledgeX=(q:Side)=>comp==='dive'?ms0+(posOf(c,q,d0[q])-ms0)*.1+(q==='a'?-40:40):ms0+(posOf(c,q,d0[q])-ms0)*.55;
  const ledge=(q:Side)=>{const h=lift(q);if(!X4c||!h||c.mask)return null;const W=(G2(q).reach+G2(q).back)*G2(q).sc*.9,x0=ledgeX(q),H=HAB[c.bg];
   return <path key={'ledge'+q} d={`M${x0-W/2-60} ${GROUND+40}L${x0-W/2} ${GROUND-h+18}Q${x0} ${GROUND-h-14} ${x0+W/2} ${GROUND-h+18}L${x0+W/2+60} ${GROUND+40}Z`} fill={H.mid} stroke={INK} strokeWidth={9} strokeLinejoin="round"/>;};
- const stg=(q:Side,xx:number,yy:number):[number,number,number]=>comp==='chase'?(X4c?[ms+(xx-ms)*.72,yy+(q===near?0:260),q===near?1.5:.95]:q===near?[xx,yy,1.35]:[xx,yy+380,.72])
+ // engine 4 layouts (coordinator 11-17): each clash line's comp (compiled in order from one fixed list) is a fixed staging held for the
+ // whole shot: [x spread, far-animal rise, near scale, far scale]. The far animal stands higher up the ground plane and apart from the
+ // near one (never overlapping its head), so no layout shares the opening's side-by-side read. near = the caption animal (chase/low),
+ // the receiver (dive, 'stacked': the attacker looms above and behind), the winner (diag), or the loser in the retreat.
+ const L4:Record<string,[number,number,number,number]>={chase:[1.08,300,1.5,.85],low:[1.05,380,1.45,.95],dive:[.8,460,1.45,1.2],diag:[1.15,300,1.3,1.05]};
+ const nearOf:Side=comp==='dive'?o:comp==='diag'?(s.s==='retreat'?w:o):near;
+ const st4=(q:Side,xx:number,yy:number):[number,number,number]=>{const [k,up,sn,sf]=L4[comp];return [ms+(xx-ms)*k,yy+(q===nearOf?0:up),q===nearOf?sn:sf];};
+ const stg=(q:Side,xx:number,yy:number):[number,number,number]=>X4c&&L4[comp]?st4(q,xx,yy):comp==='chase'?(X4c?[ms+(xx-ms)*.72,yy+(q===near?0:260),q===near?1.5:.95]:q===near?[xx,yy,1.35]:[xx,yy+380,.72])
   :comp==='low'?(X4c?[ms+(xx-ms)*.75,yy+(q===near?0:240),q===near?1.5:.95]:[xx,yy+(q===o?150:0),1])
   :comp==='dive'?(X4c?[xx,yy+liftY(q),q===w?1.3:.9]:[ms+(xx-ms)*.1+(q==='a'?-40:40),yy+(q===w?liftY(q):0),1])   // the mover dives from above
   :comp==='vertical'?[ms+(xx-ms)*.1+(q==='a'?-40:40),yy+(q===o?G2(q).top*G2(q).sc*.4:0),1]
@@ -488,7 +495,7 @@ const Clash:React.FC<{c:Case;s:Shot;t:number;dur:number;seed:number;d0:Dist;dm0?
  const fl0=V&&!(x4(c)&&s.tank)?flashesOf(s,dur)[0]:undefined,look0=V?lookOf(4+2*gi+bi+(fl0!==undefined&&t>=fl0?1:0)+(x4(c)&&s.s==='retreat'&&A>=CH.retreat.land+14?3:0)):undefined,look=comp==='low'?{tone:'#FFF1C9',rx:-20,rz:look0?.rz??0}:look0,tg=look&&(look.rx||look.rz)?.93:1;   // a new angle after the impact frames;   // gi = clash line index in the film (Film root)
  const hb=():Box=>{const A=HS('a'),Bh=HS('b');return [Math.min(A[0],Bh[0])-230,Math.min(A[1],Bh[1])-230,Math.max(A[0],Bh[0])+230,Math.max(A[1],Bh[1])+200];};
  const flee=X4c&&s.s==='retreat',bxC=(q:Side)=>{const dd=Math.min(st.d[q],d0[q]+140),g=stg(q,posOf(c,q,dd),0);return boxOf(c,q,g[0],g[1],undefined,0,g[2]);};
- const cam3=V?(comp==='ecu'?fitBoxes([hb()],3.4,760,tg):solo?fitBoxes([bx(rs),bxA(rs)],2.4,820,tg):flee?fitBoxes([bx(o),bxA(o),bx(w),bxA(w)],3.2,A<CH.retreat.land+14?440:700,tg):fitBoxes(X4c&&(comp==='chase'||comp==='low'||comp==='diag')?[bx('a'),bx('b'),bxA('a'),bxA('b')]:[bx('a'),bx('b'),bxA('a'),bxA('b'),bxB('a'),bxB('b')],comp==='two'?2:X4c?3.2:2.6,X4c?(comp==='diag'&&s.s==='retreat'?(A<CH.retreat.land+14?440:700):(comp==='dive'&&A>=CH.impact.hit?960:({chase:620,low:880,dive:720,diag:760} as Record<string,number>)[comp]??820)):comp==='low'?620:820,tg)):null as unknown as Cam;
+ const cam3=V?(comp==='ecu'?fitBoxes([hb()],3.4,760,tg):solo?fitBoxes([bx(rs),bxA(rs)],2.4,820,tg):flee?fitBoxes([bx(o),bxA(o),bx(w),bxA(w)],3.2,A<CH.retreat.land+14?900:560,tg):fitBoxes(X4c&&(comp==='chase'||comp==='low'||comp==='diag')?[bx('a'),bx('b'),bxA('a'),bxA('b')]:[bx('a'),bx('b'),bxA('a'),bxA('b'),bxB('a'),bxB('b')],comp==='two'?2:X4c?3.2:2.6,X4c?(({chase:560,low:1000,dive:760,diag:900} as Record<string,number>)[comp]??820):comp==='low'?620:820,tg)):null as unknown as Cam;
  const cam=V?cam3:k==='close'?at([H(r)[0]+fd*20,H(r)[1]+50],540,900,Math.min(2.6,soloZ(kindOf(c,r))*1.25)*push*Math.min(sn,1.1)):k==='low'?soloCam(c,r,H(r),fd,950,push*Math.min(sn,1.1)):fitCam(c,x('a'),x('b'),H('a'),H('b'),1040,1.55,push*sn,.12);   // v3: more room behind each body (art v3 bodies are fuller; a blown-back animal stays in frame)
  let imp:Imp=null;
  const ecuOn=(h:number)=>{const v=hitsOn(s,dur).find(q=>q[0]===h)?.[1];return X4c&&!s.tank&&!!v&&XK.has(kindOf(c,v));};   // 3 ECUs a film (coordinator 11-16): opening hit, the clean impact, the finisher; the tank counter gets neither ECU nor flash
@@ -570,7 +577,7 @@ const Verdict3:React.FC<{c:Case;t:number;dur:number;k:number;g:number}>=({c,t:t0
   <B c={c} r={w} x={xw} s={pose2?1:1.35} p={pw} t={t+5} sq={t>=hit&&t<hit+6?-.12:0} fx={{dmg:.3,expr:pose2?'smug':'roar'}} xf={x4(c)?(pose2?{expr:'smug',k:1}:t<hit?rage(c,w):{}):undefined}/>
   {!imp&&!c.mask&&pose2&&<><Ring x={xw} t={t-e1} s={1.2}/>{Array.from({length:12}).map((_,i)=>{const tt=(t+i*7)%40,a=-Math.PI*(.15+.7*rnd(i)),h=headAt(c,w,xw,pw,t+5);return <path key={i} d="M0 -16L5 -5L16 0L5 5L0 16L-5 5L-16 0L-5 -5Z" fill={i%2?GOLD:'#FFFFFF'} stroke={INK} strokeWidth={3} transform={`translate(${h[0]+Math.cos(a)*tt*12} ${h[1]+Math.sin(a)*tt*12}) scale(${1.5-tt/40})`} opacity={1-tt/40}/>;})}</>}
  </World>
- {!c.mask&&t0>=hit&&t0<hit+24&&!pose2&&<Word t={t0-hit} text={W?'WHAM!':'CHOMP!'} y={wordY(cam,[boxOf(c,w,xw,0,undefined,pw.rear,1.35),boxOf(c,l,xl,ly,undefined,0,.75)])} color={RED}/>}{panel}
+ {!c.mask&&t0>=hit&&t0<hit+24&&!pose2&&<Word t={t0-hit} text={verdictWord(c,W)} y={wordY(cam,[boxOf(c,w,xw,0,undefined,pw.rear,1.35),boxOf(c,l,xl,ly,undefined,0,.75)])} color={RED}/>}{panel}
  {!c.mask&&pose2&&<><div style={{position:'absolute',left:0,top:118,width:1080,zIndex:15,transform:`scale(${1.1-.1*pop(t0-e1)}) rotate(-3deg)`}}>
   <div style={{...txt,fontSize:50,color:PAPER,WebkitTextStroke:`10px ${INK}`}}>HYPOTHETICAL WINNER</div>
   <div style={{...txt,fontSize:fit(V.name,190),color:GOLD,marginTop:6,WebkitTextStroke:`16px ${INK}`,textShadow:`8px 10px 0 ${INK}`}}>{V.name}</div></div>
@@ -584,9 +591,13 @@ const CAP_FONT=92;
 // engine 4 verdict (coordinator 11-16, as bc004 r3): an ECU of the winner's jaws clamping the loser (hit-stop, CHOMP), a head toss that
 // flings the loser out of frame, then the winner alone (Verdict3's hero pose and stamped heading, entered at its exit frame).
 const VX_FLING=16,VX_HERO=28;
+// verdict impact by species (coordinator 11-17): only jaw animals bite; tusk/horn/head animals ram and flip the loser out of frame
+const BITERS=new Set(['lion','tiger','grizzly','polar','hippo','croc','shark','orca','wolf','hyena','leopard','jaguar','cheetah','komodo','anaconda']);
+const verdictWord=(c:Case,W:boolean)=>W?'WHAM!':BITERS.has(kindOf(c,c.winner))?'CHOMP!':'SMASH!';
 const VerdictX:React.FC<{c:Case;t:number;dur:number;g:number}>=({c,t:t0,dur,g})=>{
  const w=c.winner,l=other(w),f=useCurrentFrame(),hit=8,S:Stop[]=[[hit,stopFrames(.6),.8]],t=hitWarp(t0,Math.max(dur,40),S);
  if(t0>=VX_HERO)return <Verdict3 c={c} t={t0-VX_HERO+40} dur={dur} k={0} g={g}/>;
+ if(!BITERS.has(kindOf(c,w)))return <VerdictRam c={c} t={t0} dur={dur} g={g}/>;
  const ln=clamp01(t/hit),fl=clamp01((t-VX_FLING)/10),shk=t>=hit&&t<VX_FLING?12*Math.sin((t-hit)*2.3):0;
  const pw=t<hit?pose('roar',undefined,0,{crouch:.4*(1-ln),strike:inBack(ln,2),jaw:1}):pose('charge',undefined,0,{strike:.7,jaw:t<VX_FLING?0:.85*fl,head:shk-30*arc(fl*1.4)});
  const xw=posOf(c,w,60-100*ease(ln)),hw=headAt(c,w,xw,pw,t+5),Gl=GEO[kindOf(c,l)];
@@ -603,6 +614,24 @@ const VerdictX:React.FC<{c:Case;t:number;dur:number;g:number}>=({c,t:t0,dur,g})=
   {!c.mask&&<Debris c={c} x={mx} y={my+80} t={t-hit} n={12}/>}
  </World>
  {!c.mask&&t0>=hit&&<Word t={t0-hit} text="CHOMP!" y={330} color={RED} size={250}/>}
+ </AbsoluteFill>;
+};
+// ram verdict: the winner drives in head-down (tusks / horn / head), the loser is launched spinning up and out of frame, SMASH!
+const VerdictRam:React.FC<{c:Case;t:number;dur:number;g:number}>=({c,t:t0,dur,g})=>{
+ const w=c.winner,l=other(w),f=useCurrentFrame(),hit=8,S:Stop[]=[[hit,stopFrames(.6),.8]],t=hitWarp(t0,Math.max(dur,40),S),dw=dirOf(w);
+ const ln=clamp01(t/hit),fl=clamp01((t-hit-2)/14),fo=clamp01((t-hit)/6);
+ const pw=t<hit?pose('charge',undefined,0,{crouch:.3,strike:inBack(ln,2),jaw:0}):pose('charge','roar',fo*.6,{strike:1-fo*.5,head:-25*arc(fo),jaw:.4});
+ const xw=posOf(c,w,90-110*ease(ln)+(t>=hit?-30*fo:0)),hw=headAt(c,w,xw,pw,t+5);
+ const bl0=boxOf(c,l,0,0),mx=hw[0]+dw*40,my=hw[1];
+ const xl0=mx-(dw>0?bl0[0]:bl0[2])-dw*20,xl=xl0+dw*1500*fl*fl,yl=fl>0?1700*fl-1100*fl*fl:0,tl=-dw*560*fl;
+ const look=lookOf(g),tg=look.rx||look.rz?.93:1,bw=boxOf(c,w,xw,0,undefined,0),cam=fitBoxes([[mx-460,my-380,mx+460,my+300]],3,760,tg);   // a declared ECU line: tight on the ram (not the opening's two-shot)
+ const xfl:XFx=t<hit?{expr:'shock',k:1.1,sweat:1,twitch:f%4<1?1:0}:{expr:'cry',k:1,sweat:1,flat:paperFlat(t0,hit,4,12)*.6,twitch:f%3<1?1:0};
+ return <AbsoluteFill><World c={c} cam={cam} look={look} sk={shakeAt(t0,f,S,dw)}>
+  <B c={c} r={l} x={xl} y={yl} p={pose('hit','tired',.5,{sweat:1})} t={t} tilt={tl} xf={xfl} fx={{dmg:.6,expr:'hurt'}}/>
+  <B c={c} r={w} x={xw} p={pw} t={t+5} sq={t>=hit&&t<hit+6?-.12:.06*ln} xf={t<hit?hardX(c,w):{expr:'smug',k:1}} fx={{dmg:.3,expr:'roar'}}/>
+  {!c.mask&&<><Ring x={mx} t={t-hit} s={1.2}/><Debris c={c} x={mx} t={t-hit} n={14}/><Dust c={c} x={mx} t={t-hit} n={6} s={1.3} dir={dw}/></>}
+ </World>
+ {!c.mask&&t0>=hit&&<Word t={t0-hit} text="SMASH!" y={330} color={RED} size={240}/>}
  </AbsoluteFill>;
 };
 const Caption:React.FC<{text:string}>=({text})=>{const s=text.replace(/\n/g,' '),fs=Math.min(CAP_FONT,1000/(.58*s.length));return <div data-narration style={{...txt,fontFamily:'Quiet Sans',fontWeight:800,position:'absolute',left:30,top:1330,width:1020,height:170,display:'flex',alignItems:'center',justifyContent:'center',fontSize:fs,lineHeight:1,WebkitTextStroke:`15px ${INK}`,zIndex:30,whiteSpace:'nowrap'}}>{s}</div>;};
