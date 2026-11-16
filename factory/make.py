@@ -455,12 +455,21 @@ def s_captions(ctx):
     save(ctx.out / 'render.json', doc)
 
 
+def sfx_credits_for_meta(desc, sfx_cues):
+    """Append the CC-BY credit block when the episode's sfx cues ({sfx: id}) use any CC-BY SFX; else unchanged."""
+    if not any(c.get('sfx') for c in sfx_cues): return desc
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from factory.lib.sfx_credits import append_credits
+    return append_credits(desc, sfx_cues)
+
+
 def s_meta(ctx):
     t = ctx.channel['templates']; ep = load(ctx.out / 'spec.json')['episode']; src = load(ctx.out / 'facts.json')['sources']
     title = ep.get('title') or ' '.join(ep['hook']['lines'])
     title_line = t['short_title'].format(title=title)
     desc = t['short_description'].format(description=' '.join(x for c in ep['cues'] if c[1] == 'incident' for x in c[2]), source_line=ep['source'],
                                           source_urls=' · '.join(f'{s["id"]}: {s["url"] or s["file"]}' for s in src))
+    desc = sfx_credits_for_meta(desc, ep.get('sfx_cues', []))
     text = t['meta_layout'].format(title_line=title_line, description_block=desc, pinned_comment=t['pinned_comment'])
     r = t['title_rules']; bad = []
     if len(title_line) > r['max_chars']: bad.append(f'{len(title_line)} > {r["max_chars"]} chars')

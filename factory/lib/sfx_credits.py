@@ -30,7 +30,7 @@ def credits_for(sfx_ids=None):
 def append_credits(description, cues):
     """description + credit block when the cues use any CC-BY SFX; the description unchanged otherwise."""
     block = credits_for(used_ids(cues))
-    return description if not block else description.rstrip('\n') + '\n\n' + block
+    return description if not block or HEADER in description else description.rstrip('\n') + '\n\n' + block
 
 
 def used_ids(cues):

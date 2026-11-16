@@ -65,5 +65,18 @@ class FetchAndCredits(unittest.TestCase):
         self.assertTrue(out.startswith('설명\n\nSound effects (CC BY):'))
 
 
+    def test_meta_builder_appends_block_exactly_once(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+        from make import sfx_credits_for_meta
+        reg = sfx_bank.load_registry()
+        ccby = next(i['id'] for i in reg.values() if i['license'] == 'CC-BY-3.0')
+        cc0 = next(i['id'] for i in reg.values() if i['license'] == 'CC0-1.0')
+        out = sfx_credits_for_meta('설명', [{'sfx': ccby}])
+        self.assertEqual(out.count('Sound effects (CC BY):'), 1)
+        self.assertEqual(sfx_credits.append_credits(out, [{'sfx': ccby}]), out)
+        self.assertEqual(sfx_credits_for_meta('설명', [{'sfx': cc0}]), '설명')
+        self.assertEqual(sfx_credits_for_meta('설명', []), '설명')
+
+
 if __name__ == '__main__':
     unittest.main()

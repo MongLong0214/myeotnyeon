@@ -12,7 +12,7 @@
 // Description credits: when env SFX_CUES points at the episode cue list (JSON, cues with {sfx: id}), the CC-BY credit
 // block from factory/lib/sfx_credits.py is appended to desc; with no CC-BY SFX used, or SFX_CUES unset, desc is unchanged.
 function withSfxCredits(d) {
-  if (!process.env.SFX_CUES) return d;
+  if (!process.env.SFX_CUES || d.includes("Sound effects (CC BY):")) return d;  // meta.txt may already carry the block
   return require("child_process").execFileSync(".venv/bin/python", ["-m", "factory.lib.sfx_credits", "--append", process.env.SFX_CUES], { input: d, encoding: "utf8", cwd: process.env.VERDICT_ROOT || process.cwd() });
 }
 // Run this file once in the REPL; it defines up(). It uploads nothing by itself.
