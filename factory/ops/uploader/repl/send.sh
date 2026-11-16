@@ -33,8 +33,10 @@ CMD=$1; WAIT=${2:-4}; set -- ${REPL_STAGE:-}
 while [ $# -ge 2 ]; do cp "$1" "$SD/files/$2" || exit 3; shift 2; done
 if grep -qE 'upM\(|up\(|setPrivate\(|studio\.youtube' <<<"$CMD" || [ -n "${REPL_CHANNEL_NAME:-}" ]; then
   [ -n "${REPL_HANDLE:-}" ] && [ -n "${REPL_CHANNEL_ID:-}" ] && [ -n "${REPL_CHANNEL_NAME:-}" ] || { echo "send.sh: need REPL_HANDLE/REPL_CHANNEL_ID/REPL_CHANNEL_NAME" >&2; exit 3; }
-  CH=$(set -o pipefail; raw "var __ok = await switchTo(\"$REPL_HANDLE\"); await st.goto(\"https://studio.youtube.com/channel/$REPL_CHANNEL_ID/videos/short\"); await new Promise(r=>setTimeout(r,8000)); console.log(\"RCH=\"+await st.evaluate(()=>document.querySelector(\"#entity-name\")?.innerText?.trim()))" 30 | sed -n 's/.*RCH=//p' |  head -1) || unknown
-  [ "$CH" = "$REPL_CHANNEL_NAME" ] || { echo "send.sh: identity '$CH' != '$REPL_CHANNEL_NAME'" >&2; exit 3; }
+  # Identity = the Studio channel dashboard after an explicit goto: URL channel id AND #entity-name must both match.
+  # Never read #entity-name on whatever page is open (on a video edit page it is the video title).
+  CH=$(set -o pipefail; raw "var __ok = await switchTo(\"$REPL_HANDLE\"); await st.goto(\"https://studio.youtube.com/channel/$REPL_CHANNEL_ID\"); await new Promise(r=>setTimeout(r,8000)); console.log(\"RCH=\"+await st.evaluate(()=>((location.pathname.match(/^\\/channel\\/(UC[\\w-]{22})/)||[])[1]||'')+'|'+(document.querySelector('#entity-name')?.innerText?.trim()||'')))" 30 | sed -n 's/.*RCH=//p' | head -1) || unknown
+  [ "$CH" = "$REPL_CHANNEL_ID|$REPL_CHANNEL_NAME" ] || { echo "send.sh: identity '$CH' != '$REPL_CHANNEL_ID|$REPL_CHANNEL_NAME'; not re-sending" >&2; exit 3; }
 fi
 OUT=$(raw "$CMD" "$WAIT") || { printf '%s\n' "$OUT"; unknown; }
 printf '%s\n' "$OUT"
