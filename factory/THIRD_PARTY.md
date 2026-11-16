@@ -329,7 +329,7 @@ provided "AS IS" without warranty of any kind.
 
 Repository policy (`repo_check.py` pre-commit, `.gitignore` allowlist) accepts text only, so the 539 `.ogg` files are
 **local, untracked and not committed**; `registry.json` (with each file's `source_sha256` and source URL) and
-`CREDITS_YOUTUBE.md` are committed. A fresh clone re-imports the audio from the source repository above.
+`CREDITS_YOUTUBE.md` are committed. Fresh clone: run sfx_fetch (`python -m factory.lib.sfx_fetch`), which re-fetches revision `8ef02ec`, verifies each `source_sha256` and skips files already present.
 
 | Licence | Items | Credit required | Notes |
 |---|---|---|---|

@@ -41,5 +41,29 @@ class Registry(unittest.TestCase):
             sfx_credits.credits_for(['nope'])
 
 
+class FetchAndCredits(unittest.TestCase):
+    def test_hash_verification_and_idempotent_skip(self):
+        import hashlib, tempfile
+        from factory.lib import sfx_fetch
+        with tempfile.TemporaryDirectory() as t:
+            src, out = Path(t) / 'a.ogg', Path(t) / 'out'
+            out.mkdir(); src.write_bytes(b'OggS-fixture')
+            h = hashlib.sha256(b'OggS-fixture').hexdigest()
+            item = dict(id='x', file='x.ogg', source_sha256=h, file_sha256=h)
+            self.assertFalse(sfx_fetch.present(item, out))
+            sfx_fetch.install(item, src, out)
+            self.assertTrue(sfx_fetch.present(item, out))
+            with self.assertRaises(ValueError):
+                sfx_fetch.install(dict(item, source_sha256='0' * 64), src, out)
+
+    def test_append_credits_only_when_ccby_used(self):
+        reg = sfx_bank.load_registry()
+        cc0 = next(i['id'] for i in reg.values() if i['license'] == 'CC0-1.0')
+        ccby = next(i['id'] for i in reg.values() if i['license'] == 'CC-BY-4.0')
+        self.assertEqual(sfx_credits.append_credits('설명', [{'sfx': cc0}, {'file': 'x'}]), '설명')
+        out = sfx_credits.append_credits('설명\n', [{'sfx': ccby}])
+        self.assertTrue(out.startswith('설명\n\nSound effects (CC BY):'))
+
+
 if __name__ == '__main__':
     unittest.main()

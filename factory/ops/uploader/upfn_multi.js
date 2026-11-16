@@ -9,6 +9,12 @@
 // Replacing a scheduled or published video: never delete the old one. Load priv.js and run setPrivate(oldVideoId)
 //   (Studio edit page -> visibility -> Private -> save), then record it:
 //   queue.py mark --video OLD --state replaced --note "replaced by NEW"; queue.py record ... --video NEW
+// Description credits: when env SFX_CUES points at the episode cue list (JSON, cues with {sfx: id}), the CC-BY credit
+// block from factory/lib/sfx_credits.py is appended to desc; with no CC-BY SFX used, or SFX_CUES unset, desc is unchanged.
+function withSfxCredits(d) {
+  if (!process.env.SFX_CUES) return d;
+  return require("child_process").execFileSync(".venv/bin/python", ["-m", "factory.lib.sfx_credits", "--append", process.env.SFX_CUES], { input: d, encoding: "utf8", cwd: process.env.VERDICT_ROOT || process.cwd() });
+}
 // Run this file once in the REPL; it defines up(). It uploads nothing by itself.
 var CHANNELS = {
   "UCw5vw6Yf-tV9klm05p-0O0A": "몇년나옴",
@@ -36,7 +42,7 @@ var up = async (channelId, file, cover, T, D, dateStr, timeStr) => {
   for (let i = 0; i < 30; i++) { await sleep(2000); if (await st.evaluate(() => !!document.querySelector("ytcp-uploads-dialog #title-textarea #textbox"))) break; }
   await sleep(3000);
   await st.locator("ytcp-uploads-dialog #title-textarea #textbox").fill(T);
-  await st.locator("ytcp-uploads-dialog #description-textarea #textbox").fill(D || "");
+  await st.locator("ytcp-uploads-dialog #description-textarea #textbox").fill(withSfxCredits(D || ""));
   await st.locator("ytcp-uploads-dialog input#file-loader").setInputFiles(cover);
   await sleep(5000);
   await st.locator("ytcp-uploads-dialog tp-yt-paper-radio-button[name=VIDEO_MADE_FOR_KIDS_NOT_MFK]").click(); await sleep(800);

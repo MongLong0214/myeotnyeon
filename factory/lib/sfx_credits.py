@@ -27,11 +27,20 @@ def credits_for(sfx_ids=None):
     return '' if not lines else '\n'.join([HEADER, *dict.fromkeys(lines), CHANGE]) + '\n'
 
 
+def append_credits(description, cues):
+    """description + credit block when the cues use any CC-BY SFX; the description unchanged otherwise."""
+    block = credits_for(used_ids(cues))
+    return description if not block else description.rstrip('\n') + '\n\n' + block
+
+
 def used_ids(cues):
     return [c['sfx'] for c in cues if c.get('sfx')]
 
 
 if __name__ == '__main__':
+    if len(sys.argv) == 3 and sys.argv[1] == '--append':  # --append cues.json; description on stdin
+        sys.stdout.write(append_credits(sys.stdin.read(), json.loads(Path(sys.argv[2]).read_text())))
+        sys.exit(0)
     arg = sys.argv[1] if len(sys.argv) > 1 else '--all'
     ids = None if arg == '--all' else used_ids(json.loads(Path(arg).read_text()))
     sys.stdout.write(credits_for(ids))
