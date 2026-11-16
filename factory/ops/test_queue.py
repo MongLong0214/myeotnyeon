@@ -90,6 +90,33 @@ class QueueTests(unittest.TestCase):
         # zero views counts as share 0, not a crash
         self.assertEqual(self.q.judge(rule, [low(0, 0)] * 3, now=now)['verdict'], 'stop')
 
+    def test_gaps_hold_leaves_slot_empty_and_notify_only_on_change(self):
+        now = dt.datetime(2026, 11, 16, 8, 0, tzinfo=self.q.KST)
+        row = lambda q, ch, st, at: dict(qid=q, channel=ch, video_id='v' + q, state=st, publish_at=at)
+        led = {'entries': [
+            row('q28', 'a', 'held', '2026-11-16T12:00:00+09:00'),       # held: private + unscheduled, covers nothing
+            row('q29', 'a', 'scheduled', '2026-11-16T19:00:00+09:00'),
+            row('q30', 'a', 'replaced', '2026-11-17T12:00:00+09:00'),
+            row('q31', 'a', 'scheduled', '2026-11-17T19:00:00+09:00'),
+            row('en1', 'b', 'scheduled', '2026-11-17T09:00:00+09:00')]}
+        gaps = self.q.find_gaps(self.q.registry(), led, now, 72)
+        got = [(k, t.strftime('%d %H:%M')) for k, t in gaps]
+        self.assertEqual(got, [('b', '16 09:00'), ('a', '16 12:00'), ('a', '17 12:00'), ('b', '18 09:00'), ('a', '18 12:00'), ('a', '18 19:00')])
+        self.assertNotIn(('a', '16 19:00'), got)
+        self.assertNotIn(('b', '17 09:00'), got)
+        # readback: a row whose video did not verify does not cover its slot
+        self.assertIn(('a', '16 19:00'), [(k, t.strftime('%d %H:%M')) for k, t in self.q.find_gaps(self.q.registry(), led, now, 72, ok_ids=set())])
+        self.q.GAPS_FILE = self.tmp / 'GAPS.txt'
+        self.q.GAPS_STATE = self.tmp / '.gaps_state.json'
+        sent = []
+        lines = self.q.gap_lines(gaps, self.q.registry())
+        self.assertTrue(self.q.notify_gaps(lines, now, sent.append))
+        self.assertFalse(self.q.notify_gaps(lines, now, sent.append))  # same set: no second message
+        self.assertTrue(self.q.notify_gaps(lines[1:], now, sent.append))  # set changed
+        self.assertEqual(len(sent), 2)
+        self.assertIn('16 12:00', sent[0])
+        self.assertIn('empty publish slots', (self.tmp / 'GAPS.txt').read_text())
+
 
 if __name__ == '__main__':
     unittest.main()

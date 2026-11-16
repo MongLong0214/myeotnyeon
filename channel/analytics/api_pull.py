@@ -21,3 +21,6 @@ for k,v in out.items(): print(k, 'ERR '+v['error'] if 'error' in v else f"rows={
 # After the pull: score videos that passed 48 h and rewrite factory/ops/learned.json (a failure here never fails the pull).
 try: subprocess.run([sys.executable,'factory/ops/learn.py','run'],timeout=900)
 except Exception as e: print('learn step failed:',type(e).__name__)
+# Empty-slot check: any publish slot in the next 72 h without a verified scheduled video -> GAPS.txt + one Buzz message per change.
+try: subprocess.run([sys.executable,'factory/ops/queue.py','gaps','--verify','--notify'],timeout=300)
+except Exception as e: print('gaps step failed:',type(e).__name__)
