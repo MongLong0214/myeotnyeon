@@ -18,6 +18,7 @@ def words(path):
     if M is None: M = next(Path('/Users/isaac/.cache/huggingface/hub/models--mlx-community--whisper-large-v3-turbo/snapshots').glob('*/weights.safetensors')).parent
     r = mlx_whisper.transcribe(str(path), path_or_hf_repo=str(M), language=intl.WL[L], word_timestamps=True, temperature=0, condition_on_previous_text=False, verbose=None)
     return [(w['word'], float(w['start'])) for s in r['segments'] for w in s.get('words', [])]
+HF = bool(c.get('hook_first') or c.get('cue_floor'))  # hook-first specs and specs with "cue_rules": 2 use the one-line / 0.8 s / onset-aligned cue rules
 subs = []; U = c['utterances']
 PH = {'', 'auto', 'todo', 'tbd', 'tbc', 'xxx', 'xx', '...', '\u2026', '?', '??', '???', '-', 'placeholder', 'lorem', 'fixme', 'null', 'none'}
 ph = [f"{u['id']} chunks {u['chunks']!r}" for u in U if isinstance(u.get('chunks'), str) or any(str(x).strip().lower() in PH for x in u.get('chunks') or [])]
@@ -75,28 +76,28 @@ if L != 'ko':  # en/ja: a phrase cue shorter than 0.8 s joins its neighbour of t
             subs[i]['end_s'] = round(min(subs[i]['start_s'] + MIN + .02, nxt), 3)
         i += 1
 else:  # ko: a cue shorter than 0.4 s (q049 "정답 C," 0.27 s, "이 내기를" 0.37 s) joins its shorter same-line neighbour; hook-first specs use the gate's 0.8 s floor
-    MIN = .8 if c.get('hook_first') else .4
+    MIN = .8 if HF else .4
     i = 0
     while i < len(subs):
         if subs[i]['end_s'] - subs[i]['start_s'] < MIN:
             nb = [j for j in (i - 1, i + 1) if 0 <= j < len(subs) and subs[j]['parent'] == subs[i]['parent']
                   and subs[j]['text'].count('\n') + subs[i]['text'].count('\n') < 1]
-            if c.get('hook_first'):  # one-line cues only (the gate's under-subtitle OCR and the 14-char rule): merge when the joined text fits one line
+            if HF:  # one-line cues only (the gate's under-subtitle OCR and the 14-char rule): merge when the joined text fits one line
                 nb = [j for j in nb if len(subs[i]['text']) + len(subs[j]['text']) + 1 <= 14]
             if nb:
                 j = min(nb, key=lambda j: subs[j]['end_s'] - subs[j]['start_s']); a, b = sorted((i, j))
-                t = subs[a]['text'] + (' ' if len(subs[a]['text']) + len(subs[b]['text']) < (15 if c.get('hook_first') else 16) else '\n') + subs[b]['text']
+                t = subs[a]['text'] + (' ' if len(subs[a]['text']) + len(subs[b]['text']) < (15 if HF else 16) else '\n') + subs[b]['text']
                 m = dict(subs[a], end_s=subs[b]['end_s'], text=t)
                 if subs[b].get('emphasis') and not m.get('emphasis'): m['emphasis'] = subs[b]['emphasis']
                 subs[a:b + 1] = [m]; i = a; continue
             nxt = subs[i + 1]['start_s'] if i + 1 < len(subs) else c['n'] / 30
             want = round(subs[i]['start_s'] + MIN + .02, 3)
-            if c.get('hook_first') and i + 1 < len(subs) and subs[i + 1]['parent'] == subs[i]['parent']:
+            if HF and i + 1 < len(subs) and subs[i + 1]['parent'] == subs[i]['parent']:
                 subs[i]['end_s'] = want; subs[i + 1]['start_s'] = max(subs[i + 1]['start_s'], want)  # same line: the next cue starts when this one ends
             else:
                 subs[i]['end_s'] = round(min(want, nxt), 3)
         i += 1
-if L == 'ko' and c.get('hook_first'):  # a cue that starts clearly after the voice onset it follows (a pause inside the line) starts at that onset
+if L == 'ko' and HF:  # a cue that starts clearly after the voice onset it follows (a pause inside the line) starts at that onset
     try:
         from factory.lib.captions import silences_from_audio
         ons = [e for s_, e in silences_from_audio(P / 'narration.wav', noise='-35dB', min_dur=0.15)]

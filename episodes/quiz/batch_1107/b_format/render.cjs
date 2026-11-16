@@ -9,10 +9,10 @@ const {execFileSync}=require('node:child_process');
 const kids=()=>{try{const rows=execFileSync('ps',['-A','-o','pid=,ppid=,command='],{encoding:'utf8'}).trim().split('\n').map(l=>{const m=l.trim().match(/^(\d+)\s+(\d+)\s+(.*)$/);return m&&{pid:+m[1],ppid:+m[2],cmd:m[3]};}).filter(Boolean);
  const out=[],q=[process.pid];while(q.length){const a=q.shift();for(const r of rows)if(r.ppid===a&&r.pid!==process.pid){out.push(r);q.push(r.pid);}}return out;}catch{return [];}};
 const stall=(why,frame)=>{console.error('RENDER STALLED at frame '+frame+' ('+why+')');for(const k of kids()){try{process.kill(k.pid,'SIGKILL');}catch{}}process.exit(6);};
-let lastFrame=-1,lastMove=Date.now(),sawBrowser=false,wd=null;
+let lastFrame=-1,lastMove=Date.now(),sawBrowser=false,wd=null,totalFrames=0; // totalFrames: once the last frame is rendered the browser exits while ffmpeg stitches the video; that is not a crash
 const STALL_MS=+process.env.B3_STALL_MS||90000,DELAY_MS=60000;
 const startWatchdog=()=>{lastMove=Date.now();wd=setInterval(()=>{const ks=kids(),hasB=ks.some(k=>/chrome-headless-shell|chromium\.sh/.test(k.cmd));
- if(hasB)sawBrowser=true;else if(sawBrowser)stall('browser process gone',lastFrame);
+ if(hasB)sawBrowser=true;else if(sawBrowser&&!(totalFrames&&lastFrame>=totalFrames-1))stall('browser process gone',lastFrame);
  if(Date.now()-lastMove>STALL_MS)stall('no progress '+Math.round((Date.now()-lastMove)/1000)+'s',lastFrame);},2000);};
 (async()=>{
  const [q,mode,list]=process.argv.slice(2),p=path.join(W,'upload/pkg',q+'_B'),c=JSON.parse(fs.readFileSync(path.join(p,'case.json')));
@@ -71,6 +71,7 @@ const startWatchdog=()=>{lastMove=Date.now();wd=setInterval(()=>{const ks=kids()
  if(mode==='stills'){const out=path.join(__dirname,'stills',q);fs.mkdirSync(out,{recursive:true});for(const frame of list.split(',').map(Number))await renderStill({...opts,composition,frame,output:path.join(out,`f${String(frame).padStart(4,'0')}.png`),imageFormat:'png'});fs.writeFileSync(path.join(out,'boxes.json'),JSON.stringify({actors,heads:headsF,textOv,cards:cardsF}));console.log('STILLS',list);return;}
  if(process.env.B3_TEST_HANG==='1'){startWatchdog();await new Promise(()=>{});}
  startWatchdog();
+ totalFrames=composition.durationInFrames;
  await renderMedia({...opts,composition,outputLocation:path.join(p,'video_muted.mp4'),codec:'h264',crf:16,pixelFormat:'yuv420p',colorSpace:'bt709',muted:true,concurrency:+process.env.B3_CONCURRENCY||2,onProgress:x=>{if(x.renderedFrames!==lastFrame){lastFrame=x.renderedFrames;lastMove=Date.now();}if(x.renderedFrames%150===0||x.progress===1)console.log(q,x.renderedFrames);}});
  clearInterval(wd);
  fs.writeFileSync(path.join(p,'hand_boxes.json'),JSON.stringify(hands));fs.writeFileSync(path.join(p,'actor_boxes.json'),JSON.stringify(actors));fs.writeFileSync(path.join(p,'head_boxes.json'),JSON.stringify(headsF));fs.writeFileSync(path.join(p,'text_overflow.json'),JSON.stringify(textOv));fs.writeFileSync(path.join(p,'card_boxes.json'),JSON.stringify(cardsF));
