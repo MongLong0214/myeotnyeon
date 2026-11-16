@@ -13,11 +13,11 @@ from PIL import Image
 
 V = sys.argv[1]
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, 'public', 'rp')
-os.makedirs(OUT, exist_ok=True)
 src = os.path.join(HERE, 'gen', V + '.png')
 SHEET_ONLY = len(sys.argv) > 2   # python split.py <img> <label>: matte + raw sheet only (variants that are not rigged)
 mk = {'label': sys.argv[2]} if SHEET_ONLY else json.load(open(os.path.join(HERE, 'marks', V + '.json')))
+OUT = os.path.join(HERE, 'public', mk.get('out', 'rp'))   # pose-library sheets go to public/rp_<pose>
+os.makedirs(OUT, exist_ok=True)
 rgb = np.array(Image.open(src).convert('RGB'))
 H, W = rgb.shape[:2]
 
@@ -28,6 +28,9 @@ if not os.path.exists(matte_p):
     m.save(matte_p)
 A = np.array(Image.open(matte_p).convert('L')).astype(np.float32) / 255
 A = np.where(A > .5, np.clip((A - .3) / .4, 0, 1), np.clip((A - .3) / .4, 0, 1))  # tighten the soft edge (grey bg halo)
+_n, _lab, _st, _ = cv2.connectedComponentsWithStats((A > .5).astype(np.uint8))
+if _n > 2:   # keep only the lion (largest blob); generated sheets sometimes add a prey animal
+    A *= cv2.dilate((_lab == 1 + np.argmax(_st[1:, cv2.CC_STAT_AREA])).astype(np.uint8), np.ones((15, 15), np.uint8)).astype(np.float32)
 
 def save_sheet():
     ys, xs = np.where(A > .01)
@@ -48,8 +51,26 @@ def poly(pts, feather=0):
 _bg = ((A < .5) * 255).astype(np.uint8)
 FUR = cv2.inpaint(rgb, _bg, 5, cv2.INPAINT_TELEA)
 
+def lab_match(img, region, ref):
+    """shift region's LAB mean/std onto the ref pixels' (neighbouring fur), so fills and pale patches stop standing out"""
+    L = cv2.cvtColor(img, cv2.COLOR_RGB2LAB).astype(np.float32)
+    r, f = region > .5, ref > .5
+    if r.sum() < 20 or f.sum() < 20:
+        return img
+    out = L.copy()
+    for c in range(3):
+        a, b = L[..., c][r], L[..., c][f]
+        out[..., c][r] = (a - a.mean()) / max(a.std(), 1) * b.std() + b.mean()
+    w = np.clip(region, 0, 1)[..., None]
+    return (cv2.cvtColor(np.clip(out, 0, 255).astype(np.uint8), cv2.COLOR_LAB2RGB) * w + img * (1 - w)).astype(np.uint8)
+
+def ring(m, r=25):
+    """fur just around a region (inside the lion, outside the region)"""
+    return (cv2.dilate((m > .5).astype(np.uint8), np.ones((r, r), np.uint8)) > 0) & (m <= .5) & (A > .9)
+
 def fill(img, hole):
-    return cv2.inpaint(FUR, (hole > .5).astype(np.uint8) * 255, 9, cv2.INPAINT_TELEA)
+    out = cv2.inpaint(FUR, (hole > .5).astype(np.uint8) * 255, 9, cv2.INPAINT_TELEA)
+    return lab_match(out, hole, ring(hole).astype(np.float32))
 
 def save(name, rgbx, a, pad=24, box=None):
     if box:
@@ -61,6 +82,24 @@ def save(name, rgbx, a, pad=24, box=None):
     rgba = np.dstack([rgbx, np.clip(a * 255, 0, 255).astype(np.uint8)])[y0:y1, x0:x1]
     Image.fromarray(rgba).save(os.path.join(OUT, name + '.png'))
     return dict(x=int(x0), y=int(y0), w=int(x1 - x0), h=int(y1 - y0))
+
+if 'cut' not in mk:
+    if mk.get('ref'):   # pose sheet: transfer the reference sheet's coat colour (LAB mean/std) onto this lion, so cuts between poses do not flash
+        R0 = np.array(Image.open(os.path.join(HERE, 'gen', mk['ref'] + '.png')).convert('RGB'))
+        A0 = np.array(Image.open(os.path.join(HERE, 'gen', mk['ref'] + '_matte.png')).convert('L')) > 200
+        L0, L1 = cv2.cvtColor(R0, cv2.COLOR_RGB2LAB).astype(np.float32), cv2.cvtColor(rgb, cv2.COLOR_RGB2LAB).astype(np.float32)
+        r = A > .5
+        for c in range(3):
+            a, b = L1[..., c][r], L0[..., c][A0]
+            L1[..., c] = np.where(r, (L1[..., c] - a.mean()) / max(a.std(), 1) * b.std() + b.mean(), L1[..., c])
+        rgb = cv2.cvtColor(np.clip(L1, 0, 255).astype(np.uint8), cv2.COLOR_LAB2RGB)
+        Image.fromarray(rgb).save(os.path.join(HERE, 'gen', V + '_matched.png'))
+    bl = dict(name='body', file='body.png', bones=['body', 'head'] + ['tail%d' % i for i in range(len(mk['tail']) - 1)], **save('body', rgb, A))
+    scale = mk.get('scale') or 390 / np.hypot(mk['SH'][0] - mk['HP'][0], mk['SH'][1] - mk['HP'][1])
+    mid = (mk['SH'][0] + mk['HP'][0]) / 2
+    json.dump(dict(W=W, H=H, scale=float(scale), ox=float(mid + 20 / scale), oy=float(mk['ground']), HP=mk['HP'], SH=mk['SH'], NB=mk['NB'],
+                   nose=mk['nose'], jaw=mk['nose'], tail=mk['tail'], legs={}, layers=[bl]), open(os.path.join(OUT, 'manifest.json'), 'w'), indent=1)
+    print('pose layer', bl, 'scale', round(float(scale), 3)); sys.exit(0)
 
 cut = {k: poly(v, 2.5) for k, v in mk['cut'].items()}   # feathered: a cut edge that lies inside the body never reads as a seam
 near = np.maximum(cut['nf'], cut['nh'])
@@ -105,9 +144,14 @@ for k in ['ff', 'fh', 'body', 'nh', 'nf']:
         layers.append(dict(name=k, file=k + '.png', bones=bones, **box))
     elif k[0] == 'f':  # far leg partly behind the near leg: fill the hidden part from its own fur
         hid = poly(mk['hidden'][k]) if k in mk.get('hidden', {}) else np.zeros((H, W), np.float32)
-        layers.append(dict(name=k, file=k + '.png', bones=bones, **save(k, fill(rgb, hid), np.maximum(leg_alpha(k), hid))))
+        la = np.maximum(leg_alpha(k), hid)
+        src = fill(rgb, hid)
+        if k in mk.get('match', []):   # pale leg: LAB-match the whole leg to the near legs' fur
+            src = lab_match(src, la, np.maximum(cut['nf'], cut['nh']) * (A > .9))
+        layers.append(dict(name=k, file=k + '.png', bones=bones, **save(k, src, la)))
     else:
         layers.append(dict(name=k, file=k + '.png', bones=bones, **save(k, rgb, leg_alpha(k))))
+
 
 g = mk['ground']
 scale = 390 / np.hypot(mk['SH'][0] - mk['HP'][0], mk['SH'][1] - mk['HP'][1])

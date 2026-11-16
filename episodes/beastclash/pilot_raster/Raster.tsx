@@ -85,9 +85,9 @@ const VS=`#version 300 es
 in vec2 aP;in vec2 aU;uniform vec4 uX;uniform vec2 uS;out vec2 vU;
 void main(){vec2 s=vec2(uX.x+uX.z*aP.x,uX.y+uX.w*aP.y);gl_Position=vec4(s.x/uS.x*2.-1.,1.-s.y/uS.y*2.,0,1);vU=aU;}`;
 const FS=`#version 300 es
-precision highp float;in vec2 vU;uniform sampler2D uT;uniform float uK;out vec4 o;
-void main(){vec4 c=texture(uT,vU);o=vec4(c.rgb*uK,c.a);}`;
-export type Inst={x:number;y:number;s:number;p:PA;t:number;flip?:boolean;mode?:'lbs'|'rigid';swap?:boolean;debug?:boolean};
+precision highp float;in vec2 vU;uniform sampler2D uT;uniform float uK;uniform float uA;out vec4 o;
+void main(){vec4 c=texture(uT,vU);o=vec4(c.rgb*uK,c.a)*uA;}`;
+export type Inst={x:number;y:number;s:number;p:PA;t:number;flip?:boolean;mode?:'lbs'|'rigid';swap?:boolean;debug?:boolean;alpha?:number;smear?:[number,number,number]};   // smear = [dx,dy,copies]: motion-blur trail behind the pose
 export {REST};
 type GLS={gl:WebGL2RenderingContext;pr:WebGLProgram;tex:Record<string,WebGLTexture>;meshes:{L:Layer;M:Mesh;ib:WebGLBuffer;pb:WebGLBuffer;ub:WebGLBuffer;out:Float32Array}[]};
 
@@ -117,15 +117,16 @@ export const RasterLions:React.FC<{dir:string;w:number;h:number;inst:Inst[]}>=({
  useLayoutEffect(()=>{if(!st)return;const {S:{gl,pr,tex,meshes},m}=st;
   gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.useProgram(pr);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
   const aP=gl.getAttribLocation(pr,'aP'),aU=gl.getAttribLocation(pr,'aU');
-  for(const I of inst){const X=poseBones(m,I.p,I.t);
+  for(const I0 of inst){const X=poseBones(m,I0.p,I0.t),[sx,sy,sn]=I0.smear??[0,0,1];
+   for(let ci=sn-1;ci>=0;ci--){const u=sn>1?ci/(sn-1):0,I={...I0,x:I0.x-sx*u,y:I0.y-sy*u},al=(I0.alpha??1)*(ci===0?1:.4*(1-u));
    for(const g of meshes){const f=I.swap&&g.L.bones.includes('head')&&tex[g.L.file.replace('.png','_roar.png')]?g.L.file.replace('.png','_roar.png'):g.L.file;if(!tex[f])continue;
     skin(g.M,X,g.out,I.mode??'lbs');
     gl.bindBuffer(gl.ARRAY_BUFFER,g.pb);gl.bufferData(gl.ARRAY_BUFFER,g.out,gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(aP);gl.vertexAttribPointer(aP,2,gl.FLOAT,false,0,0);
     gl.bindBuffer(gl.ARRAY_BUFFER,g.ub);gl.enableVertexAttribArray(aU);gl.vertexAttribPointer(aU,2,gl.FLOAT,false,0,0);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,g.ib);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex[f]);
     gl.uniform4f(gl.getUniformLocation(pr,'uX'),I.x,I.y,(I.flip?-1:1)*I.s,I.s);gl.uniform2f(gl.getUniformLocation(pr,'uS'),w,h);
-    gl.uniform1f(gl.getUniformLocation(pr,'uK'),g.L.name.startsWith('f')?.78:1);
-    gl.drawElements(gl.TRIANGLES,g.M.idx.length,gl.UNSIGNED_SHORT,0);}}
+    gl.uniform1f(gl.getUniformLocation(pr,'uK'),g.L.name.startsWith('f')?.78:1);gl.uniform1f(gl.getUniformLocation(pr,'uA'),al);
+    gl.drawElements(gl.TRIANGLES,g.M.idx.length,gl.UNSIGNED_SHORT,0);}}}
   const c2=dbg.current?.getContext('2d');if(c2){c2.clearRect(0,0,w,h);const B=restBones(m);
    for(const I of inst){if(!I.debug)continue;const X=poseBones(m,I.p,I.t),S=(v:Pt):Pt=>[I.x+(I.flip?-1:1)*I.s*v[0],I.y+I.s*v[1]];
     for(const [k,b] of Object.entries(B)){const x=X[k];if(!x)continue;const a=S(ap(x,b.a)),e=S(ap(x,b.b));c2.strokeStyle=k[0]==='n'?'#0c0':k[0]==='f'?'#06f':'#f0f';c2.lineWidth=3;c2.beginPath();c2.moveTo(a[0],a[1]);c2.lineTo(e[0],e[1]);c2.stroke();c2.fillStyle='#000';c2.fillRect(a[0]-3,a[1]-3,6,6);c2.fillText(k,e[0]+3,e[1]);}}}

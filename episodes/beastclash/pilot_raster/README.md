@@ -96,3 +96,47 @@ Rejected:
 
 **Motion**
 - The animation is a flat puppet: muscles do not slide and the body does not turn. A photographic texture makes this more noticeable than flat cartoon art does.
+
+## Experiment 2: pose library
+
+This replaces stretching one sheet across all poses.
+
+### Generation
+
+- **`poses.sh`, round 1:** the full identity text followed by the pose. The identity held, but the pose barely changed.
+- **img2img from the reference sheet at init strength 0.2:** the identity was perfect and the pose did not change at all.
+- **`poses2.sh`, round 2:** the action words first, then the identity. This finally produced the poses: a real crouch, a reared lunge with forelegs up, a cowering hurt pose.
+- **Mirroring:** left-facing sheets are mirrored to face right (`*_m.png`).
+- **No 3/4 view:** two seeds never produced a 3/4 view.
+
+### Identity, measured by `ident.py` against `a_seed_1`
+
+| Sheet | dE coat, raw | dE mane, raw | dE coat after LAB transfer | dE mane after LAB transfer |
+|---|---|---|---|---|
+| stalk r2 s3 | 5.6 | 2.1 | 3.0 | 4.7 |
+| lunge r2 s3 | 2.0 | 9.2 | 1.8 | 6.6 |
+| roar t s2 (mirrored) | 10.7 | 3.3 | 1.6 | 3.8 |
+| hurt r2 s4 (mirrored) | 9.2 | 4.5 | 1.9 | 3.6 |
+
+- Raw coat dE across round-1 sheets was 9.5–11.7, which is visible. The LAB transfer in `split.py` (`ref`) brings the coat to 3 or below.
+- Mane share of the silhouette ranges from 17% to 34% across sheets against 25% on the reference: the mane shape drifts.
+- Lunge sheets have a gold, not black, mane. Colour transfer cannot fix that: it is structural identity drift.
+- The landmark ratios (head length and tail length over hip–shoulder distance) are dominated by pose foreshortening, so they are not usable as an identity score across poses.
+- Pose sheets are scaled by head length (NB to nose = 286 rig units). Sizes still differ by about 10–20% between poses (roar reads smaller than lunge).
+
+### Rig
+
+- Each pose sheet is one mesh with body, head and tail bones (`split.py` pose mode, `public/rp_<pose>/`).
+- Inside a beat, only breathing, head turn and tail move.
+- Beats cut on anticipation → strike → impact → recoil.
+- Each cut is a 2-frame crossfade plus a 6-copy motion trail behind the new pose (the `smear` field on `Inst`). It reads as fast motion, not a jump cut.
+- The impact has a 5-frame screen shake.
+
+### Fixes and results
+
+- **Pale far fore leg:** fixed by LAB mean/std matching to the near legs' fur (`match`). Every inpaint fill is also LAB-matched to the ring of fur around it.
+- **Rendering:** about 265 ms/frame at 1080². Two full renders of the 90-frame beat were identical (0/90 frames differ).
+- **Expressions:** SDXL-inpaint (CreativeML OpenRAIL++-M) was not run. Its use restrictions (no harmful or illegal use and so on) do not conflict with this channel, so it is acceptable. It was not needed because the action-first pose sheets already carry the roar, snarl and hurt faces. The cost would have been diffusers, torch and about 7 GB of weights.
+- **Outputs:**
+  - `out/compare_poses.png` (CMP2): SVG v3 vs the pose library
+  - `out/beat_raster.mp4` and `out/beat_svg.mp4` (BEAT, BEATSVG): the lunge-and-hit beat
