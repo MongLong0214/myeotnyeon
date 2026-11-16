@@ -367,7 +367,7 @@ const Prompt:React.FC<{c:Case;t:number;dur:number;line:Line}>=({c,t,line})=>{
 const Insert:React.FC<{c:Case;r:Side;p:PX;t:number;f:number;u:number;face?:Side}>=({c,r,p,t,f,u,face})=>{if(c.mask)return null;const k=pop(u*3),left=r==='b';
  return <div style={{position:'absolute',left:left?36:1080-36-440,top:1530,width:440,height:360,zIndex:26,transform:`scale(${.4+.6*k}) rotate(${left?-3:3}deg)`,transformOrigin:left?'0% 100%':'100% 100%'}}>
   <svg width={440} height={360} style={{position:'absolute',overflow:'hidden',borderRadius:8}}><Cutaway kind={kindOf(c,r)} p={p} t={t} f={f} fx={{expr:'shock',k:1,sweat:1,spray:.7,twitch:f%4<1?1:0}} flip={(face??r)==='b'} shake={8} W={440} H={360} zoom={(CUT_ZOOM[kindOf(c,r)]??2.4)*.42}/></svg></div>;};
-const Ecu:React.FC<{c:Case;r:Side;p:PX;t:number;f:number;u:number;face?:Side;win:boolean;vi?:number;hitter?:boolean}>=({c,r,p,t,f,u,face,win,vi=0,hitter})=>c.mask?null:
+const Ecu:React.FC<{c:Case;r:Side;p:PX;t:number;f:number;u:number;face?:Side;win:boolean;vi?:number;hitter?:boolean}>=({c,r,p,t,f,u,face,win,vi=0,hitter})=>c.mask?<div style={{position:'absolute',left:0,top:0,width:1080,height:1920,zIndex:26,background:'#000'}}/>:
  <div style={{position:'absolute',left:0,top:0,width:1080,height:1920,zIndex:26}}><svg width={1080} height={1920}>{(()=>{const k=kindOf(c,r),fl=(face??r)==='b',Z=GEO[k].sc*ECU_Z*[1,1.4,.75][vi%3]*(1+.01*u),h=headPos(k,p,t),j=u<3?(u%2?14:-14):(f%2?4:-4);
   return <g><rect width={1080} height={1920} fill={["#F6E7B4","#BFE3F7","#F7C6D9"][vi%3]}/>{Array.from({length:24*14}).map((_,i)=>{const x=i%14,y=Math.floor(i/14),d=Math.hypot(x-7,y-12)/14;return <circle key={i} cx={x*80+(y%2)*40} cy={y*80} r={3+9*d*d} fill="#E4CF8E"/>;})}
    <ExtremeAnimal kind={k} x={540+j-(fl?-1:1)*h[0]*Z} y={[880,1040,760][vi%3]-h[1]*Z} s={Z} flip={fl} p={p} t={t} art fx={hitter?{expr:'smug',k:1,boil:true}:u<3?{expr:'shock',k:1.25,sweat:1,spray:1,twitch:1}:{expr:win?'cry':'dazed',k:1,sweat:1,twitch:f%3<1?1:0,boil:true}}/>
@@ -424,7 +424,7 @@ const shotState=(c:Case,s:Shot,T:number,D:number,d0:Dist,rt?:number):St=>{   // 
  // retreat: the winner (o) lands a finisher ground slam, the loser (w) is blown back, then turns and trudges off
  const sl=CH.retreat.slam,ld=CH.retreat.land,an=kf(T,[[0,0],[5,1]]),up=kf(T,[[4,0],[sl-2,1],[sl,0]]),bl=clamp01((T-sl)/(ld-sl)),walk=clamp01((T-ld-4)/Math.max(1,D-ld-4));
  const X4=x4(c),run=X4?clamp01((T-ld-2)/Math.max(1,D-ld-2)):0;   // engine 4 (coordinator 11-16: 13.5 s read static): the loser runs off frame, the winner struts after it
- d[w]=d0[w]+90*(V?outBack(bl,1.6):1-(1-bl)*(1-bl))+(X4?260*run*run:60*walk);if(X4)d[o]=d0[o]-150*ease(run);const ix=posOf(c,o,d0[o]-GEO[kindOf(c,o)].reach*GEO[kindOf(c,o)].sc*.8);
+ d[w]=d0[w]+90*(V?outBack(bl,1.6):1-(1-bl)*(1-bl))+(X4?120*run*run:60*walk);if(X4)d[o]=d0[o]-150*ease(run);const ix=posOf(c,o,d0[o]-GEO[kindOf(c,o)].reach*GEO[kindOf(c,o)].sc*.8);
  const po=T<sl?pose('idle','roar',up,{crouch:.5*an*(1-up),rear:up}):pose('roar','win',clamp01((T-sl-10)/10),{strike:Math.exp(-(T-sl)/6),jaw:.6+.4*Math.abs(Math.sin(T*.3)),rear:.5*clamp01((T-sl-8)/10)});
  const pw=T<sl?pose('tired','dodge',up):T<ld?pose('hit'):X4?pose('charge',undefined,0,{stride:1,sweat:1}):pose('tired',undefined,0,{stride:.4});
  const po2=X4&&T>=ld+2?pose('charge','win',.4,{stride:clamp01(run*3),jaw:.5+.4*Math.abs(Math.sin(T*.35))}):null;
@@ -479,7 +479,7 @@ const Clash:React.FC<{c:Case;s:Shot;t:number;dur:number;seed:number;d0:Dist;dm0?
  // whole shot: [x spread, far-animal rise, near scale, far scale]. The far animal stands higher up the ground plane and apart from the
  // near one (never overlapping its head), so no layout shares the opening's side-by-side read. near = the caption animal (chase/low),
  // the receiver (dive, 'stacked': the attacker looms above and behind), the winner (diag), or the loser in the retreat.
- const L4:Record<string,[number,number,number,number]>={chase:[1.08,300,1.5,.85],low:[1.05,380,1.45,.95],dive:[.8,460,1.45,1.2],diag:[1.15,300,1.3,1.05]};
+ const L4:Record<string,[number,number,number,number]>={chase:[1,340,1.4,1.25],low:[1.05,380,1.45,.95],dive:[.8,460,1.45,1.2],diag:[.8,300,1.35,1.25]};
  const nearOf:Side=comp==='dive'?o:comp==='diag'?(s.s==='retreat'?w:o):near;
  const st4=(q:Side,xx:number,yy:number):[number,number,number]=>{const [k,up,sn,sf]=L4[comp];return [ms+(xx-ms)*k,yy+(q===nearOf?0:up),q===nearOf?sn:sf];};
  const stg=(q:Side,xx:number,yy:number):[number,number,number]=>X4c&&L4[comp]?st4(q,xx,yy):comp==='chase'?(X4c?[ms+(xx-ms)*.72,yy+(q===near?0:260),q===near?1.5:.95]:q===near?[xx,yy,1.35]:[xx,yy+380,.72])
@@ -495,7 +495,7 @@ const Clash:React.FC<{c:Case;s:Shot;t:number;dur:number;seed:number;d0:Dist;dm0?
  const fl0=V&&!(x4(c)&&s.tank)?flashesOf(s,dur)[0]:undefined,look0=V?lookOf(4+2*gi+bi+(fl0!==undefined&&t>=fl0?1:0)+(x4(c)&&s.s==='retreat'&&A>=CH.retreat.land+14?3:0)):undefined,look=comp==='low'?{tone:'#FFF1C9',rx:-20,rz:look0?.rz??0}:look0,tg=look&&(look.rx||look.rz)?.93:1;   // a new angle after the impact frames;   // gi = clash line index in the film (Film root)
  const hb=():Box=>{const A=HS('a'),Bh=HS('b');return [Math.min(A[0],Bh[0])-230,Math.min(A[1],Bh[1])-230,Math.max(A[0],Bh[0])+230,Math.max(A[1],Bh[1])+200];};
  const flee=X4c&&s.s==='retreat',bxC=(q:Side)=>{const dd=Math.min(st.d[q],d0[q]+140),g=stg(q,posOf(c,q,dd),0);return boxOf(c,q,g[0],g[1],undefined,0,g[2]);};
- const cam3=V?(comp==='ecu'?fitBoxes([hb()],3.4,760,tg):solo?fitBoxes([bx(rs),bxA(rs)],2.4,820,tg):flee?fitBoxes([bx(o),bxA(o),bx(w),bxA(w)],3.2,A<CH.retreat.land+14?900:560,tg):fitBoxes(X4c&&(comp==='chase'||comp==='low'||comp==='diag')?[bx('a'),bx('b'),bxA('a'),bxA('b')]:[bx('a'),bx('b'),bxA('a'),bxA('b'),bxB('a'),bxB('b')],comp==='two'?2:X4c?3.2:2.6,X4c?(({chase:560,low:1000,dive:760,diag:900} as Record<string,number>)[comp]??820):comp==='low'?620:820,tg)):null as unknown as Cam;
+ const cam3=V?(comp==='ecu'?fitBoxes([hb()],3.4,760,tg):solo?fitBoxes([bx(rs),bxA(rs)],2.4,820,tg):flee?fitBoxes([bx(o),bxA(o),bx(w),bxA(w)],3.2,A<CH.retreat.land+14?900:420,tg):fitBoxes(X4c&&(comp==='chase'||comp==='low'||comp==='diag')?[bx('a'),bx('b'),bxA('a'),bxA('b')]:[bx('a'),bx('b'),bxA('a'),bxA('b'),bxB('a'),bxB('b')],comp==='two'?2:X4c?3.2:2.6,X4c?(({chase:560,low:1000,dive:760,diag:900} as Record<string,number>)[comp]??820):comp==='low'?620:820,tg)):null as unknown as Cam;
  const cam=V?cam3:k==='close'?at([H(r)[0]+fd*20,H(r)[1]+50],540,900,Math.min(2.6,soloZ(kindOf(c,r))*1.25)*push*Math.min(sn,1.1)):k==='low'?soloCam(c,r,H(r),fd,950,push*Math.min(sn,1.1)):fitCam(c,x('a'),x('b'),H('a'),H('b'),1040,1.55,push*sn,.12);   // v3: more room behind each body (art v3 bodies are fuller; a blown-back animal stays in frame)
  let imp:Imp=null;
  const ecuOn=(h:number)=>{const v=hitsOn(s,dur).find(q=>q[0]===h)?.[1];return X4c&&!s.tank&&!!v&&XK.has(kindOf(c,v));};   // 3 ECUs a film (coordinator 11-16): opening hit, the clean impact, the finisher; the tank counter gets neither ECU nor flash
@@ -624,7 +624,7 @@ const VerdictRam:React.FC<{c:Case;t:number;dur:number;g:number}>=({c,t:t0,dur,g}
  const xw=posOf(c,w,90-110*ease(ln)+(t>=hit?-30*fo:0)),hw=headAt(c,w,xw,pw,t+5);
  const bl0=boxOf(c,l,0,0),mx=hw[0]+dw*40,my=hw[1];
  const xl0=mx-(dw>0?bl0[0]:bl0[2])-dw*20,xl=xl0+dw*1500*fl*fl,yl=fl>0?1700*fl-1100*fl*fl:0,tl=-dw*560*fl;
- const look=lookOf(g),tg=look.rx||look.rz?.93:1,bw=boxOf(c,w,xw,0,undefined,0),cam=fitBoxes([[mx-460,my-380,mx+460,my+300]],3,760,tg);   // a declared ECU line: tight on the ram (not the opening's two-shot)
+ const look=lookOf(g),tg=look.rx||look.rz?.93:1,bw=boxOf(c,w,xw,0,undefined,0),cam=fitBoxes([[mx-340,my-300,mx+340,my+240]],3.4,700,tg);   // a declared ECU line: tight on the ram (not the opening's two-shot)
  const xfl:XFx=t<hit?{expr:'shock',k:1.1,sweat:1,twitch:f%4<1?1:0}:{expr:'cry',k:1,sweat:1,flat:paperFlat(t0,hit,4,12)*.6,twitch:f%3<1?1:0};
  return <AbsoluteFill><World c={c} cam={cam} look={look} sk={shakeAt(t0,f,S,dw)}>
   <B c={c} r={l} x={xl} y={yl} p={pose('hit','tired',.5,{sweat:1})} t={t} tilt={tl} xf={xfl} fx={{dmg:.6,expr:'hurt'}}/>
