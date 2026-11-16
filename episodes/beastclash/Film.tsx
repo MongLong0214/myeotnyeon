@@ -368,9 +368,9 @@ const Insert:React.FC<{c:Case;r:Side;p:PX;t:number;f:number;u:number;face?:Side}
  return <div style={{position:'absolute',left:left?36:1080-36-440,top:1530,width:440,height:360,zIndex:26,transform:`scale(${.4+.6*k}) rotate(${left?-3:3}deg)`,transformOrigin:left?'0% 100%':'100% 100%'}}>
   <svg width={440} height={360} style={{position:'absolute',overflow:'hidden',borderRadius:8}}><Cutaway kind={kindOf(c,r)} p={p} t={t} f={f} fx={{expr:'shock',k:1,sweat:1,spray:.7,twitch:f%4<1?1:0}} flip={(face??r)==='b'} shake={8} W={440} H={360} zoom={(CUT_ZOOM[kindOf(c,r)]??2.4)*.42}/></svg></div>;};
 const Ecu:React.FC<{c:Case;r:Side;p:PX;t:number;f:number;u:number;face?:Side;win:boolean;vi?:number;hitter?:boolean}>=({c,r,p,t,f,u,face,win,vi=0,hitter})=>c.mask?<div style={{position:'absolute',left:0,top:0,width:1080,height:1920,zIndex:26,background:'#000'}}/>:
- <div style={{position:'absolute',left:0,top:0,width:1080,height:1920,zIndex:26}}><svg width={1080} height={1920}>{(()=>{const k=kindOf(c,r),fl=(face??r)==='b',Z=GEO[k].sc*ECU_Z*[1,1.4,.75][vi%3]*(1+.01*u),h=headPos(k,p,t),j=u<3?(u%2?14:-14):(f%2?4:-4);
+ <div style={{position:'absolute',left:0,top:0,width:1080,height:1920,zIndex:26}}><svg width={1080} height={1920}>{(()=>{const k=kindOf(c,r),fl=(face??r)==='b',Z=GEO[k].sc*ECU_Z*[1,1.15,.8][vi%3]*(1+.01*u),h=headPos(k,p,t),j=u<3?(u%2?14:-14):(f%2?4:-4);
   return <g><rect width={1080} height={1920} fill={["#F6E7B4","#BFE3F7","#F7C6D9"][vi%3]}/>{Array.from({length:24*14}).map((_,i)=>{const x=i%14,y=Math.floor(i/14),d=Math.hypot(x-7,y-12)/14;return <circle key={i} cx={x*80+(y%2)*40} cy={y*80} r={3+9*d*d} fill="#E4CF8E"/>;})}
-   <ExtremeAnimal kind={k} x={540+j-(fl?-1:1)*h[0]*Z} y={[880,1040,760][vi%3]-h[1]*Z} s={Z} flip={fl} p={p} t={t} art fx={hitter?{expr:'smug',k:1,boil:true}:u<3?{expr:'shock',k:1.25,sweat:1,spray:1,twitch:1}:{expr:win?'cry':'dazed',k:1,sweat:1,twitch:f%3<1?1:0,boil:true}}/>
+   <ExtremeAnimal kind={k} x={540+j-(fl?-1:1)*h[0]*Z} y={[720,780,660][vi%3]-h[1]*Z} s={Z} flip={fl} p={p} t={t} art fx={hitter?{expr:'smug',k:1,boil:true}:u<3?{expr:'shock',k:1.25,sweat:1,spray:1,twitch:1}:{expr:win?'cry':'dazed',k:1,sweat:1,twitch:f%3<1?1:0,boil:true}}/>
    <rect width={1080} height={1920} fill="none" stroke={INK} strokeWidth={26}/></g>;})()}</svg></div>;
 const hardX=(c:Case,r:Side):XFx=>NO_RAGE.has(kindOf(c,r))?{expr:'deadpan',k:1}:rage(c,r);   // wind-up face (hippo: deadpan, its rage brow reads as a hat)
 // impact word centre: above the animals' boxes (screen), else below them, else the top band
@@ -479,7 +479,7 @@ const Clash:React.FC<{c:Case;s:Shot;t:number;dur:number;seed:number;d0:Dist;dm0?
  // whole shot: [x spread, far-animal rise, near scale, far scale]. The far animal stands higher up the ground plane and apart from the
  // near one (never overlapping its head), so no layout shares the opening's side-by-side read. near = the caption animal (chase/low),
  // the receiver (dive, 'stacked': the attacker looms above and behind), the winner (diag), or the loser in the retreat.
- const L4:Record<string,[number,number,number,number]>={chase:[1,340,1.4,1.25],low:[1.05,380,1.45,.95],dive:[.8,460,1.45,1.2],diag:[.8,300,1.35,1.25]};
+ const L4:Record<string,[number,number,number,number]>={chase:[1,340,1.4,1.25],low:[1.05,380,1.45,.95],dive:[.8,460,1.45,1.2],diag:[1,300,1.35,1.25]};
  const nearOf:Side=comp==='dive'?o:comp==='diag'?(s.s==='retreat'?w:o):near;
  const st4=(q:Side,xx:number,yy:number):[number,number,number]=>{const [k,up,sn,sf]=L4[comp];return [ms+(xx-ms)*k,yy+(q===nearOf?0:up),q===nearOf?sn:sf];};
  const stg=(q:Side,xx:number,yy:number):[number,number,number]=>X4c&&L4[comp]?st4(q,xx,yy):comp==='chase'?(X4c?[ms+(xx-ms)*.72,yy+(q===near?0:260),q===near?1.5:.95]:q===near?[xx,yy,1.35]:[xx,yy+380,.72])
