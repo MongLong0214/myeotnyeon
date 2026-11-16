@@ -267,7 +267,7 @@ const FaceOff3:React.FC<{c:Case;t:number;dur:number;title:number;line:string}>=(
  if(solo)x[sub]=posOf(c,sub,64+180*(1-run));
  const look=lookOf(t0<0||t0<a2?0:solo?1:t0>=h2?2:3),   // after contact 2 a new angle: the impact frames split the shot and the halves must differ
 tg=look.rx||look.rz?.93:1;
- const P3=!solo&&t0>=a3,yl=(r:Side)=>P3&&r===l&&!x4(c)?GEO[kindOf(c,l)].top*GEO[kindOf(c,l)].sc*.28:0,sl=(r:Side)=>P3&&x4(c)?(r===w?1.25:.85):1;   // engine 4: both feet on the ground, near/far by size
+ const P3=!solo&&t0>=a3,yl=(r:Side)=>P3&&r===l&&!x4(c)?GEO[kindOf(c,l)].top*GEO[kindOf(c,l)].sc*.28:0,big3=P3&&x4(c)?(cueSubj(c,f,line)??w):w,sl=(r:Side)=>P3&&x4(c)?(r===big3?1.25:.85):1;   // the caption animal is the big one   // engine 4: both feet on the ground, near/far by size
  if(P3&&!x4(c)){const m=(x.a+x.b)/2;x.a=m+(x.a-m)*.1-40;x.b=m+(x.b-m)*.1+40;}
  const cam=solo?fitBoxes([boxOf(c,sub,x[sub],0,undefined,0)],2.4,820,tg):fitBoxes([boxOf(c,'a',x.a,yl('a'),undefined,P('a').rear,sl('a')),boxOf(c,'b',x.b,yl('b'),undefined,P('b').rear,sl('b'))],x4(c)?2.5:2,P3&&x4(c)?1080:820,tg);
  const ha=headAt(c,'a',x.a,pose('idle'),0),hb=headAt(c,'b',x.b,pose('idle'),0),iy=(ha[1]+hb[1])/2,cx=(x.a+x.b)/2+(GEO[c.a].reach*GEO[c.a].sc-GEO[c.b].reach*GEO[c.b].sc)/2;
@@ -375,7 +375,7 @@ const Ecu:React.FC<{c:Case;r:Side;p:PX;t:number;f:number;u:number;face?:Side;win
 const hardX=(c:Case,r:Side):XFx=>NO_RAGE.has(kindOf(c,r))?{expr:'deadpan',k:1}:rage(c,r);   // wind-up face (hippo: deadpan, its rage brow reads as a hat)
 // impact word centre: above the animals' boxes (screen), else below them, else the top band
 const wordY=(cam:Cam,bs:Box[])=>{const top=cam.sy+(Math.min(...bs.map(q=>q[1]))-cam.fy)*cam.z*1.03,bot=cam.sy+(Math.max(...bs.map(q=>q[3]))-cam.fy)*cam.z*1.03;
- return top-170>=330?top-170:bot+150<=1240?bot+150:320;};
+ return top-170>=330?top-170:bot+150<=1040?bot+150:320;};   // never down on the caption band (bc009 12.5 s)
 // ---------------- clash ----------------
 type Dist={a:number;b:number};
 type St={d:Dist;y?:Partial<Dist>;p:{a:PX;b:PX};sq?:Partial<Dist>;tilt?:Partial<Dist>;ghost?:{a?:Pt;b?:Pt};face?:{a?:Side;b?:Side};front:Side;fx?:React.ReactNode;word?:React.ReactNode;emote?:[string,Side];snap?:number;pre?:number;sh?:number;imp?:number;impAt?:Pt;big?:boolean;victim?:Side};
