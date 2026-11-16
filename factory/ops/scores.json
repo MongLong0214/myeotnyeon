@@ -1,0 +1,446 @@
+{
+ "rows": [
+  {
+   "video_id": "1niGnkTw6BA",
+   "channel": "myeotnyeon",
+   "qid": "q006",
+   "publish_at": "2026-10-27T19:00:00+09:00",
+   "scored_at": "2026-11-16T11:55:03+09:00",
+   "views_public": 1233,
+   "length_s": 40,
+   "features": {
+    "hook": null,
+    "first_frame": null,
+    "category": null,
+    "hook_has_number": null
+   },
+   "analytics": "ok",
+   "views_48h": 1224,
+   "engaged_views_48h": 449,
+   "engaged_share": 0.3668,
+   "avg_view_pct": 86.73,
+   "likes_per_1k": 4.08,
+   "retention": {
+    "25": 0.9577,
+    "50": 0.8419,
+    "75": 0.7372
+   }
+  },
+  {
+   "video_id": "E4zk6oCIbjA",
+   "channel": "myeotnyeon",
+   "qid": "q007",
+   "publish_at": "2026-10-28T19:00:00+09:00",
+   "scored_at": "2026-11-16T11:55:03+09:00",
+   "views_public": 1218,
+   "length_s": 35,
+   "features": {
+    "hook": null,
+    "first_frame": null,
+    "category": null,
+    "hook_has_number": null
+   },
+   "analytics": "ok",
+   "views_48h": 1206,
+   "engaged_views_48h": 416,
+   "engaged_share": 0.3449,
+   "avg_view_pct": 84.33,
+   "likes_per_1k": 2.49,
+   "retention": {
+    "25": 1.024,
+    "50": 0.8197,
+    "75": 0.6058
+   }
+  },
+  {
+   "video_id": "_AYRzLJaFLo",
+   "channel": "myeotnyeon",
+   "qid": "q008",
+   "publish_at": "2026-10-29T19:00:00+09:00",
+   "scored_at": "2026-11-16T11:55:03+09:00",
+   "views_public": 1164,
+   "length_s": 34,
+   "features": {
+    "hook": null,
+    "first_frame": null,
+    "category": null,
+    "hook_has_number": null
+   },
+   "analytics": "ok",
+   "views_48h": 1146,
+   "engaged_views_48h": 279,
+   "engaged_share": 0.2435,
+   "avg_view_pct": 58.03,
+   "likes_per_1k": 1.75,
+   "retention": {
+    "25": 0.7599,
+    "50": 0.5842,
+    "75": 0.405
+   }
+  },
+  {
+   "video_id": "Z2bRWBdK7bQ",
+   "channel": "myeotnyeon",
+   "qid": "q009",
+   "publish_at": "2026-10-30T19:00:00+09:00",
+   "scored_at": "2026-11-16T11:55:03+09:00",
+   "views_public": 1217,
+   "length_s": 39,
+   "features": {
+    "hook": null,
+    "first_frame": null,
+    "category": null,
+    "hook_has_number": null
+   },
+   "analytics": "ok",
+   "views_48h": 1204,
+   "engaged_views_48h": 394,
+   "engaged_share": 0.3272,
+   "avg_view_pct": 70.71,
+   "likes_per_1k": 4.15,
+   "retention": {
+    "25": 0.8147,
+    "50": 0.6294,
+    "75": 0.5558
+   }
+  },
+  {
+   "video_id": "P33g73Z2c0g",
+   "channel": "myeotnyeon",
+   "qid": "q010",
+   "publish_at": "2026-10-31T19:00:00+09:00",
+   "scored_at": "2026-11-16T11:55:03+09:00",
+   "views_public": 1121,
+   "length_s": 40,
+   "features": {
+    "hook": null,
+    "first_frame": null,
+    "category": null,
+    "hook_has_number": null
+   },
+   "analytics": "ok",
+   "views_48h": 1106,
+   "engaged_views_48h": 365,
+   "engaged_share": 0.33,
+   "avg_view_pct": 64.47,
+   "likes_per_1k": 1.81,
+   "retention": {
+    "25": 0.7562,
+    "50": 0.5863,
+    "75": 0.463
+   }
+  },
+  {
+   "video_id": "2Bs_T3OZFlk",
+   "channel": "myeotnyeon",
+   "qid": "q015",
+   "publish_at": "2026-11-01T19:00:00+09:00",
+   "scored_at": "2026-11-16T11:55:03+09:00",
+   "views_public": 1052,
+   "length_s": 24,
+   "features": {
+    "hook": null,
+    "first_frame": null,
+    "category": null,
+    "hook_has_number": null
+   },
+   "analytics": "ok",
+   "views_48h": 1041,
+   "engaged_views_48h": 230,
+   "engaged_share": 0.2209,
+   "avg_view_pct": 103.16,
+   "likes_per_1k": 0.0,
+   "retention": {
+    "25": 1.2565,
+    "50": 0.9652,
+    "75": 0.8478
+   }
+  },
+  {
+   "video_id": "g6IHdEbtJoE",
+   "channel": "myeotnyeon",
+   "qid": "q012",
+   "publish_at": "2026-11-02T19:00:00+09:00",
+   "scored_at": "2026-11-16T11:55:03+09:00",
+   "views_public": 1286,
+   "length_s": 33,
+   "features": {
+    "hook": null,
+    "first_frame": null,
+    "category": null,
+    "hook_has_number": null
+   },
+   "analytics": "ok",
+   "views_48h": 1266,
+   "engaged_views_48h": 347,
+   "engaged_share": 0.2741,
+   "avg_view_pct": 92.96,
+   "likes_per_1k": 7.9,
+   "retention": {
+    "25": 1.0346,
+    "50": 0.8617,
+    "75": 0.8127
+   }
+  },
+  {
+   "video_id": "ozKvg2XFA0Y",
+   "channel": "myeotnyeon",
+   "qid": "q016",
+   "publish_at": "2026-11-03T19:00:00+09:00",
+   "scored_at": "2026-11-16T11:55:03+09:00",
+   "views_public": 1827,
+   "length_s": 30,
+   "features": {
+    "hook": null,
+    "first_frame": null,
+    "category": null,
+    "hook_has_number": null
+   },
+   "analytics": "ok",
+   "views_48h": 1800,
+   "engaged_views_48h": 808,
+   "engaged_share": 0.4489,
+   "avg_view_pct": 87.21,
+   "likes_per_1k": 1.67,
+   "retention": {
+    "25": 1.0557,
+    "50": 0.8416,
+    "75": 0.7389
+   }
+  },
+  {
+   "video_id": "-g-ubPCtVGw",
+   "channel": "myeotnyeon",
+   "qid": "q017",
+   "publish_at": "2026-11-04T19:00:00+09:00",
+   "scored_at": "2026-11-16T11:55:03+09:00",
+   "views_public": 1337,
+   "length_s": 23,
+   "features": {
+    "hook": null,
+    "first_frame": null,
+    "category": null,
+    "hook_has_number": null
+   },
+   "analytics": "ok",
+   "views_48h": 1307,
+   "engaged_views_48h": 423,
+   "engaged_share": 0.3236,
+   "avg_view_pct": 135.18,
+   "likes_per_1k": 2.3,
+   "retention": {
+    "25": 1.5012,
+    "50": 1.3144,
+    "75": 1.234
+   }
+  },
+  {
+   "video_id": "oxZUrYF8Chg",
+   "channel": "myeotnyeon",
+   "qid": "q014",
+   "publish_at": "2026-11-05T19:00:00+09:00",
+   "scored_at": "2026-11-16T11:55:03+09:00",
+   "views_public": 1317,
+   "length_s": 32,
+   "features": {
+    "hook": null,
+    "first_frame": null,
+    "category": null,
+    "hook_has_number": null
+   },
+   "analytics": "ok",
+   "views_48h": 1296,
+   "engaged_views_48h": 515,
+   "engaged_share": 0.3974,
+   "avg_view_pct": 74.98,
+   "likes_per_1k": 3.09,
+   "retention": {
+    "25": 0.8777,
+    "50": 0.7223,
+    "75": 0.6699
+   }
+  },
+  {
+   "video_id": "VBEjj7mPjrI",
+   "channel": "myeotnyeon",
+   "qid": "q013",
+   "publish_at": "2026-11-06T19:00:00+09:00",
+   "scored_at": "2026-11-16T11:55:03+09:00",
+   "views_public": 1123,
+   "length_s": 27,
+   "features": {
+    "hook": null,
+    "first_frame": null,
+    "category": null,
+    "hook_has_number": null
+   },
+   "analytics": "ok",
+   "views_48h": 1119,
+   "engaged_views_48h": 362,
+   "engaged_share": 0.3235,
+   "avg_view_pct": 64.24,
+   "likes_per_1k": 5.36,
+   "retention": {
+    "25": 0.837,
+    "50": 0.5055,
+    "75": 0.4503
+   }
+  },
+  {
+   "video_id": "S_apLF1EfZM",
+   "channel": "myeotnyeon",
+   "qid": "q020",
+   "publish_at": "2026-11-07T19:00:00+09:00",
+   "scored_at": "2026-11-16T11:55:03+09:00",
+   "views_public": 1135,
+   "length_s": 25,
+   "features": {
+    "hook": null,
+    "first_frame": null,
+    "category": null,
+    "hook_has_number": null
+   },
+   "analytics": "ok",
+   "views_48h": 1137,
+   "engaged_views_48h": 462,
+   "engaged_share": 0.4063,
+   "avg_view_pct": 71.68,
+   "likes_per_1k": 7.92,
+   "retention": {
+    "25": 0.9048,
+    "50": 0.71,
+    "75": 0.5714
+   }
+  },
+  {
+   "video_id": "DKLnGa1Pfk8",
+   "channel": "myeotnyeon",
+   "qid": "q018",
+   "publish_at": "2026-11-08T19:00:00+09:00",
+   "scored_at": "2026-11-16T11:55:03+09:00",
+   "views_public": 1327,
+   "length_s": 24,
+   "features": {
+    "hook": null,
+    "first_frame": null,
+    "category": null,
+    "hook_has_number": null
+   },
+   "analytics": "ok",
+   "views_48h": 1329,
+   "engaged_views_48h": 574,
+   "engaged_share": 0.4319,
+   "avg_view_pct": 75.9,
+   "likes_per_1k": 5.27,
+   "retention": {
+    "25": 0.9373,
+    "50": 0.7666,
+    "75": 0.6672
+   }
+  },
+  {
+   "video_id": "4RGviiHSUDI",
+   "channel": "myeotnyeon",
+   "qid": "q005",
+   "publish_at": "2026-11-09T19:42:48+09:00",
+   "scored_at": "2026-11-16T11:55:03+09:00",
+   "views_public": 1190,
+   "length_s": 23,
+   "features": {
+    "hook": null,
+    "first_frame": null,
+    "category": null,
+    "hook_has_number": null
+   },
+   "analytics": "ok",
+   "views_48h": 1175,
+   "engaged_views_48h": 539,
+   "engaged_share": 0.4587,
+   "avg_view_pct": 98.58,
+   "likes_per_1k": 3.4,
+   "retention": {
+    "25": 1.3451,
+    "50": 0.9351,
+    "75": 0.7922
+   }
+  },
+  {
+   "video_id": "rtetBk8uQWQ",
+   "channel": "myeotnyeon",
+   "qid": "q004",
+   "publish_at": "2026-11-10T19:02:54+09:00",
+   "scored_at": "2026-11-16T11:55:03+09:00",
+   "views_public": 678,
+   "length_s": 23,
+   "features": {
+    "hook": null,
+    "first_frame": null,
+    "category": null,
+    "hook_has_number": null
+   },
+   "analytics": "ok",
+   "views_48h": 653,
+   "engaged_views_48h": 274,
+   "engaged_share": 0.4196,
+   "avg_view_pct": 91.39,
+   "likes_per_1k": 1.53,
+   "retention": {
+    "25": 1.135,
+    "50": 0.9197,
+    "75": 0.8066
+   }
+  },
+  {
+   "video_id": "AzxfoCHwkBs",
+   "channel": "myeotnyeon",
+   "qid": "q019",
+   "publish_at": "2026-11-11T19:00:42+09:00",
+   "scored_at": "2026-11-16T11:55:03+09:00",
+   "views_public": 1262,
+   "length_s": 31,
+   "features": {
+    "hook": null,
+    "first_frame": null,
+    "category": null,
+    "hook_has_number": null
+   },
+   "analytics": "ok",
+   "views_48h": 1260,
+   "engaged_views_48h": 589,
+   "engaged_share": 0.4675,
+   "avg_view_pct": 68.11,
+   "likes_per_1k": 3.17,
+   "retention": {
+    "25": 0.8862,
+    "50": 0.6027,
+    "75": 0.5195
+   }
+  },
+  {
+   "video_id": "UsQ4nWhJdt8",
+   "channel": "myeotnyeon",
+   "qid": "LF3",
+   "publish_at": "2026-11-09T19:00:00+09:00",
+   "scored_at": "2026-11-16T11:55:03+09:00",
+   "views_public": 1,
+   "length_s": 283,
+   "features": {
+    "hook": null,
+    "first_frame": null,
+    "category": null,
+    "hook_has_number": null
+   },
+   "analytics": "ok",
+   "views_48h": 1,
+   "engaged_views_48h": 1,
+   "engaged_share": 1.0,
+   "avg_view_pct": 18.82,
+   "likes_per_1k": 1000.0,
+   "retention": {
+    "25": null,
+    "50": null,
+    "75": null
+   }
+  }
+ ]
+}

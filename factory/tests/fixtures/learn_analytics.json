@@ -1,0 +1,7 @@
+{
+ "stats_row": [1200, 660, 71.5, 36],
+ "retention_rows": [[0.01, 1.0], [0.25, 0.82], [0.26, 0.8], [0.5, 0.55], [0.75, 0.41], [1.0, 0.3]],
+ "entry": {"qid": "q900", "channel": "myeotnyeon", "video_id": "VID900", "state": "published", "publish_at": "2026-11-10T12:00:00+09:00"},
+ "spec": {"hook": ["'원샷하면 500만' 내기", "금고1년"], "case": {"category": "other"},
+          "lines": [{"beat": "open", "shots": [{"scene": "story", "place": "party"}]}]}
+}

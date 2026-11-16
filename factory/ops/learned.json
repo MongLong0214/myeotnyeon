@@ -1,0 +1,108 @@
+{
+ "generated_at": "2026-11-16T11:58:46+09:00",
+ "channels": {
+  "myeotnyeon": {
+   "verdict": "keep (baseline channel; the kill rule applies to experiments)",
+   "scored": 16,
+   "analytics_missing": 0,
+   "top3": [
+    {
+     "video_id": "AzxfoCHwkBs",
+     "qid": "q019",
+     "engaged_share": 0.4675,
+     "views_48h": 1260,
+     "features": {
+      "hook": null,
+      "first_frame": null,
+      "category": null,
+      "hook_has_number": null
+     }
+    },
+    {
+     "video_id": "4RGviiHSUDI",
+     "qid": "q005",
+     "engaged_share": 0.4587,
+     "views_48h": 1175,
+     "features": {
+      "hook": null,
+      "first_frame": null,
+      "category": null,
+      "hook_has_number": null
+     }
+    },
+    {
+     "video_id": "ozKvg2XFA0Y",
+     "qid": "q016",
+     "engaged_share": 0.4489,
+     "views_48h": 1800,
+     "features": {
+      "hook": null,
+      "first_frame": null,
+      "category": null,
+      "hook_has_number": null
+     }
+    }
+   ],
+   "bottom3": [
+    {
+     "video_id": "g6IHdEbtJoE",
+     "qid": "q012",
+     "engaged_share": 0.2741,
+     "views_48h": 1266,
+     "features": {
+      "hook": null,
+      "first_frame": null,
+      "category": null,
+      "hook_has_number": null
+     }
+    },
+    {
+     "video_id": "_AYRzLJaFLo",
+     "qid": "q008",
+     "engaged_share": 0.2435,
+     "views_48h": 1146,
+     "features": {
+      "hook": null,
+      "first_frame": null,
+      "category": null,
+      "hook_has_number": null
+     }
+    },
+    {
+     "video_id": "2Bs_T3OZFlk",
+     "qid": "q015",
+     "engaged_share": 0.2209,
+     "views_48h": 1041,
+     "features": {
+      "hook": null,
+      "first_frame": null,
+      "category": null,
+      "hook_has_number": null
+     }
+    }
+   ],
+   "features": "insufficient data"
+  },
+  "guessthesentence": {
+   "verdict": "pending: 0/3 uploads have 48 h numbers",
+   "scored": 0,
+   "analytics_missing": 0,
+   "videos": [],
+   "features": "insufficient data"
+  },
+  "nannenderu": {
+   "verdict": "pending: 0/3 uploads have 48 h numbers",
+   "scored": 0,
+   "analytics_missing": 0,
+   "videos": [],
+   "features": "insufficient data"
+  },
+  "beastclash": {
+   "verdict": "pending: 0/3 uploads have 48 h numbers",
+   "scored": 0,
+   "analytics_missing": 0,
+   "videos": [],
+   "features": "insufficient data"
+  }
+ }
+}
