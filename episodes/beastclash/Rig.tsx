@@ -5,8 +5,19 @@
 // Kinds without a v2 rig yet (jaguar, anaconda, badger, cobra) fall back to the Beasts.tsx drawing through <Animal>.
 import React,{useId} from 'react';
 import {Beast,headOf,P,Kind,INK} from './Beasts';
+import {gaitFoot} from './art/core';
+import type {Gait} from './art/core';
+import {quadRig,bearRig,swimRig,QSKS} from './art/skel';
+import {ART} from './art';
+import {gorillaHeadPos} from './art/apes';
+// art v3 (episodes/beastclash/art, layered species art on the same skeleton). Master switch; the film turns it on per case
+// through Animal's `art` prop (engine v3 cases only), so v2 cases keep their v2 bodies.
+const USE_ART3=true;
 
-export type PX=P&{swipe?:number};
+export type PX=P&{swipe?:number;gait?:Gait};
+// engine v3 gait (opt-in through PX.gait): tables and gaitFoot live in art/core.tsx, skeleton math in art/skel.ts (one copy)
+export {gaitFoot};
+export type {Gait};
 type Pt=[number,number];
 type Tone={base:string;shade:string;rim:string};
 const rad=(a:number)=>a*Math.PI/180;
@@ -57,13 +68,12 @@ const Drop:React.FC<{x:number;y:number;t:number}>=({x,y,t})=>{const u=((t%22)+22
 
 // ---------------- polar bear ----------------
 const FUR:Tone={base:'#FBF4E2',shade:'#B4C4DA',rim:'#FFFFFF'},FURFAR:Tone={base:'#C3CCDA',shade:'#9AA8C0',rim:'#D5DCE6'};
-const PB_HP:Pt=[-185,-245],PB_SH:Pt=[150,-250],PB_NB:Pt=[205,-350];
-const polarXf=(p:PX,t:number)=>{
- const br=Math.sin(t*.13),ph=t*.85,s=p.stride,bob=-16*s*Math.abs(Math.sin(ph))+3*br*(1-s);
- const A=p.lean-p.rear*50+s*4*Math.sin(ph*2),hp:Pt=[PB_HP[0]+p.rear*40,PB_HP[1]+p.crouch*75+bob+p.rear*18];
- const T=(q:Pt):Pt=>{const r=rot([q[0]-PB_HP[0],q[1]-PB_HP[1]],A);return [hp[0]+r[0],hp[1]+r[1]];};
- return {A,hp,T,nb:T(PB_NB),ha:A*.5+p.head+2*br,ph,br,s};
-};
+type BearPal={fur:Tone;far:Tone;line:string;ear:string;nose:string;hump?:boolean};
+const POLAR_PAL:BearPal={fur:FUR,far:FURFAR,line:'#93A7C2',ear:'#56617A',nose:'#8E93A8'};
+// grizzly: the polar rig with brown fur, a dark muzzle line and the shoulder hump (lighter grizzled tips on the hump)
+const GRIZZLY_PAL:BearPal={fur:{base:'#9A6438',shade:'#64401F',rim:'#D5A46C'},far:{base:'#6E4626',shade:'#53351C',rim:'#81552F'},line:'#5A3A1C',ear:'#3E2814',nose:'#C99A66',hump:true};
+
+const polarXf=(p:PX,t:number)=>bearRig(p,t);   // art/skel.ts
 const TORSO='M-285 -250C-292 -350 -210 -425 -110 -402C-40 -388 20 -392 80 -422C150 -458 250 -425 268 -335C276 -280 262 -215 232 -178l14 26l-30 -8l4 28l-32 -14C120 -112 60 -104 0 -106l-8 16l-22 -14l-10 16l-24 -16C-130 -108 -210 -118 -250 -150C-275 -175 -284 -210 -285 -250Z';
 const SKULL='M-5 -95C30 -150 110 -160 160 -125C195 -100 235 -92 268 -72C292 -58 300 -30 288 -8C280 6 262 12 240 12L120 22C95 30 85 45 70 62l-14 -8l-6 20l-16 -14l-10 18C0 70 -40 40 -40 -10C-40 -50 -30 -75 -5 -95Z';
 const NECK='M-150 40C-90 -90 -20 -130 60 -120L80 50C20 90 -60 130 -130 130Z';
@@ -88,24 +98,19 @@ const PawLeg:React.FC<{a:Pt;f:Pt;l1:number;l2:number;bend:number;w1:number;w2:nu
   </g>}
  </g>;
 };
-const Polar:React.FC<{p:PX;t:number}>=({p,t})=>{
- const X=polarXf(p,t),{T,ph,s}=X,sh=T(PB_SH),hip=T([-185,-245]),r=c01(p.rear*1.5),sw=p.swipe??0;
- const gf=(bx:number,phase:number):Pt=>[bx+120*s*Math.cos(ph+phase),-40-80*s*Math.max(0,Math.sin(ph+phase))];
- const up=(o:Pt,deg:number):Pt=>[o[0]+205*Math.cos(rad(deg)),o[1]+205*Math.sin(rad(deg))];
- const shF:Pt=[sh[0]+55,sh[1]+4],hipF:Pt=[hip[0]+62,hip[1]+2],th=mix(-62,38,sw);
- const fN=mixP(gf(sh[0]+18,0),up(sh,th),r),fF=mixP(gf(shF[0]+22,2),up(shF,th-28),r);
- const hN=gf(hip[0]-14,3.3),hF=gf(hipF[0]+4,4.6);
- const tg=`translate(${X.hp[0]} ${X.hp[1]}) rotate(${X.A}) translate(${-PB_HP[0]} ${-PB_HP[1]})`,hg=`translate(${X.nb[0]} ${X.nb[1]}) rotate(${X.ha})`;
+const Polar:React.FC<{p:PX;t:number;pal?:BearPal}>=({p,t,pal=POLAR_PAL})=>{
+ const {fur:FUR,far:FURFAR,line:LN,ear:EAR,nose:NOSE}=pal;
+ const X=polarXf(p,t),{sh,hip,shF,hipF,fN,fF,hN,hF,tg,hg,air,r}=X;void sh;
  const jaw=p.jaw*27,J:Pt=[105,22],jr=(q:Pt):Pt=>{const v=rot([q[0]-J[0],q[1]-J[1]],jaw);return [J[0]+v[0],J[1]+v[1]];},jl=jr([262,34]);
- const air=(f:Pt)=>c01((-40-f[1])/60);
  return <g>
   <PawLeg a={hipF} f={hF} l1={125} l2={120} bend={-1} w1={120} w2={88} tone={FURFAR} air={air(hF)}/>
   <PawLeg a={shF} f={fF} l1={120} l2={122} bend={1} w1={104} w2={84} tone={FURFAR} air={Math.max(air(fF),r)}/>
   <g transform={tg}><Part d="M-268 -335C-312 -345 -335 -300 -306 -268C-290 -252 -262 -262 -258 -290Z" tone={FUR} lw={8}/></g>
   <g transform={hg}><Part d={NECK} tone={FUR}/></g>
-  <g transform={tg}><g transform={`translate(0 -106) scale(1 ${1+.014*X.br}) translate(0 106)`}><Part d={TORSO} tone={FUR}>
-   <path d="M96 -432C56 -360 70 -280 132 -226M-92 -402C-44 -340 -56 -258 -118 -196" stroke="#93A7C2" strokeWidth={8} fill="none" {...R}/>
-   <path d="M-20 -150l12 16l12 -16M40 -150l12 16l12 -16M-150 -168l12 14l12 -14M200 -250l14 14l8 -18M180 -300l14 12l8 -16" stroke="#93A7C2" strokeWidth={6} fill="none" {...R}/>
+  <g transform={tg}><g transform={`translate(0 -106) scale(1 ${1+.014*X.br}) translate(0 106)`}>{pal.hump&&<Part d="M-10 -400C10 -500 150 -530 236 -446C250 -420 240 -390 220 -370L10 -360Z" tone={FUR} sh={[10,-26]}><path d="M40 -470C90 -500 170 -494 214 -452" stroke={FUR.rim} strokeWidth={14} fill="none" opacity={.8} {...R}/></Part>}<Part d={TORSO} tone={FUR}>
+   {pal.hump&&<path d="M-240 -380C-180 -420 -60 -400 20 -420M-200 -330C-140 -350 -60 -340 0 -356" stroke={FUR.shade} strokeWidth={10} fill="none" opacity={.55} {...R}/>}
+   <path d="M96 -432C56 -360 70 -280 132 -226M-92 -402C-44 -340 -56 -258 -118 -196" stroke={LN} strokeWidth={8} fill="none" {...R}/>
+   <path d="M-20 -150l12 16l12 -16M40 -150l12 16l12 -16M-150 -168l12 14l12 -14M200 -250l14 14l8 -18M180 -300l14 12l8 -16" stroke={LN} strokeWidth={6} fill="none" {...R}/>
   </Part></g></g>
   <PawLeg a={hip} f={hN} l1={125} l2={120} bend={-1} w1={136} w2={94} tone={FUR} air={air(hN)}/>
   <PawLeg a={sh} f={fN} l1={120} l2={122} bend={1} w1={116} w2={90} tone={FUR} air={Math.max(air(fN),r)}/>
@@ -119,16 +124,16 @@ const Polar:React.FC<{p:PX;t:number}>=({p,t})=>{
     <path d="M128 50L246 40" stroke={FUR.shade} strokeWidth={8} {...R}/>
     {p.tongue>.5&&<path d={`M214 40q-4 ${52+5*Math.sin(t*.8)} 18 ${52+5*Math.sin(t*.8)}q20 0 14 -54Z`} fill="#F08A9B" stroke={INK} strokeWidth={6} {...R}/>}
    </g>
-   <g transform={`rotate(${-8+6*Math.sin(t*.07)} 28 -110)`}><circle cx={26} cy={-130} r={31} fill={FUR.base} stroke={INK} strokeWidth={LW}/><circle cx={30} cy={-126} r={15} fill="#56617A"/></g>
+   <g transform={`rotate(${-8+6*Math.sin(t*.07)} 28 -110)`}><circle cx={26} cy={-130} r={31} fill={FUR.base} stroke={INK} strokeWidth={LW}/><circle cx={30} cy={-126} r={15} fill={EAR}/></g>
    <Part d={SKULL} tone={FUR} sh={[10,-30]}>
-    <path d="M196 -84C176 -50 178 -12 204 14" stroke="#93A7C2" strokeWidth={7} fill="none" {...R}/>
-    <path d="M40 -20l14 14l8 -18M10 10l14 14l8 -18" stroke="#93A7C2" strokeWidth={6} fill="none" {...R}/>
+    <path d="M196 -84C176 -50 178 -12 204 14" stroke={LN} strokeWidth={7} fill="none" {...R}/>
+    <path d="M40 -20l14 14l8 -18M10 10l14 14l8 -18" stroke={LN} strokeWidth={6} fill="none" {...R}/>
    </Part>
    {p.jaw>.25&&<path d="M246 10l8 26l10 -26M214 12l7 18l8 -18" fill="#FFFDF4" stroke={INK} strokeWidth={5} {...R}/>}
    {p.grit>.5&&p.jaw<.3&&<g><path d="M150 6L252 0Q262 14 250 26L152 34Q140 20 150 6Z" fill="#FFFDF4" stroke={INK} strokeWidth={7} {...R}/><path d="M176 6v26M202 4v26M228 2v26M150 20L256 13" stroke={INK} strokeWidth={4}/></g>}
    {p.smile>.5&&p.jaw<.3&&p.grit<.5&&<path d="M150 14Q200 34 250 6" fill="none" stroke={INK} strokeWidth={9} {...R}/>}
    {p.oh>.5&&<ellipse cx={236} cy={22} rx={15} ry={19} fill="#5A1E2B" stroke={INK} strokeWidth={6}/>}
-   <path d="M262 -64C282 -70 304 -52 300 -30C296 -12 272 -10 262 -24C254 -36 252 -58 262 -64Z" fill={INK}/><ellipse cx={280} cy={-50} rx={9} ry={5} fill="#8E93A8"/>
+   <path d="M262 -64C282 -70 304 -52 300 -30C296 -12 272 -10 262 -24C254 -36 252 -58 262 -64Z" fill={INK}/><ellipse cx={280} cy={-50} rx={9} ry={5} fill={NOSE}/>
    <Eye2 x={150} y={-86} r={23} p={p} t={t} iris="#5B3A21" skin={FUR.base}/>
    {p.sweat>.5&&<Drop x={60} y={-170} t={t}/>}
   </g>
@@ -203,8 +208,8 @@ const SWIM:Record<'orca'|'shark',SwimC>={
   eye:[336,-326],er:14,iris:'#10131A',head:[320,-320],teeth:9,fins:'M-250 -372C-240 -400 -222 -414 -204 -420C-204 -398 -196 -380 -186 -368ZM-230 -262C-226 -236 -208 -222 -186 -216C-190 -236 -184 -252 -176 -262Z',
   extra:()=><path d="M150 -338q-16 34 0 68M176 -340q-16 34 0 68M202 -340q-16 32 0 64M228 -338q-14 28 0 58M252 -334q-12 24 0 50" stroke="#3E4E62" strokeWidth={6} fill="none" {...R}/>},
 };
-const swimXf=(k:'orca'|'shark',p:PX,t:number)=>{const s=p.stride,A=p.lean*.8-p.rear*36+p.strike*12+p.head*.25+3*Math.sin(t*.1),o:Pt=[p.strike*70,-p.rear*90+p.crouch*40+10*Math.sin(t*.08)];
- const T=(q:Pt):Pt=>{const r=rot([q[0],q[1]+300],A);return [o[0]+r[0],o[1]+r[1]-300];};return {A,o,T,beat:(9+20*s)*Math.sin(t*(.22+.5*s))};};
+const swimXf=(_k:'orca'|'shark',p:PX,t:number)=>swimRig(p,t);   // art/skel.ts
+;
 const Swimmer:React.FC<{k:'orca'|'shark';p:PX;t:number}>=({k,p,t})=>{
  const C=SWIM[k],X=swimXf(k,p,t),jw=p.jaw*(k==='orca'?24:30)+(p.grit>.5?6:0),open=jw>5,fl=14*Math.sin(t*.12);
  const teeth=(y0:number,dir:number,x0:number,x1:number)=>Array.from({length:C.teeth}).map((_,i)=>{const x=x0+(x1-x0)*i/(C.teeth-1),y=y0-(x-x0)*.115;return <path key={i} d={`M${x-9} ${y}l9 ${dir*20}l9 ${-dir*20}Z`} fill="#FFFDF4" stroke={INK} strokeWidth={4} {...R}/>;});
@@ -224,7 +229,7 @@ const Swimmer:React.FC<{k:'orca'|'shark';p:PX;t:number}>=({k,p,t})=>{
 };
 
 // ---------------- generic heavy quadruped: elephant, rhino, hippo, crocodile ----------------
-type QK='elephant'|'rhino'|'hippo'|'croc';
+type QK='elephant'|'rhino'|'hippo'|'croc'|'lion'|'tiger';
 type QC={legUp?:number;tone:Tone;far:Tone;HP:Pt;SH:Pt;NB:Pt;torso:string;lf:[number,number,number,number];lh:[number,number,number,number];ankle:number;step:number;lift:number;gait:number;rearA:number;crouchY:number;head0:number;foot:'paw'|'toe';head:Pt;
  kids:React.ReactNode;back:(p:PX,t:number)=>React.ReactNode;face:(p:PX,t:number)=>React.ReactNode};
 const EL:Tone={base:'#A3A8B8',shade:'#6E7389',rim:'#D3D8E2'},ELF:Tone={base:'#7C8196',shade:'#62677B',rim:'#8A8FA3'};
@@ -232,7 +237,51 @@ const RH:Tone={base:'#B3ADA2',shade:'#7C766D',rim:'#DCD8CF'},RHF:Tone={base:'#8C
 const HI:Tone={base:'#A8879A',shade:'#735A6C',rim:'#D2BBCB'},HIF:Tone={base:'#836878',shade:'#684F5F',rim:'#8F7484'};
 const CR:Tone={base:'#74924C',shade:'#4B6534',rim:'#B0C980'},CRF:Tone={base:'#587339',shade:'#43592B',rim:'#63803F'},HORN:Tone={base:'#EFE6CC',shade:'#C2B48C',rim:'#FFFFFF'};
 const fold=(d:string,c:string)=><path d={d} stroke={c} strokeWidth={8} fill="none" opacity={.8} {...R}/>;
+
+// ---------------- big cats (lion, tiger): the heavy-quadruped skeleton with long legs, a deep chest, a mobile tail ----------------
+const TG:Tone={base:'#EE8B2E',shade:'#B65B1A',rim:'#FFC685'},TGF:Tone={base:'#BF6620',shade:'#9A4F18',rim:'#CC7430'};
+const LI:Tone={base:'#D9A65E',shade:'#A6763C',rim:'#F6D597'},LIF:Tone={base:'#AE8044',shade:'#8D6534',rim:'#BB8D52'};
+const CREAM:Tone={base:'#FFF4DE',shade:'#E2CDA8',rim:'#FFFFFF'};
+const CAT_TORSO='M-300 -330C-306 -404 -232 -446 -122 -432C-30 -420 50 -446 146 -450C236 -452 292 -404 286 -330C280 -270 238 -236 168 -234C80 -230 -10 -258 -108 -254C-200 -250 -292 -262 -300 -330Z';
+const catBack=(tn:Tone,ring:boolean,tuft:boolean)=>(p:PX,t:number)=>{const sw=18*Math.sin(t*.11)+30*p.rear-14*p.stride*Math.sin(t*.8),u=(k:number)=>`M-292 -360C-372 -${330+sw*.2} -${396+sw*.6} -${250-sw} -${360+sw*.9} -${178-sw*1.6}`;
+ return <g><path d={u(0)} stroke={INK} strokeWidth={42} fill="none" {...R}/><path d={u(0)} stroke={tn.shade} strokeWidth={24} fill="none" {...R}/><path d={u(0)} stroke={tn.base} strokeWidth={14} fill="none" transform="translate(4 -3)" {...R}/>
+  {ring&&<path d={u(0)} stroke={INK} strokeWidth={26} fill="none" strokeDasharray="14 40" strokeDashoffset={-60} {...R}/>}
+  {tuft&&<g transform={`translate(-${360+sw*.9} -${178-sw*1.6})`}><path d="M0 -10C-30 0 -36 40 -6 56C20 50 34 20 16 -6Z" fill="#6E3A18" stroke={INK} strokeWidth={8} {...R}/></g>}
+  {ring&&<circle cx={-360-sw*.9} cy={-178+sw*1.6} r={13} fill={INK}/>}</g>;};
+// cat head in neck-base units, facing right: mane (lion) behind the skull, cream muzzle, amber eye, mobile jaw with four canines
+const catFace=(tn:Tone,o:{mane?:boolean;stripes?:boolean;nose:string})=>(p:PX,t:number)=>{const jw=p.jaw*32+(p.grit>.5?3:0),open=jw>6,J:Pt=[64,34],ear=-6+8*Math.sin(t*.07)-10*p.brow*.3;
+ const mane=o.mane?Array.from({length:22}).map((_,i)=>{const a=(i/22)*Math.PI*2,r=(i%2?196:162)+10*Math.sin(t*.09+i);return `${i?'L':'M'}${50+Math.cos(a)*r*1.02} ${-30+Math.sin(a)*r*1.08}`;}).join('')+'Z':'';
+ return <g>
+  {o.mane&&<g transform={`rotate(${3*Math.sin(t*.06)} 50 -30)`}><path d={mane} fill="#7A4019" stroke={INK} strokeWidth={LW} {...R}/><path d={mane} fill="#A65C26" transform="translate(70 -16) scale(.8) translate(-50 30)"/>{[0,1,2,3,4,5].map(i=><path key={i} d={`M${-60+i*14} ${-150+i*48}q-40 ${10} -70 ${36}`} stroke="#5B2E10" strokeWidth={8} fill="none" {...R}/>)}</g>}
+  <path d={`M${J[0]} ${J[1]-8}L246 22L${J[0]+170*Math.cos(rad(jw))} ${J[1]+170*Math.sin(rad(jw))+14}Z`} fill={open?'#6B2030':'none'} stroke={open?INK:'none'} strokeWidth={6} {...R}/>
+  <g transform={`rotate(${jw} ${J[0]} ${J[1]})`}>
+   {open&&<path d="M186 34l8 22l10 -22M146 36l7 16l8 -16" fill="#FFFDF4" stroke={INK} strokeWidth={5} {...R}/>}
+   {open&&<path d="M90 44Q160 26 214 40L210 54L96 60Z" fill="#F08A9B" stroke={INK} strokeWidth={5} {...R}/>}
+   <Part d="M58 26L206 30C226 34 226 58 206 62L104 70C70 70 50 52 58 26Z" tone={CREAM} lw={9} sh={[6,-14]}/></g>
+  {[[-6,-120],[56,-146]].map(([x,y],i)=><g key={i} transform={`rotate(${ear+(i?4:-4)} ${x} ${y+30})`}><path d={`M${x-34} ${y+24}C${x-36} ${y-26} ${x-6} ${y-46} ${x+22} ${y-30}C${x+38} ${y-12} ${x+34} ${y+16} ${x+26} ${y+30}Z`} fill={tn.base} stroke={INK} strokeWidth={LW} {...R}/><path d={`M${x-18} ${y+16}C${x-18} ${y-12} ${x} ${y-24} ${x+14} ${y-14}C${x+20} ${y} ${x+18} ${y+14} ${x+14} ${y+22}Z`} fill={o.stripes?'#FFF4DE':'#7E5530'}/>{o.stripes&&<circle cx={x+2} cy={y-6} r={9} fill={INK}/>}</g>)}
+  <Part d="M-56 30C-80 -44 -46 -140 40 -158C118 -174 186 -136 206 -84C216 -60 244 -46 262 -22C274 -2 266 26 244 34L132 44C96 64 30 78 -12 70C-40 64 -54 48 -56 30Z" tone={tn} sh={[10,-30]}>
+   <path d="M120 -40C150 -10 190 0 270 -6L270 60L110 60Z" fill={CREAM.base}/><path d="M-60 40C0 70 60 60 110 30L110 90L-60 90Z" fill={CREAM.base} opacity={.9}/>
+   {o.stripes&&<path d="M40 -156q8 34 -6 56M80 -160q2 30 -10 46M10 -146q14 26 6 50M-30 -110q34 10 46 40M-40 -40q36 0 54 24M-30 10q30 -6 52 8M150 -110q-8 22 -2 40" stroke={INK} strokeWidth={13} fill="none" {...R}/>}
+   {!o.stripes&&<path d="M150 -120C140 -96 142 -70 156 -50" stroke={tn.shade} strokeWidth={7} fill="none" {...R}/>}
+  </Part>
+  <path d="M160 -84C176 -70 206 -64 236 -50" stroke={INK} strokeWidth={7} fill="none" {...R}/>
+  <path d="M236 -46C252 -54 274 -48 274 -32C272 -16 256 -10 244 -16C232 -24 228 -40 236 -46Z" fill={o.nose} stroke={INK} strokeWidth={7} {...R}/>
+  <path d="M254 -14q-4 16 -20 22M254 -14q6 14 -2 26" stroke={INK} strokeWidth={6} fill="none" {...R}/>
+  {[[196,4],[214,-4],[220,12],[236,4]].map(([x,y],i)=><circle key={i} cx={x} cy={y} r={4.5} fill={INK}/>)}
+  {open&&<path d="M232 30l7 22l9 -22M190 34l6 16l7 -16" fill="#FFFDF4" stroke={INK} strokeWidth={5} {...R}/>}
+  {p.grit>.5&&!open&&<path d="M160 30L238 26" stroke={INK} strokeWidth={8} {...R}/>}
+  <Eye2 x={140} y={-80} r={20} p={{...p,pupil:p.pupil*.8}} t={t} iris="#E3A21C" skin={tn.base} look={.4}/>
+  {p.sweat>.5&&<Drop x={20} y={-180} t={t}/>}
+ </g>;};
 const QUAD:Record<QK,QC>={
+ tiger:{...QSKS.tiger,tone:TG,far:TGF,foot:'paw',head:[110,-50],
+  torso:CAT_TORSO,
+  kids:<><path d="M290 -280C200 -230 0 -230 -300 -280L-300 -200L290 -200Z" fill={CREAM.base}/>{[-230,-170,-110,-50,10,70,130,190].map((x,i)=><path key={x} d={`M${x} -452C${x+16+(i%2)*10} -400 ${x-10} -360 ${x+6} -${300+(i%3)*20}`} stroke={INK} strokeWidth={14+(i%2)*4} fill="none" {...R}/>)}{fold('M120 -440C90 -380 100 -310 140 -250M-150 -430C-110 -370 -120 -300 -170 -250','#9A4F18')}</>,
+  back:catBack(TG,true,false),face:catFace(TG,{stripes:true,nose:'#E88D84'})},
+ lion:{...QSKS.lion,tone:LI,far:LIF,foot:'paw',head:[110,-50],
+  torso:CAT_TORSO,
+  kids:<><path d="M290 -276C200 -232 0 -234 -300 -278L-300 -200L290 -200Z" fill="#F0D3A0" opacity={.8}/>{fold('M120 -440C90 -380 100 -310 140 -250M-150 -430C-110 -370 -120 -300 -170 -250M-40 -300q22 12 46 0','#8D6534')}</>,
+  back:catBack(LI,false,true),face:catFace(LI,{mane:true,nose:'#9C5A4C'})},
  elephant:{legUp:.5,tone:EL,far:ELF,HP:[-200,-300],SH:[170,-290],NB:[250,-470],lf:[150,140,118,108],lh:[150,140,132,112],ankle:36,step:90,lift:50,gait:.55,rearA:26,crouchY:50,head0:0,foot:'toe',head:[100,-40],
   torso:'M-330 -330C-340 -470 -230 -572 -80 -562C40 -556 150 -592 240 -542C312 -500 312 -380 282 -300C250 -240 150 -224 40 -228C-100 -232 -220 -218 -290 -250C-320 -270 -330 -300 -330 -330Z',
   kids:<>{fold('M120 -560C80 -480 90 -360 150 -270M-120 -556C-70 -470 -80 -350 -150 -262M-10 -250q20 14 44 0M-240 -420q16 12 34 2M60 -420q16 12 34 2','#5C6177')}</>,
@@ -263,7 +312,7 @@ const QUAD:Record<QK,QC>={
     {p.grit>.5&&p.jaw<.3&&<path d="M150 92H244" stroke={INK} strokeWidth={9} {...R}/>}
     <Eye2 x={112} y={-40} r={15} p={p} t={t} iris="#4A3020" skin={RH.base}/>{p.sweat>.5&&<Drop x={10} y={-170} t={t}/>}
    </g>;}},
- hippo:{legUp:.3,tone:HI,far:HIF,HP:[-200,-175],SH:[170,-180],NB:[225,-315],lf:[88,84,112,98],lh:[88,84,124,102],ankle:34,step:80,lift:44,gait:.7,rearA:12,crouchY:36,head0:4,foot:'toe',head:[130,-30],
+ hippo:{...QSKS.hippo,tone:HI,far:HIF,foot:'toe',head:[130,-30],
   torso:'M-310 -230C-320 -360 -210 -420 -60 -415C60 -412 180 -420 250 -370C292 -330 292 -230 252 -170C200 -130 60 -120 -80 -122C-200 -124 -290 -150 -310 -230Z',
   kids:<><path d="M300 -210C200 -150 0 -140 -320 -170L-320 -90L300 -90Z" fill="#E2B0AC" opacity={.6}/>{fold('M110 -416C76 -350 84 -250 130 -180M-130 -412C-86 -350 -94 -250 -150 -176M-20 -160q22 12 46 0','#5E4758')}</>,
   back:(p,t)=><path d={`M-306 -290q-36 14 -${34+8*Math.sin(t*.2)} 60`} stroke={INK} strokeWidth={24} fill="none" {...R}/>,
@@ -279,7 +328,7 @@ const QUAD:Record<QK,QC>={
     {[0,1,2].map(i=><circle key={i} cx={200+i*24} cy={0+i%2*14} r={4} fill="#5E4758"/>)}
     <Eye2 x={62} y={-98} r={17} p={p} t={t} iris="#4A3020" skin={HI.base}/>{p.sweat>.5&&<Drop x={-20} y={-170} t={t}/>}
    </g>;}},
- croc:{tone:CR,far:CRF,HP:[-170,-88],SH:[150,-92],NB:[215,-118],lf:[52,50,58,46],lh:[56,52,66,50],ankle:24,step:70,lift:30,gait:.9,rearA:32,crouchY:16,head0:0,foot:'paw',head:[120,-20],
+ croc:{...QSKS.croc,tone:CR,far:CRF,foot:'paw',head:[120,-20],
   torso:'M-240 -92C-228 -166 -100 -196 20 -190C120 -186 206 -172 250 -140C262 -100 236 -58 184 -48C60 -34 -100 -34 -206 -48C-232 -58 -242 -74 -240 -92Z',
   kids:<><path d="M270 -96C100 -70 -100 -70 -250 -86L-250 -20L270 -20Z" fill="#DDD79C"/>{[-180,-120,-60,0,60,120,180].map(x=><path key={x} d={`M${x} -150q14 -20 30 0M${x+16} -112q14 -18 28 0`} stroke={CR.shade} strokeWidth={7} fill="none" {...R}/>)}</>,
   back:(p,t)=>{const sw=14*Math.sin(t*.14)+10*p.stride*Math.sin(t*.7);return <g>
@@ -296,17 +345,9 @@ const QUAD:Record<QK,QC>={
     <Eye2 x={66} y={-70} r={15} p={{...p,pupil:p.pupil*.7}} t={t} iris="#D9C63A" skin={CR.base}/>{p.sweat>.5&&<Drop x={-10} y={-130} t={t}/>}
    </g>;}},
 };
-const quadXf=(k:QK,p:PX,t:number)=>{const q=QUAD[k],br=Math.sin(t*.12),ph=t*q.gait,s=p.stride,bob=-12*s*Math.abs(Math.sin(ph))+3*br*(1-s);
- const A=p.lean*.6-p.rear*q.rearA+s*3*Math.sin(ph*2),hp:Pt=[q.HP[0]+p.rear*24+p.strike*50,q.HP[1]+p.crouch*q.crouchY+bob];
- const T=(v:Pt):Pt=>{const r=rot([v[0]-q.HP[0],v[1]-q.HP[1]],A);return [hp[0]+r[0],hp[1]+r[1]];};
- return {q,A,hp,T,nb:T(q.NB),ha:A*.4+p.head*.6+2*br+q.head0+p.strike*-14,ph,br,s};};
+const quadXf=(k:QK,p:PX,t:number)=>({q:QUAD[k],...quadRig(QUAD[k],p,t)});   // art/skel.ts
 const Quadruped:React.FC<{k:QK;p:PX;t:number}>=({k,p,t})=>{
- const X=quadXf(k,p,t),{q,T,ph,s}=X,sh=T(q.SH),hip=T(q.HP),r=Math.min(1,p.rear*1.4),sw=p.swipe??0,fl=q.lf[0]+q.lf[1]-12;
- const gf=(bx:number,phase:number):Pt=>[bx+q.step*s*Math.cos(ph+phase),-q.ankle-q.lift*s*Math.max(0,Math.sin(ph+phase))];
- const up=(o:Pt,deg:number):Pt=>[o[0]+fl*Math.cos(rad(deg)),o[1]+fl*Math.sin(rad(deg))];
- const dxF=q.lf[2]*.5,shF:Pt=[sh[0]+dxF,sh[1]+2],hipF:Pt=[hip[0]+dxF,hip[1]+2],th=mix(40,66,sw)-(1-r)*0;
- const rest=q.SH[0]+12,fN=mixP(gf(rest+(sh[0]-q.SH[0])*.5,0),up(sh,th),r*(q.legUp??1)),fF=mixP(gf(rest+dxF+(sh[0]-q.SH[0])*.5,2),up(shF,th-22),r*(q.legUp??1)),hN=gf(hip[0]-8,3.3),hF=gf(hipF[0],4.6);
- const tg=`translate(${X.hp[0]} ${X.hp[1]}) rotate(${X.A}) translate(${-q.HP[0]} ${-q.HP[1]})`,hg=`translate(${X.nb[0]} ${X.nb[1]}) rotate(${X.ha})`,air=(f:Pt)=>Math.max(0,Math.min(1,(-q.ankle-f[1])/50));
+ const X=quadXf(k,p,t),{q,sh,hip,shF,hipF,fN,fF,hN,hF,tg,hg,air}=X;
  const leg=(a:Pt,f:Pt,L:[number,number,number,number],bend:number,tone:Tone,k2=1)=><PawLeg a={a} f={f} l1={L[0]} l2={L[1]} bend={bend} w1={L[2]*k2} w2={L[3]*k2} tone={tone} air={air(f)} foot={q.foot}/>;
  return <g>
   {leg(hipF,hF,q.lh,-1,q.far,.92)}{leg(shF,fF,q.lf,1,q.far,.92)}
@@ -331,20 +372,32 @@ export const GEO:Record<Kind,Geo>={
  elephant:{sc:.66,reach:555,back:375,top:640,head:[350,-510],cx:0,off:0},
  rhino:{sc:.7,reach:540,back:340,top:470,head:[375,-355],cx:0,off:0},
  hippo:{sc:.76,reach:530,back:345,top:450,head:[355,-345],cx:0,off:0},
+ lion:{sc:.78,reach:500,back:340,top:560,head:[340,-450],cx:0,off:0},
+ tiger:{sc:.78,reach:500,back:340,top:500,head:[340,-450],cx:0,off:0},
+ grizzly:{sc:.8,reach:505,back:310,top:520,head:[355,-430],cx:40,off:0},
+ gorilla:{sc:.78,reach:440,back:300,top:520,head:[210,-410],cx:0,off:0},   // art v3 only (art/apes.tsx); no v2 body
  croc:{sc:.78,reach:485,back:580,top:250,head:[335,-138],cx:-40,off:0},
 };
-export const HAS_RIG:Partial<Record<Kind,boolean>>={polar:true,walrus:true,orca:true,shark:true,elephant:true,rhino:true,hippo:true,croc:true};
+export const HAS_RIG:Partial<Record<Kind,boolean>>={polar:true,walrus:true,orca:true,shark:true,elephant:true,rhino:true,hippo:true,croc:true,lion:true,tiger:true,grizzly:true};
 // head centre in local units for a pose (camera targets, effects)
 export const headPos=(kind:Kind,p:PX,t:number):Pt=>{
- if(kind==='polar'){const X=polarXf(p,t),v=rot([150,-70],X.ha);return [X.nb[0]+v[0],X.nb[1]+v[1]];}
+ if(kind==='gorilla')return gorillaHeadPos(p,t);
+ if(kind==='polar'||kind==='grizzly'){const X=polarXf(p,t),v=rot([150,-70],X.ha);return [X.nb[0]+v[0],X.nb[1]+v[1]];}
  if(kind==='walrus'){const X=walrusXf(p,t),v=rot([60,-50],X.ha);return [X.nk[0]+v[0],X.nk[1]+v[1]];}
  if(kind==='orca'||kind==='shark')return swimXf(kind,p,t).T(SWIM[kind].head);
- if(kind==='elephant'||kind==='rhino'||kind==='hippo'||kind==='croc'){const X=quadXf(kind,p,t),v=rot(X.q.head,X.ha);return [X.nb[0]+v[0],X.nb[1]+v[1]];}
+ if(kind==='elephant'||kind==='rhino'||kind==='hippo'||kind==='croc'||kind==='lion'||kind==='tiger'){const X=quadXf(kind,p,t),v=rot(X.q.head,X.ha);return [X.nb[0]+v[0],X.nb[1]+v[1]];}
  const h=headOf(kind,p,t);return [h[0]+GEO[kind].off,h[1]];
 };
 // x,y = ground point under the body centre (screen/world units), s = scale; sq = squash(-)/stretch(+); ghost = smear trail vector
-export const Animal:React.FC<{kind:Kind;x:number;y:number;s:number;flip?:boolean;p:PX;t:number;sq?:number;ghost?:Pt;tilt?:number}>=({kind,x,y,s,flip=false,p,t,sq=0,ghost,tilt=0})=>{
- const body=HAS_RIG[kind]?(kind==='polar'?<Polar p={p} t={t}/>:kind==='walrus'?<Walrus p={p} t={t}/>:kind==='orca'||kind==='shark'?<Swimmer k={kind} p={p} t={t}/>:<Quadruped k={kind as QK} p={p} t={t}/>):<Beast kind={kind} x={(GEO[kind].off)} y={0} s={1} p={p} t={t}/>;
+// engine v3: vel = screen velocity (px/frame). Area-preserving stretch along the motion (sx*sy=1), applied about the body centre
+const sqAlong=(v:Pt,vmax=60,k=.35)=>{const m=Math.hypot(v[0],v[1]),st=1+k*Math.min(1,m/vmax);return {rot:Math.atan2(v[1],v[0])*180/Math.PI,sx:st,sy:1/st,m};};
+// art: draw the art v3 body when one exists for this kind (the film passes it for engine v3 cases only; gorilla has no other body)
+export const Animal:React.FC<{kind:Kind;x:number;y:number;s:number;flip?:boolean;p:PX;t:number;sq?:number;ghost?:Pt;tilt?:number;vel?:Pt;art?:boolean}>=({kind,x,y,s,flip=false,p,t,sq=0,ghost,tilt=0,vel,art})=>{
+ const A3=USE_ART3&&(art||kind==='gorilla')?ART[kind]:undefined;
+ const body=A3?<A3 p={p} t={t}/>:HAS_RIG[kind]?(kind==='polar'?<Polar p={p} t={t}/>:kind==='grizzly'?<Polar p={p} t={t} pal={GRIZZLY_PAL}/>:kind==='walrus'?<Walrus p={p} t={t}/>:kind==='orca'||kind==='shark'?<Swimmer k={kind} p={p} t={t}/>:<Quadruped k={kind as QK} p={p} t={t}/>):<Beast kind={kind} x={(GEO[kind].off)} y={0} s={1} p={p} t={t}/>;
  const g=(dx:number,dy:number,o:number,k:number)=><g key={k} opacity={o} transform={`translate(${x+dx} ${y+dy}) scale(${(flip?-1:1)*s*(1-sq*.55)} ${s*(1+sq)}) rotate(${tilt})`}>{body}</g>;
- return <g>{ghost&&[3,2,1].map(i=>g(-ghost[0]*i/3,-ghost[1]*i/3,.16+.05*(3-i),i))}{g(0,0,1,0)}</g>;
+ const out=<g>{ghost&&[3,2,1].map(i=>g(-ghost[0]*i/3,-ghost[1]*i/3,.16+.05*(3-i),i))}{g(0,0,1,0)}</g>;
+ if(!vel)return out;
+ const v=sqAlong(vel),cy=y-GEO[kind].top*s*.45;
+ return v.m<4?out:<g transform={`translate(${x} ${cy}) rotate(${v.rot}) scale(${v.sx} ${v.sy}) rotate(${-v.rot}) translate(${-x} ${-cy})`}>{out}</g>;
 };
