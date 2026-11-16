@@ -3,7 +3,10 @@ and the build steps that drive the existing episodes/beastclash scripts (synth.p
 import hashlib
 import json
 import re
+import subprocess
 import time
+
+import numpy as np
 
 from factory.shorts import core
 from factory.shorts.core import BC_DIR, LIB, ROOT, Fail
@@ -214,6 +217,68 @@ def side_in(keys, text):
     return best
 
 
+def _lay(col, W, H, f):   # per animal: centroid x/y and box width/height as frame fractions (None when absent)
+    out = []
+    for s_ in ('a', 'b'):
+        m_ = col[s_][f]
+        if m_.sum() < 150:
+            out.append(None)
+            continue
+        ys_, xs_ = np.where(m_)
+        out.append((xs_.mean() / W, ys_.mean() / H, (xs_.max() - xs_.min()) / W, (ys_.max() - ys_.min()) / H))
+    return out
+
+
+def _same(p_, q_, k=1.0):
+    if [x is None for x in p_] != [x is None for x in q_]:
+        return False
+    return all(x is None or (abs(x[0] - y[0]) < .08 * k and abs(x[1] - y[1]) < .06 * k and abs(x[2] - y[2]) < .1 * k and abs(x[3] - y[3]) < .08 * k)
+               for x, y in zip(p_, q_))
+
+
+def layout_repeats(col, W, H, shots, ins):
+    """composition_repeat: shot pairs within 60 s whose mid-frame animal layout matches (the opening/loop pair, one take split by impact
+    frames or by a declared face ECU, and the ECU shot itself are not compared). Shared by the post gate and the pre-render precheck."""
+    sig = [_lay(col, W, H, (a_ + b2) // 2) for a_, b2 in shots]
+    return [f'{shots[i_][0]}-{shots[i_][1]} ~ {shots[j_][0]}-{shots[j_][1]}' for i_ in range(len(shots)) for j_ in range(i_ + 1, len(shots))
+            if not (i_ == 0 and j_ == len(shots) - 1) and not (j_ == i_ + 1 and shots[j_][0] - shots[i_][1] <= 5)
+            and not (any(a_ <= shots[i_][1] + 1 and shots[j_][0] <= b_ + 2 for a_, b_, _v in ins) and all(any(a_ - 1 <= shots[k_][0] and shots[k_][1] <= b_ + 2 for a_, b_, _v in ins) for k_ in range(i_ + 1, j_)))
+            and not any(a_ - 1 <= shots[k_][0] and shots[k_][1] <= b_ + 1 for k_ in (i_, j_) for a_, b_, _v in ins)
+            and (shots[j_][0] - shots[i_][0]) / 30 < 60 and _same(sig[i_], sig[j_])]
+
+
+def _mask_cols(path):
+    W, H = 270, 480
+    data = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(path), '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True, check=True).stdout
+    F = np.frombuffer(data, np.uint8).reshape(-1, H, W, 3).astype(np.int16)
+    R, G, B_ = F[..., 0], F[..., 1], F[..., 2]
+    return {'a': (R > 140) & (G < 110) & (B_ < 110), 'b': (B_ > 140) & (R < 110) & (G < 130)}, W, H, len(F)
+
+
+def layout_precheck(b, c):
+    """before the video render (coordinator 11-17: no more one-pair-per-render fixes): render the mask pass only, cut it into shots from
+    the plan (line starts, the face ECUs - drawn empty in the mask - and camera jumps), and run the same composition_repeat test."""
+    _sh(b, ['node', 'render.cjs', b.id, 'mask'], tail=2)
+    col, W, H, n = _mask_cols(b.P / 'mask.mp4')
+    lay = [_lay(col, W, H, f) for f in range(n)]
+    empty = [all(x is None for x in q) for q in lay]
+    cuts = {round(L['from']) for L in c['lines']} | {f for f in range(1, n) if empty[f] != empty[f - 1]}
+    cuts |= {f for f in range(1, n) if not empty[f] and not empty[f - 1] and not _same(lay[f - 1], lay[f], .6)}
+    bounds = sorted({0, n} | {x for x in cuts if 0 < x < n})
+    shots = [(a_, b2) for a_, b2 in zip(bounds, bounds[1:]) if b2 - a_ >= 6]
+    ins, f = [], 0
+    while f < n:
+        if empty[f]:
+            g = f
+            while g < n and empty[g]:
+                g += 1
+            ins.append([f, g, '?'])
+            f = g
+        else:
+            f += 1
+    return layout_repeats(col, W, H, shots, ins)
+
+
 def mask_checks(b, c):
     """engine v3 framing + subject gates on the mask pass (render.cjs mask: animal a solid red, b solid blue, on black, 270x480).
     animal_in_frame: no animal pixel within 2 px of the frame edge on any frame (owner 11-16: every subject whole, nothing cut).
@@ -285,27 +350,8 @@ def mask_checks(b, c):
     _, cuts_v = _post.cadence(vid)
     bounds = [0] + list(cuts_v) + [len(F)]
     shots = [(a_, b2) for a_, b2 in zip(bounds, bounds[1:]) if b2 - a_ >= 6]
-    def lay(f):   # per animal: centroid x/y and box width/height as frame fractions (None when absent)
-        out = []
-        for s_ in ('a', 'b'):
-            m_ = col[s_][f]
-            if m_.sum() < 150:
-                out.append(None)
-                continue
-            ys_, xs_ = np.where(m_)
-            out.append((xs_.mean() / W, ys_.mean() / H, (xs_.max() - xs_.min()) / W, (ys_.max() - ys_.min()) / H))
-        return out
-    def same(p_, q_):
-        if [x is None for x in p_] != [x is None for x in q_]:
-            return False
-        return all(x is None or (abs(x[0] - y[0]) < .08 and abs(x[1] - y[1]) < .06 and abs(x[2] - y[2]) < .1 and abs(x[3] - y[3]) < .08) for x, y in zip(p_, q_))
     ins = json.loads(fxe.read_text()).get('inserts', []) if fxe.exists() else []
-    sig = [lay((a_ + b2) // 2) for a_, b2 in shots]
-    reps = [f'{shots[i_][0]}-{shots[i_][1]} ~ {shots[j_][0]}-{shots[j_][1]}' for i_ in range(len(shots)) for j_ in range(i_ + 1, len(shots))
-            if not (i_ == 0 and j_ == len(shots) - 1) and not (j_ == i_ + 1 and shots[j_][0] - shots[i_][1] <= 5)   # one take split by impact frames
-            and not (any(a_ <= shots[i_][1] + 1 and shots[j_][0] <= b_ + 2 for a_, b_, _v in ins) and all(any(a_ - 1 <= shots[k_][0] and shots[k_][1] <= b_ + 2 for a_, b_, _v in ins) for k_ in range(i_ + 1, j_)))   # or by a declared face ECU
-            and not any(a_ - 1 <= shots[k_][0] and shots[k_][1] <= b_ + 1 for k_ in (i_, j_) for a_, b_, _v in ins)   # the ECU shot itself (the mask shows the wide take)
-            and (shots[j_][0] - shots[i_][0]) / 30 < 60 and same(sig[i_], sig[j_])]
+    reps = layout_repeats(col, W, H, shots, ins)
     return [('composition_repeat', not reps, f'{len(reps)} shot pairs with the same animal layout within 60 s' + (': ' + ', '.join(reps[:6]) if reps else '')),
             ('subject_size', len(small) <= .03 * judged, f'{len(small)} of {judged} frames below size (pair >= 70% width or 55% height, solo >= 55% width or 50% height)' + (f' (first {small[:10]})' if small else '')),
             ('animal_in_frame', not bad, f'{len(bad)} frames with an animal cut by the frame edge' + (f' (frames {spans[:8]})' if spans else '')),
@@ -417,6 +463,11 @@ def step_timing(b):
 
 def step_render(b):
     t = time.time()
+    c = json.loads((b.P / 'case.json').read_text())
+    if c.get('engine', 2) >= 4:   # composition_repeat precheck on the mask pass before the full render (~1/16 of its pixels)
+        reps = layout_precheck(b, c)
+        if reps:
+            raise Fail('render', [f'layout precheck: {len(reps)} shot pairs share a layout (fix the plan, no video rendered): ' + ', '.join(reps[:8])])
     _, out = _sh(b, ['node', 'render.cjs', b.id, 'video'], tail=4)
     if not any(x.startswith('DONE') for x in out):
         raise Fail('render', out[-3:])
