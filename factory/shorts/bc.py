@@ -263,7 +263,8 @@ def layout_precheck(b, c):
     lay = [_lay(col, W, H, f) for f in range(n)]
     empty = [all(x is None for x in q) for q in lay]
     cuts = {round(L['from']) for L in c['lines']} | {f for f in range(1, n) if empty[f] != empty[f - 1]}
-    cuts |= {f for f in range(1, n) if not empty[f] and not empty[f - 1] and not _same(lay[f - 1], lay[f], .6)}
+    hold = {f for L in c['lines'] if L.get('comp') == 'ecu' for f in range(L['from'], L['from'] + L['dur'])}   # one held head-on take, no camera cut
+    cuts |= {f for f in range(1, n) if f not in hold and not empty[f] and not empty[f - 1] and not _same(lay[f - 1], lay[f], 1.5)}
     bounds = sorted({0, n} | {x for x in cuts if 0 < x < n})
     shots = [(a_, b2) for a_, b2 in zip(bounds, bounds[1:]) if b2 - a_ >= 6]
     ins, f = [], 0
