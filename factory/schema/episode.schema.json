@@ -23,6 +23,10 @@
    "enum": [1, 2],
    "description": "1 = legacy; 2 = hook-first rules on (core.hook_first_errors). New spec ids get the rules whatever they write here."
   },
+  "cue_rules": {
+   "enum": [2],
+   "description": "2 = subtitle cue rules of the hook-first specs in b3post (one-line cues of at least 0.8 s, late cues aligned to the voice onset); optional for older specs"
+  },
   "id": {
    "type": "string",
    "pattern": "^(q|en|ja|bc|zz[a-z]{1,3})[0-9]{3}s?$",

@@ -809,6 +809,8 @@ def compile_b3(spec, values):
                stage=spec['stage'], cover_text=spec['cover'], defendant=spec['defendant'], choices=ch, correct=ans, answer=ch[ans],
                answer_label=c['court'], opinion='' if rf else F['opinion'], format=spec.get('format', 'quiz'), option_offsets=[0.0, 0.33, 0.66], hook_text=spec['hook'], sfx=sfx, pops=pops,
                lines=out_lines, source_spec=f'episodes/specs/{spec["id"]}.json')
+    if spec.get('cue_rules') == 2:  # subtitle cue rules of the hook-first specs (b3post): one-line cues of >= 0.8 s, late cues aligned to the voice onset
+        leg['cue_floor'] = True
     if hook_first_applies(spec):  # B3Kit HookText fades the result_first overlay in at hook_in_s; post reports the middle window
         leg.update(hook_first=True, hook_in_s=LIB['defaults']['hook_overlay_in_s'])
     if L == 'en':
