@@ -93,6 +93,27 @@
 | H13 | "아 좀 제대로똑바로좀해봐" | [서명] CTO는 CEO에게 보내기 전에 30fps 시트로 전체를 보고 "시청자가 넘길 구간이 있나"를 먼저 판정한다. 새 연출은 1편으로 검증한 뒤 확대한다 |
 | H14 | "너무 편집감이 빨라" (11-06) | [서명] 숏츠 기본 샷 2–3초, 대사 중간 컷 금지, 1.2초 미만 컷은 핵심 임팩트에만 쓴다. 빠른 컷 플리커 대신 샷 안 연기로 역동성을 낸다 |
 
+## PROPOSED — SFX·연출 규칙 (stickman-video-director 발췌, 2026-11-16, 미구현)
+
+아래는 **PROPOSED**이며 현행 자동 게이트·PASS/FAIL·서명 조건에 추가하지 않는다. 게이트·검사는 바꾸지 않았다. 출처: `kaomei/stickman-video-director` (MIT) `skills/directing-stickman-videos/SKILL.md`와 그 `references/autopilot-sound-system.md`(사운드 설계 계약)를 읽고 문장을 옮기지 않고 요약했다. 그쪽의 영상별 AI 이미지 파이프라인·스타일 프리셋은 쓰지 않는다 (인물 연기·일관 rig가 원일 규칙). 수치는 30fps 2D 기준 우리 출발값이며 [등록부](assets/sfx/registry.json)의 효과음을 가정한다. A1–H23·최신 오너 규칙이 우선하고 기존 SFX sync·C2·D2와 겹치는 부분은 그쪽이 우선한다.
+
+| 상태 / 대상 | 제안 기준 | 측정 방법 |
+|---|---|---|
+| PROPOSED / SFX trigger | 모든 효과음 cue에 화면에 보이거나 대사에 나온 원인 1개 | cue 목록 행마다 `trigger`(frame 또는 단어)를 적는다. 원인 없는 cue, 화면에 없는 문·무기·인물을 소리로만 만든 cue는 후보로 표시. 장면 보강용 무작위 소리 0 |
+| PROPOSED / contact peak | cue의 `at`은 파일 시작이 아니라 접촉 순간, 오차 ≤1f(33.3ms) | `lib/sfx_bank.place()` 보고의 `error_ms`를 전 cue에서 읽는다. 클립 앞머리가 잘린 cue(`trimmed_head`)는 접촉 peak가 살았는지 따로 듣고 확인 |
+| PROPOSED / material match | 소재(종이·나무·금속·유리·천·돈)가 동작과 일치 | registry `category`/`tags`와 샷 spec의 동작 소재를 대조. 종이 동작에 클릭음처럼 소재가 다른 대체는 후보. 파일명·태그만으로 통과시키지 않고 실제 청취로 확인 |
+| PROPOSED / whoosh needs motion | whoosh는 실제 이동(인물·소품·카메라 이동)이 있을 때만, peak는 컷 2f 전 | 정지 화면의 단순 줌·자막 교체에 붙은 whoosh는 후보. `whoosh_before_cut()` 2f 규칙과 대조 |
+| PROPOSED / repeat variation | 같은 효과음 id가 한 샷 안에서 3회 이상 연속 0 | cue 목록에서 id별 연속 횟수를 센다. 반복이 의도(기계음)면 spec에 표시. 같은 소리를 볼륨만 키워 전개를 만들지 않는다. 우리 출발값 |
+| PROPOSED / ambience bed | 장소마다 ambience 층 1개, 장소가 바뀌면 층도 교체 | 샷 spec 장소 변경 지점과 bed cue를 대조. 의도한 무음(dropout)은 사유와 남는 소리를 spec에 표시한 구간만 허용하고 표시 없는 100ms 이상 디지털 무음(-80 dBFS 미만)은 후보. 임계값은 우리 출발값 |
+| PROPOSED / SFX priority | cue마다 foreground/support/background 지정, 모든 cue에 같은 깊이의 duck 금지 | cue 목록의 `priority`와 duck 설정을 읽는다. 사건을 정의하는 접촉음이 음성 위에서 살아남는지, 음성 단어를 가리지 않는지 해당 구간만 청취한다 |
+| PROPOSED / no double attack | 음악 hit와 효과음 attack이 100ms 안에 겹치면 둘 중 하나만 | 음악 stem의 강한 transient 시각과 cue 시각을 비교(우리 출발값). 겹치면 후보. 무거운 impact는 transient + 몸통 + 짧은 꼬리를 갖고 장난감 팝으로 대체하지 않는다 |
+| PROPOSED / reveal dropout | 반전·판결 reveal 직전 소리를 줄이거나 끊되 길이는 실제 연기에 맞춤, 고정 길이 템플릿 금지 | 해당 구간 spec의 dropout 표시와 실제 오디오 envelope를 대조. 대본이 정한 무음은 채우지 않는다. 가장 큰 효과음은 영상 안의 소수 payoff에만 쓴다 |
+| PROPOSED / local acting vs camera | 3초(90f)마다 주 인물·소품의 상태 변화(자세·표정·소품 상태) 1회 이상 | 크롭, 마이크로 줌, 자막 교체, 카메라 push는 정지 시간을 리셋하지 않는다. 인물 ROI의 프레임 차분으로 인물 쪽 변화만 세고, 변화가 카메라 이동뿐인 구간은 후보. C2 정지 검사와 같은 방향이며 이쪽이 더 엄격하다 |
+| PROPOSED / shot handoff | 샷 끝과 다음 샷 시작이 동작·핵심 소품·화면 방향·의도한 컷 중 하나로 이어짐 | 샷 메타데이터의 소품 소유자와 이동 방향을 인접 샷끼리 비교. 소품이 이유 없이 손을 바꾸거나 사라지면 후보. D3 점프컷·180도 규칙과 별개로 서명 |
+| PROPOSED / caption on voice | 자막은 실제 발화 구간 안에서만 표시되고 음성보다 먼저 나오지 않음 | ASR 단어 시각(`audio_mix.word_spans`)과 자막 cue 시작을 비교해 앞서가는 cue를 후보로 표시. 허용 오차는 D2의 ±0.12s를 따르고 이 제안은 선행만 추가로 금지 |
+| PROPOSED / CC-BY credit | 영상에서 쓴 CC-BY 효과음은 모두 설명란에 표기 | 에피소드 cue 목록의 `sfx` id로 `python -m factory.lib.sfx_credits cues.json`를 실행해 나온 문구가 업로드 설명에 들어있는지 확인. 현재 업로더에는 연결돼 있지 않아 수동 [운영] 단계 |
+| PROPOSED / SFX provenance | 등록부 밖의 효과음은 라이선스 근거(URL·파일 해시)를 남기고, 불명확하면 쓰지 않음 | 새 소리를 쓰기 전 `registry.json`에 license·author·source_url이 있는지 확인. NC·ND·SA·미표기는 등록 금지. 라이선스 표기가 Content ID 청구 없음을 보장하지 않는다 |
+
 ## PROPOSED — Motion numbers (2026-11-07, 미구현)
 
 아래 6개는 **PROPOSED**이며 현행 자동 게이트·PASS/FAIL·서명 조건에 추가하지 않는다. 코드·테스트·렌더는 이번 작업에서 만들거나 실행하지 않았다. [Motion numbers](unslop/MOTION_NUMBERS.md)의 lane 수치를 향후 어떻게 측정할지 제안한다. A1–H14·최신 오너 규칙이 우선하며, 수치만으로 재미·연기 품질을 증명하지 않는다.

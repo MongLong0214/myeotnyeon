@@ -6,7 +6,9 @@ A cue is {id: earshot bank id ('cut_hit/punch', 'whoosh_fast/crisp') | file: loc
 PEAK, gain_db: 0, apex/dur: optional earshot shape}. Earshot (github.com/Leonxlnx/earshot, MIT © 2026 Leon Lin) is
 called as a subprocess from a local clone (EARSHOT_SRC, default research/x-3three_ai/src); none of its code is in
 this tree. Its JSON `peak_s` gives the peak (earshot's definition: centre of the loudest 5 ms RMS window, 1 ms hop);
-for files the peak is argmax |x|. Returns one report row per cue with the peak re-measured in the placed track by
+for files the peak is argmax |x|. A cue may also be {sfx: registry id}: a bundled recording from
+factory/assets/sfx/registry.json (license, author, source_url per item; see load_registry); placement then
+uses the file path. Returns one report row per cue with the peak re-measured in the placed track by
 the same definition the cue used (peak_method). Opt-in tool; nothing calls it by default.
 """
 import json
@@ -21,6 +23,20 @@ import soundfile as sf
 
 ROOT = Path(__file__).resolve().parents[2]
 EARSHOT_DEFAULT = ROOT / 'research/x-3three_ai/src'
+SFX_DIR = ROOT / 'factory/assets/sfx'
+PERMITTED_LICENSES = ('CC0-1.0', 'CC-BY-3.0', 'CC-BY-4.0')  # no NC / ND / SA / unknown
+
+
+def load_registry(path=None):
+    """{id: item} for the bundled SFX. Item keys: id, file, category, kind, title, tags, duration, license,
+    license_url, author, source_url, attribution (text for CC-BY, None for CC0), converted, source_sha256."""
+    data = json.loads(Path(path or SFX_DIR / 'registry.json').read_text())
+    return {i['id']: i for i in data['items']}
+
+
+def sfx_path(sfx_id):
+    """Absolute path of a registered SFX; KeyError for an unregistered id."""
+    return SFX_DIR / load_registry()[sfx_id]['file']
 
 
 def whoosh_before_cut(cut_s, fps=30, frames=2):
@@ -72,6 +88,8 @@ def place(cues, duration_s, out_wav, sr=48000):
             if cue.get('id'):
                 (clip, peak_s), method, measure = _earshot(cue, sr, tmp), 'earshot_5ms_rms', envelope_peak
             else:
+                if cue.get('sfx'):
+                    cue = dict(cue, file=sfx_path(cue['sfx']))
                 clip, method, measure = _decode(cue['file'], sr), 'argmax_abs', _argmax_peak
                 peak_s = measure(clip, sr)
             clip = clip * 10 ** (cue.get('gain_db', 0) / 20)
@@ -82,7 +100,7 @@ def place(cues, duration_s, out_wav, sr=48000):
             track[start + head:start + head + len(seg)] = seg
             mix += track
             measured = measure(track, sr) if len(seg) else None
-            report.append(dict(cue=cue.get('id') or str(cue['file']), at=cue['at'], source_peak_s=round(peak_s, 5), peak_method=method,
+            report.append(dict(cue=cue.get('id') or cue.get('sfx') or str(cue['file']), at=cue['at'], source_peak_s=round(peak_s, 5), peak_method=method,
                                measured_peak_s=None if measured is None else float(measured), error_ms=None if measured is None else round(float(measured - cue['at']) * 1000, 3),
                                trimmed_head=head > 0))
     Path(out_wav).parent.mkdir(parents=True, exist_ok=True)

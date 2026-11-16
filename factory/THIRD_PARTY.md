@@ -306,3 +306,40 @@ Libraries are called, not vendored. No code copied.
 | `factory/qa/vision_probe.py` (text boxes, clipping, size) | RapidOCR with PP-OCRv5 Korean mobile recogniser | Apache-2.0 (RapidOCR and PaddleOCR models) | NOTICE: RapidOCR © RapidAI, Apache License 2.0; PP-OCRv5 models © PaddlePaddle Authors, Apache License 2.0 |
 | `factory/qa/gate.py` `scene_cuts` (cut intervals, content_val) | PySceneDetect `ContentDetector`, pip | BSD-3-Clause | NOTICE: PySceneDetect © Brandon Castellano, BSD 3-Clause License |
 | `factory/qa/gate.py` face fallback | OpenCV `FaceDetectorYN` with YuNet `face_detection_yunet_2023mar.onnx` (opencv_zoo), in `factory/qa/models/` | Apache-2.0 (OpenCV); MIT (YuNet model) | NOTICE: OpenCV © OpenCV team, Apache 2.0; YuNet © Shiqi Yu et al., MIT |
+
+## stickman-video-director — MIT (2026-11-16)
+
+Source: https://github.com/kaomei/stickman-video-director (shallow clone, revision `8ef02ec`, 2026-11-16).
+Used: (1) **ideas only** from `skills/directing-stickman-videos/SKILL.md` and
+`references/autopilot-sound-system.md`, paraphrased into the PROPOSED section of `REVIEW_CHECKLIST.md` and
+`unslop/STYLE_VIDEO.md`; no prompt text copied; (2) selected recordings from
+`skills/directing-stickman-videos/assets/b-audio-library/` (catalog `verified_at` 2026-11-14), listed below.
+Not used: reference images, style presets (including A6 "Amber Noir", which imitates a specific channel),
+the per-scene AI image pipeline, music tracks, and every recording outside the genre filter.
+The repository's MIT licence covers its code and documents only; **each recording keeps its own licence**
+(the repository's CREDITS.md says the same). Their catalog was trusted for per-item licence and the file SHA-256 was
+checked against it at import; the upstream evidence files were not re-audited by us.
+
+MIT notice — Copyright (c) 2026 Stickman Video Director contributors. Permission is granted,
+free of charge, to use, copy, modify, merge, publish, distribute, sublicense and sell copies of the software and
+associated documentation files, provided the copyright notice and this permission notice are included; the software is
+provided "AS IS" without warranty of any kind.
+
+### Bundled SFX — `factory/assets/sfx/` (539 items; registry `registry.json`)
+
+Repository policy (`repo_check.py` pre-commit, `.gitignore` allowlist) accepts text only, so the 539 `.ogg` files are
+**local, untracked and not committed**; `registry.json` (with each file's `source_sha256` and source URL) and
+`CREDITS_YOUTUBE.md` are committed. A fresh clone re-imports the audio from the source repository above.
+
+| Licence | Items | Credit required | Notes |
+|---|---|---|---|
+| CC0-1.0 | 530 | no | Kenney, OwlishMedia, rubberduck and ~18 smaller authors; author and source URL are still recorded per item |
+| CC-BY-3.0 | 6 | yes | Kevin MacLeod rimshots (3), Blender Foundation "Yo Frankie!" bounce, Joe DeShon slide whistle, Racche record scratch |
+| CC-BY-4.0 | 3 | yes | Antoine Goumain (Antoinemax) Nature Sounds Pack: rain and storm ambiences |
+
+Skipped: 295 CC0 and 25 CC-BY-4.0 recordings that are off-genre (UI/game beeps, kitchen, slime, water, animals, nature,
+horse, foliage, fire, books), and all 31 music tracks (CC-BY-4.0, not SFX). The catalog contained no NC, ND, SA or
+unlicensed audio. Files already in Ogg Vorbis were copied byte for byte; WAV/FLAC/MP3 were converted to Ogg Vorbis
+(48 kHz, q5) — registry `converted` marks them, which counts as a change for CC-BY credit purposes.
+Credits for a finished video: `python -m factory.lib.sfx_credits cues.json` (only the CC-BY items used);
+`assets/sfx/CREDITS_YOUTUBE.md` lists every CC-BY item. No uploader or description builder calls it yet.
