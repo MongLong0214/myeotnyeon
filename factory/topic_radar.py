@@ -51,6 +51,10 @@ spec = importlib.util.spec_from_file_location('topic_score', HERE / 'topic_score
 ts = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ts)
 
+_ls = importlib.util.spec_from_file_location('learn', HERE / 'ops/learn.py')
+learn = importlib.util.module_from_spec(_ls)
+_ls.loader.exec_module(learn)
+
 OUT = W / 'research/topic_radar'
 CACHE = OUT / 'cache'
 ANCHOR = '음주운전'  # fixed, high-volume, stable keyword shared by every DataLab call.
@@ -481,6 +485,15 @@ def hook_line(row):
     return c.get('keyword', '')
 
 
+def learned_flags(row, block=None):
+    """Advisory flags from factory/ops/learned.json (channel 몇년나옴): winning features to prefer, bottom-3 features
+    this candidate repeats. Never excludes a candidate."""
+    c = row['candidate']
+    hook = hook_line(row)
+    feats = dict(category=c.get('category'), hook_has_number=bool(re.search(r'\d', hook)) if hook else None)
+    return learn.flags(feats, learn.load_learned('myeotnyeon') if block is None else block)
+
+
 def _fresh(path):
     """First non-existing variant of path (path, path-2, path-3, ...)."""
     path = Path(path)
@@ -496,7 +509,9 @@ def report(scan_path, top=15, out_path=None):
     if doc is None:
         sys.exit('scan file not found: ' + str(scan_path))
     rows = [r for r in doc['rows'] if not r['excluded'] and r['score'] is not None]
-    rows.sort(key=lambda r: r['score'], reverse=True)
+    block = learn.load_learned('myeotnyeon')
+    lf = {id(r): learned_flags(r, block) for r in rows}
+    rows.sort(key=lambda r: r['score'] + 0.05 * len(lf[id(r)]['prefer']), reverse=True)  # winning features break near-ties
     rows = rows[:top]
     lines = [
         '# 토픽 레이더 — 상대 수요 순위',
@@ -505,20 +520,22 @@ def report(scan_path, top=15, out_path=None):
         '',
         '점수는 배치 내 상대 비교용이다. 선정은 사실 원문·형량 질문 적합성을 함께 확인한다.',
         '',
-        '|순위|키워드|점수|데이터랩(앵커 대비)|YT 수요(조회/일)|뉴스 건수|자동완성|선고·심급|한줄 훅|',
-        '|---:|---|---:|---:|---:|---:|---:|---|---|',
+        '|순위|키워드|점수|데이터랩(앵커 대비)|YT 수요(조회/일)|뉴스 건수|자동완성|선고·심급|한줄 훅|학습|',
+        '|---:|---|---:|---:|---:|---:|---:|---|---|---|',
     ]
     for i, r in enumerate(rows, 1):
         c = r['candidate']
         raw = r['raw']
-        lines.append('|{}|{}|{}|{}|{}|{}|{}|{}|{}|'.format(
+        f = lf[id(r)]
+        note = ' '.join(['우세: ' + ','.join(f['prefer'])] * bool(f['prefer']) + ['경고(하위3 반복): ' + ','.join(f['repeats_bottom3'])] * bool(f['repeats_bottom3']))
+        lines.append('|{}|{}|{}|{}|{}|{}|{}|{}|{}|{}|'.format(
             i, c.get('keyword', ''), r['score'],
             round(raw['datalab'], 2) if raw.get('datalab') is not None else '미측정',
             round(raw['yt_demand']) if raw.get('yt_demand') is not None else '미측정',
             raw['news_total'] if raw.get('news_total') is not None else '미측정',
             '있음' if raw.get('autocomplete') else ('없음' if raw.get('autocomplete') == 0 else '미측정'),
             c.get('trial_stage') or c.get('verdict_date') or '미확인',
-            hook_line(r),
+            hook_line(r), note,
         ))
     excluded = [r for r in doc['rows'] if r['excluded']]
     if excluded:

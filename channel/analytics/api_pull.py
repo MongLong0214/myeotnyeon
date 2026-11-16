@@ -17,3 +17,7 @@ out['shorts_swipe']=q(metrics='views,engagedViews',dimensions='video',sort='-vie
 p=f'channel/analytics/daily/api_{end}.json'
 import os; os.makedirs('channel/analytics/daily',exist_ok=True); json.dump(out,open(p,'w'),ensure_ascii=False,indent=1); print(p)
 for k,v in out.items(): print(k, 'ERR '+v['error'] if 'error' in v else f"rows={len(v.get('rows',[]))} cols={[c['name'] for c in v.get('columnHeaders',[])]}")
+
+# After the pull: score videos that passed 48 h and rewrite factory/ops/learned.json (a failure here never fails the pull).
+try: subprocess.run([sys.executable,'factory/ops/learn.py','run'],timeout=900)
+except Exception as e: print('learn step failed:',type(e).__name__)
