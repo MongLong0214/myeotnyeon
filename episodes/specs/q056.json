@@ -211,7 +211,8 @@
      "who": "hoodie",
      "night": false
     }
-   ]
+   ],
+   "say": "이미 수원 시내 약 사 킬로미터를 운전한 뒤였습니다."
   },
   {
    "beat": "twist",
@@ -261,7 +262,7 @@
      "who": "hoodie",
      "other": "cop",
      "cam": "wide",
-     "night": true
+     "night": false
     }
    ]
   },
@@ -278,7 +279,7 @@
      "who": "hoodie",
      "other": "cop",
      "cam": "push",
-     "night": false
+     "night": true
     }
    ]
   },

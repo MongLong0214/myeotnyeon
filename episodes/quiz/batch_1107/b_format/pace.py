@@ -34,6 +34,7 @@ def cer(a, b):
     return d[-1] / max(1, len(a))
 NUM = {'1': '일', '2': '이', '3': '삼', '5': '오', '8': '팔'}
 def heard(t):
+    t = re.sub(r'(?i)(?<![a-z])(km|㎞|킬로미터|킬로)(?![a-z])', '킬로미터', t)  # km, ㎞, 킬로 and 킬로미터 are one reading ('4KL' stays a mismatch)
     t = re.sub(r'(\d+)\s*명', lambda m: {'3': '세', '2': '두'}.get(m[1], m[1]) + '명', t)
     t = re.sub(r'\d+', lambda m: sino(int(m[0])), t)
     for a, b in {'B': '비', 'b': '비', '노리': '놀이'}.items(): t = t.replace(a, b)
@@ -63,7 +64,7 @@ def candidate(q, s, raw):
     tmp = C / '_sq.wav'; sf.write(tmp, x, sr)
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(tmp), '-af', f'atempo={f:.4f}', '-ar', str(SR), '-ac', '1', '-c:a', 'pcm_s24le', str(out)], check=True)
     y, _ = sf.read(out, dtype='float32')
-    a = asr(out); e = cer(intl.norm(s['tts'], L) if L != 'ko' else re.sub('[^가-힣]', '', s['tts']), intl.norm(a['text'], L, heard))
+    a = asr(out); e = cer(intl.norm(s['tts'], L) if L != 'ko' else heard(s['tts']), intl.norm(a['text'], L, heard))  # ko: both sides go through heard() so number words/digits and km/킬로미터 compare as one form
     rec = dict(tag=tag, native_sps=native, atempo=f, duration=len(y) / SR, sps=n / (len(y) / SR), longest_internal_pause=lp / f, cer=e, asr_text=a['text'])
     meta.write_text(json.dumps(rec, ensure_ascii=False)); return rec
 def silences(path):

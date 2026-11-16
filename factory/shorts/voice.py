@@ -25,7 +25,8 @@ def cer(a, b):
 
 
 def norm(t, L):
-    if L == 'ko':
+    if L == 'ko':  # both sides: km, ㎞, 킬로 and 킬로미터 are one reading; digits and number words meet in say() ('4KL' stays a mismatch)
+        t = re.sub(r'(?i)(?<![a-z])(km|㎞|킬로미터|킬로)(?![a-z])', '킬로미터', t)
         return re.sub('[^가-힣]', '', say(t, 'ko'))
     if L == 'en':
         return re.sub('[^a-z]', '', say(t, 'en').lower())
