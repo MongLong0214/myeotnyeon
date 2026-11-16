@@ -28,8 +28,8 @@ export const ik=(a:Pt,b:Pt,l1:number,l2:number,bend:number):Pt=>{let dx=b[0]-a[0
 export const bz=(c:[Pt,Pt,Pt,Pt],u:number):Pt=>{const v=1-u;return [v*v*v*c[0][0]+3*v*v*u*c[1][0]+3*v*u*u*c[2][0]+u*u*u*c[3][0],v*v*v*c[0][1]+3*v*v*u*c[1][1]+3*v*u*u*c[2][1]+u*u*u*c[3][1]];};
 export const bzT=(c:[Pt,Pt,Pt,Pt],u:number):Pt=>nrm([bz(c,Math.min(1,u+.01))[0]-bz(c,Math.max(0,u-.01))[0],bz(c,Math.min(1,u+.01))[1]-bz(c,Math.max(0,u-.01))[1]]);
 
-// ---- engine v3 gait generator, mirrored from Rig.tsx so the art module has no runtime import cycle with it ----
-type Gait='walk'|'trot'|'gallop';
+// ---- engine v3 gait generator: the only copy (Rig.tsx and art/skel.ts import it) ----
+export type Gait='walk'|'trot'|'gallop';
 const GAITS:Record<Gait,{T:number;beta:number;off:[number,number,number,number]}>={walk:{T:34,beta:.7,off:[0,.25,.5,.75]},trot:{T:20,beta:.45,off:[0,.5,.5,0]},gallop:{T:12,beta:.28,off:[.13,.37,.63,.87]}};
 export const legOf=(phase:number)=>phase<1?1:phase<2.5?3:phase<4?0:2;
 export const gaitFoot=(t:number,g:Gait,leg:number,step:number,lift:number):Pt=>{const G=GAITS[g],ph=((t/G.T+G.off[leg])%1+1)%1;

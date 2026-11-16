@@ -23,7 +23,7 @@ export const POSES:Record<PoseName,Partial<P>>={
  win:{lean:-5,head:-16,jaw:.05,brow:.4,browUp:1,lid:.32,rear:.35,smile:1,hood:1,rise:.95},
  tired:{lean:5,crouch:.38,head:24,jaw:.5,lid:.58,brow:-.9,pupil:.85,tongue:1,sweat:1,hood:.15,rise:.18},
 };
-export const pose=(a:PoseName,b?:PoseName,u=0,over:Partial<P>={}):P=>{
+export const pose=(a:PoseName,b?:PoseName,u=0,over:Partial<P>&{swipe?:number}={}):P=>{
  const A={...BASE,...POSES[a]},B={...BASE,...POSES[b??a]},o={} as P;
  for(const k of Object.keys(BASE) as (keyof P)[])o[k]=A[k]+(B[k]-A[k])*clamp01(u);
  return {...o,...over};
@@ -232,8 +232,8 @@ const SnakeBeast:React.FC<{k:SnakeK;p:P;t:number}>=({k,p,t})=>{
  </g>;
 };
 
-export type Kind='polar'|'walrus'|'jaguar'|'anaconda'|'badger'|'cobra'|'orca'|'shark'|'elephant'|'rhino'|'hippo'|'croc';   // the last six are drawn by Rig.tsx only
-export const NAMES:Record<Kind,string>={polar:'POLAR BEAR',walrus:'WALRUS',jaguar:'JAGUAR',anaconda:'ANACONDA',badger:'HONEY BADGER',cobra:'KING COBRA'};
+export type Kind='polar'|'walrus'|'jaguar'|'anaconda'|'badger'|'cobra'|'orca'|'shark'|'elephant'|'rhino'|'hippo'|'croc'|'lion'|'tiger'|'grizzly'|'gorilla';   // orca onwards are drawn by Rig.tsx only
+export const NAMES:Record<Kind,string>={polar:'POLAR BEAR',walrus:'WALRUS',jaguar:'JAGUAR',anaconda:'ANACONDA',badger:'HONEY BADGER',cobra:'KING COBRA',gorilla:'GORILLA'} as Record<Kind,string>;
 // x,y = ground point in canvas px; s = scale; flip = face left; t = frames since shot start (drives cycles)
 export const Beast:React.FC<{kind:Kind;x:number;y:number;s:number;flip?:boolean;p:P;t:number;rot?:number}>=({kind,x,y,s,flip=false,p,t,rot:r=0})=>
  <g transform={`translate(${x} ${y}) rotate(${r}) scale(${flip?-s:s} ${s})`}>

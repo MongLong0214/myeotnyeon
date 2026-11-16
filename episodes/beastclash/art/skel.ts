@@ -1,5 +1,5 @@
-// Skeleton math mirrored 1:1 from Rig.tsx (quadXf/Quadruped, polarXf/Polar, swimXf) so art v3 bodies move exactly like
-// the v2 rigs and Rig.tsx GEO/headPos stay valid. If the rig math changes in Rig.tsx, change it here too (or have Rig import these).
+// Skeleton math for every quadruped/bear/swimmer body. Single source: Rig.tsx (v2 bodies) and art/ (v3 bodies) both call these,
+// so GEO/headPos stay valid and a gait or pose change lands in both at once. The gait tables are in core.tsx.
 import {Pt,PA,rot,rad,mix,mixP,c01,gaitFoot,legOf} from './core';
 
 export type QSK={HP:Pt;SH:Pt;NB:Pt;lf:[number,number,number,number];lh:[number,number,number,number];ankle:number;step:number;lift:number;gait:number;rearA:number;crouchY:number;head0:number;legUp?:number};
@@ -44,4 +44,5 @@ export const bearRig=(p:PA,t:number)=>{
 
 // orca / shark (Rig.tsx swimXf); body group transform about the [0,-300] pivot
 export const swimRig=(p:PA,t:number)=>{const s=p.stride,A=p.lean*.8-p.rear*36+p.strike*12+p.head*.25+3*Math.sin(t*.1),o:Pt=[p.strike*70,-p.rear*90+p.crouch*40+10*Math.sin(t*.08)];
- return {A,o,g:`translate(${o[0]} ${o[1]-300}) rotate(${A}) scale(1 ${1-.1*p.crouch}) translate(0 300)`,beat:(9+20*s)*Math.sin(t*(.22+.5*s)),fl:14*Math.sin(t*.12)};};
+ const T=(q:Pt):Pt=>{const r=rot([q[0],q[1]+300],A);return [o[0]+r[0],o[1]+r[1]-300];};   // body point -> rig frame (head targets)
+ return {A,o,T,g:`translate(${o[0]} ${o[1]-300}) rotate(${A}) scale(1 ${1-.1*p.crouch}) translate(0 300)`,beat:(9+20*s)*Math.sin(t*(.22+.5*s)),fl:14*Math.sin(t*.12)};};
