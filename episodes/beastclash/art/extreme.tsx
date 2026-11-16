@@ -5,13 +5,13 @@
 import React from 'react';
 import {INK,R,Pt,cr,rot,c01,mix,hs,P2,f1,fang,TEETH,MOUTH,TONGUE,darken,lighten} from './core';
 import type {PA} from './core';
-import {QSKS,quadRig,bearRig} from './skel';
+import {QSKS,quadRig,bearRig,swimRig} from './skel';
 import type {QSK} from './skel';
 import {gorRig} from './apes';
 
 export type XExpr='shock'|'rage'|'deadpan'|'dazed'|'smug'|'cry'|'mad'|'smash';
 export const XEXPRS:XExpr[]=['shock','rage','deadpan','dazed','smug','cry','mad','smash'];
-export const XKINDS=['lion','tiger','grizzly','gorilla','hippo','croc','elephant','rhino'];
+export const XKINDS=['lion','tiger','grizzly','gorilla','hippo','croc','elephant','rhino','polar','orca','shark'];
 // elephant and rhino have no art v3 body: they are drawn by Rig.tsx QUAD (v2). Its skeleton table is not exported, so the two rows are copied here;
 // if Rig.tsx QUAD.elephant/rhino skeleton numbers change, change these too (otherwise the overlay drifts off the head).
 const QS2:Record<string,QSK>={
@@ -26,10 +26,12 @@ export const headFrame=(kind:string,p:PA,t:number):{hg:string;nb:Pt;ha:number}|n
  if(kind==='gorilla'){const X=gorRig(p,t);return {hg:X.hg+' scale(.98)',nb:X.nb,ha:X.ha};}
  if(kind==='hippo'||kind==='croc'){const X=quadRig(QSKS[kind],p,t);return {hg:X.hg,nb:X.nb,ha:X.ha};}   // FACE coords are already in this frame (the art's inner scale .88/.8 is baked in)
  if(kind==='elephant'||kind==='rhino'){const X=quadRig(QS2[kind],p,t);return {hg:X.hg,nb:X.nb,ha:X.ha};}   // v2 head group is the plain hg, FACE coords are Rig.tsx face coords
+ if(kind==='polar'){const X=bearRig(p,t);return {hg:X.hg,nb:X.nb,ha:X.ha};}   // art/bears.tsx scales the polar head .9 about (150,-70); baked into FACE.polar
+ if(kind==='orca'||kind==='shark'){const X=swimRig(p,t);return {hg:X.g,nb:X.T([0,0]),ha:X.A};}   // swimmers have no separate head group: hg is the whole body transform, FACE coords are body coords
  return null;};
 
-// jt = jaw thickness scale, gp = gape-angle scale, tusk = [x,y,len,width] of one lower tooth/tusk in jaw-local coords (optional per species)
-export type FaceSpec={eye:Pt;far:Pt;r:number;skin:string;jaw:string;J:Pt;B:Pt;F:Pt;rest:Pt;nose:Pt;top:Pt;hc:Pt;steam:Pt[];sweat:Pt;jt?:number;gp?:number;tusk?:[number,number,number,number]};
+// bw = brow colour override (dark skins), jt = jaw thickness scale, gp = gape-angle scale, tusk = [x,y,len,width] of one lower tooth/tusk in jaw-local coords (optional per species)
+export type FaceSpec={eye:Pt;far:Pt;r:number;skin:string;jaw:string;J:Pt;B:Pt;F:Pt;rest:Pt;nose:Pt;top:Pt;hc:Pt;steam:Pt[];sweat:Pt;bw?:string;jt?:number;gp?:number;tusk?:[number,number,number,number]};
 export const FACE:Record<string,FaceSpec>={
  lion:{eye:[150,-90],far:[216,-100],r:27,skin:'#D8A35A',jaw:'#F2DDB2',J:[84,40],B:[126,42],F:[258,8],rest:[140,12],nose:[272,-42],top:[60,-190],hc:[130,-40],steam:[[270,-70],[10,-150]],sweat:[40,-170]},
  tiger:{eye:[148,-90],far:[214,-98],r:27,skin:'#EC8430',jaw:'#FFF6E6',J:[84,40],B:[126,42],F:[258,8],rest:[140,12],nose:[270,-42],top:[40,-190],hc:[130,-40],steam:[[268,-70],[-2,-150]],sweat:[40,-170]},
@@ -44,6 +46,12 @@ export const FACE:Record<string,FaceSpec>={
  elephant:{eye:[104,-44],far:[172,-52],r:25,skin:'#A3A8B8',jaw:'#A3A8B8',J:[18,72],B:[30,68],F:[124,64],rest:[100,10],nose:[196,20],top:[40,-190],hc:[60,-30],steam:[[190,-95],[-70,-210]],sweat:[50,-190],jt:1.4,gp:.8},
  // rhino (v2 body): wide lipless mouth under the horns, eye low behind the horn base
  rhino:{eye:[112,-40],far:[172,-52],r:24,skin:'#B3ADA2',jaw:'#B3ADA2',J:[90,88],B:[104,88],F:[256,92],rest:[154,4],nose:[270,44],top:[60,-170],hc:[130,0],steam:[[272,30],[0,-160]],sweat:[10,-150],jt:.95,gp:.75},
+ // polar: art/bears.tsx head with the .9 scale baked in (grizzly values x .9 + (15,-7)); white fur, dark brows
+ polar:{eye:[168,-83],far:[204,-88],r:21,skin:'#FAF1DC',jaw:'#FAF1DC',J:[110,13],B:[137,13],F:[256,-11],rest:[141,13],nose:[270,-68],top:[55,-160],hc:[150,-36],steam:[[280,-88],[30,-150]],sweat:[40,-160]},
+ // orca (swimmer body frame): eye patch is black skin, so brows use the stock pale blue; mouth hinge (252,-262), jaw tip (450,-284)
+ orca:{eye:[322,-298],far:[372,-318],r:25,skin:'#222A3E',jaw:'#F5F8FB',J:[252,-262],B:[266,-264],F:[446,-284],rest:[196,-14],nose:[404,-322],top:[130,-470],hc:[300,-300],steam:[[285,-425],[50,-455]],sweat:[160,-450],bw:'#A8BDE8',jt:1.2,gp:.8},
+ // shark: hinge (254,-238), upper snout line rises to (452,-314), small eye on the snout side
+ shark:{eye:[336,-326],far:[392,-338],r:23,skin:'#6E86A2',jaw:'#F4F7F9',J:[254,-238],B:[268,-244],F:[440,-308],rest:[152,-24],nose:[424,-334],top:[100,-470],hc:[320,-300],steam:[[425,-335],[40,-470]],sweat:[190,-450],jt:1.1,gp:.8},
 };
 const Q=(a:Pt,c:Pt,b:Pt,u:number):Pt=>{const v=1-u;return [v*v*a[0]+2*v*u*c[0]+u*u*b[0],v*v*a[1]+2*v*u*c[1]+u*u*b[1]];};
 const tooth=(x:number,y:number,l:number,w:number,dir:1|-1)=>fang(x,y,l,w,dir,0);
@@ -90,7 +98,7 @@ const brow=(x:number,y:number,w:number,a0:number,a1:number,th:number,col:string,
 const Spiral:React.FC<{x:number;y:number;Rr:number;t:number}>=({x,y,Rr,t})=>{const pts:string[]=[];for(let i=0;i<=56;i++){const a=i*.38+t*.4,rr=Rr*.88*i/56;pts.push(`${i?'L':'M'}${f1(x+Math.cos(a)*rr)} ${f1(y+Math.sin(a)*rr)}`);}return <path d={pts.join('')} fill="none" stroke={INK} strokeWidth={Rr*.13} {...R}/>;};
 
 const XEye:React.FC<EP&{expr:XExpr}>=({S,k,t,lag,twitch,wob,look,expr})=>{
- const r=S.r,[ex,ey]=S.eye,x0=ex+lag[0],y0=ey+lag[1],jx=wob*(hs(Math.floor(t),3)-.5)*r*.35,jy=wob*(hs(Math.floor(t),4)-.5)*r*.35,x=x0+jx,y=y0+jy,bc=darken(S.skin,.4);
+ const r=S.r,[ex,ey]=S.eye,x0=ex+lag[0],y0=ey+lag[1],jx=wob*(hs(Math.floor(t),3)-.5)*r*.35,jy=wob*(hs(Math.floor(t),4)-.5)*r*.35,x=x0+jx,y=y0+jy,bc=S.bw??darken(S.skin,.4);
  const tw=twitch*r*.16*Math.sin(t*3.1);
  const patchOp=c01(k*5),K=k;
  const patch=<ellipse cx={ex} cy={ey} rx={r*1.6} ry={r*1.5} fill={S.skin} opacity={patchOp}/>;
