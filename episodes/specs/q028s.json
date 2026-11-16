@@ -1,379 +1,384 @@
 {
- "spec_version": 1,
- "id": "q028s",
- "locale": "ko",
- "variant": "B3",
- "channel": "myeotnyeon",
- "case": {
-  "category": "homicide",
-  "grave": true,
-  "deaths": 1,
-  "victim_minor": false,
-  "sexual_offence": false,
-  "court": "대법원",
-  "instance": "대법원",
-  "finality": "확정",
-  "verdict_date": "unknown",
-  "sentence_fact": "F6"
- },
- "sources": [
-  {
-   "id": "S1",
-   "outlet": "연합뉴스",
-   "url": "https://www.yna.co.kr/view/AKR20200729059651004",
-   "published": "2020-07-29"
+  "spec_version": 1,
+  "id": "q028s",
+  "locale": "ko",
+  "variant": "B3",
+  "channel": "myeotnyeon",
+  "case": {
+    "category": "homicide",
+    "grave": true,
+    "deaths": 1,
+    "victim_minor": false,
+    "sexual_offence": false,
+    "court": "대법원",
+    "instance": "대법원",
+    "finality": "확정",
+    "verdict_date": "unknown",
+    "sentence_fact": "F6"
   },
-  {
-   "id": "S2",
-   "outlet": "동아일보",
-   "url": "https://www.donga.com/news/Society/article/all/20200729/102205429/2",
-   "published": "2020-07-29"
-  }
- ],
- "facts": [
-  {
-   "id": "F1",
-   "claim": "그는 투숙객이 반말을 하며 시비를 걸고 숙박비 4만 원을 주지 않자 범행했다고 경찰에서 진술했다.",
-   "quotes": [
+  "sources": [
     {
-     "source": "S1",
-     "text": "그는 피해자가 반말을 하며 시비를 걸고 숙박비 4만원을 주지 않자 범행을 저질렀다고 경찰에서 진술했다."
+      "id": "S1",
+      "outlet": "연합뉴스",
+      "url": "https://www.yna.co.kr/view/AKR20200729059651004",
+      "published": "2020-07-29"
     },
     {
-     "source": "S2",
-     "text": "장대호는 경찰조사에서 “나보다 어려 보이는 상대가 ‘모텔비 얼마야?’, ‘사장 어디 있어?’ 같은 반말을 했다”며"
+      "id": "S2",
+      "outlet": "동아일보",
+      "url": "https://www.donga.com/news/Society/article/all/20200729/102205429/2",
+      "published": "2020-07-29"
     }
-   ],
-   "values": {
-    "amt": {
-     "kind": "amount",
-     "text": "4만원"
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "claim": "그는 투숙객이 반말을 하며 시비를 걸고 숙박비 4만 원을 주지 않자 범행했다고 경찰에서 진술했다.",
+      "quotes": [
+        {
+          "source": "S1",
+          "text": "그는 피해자가 반말을 하며 시비를 걸고 숙박비 4만원을 주지 않자 범행을 저질렀다고 경찰에서 진술했다."
+        },
+        {
+          "source": "S2",
+          "text": "장대호는 경찰조사에서 “나보다 어려 보이는 상대가 ‘모텔비 얼마야?’, ‘사장 어디 있어?’ 같은 반말을 했다”며"
+        }
+      ],
+      "values": {
+        "amt": {
+          "kind": "amount",
+          "text": "4만원"
+        }
+      }
+    },
+    {
+      "id": "F2",
+      "claim": "자신이 일하던 모텔에서 시비 끝에 투숙객을 살해하고 시신을 한강에 버렸다.",
+      "quotes": [
+        {
+          "source": "S1",
+          "text": "장대호는 지난해 8월 자신이 일하던 모텔에서 투숙객을 둔기로 때려 살해한 뒤 흉기로 시신을 훼손해 한강에 버린 혐의를 받는다."
+        },
+        {
+          "source": "S2",
+          "text": "모텔 투숙객을 잔혹하게 살해하고 시신을 토막 내 한강에 유기한 이른바 ‘한강 몸통시신 사건’ 피의자 장대호(39)가 29일 무기징역을 확정 받았다."
+        }
+      ]
+    },
+    {
+      "id": "F3",
+      "claim": "그는 경찰에 자수했다.",
+      "quotes": [
+        {
+          "source": "S2",
+          "text": "경찰이 수사망을 좁히자 장대호는 경찰에 자수했다."
+        },
+        {
+          "source": "S1",
+          "text": "장대호가 자수를 했음에도 형량 감경요인에 반영하지 않았다며"
+        }
+      ]
+    },
+    {
+      "id": "F4",
+      "claim": "그는 유족에게 용서를 구하고 싶지 않고 사형을 당해도 괜찮다고 말했다.",
+      "quotes": [
+        {
+          "source": "S1",
+          "text": "그는 \"사리사욕을 채우기 위해 살해한 게 아니므로 유족에게 용서를 구하고 싶지 않고 사형을 당해도 괜찮다\"고 말해 공분을 사기도 했다."
+        },
+        {
+          "source": "S2",
+          "text": "유족에게 전혀 미안하지 않다"
+        }
+      ]
+    },
+    {
+      "id": "F5",
+      "claim": "검찰은 1, 2심 모두 사형을 구형했다.",
+      "quotes": [
+        {
+          "source": "S1",
+          "text": "1, 2심 모두 장대호에 대해 사형을 구형했고"
+        },
+        {
+          "source": "S2",
+          "text": "항소심 재판부의 판단도 무기징역이었다."
+        }
+      ]
+    },
+    {
+      "id": "F6",
+      "claim": "대법원은 무기징역을 선고한 원심을 확정했다.",
+      "quotes": [
+        {
+          "source": "S1",
+          "text": "대법원 1부(주심 권순일 대법관)는 살인·사체손괴 등 혐의로 기소된 장대호의 상고심에서 무기징역을 선고한 원심을 확정했다고 29일 밝혔다."
+        },
+        {
+          "source": "S2",
+          "text": "장대호(39)가 29일 무기징역을 확정 받았다."
+        }
+      ]
+    },
+    {
+      "id": "F7",
+      "claim": "자수했지만 자수 감경을 하지 않은 원심은 위법하지 않다고 대법원이 판단했다.",
+      "quotes": [
+        {
+          "source": "S1",
+          "text": "\"원심이 자수감경을 하지 않았다고 해서 위법한 것은 아니다\""
+        },
+        {
+          "source": "S2",
+          "text": "장씨가 자수를 했더라도, 형법상 자수는 임의감경 사유일 뿐이어서 항소심이 형량을 감경하지 않았다고 해서 위법하다고 볼 수 없다는 설명도 덧붙였다."
+        }
+      ]
     }
-   }
-  },
-  {
-   "id": "F2",
-   "claim": "자신이 일하던 모텔에서 시비 끝에 투숙객을 살해하고 시신을 한강에 버렸다.",
-   "quotes": [
+  ],
+  "title": "'숙박비 4만 원' 탓한 투숙객 살해범, 형량은?",
+  "description": "이른바 '한강 몸통시신 사건'. 장대호는 자신이 일하던 모텔에서 투숙객을 살해하고 시신을 한강에 버렸습니다. 그는 투숙객이 반말을 하며 시비를 걸고 숙박비 4만 원을 주지 않아 범행했다고 경찰에서 진술했습니다.\n그는 경찰에 자수했습니다. 그는 \"유족에게 용서를 구하고 싶지 않고 사형을 당해도 괜찮다\"고 말했습니다. 검찰은 1, 2심 모두 사형을 구형했고, 1·2심은 무기징역을 선고했습니다. 대법원은 무기징역을 선고한 원심을 확정했고, 자수 감경을 하지 않은 원심도 위법하지 않다고 봤습니다.",
+  "hashtags": [
+    "#살인",
+    "#무기징역",
+    "#판결",
+    "#몇년나옴",
+    "#shorts"
+  ],
+  "cover": "'숙박비 4만 원' 탓한 살인범,\n무기징역 확정",
+  "hook": [
+    "'숙박비 4만 원' 탓한 살인",
+    "무기징역 확정"
+  ],
+  "stage": "motel",
+  "defendant": "hoodie",
+  "format": "result_first",
+  "sentence": "무기징역",
+  "pinned": "실제 판결: 무기징역(대법원 확정). 검찰은 1, 2심 모두 사형을 구형했고, 대법원은 자수 감경을 하지 않은 원심이 위법하지 않다고 봤습니다.",
+  "lines": [
     {
-     "source": "S1",
-     "text": "장대호는 지난해 8월 자신이 일하던 모텔에서 투숙객을 둔기로 때려 살해한 뒤 흉기로 시신을 훼손해 한강에 버린 혐의를 받는다."
+      "beat": "open",
+      "text": "모텔 투숙객을 살해한 남자가 말한 이유는, 반말과 시비, 그리고 숙박비 4만 원이었습니다.",
+      "fact": "F1",
+      "actor": "hoodie",
+      "shots": [
+        {
+          "scene": "story",
+          "place": "counter",
+          "cut": "slam",
+          "crop": "whip"
+        },
+        {
+          "scene": "story",
+          "place": "night",
+          "cut": "doorslam"
+        },
+        {
+          "scene": "story",
+          "place": "flash",
+          "cut": "gavel"
+        }
+      ],
+      "say": "모텔 투숙객을 살해한 남자가 말한 이유는, 반말과 시비, 그리고 숙박비 사만 원이었습니다."
     },
     {
-     "source": "S2",
-     "text": "모텔 투숙객을 잔혹하게 살해하고 시신을 토막 내 한강에 유기한 이른바 ‘한강 몸통시신 사건’ 피의자 장대호(39)가 29일 무기징역을 확정 받았다."
+      "beat": "hook",
+      "text": "대법원에서 무기징역이 확정됐습니다.",
+      "fact": "F6",
+      "actor": "hoodie",
+      "shots": [
+        {
+          "scene": "story",
+          "place": "flash",
+          "cut": "confirm"
+        },
+        {
+          "scene": "story",
+          "place": "flash",
+          "cut": "dock"
+        }
+      ]
+    },
+    {
+      "beat": "guess",
+      "text": "그가 일하던 모텔에서, 투숙객이 반말을 하며 시비를 걸고,",
+      "fact": "F1",
+      "actor": "hoodie",
+      "shots": [
+        {
+          "scene": "story",
+          "place": "counter2",
+          "cut": "lean"
+        },
+        {
+          "scene": "story",
+          "place": "counter2",
+          "cut": "ots2"
+        },
+        {
+          "scene": "story",
+          "place": "counter2",
+          "cut": "bell"
+        }
+      ]
+    },
+    {
+      "beat": "twist",
+      "text": "숙박비 4만 원을 주지 않았다고, 경찰에서 진술했습니다.",
+      "fact": "F1",
+      "actor": "hoodie",
+      "shots": [
+        {
+          "scene": "story",
+          "place": "counter2",
+          "cut": "tray"
+        },
+        {
+          "scene": "story",
+          "place": "counter2",
+          "cut": "turn",
+          "crop": "exit"
+        },
+        {
+          "scene": "story",
+          "place": "counter2",
+          "cut": "glare"
+        }
+      ]
+    },
+    {
+      "beat": "fact",
+      "text": "그는 투숙객을 살해하고 시신을 한강에 버렸습니다.",
+      "fact": "F2",
+      "actor": "hoodie",
+      "shots": [
+        {
+          "scene": "story",
+          "place": "night",
+          "cut": "door"
+        },
+        {
+          "scene": "story",
+          "place": "night",
+          "cut": "bridge"
+        },
+        {
+          "scene": "story",
+          "place": "night",
+          "cut": "ripple"
+        }
+      ]
+    },
+    {
+      "beat": "fact",
+      "text": "그는 경찰에 자수했습니다.",
+      "fact": "F3",
+      "actor": "hoodie",
+      "shots": [
+        {
+          "scene": "story",
+          "place": "station",
+          "cut": "desk"
+        },
+        {
+          "scene": "story",
+          "place": "station",
+          "cut": "face"
+        },
+        {
+          "scene": "story",
+          "place": "station",
+          "cut": "cop"
+        }
+      ]
+    },
+    {
+      "beat": "fact",
+      "text": "그는 \"유족에게 용서를 구하고 싶지 않고 사형을 당해도 괜찮다\"고 말했습니다.",
+      "fact": "F4",
+      "actor": "hoodie",
+      "shots": [
+        {
+          "scene": "story",
+          "place": "court",
+          "cut": "dock"
+        },
+        {
+          "scene": "story",
+          "place": "court",
+          "cut": "hands"
+        },
+        {
+          "scene": "story",
+          "place": "court",
+          "cut": "gallery"
+        }
+      ]
+    },
+    {
+      "beat": "fact",
+      "text": "검찰은 1·2심 모두 사형을 구형했고, 자수 감경도 받지 못했습니다.",
+      "fact": "F5",
+      "actor": "hoodie",
+      "shots": [
+        {
+          "scene": "story",
+          "place": "court",
+          "cut": "pros"
+        },
+        {
+          "scene": "story",
+          "place": "court",
+          "cut": "judge"
+        },
+        {
+          "scene": "story",
+          "place": "court",
+          "cut": "paper"
+        }
+      ]
+    },
+    {
+      "beat": "answer2",
+      "text": "판결은 무기징역, 대법원에서 그대로 확정됐습니다.",
+      "fact": "F6",
+      "actor": "hoodie",
+      "shots": [
+        {
+          "scene": "story",
+          "place": "court",
+          "cut": "slam"
+        },
+        {
+          "scene": "story",
+          "place": "court",
+          "cut": "confirm"
+        }
+      ]
+    },
+    {
+      "beat": "loop",
+      "text": "그가 말한 이유는,",
+      "fact": "F1"
     }
-   ]
-  },
-  {
-   "id": "F3",
-   "claim": "그는 경찰에 자수했다.",
-   "quotes": [
+  ],
+  "pops": [
     {
-     "source": "S2",
-     "text": "경찰이 수사망을 좁히자 장대호는 경찰에 자수했다."
+      "beat": "guess",
+      "at": 0.02,
+      "big": "반말·시비",
+      "small": "그의 경찰 진술",
+      "vars": {}
     },
     {
-     "source": "S1",
-     "text": "장대호가 자수를 했음에도 형량 감경요인에 반영하지 않았다며"
+      "beat": "twist",
+      "at": 0.02,
+      "big": "숙박비 {amt} 원",
+      "small": "그의 경찰 진술",
+      "vars": {
+        "amt": "F1.amt"
+      }
     }
-   ]
-  },
-  {
-   "id": "F4",
-   "claim": "그는 유족에게 용서를 구하고 싶지 않고 사형을 당해도 괜찮다고 말했다.",
-   "quotes": [
-    {
-     "source": "S1",
-     "text": "그는 \"사리사욕을 채우기 위해 살해한 게 아니므로 유족에게 용서를 구하고 싶지 않고 사형을 당해도 괜찮다\"고 말해 공분을 사기도 했다."
-    },
-    {
-     "source": "S2",
-     "text": "유족에게 전혀 미안하지 않다"
-    }
-   ]
-  },
-  {
-   "id": "F5",
-   "claim": "검찰은 1, 2심 모두 사형을 구형했다.",
-   "quotes": [
-    {
-     "source": "S1",
-     "text": "1, 2심 모두 장대호에 대해 사형을 구형했고"
-    },
-    {
-     "source": "S2",
-     "text": "항소심 재판부의 판단도 무기징역이었다."
-    }
-   ]
-  },
-  {
-   "id": "F6",
-   "claim": "대법원은 무기징역을 선고한 원심을 확정했다.",
-   "quotes": [
-    {
-     "source": "S1",
-     "text": "대법원 1부(주심 권순일 대법관)는 살인·사체손괴 등 혐의로 기소된 장대호의 상고심에서 무기징역을 선고한 원심을 확정했다고 29일 밝혔다."
-    },
-    {
-     "source": "S2",
-     "text": "장대호(39)가 29일 무기징역을 확정 받았다."
-    }
-   ]
-  },
-  {
-   "id": "F7",
-   "claim": "자수했지만 자수 감경을 하지 않은 원심은 위법하지 않다고 대법원이 판단했다.",
-   "quotes": [
-    {
-     "source": "S1",
-     "text": "\"원심이 자수감경을 하지 않았다고 해서 위법한 것은 아니다\""
-    },
-    {
-     "source": "S2",
-     "text": "장씨가 자수를 했더라도, 형법상 자수는 임의감경 사유일 뿐이어서 항소심이 형량을 감경하지 않았다고 해서 위법하다고 볼 수 없다는 설명도 덧붙였다."
-    }
-   ]
-  }
- ],
- "title": "'숙박비 4만 원' 탓한 투숙객 살해범, 형량은?",
- "description": "이른바 '한강 몸통시신 사건'. 장대호는 자신이 일하던 모텔에서 투숙객을 살해하고 시신을 한강에 버렸습니다. 그는 투숙객이 반말을 하며 시비를 걸고 숙박비 4만 원을 주지 않아 범행했다고 경찰에서 진술했습니다.\n그는 경찰에 자수했습니다. 그는 \"유족에게 용서를 구하고 싶지 않고 사형을 당해도 괜찮다\"고 말했습니다. 검찰은 1, 2심 모두 사형을 구형했고, 1·2심은 무기징역을 선고했습니다. 대법원은 무기징역을 선고한 원심을 확정했고, 자수 감경을 하지 않은 원심도 위법하지 않다고 봤습니다.",
- "hashtags": [
-  "#살인",
-  "#무기징역",
-  "#판결",
-  "#몇년나옴",
-  "#shorts"
- ],
- "cover": "'숙박비 4만 원' 탓한 살인범,\n무기징역 확정",
- "hook": [
-  "'숙박비 4만 원' 탓한 살인",
-  "무기징역 확정"
- ],
- "stage": "motel",
- "defendant": "hoodie",
- "format": "result_first",
- "sentence": "무기징역",
- "pinned": "실제 판결: 무기징역(대법원 확정). 검찰은 1, 2심 모두 사형을 구형했고, 대법원은 자수 감경을 하지 않은 원심이 위법하지 않다고 봤습니다.",
- "lines": [
-  {
-   "beat": "open",
-   "text": "모텔 투숙객을 살해한 남자가 말한 이유는, 반말과 시비, 그리고 숙박비 4만 원이었습니다.",
-   "fact": "F1",
-   "actor": "hoodie",
-   "shots": [
-    {
-     "scene": "story",
-     "place": "counter",
-     "cut": "slam",
-     "crop": "whip"
-    },
-    {
-     "scene": "story",
-     "place": "night",
-     "cut": "doorslam"
-    },
-    {
-     "scene": "story",
-     "place": "flash",
-     "cut": "gavel"
-    }
-   ],
-   "say": "모텔 투숙객을 살해한 남자가 말한 이유는, 반말과 시비, 그리고 숙박비 사만 원이었습니다."
-  },
-  {
-   "beat": "hook",
-   "text": "대법원에서 무기징역이 확정됐습니다.",
-   "fact": "F6",
-   "actor": "hoodie",
-   "shots": [
-    {
-     "scene": "story",
-     "place": "flash",
-     "cut": "confirm"
-    },
-    {
-     "scene": "story",
-     "place": "flash",
-     "cut": "dock"
-    }
-   ]
-  },
-  {
-   "beat": "guess",
-   "text": "그가 일하던 모텔에서, 투숙객이 반말을 하며 시비를 걸고,",
-   "fact": "F1",
-   "actor": "hoodie",
-   "shots": [
-    {
-     "scene": "story",
-     "place": "counter2",
-     "cut": "lean"
-    },
-    {
-     "scene": "story",
-     "place": "counter2",
-     "cut": "ots2"
-    },
-    {
-     "scene": "story",
-     "place": "counter2",
-     "cut": "bell"
-    }
-   ]
-  },
-  {
-   "beat": "twist",
-   "text": "숙박비 4만 원을 주지 않았다고, 경찰에서 진술했습니다.",
-   "fact": "F1",
-   "actor": "hoodie",
-   "shots": [
-    {
-     "scene": "story",
-     "place": "counter2",
-     "cut": "tray"
-    },
-    {
-     "scene": "story",
-     "place": "counter2",
-     "cut": "turn",
-     "crop": "exit"
-    },
-    {
-     "scene": "story",
-     "place": "counter2",
-     "cut": "glare"
-    }
-   ]
-  },
-  {
-   "beat": "fact",
-   "text": "그는 투숙객을 살해하고 시신을 한강에 버렸습니다.",
-   "fact": "F2",
-   "actor": "hoodie",
-   "shots": [
-    {
-     "scene": "story",
-     "place": "night",
-     "cut": "door"
-    },
-    {
-     "scene": "story",
-     "place": "night",
-     "cut": "bridge"
-    },
-    {
-     "scene": "story",
-     "place": "night",
-     "cut": "ripple"
-    }
-   ]
-  },
-  {
-   "beat": "fact",
-   "text": "그는 경찰에 자수했습니다.",
-   "fact": "F3",
-   "actor": "hoodie",
-   "shots": [
-    {
-     "scene": "story",
-     "place": "station",
-     "cut": "desk"
-    },
-    {
-     "scene": "story",
-     "place": "station",
-     "cut": "face"
-    },
-    {
-     "scene": "story",
-     "place": "station",
-     "cut": "cop"
-    }
-   ]
-  },
-  {
-   "beat": "fact",
-   "text": "그는 \"유족에게 용서를 구하고 싶지 않고 사형을 당해도 괜찮다\"고 말했습니다.",
-   "fact": "F4",
-   "actor": "hoodie",
-   "shots": [
-    {
-     "scene": "story",
-     "place": "court",
-     "cut": "dock"
-    },
-    {
-     "scene": "story",
-     "place": "court",
-     "cut": "dock2"
-    }
-   ]
-  },
-  {
-   "beat": "fact",
-   "text": "검찰은 1·2심 모두 사형을 구형했고, 자수 감경도 받지 못했습니다.",
-   "fact": "F5",
-   "actor": "hoodie",
-   "shots": [
-    {
-     "scene": "story",
-     "place": "court",
-     "cut": "pros"
-    },
-    {
-     "scene": "story",
-     "place": "court",
-     "cut": "judge"
-    },
-    {
-     "scene": "story",
-     "place": "court",
-     "cut": "paper"
-    }
-   ]
-  },
-  {
-   "beat": "answer2",
-   "text": "판결은 무기징역, 대법원에서 그대로 확정됐습니다.",
-   "fact": "F6",
-   "actor": "hoodie",
-   "shots": [
-    {
-     "scene": "story",
-     "place": "court",
-     "cut": "slam"
-    },
-    {
-     "scene": "story",
-     "place": "court",
-     "cut": "confirm"
-    }
-   ]
-  },
-  {
-   "beat": "loop",
-   "text": "그가 말한 이유는,",
-   "fact": "F1"
-  }
- ],
- "pops": [
-  {
-   "beat": "guess",
-   "at": 0.02,
-   "big": "반말·시비",
-   "small": "그의 경찰 진술",
-   "vars": {}
-  },
-  {
-   "beat": "twist",
-   "at": 0.02,
-   "big": "숙박비 {amt} 원",
-   "small": "그의 경찰 진술",
-   "vars": {
-    "amt": "F1.amt"
-   }
-  }
- ],
- "cue_rules": 2
+  ],
+  "cue_rules": 2
 }
