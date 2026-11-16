@@ -1174,7 +1174,10 @@
    "elephant": "ELEPHANT",
    "rhino": "WHITE RHINO",
    "hippo": "HIPPO",
-   "croc": "NILE CROC"
+   "croc": "NILE CROC",
+   "lion": "LION",
+   "tiger": "TIGER",
+   "grizzly": "GRIZZLY"
   },
   "bgs": {
    "ice": "arctic ice",
@@ -1192,6 +1195,7 @@
    "retreat": "who backs away"
   },
   "beats": "face, stat, stat, stat, prompt, clash (2-5), verdict (1-2), loop",
+  "beats_fight": "format fight: face (stat 0, the first collision), clash (3-5, the other stats as overlays), verdict (1-2, <= 3 s speech), loop",
   "speeds": {
    "face": 1.35,
    "stat": 1.35,
@@ -1223,6 +1227,10 @@
    "croc": [
     "nile crocodile",
     "nile croc"
+   ],
+   "grizzly": [
+    "grizzly bear",
+    "brown bear"
    ],
    "orca": [
     "killer whale"
@@ -1913,7 +1921,9 @@
      "paper",
      "slam",
      "confirm",
-     "dock2"
+     "dock2",
+     "hands",
+     "gallery"
     ],
     "interact": [
      "pros",

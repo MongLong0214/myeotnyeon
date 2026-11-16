@@ -58,6 +58,24 @@ const Counter2Sc:Sc=({T,t,dur,cut,f})=>{ // guess+twist: he talks down and jabs 
   pose:(r,ff)=>{if(leave)return;const p=talk(ff);POSE.point(r,.25+.35*p,1);r.torso+=-4-3*p;r.head+=4*Math.sin((ff-t0)*.5);r.hip[0]+=10*p;}});
  const anger=cut==='glare'?1:cut==='turn'?.6:cut==='tray'?.4:.15;
  const c=clerkO(f,{expr:anger>.5?'angry':'concern',eye:[-16,2],pose:(r)=>{r.hands=[[-60,-300],[60,-300]];r.handProps=[hand(0,anger>.5?'fist':'relaxed'),hand(1,anger>.5?'fist':'relaxed')];r.head=-4*anger;}});
+ if(cut==='lean'){ // overhead insert: the guest's black hand slaps the bell on the counter top
+  const hit=Math.round(dur*.45),hx=kf(t,[[0,-300],[hit-4,430],[hit,430],[dur,640]]),jolt=t>=hit&&t<hit+26?Math.sin((t-hit)*1.2)*14*(1-(t-hit)/26):0,ring=t>=hit?clamp01((t-hit)/14):0;
+  return <Stage cam={live(lerpCam(on(540,960,1.0,540,960),on(540,960,1.1,540,960),u(t,dur)),f,[[f-t+hit,18]],.6,4)} light="homeNight"><Layer depth={1}><SV>
+   <path d="M-200 -100H1280V2100H-200Z" fill="#7A5A44" stroke="none"/>{[0,1,2,3,4,5,6].map(k=><path key={k} d={`M-200 ${200+k*270}H1280`} stroke="#6A4C38" strokeWidth={8}/>)}
+   <path d="M-200 1700H1280V2100H-200Z" fill="#3A2C22" strokeWidth={8}/>
+   <g transform={`translate(0 ${jolt})`}><circle cx={640} cy={980} r={150} fill="#D9C27A" strokeWidth={9}/><circle cx={640} cy={980} r={96} fill="none" stroke="#B49A52" strokeWidth={8}/><circle cx={640} cy={980} r={36} fill="#8A6A2E" strokeWidth={7}/></g>
+   {ring>0&&[0,1,2].map(k=><circle key={k} cx={640} cy={980} r={170+ring*(70+k*45)} fill="none" stroke="#FFF2C8" strokeWidth={8} opacity={(1-ring)*(.9-.2*k)}/>)}
+   <g style={{filter:'brightness(0) drop-shadow(0 0 6px rgba(120,170,255,.55))'}} transform={`translate(${hx} 960)`}><path d="M-420 -70H-60V70H-420Z" fill="#000"/><ellipse cx={20} cy={0} rx={110} ry={86} fill="#000"/>{[-62,-22,18,58].map(y=><ellipse key={y} cx={120} cy={y} rx={62} ry={19} fill="#000"/>)}</g>
+  </SV></Layer></Stage>;}
+ if(cut==='turn'){ // low angle over the counter edge: the clerk's hand pushes the unpaid bill away while the guest walks off toward the door
+  const push=kf(t,[[0,0],[dur*.55,1]]),gw=guestO({x:600,y:1300,s:1.15,walk:{x0:640,v:-6,from:f-t,cycle:22,stance:.5,lift:18,arms:10}});
+  return <Stage cam={live(lerpCam(on(540,1150,1.0,540,960),on(520,1150,1.04,540,960),u(t,dur)),f,[],.9,4)} light="homeNight">
+   <Layer depth={.9}><Lobby f={f} sign={false} rack={false}/></Layer>
+   <Layer depth={1}><Sil o={gw}/></Layer>
+   <Layer depth={1.1}><SV><path d="M-200 1480H1280V2100H-200Z" fill="#7A5A44" strokeWidth={10}/><path d="M-200 1480H1280" stroke="#9A7A60" strokeWidth={14}/>
+    <g transform={`translate(${760-330*push} 1640) rotate(${-6+8*push})`}>{DOC('숙박비 4만원',300)}</g>
+    <g transform={`translate(${1010-330*push} 1700)`}><path d="M60 -50H520V60H60Z" fill="#3A3F4E" strokeWidth={8}/><path d="M-70 -62Q-70 -96 -20 -96H70Q120 -96 120 -50V50Q120 96 70 96H-20Q-70 96 -70 62Z" fill="#E8B996" strokeWidth={8}/>{[-48,-18,12,42].map(y=><path key={y} d={`M-70 ${y}H-120`} stroke="#111" strokeWidth={7}/>)}</g>
+   </SV></Layer></Stage>;}
  if(cut==='tray'||cut==='bell'){ // inserts on the counter top
   const pull=kf(t,[[dur*.3,0],[dur*.7,1]]);
   return <Stage cam={live(lerpCam(on(540,960,1.0,540,960),on(600,1000,1.18,540,960),u(t,dur)),f,[],1.4,4)} light="homeNight"><Layer depth={1}><SV><path d="M-200 -100H1280V2100H-200Z" fill="#3A2C22" stroke="none"/><path d="M-200 900H1280V1500H-200Z" fill="#7A5A44" strokeWidth={10}/>
@@ -69,7 +87,7 @@ const Counter2Sc:Sc=({T,t,dur,cut,f})=>{ // guess+twist: he talks down and jabs 
   </SV></Layer></Stage>;}
  const rt=(c:Cam,r:number):Cam=>({...c,rot:r});
  const cams:Record<string,Cam>={lean:rt(lerpCam(on(600,1200,1.0,540,780),on(620,1190,1.08,540,770),u(t,dur)),8),ots2:lerpCam(on(800,1095,1.45,640,820),on(800,1095,1.55,640,810),u(t,dur)),
-  turn:rt(lerpCam(on(600,1150,1.02,540,900),on(560,1150,1.0,540,900),u(t,dur)),4),glare:lerpCam(on(800,1095,1.7,540,760),on(800,1095,2.0,540,740),u(t,dur))};
+  turn:rt(lerpCam(on(600,1150,1.02,540,900),on(560,1150,1.0,540,900),u(t,dur)),4),glare:rt(lerpCam(on(800,1095,1.5,540,800),on(800,1095,1.7,540,790),u(t,dur)),-12)};
  const flick=1; // no full-frame flicker: gate flash_black_frames (q028s first build)
  return <Stage cam={live(cams[cut]??cams.lean,f,[],.8,3)} light="homeNight">
   <Layer depth={.9}><Lobby f={f} flick={flick} sign={false} rack={cut==='lean'||cut==='turn'}/></Layer>
@@ -82,14 +100,15 @@ const Counter2Sc:Sc=({T,t,dur,cut,f})=>{ // guess+twist: he talks down and jabs 
 // ================= that night: a door closes; a bridge; ripples (nothing else is shown) =================
 const NightSc:Sc=({t,dur,cut,f})=>{
  if(cut==='doorslam'){const shut=kf(t,[[2,0],[8,1]]),dark=kf(t,[[8,0],[16,.6]]);
-  return <Stage cam={live(on(600,960,1.15+.1*u(t,dur),540,960),f,[[f-t+8,26]],.8,5)} light="homeNight"><Layer depth={1}><SV>
+  return <Stage cam={live(on(600+80*u(t,dur),960,1.15+.45*u(t,dur),540,960),f,[[f-t+8,26]],.8,5)} light="homeNight"><Layer depth={1}><SV>
    <path d="M-200 -100H1280V2100H-200Z" fill="#24202C" stroke="none"/><path d="M200 300L880 300L1280 -100H-200Z" fill="#2E2838" stroke="none"/><path d="M-200 2100L200 1500H880L1280 2100Z" fill="#1A1620" stroke="none"/>
    <rect x={420} y={240} width={240} height={30} rx={8} fill="#F4EEC8" opacity={.8} stroke="none"/><path d="M200 300V1500" strokeWidth={8}/><path d="M880 300V1500" strokeWidth={8}/>
    <path d="M610 560H840V1340H610Z" fill="#F2D79A" opacity={.9*(1-shut)} stroke="none"/><path d={`M610 560H${610+230*shut}V1340H610Z`} fill="#4A3A30" strokeWidth={7}/>
    <text x={725} y={530} textAnchor="middle" fontFamily="Quiet Sans" fontWeight={800} fontSize={34} fill="#C9B88A" stroke="none">객실</text></SV></Layer>
    <Layer depth={1.05}><Sil o={clerkO(f,{x:480,y:1395,s:.88,walk:{x0:330,v:9,from:f-t,to:f-t+Math.round(dur*.5),cycle:16,stance:.5,lift:16,arms:12}})}/></Layer>
    {shut>=1&&t<14&&<SpeedLines t={t-8} dur={6} center={[725,950]} inner={260} n={20} color="#FFF2C8" opacity={.6}/>}
-   {dark>0&&<AbsoluteFill style={{background:'#000',opacity:dark}}/>}</Stage>;}
+   {dark>0&&<AbsoluteFill style={{background:'#000',opacity:dark}}/>}
+   {t>=14&&(()=>{const w=clamp01((t-14)/Math.max(1,dur-14))*170-35;return <AbsoluteFill style={{background:`linear-gradient(100deg,transparent ${w}%,rgba(255,242,200,.22) ${w+12}%,transparent ${w+26}%)`}}/>;})()}</Stage>;}
  if(cut==='door'){const shut=kf(t,[[0,0],[dur*.6,1]]),dark=kf(t,[[dur*.55,0],[dur,.75]]),fl=Math.floor(f/2)%7===0?.5:1;
   return <Stage cam={live(lerpCam(on(540,1000,1.05,540,960),on(560,980,1.3,540,940),u(t,dur)),f,[],.6,5)} light="homeNight"><Layer depth={1}><SV>
    <path d="M-200 -100H1280V2100H-200Z" fill="#24202C" stroke="none"/><path d="M200 300L880 300L1280 -100H-200Z" fill="#2E2838" stroke="none"/><path d="M-200 2100L200 1500H880L1280 2100Z" fill="#1A1620" stroke="none"/>
@@ -141,7 +160,20 @@ const CourtSc=(flash:boolean):Sc=>({t,dur,cut,f})=>{
  const judge:Actor2Opt={look:'judge',x:540,y:1040,s:.78,expr:dn?'angry':'serious',seed:7,light:'court',eye:[-6,6],springs:{hands:null,props:null},
   pose:(r)=>{r.hands=cut==='judge'?[[-120,-330],[120,-330]]:[[-78,-200],[150,-240-260*raise*(1-dn)+40*dn]];r.handProps=cut==='judge'?[hand(0,'grip',DOC('판결문',110)),hand(1,'relaxed')]:[hand(0,'relaxed'),hand(1,'grip',GAVEL,dn?-80:-20+30*raise)];r.head=cut==='judge'?4*Math.sin(t*.3):0;}};
  const pros:Actor2Opt={look:'suit',x:840,y:1560,s:.95,expr:'angry',seed:4,light:'court',eye:[-16,0],springs:{props:null},pose:(r)=>{r.hands=[[-78-60*up,-118-260*up],[78,-118]];r.handProps=[hand(0,'grip',DOC('사형 구형',130)),hand(1,'relaxed')];}};
- const isDock=cut==='dock'||cut==='dock2';
+if(cut==='hands'||cut==='gallery'){
+  const p=u(t,dur);
+  if(cut==='hands'){const pulse=Math.sin(t*.35)*3,tr=14*Math.sin(t*.9),grip=.5+.5*Math.sin(t*.45);
+   const hand=(x:number,d:number)=><g transform={`translate(${x+tr*d} ${960+6*pulse})`}><path d={`M${-d*40} 260Q${-d*60} 120 ${-d*30} 40H${d*160}Q${d*190} 80 ${d*170} 150V260Z`} fill="#3A3F4E" strokeWidth={8}/><path d={`M${-d*60} 40Q${-d*70} -40 0 -50H${d*170}Q${d*230} -40 ${d*230} 20Q${d*230} 70 ${d*170} 80H0Z`} fill="#E8B996" strokeWidth={8}/>{[0,1,2,3].map(k=><path key={k} d={`M${d*(20+k*46)} -48V${50+8*grip}`} stroke={INK} strokeWidth={7}/>)}</g>;
+   return <Stage cam={live(lerpCam(on(420,1000,1.0,540,960),on(660,1000,1.25,540,950),p),f,[],.9,4)} light="court"><Layer depth={1}><SV><path d="M-200 -100H1280V2100H-200Z" fill="#3A2C22" stroke="none"/><path d="M-200 1000H1280V1160H-200Z" fill="#8A6A4E" strokeWidth={10}/><path d="M-200 1160H1280V2100H-200Z" fill="#5A4030" strokeWidth={8}/>{hand(300,1)}{hand(780,-1)}</SV></Layer></Stage>;}
+  const bob=(k:number)=>22*Math.sin(t*.5+k*1.7),bow=kf(t,[[dur*.3,0],[dur*.8,1]]);
+  const person=(x:number,y:number,k:number,sc:number,bowed:boolean)=><g key={k} transform={`translate(${x} ${y+bob(k)}) scale(${sc})`} style={{filter:'brightness(0) drop-shadow(0 0 5px rgba(120,170,255,.5))'}}><path d="M-90 0Q-90 -110 0 -120Q90 -110 90 0V120H-90Z" fill="#000" stroke="none"/><g transform={`translate(0 -150) rotate(${bowed?22*bow:0} 0 70)`}><circle r={62} fill="#000" stroke="none"/></g></g>;
+  return <Stage cam={live(lerpCam(on(380,1000,1.05,540,960),on(700,980,1.3,540,950),p),f,[],.8,3)} light="court"><Layer depth={1}><SV>
+   <path d="M-200 -100H1280V1000H-200Z" fill="#D7CCB3" stroke="none"/><path d="M-200 1000H1280V2100H-200Z" fill="#A98B6A" stroke="none"/>{[300,560,820].map(x=><path key={x} d={`M${x} -100V1000`} stroke="#EDE2C9" strokeWidth={50}/>)}
+   <path d="M-200 1020H1280V1100H-200Z" fill="#8A6A4E" strokeWidth={8}/><path d="M-200 1560H1280V1650H-200Z" fill="#7A5A44" strokeWidth={8}/>
+   {[200,620,1040].map((x,k)=>person(x,1100,k,1.3,k===1))}{[420,900].map((x,k)=>person(x,1620,k+4,1.9,k===0))}
+   <path d="M-200 1700H1280V2100H-200Z" fill="#3A2C22" strokeWidth={8}/><path d="M-200 1700H1280" stroke="#8A6A4E" strokeWidth={16}/>
+  </SV></Layer></Stage>;}
+  const isDock=cut==='dock'||cut==='dock2';
  const def=clerkO(f,{x:300,y:1600,s:1.0,light:'court',expr:'serious',eye:[10,2],pose:(r)=>{r.hands=[[-60,-150+(isDock?8*Math.sin(t*.2):0)],[60,-150]];r.head=-3+(isDock?3*Math.sin(t*.18):0);}});
  if(cut==='confirm'||cut==='paper'){const cardBg=flash?'#1F2733':cut==='paper'?'#8A6A4E':'#B9C0CC',cardAt:[number,number,number,number]=flash?[420,820,8,1.0]:cut==='paper'?[690,760,-7,.9]:[540,880,0,1.25];const st=kf(t,[[dur*.25,0],[dur*.45,1]]),lbl=cut==='confirm'?'대법원 판결':'자수 감경',stamp=cut==='confirm'?'확정':'불인정';
   return <Stage cam={live(lerpCam(on(540,960,1.0,540,960),on(560,920,1.15,540,960),u(t,dur)),f,[[f-t+Math.round(dur*.45),12]],1.4,8)} light="court"><Layer depth={1}><SV><path d="M-200 -100H1280V2100H-200Z" fill={cardBg} stroke="none"/>
