@@ -41,27 +41,74 @@ def sting():
         b = .085 * brass(f, 1.05); s = int(.15 * SR); y[s:s + len(b)] += b
     h = thud(.9); s = int(.15 * SR); y[s:s + len(h)] += h; return y
 KIND = dict(whoosh=whoosh, thud=thud, step=lambda: thud(.45), impact=impact, big=lambda: impact(1.25), rumble=rumble, ticks=ticks, ding=ding, pop=pop, pop2=lambda: pop(690), sting=sting)
-ev = []
+V3 = c.get('engine', 2) >= 3
+X4 = c.get('engine', 2) >= 4   # Film.tsx Insert: reaction inserts after flash contacts (receiver with an extreme face)
+XK = {'lion', 'tiger', 'grizzly', 'gorilla', 'hippo', 'croc', 'elephant', 'rhino', 'orca', 'shark', 'polar'}; ECU_LEN = 7; inserts = []   # Film.tsx Ecu: full-frame face ECU from contact+1 (replaced the 12-frame corner inset 11-16)
+kind = {'a': c['a'], 'b': c['b']}   # engine v3 (Film.tsx): hit-stops shift the non-contact events of a shot; contacts keep their frame
+def stops_of(s, D):            # mirror of Film.tsx stopsOf: (real hit frame, stop frames)
+    h, ct, sf = CH['impact']['hit'], round(D * CH['impact']['counter']), lambda pw: round(3 + 5 * pw + 1e-9)
+    if s['s'] == 'strike': return [(CH['strike']['hit'], sf(.2))]
+    if s['s'] == 'impact': return ([(h, sf(.3)), (ct, sf(.6))] if ct - h >= 16 else [(ct, sf(.6))]) if s.get('tank') else [(h, sf(.6))]
+    if s['s'] == 'retreat': return [(CH['retreat']['slam'], sf(1))]
+    return []
+def real(a, D, st):            # inverse of Film.tsx hitWarp: action frame -> real frame
+    a0 = r0 = 0
+    for h, k in st:
+        if a <= h: return r0 + (a - a0) * (h - r0) / max(1, h - a0)
+        a0, r0 = h, h + k
+    return r0 + (a - a0) * (D - r0) / max(1, D - a0)
+ev = []; bank = []   # bank: (frame, role, trigger, priority) -> recorded SFX from factory/assets/sfx (spec sfx_cues palette)
 for L in c['lines']:
     f0 = L['from']; m = L['mode']
-    if m == 'face': ev += [(0, 'whoosh'), (f0 + 5, 'impact'), (f0 + 13, 'rumble')]
+    if m == 'face' and V3:   # Film.tsx faceBeats: contact on frame 5, the captioned animal winds up alone, contact 2 at h2
+        a2 = max(26, round(L['dur'] * .3)); a3 = max(a2 + 18, round(L['dur'] * .58)); h2 = a3 + 8
+        ev += [(0, 'whoosh'), (f0 + 5, 'impact'), (f0 + 19, 'rumble'), (f0 + a2 + 2, 'rumble'), (f0 + h2 - 6, 'whoosh'), (f0 + h2, 'big')]
+        lo = 'a' if c['winner'] == 'b' else 'b'
+        if X4 and kind[lo] in XK:
+            inserts.append([f0 + h2, f0 + h2 + ECU_LEN, lo])
+        bank += [(f0 + 5, 'hit', f'{L["id"]} face-off collision f{f0 + 5}', 'foreground'), (f0 + h2, 'hit', f'{L["id"]} face-off second contact (shove) f{f0 + h2}', 'foreground'),
+                 (f0 + h2 + 12, 'land', f'{L["id"]} shoved animal lands f{f0 + h2 + 12}', 'support')]
+    elif m == 'face':
+        ev += [(0, 'whoosh'), (f0 + 5, 'impact'), (f0 + 13, 'rumble')]
     if m == 'loop': ev.append((f0 + L['dur'] - 22, 'whoosh'))
     if m == 'stat': ev += [(f0, 'whoosh'), (f0 + 2, 'ticks'), (f0 + 9, 'thud'), (f0 + 14, 'ding')]
     if m == 'prompt': bA = round(L['onset'] * 30) + 24; ev += [(f0, 'thud'), (bA, 'pop'), (bA + 12, 'pop2')]
-    if m == 'verdict':
+    if m == 'verdict' and V3:   # Film.tsx Verdict3: decisive bite (land) or ram (water) on frame 8
+        ev += [(f0, 'sting'), (f0 + 2, 'whoosh'), (f0 + 8, 'big'), (f0 + 23, 'whoosh')] if L.get('k') == 0 else [(f0, 'thud')]   # Film.tsx Verdict3: contact f8, loser flees
+        lo = 'a' if c['winner'] == 'b' else 'b'
+        if L.get('k') == 0:
+            bank.append((f0 + 8, 'hit', f'{L["id"]} decisive bite/ram f{f0 + 8}', 'foreground'))
+    elif m == 'verdict':
         ev += [(f0, 'sting'), (f0 + 2, 'impact')] if L.get('k') == 0 else [(f0, 'thud')]
         ev += [(f0 + k, 'thud') for k in range(40, L['dur'] - 10, 40)]
     if m == 'clash':
         sh = L['shots']; seg = L['dur'] // len(sh)
         for i, s in enumerate(sh):
             a = f0 + i * seg; Dd = L['dur'] - i * seg if i == len(sh) - 1 else seg
+            st = stops_of(s, Dd) if V3 else []; R = lambda x: round(real(x, Dd, st))   # noqa: E731
+            n0 = len(ev)
             if s['s'] == 'charge': ev += [(a + CH['charge']['launch'], 'whoosh')] + [(a + k, 'step') for k in range(CH['charge']['launch'] + 3, Dd - 3, 6)]
-            if s['s'] == 'rear': ev += [(a + 2, 'rumble'), (a + CH['rear']['up'], 'thud')]
+            if s['s'] == 'rear': ev += [(a + 2, 'rumble'), (a + CH['rear']['up_v3' if V3 else 'up'], 'thud')]
             if s['s'] == 'strike': ev += [(a + CH['strike']['hit'] - 6, 'whoosh'), (a + CH['strike']['hit'], 'impact')]
             if s['s'] == 'impact':
                 h = CH['impact']['hit']; ct = round(Dd * CH['impact']['counter']); ev += [(a + max(0, h - 6), 'whoosh'), (a + h, 'impact')]
                 ev += [(a + ct - 5, 'whoosh'), (a + ct, 'big'), (a + ct + 16, 'thud')] if s.get('tank') else [(a + h + 14, 'thud')]
             if s['s'] == 'retreat': ev += [(a + CH['retreat']['slam'] - 7, 'whoosh'), (a + CH['retreat']['slam'], 'big'), (a + CH['retreat']['land'], 'thud')]
+            if X4:   # Film.tsx Clash: insert after the hit-stop of each flash contact whose receiver has an extreme face
+                who = s.get('who', 'a'); oth = 'b' if who == 'a' else 'a'; ct = round(Dd * CH['impact']['counter'])
+                fl = ([(ct, who)] if s.get('tank') else [(CH['impact']['hit'], oth)]) if s['s'] == 'impact' else [(CH['retreat']['slam'], who)] if s['s'] == 'retreat' else []
+                for h0, v in fl:
+                    if kind[v] in XK and not s.get('tank'):
+                        inserts.append([a + h0, a + h0 + ECU_LEN, v])
+            if V3:   # move the action-time events of this shot to their real frames; contacts (stop frames) map to themselves
+                ev[n0:] = [(a + R(fr - a), k) for fr, k in ev[n0:]]
+                hit = {'strike': [(CH['strike']['hit'], 'slam', 'strike lands on the ground (MISS)')], 'retreat': [(CH['retreat']['slam'], 'slam', 'finisher ground slam'), (R(CH['retreat']['land']), 'land', 'loser lands')],
+                       'impact': [(h0, 'hit', 'body contact') for h0, _ in st] + ([] if s.get('tank') else [(R(CH['impact']['hit'] + 14), 'land', 'knocked-back body lands')])}.get(s['s'], [])
+                bank += [(a + fr, role, f'{L["id"]} {s["s"]}:{s.get("who", "a")} {why} f{a + fr}', 'foreground' if role in ('hit', 'slam') else 'support') for fr, role, why in hit]
+                if s['s'] == 'charge':
+                    bank += [(a + k, 'step', f'{L["id"]} charge footfall f{a + k}', 'support') for k in range(CH['charge']['launch'] + 3, Dd - 3, 6)]
+if V3 and c.get('sfx_palette'):
+    ev = [(fr, k) for fr, k in ev if k != 'step']   # footfalls come from the recorded bank (material per habitat)
 ev = [(round(float(fr) / 30, 3), k) for fr, k in ev]
 fx = np.zeros(len(x), np.float64)
 for at, kind in ev:
@@ -71,6 +118,27 @@ for at, kind in ev:
 w = int(.05 * SR); env = np.sqrt(np.convolve(np.asarray(x, np.float64) ** 2, np.ones(w) / w, 'same'))
 duck = np.where(env > .01, .32, 1.0); duck = np.convolve(duck, np.ones(int(.08 * SR)) / int(.08 * SR), 'same'); fx *= duck
 bed = noise(len(x) / SR, 60, 420 if c['bg'] == 'ocean' else 900)[:len(x)]; bed = bed * (.75 + .25 * np.sin(2 * np.pi * .23 * np.arange(len(bed)) / SR)) * .012
+cues = []
+if V3 and c.get('sfx_palette'):
+    sys.path.insert(0, str(W)); from factory.lib import sfx_bank
+    pal = c['sfx_palette']; gain = {'hit': -2, 'slam': -3, 'land': -8, 'step': -14}; cnt = {}
+    for fr, role, why, pri in sorted(bank):
+        ids = pal.get(role) or []
+        if not ids: continue
+        k = cnt.get(role, 0); cnt[role] = k + 1   # rotate the palette: the same recording never plays 3 times in a row
+        cues.append(dict(sfx=ids[k % len(ids)], at=round(fr / 30, 4), frame=fr, role=role, trigger=why, priority=pri, gain_db=gain[role]))
+    rep = sfx_bank.place(cues, len(x) / SR, P / 'sfx_bank.wav', sr=SR)
+    for cu, r in zip(cues, rep): cu.update(error_ms=r['error_ms'], trimmed_head=r['trimmed_head'])
+    bk, _ = sf.read(P / 'sfx_bank.wav', dtype='float64'); bk = bk.mean(axis=1)[:len(x)]; (P / 'sfx_bank.wav').unlink()
+    fg = np.zeros_like(bk); sp_ = np.zeros_like(bk)   # foreground contacts duck ~4 dB under speech, support ~10 dB (PROPOSED SFX priority)
+    for cu in cues:
+        y = sfx_bank._decode(sfx_bank.sfx_path(cu['sfx']), SR).mean(axis=1) * 10 ** (cu['gain_db'] / 20); pk = int(np.argmax(np.abs(y)))
+        s0 = int(round(cu['at'] * SR)) - pk; h0 = max(0, -s0); seg_ = y[h0:max(h0, min(len(y), len(bk) - s0))]
+        (fg if cu['priority'] == 'foreground' else sp_)[s0 + h0:s0 + h0 + len(seg_)] += seg_
+    duck_fg = np.where(env > .01, .6, 1.0); duck_fg = np.convolve(duck_fg, np.ones(int(.08 * SR)) / int(.08 * SR), 'same')
+    fx = fx + 2.2 * (fg * duck_fg + sp_ * duck)
+(P / 'sfx_cues.json').write_text(json.dumps(cues, indent=1))
+(P / 'fx_events.json').write_text(json.dumps({'inserts': inserts}, indent=1))
 fx = (.42 * fx + bed).astype(np.float32); fx = np.tanh(fx * 1.4) / 1.4
 sf.write(P / 'sfx.wav', fx, SR, subtype='PCM_24'); sf.write(P / 'mix_pre.wav', x + fx, SR, subtype='PCM_24')
 r = subprocess.run(['ffmpeg', '-hide_banner', '-i', str(P / 'mix_pre.wav'), '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json', '-f', 'null', '-'], capture_output=True, text=True).stderr
