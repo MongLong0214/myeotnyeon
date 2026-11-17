@@ -167,7 +167,7 @@
         },
         {
           "scene": "act",
-          "set": "train",
+          "set": "traindoor",
           "action": "threat",
           "cam": "push",
           "who": "driver",
@@ -230,7 +230,7 @@
           "scene": "act",
           "set": "train",
           "action": "argue",
-          "cam": "dutch",
+          "cam": "push",
           "who": "driver",
           "other": "passenger"
         },

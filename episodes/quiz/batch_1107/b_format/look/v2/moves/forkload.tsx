@@ -7,7 +7,7 @@ const R=1.5;
 export const move:ActionFn=(c)=>{
  const t=c.tt,a=at(c,.42),b=at(c,.62),d=at(c,.92),bedY=GROUND-150;
  const fx=kf(t,[[0,230],[a,330],[b,330],[d,230]]),fy=kf(t,[[0,150],[a,150],[b,300],[d,300]]);
- const drv=base(c.A,R*(fx-30)+14,c.light,{s:.72*R,y:GROUND-110*R,expr:'serious',eye:[26,0]});
+ const drv=base(c.A,R*(fx-30)+30,c.light,{s:.72*R,y:GROUND-110*R,expr:'serious',eye:[26,0]});
  const placed=t>=b?1:0,bounce=t>=b&&t<b+8?-6*Math.sin((t-b)*.8):0;
  const ax=placed?630:fx+300,ay=placed?bedY:GROUND-fy+24;
  return {actors:[drv],hits:[[c.t0+b,16]],focus:[760,1200],key:b,
