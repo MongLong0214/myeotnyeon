@@ -82,6 +82,8 @@ def compile_spec(spec):
         E.append('locale: Beast Clash is en only')
     if bc['a'] == bc['b']:
         E.append('bc: a and b must be different animals')
+    from factory.shorts import bc_gates
+    E += [f'assets: {g}' for g in bc_gates.asset_gaps(spec)]   # every missing species face set / box / body / background in one list, before TTS and render
     fight = spec.get('format') == 'fight'
     beats = ' '.join(ln['beat'] for ln in spec['lines'])
     if not (ORDER_FIGHT if fight else ORDER).match(beats):
@@ -392,6 +394,29 @@ def mask_checks(b, c):
             ('caption_subject', not miss, f'{len(miss)} captions whose named animal is not whole on screen' + (': ' + ' | '.join(miss[:4]) if miss else ''))]
 
 
+def box_checks(b, c):
+    """2026-11-17 CTO review gates (factory/shorts/bc_gates.py): per-animal subject size, head overlap, impact text clear of subjects/cards/captions.
+    Size reads the mask pass; head overlap and impact text read boxes.json (`node render.cjs <id> boxes`, rendered here when missing or older than
+    the video). A package whose boxes cannot be measured FAILS: nothing is passed blind."""
+    from factory.shorts import bc_gates as G
+    mk = b.P / 'mask.mp4'
+    if not mk.exists() or mk.stat().st_mtime < (b.P / 'video_muted.mp4').stat().st_mtime:
+        _sh(b, ['node', 'render.cjs', b.id, 'mask'], tail=2)
+    bx_json = b.P / 'boxes.json'
+    if not bx_json.exists() or bx_json.stat().st_mtime < (b.P / 'video_muted.mp4').stat().st_mtime:
+        _sh(b, ['node', 'render.cjs', b.id, 'boxes'], tail=2)
+    boxes = G.animal_boxes(G.mask_cols(mk))
+    fxe = b.P / 'fx_events.json'
+    ex = G.exempt_frames(c, len(boxes), json.loads(fxe.read_text()).get('inserts', []) if fxe.exists() else [])
+    m = json.loads(bx_json.read_text())
+    size = G.size_errors(boxes, c, ex)
+    head = G.head_overlap_errors({int(f): v['h'] for f, v in m.items() if v.get('h')}, ex)
+    text = G.impact_text_errors({f: v['w'] for f, v in m.items() if v.get('w')}, boxes, {f: v['k'] for f, v in m.items() if v.get('k')}, exempt=ex)
+    return [('subject_size_each', not size, '; '.join(size) or 'each animal large enough per beat and in the first second'),
+            ('head_overlap', not head, '; '.join(head) or 'the two heads never stack'),
+            ('impact_text', not text, '; '.join(text) or f'impact words keep {G.MARGIN} px from subjects, stat cards and the caption band')]
+
+
 def sfx_errors(cues):
     from factory.lib.sfx_bank import PERMITTED_LICENSES, load_registry
     reg, E = load_registry(), []
@@ -547,6 +572,8 @@ def step_post(b):
     case = json.loads((b.P / 'case.json').read_text())
     if case.get('engine', 2) >= 3:   # BC animals have no character boxes for the shared framing checks; the mask pass measures them
         rows += mask_checks(b, case)
+        if case.get('engine', 2) >= 4:
+            rows += box_checks(b, case)
         k = 'repeated_compositions'   # owner 11-16: no repeated screens; blocking for engine v3
         rows.append((f'gate:{k}', bool(gi.get(k)) and gi[k]['status'].startswith('PASS'), (gi.get(k) or {}).get('summary', 'missing')[:140]))
     blocking = GATE_BLOCKING + (['repeated_compositions'] if json.loads((b.P / 'case.json').read_text()).get('engine', 2) >= 3 else [])
