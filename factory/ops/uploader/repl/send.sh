@@ -12,7 +12,7 @@ raw() {
   printf '%s\n' "$1" > "$W/in"
   for ((i = 0; i < T * 2; i++)); do
     N=$(sed 's/\x1b\[[0-9;]*m//g' "$W/out.log" | tail -n +$((L0 + 1)))
-    if grep -qE '^\[(ok|error) \| [0-9]+ms\]|REPL session not found' <<<"$N"; then printf '%s\n' "$N"; return 0; fi
+    if grep -qE '^(repl > )?\[(ok|error) \| [0-9]+ms\]|REPL session not found' <<<"$N"; then printf '%s\n' "$N"; return 0; fi
     sleep 0.5
   done
   printf '%s\n' "$N"; return 5
@@ -24,7 +24,7 @@ unknown() {
 }
 OUT=$(raw "$1" "${2:-4}") || { printf '%s\n' "$OUT"; unknown; }
 if [ -n "${REPL_NO_RECOVER:-}" ] || ! grep -q "REPL session not found" <<<"$OUT"; then
-  printf '%s\n' "$OUT"; grep -qE '^\[error \| ' <<<"$OUT" && exit 2; exit 0; fi
+  printf '%s\n' "$OUT"; grep -qE '^(repl > )?\[error \| ' <<<"$OUT" && exit 2; exit 0; fi
 echo "send.sh: REPL session not found; recovering once" >&2
 REPL_NO_RECOVER=1 "$W/restart_all.sh" > "$W/restart.out" 2>&1
 SD=$(cat "$W/session_dir" 2>/dev/null); [ -d "$SD/files" ] || { echo "send.sh: recovery failed" >&2; exit 4; }
@@ -41,4 +41,4 @@ fi
 OUT=$(raw "$CMD" "$WAIT") || { printf '%s\n' "$OUT"; unknown; }
 printf '%s\n' "$OUT"
 grep -q "REPL session not found" <<<"$OUT" && exit 4
-grep -qE '^\[error \| ' <<<"$OUT" && exit 2; exit 0
+grep -qE '^(repl > )?\[error \| ' <<<"$OUT" && exit 2; exit 0
