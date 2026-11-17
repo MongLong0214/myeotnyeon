@@ -273,13 +273,13 @@ const FaceOff3:React.FC<{c:Case;t:number;dur:number;title:number;line:string}>=(
   if(r===w){if(t<h2)return pose('roar',undefined,0,{crouch:.5*clamp01((t-a2)/10),rear:.2,strike:inBack(clamp01((t-a3)/(h2-a3)),2),jaw:.9});return pose('charge','roar',clamp01((t-h2)/10),{strike:Math.exp(-(t-h2)/6),jaw:.8});}
   return t<h2?pose('idle','charge',.5,{grit:1}):pose('hit','tired',clamp01((t-h2-8)/12),{sweat:1});};
  const x={a:posOf(c,'a',d.a)+(t0>=0&&t0<hit+6?jit:0)+(l==='a'&&t>=h2?jit:0),b:posOf(c,'b',d.b)-(t0>=0&&t0<hit+6?jit:0)-(l==='b'&&t>=h2?jit:0)};
- const LONG=x4(c)&&(kindOf(c,'a')==='anaconda'||kindOf(c,'b')==='anaconda'),solo1=LONG&&t0<a2,solo=(t0>=a2&&t0<a3)||solo1,sub=(solo?cueSubj(c,f,line):null)??w,run=solo&&!solo1?clamp01((t0-a2)/(a3-a2)):0,ps:PX=pose('charge',undefined,0,{stride:1,jaw:.6});   // P2: the captioned animal charges (tracked), trail behind
+ const LONG=x4(c)&&((c as {long?:Side[]}).long??[]).length>0,solo1=LONG&&t0<a2,solo=(t0>=a2&&t0<a3)||solo1,sub=(solo?cueSubj(c,f,line):null)??w,run=solo&&!solo1?clamp01((t0-a2)/(a3-a2)):0,ps:PX=pose('charge',undefined,0,{stride:1,jaw:.6});   // P2: the captioned animal charges (tracked), trail behind
  if(solo&&!solo1)x[sub]=posOf(c,sub,64+180*(1-run));
  const look=lookOf(t0<0||t0<a2?0:solo?1:t0>=h2?2:3),   // after contact 2 a new angle: the impact frames split the shot and the halves must differ
 tg=look.rx||look.rz?.93:1;
  const P3=!solo&&t0>=a3,yl=(r:Side)=>P3&&r===l&&!x4(c)?GEO[kindOf(c,l)].top*GEO[kindOf(c,l)].sc*.28:0,big3=P3&&x4(c)?(cueSubj(c,f,line)??w):w,sl=(r:Side)=>P3&&x4(c)?(r===big3?1.25:.85):1;   // the caption animal is the big one   // engine 4: both feet on the ground, near/far by size
  if(P3&&!x4(c)){const m=(x.a+x.b)/2;x.a=m+(x.a-m)*.1-40;x.b=m+(x.b-m)*.1+40;}
- const cam=solo?fitBoxes([boxOf(c,sub,x[sub],0,undefined,0)],solo1?2.1:2.4,solo1?900:820,solo1?tg*.8:tg):fitBoxes([boxOf(c,'a',x.a,yl('a'),undefined,P('a').rear,sl('a')),boxOf(c,'b',x.b,yl('b'),undefined,P('b').rear,sl('b'))].map((b,i)=>P3?partBox(c,i?'b':'a',b):b),x4(c)?2.5:2,P3&&x4(c)?1080:820,tg);
+ const cam=solo?fitBoxes([boxOf(c,sub,x[sub],0,undefined,0)],solo1?2.1:2.4,solo1?(sub==='a'?900:740):820,solo1?tg*.8:tg):fitBoxes([boxOf(c,'a',x.a,yl('a'),undefined,P('a').rear,sl('a')),boxOf(c,'b',x.b,yl('b'),undefined,P('b').rear,sl('b'))].map((b,i)=>P3?partBox(c,i?'b':'a',b):b),x4(c)?2.5:2,P3&&x4(c)?1080:820,tg);
  const ha=headAt(c,'a',x.a,pose('idle'),0),hb=headAt(c,'b',x.b,pose('idle'),0),iy=(ha[1]+hb[1])/2,cx=(x.a+x.b)/2+(GEO[c.a].reach*GEO[c.a].sc-GEO[c.b].reach*GEO[c.b].sc)/2;
  const XE=x4(c)&&XK.has(kindOf(c,l)),fh=[hit,...(XE?[]:[h2])].find(h=>t0>=h&&t0<h+4),imp:Imp=fh!==undefined&&!c.mask?{k:t0-fh,x:cx,y:iy,sil:true,gold:true}:null;
  // engine 4 faces (coordinator 11-16: a readable face in every shot): mad on the charge, shock on the bounce, the captioned animal
@@ -295,7 +295,7 @@ tg=look.rx||look.rz?.93:1;
   {!imp&&!c.mask&&!solo&&<><Ring x={cx} y={W?iy:GROUND} t={t-hit} s={.9}/><Debris c={c} x={cx} y={W?iy:GROUND} t={t-hit} n={12}/><Ring x={cx} y={W?iy:GROUND} t={t-h2} s={1}/><Debris c={c} x={cx} y={W?iy:GROUND} t={t-h2} n={12}/><Dust c={c} x={x[l]} t={t-h2-1} n={6} s={1.2} dir={-dirOf(w)}/></>}
   {!imp&&!c.mask&&solo&&[0,6,12,18,24].map(q=><Dust key={q} c={c} x={x[sub]-dirOf(sub)*150} t={t0-a2-q} n={4} s={.9} dir={-dirOf(sub)} life={18}/>)}
  </World>
- {!c.mask&&t0>=0&&t0>=h2&&t0<h2+24&&<Word t={t0-h2} text={w==='a'?'WHAM!':'BAM!'} y={wordY(cam,[boxOf(c,'a',x.a,yl('a'),undefined,P('a').rear),boxOf(c,'b',x.b,yl('b'),undefined,P('b').rear)],{w:5*200*.62,h:230,card:cardBot(c,c.lines.find(x=>x.id===line)?.stat,236)})}/>}{panel}
+ {!c.mask&&t0>=0&&t0>=h2&&t0<h2+24&&<Word t={t0-h2} text={w==='a'?'WHAM!':'BAM!'} {...(F=>({y:F.y,size:200*F.k}))(wordFit(cam,[boxOf(c,'a',x.a,yl('a'),undefined,P('a').rear,sl('a')),boxOf(c,'b',x.b,yl('b'),undefined,P('b').rear,sl('b'))],{w:5*200*.62,h:230,card:cardBot(c,c.lines.find(x=>x.id===line)?.stat,236)}))}/>}{panel}
  {!c.mask&&title>0&&<div style={{position:'absolute',left:0,top:118,width:1080,display:'flex',justifyContent:'center',opacity:title,zIndex:22}}><div style={{background:INK,borderRadius:50,padding:'14px 36px',border:`6px solid ${PAPER}`}}>
    <span style={{fontFamily:'Lilita',fontSize:Math.min(66,1500/(c.title[0].length+c.title[1].length+4)),color:PAPER,whiteSpace:'nowrap'}}>{c.title[0]} <span style={{color:RED}}>VS</span> <span style={{color:GOLD}}>{c.title[1]}</span></span></div></div>}
  </AbsoluteFill>;
@@ -386,12 +386,15 @@ const hardX=(c:Case,r:Side):XFx=>NO_RAGE.has(kindOf(c,r))?{expr:'deadpan',k:1}:r
 // impact word centre: above the animals' boxes (screen), else below them, else the top band
 const cardBot=(c:Case,k:number|null|undefined,top:number)=>k==null||!c.stats[k]?0:top+90+(['a','b'] as Side[]).filter(r=>c.stats[k]![r]).length*110;
 // impact word centre y (CTO 11-17): the word box (+ its tilt) clears every subject box, the stat card and the caption band by 24 px
-const wordY=(cam:Cam,bs:Box[],o:{w?:number;h?:number;card?:number}={})=>{const W=o.w??620,hh=((o.h??230)+W*.13)/2+24,ww=W/2+24;
+const wordY=(cam:Cam,bs:Box[],o:{w?:number;h?:number;card?:number}={})=>wordFit(cam,bs,o).y;
+// -> centre y and the word scale k (CTO 11-17 rule: a word that has no clear slot at full size is drawn smaller, never over a subject or card)
+const wordFit=(cam:Cam,bs:Box[],o:{w?:number;h?:number;card?:number}={}):{y:number;k:number}=>{for(const k of [1,.85,.7,.58,.48,.4]){const y=wordY1(cam,bs,{...o,w:(o.w??620)*k,h:(o.h??230)*k});if(y!==null)return {y,k};}return {y:wordY0(cam,bs),k:.4};};
+const wordY0=(cam:Cam,bs:Box[])=>{const top=cam.sy+(Math.min(...bs.map(q=>q[1]))-cam.fy)*cam.z*1.03,bot=cam.sy+(Math.max(...bs.map(q=>q[3]))-cam.fy)*cam.z*1.03;return top-170>=330?top-170:bot+150<=1040?bot+150:320;};
+const wordY1=(cam:Cam,bs:Box[],o:{w?:number;h?:number;card?:number}):number|null=>{const W=o.w??620,hh=((o.h??230)+W*.13)/2+24,ww=W/2+24;
  const rs=bs.map(b=>{const p=scr(cam,[b[0],b[1]]),q=scr(cam,[b[2],b[3]]);return [Math.min(p[0],q[0]),Math.min(p[1],q[1]),Math.max(p[0],q[0]),Math.max(p[1],q[1])];});
  const ok=(y:number)=>y-hh>=Math.max(20,o.card??0)&&y+hh<=1330&&rs.every(r=>r[2]<540-ww||r[0]>540+ww||r[3]<y-hh||r[1]>y+hh);
  for(let y=Math.max(20,o.card??0)+hh;y+hh<=1330;y+=6)if(ok(y))return y;
- const top=cam.sy+(Math.min(...bs.map(q=>q[1]))-cam.fy)*cam.z*1.03,bot=cam.sy+(Math.max(...bs.map(q=>q[3]))-cam.fy)*cam.z*1.03;
- return top-170>=330?top-170:bot+150<=1040?bot+150:320;};
+ return null;};
 // ---------------- clash ----------------
 type Dist={a:number;b:number};
 type St={d:Dist;y?:Partial<Dist>;p:{a:PX;b:PX};sq?:Partial<Dist>;tilt?:Partial<Dist>;ghost?:{a?:Pt;b?:Pt};face?:{a?:Side;b?:Side};front:Side;fx?:React.ReactNode;word?:React.ReactNode;emote?:[string,Side];snap?:number;pre?:number;sh?:number;imp?:number;impAt?:Pt;big?:boolean;victim?:Side};
@@ -501,7 +504,7 @@ const Clash:React.FC<{c:Case;s:Shot;t:number;dur:number;seed:number;d0:Dist;dm0?
  // long-body pairs (CTO 11-17, bc002v2): two whole long bodies in one frame read small. The charge plays as a single-animal shot of
  // the caption animal; the retreat keeps the two-shot through the slam, then
  // cuts to whichever animal the caption names. Whole bodies only (the framing gates), each at least ~55% of the frame width.
- const LONGP=X4c&&(kindOf(c,'a')==='anaconda'||kindOf(c,'b')==='anaconda'),cs0=cueSubj(c,f,line);
+ const LONGP=X4c&&((c as {long?:Side[]}).long??[]).length>0,cs0=cueSubj(c,f,line);
  const soloX=LONGP&&(s.s==='charge'?true:s.s==='retreat'?cs0!==null&&A>=CH.retreat.land:false);
  const stg=(q:Side,xx:number,yy:number):[number,number,number]=>soloX?[xx,yy,1.2]:X4c&&L4[comp]?st4(q,xx,yy):comp==='chase'?(X4c?[ms+(xx-ms)*.72,yy+(q===near?0:260),q===near?1.5:.95]:q===near?[xx,yy,1.35]:[xx,yy+380,.72])
   :comp==='low'?(X4c?[ms+(xx-ms)*.75,yy+(q===near?0:240),q===near?1.5:.95]:[xx,yy+(q===o?150:0),1])
@@ -552,8 +555,8 @@ const Clash:React.FC<{c:Case;s:Shot;t:number;dur:number;seed:number;d0:Dist;dm0?
  const one=(q:Side)=><B key={q} c={c} r={q} xf={xfOf(q)} dark={comp==='low'&&!c.mask} s={SG(q)[2]} fx={V?{dmg:dmg(q),expr:exprOf(q)}:undefined} x={SG(q)[0]} p={pq(q)} t={tq(q)} y={SG(q)[1]} sq={st.sq?.[q]} ghost={st.ghost?.[q]??(V?smear(q):undefined)} face={st.face?.[q]} tilt={tiltOf(q)} vel={V?vel(q):undefined}/>;
  // impact words sit above the animals, or below them when the animals reach the top (owner 11-16: no word on a silhouette)
  const LN=c.lines.find(x=>x.id===line),WS:[number,number]=s.s==='strike'?[5*170*.62,170]:s.s==='retreat'?[7*190*.62,190]:[5*200*.62,200];
- const wy=V?wordY(cam,solo?[bx(rs)]:[bx('a'),bx('b')],{w:WS[0],h:WS[1]*1.15,card:cardBot(c,LN?.stat,120)})-430:0;   // low: animals sit high, the word goes under them (not on the stat card)   // impact words off the animals (owner 11-16)
- return <AbsoluteFill><World c={c} cam={cam} sh={V?0:st.sh} sk={V?shakeAt(t,f,S,dirOf(w)):undefined} imp={imp} whip={whip} burst={V?undefined:k==='close'?TONES[(seed+bi)%4]:undefined} look={look}>{X4c&&L4[comp]&&comp!=='low'&&!soloX&&!c.mask&&(()=>{const up=L4[comp][1],H=HAB[c.bg],gy=GROUND-up+14;return <g key="floor"><rect x={-5000} y={gy} width={11000} height={8000} fill={H.g} opacity={.9}/><rect x={-5000} y={gy} width={11000} height={10} fill={H.line??INK} opacity={.55}/>{[0,1,2].map(i=><rect key={i} x={-5000} y={gy+(up+40)*(i+1)/3.4} width={11000} height={6} fill={H.line??INK} opacity={.18}/>)}</g>;})()}{X4c&&comp==='low'&&!c.mask&&<rect x={-1500} y={GROUND+8} width={4200} height={1400} fill="#4A3524"/>}{ledge('a')}{ledge('b')}{(!solo||rs===back)&&one(back)}{!imp&&!c.mask&&(comp==='two'||comp==='low')&&st.fx}{(!solo||rs===frontS)&&one(frontS)}{!imp&&!c.mask&&st.emote&&(st.emote[0]==='bang'?<Bang x={H(st.emote[1])[0]} y={H(st.emote[1])[1]-170} t={bt} s={1.2}/>:<Dizzy x={H(st.emote[1])[0]} y={H(st.emote[1])[1]-150} t={A}/>)}</World>{!c.mask&&(V?<div style={{position:'absolute',left:0,top:wy,width:1080,height:1920}}>{st.word}</div>:st.word)}{panel}</AbsoluteFill>;
+ const WF=V?wordFit(cam,solo?[bx(rs)]:[bx('a'),bx('b')],{w:WS[0],h:WS[1]*1.15,card:cardBot(c,LN?.stat,120)}):{y:430,k:1},wy=WF.y-430;   // low: animals sit high, the word goes under them (not on the stat card)   // impact words off the animals (owner 11-16)
+ return <AbsoluteFill><World c={c} cam={cam} sh={V?0:st.sh} sk={V?shakeAt(t,f,S,dirOf(w)):undefined} imp={imp} whip={whip} burst={V?undefined:k==='close'?TONES[(seed+bi)%4]:undefined} look={look}>{X4c&&L4[comp]&&comp!=='low'&&!soloX&&!c.mask&&(()=>{const up=L4[comp][1],H=HAB[c.bg],gy=GROUND-up+14;return <g key="floor"><rect x={-5000} y={gy} width={11000} height={8000} fill={H.g} opacity={.9}/><rect x={-5000} y={gy} width={11000} height={10} fill={H.line??INK} opacity={.55}/>{[0,1,2].map(i=><rect key={i} x={-5000} y={gy+(up+40)*(i+1)/3.4} width={11000} height={6} fill={H.line??INK} opacity={.18}/>)}</g>;})()}{X4c&&comp==='low'&&!c.mask&&<rect x={-1500} y={GROUND+8} width={4200} height={1400} fill="#4A3524"/>}{ledge('a')}{ledge('b')}{(!solo||rs===back)&&one(back)}{!imp&&!c.mask&&(comp==='two'||comp==='low')&&st.fx}{(!solo||rs===frontS)&&one(frontS)}{!imp&&!c.mask&&st.emote&&(st.emote[0]==='bang'?<Bang x={H(st.emote[1])[0]} y={H(st.emote[1])[1]-170} t={bt} s={1.2}/>:<Dizzy x={H(st.emote[1])[0]} y={H(st.emote[1])[1]-150} t={A}/>)}</World>{!c.mask&&(V?<div style={{position:'absolute',left:0,top:wy,width:1080,height:1920,transform:`scale(${WF.k})`,transformOrigin:'540px 430px'}}>{st.word}</div>:st.word)}{panel}</AbsoluteFill>;
 };
 
 // ---------------- verdict: one line + one image (the winner's hero shot under the stamped heading), then the loop ----------------
