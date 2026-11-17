@@ -93,9 +93,9 @@ const AnswerJudge:React.FC<{t:number}>=({t})=>{
  r.handProps=[{pose:'relaxed'},{pose:'grip',anchor:'wrist',side:'left',rot:145-40*lift,object:<g stroke="#1E1712" strokeWidth={6} strokeLinejoin="round"><path d="M-8 10V-103H8V10Z" fill="#A17442"/><rect x={-61} y={-135} width={122} height={45} rx={6} fill="#AD7944"/><path d="M-44 -135V-90M44 -135V-90" fill="none" stroke="#D1AE78" strokeWidth={5}/></g>}];
  return <ArticulatedGuy look="judge" x={300} y={1230} scale={.95} rig={r} expr="serious" eye={[8,1]}/>;
 };
-const AnswerShot:React.FC<{c:Case;t:number}>=({c,t})=>{
+const AnswerShot:React.FC<{c:Case;t:number;burst?:React.ReactNode}>=({c,t,burst})=>{
  const zoom=1+.08*(1-Math.min(1,t/4));
- return <AbsoluteFill><CourtBackground dark/><AbsoluteFill style={{transform:`scale(${zoom})`,transformOrigin:'50% 55%'}}>
+ return <AbsoluteFill><CourtBackground dark/>{burst}<AbsoluteFill style={{transform:`scale(${zoom})`,transformOrigin:'50% 55%'}}>
   <AnswerJudge t={t}/>
   <svg width={1080} height={1920} style={{position:'absolute'}} {...S}><path d="M20 930H570V1160H20Z" fill="#80573F"/><path d="M20 930H570V970H20Z" fill="#CFAB76"/><ellipse cx={385} cy={950} rx={85} ry={17} fill="#5D3A30" strokeWidth={7}/></svg>
   <Who look={c.defendant as never} x={745} y={1260} s={.95} expr={t<16?'shock':'scared'} phase={.6} eye={[-9,2]} pose={(r)=>{const b=kf(t,[[0,0],[8,1],[24,1],[40,.5]]);r.hands=[[-90-20*b,-180-120*b],[90+20*b,-180-120*b]];r.handProps=[{pose:'open'},{pose:'open'}];r.head=-6*b;r.hip[1]+=16*b;}}/>
@@ -107,9 +107,8 @@ const AnswerB3:React.FC<{c:Case;t:number}>=({c,t})=>{
  const f=useCurrentFrame(),whip=t<6?(6-t)/6:0,pop=t<8?.55+.45*Math.min(1,t/5)+.18*Math.sin(t*1.3)*(1-t/8):1,cam=1.02+.10*Math.min(1,t/40);
  return <AbsoluteFill style={{overflow:'hidden'}}>
   <AbsoluteFill style={{transform:`translate(${16*Math.sin(f*.11)}px,${10*Math.sin(f*.08)}px) scale(${cam+.06*whip*whip}) rotate(${-2*whip+.6*Math.sin(f*.07)}deg)`,transformOrigin:'40% 55%',filter:whip>0?`blur(${whip*6}px)`:undefined}}>
-   <AnswerShot c={c} t={t}/>
+   <AnswerShot c={c} t={t} burst={t>=1&&t<10&&<svg width={1080} height={1920} style={{position:'absolute'}}><g transform={`translate(540 430) scale(${1+.15*t})`} opacity={1-t/10}>{Array.from({length:16}).map((_,k)=><path key={k} d="M0 -60L-14 -260H14Z" fill={GOLD} transform={`rotate(${k*22.5})`}/>)}</g></svg>}/>
   </AbsoluteFill>
-  {t>=1&&t<10&&<svg width={1080} height={1920} style={{position:'absolute'}}><g transform={`translate(540 430) scale(${1+.15*t})`} opacity={1-t/10}>{Array.from({length:16}).map((_,k)=><path key={k} d="M0 -60L-14 -260H14Z" fill={GOLD} transform={`rotate(${k*22.5})`}/>)}</g></svg>}
   <div style={{...type,position:'absolute',left:30,top:190,width:1020,zIndex:22,transform:`scale(${pop})`,transformOrigin:'50% 40%'}}>
    <div style={{fontFamily:'Quiet Sans',fontSize:50,color:PAPER,WebkitTextStroke:`5px ${INK}`,marginBottom:14}}>{str(c).answer('ABC'[c.correct],c.answer_label)}</div>
    <div style={{fontSize:localeOf(c)==='ko'?(c.answer.length>8?118:150):fitc(c,c.answer,150),color:GOLD,letterSpacing:'-.03em',wordBreak:'keep-all'}}>{c.answer}</div>
