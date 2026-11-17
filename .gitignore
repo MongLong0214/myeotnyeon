@@ -2876,3 +2876,4 @@ research/raw*/
 
 # Imported SFX audio is local-only; restore with python -m factory.lib.sfx_fetch
 factory/assets/sfx/*.ogg
+/upload/archive/
