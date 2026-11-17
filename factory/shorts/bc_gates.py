@@ -181,6 +181,28 @@ def card_in_frame_errors(cards, settle=CARD_SETTLE):
     return [f'stat card cut off by the frame edge ({max(d for _, d in s)} px) on frames {s[0][0]}-{s[-1][0]}, after its {settle}-frame entry' for s in spans]
 
 
+def dom_subjects(m):
+    """per-frame {side: box} of the animals as the browser painted them (boxes.json `s`, from [data-subject] in render.cjs boxes)"""
+    n = max((int(f) for f in m), default=-1) + 1
+    return [{k: tuple(v) for k, v in (m.get(str(f)) or {}).get('s', {}).items()} for f in range(n)]
+
+
+def _iou(a, b):
+    ix, iy = max(0, min(a[2], b[2]) - max(a[0], b[0])), max(0, min(a[3], b[3]) - max(a[1], b[1]))
+    u = _area(a) + _area(b) - ix * iy
+    return ix * iy / u if u else 0.0
+
+
+def measurement_check(dom, mask, exempt=frozenset(), min_iou=0.6, max_bad=0.10):
+    """Self-check of the box measurement, not of the video: every subject box of render.cjs `boxes` against the nonzero bbox of the SAME frame in
+    mask.mp4. A frame below min_iou is a measurement miss (the boxes do not track the rendered subject: another engine than the one that
+    built the video, a wrong transform); the measurement is invalid when more than max_bad of the compared frames miss. -> (ok, compared, bad, median IoU)"""
+    ious = [(f, s, _iou(d[s], mask[f][s])) for f, d in enumerate(dom) if f < len(mask) for s in d if s in mask[f] and (s, f) not in exempt]
+    bad = [x for x in ious if x[2] < min_iou]
+    med = float(np.median([x[2] for x in ious])) if ious else 0.0
+    return (bool(ious) and len(bad) <= max_bad * len(ious)), len(ious), len(bad), med
+
+
 # ---------------------------------------------------------------- asset coverage at spec validation
 def asset_gaps(spec):
     """species / background the BC spec names that the engine cannot draw, as ONE list. Engine v4 (the default) also needs the species' extreme
