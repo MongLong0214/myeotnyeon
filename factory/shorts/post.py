@@ -283,6 +283,18 @@ def hook_overlap(c, boxes):
     return round(bottom), bad
 
 
+def hook_text_boxes(c):
+    """{frame: [[x0,y0,x1,y1]]} canvas px: the hook text block on every frame it is on screen (same layout as hook_overlap: x 60-1020, y 150 down to the
+    two fitted lines). gate.py hook_text_over_face judges head boxes against this, not against the glyph mask."""
+    L = c.get('locale', 'ko')
+    h0, h1 = c['hook_text']
+    D = LIB['defaults']
+    s0, s1 = fit(h0, D['fixed_size']['hook1'], D['fit_box_px']['hook'], L), fit(h1, D['fixed_size']['hook2'], D['fit_box_px']['hook'], L)
+    box = [60, 150, 1020, round(150 + 1.25 * s0 + 1.0 * s1)]
+    first = c['utterances'][0]
+    return {str(f): [box] for f in range(first['from_frame'] + round(c.get('hook_in_s', 0) * FPS), first['from_frame'] + first['dur'])}
+
+
 def caption_boxes(cue, L):
     """drawn subtitle box in canvas px (BStandard captionStyle: centre x540, band y1192-1342, 72 px ko / fitted en, ja)"""
     lines = cue['text'].split('\n')
