@@ -191,7 +191,7 @@ const WalrusBeast:React.FC<{p:P;t:number}>=({p,t})=>{
 // ---- snakes: tapered tube along a spline, head along the tangent ----
 type SnakeK={kind:'anaconda'|'cobra';R:number;len:number;body:string;belly:string;mark:string};
 const SNAKES:Record<string,SnakeK>={
- anaconda:{kind:'anaconda',R:70,len:1250,body:'#62803A',belly:'#D8C66A',mark:'#1E2416'},
+ anaconda:{kind:'anaconda',R:95,len:1250,body:'#62803A',belly:'#D8C66A',mark:'#1E2416'},
  cobra:{kind:'cobra',R:30,len:1150,body:'#6B6436',belly:'#EADF9E',mark:'#E8D88A'},
 };
 const SnakeBeast:React.FC<{k:SnakeK;p:P;t:number}>=({k,p,t})=>{

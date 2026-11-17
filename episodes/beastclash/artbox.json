@@ -1,0 +1,100 @@
+{
+ "anaconda": {
+  "back": 350,
+  "bot": 106,
+  "reach": 640,
+  "top": 336,
+  "top_rear": 358
+ },
+ "croc": {
+  "back": 608,
+  "bot": 226,
+  "reach": 544,
+  "top": 404,
+  "top_rear": 568
+ },
+ "elephant": {
+  "back": 412,
+  "bot": 6,
+  "reach": 656,
+  "top": 860,
+  "top_rear": 988
+ },
+ "gorilla": {
+  "back": 312,
+  "bot": 14,
+  "reach": 430,
+  "top": 668,
+  "top_rear": 746
+ },
+ "grizzly": {
+  "back": 380,
+  "bot": 26,
+  "reach": 572,
+  "top": 724,
+  "top_rear": 900
+ },
+ "hippo": {
+  "back": 430,
+  "bot": 28,
+  "reach": 574,
+  "top": 620,
+  "top_rear": 668
+ },
+ "jaguar": {
+  "back": 428,
+  "bot": 18,
+  "reach": 396,
+  "top": 386,
+  "top_rear": 438
+ },
+ "lion": {
+  "back": 430,
+  "bot": 30,
+  "reach": 610,
+  "top": 756,
+  "top_rear": 872
+ },
+ "orca": {
+  "back": 684,
+  "bot": 162,
+  "reach": 530,
+  "top": 714,
+  "top_rear": 742
+ },
+ "polar": {
+  "back": 386,
+  "bot": 12,
+  "reach": 552,
+  "top": 714,
+  "top_rear": 884
+ },
+ "rhino": {
+  "back": 378,
+  "bot": 8,
+  "reach": 646,
+  "top": 682,
+  "top_rear": 722
+ },
+ "shark": {
+  "back": 692,
+  "bot": 110,
+  "reach": 530,
+  "top": 740,
+  "top_rear": 744
+ },
+ "tiger": {
+  "back": 438,
+  "bot": 10,
+  "reach": 612,
+  "top": 716,
+  "top_rear": 824
+ },
+ "walrus": {
+  "back": 554,
+  "bot": 116,
+  "reach": 578,
+  "top": 678,
+  "top_rear": 722
+ }
+}

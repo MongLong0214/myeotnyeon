@@ -11,7 +11,7 @@ import {gorRig} from './apes';
 
 export type XExpr='shock'|'rage'|'deadpan'|'dazed'|'smug'|'cry'|'mad'|'smash';
 export const XEXPRS:XExpr[]=['shock','rage','deadpan','dazed','smug','cry','mad','smash'];
-export const XKINDS=['lion','tiger','grizzly','gorilla','hippo','croc','elephant','rhino','polar','orca','shark'];
+export const XKINDS=['lion','tiger','grizzly','gorilla','hippo','croc','elephant','rhino','polar','orca','shark','jaguar','anaconda'];
 // elephant and rhino have no art v3 body: they are drawn by Rig.tsx QUAD (v2). Its skeleton table is not exported, so the two rows are copied here;
 // if Rig.tsx QUAD.elephant/rhino skeleton numbers change, change these too (otherwise the overlay drifts off the head).
 const QS2:Record<string,QSK>={
@@ -20,13 +20,22 @@ const QS2:Record<string,QSK>={
 };
 
 // ---- head frame: same transform the species art uses for its head group (hg), plus nb/ha for particle maths ----
+const V1Q={L:280,R:82,leg:180};   // Beasts.tsx QUADS.jaguar
 export const headFrame=(kind:string,p:PA,t:number):{hg:string;nb:Pt;ha:number}|null=>{
  if(kind==='lion'||kind==='tiger'){const X=quadRig(QSKS[kind],p,t);return {hg:X.hg,nb:X.nb,ha:X.ha};}
  if(kind==='grizzly'){const X=bearRig(p,t);return {hg:X.hg,nb:X.nb,ha:X.ha};}
  if(kind==='gorilla'){const X=gorRig(p,t);return {hg:X.hg+' scale(.98)',nb:X.nb,ha:X.ha};}
  if(kind==='hippo'||kind==='croc'){const X=quadRig(QSKS[kind],p,t);return {hg:X.hg,nb:X.nb,ha:X.ha};}   // FACE coords are already in this frame (the art's inner scale .88/.8 is baked in)
  if(kind==='elephant'||kind==='rhino'){const X=quadRig(QS2[kind],p,t);return {hg:X.hg,nb:X.nb,ha:X.ha};}   // v2 head group is the plain hg, FACE coords are Rig.tsx face coords
- if(kind==='polar'){const X=bearRig(p,t);return {hg:X.hg,nb:X.nb,ha:X.ha};}   // art/bears.tsx scales the polar head .9 about (150,-70); baked into FACE.polar
+ if(kind==='polar'){const X=bearRig(p,t);return {hg:X.hg,nb:X.nb,ha:X.ha};}
+ // jaguar / anaconda: engine-v1 drawings (Beasts.tsx QuadBeast / SnakeBeast, placed by Rig.tsx at x = GEO.off). The head-group transform is
+ // mirrored here from that drawing code (if Beasts.tsx QUADS.jaguar / SNAKES.anaconda or their head maths change, change these too)
+ if(kind==='jaguar'){const q=V1Q,g=t*.42,st=p.stride,bob=-12*st*Math.abs(Math.sin(g))+2*Math.sin(t*(p.tongue>.5?.5:.1));
+  const legLen=q.leg+q.R*.3,cy=-(legLen*.97-q.R*.3)*(1-.28*p.crouch)+bob,bx=q.L/2,R=q.R,n=rot([bx+R*.66,-R*.5],p.lean),nb:Pt=[n[0],cy-R*.3+n[1]],ha=p.lean+p.head;
+  return {hg:`translate(${nb[0]} ${nb[1]}) rotate(${ha})`,nb,ha};}
+ if(kind==='anaconda'){const sway=Math.sin(t*.12)*(1-p.squeeze)*.6,rise=p.rise*.55,strike=p.strike+.25*p.stride*Math.sin(t*.5);
+  const hx=40+180*strike+30*sway,hy=-(80+330*rise),ang=Math.atan2(-40,180)*180/Math.PI,ha=ang*.25+p.head*.6,nb:Pt=[230+hx-40,hy];
+  return {hg:`translate(${nb[0]} ${nb[1]}) rotate(${ha})`,nb,ha};}   // art/bears.tsx scales the polar head .9 about (150,-70); baked into FACE.polar
  if(kind==='orca'||kind==='shark'){const X=swimRig(p,t);return {hg:X.g,nb:X.T([0,0]),ha:X.A};}   // swimmers have no separate head group: hg is the whole body transform, FACE coords are body coords
  return null;};
 
@@ -51,6 +60,10 @@ export const FACE:Record<string,FaceSpec>={
  // orca (swimmer body frame): eye patch is black skin, so brows use the stock pale blue; mouth hinge (252,-262), jaw tip (450,-284)
  orca:{eye:[322,-298],far:[372,-318],r:25,skin:'#222A3E',jaw:'#F5F8FB',J:[252,-262],B:[266,-264],F:[446,-284],rest:[196,-14],nose:[404,-322],top:[130,-470],hc:[300,-300],steam:[[285,-425],[50,-455]],sweat:[160,-450],bw:'#A8BDE8',jt:1.2,gp:.8},
  // shark: hinge (254,-238), upper snout line rises to (452,-314), small eye on the snout side
+ // jaguar (Beasts.tsx QuadHead): eye (96,-50), jaw hinge (40,6), snout tip (160,4)
+ jaguar:{eye:[96,-50],far:[132,-56],r:24,skin:'#E9A83C',jaw:'#F7E6C4',J:[40,8],B:[64,10],F:[160,6],rest:[136,10],nose:[166,-28],top:[40,-118],hc:[80,-40],steam:[[168,-40],[-10,-118]],sweat:[20,-110],jt:.8,gp:.7},
+ // anaconda (Beasts.tsx SnakeBeast head, R 95): eye (R*.55,-R*.42), jaw hinge (-R*.4,R*.3), snout tip (R*1.9,R*.25)
+ anaconda:{eye:[52,-40],far:[80,-46],r:24,skin:'#62803A',jaw:'#D8C66A',J:[-38,28],B:[-6,30],F:[180,24],rest:[160,20],nose:[186,-10],top:[30,-96],hc:[70,-10],steam:[[190,-30],[-30,-96]],sweat:[0,-96],jt:.75,gp:.6},
  shark:{eye:[336,-326],far:[392,-338],r:23,skin:'#6E86A2',jaw:'#F4F7F9',J:[254,-238],B:[268,-244],F:[440,-308],rest:[152,-24],nose:[424,-334],top:[100,-470],hc:[320,-300],steam:[[425,-335],[40,-470]],sweat:[190,-450],jt:1.1,gp:.8},
 };
 const Q=(a:Pt,c:Pt,b:Pt,u:number):Pt=>{const v=1-u;return [v*v*a[0]+2*v*u*c[0]+u*u*b[0],v*v*a[1]+2*v*u*c[1]+u*u*b[1]];};
