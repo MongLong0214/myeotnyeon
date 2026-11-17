@@ -36,6 +36,7 @@ from factory.qa import subtitle_ko  # noqa: E402
 FONT = '/System/Library/Fonts/AppleSDGothicNeo.ttc'
 YUNET = Path(__file__).with_name('models') / 'face_detection_yunet_2023mar.onnx'
 VISION_PY = Path(os.environ.get('GATE_VISION_PY', ROOT / 'research/new_refs/.venv/bin/python'))
+SCENE_CONTENT_THRESHOLD, JUMP_HIST = 27, 0.80   # PySceneDetect ContentDetector threshold; same-palette share above which a cut is a jump cut (imported by shorts/precheck.py)
 AW, AH = 640, 360          # analysis decode size (landscape); set_analysis_size() flips both for vertical video
 TW, TH = 426, 240          # contact-sheet tile
 
@@ -1056,12 +1057,12 @@ def scene_cuts(video, n):
     v = open_video(str(video))
     sm = StatsManager()
     scm = SceneManager(sm)
-    scm.add_detector(ContentDetector(threshold=27, min_scene_len=6))
+    scm.add_detector(ContentDetector(threshold=SCENE_CONTENT_THRESHOLD, min_scene_len=6))
     scm.detect_scenes(v)
     cuts = [s[0].frame_num for s in scm.get_scene_list()[1:]]
     cv = np.array([(sm.get_metrics(i, ['content_val'])[0] or 0.0) if sm.metrics_exist(i, ['content_val']) else 0.0
                    for i in range(n)], float)
-    return cuts, cv, 'PySceneDetect ContentDetector(27)'
+    return cuts, cv, f'PySceneDetect ContentDetector({SCENE_CONTENT_THRESHOLD})'
 
 
 def load_jsonl_frames(path):
@@ -1110,7 +1111,7 @@ def main(argv=None):
     ap.add_argument('--still-frac', type=float, default=0.025, help='5-frame median moving-pixel fraction below which a frame is still')
     ap.add_argument('--spike', type=float, default=0.003, help='spike-pixel fraction for a single-frame anomaly')
     ap.add_argument('--flash', type=float, default=0.06)
-    ap.add_argument('--jump-hist', type=float, default=0.80)
+    ap.add_argument('--jump-hist', type=float, default=JUMP_HIST)
     ap.add_argument('--repeat-dist', type=float, default=9.0)
     ap.add_argument('--small-face', type=float, default=0.10)
     ap.add_argument('--skin-frac', type=float, default=0.25)
