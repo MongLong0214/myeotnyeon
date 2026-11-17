@@ -113,11 +113,12 @@ export const ACTIONS:Record<string,ActionFn>={
  argue:(c)=>{const a=base(c.A,270,c.light,{s:1.02,expr:'angry',eye:[20,0],pose:(r,ff)=>{const s=ff-c.t0,p=Math.max(0,Math.sin(s*.25));POSE.point(r,p,1);r.head+=3*Math.sin(s*.5);}}),
   b=base(c.B,810,c.light,{s:1.02,expr:'angry',seed:5,eye:[-20,0],pose:(r,ff)=>{const s=ff-c.t0,p=Math.max(0,-Math.sin(s*.25));POSE.point(r,p,-1);r.head+=3*Math.sin(s*.5+1);}});
   return {actors:[a,b],hits:[],focus:[545,1100],key:at(c,.5),pair:[270,810]};},
- drive:(c)=>{const o=base(c.A,640,c.light,{s:1.1,y:1660,expr:'serious',eye:[14,0],sit:()=>1,pose:(r,ff)=>{const s=ff-c.t0;r.hands=[[60,-260+6*Math.sin(s*.3)],[200,-250-6*Math.sin(s*.3)]];r.handProps=[hand(0,'fist'),hand(1,'fist')];}});
+ // drive: lifted 260 px so the driver's head clears the subtitle band (y ~1190-1320); car, driver and focus move together
+ drive:(c)=>{const o=base(c.A,640,c.light,{s:1.1,y:1400,expr:'serious',eye:[14,0],sit:()=>1,pose:(r,ff)=>{const s=ff-c.t0;r.hands=[[60,-260+6*Math.sin(s*.3)],[200,-250-6*Math.sin(s*.3)]];r.handProps=[hand(0,'fist'),hand(1,'fist')];}});
   const bob=4*Math.sin(c.f*.6);
-  return {actors:[o],car:true,front:<SV><g transform={`translate(0 ${-150+bob})`}><path d="M60 1500Q80 1240 300 1200L420 1060H860L1000 1220Q1080 1260 1080 1500V1700H60Z M440 1090H840L950 1220H340Z" fill="#ECEAE4" fillRule="evenodd" strokeWidth={10}/>
+  return {actors:[o],car:true,front:<SV><g transform={`translate(0 ${-410+bob})`}><path d="M60 1500Q80 1240 300 1200L420 1060H860L1000 1220Q1080 1260 1080 1500V1700H60Z M440 1090H840L950 1220H340Z" fill="#ECEAE4" fillRule="evenodd" strokeWidth={10}/>
    <path d="M440 1090H840L950 1220H340Z" fill="#9FCFEA" opacity={.18} strokeWidth={6}/><circle cx={300} cy={1700} r={110} fill="#1A1A1E" strokeWidth={10}/><circle cx={300} cy={1700} r={40} fill="#9AA0A8" strokeWidth={6} transform={`rotate(${c.f*30} 300 1700)`}/><circle cx={880} cy={1700} r={110} fill="#1A1A1E" strokeWidth={10}/><circle cx={880} cy={1700} r={40} fill="#9AA0A8" strokeWidth={6}/>
-   <path d="M1060 1360h40" stroke="#FFE07A" strokeWidth={24}/></g></SV>,hits:[],focus:[600,1000],key:at(c,.5)};},
+   <path d="M1060 1360h40" stroke="#FFE07A" strokeWidth={24}/></g></SV>,hits:[],focus:[600,740],key:at(c,.5)};},
  drink:(c)=>{const o=base(c.A,560,c.light,{expr:ff=>Math.floor((ff-c.t0)/14)%2?'tired':'normal',eye:[0,-4],pose:(r,ff)=>{const s=ff-c.t0,u=Math.min(1,Math.max(0,(s%28)/10)),up=Math.sin(Math.PI*Math.min(1,u));r.hands=[[-78,-118],[60+40*(1-up),-200-260*up]];r.handProps=[hand(0,'relaxed'),hand(1,'grip',ITEMS[c.item==='none'?'glass':c.item]?.(.9),-20-80*up)];r.head=8*up;}});
   return {actors:[o],front:<Counter x={560} y={1500} item="none" show={false}/>,hits:[],focus:[560,1000],key:at(c,.5)};},
  arrest:(c)=>{const k=at(c,.45),a=base(c.A,330,c.light,{s:1.05,expr:ff=>ff-c.t0<k?'concern':'shock',take:[{at:c.t0+k,from:'concern',amt:1.2}],eye:[20,0],pose:(r,ff)=>{const s=ff-c.t0,h=kf(s,[[k,0],[k+8,1]]);r.hands=[[-78+40*h,-118+10*h],[78-40*h,-118+10*h]];r.torso+=-6*h;r.head+=-8*h;r.hideHands=[h>.8,h>.8];}}),

@@ -135,7 +135,8 @@ def nums_in(text, L):
             if n is not None and m.group(1) not in ('zero',):
                 out.add(n)
     for m in re.finditer(r'\d[\d,]*(?:\.\d+)?', t):
-        out.add(int(float(m.group(0).replace(',', ''))) if '.' not in m.group(0) else float(m.group(0)))
+        x = m.group(0).replace(',', '')  # thousands commas: '246,676.46' is 246676.46
+        out.add(float(x) if '.' in x else int(x))
     return out
 
 
