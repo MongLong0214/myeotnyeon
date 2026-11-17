@@ -20,9 +20,13 @@ const {bundle}=req('@remotion/bundler'),{selectComposition,renderStill,renderMed
  if(mode==='boxes'){const seek=req('./node_modules/@remotion/renderer/dist/seek-to-frame.js'),orig=seek.seekToFrame,out={};
   seek.seekToFrame=async o=>{await orig(o);if(o.composition!=='VIDEO')return;out[o.frame]=await o.page.evaluate(()=>{const R=e=>{const b=e.getBoundingClientRect();return [b.left,b.top,b.right,b.bottom].map(Math.round);};
    const h={};for(const e of document.querySelectorAll('[data-head]'))h[e.getAttribute('data-head')]=R(e);
+   // subject boxes: union of the painted shapes of each [data-subject] animal, from the rendered transform (camera, dutch roll, silhouette filter);
+   // shapes under a mask / clip-path / defs and full-screen washes are not the animal
+   const P=g=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const ch of g.querySelectorAll('path,circle,ellipse,rect,polygon,polyline')){if(ch.closest('defs,clipPath,mask,filter,title')||ch.hasAttribute('mask')||ch.hasAttribute('clip-path'))continue;const st=getComputedStyle(ch);if(st.display==='none'||st.visibility==='hidden'||+st.opacity===0||(st.fill==='none'&&st.stroke==='none'))continue;const b=ch.getBoundingClientRect();if(b.width<1||b.height<1||b.width>1500)continue;x0=Math.min(x0,b.left);y0=Math.min(y0,b.top);x1=Math.max(x1,b.right);y1=Math.max(y1,b.bottom);}return x1>x0?[x0,y0,x1,y1].map(Math.round):null;};
+   const sj={};for(const e of document.querySelectorAll('[data-subject]')){const b=P(e);if(b)sj[e.getAttribute('data-subject')]=b;}
    const U=es=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const e of es){const b=e.getBoundingClientRect();x0=Math.min(x0,b.left);y0=Math.min(y0,b.top);x1=Math.max(x1,b.right);y1=Math.max(y1,b.bottom);}return [x0,y0,x1,y1].map(Math.round);};   // glyph extent: the word's own div is 1080 wide
    const w=Array.from(document.querySelectorAll('[data-word]')).map(e=>U(Array.from(e.querySelectorAll('span'))).concat([e.getAttribute('data-word')]));
-   const k=Array.from(document.querySelectorAll('[data-card]')).map(e=>R(e));return {h,w,k};});};
+   const k=Array.from(document.querySelectorAll('[data-card]')).map(e=>R(e));return {h,w,k,s:sj};});};
   const o={...base,inputProps:{c:{...c,boxes:true}}},comp=await selectComposition({...o,id:'VIDEO'});
   await renderMedia({...o,composition:comp,outputLocation:path.join(require('node:os').tmpdir(),`boxes_${q}.mp4`),codec:'h264',crf:40,pixelFormat:'yuv420p',scale:.25,muted:true,concurrency:Number(process.env.CONC||2)});
   fs.writeFileSync(path.join(p,'boxes.json'),JSON.stringify(out));console.log('BOXES',q,Object.keys(out).length);return;}

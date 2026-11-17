@@ -96,6 +96,25 @@ class StatCard(unittest.TestCase):
         self.assertTrue(G.card_in_frame_errors(late))
 
 
+class MeasurementCheck(unittest.TestCase):
+    """self-check of render.cjs boxes against mask.mp4 (CTO 11-17, bc007: boxes sat above and right of the rendered silhouettes)"""
+    MASK = [{'a': (100, 700, 500, 900), 'b': (600, 700, 1000, 900)}] * 40
+
+    def test_matching_boxes_pass(self):
+        ok, n, bad, med = G.measurement_check(self.MASK, self.MASK)
+        self.assertTrue(ok and bad == 0 and med == 1.0)
+
+    def test_boxes_above_and_right_of_the_subject_fail_the_measurement(self):
+        off = [{'a': (260, 540, 660, 740), 'b': (760, 540, 1160, 740)}] * 40   # shifted 160 right, 160 up: IoU ~0.2
+        ok, n, bad, med = G.measurement_check(off, self.MASK)
+        self.assertFalse(ok)
+        self.assertEqual(bad, 80)
+
+    def test_exempt_and_missing_frames_are_not_compared(self):
+        ok, n, bad, med = G.measurement_check([{}] * 40, self.MASK)
+        self.assertFalse(ok)   # nothing compared: the measurement proves nothing
+
+
 class AssetGaps(unittest.TestCase):
     ROOT = Path(__file__).resolve().parents[2]
 
