@@ -139,6 +139,15 @@ class SyncedBoxes(unittest.TestCase):
         self.assertEqual(G.load_boxes('/nonexistent/boxes.json'), ({}, False))
 
 
+class HookInputs(unittest.TestCase):
+    def test_heads_and_text_for_the_first_three_seconds(self):
+        m = {'5': {'h': {'a': [1, 2, 3, 4], 'b': [5, 6, 7, 8]}, 'k': [[131, 120, 949, 290]], 'w': [[300, 560, 790, 710, 'MISS!']], 's': {}}, '200': {'h': {'a': [0, 0, 9, 9]}, 'k': [], 'w': []}}
+        h, t = G.hook_inputs(m)
+        self.assertEqual(h['5'], [[1, 2, 3, 4], [5, 6, 7, 8]])
+        self.assertEqual(t['5'], [list(G.TITLE_BAND), [131, 120, 949, 290], [300, 560, 790, 710]])
+        self.assertNotIn('200', h)   # after 3 s the hook items do not look
+
+
 class AssetGaps(unittest.TestCase):
     ROOT = Path(__file__).resolve().parents[2]
 
