@@ -115,6 +115,30 @@ class MeasurementCheck(unittest.TestCase):
         self.assertFalse(ok)   # nothing compared: the measurement proves nothing
 
 
+class SyncedBoxes(unittest.TestCase):
+    def write(self, meta, name='boxes.json'):
+        import tempfile
+        d = Path(tempfile.mkdtemp())
+        (d / 'video_muted.mp4').write_bytes(b'x')
+        (d / name).write_text(json.dumps({**({'_meta': meta} if meta is not None else {}), '0': {'h': {}, 'w': [], 'k': [], 's': {}}}))
+        return d
+
+    def test_video_pass_boxes_are_synced_and_meta_is_not_a_frame(self):
+        d = self.write({'pass': 'video'})
+        m, synced = G.load_boxes(d / 'boxes.json', d / 'video_muted.mp4')
+        self.assertTrue(synced)
+        self.assertEqual(list(m), ['0'])
+        self.assertEqual(len(G.dom_subjects(m)), 1)
+
+    def test_boxes_pass_or_no_meta_is_pre_sync(self):
+        for meta in ({'pass': 'boxes'}, None):
+            d = self.write(meta)
+            self.assertFalse(G.load_boxes(d / 'boxes.json', d / 'video_muted.mp4')[1])
+
+    def test_missing_boxes_is_pre_sync(self):
+        self.assertEqual(G.load_boxes('/nonexistent/boxes.json'), ({}, False))
+
+
 class AssetGaps(unittest.TestCase):
     ROOT = Path(__file__).resolve().parents[2]
 
