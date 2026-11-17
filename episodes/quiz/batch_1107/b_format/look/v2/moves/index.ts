@@ -30,6 +30,9 @@ import {move as move_tumblelow} from './tumblelow';
 import {move as move_kneehit} from './kneehit';
 import {move as move_taillights} from './taillights';
 import {move as move_painface} from './painface';
+import {move as move_threat} from './threat';
+import {move as move_forklift} from './forklift';
+import {move as move_forkload} from './forkload';
 export const MOVES:Record<string,ActionFn>={
  toil:move_toil,
  haul:move_haul,
@@ -45,6 +48,9 @@ export const MOVES:Record<string,ActionFn>={
  kneehit:move_kneehit,
  taillights:move_taillights,
  painface:move_painface,
+ threat:move_threat,
+ forklift:move_forklift,
+ forkload:move_forkload,
  armcut:move_armcut,
  frontview:move_frontview,
  lowwheel:move_lowwheel,

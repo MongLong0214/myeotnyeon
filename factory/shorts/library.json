@@ -263,6 +263,11 @@
    ],
    "about": "night expressway, a car streaks past, speedometer pinned"
   },
+  "train": {
+   "chars": [],
+   "tags": ["train", "drunk", "assault"],
+   "about": "inside a limited-express car: windows with passing hills, empty seats (nobody drawn)"
+  },
   "like": {
    "chars": [],
    "tags": [
@@ -592,6 +597,11 @@
    "ja": [
     "強制労働"
    ]
+  },
+  "train": {
+   "ko": ["열차", "기차", "전동차"],
+   "en": ["train"],
+   "ja": ["特急", "列車", "電車", "車内"]
   },
   "salt": {
    "ko": [
@@ -1162,6 +1172,7 @@
  ],
  "bc": {
   "_about": "Beast Clash library: episodes/beastclash/Rig.tsx + Beasts.tsx (kinds) and Film.tsx (backgrounds, clash scenes). A new animal is library work.",
+  "long_bodied": ["anaconda", "croc", "cobra"],
   "animals": {
    "polar": "POLAR BEAR",
    "walrus": "WALRUS",
@@ -1487,6 +1498,10 @@
      "labor"
     ],
     "about": "inside the salt shed: plank walls, salt sacks, roof beam, bright door gap"
+   },
+   "train": {
+    "tags": ["train"],
+    "about": "inside a limited-express train car: window strip with passing hills, seat rows, luggage rack"
    }
   },
   "actions": {
@@ -1643,7 +1658,11 @@
      "때리",
      "묶",
      "매달",
-     "가뒀"
+     "가뒀",
+     "ナイフ",
+     "刃物",
+     "脅",
+     "けが"
     ],
     "about": "a faceless worker cowers, forearms over the head (reaction to violence; nothing shown being hurt)"
    },
@@ -1724,13 +1743,29 @@
     "needs": ["전치", "부상"],
     "about": "close-up: pained face and hand on the knee, slow push-in"
    },
+   "forklift": {
+    "needs": ["forklift", "ATM", "フォークリフト", "지게차"],
+    "about": "street: the thief drives a forklift in, lifts an ATM on the forks and tips it over (dust, shake)"
+   },
+   "forkload": {
+    "needs": ["forklift", "ATM", "フォークリフト", "지게차"],
+    "about": "street: a forklift carries an ATM, sets it in a pickup bed and backs away"
+   },
+   "threat": {
+    "needs": ["ナイフ", "刃物", "脅", "knife", "blade", "threat", "칼", "위협"],
+    "about": "who leans in and thrusts a hand at the cheek of other (faceless); other recoils, no blade drawn"
+   },
    "flinchl": {
     "needs": [
      "폭행",
      "때리",
      "묶",
      "매달",
-     "가뒀"
+     "가뒀",
+     "ナイフ",
+     "刃物",
+     "脅",
+     "けが"
     ],
     "about": "(left/right placement) a faceless worker cowers, forearms over the head (reaction to violence; nothing shown being hurt)"
    },
@@ -1740,7 +1775,11 @@
      "때리",
      "묶",
      "매달",
-     "가뒀"
+     "가뒀",
+     "ナイフ",
+     "刃物",
+     "脅",
+     "けが"
     ],
     "about": "(left/right placement) a faceless worker cowers, forearms over the head (reaction to violence; nothing shown being hurt)"
    },

@@ -658,6 +658,19 @@ export const SpeedStage:React.FC<{s:number}>=({s})=>{
  </AbsoluteFill></AbsoluteFill>;
 };
 // ---- ja003 phone close-up: a thumb taps the heart on an ex's post; the like counter climbs to 14. Only the phone is shown. ----
+// ---- train (2026-11-17, ja004): inside a limited-express car, windows with passing hills and rows of empty seats; nobody drawn. ----
+export const TrainStage:React.FC<{s:number}>=({s})=>{
+ const T=s+900,sway=3*Math.sin(T*.11);
+ return <AbsoluteFill style={{overflow:'hidden'}}><AbsoluteFill style={{transform:`translate(${sway}px,${2*Math.sin(T*.17)}px) scale(${1.05+.03*Math.sin(s*.04)})`,transformOrigin:'50% 50%'}}>
+  <Bg c="#CFC9B8" c2="#E8E2D0"/>
+  <svg width={W} height={H} style={{position:'absolute'}} {...S}>
+   {[0,1,2].map(k=><g key={k}><path d={`M${40+k*340} 330h300v420h-300Z`} fill="#9FC8E0" strokeWidth={8}/><path d={`M${40+k*340} 640Q${140+k*340} 540 ${240+k*340} 620T${340+k*340} 600V750H${40+k*340}Z`} fill="#6E9A74" stroke="none" opacity={.85} transform={`translate(${-((T*14+k*90)%340)+170} 0)`}/><path d={`M${40+k*340} 330h300v420h-300Z`} fill="none" strokeWidth={8}/></g>)}
+   <path d="M0 190H1080V270H0Z" fill="#B9B29E" strokeWidth={7}/>
+   <path d="M0 800H1080V1180H0Z" fill="#6A7F92" strokeWidth={6}/>{[30,380,730].map(x=><g key={x}><path d={`M${x} 840h280v320h-280Z`} fill="#4A6E96" strokeWidth={6}/><path d={`M${x+30} 820h220v40h-220Z`} fill="#5A7EA6" strokeWidth={5}/></g>)}
+   <path d="M0 1180H1080V1920H0Z" fill="#7C7468"/><path d="M0 1180H1080" strokeWidth={9}/><path d="M0 1500H1080" stroke="#9A9284" strokeWidth={6}/>
+  </svg>
+ </AbsoluteFill></AbsoluteFill>;
+};
 // ---- bar (2026-11-14, q049): bar table at a staff birthday party: a whisky bottle pours into a glass beside a stack of cash; nobody shown
 // (no character, so no one is implied to be the drinker). s = frames from frame 0 (negative during the loop line). ----
 export const BarStage:React.FC<{s:number}>=({s})=>{
@@ -758,6 +771,7 @@ const StageBody:React.FC<{shot:Shot;t:number;dur:number;i:number}>=({shot,t,dur,
  if(shot.s==='speed')return <SpeedStage s={t}/>;
  if(shot.s==='like')return <LikeStage s={t}/>;
  if(shot.s==='bar')return <BarStage s={t}/>;
+ if(shot.s==='train')return <TrainStage s={t}/>;
  if(shot.s==='mgmt')return <MgmtStage s={t}/>;
  if(shot.s==='voucher')return <VoucherStage s={t}/>;
  if(shot.s==='bank')return <BankStage s={t}/>;
