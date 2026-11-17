@@ -293,29 +293,75 @@ def _mask_cols(path):
     return {'a': (R > 140) & (G < 110) & (B_ < 110), 'b': (B_ > 140) & (R < 110) & (G < 130)}, W, H, len(F)
 
 
-def layout_precheck(b, c):
-    """before the video render (coordinator 11-17: no more one-pair-per-render fixes): render the mask pass only, cut it into shots from
-    the plan (line starts, the face ECUs - drawn empty in the mask - and camera jumps), and run the same composition_repeat test."""
+def size_small(col, area, W, H, exempt, stinger):
+    """frames below the pair/solo size rule (owner 11-16): a pair spans >= 70% width (or 55% height), a solo >= 55% width (or 50% height)"""
+    small = []
+    for f in range(len(area['a'])):
+        if any((s_, f) in exempt for s_ in ('a', 'b')) or f in stinger:
+            continue
+        on = [s_ for s_ in ('a', 'b') if area[s_][f] >= 150]
+        if not on:
+            continue
+        m = col['a'][f] | col['b'][f] if len(on) == 2 else col[on[0]][f]
+        xs, ys = np.where(m.any(0))[0], np.where(m.any(1))[0]
+        wf, hf = (xs.max() - xs.min() + 1) / W, (ys.max() - ys.min() + 1) / H
+        if (len(on) == 2 and wf < .70 and hf < .55) or (len(on) == 1 and wf < .55 and hf < .5):
+            small.append(f)
+    return small
+
+
+def precheck(b, c):
+    """every gate computable before the video render (coordinator 11-18), on the mask pass only (~1 min): mix.py first (face ECU and
+    partial windows), then the mask with its shot key (Film.tsx World: a grey corner per camera block, black = face ECU, white =
+    impact frame). Checks: bg-change rate (post.LIMITS) from the shot-key cuts, composition_repeat on those shots (layout_repeats, the
+    post gate's rule), the pair/solo size rule (size_small), per-animal size (bc_gates.size_errors) and partial-framing acceptance.
+    -> list of failure strings"""
+    from factory.shorts import post as _post, bc_gates as G
+    from factory.make_short import V
+    _sh(b, [V, 'mix.py', b.id])
     _sh(b, ['node', 'render.cjs', b.id, 'mask'], tail=2)
-    col, W, H, n = _mask_cols(b.P / 'mask.mp4')
-    lay = [_lay(col, W, H, f) for f in range(n)]
-    empty = [all(x is None for x in q) for q in lay]
-    cuts = {round(L['from']) for L in c['lines']} | {f for f in range(1, n) if empty[f] != empty[f - 1]}
-    hold = {f for L in c['lines'] if L.get('comp') == 'ecu' for f in range(L['from'], L['from'] + L['dur'])}   # one held head-on take, no camera cut
-    cuts |= {f for f in range(1, n) if f not in hold and not empty[f] and not empty[f - 1] and not _same(lay[f - 1], lay[f], 1.5)}
-    bounds = sorted({0, n} | {x for x in cuts if 0 < x < n})
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(b.P / 'mask.mp4'), '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True, check=True).stdout
+    W, H = 270, 480
+    F = np.frombuffer(raw, np.uint8).reshape(-1, H, W, 3).astype(np.int16)
+    n = len(F)
+    R, G_, B_ = F[..., 0], F[..., 1], F[..., 2]
+    col = {'a': (R > 140) & (G_ < 110) & (B_ < 110), 'b': (B_ > 140) & (R < 110) & (G_ < 130)}
+    area = {s_: m.sum((1, 2)) for s_, m in col.items()}
+    hd, th = (G_ > 200) & (R < 80) & (B_ < 80), (G_ > 200) & (B_ > 200) & (R < 80)
+    key = F[:, 1:5, 1:5].mean((1, 2, 3))
+    cuts = [f for f in range(1, n) if abs(key[f] - key[f - 1]) > 9]
+    E = []
+    rate = len(cuts) / (n / 30) * 60
+    L = _post.LIMITS
+    if not L['bg_changes_per_min_min'] <= rate <= L['bg_changes_per_min_max']:
+        E.append(f'bg_change_rate {rate:.1f}/min (allowed {L["bg_changes_per_min_min"]}-{L["bg_changes_per_min_max"]}); cuts {cuts}')
+    fx = json.loads((b.P / 'fx_events.json').read_text()) if (b.P / 'fx_events.json').exists() else {}
+    ins = fx.get('inserts', [])
+    bounds = [0] + cuts + [n]
     shots = [(a_, b2) for a_, b2 in zip(bounds, bounds[1:]) if b2 - a_ >= 6]
-    ins, f = [], 0
-    while f < n:
-        if empty[f]:
-            g = f
-            while g < n and empty[g]:
-                g += 1
-            ins.append([f, g, '?'])
-            f = g
-        else:
-            f += 1
-    return layout_repeats(col, W, H, shots, ins)
+    reps = layout_repeats(col, W, H, shots, ins)
+    if reps:
+        E.append(f'composition_repeat {len(reps)} pairs: ' + ', '.join(reps[:6]))
+    exempt = G.exempt_frames(c, n, ins)
+    edge = np.zeros((H, W), bool); edge[:2] = edge[-2:] = True; edge[:, :2] = edge[:, -2:] = True
+    pb = []
+    for a_, z, s_ in fx.get('partial', []):
+        for f in range(a_, min(n, z)):
+            if area[s_][f] >= 150 and (col[s_][f] & edge).sum() >= 3 and (s_, f) not in exempt:
+                ok, why = partial_ok(col[s_][f], hd[f], th[f], W, H)
+                if ok:
+                    exempt.add((s_, f))
+                else:
+                    pb.append(f'f{f} {why}')
+    if pb:
+        E.append(f'partial framing refused on {len(pb)} frames: {pb[:4]}')
+    stinger = {f for f in range(n) if key[f] > 240}
+    small = size_small(col, area, W, H, exempt, stinger)
+    judged = n - len({f for _, f in exempt})
+    if len(small) > .03 * judged:
+        E.append(f'subject_size {len(small)} of {judged} frames below the pair/solo rule (first {small[:10]})')
+    E += [f'subject_size_each {x}' for x in G.size_errors(G.animal_boxes(G.mask_cols(b.P / 'mask.mp4')), c, exempt)]
+    return E
 
 
 def partial_ok(body, head, third, W=270, H=480):
@@ -407,18 +453,7 @@ def mask_checks(b, c):
             miss.append(f'"{q["text"]}" {q["s"]:.2f}-{q["e"]:.2f}s: {c["title"][0 if sd == "a" else 1]} whole on screen {ok}/{len(fr)} frames')
     # subject size (owner 11-16): a two-shot pair spans >= 70% of the frame width; a solo animal >= 55% of the width (or >= 50% of the
     # height when it rears); frames inside the verdict exit are not judged
-    small = []
-    for f in range(len(F)):
-        if any((s_, f) in exempt for s_ in ('a', 'b')) or f in stinger:
-            continue
-        on = [s_ for s_ in ('a', 'b') if area[s_][f] >= 150]
-        if not on:
-            continue
-        m = col['a'][f] | col['b'][f] if len(on) == 2 else col[on[0]][f]
-        xs, ys = np.where(m.any(0))[0], np.where(m.any(1))[0]
-        wf, hf = (xs.max() - xs.min() + 1) / W, (ys.max() - ys.min() + 1) / H
-        if (len(on) == 2 and wf < .70 and hf < .55) or (len(on) == 1 and wf < .55 and hf < .5):   # a stacked pair may fill the height instead
-            small.append(f)
+    small = size_small(col, area, W, H, exempt, stinger)
     judged = len(F) - len({f for _, f in exempt})
     # composition repeat (owner 11-16): shots compared on the animal layout (mask occupancy, 9x16 grid), not on colour, so a palette
     # swap of the same side-by-side two-shot still counts. The loop shot may match the opening shot (that is the loop).
@@ -586,9 +621,9 @@ def step_render(b):
     t = time.time()
     c = json.loads((b.P / 'case.json').read_text())
     if c.get('engine', 2) >= 4:   # composition_repeat precheck on the mask pass before the full render (~1/16 of its pixels)
-        reps = layout_precheck(b, c)
-        if reps:
-            raise Fail('render', [f'layout precheck: {len(reps)} shot pairs share a layout (fix the plan, no video rendered): ' + ', '.join(reps[:8])])
+        pre = precheck(b, c)
+        if pre:
+            raise Fail('render', ['pre-render checks (mask pass, no video rendered): ' + x for x in pre])
     _, out = _sh(b, ['node', 'render.cjs', b.id, 'video'], tail=4)
     if not any(x.startswith('DONE') for x in out):
         raise Fail('render', out[-3:])
