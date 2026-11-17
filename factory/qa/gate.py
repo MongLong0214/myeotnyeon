@@ -14,6 +14,7 @@ Overall PASS needs every automatic item PASS, every REVIEW candidate cleared, an
 Frame-level checks read ALL decoded frames (no sampling); face detection fallback runs every 3rd frame.
 Limits: no real-time playback; OCR-free (render-time boxes when given, glyph heuristics otherwise).
 """
+HOOK_HEAD_SHARE = 0.12   # hook_text_over_face: text covering more than this share of a head box (shared with factory/shorts/bc.py precheck)
 import argparse
 import hashlib
 import os
@@ -550,7 +551,7 @@ class Gate:
                 for bx0, by0, bx1, by1 in obs:
                     ix = max(0, min(x + w, bx1) - max(x, bx0))
                     iy = max(0, min(y + h, by1) - max(y, by0))
-                    if ix * iy > 0.12 * w * h:
+                    if ix * iy > HOOK_HEAD_SHARE * w * h:
                         hook.append((f, [x, y, x + w, y + h], [bx0, by0, bx1, by1]))
                         break
 
