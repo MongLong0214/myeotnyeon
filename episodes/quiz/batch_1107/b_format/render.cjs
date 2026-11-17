@@ -69,6 +69,13 @@ const startWatchdog=()=>{lastMove=Date.now();wd=setInterval(()=>{const ks=kids()
   hands[o.frame]=r.h;actors[o.frame]=r.a;headsF[o.frame]=r.hd;if(r.ov.length)textOv[o.frame]=r.ov;if(r.cards.length)cardsF[o.frame]=r.cards;};
  const composition=await selectComposition({...opts,id:'VIDEO'});
  if(mode==='stills'){const out=path.join(__dirname,'stills',q);fs.mkdirSync(out,{recursive:true});for(const frame of list.split(',').map(Number))await renderStill({...opts,composition,frame,output:path.join(out,`f${String(frame).padStart(4,'0')}.png`),imageFormat:'png'});fs.writeFileSync(path.join(out,'boxes.json'),JSON.stringify({actors,heads:headsF,textOv,cards:cardsF}));console.log('STILLS',list);return;}
+ // precheck (11-17): half-size stills of a frame list plus the same boxes the full render writes, B3_PRE_CONC (3) browsers in parallel.
+ // usage: node render.cjs <qid> pre <f1,f2,...>; out dir B3_PRE_OUT (default <pkg>/pre)
+ if(mode==='pre'){const out=process.env.B3_PRE_OUT||path.join(p,'pre');fs.mkdirSync(out,{recursive:true});const {openBrowser}=req('@remotion/renderer'),fr=list.split(',').map(Number),N=Math.max(1,Math.min(+process.env.B3_PRE_CONC||3,fr.length));
+  await Promise.all(Array.from({length:N},async(_,w)=>{const browser=await openBrowser('chrome',{browserExecutable:opts.browserExecutable});
+   for(const frame of fr.filter((_,k)=>k%N===w))await renderStill({...opts,puppeteerInstance:browser,composition,frame,scale:.5,output:path.join(out,`f${String(frame).padStart(5,'0')}.png`),imageFormat:'png'});
+   await browser.close({silent:true});}));
+  fs.writeFileSync(path.join(out,'boxes.json'),JSON.stringify({actors,heads:headsF,textOv,cards:cardsF}));console.log('PRE',fr.length);return;}
  if(process.env.B3_TEST_HANG==='1'){startWatchdog();await new Promise(()=>{});}
  startWatchdog();
  totalFrames=composition.durationInFrames;
