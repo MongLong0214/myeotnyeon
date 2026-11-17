@@ -198,7 +198,7 @@
       "shots": [
         {
           "scene": "act",
-          "set": "train",
+          "set": "traindoor",
           "action": "threat",
           "cam": "low",
           "who": "driver",
@@ -206,7 +206,7 @@
         },
         {
           "scene": "act",
-          "set": "traindoor",
+          "set": "train",
           "action": "flinch",
           "cam": "wide",
           "who": "passenger"
@@ -221,7 +221,7 @@
       "shots": [
         {
           "scene": "act",
-          "set": "train",
+          "set": "traindoor",
           "action": "give",
           "cam": "wide",
           "who": "passenger",
@@ -230,9 +230,9 @@
         },
         {
           "scene": "act",
-          "set": "traindoor",
+          "set": "train",
           "action": "flinch",
-          "cam": "wide",
+          "cam": "close",
           "who": "passenger"
         }
       ]
