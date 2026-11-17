@@ -193,11 +193,36 @@ def thirds_diff(ok, top_n=3):
     return sorted(best.values(), key=lambda x: -abs(x['diff']))[:top_n] or INSUFFICIENT
 
 
+def experiment_report(ok):
+    """Per (variable, value != baseline): mean engaged share of the uploads that tried it minus the channel's median engaged
+    share at 48 h. With >= MIN_SIDE uploads in the arm and >= MIN_SIDE others, adds verdict keep (delta > 0) or drop."""
+    import statistics
+    if not ok:
+        return []
+    med = statistics.median(r['engaged_share'] for r in ok)
+    arms = {}
+    for r in ok:
+        x = r.get('experiment')
+        if x and x['value'] != x['baseline']:
+            arms.setdefault((x['variable'], x['value']), []).append(r)
+    out = []
+    for (var, val), rs in sorted(arms.items()):
+        d = round(sum(r['engaged_share'] for r in rs) / len(rs) - med, 4)
+        e = dict(variable=var, value=val, n=len(rs), delta_vs_channel_median=d)
+        if len(rs) >= MIN_SIDE and len(ok) - len(rs) >= MIN_SIDE:
+            e['verdict'] = 'keep' if d > 0 else 'drop'
+            e['line'] = f"{e['verdict']}: {var}={val} {d * 100:+.1f} pts vs channel median (n={len(rs)})"
+        out.append(e)
+    return out
+
+
 def channel_block(rows, verdict):
     ok = sorted((r for r in rows if r.get('analytics') == 'ok' and r['views_48h'] >= MIN_VIEWS),
                 key=lambda r: (-r['engaged_share'], -r['views_48h']))
     blk = dict(verdict=verdict, scored=len(ok), analytics_missing=sum(r.get('analytics') != 'ok' for r in rows))
     blk['thirds'] = thirds_diff(ok)
+    blk['experiments'] = experiment_report(ok)
+    blk['reach_alerts'] = sum(bool(r.get('reach_alert')) for r in rows)
     if len(ok) < 2 * MIN_SIDE:
         return dict(blk, videos=[_brief(r) for r in ok], features=INSUFFICIENT)
     top, bottom = ok[:MIN_SIDE], ok[-MIN_SIDE:]
@@ -305,10 +330,17 @@ def build(now=None):
     rows = (read_json(SCORES) or {}).get('rows', [])
     for r in rows:  # specs and features.json may appear after a video was scored: refresh from them on every build
         r['features'] = episode_features(r.get('qid') or '', r.get('length_s'))
+    exp = {e['video_id']: e['experiment'] for e in q.ledger()['entries'] if e.get('experiment')}
+    reach = read_json(HERE / 'reach.json') or {}
+    for r in rows:
+        r['experiment'] = exp.get(r['video_id'])
+        r['reach_alert'] = (reach.get(r['video_id']) or {}).get('alert')
     write_json(SCORES, dict(rows=rows))
     data = build_learned(rows, q.registry(), q.load_json(q.REGISTRY)['experiment_kill_rule'], now)
     write_json(LEARNED, data)
     for k, b in data['channels'].items():
+        for x in b['experiments']:
+            print(f"{k}: " + x.get('line', f"{x['variable']}={x['value']} n={x['n']} delta {x['delta_vs_channel_median'] * 100:+.1f} pts (n < 3 per arm: no verdict)"))
         print(f"{k}: scored={b['scored']} verdict={b['verdict']} features={b['features'] if isinstance(b['features'], str) else 'found'}")
 
 

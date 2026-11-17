@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-11-17T19:43:38+09:00",
+ "generated_at": "2026-11-17T20:19:05+09:00",
  "channels": {
   "myeotnyeon": {
    "verdict": "keep (baseline channel; the kill rule applies to experiments)",
@@ -34,6 +34,8 @@
      "n_bottom": 6
     }
    ],
+   "experiments": [],
+   "reach_alerts": 0,
    "top3": [
     {
      "video_id": "AzxfoCHwkBs",
@@ -147,6 +149,8 @@
    "scored": 0,
    "analytics_missing": 0,
    "thirds": "insufficient data",
+   "experiments": [],
+   "reach_alerts": 0,
    "videos": [],
    "features": "insufficient data"
   },
@@ -155,6 +159,8 @@
    "scored": 0,
    "analytics_missing": 0,
    "thirds": "insufficient data",
+   "experiments": [],
+   "reach_alerts": 0,
    "videos": [],
    "features": "insufficient data"
   },
@@ -163,6 +169,8 @@
    "scored": 0,
    "analytics_missing": 0,
    "thirds": "insufficient data",
+   "experiments": [],
+   "reach_alerts": 0,
    "videos": [],
    "features": "insufficient data"
   }
