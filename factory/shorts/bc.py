@@ -186,7 +186,7 @@ def compile_spec(spec):
         pal = {}
         for x in spec['sfx_cues']:
             pal.setdefault(x['role'], []).append(x['sfx'])
-        leg.update(format='fight', engine=spec.get('engine', 4), sfx_palette=pal, keys=subject_keys(bc))   # 4 = adult-cartoon FX (fx/); 3 keeps bc004v2 as built
+        leg.update(long=[s_ for s_ in ('a', 'b') if bc[s_] in LIB['bc'].get('long_bodied', [])], format='fight', engine=spec.get('engine', 4), sfx_palette=pal, keys=subject_keys(bc))   # 4 = adult-cartoon FX (fx/); 3 keeps bc004v2 as built
     return E, W, leg
 
 
@@ -313,6 +313,31 @@ def layout_precheck(b, c):
     return layout_repeats(col, W, H, shots, ins)
 
 
+def partial_ok(body, head, third, W=270, H=480):
+    """declared partial framing (CTO 11-17) for a long-bodied animal, on one mask frame. The mask pass draws the head box in green and
+    the point one third of the body back from the snout in cyan. Accepted only when the head box and the front-third point are fully
+    in frame, the visible body is >= 45% of the frame width, and the body touches the frame only on its tail side (never top/bottom,
+    never the head side). -> (ok, reason)"""
+    if head.sum() < 4:
+        return False, 'head box not visible'
+    if third.sum() < 2:
+        return False, 'front third not in frame'
+    m = 2
+    for nm, k in (('head box', head), ('front-third point', third)):
+        if k[:m].any() or k[-m:].any() or k[:, :m].any() or k[:, -m:].any():
+            return False, f'{nm} cut by the frame edge'
+    xs = np.where(body.any(0))[0]
+    if not len(xs) or (xs.max() - xs.min() + 1) / W < .45:
+        return False, 'visible body < 45% of the frame width'
+    if body[:m].any() or body[-m:].any():
+        return False, 'body cut at the top or bottom edge'
+    hx, tx = np.where(head)[1].mean(), np.where(third)[1].mean()
+    tail_left = hx > tx   # the head points right, so the tail runs off the left edge
+    if (body[:, -m:].any() if tail_left else body[:, :m].any()):
+        return False, 'body cut on the head side'
+    return True, ''
+
+
 def mask_checks(b, c):
     """engine v3 framing + subject gates on the mask pass (render.cjs mask: animal a solid red, b solid blue, on black, 270x480).
     animal_in_frame: no animal pixel within 2 px of the frame edge on any frame (owner 11-16: every subject whole, nothing cut).
@@ -331,6 +356,7 @@ def mask_checks(b, c):
     cut = {s: (m & edge).sum((1, 2)) >= 3 for s, m in col.items()}
     area = {s: m.sum((1, 2)) for s, m in col.items()}
     # exits allowed: the beaten animal flees out of frame in the verdict (Film.tsx VERDICT_EXIT, after the hit-stop)
+    marks = {'head': (G > 200) & (R < 80) & (B_ < 80), 'third': (G > 200) & (B_ > 200) & (R < 80)}   # Film.tsx B mask markers (long bodies)
     exempt = {('a' if c['winner'] == 'b' else 'b', f) for L in c['lines'] if L['mode'] == 'verdict' and L.get('k') in (0, None)
               for f in range(L['from'] + 8, min(len(F), L['from'] + L['dur']))}   # knocked out, flees, then the winner's pose alone
     for L in c['lines']:   # declared head-on close-ups (ECU) crop by design
@@ -339,6 +365,16 @@ def mask_checks(b, c):
     fxe = b.P / 'fx_events.json'   # the face ECU cuts mix.py declares there (Film.tsx Ecu) are declared ECUs too: the mask still shows the wide shot
     if fxe.exists():
         exempt |= {(s_, f) for a_, b_, _v in json.loads(fxe.read_text()).get('inserts', []) for s_ in ('a', 'b') for f in range(a_ - 1, min(len(F), b_ + 1))}
+    part_bad = []
+    for a_, b_, s_ in (json.loads(fxe.read_text()).get('partial', []) if fxe.exists() else []):   # declared partial framing (mix.py)
+        for f in range(a_, min(len(F), b_)):
+            if not cut[s_][f] or area[s_][f] < 150 or (s_, f) in exempt:
+                continue
+            ok, why = partial_ok(col[s_][f], marks['head'][f], marks['third'][f], W, H)
+            if ok:
+                exempt.add((s_, f))
+            else:
+                part_bad.append(f'f{f} {why}')
     for s_ in ('a', 'b'):
         for f in np.where(cut[s_])[0]:
             if (s_, int(f)) in exempt:
@@ -388,7 +424,7 @@ def mask_checks(b, c):
     reps = layout_repeats(col, W, H, shots, ins)
     return [('composition_repeat', not reps, f'{len(reps)} shot pairs with the same animal layout within 60 s' + (': ' + ', '.join(reps[:6]) if reps else '')),
             ('subject_size', len(small) <= .03 * judged, f'{len(small)} of {judged} frames below size (pair >= 70% width or 55% height, solo >= 55% width or 50% height)' + (f' (first {small[:10]})' if small else '')),
-            ('animal_in_frame', not bad, f'{len(bad)} frames with an animal cut by the frame edge' + (f' (frames {spans[:8]})' if spans else '')),
+            ('animal_in_frame', not bad, f'{len(bad)} frames with an animal cut by the frame edge' + (f' (frames {spans[:8]})' if spans else '') + (f'; partial framing refused: {part_bad[:4]}' if part_bad else '')),
             ('caption_subject', not miss, f'{len(miss)} captions whose named animal is not whole on screen' + (': ' + ' | '.join(miss[:4]) if miss else ''))]
 
 
@@ -495,7 +531,22 @@ def step_timing(b):
     return {'duration_s': round(c['n'] / 30, 2), 'cues': len(c['subs']), **extra}
 
 
+ENGINE_PATHS = ['episodes/beastclash', 'factory/shorts', 'factory/schema', ':!episodes/beastclash/pilot_raster', ':!episodes/beastclash/specs']
+
+
+def engine_state():
+    """(commit, dirty paths) of the engine (coordinator 11-17: a package must be reproducible from a commit). Specs and their compiled
+    copies (episodes/beastclash/specs) may be dirty; pilot_raster/ is a rejected experiment kept out of the tree."""
+    run = lambda *a: subprocess.run(['git', *a], cwd=ROOT, capture_output=True, text=True, check=True).stdout   # noqa: E731
+    dirty = [ln[3:] for ln in run('status', '--porcelain', '--', *ENGINE_PATHS).splitlines() if ln.strip()]
+    return run('rev-parse', 'HEAD').strip(), dirty
+
+
 def step_render(b):
+    eng, dirty = engine_state()
+    if dirty:
+        raise Fail('render', [f'engine files are not committed: {", ".join(dirty[:8])} -> commit them, then rebuild (the package records the engine commit)'])
+    (b.P / 'engine_state.json').write_text(json.dumps({'engine_commit': eng, 'git_dirty': False}))
     t = time.time()
     c = json.loads((b.P / 'case.json').read_text())
     if c.get('engine', 2) >= 4:   # composition_repeat precheck on the mask pass before the full render (~1/16 of its pixels)
@@ -585,6 +636,11 @@ def step_package(b):
         fs += [f'  - {q["source"]}: "{q["text"]}"' for q in f['quotes']]
     fs += ['', 'Sources:'] + [f"- {x['id']} {x['outlet']} {x['url']}" for x in s['sources']]
     (b.P / 'facts_source.md').write_text('\n'.join(fs) + '\n')
+    st = json.loads((b.P / 'engine_state.json').read_text()) if (b.P / 'engine_state.json').exists() else {}
+    eng, dirty = engine_state()
+    if dirty or not st or st.get('git_dirty') or st.get('engine_commit') != eng and subprocess.run(
+            ['git', 'diff', '--quiet', st.get('engine_commit', 'HEAD'), 'HEAD', '--', *ENGINE_PATHS], cwd=ROOT).returncode:
+        raise Fail('package', [f'engine changed or dirty since the render (rendered at {st.get("engine_commit", "?")[:10]}, now {eng[:10]}, dirty {dirty[:5]}) -> rebuild --from render'])
     sha = hashlib.sha256((b.P / 'video.mp4').read_bytes()).hexdigest()
     chk = json.loads((b.P / 'shorts_checks.json').read_text())
     m = chk['metrics']
@@ -592,6 +648,7 @@ def step_package(b):
     (b.P / 'READY.txt').write_text('\n'.join([
         ('EVAL BUILD — never upload. ' if ev else '') + f'{b.id.upper()}_B · {s["title"]} · Beast Clash · make_short.py (spec {b.path.name}) · producer self-check, no upload',
         f'file: upload/pkg/{b.id}_B/video.mp4  SHA256 {sha}',
+        f'engine_commit {st["engine_commit"]} git_dirty=false',
         f'{m["frames"]} frames ({m["frames"] / 30:.2f}s) · motion {m["motion_pct"]}% · bg {m["bg_changes_per_min"]}/min · loop {m["loop_seam"]}/255',
         f'shorts checks: all PASS · gate.py {chk["gate_pass"]}/{chk["gate_items"]} PASS; review items: ' + ', '.join(x['check'] for x in chk['gate_review']),
         'next: factory/runbooks/REVIEW.md, then UPLOAD.md']) + '\n')

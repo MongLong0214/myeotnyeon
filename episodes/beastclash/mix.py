@@ -43,7 +43,7 @@ def sting():
 KIND = dict(whoosh=whoosh, thud=thud, step=lambda: thud(.45), impact=impact, big=lambda: impact(1.25), rumble=rumble, ticks=ticks, ding=ding, pop=pop, pop2=lambda: pop(690), sting=sting)
 V3 = c.get('engine', 2) >= 3
 X4 = c.get('engine', 2) >= 4   # Film.tsx Insert: reaction inserts after flash contacts (receiver with an extreme face)
-XK = {'lion', 'tiger', 'grizzly', 'gorilla', 'hippo', 'croc', 'elephant', 'rhino', 'orca', 'shark', 'polar', 'jaguar', 'anaconda'}; ECU_LEN = 7; inserts = []   # Film.tsx Ecu: full-frame face ECU from contact+1 (replaced the 12-frame corner inset 11-16)
+XK = {'lion', 'tiger', 'grizzly', 'gorilla', 'hippo', 'croc', 'elephant', 'rhino', 'orca', 'shark', 'polar', 'jaguar', 'anaconda'}; ECU_LEN = 7; inserts = []; partial = []; LONG = c.get('long', [])   # Film.tsx partBox: declared partial framing of long bodies   # Film.tsx Ecu: full-frame face ECU from contact+1 (replaced the 12-frame corner inset 11-16)
 kind = {'a': c['a'], 'b': c['b']}   # engine v3 (Film.tsx): hit-stops shift the non-contact events of a shot; contacts keep their frame
 def stops_of(s, D):            # mirror of Film.tsx stopsOf: (real hit frame, stop frames)
     h, ct, sf = CH['impact']['hit'], round(D * CH['impact']['counter']), lambda pw: round(3 + 5 * pw + 1e-9)
@@ -66,6 +66,7 @@ for L in c['lines']:
         lo = 'a' if c['winner'] == 'b' else 'b'
         if X4 and kind[lo] in XK:
             inserts.append([f0 + h2, f0 + h2 + ECU_LEN, lo])
+        partial += [[f0 + a3, f0 + L['dur'], sd] for sd in LONG]   # FaceOff3 P3 two-shot
         bank += [(f0 + 5, 'hit', f'{L["id"]} face-off collision f{f0 + 5}', 'foreground'), (f0 + h2, 'hit', f'{L["id"]} face-off second contact (shove) f{f0 + h2}', 'foreground'),
                  (f0 + h2 + 12, 'land', f'{L["id"]} shoved animal lands f{f0 + h2 + 12}', 'support')]
     elif m == 'face':
@@ -93,6 +94,7 @@ for L in c['lines']:
             if s['s'] == 'impact':
                 h = CH['impact']['hit']; ct = round(Dd * CH['impact']['counter']); ev += [(a + max(0, h - 6), 'whoosh'), (a + h, 'impact')]
                 ev += [(a + ct - 5, 'whoosh'), (a + ct, 'big'), (a + ct + 16, 'thud')] if s.get('tank') else [(a + h + 14, 'thud')]
+            if s['s'] == 'retreat': partial += [[a, a + Dd, sd] for sd in LONG]
             if s['s'] == 'retreat': ev += [(a + CH['retreat']['slam'] - 7, 'whoosh'), (a + CH['retreat']['slam'], 'big'), (a + CH['retreat']['land'], 'thud')]
             if X4:   # Film.tsx Clash: insert after the hit-stop of each flash contact whose receiver has an extreme face
                 who = s.get('who', 'a'); oth = 'b' if who == 'a' else 'a'; ct = round(Dd * CH['impact']['counter'])
@@ -138,7 +140,7 @@ if V3 and c.get('sfx_palette'):
     duck_fg = np.where(env > .01, .6, 1.0); duck_fg = np.convolve(duck_fg, np.ones(int(.08 * SR)) / int(.08 * SR), 'same')
     fx = fx + 2.2 * (fg * duck_fg + sp_ * duck)
 (P / 'sfx_cues.json').write_text(json.dumps(cues, indent=1))
-(P / 'fx_events.json').write_text(json.dumps({'inserts': inserts}, indent=1))
+(P / 'fx_events.json').write_text(json.dumps({'inserts': inserts, 'partial': partial}, indent=1))
 fx = (.42 * fx + bed).astype(np.float32); fx = np.tanh(fx * 1.4) / 1.4
 sf.write(P / 'sfx.wav', fx, SR, subtype='PCM_24'); sf.write(P / 'mix_pre.wav', x + fx, SR, subtype='PCM_24')
 r = subprocess.run(['ffmpeg', '-hide_banner', '-i', str(P / 'mix_pre.wav'), '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json', '-f', 'null', '-'], capture_output=True, text=True).stderr
