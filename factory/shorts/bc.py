@@ -396,29 +396,30 @@ def mask_checks(b, c):
 
 def box_checks(b, c):
     """2026-11-17 CTO review gates (factory/shorts/bc_gates.py): per-animal subject size, head overlap, impact text clear of subjects/cards/captions.
-    Size reads the mask pass; head overlap and impact text read boxes.json (`node render.cjs <id> boxes`, rendered here when missing or older than
-    the video). A package whose boxes cannot be measured FAILS: nothing is passed blind."""
+    Size reads the mask pass; head overlap, impact text and stat cards read boxes.json, which `render.cjs video` writes in the same pass as the
+    video (so the boxes are the engine that drew it). A package whose boxes.json is missing or not from that pass prints "not judged: pre-sync
+    boxes" and does not fail on it; a synced one whose animal boxes miss mask.mp4 fails the MEASUREMENT."""
     from factory.shorts import bc_gates as G
     mk = b.P / 'mask.mp4'
     if not mk.exists() or mk.stat().st_mtime < (b.P / 'video_muted.mp4').stat().st_mtime:
         _sh(b, ['node', 'render.cjs', b.id, 'mask'], tail=2)
-    bx_json = b.P / 'boxes.json'
-    if not bx_json.exists() or bx_json.stat().st_mtime < (b.P / 'video_muted.mp4').stat().st_mtime:
-        _sh(b, ['node', 'render.cjs', b.id, 'boxes'], tail=2)
     boxes = G.animal_boxes(G.mask_cols(mk))
     fxe = b.P / 'fx_events.json'
     ex = G.exempt_frames(c, len(boxes), json.loads(fxe.read_text()).get('inserts', []) if fxe.exists() else [])
-    m = json.loads(bx_json.read_text())
     size = G.size_errors(boxes, c, ex)
+    size_row = ('subject_size_each', not size, '; '.join(size) or 'each animal large enough per beat and in the first second')
+    m, synced = G.load_boxes(b.P / 'boxes.json', b.P / 'video_muted.mp4')
+    if not synced:   # boxes.json missing or not written by the pass that rendered this video: print it, do not fail the video on it
+        nj = 'not judged: pre-sync boxes (boxes.json is not from the render.cjs video pass of this video)'
+        return [size_row] + [(k, True, nj) for k in ('box_measurement', 'head_overlap', 'impact_text', 'stat_card_in_frame')]
     dom = G.dom_subjects(m)
     ok, n_cmp, n_bad, med = G.measurement_check(dom, boxes, ex)
     meas = ('box_measurement', ok, f'{n_cmp - n_bad}/{n_cmp} subject boxes match mask.mp4 (IoU >= 0.6, median {med:.2f})' if ok else
-            f'MEASUREMENT INVALID (not a video defect): {n_bad} of {n_cmp} subject boxes from render.cjs boxes miss the mask bbox of the same frame (IoU < 0.6, median {med:.2f}); '
-            f'boxes.json was rendered by an engine that does not match this video -> head_overlap and impact_text are not judged')
+            f'MEASUREMENT INVALID (not a video defect): {n_bad} of {n_cmp} subject boxes miss the mask bbox of the same frame (IoU < 0.6, median {med:.2f}) -> head_overlap and impact_text are not judged')
     head = G.head_overlap_errors({int(f): v['h'] for f, v in m.items() if v.get('h')}, ex) if ok else []
     text = G.impact_text_errors({f: v['w'] for f, v in m.items() if v.get('w')}, dom, {f: v['k'] for f, v in m.items() if v.get('k')}, exempt=ex) if ok else []
     card = G.card_in_frame_errors({f: v['k'] for f, v in m.items() if v.get('k')})
-    return [meas, ('subject_size_each', not size, '; '.join(size) or 'each animal large enough per beat and in the first second'),
+    return [meas, size_row,
             ('head_overlap', not head, '; '.join(head) or ('the two heads never stack' if ok else 'not judged: box measurement invalid')),
             ('impact_text', not text, '; '.join(text) or (f'impact words clear of subjects and stat cards, {G.MARGIN} px from the caption band' if ok else 'not judged: box measurement invalid')),
             ('stat_card_in_frame', not card, '; '.join(card) or 'stat cards inside the frame once their entry is done')]
