@@ -1,0 +1,87 @@
+"""CTO visual review 11-17: defects that every automated gate passed. Quiz side: face visibility, card cap, asset coverage."""
+from pathlib import Path
+import copy, json, sys, unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+import numpy as np
+from factory.shorts import core, post
+
+FX = Path(__file__).parent / 'fixtures' / 'gates_1117'
+ROOT = Path(__file__).resolve().parents[2]
+spec = lambda n: json.loads((ROOT / 'episodes/specs' / f'{n}.json').read_text())  # noqa: E731
+
+
+def frame(name):
+    """540x960 canvas with the real pixels of the head box pasted in (the fixture stores only that crop, zlib+base64)"""
+    import base64, zlib
+    d = json.loads((FX / 'en004_drive_heads.json').read_text())[name]
+    canvas = np.zeros((960, 540, 3), np.uint8)
+    x0, y0 = d['origin']
+    h, w, _ = d['shape']
+    canvas[y0:y0 + h, x0:x0 + w] = np.frombuffer(zlib.decompress(base64.b64decode(d['rgb'])), np.uint8).reshape(h, w, 3)
+    return canvas
+
+
+class FaceVisible(unittest.TestCase):
+    # occluded: the real en004 drive frame the CTO rejected (car body over the driver, head behind the window). Its head_boxes.json was
+    # overwritten by the next render, so the head box is rebuilt from the frame: hair outline x 375-875, top y 455, bottom from the
+    # head aspect ratio of the clean render (256 x 246 px).
+    BAD_BOX = [375, 455, 875, 925]
+    GOOD_BOX = [593, 615, 849, 861]   # en004_B head_boxes.json frame 6 (clean drive render, same shot)
+
+    def row(self, name, box):
+        frac, px = post.face_stats(frame(name), box)
+        return dict(skin_frac=frac, skin_px=px)
+
+    def test_driver_behind_the_car_fails(self):
+        self.assertTrue(post.face_visible_errors([self.row('en004_drive_occluded', self.BAD_BOX)]))
+
+    def test_driver_in_the_open_passes(self):
+        self.assertEqual(post.face_visible_errors([self.row('en004_drive_open', self.GOOD_BOX)]), [])
+
+    def test_prop_scene_is_not_a_character_shot(self):
+        self.assertIn('bubble', post.PROP_SCENES)
+
+
+class CardCap(unittest.TestCase):
+    def scenes(self, n):
+        return [sh['scene'] for ln in spec(n)['lines'] if ln['beat'] != 'loop' for sh in ln.get('shots') or []]
+
+    def test_q054_paper_and_stamp_cards_fail(self):   # q054 patched jump cuts with a stamp and a paper card
+        E = core.card_shot_errors(self.scenes('q054'))
+        self.assertTrue(E and 'stamp' in E[0] and 'paper' in E[0])
+
+    def test_acted_episode_with_no_cards_passes(self):
+        self.assertEqual(core.card_shot_errors(self.scenes('q056')), [])
+
+    def test_one_card_passes_two_fail(self):
+        self.assertEqual(core.card_shot_errors(['act', 'paper', 'act']), [])
+        self.assertTrue(core.card_shot_errors(['act', 'paper', 'act', 'stamp']))
+
+    def test_legacy_card_board_episode_is_not_judged(self):
+        self.assertEqual(core.card_shot_errors(['react', 'paper', 'stamp', 'bubble']), [])
+
+
+class AssetGaps(unittest.TestCase):
+    def test_known_good_spec_has_no_gaps(self):
+        self.assertEqual(core.asset_gaps(spec('q056')), [])
+
+    def test_missing_stage_set_action_and_look_are_listed_together(self):
+        s = copy.deepcopy(spec('q056'))
+        s['stage'] = 'train'                       # no train stage (11-17 build failure)
+        sh = s['lines'][1]['shots'][0]
+        sh.update(scene='act', set='parkinglot', action='ramraid')   # no parking-lot set, no such action
+        s['defendant'] = 'conductor'               # no face set for this look
+        G = core.asset_gaps(s)
+        for want in ('stage `train`', 'set `parkinglot`', 'action `ramraid`', 'look `conductor`'):
+            self.assertTrue(any(want in g for g in G), (want, G))
+
+    def test_check_b3_reports_the_gaps(self):
+        s = copy.deepcopy(spec('q056'))
+        s['stage'] = 'train'
+        E, _ = core.check_b3(s, core.fact_values(s))
+        self.assertTrue(any(e.startswith('assets: stage') for e in E))
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -972,6 +972,69 @@ def middle_nonacted_errors(rows, stage, estimated=False):
     return []
 
 
+CARD_SCENES = {'paper', 'stamp', 'bubble', 'tally', 'money', 'phone', 'calendar', 'poster'}   # stat / card / prop shots (no character on screen)
+CARD_SHOTS_MAX = 1   # reenactment-era episodes (with act/story shots); owner 11-17: paper stat cards must not paper over jump cuts; repeated cards are banned -> at most one per episode
+
+
+def card_shot_errors(scenes, where='shots'):
+    """scenes: every shot's scene name in screen order. Errors when more than CARD_SHOTS_MAX are stat/card/prop shots."""
+    cards = [(i, x) for i, x in enumerate(scenes) if x in CARD_SCENES]
+    if len(cards) <= CARD_SHOTS_MAX or not any(x in ('act', 'story') for x in scenes):   # no acts: a legacy card-board episode, cards are its format
+        return []
+    return [f'{where}: {len(cards)} stat/card shots ({", ".join(x for _, x in cards)}) -> at most {CARD_SHOTS_MAX} per episode (owner 11-17: repeated cards are banned); '
+            f'replace the others with acts, or fix the jump cut with a camera change on the same set']
+
+
+def implemented_assets():
+    """what the TSX actually implements (the same regexes `make_short.py selftest` uses): stages, acts, kit sets / actions / items, looks.
+    The library lists what an episode MAY name; a name listed there but absent here renders nothing, and the build fails at render."""
+    k3 = (BF / 'look/v2/Kit3.tsx').read_text()
+
+    def kit(name, rx, ext):
+        got = set(re.findall(rx, re.search(r'export const ' + name + r':[^\n]*?=\{(.*?)\n\};', k3, re.S).group(1), re.M))
+        if ext:
+            got |= set(re.findall(r'^ ?(\w+):', re.search(r'=\{(.*?)\n\};', (BF / f'look/v2/{ext}/index.ts').read_text(), re.S).group(1), re.M))
+        return got
+    acts = re.search(r'export const ACTS[^{]*{([^}]*)}', (BF / 'look/v2/Acts.tsx').read_text()).group(1).replace(' ', '').split(',')
+    return dict(stages=set(re.findall(r"shot\.s==='(\w+)'\)return <", (BF / 'B3Kit.tsx').read_text())),
+                acts={x.split(':')[0] for x in acts},
+                sets=kit('SETS', r'(\w+):\{light', 'places'), actions=kit('ACTIONS', r'^ (\w+):\(c\)', 'moves'),
+                looks=set(SCHEMA['$defs']['look']['enum']))
+
+
+def asset_gaps(spec, have=None):
+    """Every stage, kit set, kit action, preset act, look and story the spec names that the library or the TSX does not provide, as one list
+    (11-17: builds died at render for the missing train and parking-lot stages; the spec check passed because it only read library.json).
+    -> ['stage `train`: not in library.json stages and not in B3Kit.tsx', ...]; run before TTS and render."""
+    have = have or implemented_assets()
+    G = []
+
+    def need(kind, name, lib, impl, where):
+        if name is None:
+            return
+        if name not in lib:
+            G.append(f'{where}: {kind} `{name}` is not in library.json ({sorted(lib)[:8]}...)')
+        elif name not in impl:
+            G.append(f'{where}: {kind} `{name}` is in library.json but not implemented in the TSX')
+    need('stage', spec.get('stage'), LIB['stages'], have['stages'], 'stage')
+    for lk in [spec.get('defendant')] + list(LIB['stages'].get(spec.get('stage'), {}).get('chars', [])):
+        if lk is not None and lk not in have['looks']:
+            G.append(f'look `{lk}`: no such look in FightRig (face set missing)')
+    for ln in spec.get('lines', []):
+        for j, sh in enumerate(ln.get('shots') or []):
+            w = f'lines[{ln.get("beat", "?")}].shots[{j}]'
+            if sh.get('scene') == 'act':
+                need('act', sh.get('act'), LIB['acts'], have['acts'], w)
+                need('set', sh.get('set'), LIB['kit']['sets'], have['sets'], w)
+                need('action', sh.get('action'), LIB['kit']['actions'], have['actions'], w)
+            for key in ('look', 'other'):
+                if isinstance(sh.get(key), str) and sh[key] not in have['looks']:
+                    G.append(f'{w}: look `{sh[key]}` has no face set in FightRig')
+            if sh.get('scene') == 'story' and spec.get('id') not in LIB['stories']:
+                G.append(f'{w}: story scenes need library stories.{spec.get("id")} and look/v2/stories/{spec.get("id")}.tsx')
+    return sorted(set(G), key=G.index)
+
+
 def tag_hit(tags, hay, L):
     hay_l = hay.lower()
     return any(w.lower() in hay_l for t in tags for w in LIB['tag_words'].get(t, {}).get(L, []))
@@ -1382,6 +1445,8 @@ def check_b3(spec, values):
             E.append(f'pops[{p["beat"]}]: {e}')
     E += approx_errors(spec)
     E += stage_fit_errors(spec)
+    E += [f'assets: {g}' for g in asset_gaps(spec)]
+    E += card_shot_errors([x.get('scene') for k, ln in zip(keys, lines) if k != 'loop' for x in ln.get('shots') or []], 'lines')
     # still cards and background-change rate, predicted before any audio exists (ko pace); the timing step repeats the
     # still check on real durations, so a miss here still fails before the render
     if L == 'ko':

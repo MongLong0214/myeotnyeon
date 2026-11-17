@@ -13,7 +13,7 @@ from PIL import Image, ImageDraw
 
 import math
 
-from factory.shorts.core import LIB, fit, em
+from factory.shorts.core import LIB, fit, em, card_shot_errors, CARD_SHOTS_MAX
 
 FPS, W, H = 30, 1080, 1920
 LIMITS = dict(motion_pct_min=95.0, static_hold_s_max=2.0, bg_changes_per_min_min=35.0, bg_changes_per_min_max=75.0,
@@ -309,6 +309,63 @@ def subtitle_over_head(c, heads, limit=0.12):
     return bad
 
 
+# Limits from the 22 packages with head_boxes.json (2026-11-17): good shots show >= 13.5k skin px (dimmest, q034 forge 0.048 of its box);
+# the en004 drive frame with the head behind the car shows 8.7k px = 0.037 of the head box.
+FACE_SKIN_PX_MIN, FACE_SKIN_FRAC_MIN = 12000, 0.04   # visible skin px at 1080x1920; visible skin / head box area
+FACE_SKIP_FLAGS = {'enter', 'exit', 'fg', 'loop', 'insert'}
+PROP_SCENES = {'paper', 'stamp', 'bubble', 'tally', 'money', 'phone', 'calendar', 'poster'}   # prop shots: a head under them is not a shot with a character
+
+
+def face_stats(frame540, box):
+    """(skin share of the head box, skin px at 1080x1920) for one 540x960 RGB frame and a head box in 1080x1920 px"""
+    from factory.qa.gate import skin_mask
+    x0, y0, x1, y1 = max(0, box[0] // 2), max(0, box[1] // 2), min(540, box[2] // 2), min(960, box[3] // 2)
+    if x1 - x0 < 5 or y1 - y0 < 5:
+        return None
+    sm = skin_mask(frame540[y0:y1, x0:x1])
+    return float(sm.mean()), int(sm.sum()) * 4
+
+
+def face_visibility(video, c, heads, step=3):
+    """Per shot with a character: the best visible face over the shot. gate.py `subtitle_over_face` and `small_characters` only judge
+    faces they detect, so a head painted behind the car body (en004 drive, 11-17) had no face to judge and passed. Here the head box
+    comes from render-time head_boxes.json (the painted head, hidden parts included) and what is VISIBLE is the share of skin-tone
+    pixels of the real video frame inside that box (gate.skin_mask, every `step`th frame, video decoded at 540x960).
+    Returns [dict(line, shot, scene, frames, skin_frac, skin_px)] for judged shots (shots flagged enter/exit/fg/insert/loop and
+    establishing actions are not judged)."""
+    from factory.shorts import framing
+    spans = framing.shot_spans(c)
+    raw = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', str(video), '-vf', 'scale=540:960', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
+    best, n = {}, 0
+    while True:
+        b = raw.stdout.read(540 * 960 * 3)
+        if len(b) < 540 * 960 * 3:
+            break
+        if n % step == 0 and heads.get(str(n)):
+            fr = np.frombuffer(b, np.uint8).reshape(960, 540, 3)
+            si = next((i for i, (a, e, s) in enumerate(spans) if a <= n < e), None)
+            if si is not None and spans[si][2].get('s') not in PROP_SCENES and not (framing.flags(spans[si][2]) & FACE_SKIP_FLAGS) and not LIB['kit']['actions'].get(spans[si][2].get('action'), {}).get('establishing'):
+                for bx in heads[str(n)]:
+                    st = face_stats(fr, bx)
+                    if st is None:
+                        continue
+                    frac, px = st
+                    if frac > best.get(si, (0, 0, 0))[0] or si not in best:
+                        best[si] = (frac, px, n)
+        n += 1
+    raw.wait()
+    out = []
+    for si, (frac, px, f) in sorted(best.items()):
+        a, e, s = spans[si]
+        out.append(dict(shot_index=si, scene=s.get('s'), action=s.get('action'), frames=[a, e - 1], best_frame=f, skin_frac=round(frac, 3), skin_px=px))
+    return out
+
+
+def face_visible_errors(rows):
+    """shots whose best frame shows fewer than FACE_SKIN_PX_MIN skin pixels or less than FACE_SKIN_FRAC_MIN of the head box"""
+    return [r for r in rows if r['skin_px'] < FACE_SKIN_PX_MIN or r['skin_frac'] < FACE_SKIN_FRAC_MIN]
+
+
 def sheet_1fps(video, out, n):
     tmp = Path(out).with_suffix('')
     tmp.mkdir(exist_ok=True)
@@ -400,6 +457,8 @@ def run(pkg):
     lay = layout_repeats(foreground_layouts(c, boxes)) if boxes else []
     heads = json.loads((P / 'head_boxes.json').read_text()) if (P / 'head_boxes.json').exists() else None
     sub_head = subtitle_over_head(c, heads) if heads is not None else None
+    fv = face_visibility(P / 'video.mp4', c, heads) if heads is not None else None
+    fv_bad = face_visible_errors(fv) if fv is not None else []
     g = json.loads((P / 'gate/gate.json').read_text()) if (P / 'gate/gate.json').exists() else {'items': []}
     gi = {i['check']: i for i in g['items']}
     rows = [
@@ -415,6 +474,13 @@ def run(pkg):
         ('subtitle_over_head', sub_head is not None and not sub_head,
          (f"{len(sub_head)} frames where the subtitle covers >12% of a head; lines {sorted({x[1] for x in sub_head})}, frames {[x[0] for x in sub_head][:6]}"
           if sub_head is not None else 'no head_boxes.json (render with the current render.cjs)')),
+        ('face_visible', fv is not None and not fv_bad,
+         ((f"{len(fv)} character shots, each shows its face (min {min([r['skin_px'] for r in fv] or [0])} skin px, limit {FACE_SKIN_PX_MIN}; box share limit {FACE_SKIN_FRAC_MIN})" if not fv_bad else
+           f"{len(fv_bad)} character shots with the face hidden or too small: " + '; '.join(f"frames {r['frames'][0]}-{r['frames'][1]} `{r['scene']}{'/' + r['action'] if r['action'] else ''}`: {r['skin_px']} skin px, {r['skin_frac']:.3f} of the head box "
+                                                                                          f"(min {FACE_SKIN_PX_MIN} px and {FACE_SKIN_FRAC_MIN}) -> a prop or camera covers the head: move the character or the camera so the face is in the open" for r in fv_bad[:4]))
+          if fv is not None else 'no head_boxes.json (render with the current render.cjs)')),
+        ('card_cap', not card_shot_errors([x.get('s') for u in c['utterances'] if u['mode'] != 'loop' for x in u.get('shots') or []]),
+         (card_shot_errors([x.get('s') for u in c['utterances'] if u['mode'] != 'loop' for x in u.get('shots') or []]) or [f'at most {CARD_SHOTS_MAX} stat/card shot per episode: ok'])[0]),
         ('verdict_once_ocr', vocr is None or not vocr, ('no OCR probe (gate/vision/probe.jsonl) -> not checked' if vocr is None else (f'verdict word {vword}: two separate texts in rendered frames {vocr[:8]}' if vocr else f'verdict word {vword}: one text per OCR frame'))),
         ('verdict_once', not twice, f"{len(twice)} frames show two verdict texts at once (frames {twice[:6]})" if twice else 'one verdict text per frame'),
         ('layout_repeat', not lay, (f"{len(lay)} foreground layouts repeat in more than 2 shots: " + '; '.join(', '.join(g) for g in lay)) if lay else 'no foreground layout repeats in more than 2 shots'),
