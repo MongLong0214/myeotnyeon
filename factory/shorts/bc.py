@@ -82,6 +82,8 @@ def compile_spec(spec):
         E.append('locale: Beast Clash is en only')
     if bc['a'] == bc['b']:
         E.append('bc: a and b must be different animals')
+    from factory.shorts import bc_gates
+    E += [f'assets: {g}' for g in bc_gates.asset_gaps(spec)]   # every missing species face set / box / body / background in one list, before TTS and render
     fight = spec.get('format') == 'fight'
     beats = ' '.join(ln['beat'] for ln in spec['lines'])
     if not (ORDER_FIGHT if fight else ORDER).match(beats):
@@ -171,6 +173,9 @@ def compile_spec(spec):
             d['comp'] = seq[[x for x in spec['lines'][:i] if x['beat'] == 'clash'].__len__() % len(seq)]
         if fight and ln['beat'] == 'verdict' and d['k'] == 0 and spec.get('engine', 4) >= 4:
             d['comp'] = 'ecu'   # Film.tsx VerdictX opens on the jaw ECU (bc004 r3): a declared ECU, framed as one by the gates
+        lb = [s_ for s_ in ('a', 'b') if bc[s_] in LIB['bc'].get('long_bodied', [])]
+        if fight and lb and (ln['beat'] == 'face' or any(x['scene'] == 'retreat' for x in ln.get('shots', []))):
+            d['partial'] = {'side': lb[0]}   # Film.tsx partBox frames these long bodies by their front (bc_gates judges the visible part)
         if ln['beat'] == 'clash':
             d['shots'] = [dict(s=x['scene'], who=x['who'], **{k: True for k in ('tank', 'pin') if x.get(k)}) for x in ln['shots']]
             d['hold'] = LIB['bc']['holds']['last_clash' if i == clashes[-1] else 'clash']
@@ -428,6 +433,36 @@ def mask_checks(b, c):
             ('caption_subject', not miss, f'{len(miss)} captions whose named animal is not whole on screen' + (': ' + ' | '.join(miss[:4]) if miss else ''))]
 
 
+def box_checks(b, c):
+    """2026-11-17 CTO review gates (factory/shorts/bc_gates.py): per-animal subject size, head overlap, impact text clear of subjects/cards/captions.
+    Size reads the mask pass; head overlap and impact text read boxes.json (`node render.cjs <id> boxes`, rendered here when missing or older than
+    the video). A package whose boxes cannot be measured FAILS: nothing is passed blind."""
+    from factory.shorts import bc_gates as G
+    mk = b.P / 'mask.mp4'
+    if not mk.exists() or mk.stat().st_mtime < (b.P / 'video_muted.mp4').stat().st_mtime:
+        _sh(b, ['node', 'render.cjs', b.id, 'mask'], tail=2)
+    bx_json = b.P / 'boxes.json'
+    if not bx_json.exists() or bx_json.stat().st_mtime < (b.P / 'video_muted.mp4').stat().st_mtime:
+        _sh(b, ['node', 'render.cjs', b.id, 'boxes'], tail=2)
+    boxes = G.animal_boxes(G.mask_cols(mk))
+    fxe = b.P / 'fx_events.json'
+    ex = G.exempt_frames(c, len(boxes), json.loads(fxe.read_text()).get('inserts', []) if fxe.exists() else [])
+    m = json.loads(bx_json.read_text())
+    size = G.size_errors(boxes, c, ex)
+    dom = G.dom_subjects(m)
+    ok, n_cmp, n_bad, med = G.measurement_check(dom, boxes, ex)
+    meas = ('box_measurement', ok, f'{n_cmp - n_bad}/{n_cmp} subject boxes match mask.mp4 (IoU >= 0.6, median {med:.2f})' if ok else
+            f'MEASUREMENT INVALID (not a video defect): {n_bad} of {n_cmp} subject boxes from render.cjs boxes miss the mask bbox of the same frame (IoU < 0.6, median {med:.2f}); '
+            f'boxes.json was rendered by an engine that does not match this video -> head_overlap and impact_text are not judged')
+    head = G.head_overlap_errors({int(f): v['h'] for f, v in m.items() if v.get('h')}, ex) if ok else []
+    text = G.impact_text_errors({f: v['w'] for f, v in m.items() if v.get('w')}, dom, {f: v['k'] for f, v in m.items() if v.get('k')}, exempt=ex) if ok else []
+    card = G.card_in_frame_errors({f: v['k'] for f, v in m.items() if v.get('k')})
+    return [meas, ('subject_size_each', not size, '; '.join(size) or 'each animal large enough per beat and in the first second'),
+            ('head_overlap', not head, '; '.join(head) or ('the two heads never stack' if ok else 'not judged: box measurement invalid')),
+            ('impact_text', not text, '; '.join(text) or (f'impact words clear of subjects and stat cards, {G.MARGIN} px from the caption band' if ok else 'not judged: box measurement invalid')),
+            ('stat_card_in_frame', not card, '; '.join(card) or 'stat cards inside the frame once their entry is done')]
+
+
 def sfx_errors(cues):
     from factory.lib.sfx_bank import PERMITTED_LICENSES, load_registry
     reg, E = load_registry(), []
@@ -598,6 +633,8 @@ def step_post(b):
     case = json.loads((b.P / 'case.json').read_text())
     if case.get('engine', 2) >= 3:   # BC animals have no character boxes for the shared framing checks; the mask pass measures them
         rows += mask_checks(b, case)
+        if case.get('engine', 2) >= 4:
+            rows += box_checks(b, case)
         k = 'repeated_compositions'   # owner 11-16: no repeated screens; blocking for engine v3
         rows.append((f'gate:{k}', bool(gi.get(k)) and gi[k]['status'].startswith('PASS'), (gi.get(k) or {}).get('summary', 'missing')[:140]))
     blocking = GATE_BLOCKING + (['repeated_compositions'] if json.loads((b.P / 'case.json').read_text()).get('engine', 2) >= 3 else [])

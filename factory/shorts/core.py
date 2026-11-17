@@ -973,6 +973,166 @@ def middle_nonacted_errors(rows, stage, estimated=False):
     return []
 
 
+CARD_SCENES = {'paper', 'stamp', 'bubble', 'tally', 'money', 'phone', 'calendar', 'poster'}   # stat / card / prop shots (no character on screen)
+CARD_SHOTS_MAX = 1   # reenactment-era episodes (with act/story shots); owner 11-17: paper stat cards must not paper over jump cuts; repeated cards are banned -> at most one per episode
+
+
+def card_shot_errors(scenes, where='shots'):
+    """scenes: every shot's scene name in screen order. Errors when more than CARD_SHOTS_MAX are stat/card/prop shots."""
+    cards = [(i, x) for i, x in enumerate(scenes) if x in CARD_SCENES]
+    if len(cards) <= CARD_SHOTS_MAX or not any(x in ('act', 'story') for x in scenes):   # no acts: a legacy card-board episode, cards are its format
+        return []
+    return [f'{where}: {len(cards)} stat/card shots ({", ".join(x for _, x in cards)}) -> at most {CARD_SHOTS_MAX} per episode (owner 11-17: repeated cards are banned); '
+            f'replace the others with acts, or fix the jump cut with a camera change on the same set']
+
+
+def implemented_assets():
+    """what the TSX actually implements (the same regexes `make_short.py selftest` uses): stages, acts, kit sets / actions / items, looks.
+    The library lists what an episode MAY name; a name listed there but absent here renders nothing, and the build fails at render."""
+    k3 = (BF / 'look/v2/Kit3.tsx').read_text()
+
+    def kit(name, rx, ext):
+        got = set(re.findall(rx, re.search(r'export const ' + name + r':[^\n]*?=\{(.*?)\n\};', k3, re.S).group(1), re.M))
+        if ext:
+            got |= set(re.findall(r'^ ?(\w+):', re.search(r'=\{(.*?)\n\};', (BF / f'look/v2/{ext}/index.ts').read_text(), re.S).group(1), re.M))
+        return got
+    acts = re.search(r'export const ACTS[^{]*{([^}]*)}', (BF / 'look/v2/Acts.tsx').read_text()).group(1).replace(' ', '').split(',')
+    return dict(stages=set(re.findall(r"shot\.s==='(\w+)'\)return <", (BF / 'B3Kit.tsx').read_text())),
+                acts={x.split(':')[0] for x in acts},
+                sets=kit('SETS', r'(\w+):\{light', 'places'), actions=kit('ACTIONS', r'^ (\w+):\(c\)', 'moves'),
+                looks=set(SCHEMA['$defs']['look']['enum']))
+
+
+def asset_gaps(spec, have=None):
+    """Every stage, kit set, kit action, preset act, look and story the spec names that the library or the TSX does not provide, as one list
+    (11-17: builds died at render for the missing train and parking-lot stages; the spec check passed because it only read library.json).
+    -> ['stage `train`: not in library.json stages and not in B3Kit.tsx', ...]; run before TTS and render."""
+    have = have or implemented_assets()
+    G = []
+
+    def need(kind, name, lib, impl, where):
+        if name is None:
+            return
+        if name not in lib:
+            G.append(f'{where}: {kind} `{name}` is not in library.json ({sorted(lib)[:8]}...)')
+        elif name not in impl:
+            G.append(f'{where}: {kind} `{name}` is in library.json but not implemented in the TSX')
+    need('stage', spec.get('stage'), LIB['stages'], have['stages'], 'stage')
+    for lk in [spec.get('defendant')] + list(LIB['stages'].get(spec.get('stage'), {}).get('chars', [])):
+        if lk is not None and lk not in have['looks']:
+            G.append(f'look `{lk}`: no such look in FightRig (face set missing)')
+    for ln in spec.get('lines', []):
+        for j, sh in enumerate(ln.get('shots') or []):
+            w = f'lines[{ln.get("beat", "?")}].shots[{j}]'
+            if sh.get('scene') == 'act':
+                need('act', sh.get('act'), LIB['acts'], have['acts'], w)
+                need('set', sh.get('set'), LIB['kit']['sets'], have['sets'], w)
+                need('action', sh.get('action'), LIB['kit']['actions'], have['actions'], w)
+            for key in ('look', 'other'):
+                if isinstance(sh.get(key), str) and sh[key] not in have['looks']:
+                    G.append(f'{w}: look `{sh[key]}` has no face set in FightRig')
+            if sh.get('scene') == 'story' and spec.get('id') not in LIB['stories']:
+                G.append(f'{w}: story scenes need library stories.{spec.get("id")} and look/v2/stories/{spec.get("id")}.tsx')
+    return sorted(set(G), key=G.index)
+
+
+HANGUL = re.compile('[가-힣ㄱ-ㅎㅏ-ㅣ]')
+
+
+def _tsx_files():
+    return [f for f in BF.rglob('*.tsx') if '.prev_' not in f.name and 'node_modules' not in f.parts and 'bundle' not in f.parts]
+
+
+def _block(name, files, depth=0, seen=None):
+    """source text of component/const `name` (to the next top-level declaration) plus, recursively, the components its JSX uses"""
+    seen = set() if seen is None else seen
+    if name in seen or depth > 2:
+        return ''
+    seen.add(name)
+    out = ''
+    for f in files:
+        t = f.read_text()
+        m = re.search(r'^(?:export )?(?:const|function) ' + re.escape(name) + r'\b', t, re.M)
+        if not m:
+            continue
+        n = re.search(r'^(?:export )?(?:const|function|type|interface) ', t[m.end():], re.M)
+        out = t[m.start():m.end() + (n.start() if n else len(t))]
+        break
+    for tag in sorted(set(re.findall(r'<([A-Z]\w+)', out))):
+        out += '\n' + _block(tag, files, depth + 1, seen)
+    return out
+
+
+def _hangul_literals(src):
+    """Hangul in string literals / JSX text of untranslated asset code (comments and lines that branch on the locale are skipped)"""
+    hits = []
+    for ln in src.splitlines():
+        code = re.sub(r'//.*$', '', ln)
+        if re.search(r"localeOf\(|===\s*'ko'|isKo|useStr|str\(|aria-label|<ArticulatedGuy|label=\"실존", code):
+            continue
+        hits += re.findall(r'[^<>{}\'"`=:]*[가-힣]+[^<>{}\'"`]*', code)
+    return [h.strip() for h in hits if HANGUL.search(h) and '무관한 원작' not in h]   # that one is every actor's aria-label, never painted
+
+
+def asset_text(spec):
+    """{asset: [Hangul strings its TSX paints]} for the stage, kit actions/sets and preset acts the spec uses (declared text, read from the source)"""
+    files = _tsx_files()
+    b3 = (BF / 'B3Kit.tsx').read_text()
+    out = {}
+    st = spec.get('stage')
+    m = re.search(r"shot\.s==='" + re.escape(str(st)) + r"'\)return <(\w+)", b3)
+    if m:
+        out[f'stage {st}'] = _hangul_literals(_block(m.group(1), files))
+    k3 = (BF / 'look/v2/Kit3.tsx').read_text()
+    acts_src = (BF / 'look/v2/Acts.tsx').read_text()
+    amap = dict(re.findall(r'(\w+):(\w+)', re.search(r'export const ACTS[^{]*{([^}]*)}', acts_src).group(1).replace(' ', '')))
+    for ln in spec.get('lines') or spec.get('utterances') or []:
+        for sh in ln.get('shots') or []:
+            if (sh.get('scene') or sh.get('s')) != 'act':   # spec shots say `scene`, compiled case shots say `s`
+                continue
+            if sh.get('act') in amap:
+                out[f'act {sh["act"]}'] = _hangul_literals(_block(amap[sh['act']], files))
+            if sh.get('action'):
+                a = sh['action']
+                mm = re.search(r'^ ' + re.escape(a) + r':\(c\)=>.*?(?=^ \w+:\(c\)=>|^\};)', k3, re.M | re.S)
+                src = (mm.group(0) if mm else '') + ''.join(f.read_text() for f in files if f.parent.name == 'moves' and f.stem == a)
+                for tag in sorted(set(re.findall(r'<([A-Z]\w+)', src))):
+                    src += '\n' + _block(tag, files, 1)
+                out[f'action {a}'] = _hangul_literals(src)
+            if sh.get('set'):
+                s_ = sh['set']
+                mm = re.search(r'\b' + re.escape(s_) + r':\{light.*', k3)
+                src = (mm.group(0) if mm else '') + ''.join(f.read_text() for f in files if f.parent.name == 'places' and f.stem == s_)
+                for tag in sorted(set(re.findall(r'<([A-Z]\w+)', src))):
+                    src += '\n' + _block(tag, files, 1)
+                out[f'set {s_}'] = _hangul_literals(src)
+    return {k: sorted(set(v)) for k, v in out.items() if v}
+
+
+def _strings(o, path='$'):
+    if isinstance(o, str):
+        yield path, o
+    elif isinstance(o, dict):
+        for k, v in o.items():
+            if k in ('sources', 'facts', 'source_spec'):   # quotes and claims are research notes, never painted
+                continue
+            yield from _strings(v, f'{path}.{k}')
+    elif isinstance(o, list):
+        for i, v in enumerate(o):
+            yield from _strings(v, f'{path}[{i}]')
+
+
+def locale_leak_errors(spec):
+    """Non-ko channel (en, ja): no Hangul may be painted. en006 shipped Korean shop signs, a Korean courtroom door and a Korean SFX word because the
+    kit stages carry Hangul literals that the spec check never read. Two sources: the spec's own strings, and the Hangul declared in the TSX of every
+    stage / act / kit action / set the spec uses."""
+    if spec.get('locale', 'ko') == 'ko':
+        return []
+    E = [f'locale {spec["locale"]}: {w} contains Hangul "{t[:30]}" -> write it in the channel language' for w, t in _strings({k: v for k, v in spec.items() if k != 'locale'}) if HANGUL.search(t)]
+    E += [f'locale {spec["locale"]}: {a} paints Korean text {t[:4]} -> pick another {a.split()[0]} or localise it in the TSX (library work)' for a, t in asset_text(spec).items()]
+    return E
+
+
 def tag_hit(tags, hay, L):
     hay_l = hay.lower()
     return any(w.lower() in hay_l for t in tags for w in LIB['tag_words'].get(t, {}).get(L, []))
@@ -1383,6 +1543,9 @@ def check_b3(spec, values):
             E.append(f'pops[{p["beat"]}]: {e}')
     E += approx_errors(spec)
     E += stage_fit_errors(spec)
+    E += locale_leak_errors(spec)
+    E += [f'assets: {g}' for g in asset_gaps(spec)]
+    E += card_shot_errors([x.get('scene') for k, ln in zip(keys, lines) if k != 'loop' for x in ln.get('shots') or []], 'lines')
     # still cards and background-change rate, predicted before any audio exists (ko pace); the timing step repeats the
     # still check on real durations, so a miss here still fails before the render
     if L == 'ko':
