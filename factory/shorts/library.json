@@ -1811,6 +1811,7 @@
    "push": "slow push toward the action",
    "low": "low angle, slight dutch",
    "close": "tight on who (head stays above subtitles)",
+   "med": "medium two-shot, both people inside the frame (head stays above subtitles); used by arrest",
    "snap": "snap zoom + shake on the key moment (grab, hit, gavel, arrest)",
    "whip": "start on who, whip-pan to other",
    "pov": "door-gap POV, dark frame edge in the foreground",
