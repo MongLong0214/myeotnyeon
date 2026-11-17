@@ -301,6 +301,17 @@ class Build:
             if E:
                 raise Fail('render', E)
             (self.P / 'case.json').write_text(json.dumps(cj, ensure_ascii=False, indent=1))
+        # fast precheck (stills + the post picture checks, ~45 s): every failure at once before the multi-minute render. An infrastructure error
+        # (browser, bundle) only prints; it never blocks and never replaces the post gates, which still run on the full render.
+        from factory.shorts import precheck
+        try:
+            pe, secs, nfr = precheck.run(cj, self.P, BF, self.id)
+        except Exception as e:  # noqa: BLE001
+            pe, secs, nfr = [], 0, 0
+            print(f'precheck skipped ({type(e).__name__}: {str(e)[:200]})', flush=True)
+        if pe:
+            raise Fail('render', [f'precheck: {len(pe)} failing check(s) on {nfr} stills in {secs:.0f}s; nothing was rendered, fix all of them, then rerun --from render'] + [f'{k}: {d}' for k, d in pe])
+        print(f'precheck ok ({nfr} stills, {secs:.0f}s)', flush=True)
         t = time.time()
         # render.cjs exits 6 on a stall/browser crash (watchdog); retry once at lower concurrency. A hard timeout bounds each try.
         rc, out = sh(['node', 'render.cjs', self.id, 'video'], env=env, tail=4, check=False, timeout=900)
