@@ -555,8 +555,16 @@ def step_assemble(b):
 def step_gate(b):
     from factory.make_short import V, sh
     sh(['rm', '-rf', str(b.P / 'gate')], cwd=ROOT)
+    from factory.shorts import bc_gates as G
+    m, synced = G.load_boxes(b.P / 'boxes.json', b.P / 'video_muted.mp4')
+    extra = []
+    if synced:   # render-time head disks and text boxes from the video pass; without them hook_text_over_face runs on the vision detectors and says so
+        hd, tx = G.hook_inputs(m)
+        (b.P / 'head_boxes_rt.json').write_text(json.dumps(hd))
+        (b.P / 'text_boxes_rt.json').write_text(json.dumps(tx))
+        extra = ['--head-boxes', b.P / 'head_boxes_rt.json', '--text-boxes', b.P / 'text_boxes_rt.json']
     rc, out = sh([V, 'factory/qa/gate.py', b.P / 'video.mp4', '--srt', b.P / 'subs.srt', '--out', b.P / 'gate', '--format', 'shorts', '--lang', 'en',
-                  '--voice', b.P / 'narration.wav', '--thumbnail', b.P / 'cover.jpg', '--max-cps', 22, '--line-max', 28, '--cue-rule', 'per_word'], cwd=ROOT, check=False)
+                  '--voice', b.P / 'narration.wav', '--thumbnail', b.P / 'cover.jpg', '--max-cps', 22, '--line-max', 28, '--cue-rule', 'per_word'] + extra, cwd=ROOT, check=False)
     (b.P / 'gate.log').write_text('\n'.join(out))
     if not (b.P / 'gate/gate.json').exists():
         raise Fail('gate', ['gate.py crashed: ' + ' | '.join(out[-4:])])
