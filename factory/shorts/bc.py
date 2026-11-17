@@ -346,11 +346,8 @@ def mask_checks(b, c):
     from factory.shorts import post as _post
     vid = _post.frames(b.P / 'video.mp4')
     gold = np.array([255, 212, 90])   # impact frames (ink silhouettes on the gold burst) are a 4-frame stinger, not a framed shot
-    def _sting(fr):   # a gold burst, also the low-angle variant whose lower half is ink (bc002v2 f358)
-        g = (np.abs(fr - gold).sum(-1) < 60).mean()
-        return g > .3 or (g > .15 and (fr.max(-1) < 40).mean() > .3)
-    stinger = {f for f in range(min(len(F), len(vid))) if _sting(vid[f])}
-    bad = sorted((set(np.where(cut['a'])[0]) | set(np.where(cut['b'])[0])) - stinger)   # silhouettes in a stinger are not framing
+    stinger = {f for f in range(min(len(F), len(vid))) if (np.abs(vid[f] - gold).sum(-1) < 60).mean() > .3}
+    bad = sorted(set(np.where(cut['a'])[0]) | set(np.where(cut['b'])[0]))
     spans = []
     for f in bad:
         if spans and f == spans[-1][1] + 1:

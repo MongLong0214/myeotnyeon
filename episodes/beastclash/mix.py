@@ -43,7 +43,7 @@ def sting():
 KIND = dict(whoosh=whoosh, thud=thud, step=lambda: thud(.45), impact=impact, big=lambda: impact(1.25), rumble=rumble, ticks=ticks, ding=ding, pop=pop, pop2=lambda: pop(690), sting=sting)
 V3 = c.get('engine', 2) >= 3
 X4 = c.get('engine', 2) >= 4   # Film.tsx Insert: reaction inserts after flash contacts (receiver with an extreme face)
-XK = {'lion', 'tiger', 'grizzly', 'gorilla', 'hippo', 'croc', 'elephant', 'rhino', 'orca', 'shark', 'polar'}; ECU_LEN = 7; inserts = []   # Film.tsx Ecu: full-frame face ECU from contact+1 (replaced the 12-frame corner inset 11-16)
+XK = {'lion', 'tiger', 'grizzly', 'gorilla', 'hippo', 'croc', 'elephant', 'rhino', 'orca', 'shark', 'polar', 'jaguar', 'anaconda'}; ECU_LEN = 7; inserts = []   # Film.tsx Ecu: full-frame face ECU from contact+1 (replaced the 12-frame corner inset 11-16)
 kind = {'a': c['a'], 'b': c['b']}   # engine v3 (Film.tsx): hit-stops shift the non-contact events of a shot; contacts keep their frame
 def stops_of(s, D):            # mirror of Film.tsx stopsOf: (real hit frame, stop frames)
     h, ct, sf = CH['impact']['hit'], round(D * CH['impact']['counter']), lambda pw: round(3 + 5 * pw + 1e-9)

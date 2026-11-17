@@ -9,7 +9,7 @@ import {ExtremeAnimal,headCenter} from './ExtremeAnimal';
 
 const POSE:Record<string,PX>={neutral:pose('idle'),roar:{...pose('roar'),lean:6,strike:.6,swipe:.6,rear:.25} as PX,hurt:pose('hit'),smug:pose('win'),
  shock:pose('hit','idle',.5,{head:-6}),rage:pose('charge'),deadpan:pose('idle',undefined,0,{smile:0,brow:0}),dazed:pose('hit'),cry:pose('tired'),mad:pose('charge','roar',.5),smash:pose('charge')};
-const SPAN:Record<string,number>={lion:470,tiger:400,grizzly:440,gorilla:350,hippo:520,croc:460,elephant:600,rhino:520,orca:560,shark:560,polar:440};
+const SPAN:Record<string,number>={lion:470,tiger:400,grizzly:440,gorilla:350,hippo:520,croc:460,elephant:600,rhino:520,orca:560,shark:560,polar:440,jaguar:420,anaconda:520};
 const lab=(x:number,y:number,s:string,z=26,col='#33414D')=><text x={x} y={y} textAnchor="middle" fontSize={z} fontFamily="sans-serif" fill={col}>{s}</text>;
 const T=10;
 const Win:React.FC<{kind:Kind;x:number;y:number;w:number;h:number;p:PX;before?:Expr;x2?:XExpr;k?:number;fx?:Record<string,unknown>;name:string}>=({kind,x,y,w,h,p,before,x2,k=1,fx,name})=>{

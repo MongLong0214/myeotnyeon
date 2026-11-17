@@ -41,7 +41,7 @@ const v3=(c:Case)=>(c.engine??2)>=3;
 const x4=(c:Case)=>(c.engine??2)>=4;
 const NO_RAGE=new Set(['hippo']);   // hippo rage brow reads as a black 'hat' at phone size (fx author caveat)
 const rage=(c:Case,r:Side):XFx=>NO_RAGE.has(kindOf(c,r))?{}:{expr:'rage',k:1,wobble:.8,steam:.7};
-const XK=new Set(['lion','tiger','grizzly','gorilla','hippo','croc','elephant','rhino','orca','shark','polar']);   // art/extreme.tsx overlays (hippo/croc need the art v3 body: B passes art)
+const XK=new Set(['lion','tiger','grizzly','gorilla','hippo','croc','elephant','rhino','orca','shark','polar','jaguar','anaconda']);   // art/extreme.tsx overlays (hippo/croc need the art v3 body: B passes art)
 const CUT_LEN=12;
 // coordinator 11-16 (bc005v2 sheet): the corner insets read small and cropped. Engine 4 cuts to a full-frame face ECU on the hit-stop
 // instead (ECU_LEN frames from contact+1) and drops that contact's impact frames, so the cut count (bg-change ceiling) stays the same.
@@ -79,7 +79,7 @@ type Box=[number,number,number,number];
 type AB={reach:number;back:number;top:number;top_rear:number;bot:number};
 const boxOf=(c:Case,r:Side,x:number,y=0,face?:Side,rear=0,sc=1):Box=>{const k=kindOf(c,r),G={...GEO[k],sc:GEO[k].sc*sc},A=(ABOX as Record<string,AB>)[k],f=(face??r)==='a'?1:-1,w=HAB[c.bg].water?86:0,m=1.04;
  const re=A?A.reach*m:G.reach*1.3,bk=A?A.back*m:G.back*1.3,tp=A?(A.top+(A.top_rear-A.top)*clamp01(rear))*m:G.top*(1.18+.75*rear),bt=A?A.bot*m:30/G.sc;
- const pd=k==='anaconda'?1.1:1;   // the snake's S-curve poses run past its measured box (bc002v2 edge crops)
+ const pd=1;   // anaconda / jaguar now have measured boxes in artbox.json (render.cjs boxcal, 11-17)   // the snake's S-curve poses run past its measured box (bc002v2 edge crops)
  return [Math.min(x+f*re*pd*G.sc,x-f*bk*pd*G.sc),GROUND-y-w-tp*G.sc,Math.max(x+f*re*pd*G.sc,x-f*bk*pd*G.sc),GROUND-y-w+bt*G.sc];};
 // fit the boxes into 1000 x 980 px (40 px side margin = the 30 px trauma shake + 10); an angled look (Look) shrinks it 7% more
 const fitBoxes=(bx:Box[],zmax:number,sy=820,tight=1):Cam=>{const l=Math.min(...bx.map(b=>b[0])),t=Math.min(...bx.map(b=>b[1])),r=Math.max(...bx.map(b=>b[2])),b=Math.max(...bx.map(q=>q[3]));
@@ -480,7 +480,7 @@ const Clash:React.FC<{c:Case;s:Shot;t:number;dur:number;seed:number;d0:Dist;dm0?
  // whole shot: [x spread, far-animal rise, near scale, far scale]. The far animal stands higher up the ground plane and apart from the
  // near one (never overlapping its head), so no layout shares the opening's side-by-side read. near = the caption animal (chase/low),
  // the receiver (dive, 'stacked': the attacker looms above and behind), the winner (diag), or the loser in the retreat.
- const L4:Record<string,[number,number,number,number]>={chase:[1,340,1.4,1.25],low:[1.05,380,1.45,.95],dive:[.8,460,1.45,1.2],diag:[1,300,1.35,1.25]};
+ const L4:Record<string,[number,number,number,number]>={chase:[.82,340,1.4,1.25],low:[1.05,380,1.45,.95],dive:[.8,460,1.45,1.2],diag:[.82,300,1.35,1.25]};
  const nearOf:Side=comp==='dive'?o:comp==='diag'?(s.s==='retreat'?w:o):near;
  const st4=(q:Side,xx:number,yy:number):[number,number,number]=>{const [k,up,sn,sf]=L4[comp];return [ms+(xx-ms)*k,yy+(q===nearOf?0:up),q===nearOf?sn:sf];};
  const stg=(q:Side,xx:number,yy:number):[number,number,number]=>X4c&&L4[comp]?st4(q,xx,yy):comp==='chase'?(X4c?[ms+(xx-ms)*.72,yy+(q===near?0:260),q===near?1.5:.95]:q===near?[xx,yy,1.35]:[xx,yy+380,.72])
@@ -496,7 +496,7 @@ const Clash:React.FC<{c:Case;s:Shot;t:number;dur:number;seed:number;d0:Dist;dm0?
  const fl0=V&&!(x4(c)&&s.tank)?flashesOf(s,dur)[0]:undefined,look0=V?lookOf(4+2*gi+bi+(fl0!==undefined&&t>=fl0?1:0)+(x4(c)&&s.s==='retreat'&&A>=CH.retreat.land+14?3:0)):undefined,look=comp==='low'?{tone:'#FFF1C9',rx:-20,rz:look0?.rz??0}:look0,tg=look&&(look.rx||look.rz)?.93:1;   // a new angle after the impact frames;   // gi = clash line index in the film (Film root)
  const hb=():Box=>{const A=HS('a'),Bh=HS('b');return [Math.min(A[0],Bh[0])-230,Math.min(A[1],Bh[1])-230,Math.max(A[0],Bh[0])+230,Math.max(A[1],Bh[1])+200];};
  const flee=X4c&&s.s==='retreat',bxC=(q:Side)=>{const dd=Math.min(st.d[q],d0[q]+140),g=stg(q,posOf(c,q,dd),0);return boxOf(c,q,g[0],g[1],undefined,0,g[2]);};
- const cam3=V?(comp==='ecu'?fitBoxes([hb()],3.4,760,tg):solo?fitBoxes([bx(rs),bxA(rs)],2.4,820,tg):flee?fitBoxes([bx(o),bxA(o),bx(w),bxA(w)],3.2,A<CH.retreat.land+14?900:420,tg):fitBoxes(X4c&&(comp==='chase'||comp==='low'||comp==='diag')?[bx('a'),bx('b'),bxA('a'),bxA('b')]:[bx('a'),bx('b'),bxA('a'),bxA('b'),bxB('a'),bxB('b')],comp==='two'?2:X4c?3.2:2.6,X4c?(({chase:560,low:860,dive:760,diag:900} as Record<string,number>)[comp]??820):comp==='low'?620:820,tg)):null as unknown as Cam;
+ const cam3=V?(comp==='ecu'?fitBoxes([hb()],3.4,760,tg):solo?fitBoxes([bx(rs),bxA(rs)],2.4,820,tg):flee?fitBoxes([bx(o),bxA(o),bx(w),bxA(w)],3.2,A<CH.retreat.land+14?900:420,tg):fitBoxes(X4c&&(comp==='chase'||comp==='diag')?[bx('a'),bx('b'),bxA('a'),bxA('b')]:[bx('a'),bx('b'),bxA('a'),bxA('b'),bxB('a'),bxB('b')],comp==='two'?2:X4c?3.2:2.6,X4c?(({chase:560,low:720,dive:760,diag:900} as Record<string,number>)[comp]??820):comp==='low'?620:820,X4c&&comp==='low'?tg*.92:tg)):null as unknown as Cam;   // low: 8% margin, the strike snap stretches the body for a frame (bc002v2 f233)
  const cam=V?cam3:k==='close'?at([H(r)[0]+fd*20,H(r)[1]+50],540,900,Math.min(2.6,soloZ(kindOf(c,r))*1.25)*push*Math.min(sn,1.1)):k==='low'?soloCam(c,r,H(r),fd,950,push*Math.min(sn,1.1)):fitCam(c,x('a'),x('b'),H('a'),H('b'),1040,1.55,push*sn,.12);   // v3: more room behind each body (art v3 bodies are fuller; a blown-back animal stays in frame)
  let imp:Imp=null;
  const ecuOn=(h:number)=>{const v=hitsOn(s,dur).find(q=>q[0]===h)?.[1];return X4c&&!s.tank&&!!v&&XK.has(kindOf(c,v));};   // 3 ECUs a film (coordinator 11-16): opening hit, the clean impact, the finisher; the tank counter gets neither ECU nor flash
