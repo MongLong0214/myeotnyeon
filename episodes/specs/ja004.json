@@ -187,13 +187,6 @@
           "action": "sneak",
           "cam": "push",
           "who": "driver"
-        },
-        {
-          "scene": "act",
-          "set": "court",
-          "action": "plead",
-          "cam": "low",
-          "who": "driver"
         }
       ]
     },
