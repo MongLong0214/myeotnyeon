@@ -42,20 +42,50 @@ class WatchTests(unittest.TestCase):
         sent, state = [], {}
         alerts = self.w.reach_check(cands, {'low': item('low', 7), 'ok': item('ok', 400), 'priv': item('priv', 0, 'private')}, state, NOW, sent.append)
         self.assertEqual([e['video_id'] for e in alerts], ['low'])
-        self.assertIn('REACH ALERT a qlow video low: 7 views', sent[0])
+        self.assertIn('REACH ALERT a qlow video low: observed views 7 at 11-17 12:00 KST, source Data API', sent[0])
+        self.assertNotIn('because', sent[0])
         self.assertEqual({k: v['alert'] for k, v in state.items()}, {'low': True, 'ok': False})  # private one is not recorded: checked again later
         self.assertEqual([e['video_id'] for e in self.w.reach_candidates(ents, state, NOW)], ['priv'])  # checked videos never alert twice
+
+    def test_missing_view_count_is_unknown_not_zero_and_test_never_counts(self):
+        sent, state = [], {}
+        cands = self.w.reach_candidates([entry('nolag', 30)], state, NOW)
+        self.w.reach_check(cands, {'nolag': dict(id='nolag', status=dict(privacyStatus='public'), statistics={})}, state, NOW, sent.append)
+        self.assertEqual((sent, state), ([], {}))  # no number: no alert, nothing recorded
+        t = self.w.digest_text([entry('y1', 24)], {}, {}, [], None, NOW)
+        self.assertIn('y1: views unknown', t)
+        self.assertFalse((self.tmp / 'reach.json').exists())  # test-alert path never writes reach.json
 
     def test_digest_lists_yesterday_alerts_gaps_and_experiments(self):
         ents = [entry('y1', 24), entry('t1', 3)]  # NOW is 11-17 12:00: 24 h ago = 11-16 12:00
         reach = {'y1': dict(channel='a', qid='qy1', checked_at='2026-11-17T09:00', views=5, alert=True)}
         learned = dict(channels=dict(a=dict(experiments=[dict(verdict='keep', line='keep: hook=numbers +4.0 pts vs channel median (n=3)')])))
         t = self.w.digest_text(ents, {'y1': item('y1', 42)}, reach, ['a 11-18 12:00 KST'], learned, NOW)
-        self.assertIn('a qy1 y1: 42 views', t)
+        self.assertIn('a qy1 y1: observed views 42 (Data API)', t)
         self.assertNotIn('t1', t)
-        self.assertIn('Reach alerts: a qy1 (5 views)', t)
+        self.assertIn('Reach alerts: a qy1 (observed 5 views at 11-17 09:00, Data API)', t)
         self.assertIn('Empty slots (72 h): 1', t)
         self.assertIn('keep: hook=numbers', t)
+
+    def test_gap_count_equals_listed_items_and_truncation_is_explicit(self):
+        def gap_line(t):
+            return next(ln for ln in t.splitlines() if ln.startswith('Empty slots'))
+        for n in (1, 5):
+            gl = [f'a 11-{18 + i} 12:00 KST' for i in range(n)]
+            line = gap_line(self.w.digest_text([], {}, {}, gl, None, NOW))
+            self.assertEqual(int(line.split(': ')[1]), len(line.split(': ', 2)[2].split('; ')))
+        gl = [f'a 12-{i + 1:02d} 12:00 KST' for i in range(self.w.MAX_GAPS_LISTED + 3)]
+        line = gap_line(self.w.digest_text([], {}, {}, gl, None, NOW))
+        self.assertIn(f': {len(gl)}: ', line)
+        self.assertIn('+3 more', line)
+        self.assertEqual(line.count(' KST'), self.w.MAX_GAPS_LISTED)
+
+    def test_experiment_below_n3_says_insufficient_sample(self):
+        learned = dict(channels=dict(a=dict(experiments=[dict(variable='hook', value='numbers', n=2, delta_vs_channel_median=0.2)])))
+        t = self.w.digest_text([], {}, {}, [], learned, NOW)
+        self.assertIn('hook=numbers: insufficient sample (n=2)', t)
+        for word in ('keep', 'drop', 'win', 'lose', 'expand', 'stop'):
+            self.assertNotIn(word, t.split('Experiments:')[1].lower())
 
 
 class ExperimentTests(unittest.TestCase):
