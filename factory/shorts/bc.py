@@ -410,12 +410,17 @@ def box_checks(b, c):
     ex = G.exempt_frames(c, len(boxes), json.loads(fxe.read_text()).get('inserts', []) if fxe.exists() else [])
     m = json.loads(bx_json.read_text())
     size = G.size_errors(boxes, c, ex)
-    head = G.head_overlap_errors({int(f): v['h'] for f, v in m.items() if v.get('h')}, ex)
-    text = G.impact_text_errors({f: v['w'] for f, v in m.items() if v.get('w')}, boxes, {f: v['k'] for f, v in m.items() if v.get('k')}, exempt=ex)
+    dom = G.dom_subjects(m)
+    ok, n_cmp, n_bad, med = G.measurement_check(dom, boxes, ex)
+    meas = ('box_measurement', ok, f'{n_cmp - n_bad}/{n_cmp} subject boxes match mask.mp4 (IoU >= 0.6, median {med:.2f})' if ok else
+            f'MEASUREMENT INVALID (not a video defect): {n_bad} of {n_cmp} subject boxes from render.cjs boxes miss the mask bbox of the same frame (IoU < 0.6, median {med:.2f}); '
+            f'boxes.json was rendered by an engine that does not match this video -> head_overlap and impact_text are not judged')
+    head = G.head_overlap_errors({int(f): v['h'] for f, v in m.items() if v.get('h')}, ex) if ok else []
+    text = G.impact_text_errors({f: v['w'] for f, v in m.items() if v.get('w')}, dom, {f: v['k'] for f, v in m.items() if v.get('k')}, exempt=ex) if ok else []
     card = G.card_in_frame_errors({f: v['k'] for f, v in m.items() if v.get('k')})
-    return [('subject_size_each', not size, '; '.join(size) or 'each animal large enough per beat and in the first second'),
-            ('head_overlap', not head, '; '.join(head) or 'the two heads never stack'),
-            ('impact_text', not text, '; '.join(text) or f'impact words clear of subjects and stat cards, {G.MARGIN} px from the caption band'),
+    return [meas, ('subject_size_each', not size, '; '.join(size) or 'each animal large enough per beat and in the first second'),
+            ('head_overlap', not head, '; '.join(head) or ('the two heads never stack' if ok else 'not judged: box measurement invalid')),
+            ('impact_text', not text, '; '.join(text) or (f'impact words clear of subjects and stat cards, {G.MARGIN} px from the caption band' if ok else 'not judged: box measurement invalid')),
             ('stat_card_in_frame', not card, '; '.join(card) or 'stat cards inside the frame once their entry is done')]
 
 
