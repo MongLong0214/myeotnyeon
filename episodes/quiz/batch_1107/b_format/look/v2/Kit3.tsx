@@ -96,8 +96,8 @@ export const Counter:React.FC<{x:number;y:number;item:string;show:boolean}>=({x,
 export type ActionFn=(c:Ctx)=>Blk;
 export const base=(look:Look,x:number,light:LightKey,o:Partial<Actor2Opt>={}):Actor2Opt=>baseA(look,x,light,o);
 export const ACTIONS:Record<string,ActionFn>={
- walk:(c)=>{const o=base(c.A,860,c.light,{expr:'serious',walk:{x0:860,v:-6,from:c.t0-10,cycle:22,stance:.5,lift:22,arms:18},eye:[-14,0]});return {actors:[o],hits:[],focus:[xAt(o,c.f),1100],key:at(c,.5)};},
- sneak:(c)=>{const o=base(c.A,820,c.light,{expr:'concern',lookAt:ff=>Math.sin((ff-c.t0)*.2),eye:[0,0],walk:{x0:820,v:-3.2,from:c.t0-10,cycle:30,stance:.55,lift:14,arms:4},
+ walk:(c)=>{const o=base(c.A,860,c.light,{expr:'serious',walk:{x0:790,v:-6,from:c.t0-10,cycle:22,stance:.5,lift:22,arms:18},eye:[-14,0]});return {actors:[o],hits:[],focus:[xAt(o,c.f),1100],key:at(c,.5)};},
+ sneak:(c)=>{const o=base(c.A,690,c.light,{expr:'concern',lookAt:ff=>Math.sin((ff-c.t0)*.2),eye:[0,0],walk:{x0:690,v:-3.2,from:c.t0-10,cycle:30,stance:.55,lift:14,arms:4},
   pose:(r)=>{r.torso+=-7;r.hip[1]+=16;r.head+=-5;r.hands=[[-110,-230],[90,-150]];r.handProps=[hand(0,'open'),hand(1,'relaxed')];}});return {actors:[o],hits:[],focus:[xAt(o,c.f),1150],key:at(c,.5)};},
  grab:(c)=>{const k=at(c,.45),o=base(c.A,420,c.light,{expr:ff=>ff-c.t0<k?'concern':'serious',lookAt:ff=>kf(ff-c.t0,[[0,.8],[k*.5,-.8],[k,0]]),eye:[16,0],
   pose:(r,ff)=>{const s=ff-c.t0,a=kf(s,[[k*.4,0],[k,1]]),hold=s>=k,back=kf(s,[[k,0],[k+12,1]]);r.hands=[[-78,-118],[78+260*a-200*back,-118-150*a+40*back]];r.torso+=8*a-8*back;r.head=-4*a;
@@ -122,9 +122,9 @@ export const ACTIONS:Record<string,ActionFn>={
   return {actors:[o],car:true,cam:'wide',front:<Sedan f={c.f} sc={K} ox={ox} oy={oy} speed={.6} spin={c.f*30} bob={bob/K}/>,hits:[],focus:[540,840],key:at(c,.5)};},
  drink:(c)=>{const o=base(c.A,560,c.light,{expr:ff=>Math.floor((ff-c.t0)/14)%2?'tired':'normal',eye:[0,-4],pose:(r,ff)=>{const s=ff-c.t0,u=Math.min(1,Math.max(0,(s%28)/10)),up=Math.sin(Math.PI*Math.min(1,u));r.hands=[[-78,-118],[60+40*(1-up),-200-260*up]];r.handProps=[hand(0,'relaxed'),hand(1,'grip',ITEMS[c.item==='none'?'glass':c.item]?.(.9),-20-80*up)];r.head=8*up;}});
   return {actors:[o],front:<Counter x={560} y={1500} item="none" show={false}/>,hits:[],focus:[560,1000],key:at(c,.5)};},
- arrest:(c)=>{const k=at(c,.45),a=base(c.A,330,c.light,{s:1.05,expr:ff=>ff-c.t0<k?'concern':'shock',take:[{at:c.t0+k,from:'concern',amt:1.2}],eye:[20,0],pose:(r,ff)=>{const s=ff-c.t0,h=kf(s,[[k,0],[k+8,1]]);r.hands=[[-78+40*h,-118+10*h],[78-40*h,-118+10*h]];r.torso+=-6*h;r.head+=-8*h;r.hideHands=[h>.8,h>.8];}}),
-  b=base(c.B==='hoodie'?'cop':c.B,900,c.light,{s:1.05,expr:'serious',seed:5,eye:[-20,0],walk:{x0:900,v:-6,from:c.t0,to:c.t0+k,cycle:18},pose:(r,ff)=>{const s=ff-c.t0,h=kf(s,[[k-4,0],[k,1]]);r.hands=[[-78-150*h,-118-120*h],[78,-118]];r.handProps=[hand(0,h>.5?'fist':'relaxed'),hand(1,'relaxed')];}});
-  return {actors:[a,b],hits:[[c.t0+k,10]],focus:[600,1150],key:k,pair:[330,640],over:c.tt>=k+8?<div style={{...type,position:'absolute',left:40,top:1450,width:1000,fontSize:90,color:PAPER,WebkitTextStroke:`10px ${INK}`,paintOrder:'stroke fill',zIndex:22}}><SignText k="철컥"/></div>:undefined};},
+ arrest:(c)=>{const k=at(c,.45),a=base(c.A,320,c.light,{s:1.05,expr:ff=>ff-c.t0<k?'concern':'shock',take:[{at:c.t0+k,from:'concern',amt:.5}],eye:[20,0],pose:(r,ff)=>{const s=ff-c.t0,h=kf(s,[[k,0],[k+8,1]]);r.hands=[[-78+40*h,-118+10*h],[78-40*h,-118+10*h]];r.torso+=-6*h;r.head+=-8*h;r.hideHands=[h>.8,h>.8];}}),
+  b=base(c.B==='hoodie'?'cop':c.B,780,c.light,{s:1.05,expr:'serious',seed:5,eye:[-20,0],walk:{x0:780,v:-6,from:c.t0,to:c.t0+k,cycle:18},pose:(r,ff)=>{const s=ff-c.t0,h=kf(s,[[k-4,0],[k,1]]);r.hands=[[-78-150*h,-118-120*h],[78,-118]];r.handProps=[hand(0,h>.5?'fist':'relaxed'),hand(1,'relaxed')];}});
+  return {actors:[a,b],cam:'med',hits:[[c.t0+k,10]],focus:[600,1150],key:k,pair:[330,640],over:c.tt>=k+8?<div style={{...type,position:'absolute',left:40,top:1450,width:1000,fontSize:90,color:PAPER,WebkitTextStroke:`10px ${INK}`,paintOrder:'stroke fill',zIndex:22}}><SignText k="철컥"/></div>:undefined};},
  plead:(c)=>{const o=base(c.A,540,c.light,{s:1.25,y:1620,expr:'concern',eye:[0,8],breath:1.6,pose:(r)=>{r.hands=[[-30,-160],[30,-160]];r.handProps=[hand(0,'relaxed'),hand(1,'relaxed')];r.head=-6;r.torso=-2;}});
   return {actors:[o],front:<SV><path d="M180 1440H900V1510H180Z" fill="#8A6A4E" strokeWidth={8}/><path d="M220 1510V1920M860 1510V1920" strokeWidth={14}/></SV>,hits:[],focus:[540,1050],key:at(c,.5)};},
  sentence:(c)=>{const k=at(c,.45),GAV=<g stroke={INK} strokeWidth={5}><rect x={-8} y={-10} width={16} height={110} fill="#8A5A2A"/><rect x={-60} y={-50} width={120} height={46} rx={10} fill="#6A3E1E"/></g>;
@@ -144,7 +144,8 @@ export const CAMS:Record<string,(c:Ctx,b:Blk)=>Cam>={
  push:(c,b)=>mkCam({zoom:slowPush(c.f,c.t0,c.dur,.14)*1.02,x:(b.focus[0]-540)*.25*clamp01(c.tt/c.dur),y:(b.focus[1]-960)*.2*clamp01(c.tt/c.dur)},c.f,b.hits,.8,4),
  low:(c,b)=>mkCam({zoom:1.12+.04*clamp01(c.tt/c.dur),y:140,rot:dutch(c.f,c.t0,c.dur,-2.5)},c.f,b.hits,1,5),
  close:(c,b)=>mkCam({zoom:1.38+.06*clamp01(c.tt/c.dur),x:(b.focus[0]-540)*.7,y:90},c.f,b.hits,.8,6), // screen_y = 960 + zoom*(Y-960-y): y>0 lifts heads clear of the subtitle band
- snap:(c,b)=>{const s=snapZoom(c.f,c.t0+b.key,1.18,b.focus);return mkCam({zoom:s.zoom*1.03,x:s.x,y:s.y,rot:dutch(c.f,c.t0+b.key,4,2.5)},c.f,b.hits,1,7);},
+ med:(c,b)=>mkCam({zoom:1.05+.03*clamp01(c.tt/c.dur),y:90},c.f,b.hits,.8,6), // both people of a two-hander inside the frame (close at 1.4 crops them); y lifts heads clear of the subtitle band
+ snap:(c,b)=>{const s=snapZoom(c.f,c.t0+b.key,1.18,b.focus,6);return mkCam({zoom:s.zoom*1.03,x:s.x,y:s.y,rot:dutch(c.f,c.t0+b.key,4,2.5)},c.f,b.hits,1,7);},
  whip:(c,b)=>{const [xa,xb]=b.pair??[300,780],w=whipBetween(c.f,c.t0+Math.round(c.dur*.45),6,(xa-540)*.8,(xb-540)*.8);return mkCam({zoom:1.25,y:60,x:c.tt<c.dur*.45?(xa-540)*.8:w.x,blurX:w.blurX},c.f,b.hits,1,8);},
  pov:(c,b)=>mkCam({zoom:1.22-.12*clamp01(c.tt/c.dur),x:-90+60*clamp01(c.tt/c.dur),focus:1,focusAmt:20},c.f,b.hits,.8,9),
  dutch:(c,b)=>mkCam({zoom:slowPush(c.f,c.t0,c.dur,.1)*1.05,rot:-5},c.f,b.hits,1,2),
