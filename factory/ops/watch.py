@@ -4,7 +4,8 @@
   watch.py reach [--dry]   hourly (ai.myeotnyeon.watch): a public video 24-72 h after publish with Data API views < 100
                            -> one Buzz alert mentioning the CEO, recorded in reach.json (learn.py reads it). Once per video.
   watch.py digest [--dry]  09:30 KST (ai.myeotnyeon.digest): yesterday's uploads with their views, alerts, gaps, experiments.
-  watch.py test-alert      one Buzz message marked TEST (checks the CLI, identity, room and CEO mention).
+  watch.py test-alert      one Buzz message prefixed [TEST - not a real alert]; never written to reach.json
+  Roles (no overlap): watch -> reach alerts only; analytics-pull -> queue.py gaps alerts only; digest -> once-a-day summary (checks the CLI, identity, room and CEO mention).
 
 Empty-slot alerts are queue.py gaps (run from the analytics pull every 6 h; re-sent once a day while a gap stays open).
 """
@@ -22,6 +23,7 @@ LEARNED = Path(os.environ.get('FACTORY_LEARNED', HERE / 'learned.json'))
 ROOM = 'be82cbde-f6b5-48f9-9386-1de7cf995e40'
 CEO_PUBKEY = '2adaf98f7619e39d9640faf2557040e75b6de6024b26847ac9dcc94b1961284d'  # public key of the Buzz identity "ceo"
 MIN_VIEWS_24H = 100
+MAX_GAPS_LISTED = 12
 KST = dt.timezone(dt.timedelta(hours=9))
 
 
@@ -49,6 +51,10 @@ def buzz(text, mention_ceo=False):
     return r.returncode == 0
 
 
+def short_qid(e):
+    return Path(str(e.get('qid') or e.get('pkg') or '?')).name
+
+
 def reach_candidates(entries, state, now):
     """Live ledger rows 24 h <= age < 72 h that have not been checked yet."""
     q = queue_mod()
@@ -70,15 +76,19 @@ def reach_check(cands, items_by_id, state, now, send):
         it = items_by_id.get(e['video_id'])
         if not it or it.get('status', {}).get('privacyStatus') != 'public':
             continue  # not public (yet): look again next hour
-        views = int(it.get('statistics', {}).get('viewCount', 0))
+        raw = it.get('statistics', {}).get('viewCount')
+        if raw is None:
+            continue  # unknown is not 0: no number, no check recorded, look again next hour
+        views = int(raw)
         alert = views < MIN_VIEWS_24H
-        state[e['video_id']] = dict(channel=e.get('channel', 'myeotnyeon'), qid=e.get('qid'), checked_at=now.isoformat(timespec='minutes'),
-                                    views=views, alert=alert)
-        if alert:
+        state[e['video_id']] = dict(channel=e.get('channel', 'myeotnyeon'), qid=short_qid(e), checked_at=now.isoformat(timespec='minutes'),
+                                    views=views, source='Data API', alert=alert)
+        if alert:  # observed facts only: one source, one time, no cause
             alerts.append(e)
-            send(f"REACH ALERT {e.get('channel', 'myeotnyeon')} {e.get('qid')} video {e['video_id']}: {views} views "
-                 f"{int((now - queue_mod().parse_at(e.get('publish_at') or e['date'])).total_seconds() // 3600)} h after publish "
-                 f"(< {MIN_VIEWS_24H}).")
+            send(f"REACH ALERT {e.get('channel', 'myeotnyeon')} {short_qid(e)} video {e['video_id']}: observed views {views} at "
+                 f"{now.strftime('%m-%d %H:%M')} KST, source Data API; "
+                 f"{int((now - queue_mod().parse_at(e.get('publish_at') or e['date'])).total_seconds() // 3600)} h after publish; "
+                 f"threshold {MIN_VIEWS_24H}.")
     return alerts
 
 
@@ -116,16 +126,21 @@ def digest_text(entries, items, reach, gaps_lines, learned, now):
     for e in entries:
         at = e.get('publish_at') or e.get('date')
         if e.get('state') in q.LIVE and e.get('video_id') and at and q.parse_at(at).astimezone(KST).date() == y:
-            v = items.get(e['video_id'], {}).get('statistics', {}).get('viewCount', 'n/a')
-            lines.append(f"- {e.get('channel', 'myeotnyeon')} {e.get('qid')} {e['video_id']}: {v} views")
+            v = items.get(e['video_id'], {}).get('statistics', {}).get('viewCount')
+            lines.append(f"- {e.get('channel', 'myeotnyeon')} {short_qid(e)} {e['video_id']}: "
+                         + (f'observed views {v} (Data API)' if v is not None else 'views unknown'))
     if len(lines) == 1:
         lines.append('- no uploads yesterday')
-    al = [f"{r['channel']} {r['qid']} ({r['views']} views)" for r in reach.values()
+    al = [f"{r['channel']} {r['qid']} (observed {r['views']} views at {r['checked_at'][5:16].replace('T', ' ')}, Data API)" for r in reach.values()
           if r.get('alert') and r['checked_at'][:10] >= str(y)]
     lines.append('Reach alerts: ' + ('; '.join(al) if al else 'none'))
-    lines.append('Empty slots (72 h): ' + (f'{len(gaps_lines)}: ' + '; '.join(gaps_lines[:4]) if gaps_lines else 'none'))
-    ex = [x for b in (learned or {}).get('channels', {}).values() for x in b.get('experiments', []) if isinstance(x, dict) and x.get('verdict')]
-    lines.append('Experiments: ' + ('; '.join(x['line'] for x in ex) if ex else 'no arm has n >= 3 yet'))
+    shown = gaps_lines[:MAX_GAPS_LISTED]  # the count is always len(gaps_lines); anything not listed is said so
+    more = f'; +{len(gaps_lines) - len(shown)} more' if len(gaps_lines) > len(shown) else ''
+    lines.append('Empty slots (72 h): ' + (f'{len(gaps_lines)}: ' + '; '.join(shown) + more if gaps_lines else 'none'))
+    ex = [x for b in (learned or {}).get('channels', {}).values() for x in b.get('experiments', []) if isinstance(x, dict)]
+    # below n >= 3 an arm gets no verdict word at all
+    lines.append('Experiments: ' + ('; '.join(x['line'] if x.get('verdict') else f"{x['variable']}={x['value']}: insufficient sample (n={x['n']})"
+                                          for x in ex) if ex else 'insufficient sample'))
     return '\n'.join(lines)
 
 
@@ -137,7 +152,7 @@ def cmd_digest(dry=False):
     ents = [e for e in led['entries'] if e.get('video_id') and (e.get('publish_at') or e.get('date'))
             and q.parse_at(e.get('publish_at') or e['date']).astimezone(KST).date() == y]
     items = fetch_items(q, ents) if ents else {}
-    gl = q.gap_lines(q.find_gaps(reg, led, now, 72), reg)
+    gl = q.gap_lines(q.find_gaps(reg, led, now, 72, q.readback_ok(reg, led)), reg)  # ledger + platform readback
     text = digest_text(led['entries'], items, read_json(REACH, {}), gl, read_json(LEARNED), now)
     print(text)
     if not dry:
@@ -152,6 +167,7 @@ if __name__ == '__main__':
     elif cmd == 'digest':
         cmd_digest(dry)
     elif cmd == 'test-alert':
-        print('sent' if buzz('TEST alert from factory/ops/watch.py (reach/slot/digest watcher check). Ignore.', mention_ceo=True) else 'failed')
+        # never touches reach.json and never goes through reach_check: a test cannot count as a real observation
+        print('sent' if buzz('[TEST - not a real alert] watcher check from factory/ops/watch.py. Ignore.', mention_ceo=True) else 'failed')
     else:
         sys.exit(__doc__)
