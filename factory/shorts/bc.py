@@ -174,7 +174,7 @@ def compile_spec(spec):
         if fight and ln['beat'] == 'verdict' and d['k'] == 0 and spec.get('engine', 4) >= 4:
             d['comp'] = 'ecu'   # Film.tsx VerdictX opens on the jaw ECU (bc004 r3): a declared ECU, framed as one by the gates
         lb = [s_ for s_ in ('a', 'b') if bc[s_] in LIB['bc'].get('long_bodied', [])]
-        if fight and lb and (ln['beat'] == 'face' or any(x['scene'] == 'retreat' for x in ln.get('shots', []))):
+        if fight and lb and (ln['beat'] == 'face' or (ln['beat'] == 'clash' and d.get('comp') != 'ecu')):
             d['partial'] = {'side': lb[0]}   # Film.tsx partBox frames these long bodies by their front (bc_gates judges the visible part)
         if ln['beat'] == 'clash':
             d['shots'] = [dict(s=x['scene'], who=x['who'], **{k: True for k in ('tank', 'pin') if x.get(k)}) for x in ln['shots']]
