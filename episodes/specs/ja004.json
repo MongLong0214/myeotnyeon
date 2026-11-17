@@ -144,9 +144,9 @@
   "defendant": "driver",
   "quiz": {
     "choices": [
-      "執行猶予付き",
+      "執行猶予",
       "拘禁刑2年2か月",
-      "拘禁刑3年6か月"
+      "求刑どおり"
     ],
     "answer": 1,
     "answer_text": "拘禁刑2年2か月の実刑"
@@ -229,8 +229,8 @@
         {
           "scene": "act",
           "set": "train",
-          "action": "argue",
-          "cam": "wide",
+          "action": "threat",
+          "cam": "dutch",
           "who": "driver",
           "other": "passenger"
         },

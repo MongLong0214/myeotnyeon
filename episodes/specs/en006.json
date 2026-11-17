@@ -181,7 +181,7 @@
           "scene": "act",
           "set": "plaza",
           "action": "forkload",
-          "cam": "push",
+          "cam": "wide",
           "who": "driver"
         }
       ]
