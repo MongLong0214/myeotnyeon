@@ -181,9 +181,20 @@ def card_in_frame_errors(cards, settle=CARD_SETTLE):
     return [f'stat card cut off by the frame edge ({max(d for _, d in s)} px) on frames {s[0][0]}-{s[-1][0]}, after its {settle}-frame entry' for s in spans]
 
 
+def load_boxes(path, video_muted=None):
+    """-> (frames {str: {h,w,k,s}}, synced). synced = boxes.json was written by the `render.cjs video` pass that drew video_muted.mp4
+    (`_meta.pass == "video"`, not older than the video). Anything else is pre-sync: measured by another pass, maybe another engine."""
+    import os
+    if not os.path.exists(path):
+        return {}, False
+    d = json.loads(open(path).read())
+    meta = d.pop('_meta', {})
+    return d, meta.get('pass') == 'video' and (video_muted is None or os.path.getmtime(path) >= os.path.getmtime(video_muted))
+
+
 def dom_subjects(m):
     """per-frame {side: box} of the animals as the browser painted them (boxes.json `s`, from [data-subject] in render.cjs boxes)"""
-    n = max((int(f) for f in m), default=-1) + 1
+    n = max((int(f) for f in m if f.isdigit()), default=-1) + 1
     return [{k: tuple(v) for k, v in (m.get(str(f)) or {}).get('s', {}).items()} for f in range(n)]
 
 
