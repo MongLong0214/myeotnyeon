@@ -54,29 +54,46 @@ class HeadOverlap(unittest.TestCase):
 
 class ImpactText(unittest.TestCase):
     # MISS! on the silhouettes (tile f255): word glyphs (300,560,790,710), animals measured on the same tile
-    WORD = {'255': [[300, 560, 790, 710, 'MISS!']]}
+    WORD = {str(f): [[300, 560, 790, 710, 'MISS!']] for f in range(253, 258)}   # tile f255 stands for its neighbours
     ANIM = [{'a': x5((14, 96, 78, 130)), 'b': x5((67, 128, 172, 176))}] * 300
 
     def test_word_on_silhouettes_fails(self):
         E = G.impact_text_errors(self.WORD, self.ANIM, {})
         self.assertTrue(E and 'animal' in E[0])
 
-    def test_word_near_stat_card_or_caption_fails(self):
-        self.assertTrue(G.impact_text_errors({'5': [[200, 140, 800, 260, 'WHAM!']]}, [{}] * 10, {'5': [[131, 120, 949, 290]]}))
-        self.assertTrue(G.impact_text_errors({'5': [[200, 1250, 800, 1320, 'WHAM!']]}, [{}] * 10, {}))
+    def test_word_on_stat_card_or_near_caption_fails(self):
+        f = lambda x: {str(i): [x] for i in range(5, 9)}  # noqa: E731
+        self.assertTrue(G.impact_text_errors(f([200, 280, 800, 400, 'WHAM!']), [{}] * 10, {str(i): [[131, 120, 949, 290]] for i in range(5, 9)}))
+        self.assertTrue(G.impact_text_errors(f([200, 1250, 800, 1320, 'WHAM!']), [{}] * 10, {}))
 
-    def test_margin_is_24px(self):
-        a = [{'a': (0, 0, 100, 100)}]
-        self.assertTrue(G.impact_text_errors({'0': [[120, 0, 300, 100, 'X']]}, a, {}))      # 20 px away
-        self.assertEqual(G.impact_text_errors({'0': [[130, 0, 300, 100, 'X']]}, a, {}), [])  # 30 px away
+    def test_clearance_from_subjects_is_not_required(self):   # CTO 11-17: a word 20 px above an animal without covering it is fine
+        a = [{'a': (0, 100, 100, 200)}] * 10
+        w = {str(i): [[120, 0, 300, 90, 'X']] for i in range(10)}
+        self.assertEqual(G.impact_text_errors(w, a, {}), [])
+        w2 = {str(i): [[50, 0, 300, 110, 'X']] for i in range(10)}   # 10 px into the box
+        self.assertTrue(G.impact_text_errors(w2, a, {}))
 
-    def test_bc009v2_word_that_clears_the_subjects_passes(self):   # the first 8 frames of its WHAM! (the rest, and its MISS!, touch the subjects)
-        ws = {f: v for f, v in FX['words'].items() if 66 <= int(f) <= 73}
-        self.assertEqual(G.impact_text_errors(ws, GOOD_BOXES, FX['cards'], exempt=GOOD_EX), [])
+    def test_bc006v2_bam_above_the_elephant_passes(self):   # real bc006v2 boxes: BAM! f342-353, touches animal a on one frame (f345) only
+        d = json.loads((Path(__file__).parent / 'fixtures/gates_1117/bc006v2_boxes.json').read_text())
+        bx = [{s: tuple(b) for s, b in r.items()} for r in d['animals']]
+        ws = {f: v for f, v in d['words'].items() if 340 <= int(f) <= 356}   # the BAM! the CTO read (its other BAM!, f301-303, overlaps animal b)
+        self.assertEqual(G.impact_text_errors(ws, bx, d['cards']), [])
 
     def test_bc009v2_miss_overlaps_the_subjects(self):   # a real finding on the shipped-quality episode
         E = G.impact_text_errors(FX['words'], GOOD_BOXES, FX['cards'], exempt=GOOD_EX)
         self.assertTrue(any('MISS!' in e for e in E))
+
+
+class StatCard(unittest.TestCase):
+    def test_card_cut_at_the_top_after_entry_fails(self):
+        cards = {str(f): [[179, -40, 901, 130]] for f in range(100, 130)}
+        self.assertTrue(G.card_in_frame_errors(cards))
+
+    def test_entry_overshoot_is_allowed_but_not_afterwards(self):   # bc006v2 real: the entry spring is 1110 px wide on frame 7
+        d = json.loads((Path(__file__).parent / 'fixtures/gates_1117/bc006v2_boxes.json').read_text())
+        self.assertEqual(G.card_in_frame_errors(d['cards']), [])
+        late = {str(f): [[-30, 120, 1110, 290]] for f in range(0, 40)}
+        self.assertTrue(G.card_in_frame_errors(late))
 
 
 class AssetGaps(unittest.TestCase):
