@@ -288,7 +288,7 @@ const FaceOff3:React.FC<{c:Case;t:number;dur:number;title:number;line:string}>=(
 tg=look.rx||look.rz?.93:1;
  const P3=!solo&&t0>=a3,yl=(r:Side)=>P3&&r===l&&!x4(c)?GEO[kindOf(c,l)].top*GEO[kindOf(c,l)].sc*.28:0,big3=P3&&x4(c)?(cueSubj(c,f,line)??w):w,sl=(r:Side)=>P3&&x4(c)?(r===big3?1.25:.85):1;   // the caption animal is the big one   // engine 4: both feet on the ground, near/far by size
  if(P3&&!x4(c)){const m=(x.a+x.b)/2;x.a=m+(x.a-m)*.1-40;x.b=m+(x.b-m)*.1+40;}
- const cam=solo?fitBoxes([boxOf(c,sub,x[sub],0,undefined,0)],solo1?2.1:2.4,solo1?(nth>1?1000:sub==='a'?900:740):820,solo1?tg*(nth>1?.95:.72):tg):fitBoxes([boxOf(c,'a',x.a,yl('a'),undefined,P('a').rear,sl('a')),boxOf(c,'b',x.b,yl('b'),undefined,P('b').rear,sl('b'))].map((b,i)=>{const q:Side=i?'b':'a';if(!P3||!LONGS(c,q)||sl(q)<1)return b;const tt=t+(q==='a'?100:117),hd=(u:number)=>{const h=headAt(c,q,x[q],P(q),u,undefined,yl(q));return x[q]+(h[0]-x[q])*sl(q);};return headRegions(c,q,b,undefined,hd(tt),hd(tt+3),GEO[kindOf(c,q)].sc*sl(q));}),x4(c)?2.5:2,P3&&x4(c)?1080:820,tg);
+ const cam=solo?fitBoxes([boxOf(c,sub,x[sub],0,undefined,0)],solo1?2.1:2.4,solo1?(nth>1?1000:sub==='a'?800:740):LONG?1000:820,solo1?tg*(nth>1?.95:.8):tg):fitBoxes([boxOf(c,'a',x.a,yl('a'),undefined,P('a').rear,sl('a')),boxOf(c,'b',x.b,yl('b'),undefined,P('b').rear,sl('b'))].map((b,i)=>{const q:Side=i?'b':'a';if(!P3||!LONGS(c,q)||sl(q)<1)return b;const tt=t+(q==='a'?100:117),hd=(u:number)=>{const h=headAt(c,q,x[q],P(q),u,undefined,yl(q));return x[q]+(h[0]-x[q])*sl(q);};return headRegions(c,q,b,undefined,hd(tt),hd(tt+3),GEO[kindOf(c,q)].sc*sl(q));}),x4(c)?2.5:2,P3&&x4(c)?1080:820,tg);
  const camF=solo1&&nth>1?{...cam,cx:cam.cx+120/cam.z}:cam;   // the repeat solo sits off-centre (composition_repeat)
  const ha=headAt(c,'a',x.a,pose('idle'),0),hb=headAt(c,'b',x.b,pose('idle'),0),iy=(ha[1]+hb[1])/2,cx=(x.a+x.b)/2+(GEO[c.a].reach*GEO[c.a].sc-GEO[c.b].reach*GEO[c.b].sc)/2;
  const XE=x4(c)&&XK.has(kindOf(c,l)),fh=[hit,...(XE?[]:[h2])].find(h=>t0>=h&&t0<h+4),imp:Imp=fh!==undefined&&!c.mask?{k:t0-fh,x:cx,y:iy,sil:true,gold:true}:null;
@@ -400,7 +400,7 @@ const wordY=(cam:Cam,bs:Box[],o:{w?:number;h?:number;card?:number}={})=>wordFit(
 // -> centre y and the word scale k (CTO 11-17 rule: a word that has no clear slot at full size is drawn smaller, never over a subject or card)
 const wordFit=(cam:Cam,bs:Box[],o:{w?:number;h?:number;card?:number}={}):{y:number;k:number}=>{for(const k of [1,.85,.7,.58,.48,.4]){const y=wordY1(cam,bs,{...o,w:(o.w??620)*k,h:(o.h??230)*k});if(y!==null)return {y,k};}return {y:wordY0(cam,bs),k:.4};};
 const wordY0=(cam:Cam,bs:Box[])=>{const top=cam.sy+(Math.min(...bs.map(q=>q[1]))-cam.fy)*cam.z*1.03,bot=cam.sy+(Math.max(...bs.map(q=>q[3]))-cam.fy)*cam.z*1.03;return top-170>=330?top-170:bot+150<=1040?bot+150:320;};
-const wordY1=(cam:Cam,bs:Box[],o:{w?:number;h?:number;card?:number}):number|null=>{const W=o.w??620,hh=((o.h??230)+W*.13)/2+24,ww=W/2+24;
+const wordY1=(cam:Cam,bs:Box[],o:{w?:number;h?:number;card?:number}):number|null=>{const W=(o.w??620)*1.15,hh=((o.h??230)*1.15+W*.13)/2+24,ww=W/2+24;   // x1.15: the pop-in overshoot and glyph jitter
  const rs=bs.map(b=>{const p=scr(cam,[b[0],b[1]]),q=scr(cam,[b[2],b[3]]);return [Math.min(p[0],q[0]),Math.min(p[1],q[1]),Math.max(p[0],q[0]),Math.max(p[1],q[1])];});
  const ok=(y:number)=>y-hh>=Math.max(20,o.card??0)&&y+hh<=1330&&rs.every(r=>r[2]<540-ww||r[0]>540+ww||r[3]<y-hh||r[1]>y+hh);
  for(let y=Math.max(20,o.card??0)+hh;y+hh<=1330;y+=6)if(ok(y))return y;
@@ -515,7 +515,7 @@ const Clash:React.FC<{c:Case;s:Shot;t:number;dur:number;seed:number;d0:Dist;dm0?
  // the caption animal; the retreat keeps the two-shot through the slam, then
  // cuts to whichever animal the caption names. Whole bodies only (the framing gates), each at least ~55% of the frame width.
  const LONGP=X4c&&((c as {long?:Side[]}).long??[]).length>0,cs0=cueSubj(c,f,line);
- const soloX=LONGP&&(s.s==='charge'?true:s.s==='retreat'?cs0!==null&&A>=CH.retreat.land:false);
+ const soloX=LONGP&&(s.s==='charge'?true:s.s==='retreat'?A>=CH.retreat.land:false);
  const stg=(q:Side,xx:number,yy:number):[number,number,number]=>soloX?[xx,yy,1.2]:X4c&&L4[comp]?st4(q,xx,yy):comp==='chase'?(X4c?[ms+(xx-ms)*.72,yy+(q===near?0:260),q===near?1.5:.95]:q===near?[xx,yy,1.35]:[xx,yy+380,.72])
   :comp==='low'?(X4c?[ms+(xx-ms)*.75,yy+(q===near?0:240),q===near?1.5:.95]:[xx,yy+(q===o?150:0),1])
   :comp==='dive'?(X4c?[xx,yy+liftY(q),q===w?1.3:.9]:[ms+(xx-ms)*.1+(q==='a'?-40:40),yy+(q===w?liftY(q):0),1])   // the mover dives from above
