@@ -1509,6 +1509,10 @@
     ],
     "about": "inside the salt shed: plank walls, salt sacks, roof beam, bright door gap"
    },
+   "traindoor": {
+    "tags": ["train"],
+    "about": "end of a limited-express car: grey door with a small window, a pictogram sign without text"
+   },
    "plaza": {
     "tags": ["atm"],
     "about": "plain paved forecourt in front of a bank-style building, no signs"

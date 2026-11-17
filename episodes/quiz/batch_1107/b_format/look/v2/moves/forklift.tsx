@@ -8,7 +8,7 @@ export const R=1.5;
 export const move:ActionFn=(c)=>{
  const t=c.tt,k=at(c,.38),lift=at(c,.52),tip=at(c,.7),ax=590;
  const fx=kf(t,[[0,230],[k,250]]),fy=kf(t,[[0,40],[k,40],[lift,125]]);
- const drv=base(c.A,R*(fx-30),c.light,{s:.72*R,y:GROUND-110*R,expr:'serious',eye:[26,0]});
+ const drv=base(c.A,R*(fx-30)+14,c.light,{s:.72*R,y:GROUND-110*R,expr:'serious',eye:[26,0]});
  const lean=clamp((t-lift)/Math.max(1,tip-lift)),fall=clamp((t-tip)/12),ease=fall*fall;
  const rise=kf(t,[[k,0],[lift,85]]);
  const ang=lean*-4+ease*84;

@@ -1029,7 +1029,8 @@
          "saltfarm",
          "storehouse",
          "train",
-         "plaza"
+         "plaza",
+         "traindoor"
         ]
        },
        "action": {
