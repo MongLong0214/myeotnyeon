@@ -122,7 +122,7 @@
   "cover": "FORKLIFT ATM\nHEIST",
   "hook": [
     "Forklift vs ATM",
-    "STREET HEIST"
+    "ATM HEIST"
   ],
   "stage": "atm",
   "defendant": "driver",
@@ -158,7 +158,7 @@
         {
           "scene": "act",
           "set": "plaza",
-          "action": "forkload",
+          "action": "sneak",
           "cam": "wide",
           "who": "driver"
         }
@@ -195,7 +195,7 @@
         {
           "scene": "act",
           "set": "plaza",
-          "action": "forkload",
+          "action": "sneak",
           "cam": "dutch",
           "who": "driver"
         },

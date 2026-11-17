@@ -661,8 +661,8 @@ export const SpeedStage:React.FC<{s:number}>=({s})=>{
 // ---- ja003 phone close-up: a thumb taps the heart on an ex's post; the like counter climbs to 14. Only the phone is shown. ----
 // ---- atm (2026-11-17, en006): a forklift (silhouette driver) slides its forks under an ATM, lifts it and tips it over; dust. s = frames from frame 0 (negative during the loop line). ----
 export const AtmStage:React.FC<{s:number}>=({s})=>{
- const T=s+900,k=22,lift=34,tip=48,ax=600,R=1.3;
- const fx=kf(s,[[-70,-260],[0,215],[k,260]]),fy=kf(s,[[-70,40],[k,40],[lift,125]]),rise=kf(s,[[k,0],[lift,85]]);
+ const T=s+900,k=22,lift=34,tip=48,ax=590,R=1.5;
+ const fx=kf(s,[[-70,-260],[0,230],[k,250]]),fy=kf(s,[[-70,40],[k,40],[lift,125]]),rise=kf(s,[[k,0],[lift,85]]);
  const lean=Math.max(0,Math.min(1,(s-lift)/(tip-lift))),fall=Math.max(0,Math.min(1,(s-tip)/12)),ang=lean*-4+fall*fall*84,dust=s>=tip+10?Math.min(1,(s-tip-10)/22):0;
  return <AbsoluteFill style={{overflow:'hidden'}}><AbsoluteFill style={{transform:`translate(${4*Math.sin(T*.4)*(s>=tip+11&&s<tip+20?1:0)}px,0) scale(${1.03+.02*Math.sin(s*.05)})`,transformOrigin:'50% 70%'}}>
   <Bg c="#C9CFD6" c2="#E4E7EA"/>

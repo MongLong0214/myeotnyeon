@@ -1068,7 +1068,7 @@ def _hangul_literals(src):
     hits = []
     for ln in src.splitlines():
         code = re.sub(r'//.*$', '', ln)
-        if re.search(r"localeOf\(|===\s*'ko'|isKo|useStr|str\(|aria-label|<ArticulatedGuy|label=\"실존", code):
+        if re.search(r"localeOf\(|===\s*'ko'|isKo|useStr|SignText|str\(|aria-label|<ArticulatedGuy|label=\"실존", code):
             continue
         hits += re.findall(r'[^<>{}\'"`=:]*[가-힣]+[^<>{}\'"`]*', code)
     return [h.strip() for h in hits if HANGUL.search(h) and '무관한 원작' not in h]   # that one is every actor's aria-label, never painted
