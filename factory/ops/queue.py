@@ -292,11 +292,13 @@ def cmd_verify(a):
 
 
 def find_gaps(reg, led, now, hours=72, ok_ids=None):
-    """Slots in (now, now+hours] of every channel with publish_slots_kst that no scheduled/published ledger row covers.
+    """Slots in (now, now+hours] of every unpaused channel with publish_slots_kst that no scheduled/published ledger row covers.
     ok_ids: video ids that passed readback; None = trust the ledger. Held/replaced/deleted rows cover nothing."""
     out = []
     end = now + dt.timedelta(hours=hours)
     for key, c in reg.items():
+        if c.get('paused'):  # registry flag: no new production, so empty slots are expected
+            continue
         covered = set()
         for e in live_entries(led, key):
             at = e.get('publish_at') or e.get('date')
