@@ -124,7 +124,7 @@
     "Forklift vs ATM",
     "STREET HEIST"
   ],
-  "stage": "cash",
+  "stage": "atm",
   "defendant": "driver",
   "quiz": {
     "choices": [
@@ -142,7 +142,7 @@
       "shots": [
         {
           "scene": "act",
-          "set": "street",
+          "set": "plaza",
           "action": "forklift",
           "cam": "snap",
           "who": "driver"
@@ -157,7 +157,7 @@
       "shots": [
         {
           "scene": "act",
-          "set": "street",
+          "set": "plaza",
           "action": "forkload",
           "cam": "wide",
           "who": "driver"
@@ -172,14 +172,14 @@
       "shots": [
         {
           "scene": "act",
-          "set": "street",
+          "set": "plaza",
           "action": "forklift",
           "cam": "low",
           "who": "driver"
         },
         {
           "scene": "act",
-          "set": "street",
+          "set": "plaza",
           "action": "forkload",
           "cam": "push",
           "who": "driver"
@@ -194,7 +194,7 @@
       "shots": [
         {
           "scene": "act",
-          "set": "street",
+          "set": "plaza",
           "action": "forkload",
           "cam": "dutch",
           "who": "driver"
@@ -216,7 +216,7 @@
       "shots": [
         {
           "scene": "act",
-          "set": "street",
+          "set": "plaza",
           "action": "arrest",
           "cam": "snap",
           "who": "driver",

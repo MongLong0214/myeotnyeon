@@ -264,6 +264,7 @@
     "cash",
     "speed",
     "train",
+    "atm",
     "like",
     "voucher",
     "bank",
@@ -1027,7 +1028,8 @@
          "gate",
          "saltfarm",
          "storehouse",
-         "train"
+         "train",
+         "plaza"
         ]
        },
        "action": {
