@@ -33,6 +33,7 @@ import {move as move_painface} from './painface';
 import {move as move_threat} from './threat';
 import {move as move_forklift} from './forklift';
 import {move as move_forkload} from './forkload';
+import {move as move_pickupfast} from './pickupfast';
 export const MOVES:Record<string,ActionFn>={
  toil:move_toil,
  haul:move_haul,
@@ -51,6 +52,7 @@ export const MOVES:Record<string,ActionFn>={
  threat:move_threat,
  forklift:move_forklift,
  forkload:move_forkload,
+ pickupfast:move_pickupfast,
  armcut:move_armcut,
  frontview:move_frontview,
  lowwheel:move_lowwheel,
