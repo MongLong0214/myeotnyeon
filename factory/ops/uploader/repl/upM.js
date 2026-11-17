@@ -67,8 +67,14 @@ var upM = async (channelId, file, cover, T, D, dateStr, timeStr) => {
   await st.locator("ytcp-uploads-dialog tp-yt-paper-radio-button[name=VIDEO_MADE_FOR_KIDS_NOT_MFK]").click(); await sleep(800);
   await st.locator("ytcp-uploads-dialog #toggle-button").click(); await sleep(2500);
   await st.locator("ytcp-uploads-dialog tp-yt-paper-radio-button[name=VIDEO_HAS_ALTERED_CONTENT_YES]").click(); await sleep(1200);
+  // Video language + title/description language per channel (lang.js pickLang; Studio UI is Korean). A missing option or a
+  // mismatching result stops the upload. Channels not in the map are left unset.
+  const LANG = { "UC7oNve8s4AOcQokpnvZUjtA": "영어", "UCSCDifMQsFnajHCOrr5YITg": "영어", "UC31gC7rrhZbZJgCZHhk7EEA": "일본어", "UCw5vw6Yf-tV9klm05p-0O0A": "한국어" };
+  const want = LANG[channelId];
+  const lang = !want ? { skipped: true } : typeof pickLang === "function" ? await pickLang(st.locator("ytcp-uploads-dialog"), want) : { stop: "pickLang not loaded (lang.js)" };
+  if (want && (lang.stop || lang.n < 2 || !lang.shown.every(x => x.endsWith(want)))) return { stop: "language check failed", want, lang };
   const pre = await st.evaluate(() => { const d = document.querySelector("ytcp-uploads-dialog"); return { title: d.querySelector("#title-textarea #textbox").innerText, descLen: d.querySelector("#description-textarea #textbox").innerText.length, mfk: d.querySelector("[name=VIDEO_MADE_FOR_KIDS_NOT_MFK]").getAttribute("aria-checked"), ai: d.querySelector("[name=VIDEO_HAS_ALTERED_CONTENT_YES]").getAttribute("aria-checked"), limit: /업로드 한도|upload limit|アップロード.*上限/i.test(d.innerText), ch: document.querySelector("#entity-name")?.innerText?.trim() }; });
-  if (pre.limit || pre.mfk !== "true" || pre.ai !== "true" || pre.title !== T || pre.ch !== CHANNELS[channelId]) return { stop: "pre-check failed", pre };
+  if (pre.limit || pre.mfk !== "true" || pre.ai !== "true" || pre.title !== T || pre.ch !== CHANNELS[channelId]) return { stop: "pre-check failed", pre, lang };
   for (let i = 0; i < 3; i++) { await st.locator("ytcp-uploads-dialog #next-button").click(); await sleep(2500); }
   await st.locator("ytcp-uploads-dialog #second-container-expand-button").first().click(); await sleep(2000);
   await st.locator("ytcp-visibility-scheduler #datepicker-trigger").click(); await sleep(1500);
