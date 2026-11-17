@@ -316,6 +316,21 @@ FACE_SKIP_FLAGS = {'enter', 'exit', 'fg', 'loop', 'insert'}
 PROP_SCENES = {'paper', 'stamp', 'bubble', 'tally', 'money', 'phone', 'calendar', 'poster'}   # prop shots: a head under them is not a shot with a character
 
 
+def hangul_ocr(P, conf=.8, min_syllables=2):
+    """Hangul the pipeline's own OCR probe (gate/vision/probe.jsonl, every 5th frame, Korean model) read in a video: [(frame, text, conf)].
+    Low-confidence reads and single syllables are the Korean model misreading kana or Latin letters (ja001-003: <= 0.69), not signage."""
+    from factory.shorts.core import HANGUL
+    f = Path(P) / 'gate/vision/probe.jsonl'
+    if not f.exists():
+        return None
+    out = []
+    for l in f.read_text().splitlines():
+        if l.strip():
+            r = json.loads(l)
+            out += [(r['f'], o[4], o[5]) for o in r.get('ocr', []) if o[5] >= conf and len(HANGUL.findall(o[4])) >= min_syllables]
+    return out
+
+
 def face_stats(frame540, box):
     """(skin share of the head box, skin px at 1080x1920) for one 540x960 RGB frame and a head box in 1080x1920 px"""
     from factory.qa.gate import skin_mask
@@ -457,6 +472,7 @@ def run(pkg):
     lay = layout_repeats(foreground_layouts(c, boxes)) if boxes else []
     heads = json.loads((P / 'head_boxes.json').read_text()) if (P / 'head_boxes.json').exists() else None
     sub_head = subtitle_over_head(c, heads) if heads is not None else None
+    hg = hangul_ocr(P) if c.get('locale', 'ko') != 'ko' else []
     fv = face_visibility(P / 'video.mp4', c, heads) if heads is not None else None
     fv_bad = face_visible_errors(fv) if fv is not None else []
     g = json.loads((P / 'gate/gate.json').read_text()) if (P / 'gate/gate.json').exists() else {'items': []}
@@ -481,6 +497,9 @@ def run(pkg):
           if fv is not None else 'no head_boxes.json (render with the current render.cjs)')),
         ('card_cap', not card_shot_errors([x.get('s') for u in c['utterances'] if u['mode'] != 'loop' for x in u.get('shots') or []]),
          (card_shot_errors([x.get('s') for u in c['utterances'] if u['mode'] != 'loop' for x in u.get('shots') or []]) or [f'at most {CARD_SHOTS_MAX} stat/card shot per episode: ok'])[0]),
+        ('locale_hangul', c.get('locale', 'ko') == 'ko' or (hg is not None and not hg),
+         'ko channel: Hangul expected' if c.get('locale', 'ko') == 'ko' else ('no OCR probe (gate/vision/probe.jsonl) -> cannot clear the video of Hangul' if hg is None else
+         (f"Hangul painted in a {c.get('locale')} video: " + '; '.join(f'{t} (frame {f}, conf {q:.2f})' for f, t, q in hg[:5]) + ' -> localise or replace the stage/act that paints it') if hg else f"no Hangul in {c.get('locale')} OCR probe")),
         ('verdict_once_ocr', vocr is None or not vocr, ('no OCR probe (gate/vision/probe.jsonl) -> not checked' if vocr is None else (f'verdict word {vword}: two separate texts in rendered frames {vocr[:8]}' if vocr else f'verdict word {vword}: one text per OCR frame'))),
         ('verdict_once', not twice, f"{len(twice)} frames show two verdict texts at once (frames {twice[:6]})" if twice else 'one verdict text per frame'),
         ('layout_repeat', not lay, (f"{len(lay)} foreground layouts repeat in more than 2 shots: " + '; '.join(', '.join(g) for g in lay)) if lay else 'no foreground layout repeats in more than 2 shots'),
