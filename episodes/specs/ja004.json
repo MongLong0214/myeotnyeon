@@ -183,9 +183,9 @@
       "shots": [
         {
           "scene": "act",
-          "set": "train",
-          "action": "sneak",
-          "cam": "close",
+          "set": "court",
+          "action": "plead",
+          "cam": "push",
           "who": "driver"
         }
       ]
