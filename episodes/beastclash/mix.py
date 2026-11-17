@@ -153,6 +153,8 @@ def meas(path):
 I0, T0 = meas(P / 'mix_master.wav'); g = min(-14 - I0, -1.6 - T0)
 if abs(g) > .05:
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(P / 'mix_master.wav'), '-af', f'volume={g:.2f}dB', '-c:a', 'pcm_s24le', str(P / 'mix_tmp.wav')], check=True); (P / 'mix_tmp.wav').replace(P / 'mix_master.wav')
+if not (P / f'video_muted{SUF}.mp4').exists():   # pre-render precheck: the event windows are all it needs
+    sys.exit(0)
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(P / f'video_muted{SUF}.mp4'), '-i', str(P / 'mix_master.wav'), '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart', str(P / f'video{SUF}.mp4')], check=True)
 I, TP = meas(P / f'video{SUF}.mp4')
 (P / f'loudness{SUF}.json').write_text(json.dumps(dict(integrated_lufs=I, true_peak_dbtp=TP, events=ev), indent=1)); print('MIX', q, 'I', I, 'TP', TP, 'events', len(ev))

@@ -311,9 +311,9 @@ def size_small(col, area, W, H, exempt, stinger):
 
 
 def precheck(b, c):
-    """every gate computable before the video render (coordinator 11-18), on the mask pass only (~1 min): mix.py first (face ECU and
-    partial windows), then the mask with its shot key (Film.tsx World: a grey corner per camera block, black = face ECU, white =
-    impact frame). Checks: bg-change rate (post.LIMITS) from the shot-key cuts, composition_repeat on those shots (layout_repeats, the
+    """every gate computable before the video render (coordinator 11-18): mix.py (face ECU and partial windows), the mask pass, and a
+    low-resolution dry render of the real video (~1/3 of a full render; render.cjs dry). Checks: bg-change rate (post.LIMITS) from
+    post.cadence on the dry render, composition_repeat on those shots (layout_repeats, the
     post gate's rule), the pair/solo size rule (size_small), per-animal size (bc_gates.size_errors) and partial-framing acceptance.
     -> list of failure strings"""
     from factory.shorts import post as _post, bc_gates as G
@@ -328,10 +328,12 @@ def precheck(b, c):
     col = {'a': (R > 140) & (G_ < 110) & (B_ < 110), 'b': (B_ > 140) & (R < 110) & (G_ < 130)}
     area = {s_: m.sum((1, 2)) for s_, m in col.items()}
     hd, th = (G_ > 200) & (R < 80) & (B_ < 80), (G_ > 200) & (B_ > 200) & (R < 80)
-    key = F[:, 1:5, 1:5].mean((1, 2, 3))
-    cuts = [f for f in range(1, n) if abs(key[f] - key[f - 1]) > 9]
+    # the real picture at low resolution (render.cjs dry, ~1/3 of a full render): cuts, rate and stingers by the post gate's own code
+    _sh(b, ['node', 'render.cjs', b.id, 'dry'], tail=2)
+    vid = _post.frames(BC_DIR / 'stills' / f'dry_{b.id}.mp4')
+    met, cuts = _post.cadence(vid)
     E = []
-    rate = len(cuts) / (n / 30) * 60
+    rate = met['bg_changes_per_min']
     L = _post.LIMITS
     if not L['bg_changes_per_min_min'] <= rate <= L['bg_changes_per_min_max']:
         E.append(f'bg_change_rate {rate:.1f}/min (allowed {L["bg_changes_per_min_min"]}-{L["bg_changes_per_min_max"]}); cuts {cuts}')
@@ -355,7 +357,21 @@ def precheck(b, c):
                     pb.append(f'f{f} {why}')
     if pb:
         E.append(f'partial framing refused on {len(pb)} frames: {pb[:4]}')
-    stinger = {f for f in range(n) if key[f] > 240}
+    gold = np.array([255, 212, 90])
+    stinger = {f for f in range(min(n, len(vid))) if (np.abs(vid[f] - gold).sum(-1) < 60).mean() > .3}   # mask_checks' own stinger test
+    bx = json.loads((BC_DIR / 'stills' / f'dry_boxes_{b.id}.json').read_text()); bx.pop('_meta', None)   # dry pass [data-head]/word/card boxes
+    from factory.qa.gate import HOOK_HEAD_SHARE
+    hh, ht = G.hook_inputs(bx)
+    hook = sorted({int(f) for f, hs in hh.items() for h in hs for t in ht.get(f, []) if (h[2] - h[0]) * (h[3] - h[1]) > 0 and
+                   max(0, min(h[2], t[2]) - max(h[0], t[0])) * max(0, min(h[3], t[3]) - max(h[1], t[1])) > HOOK_HEAD_SHARE * (h[2] - h[0]) * (h[3] - h[1])})
+    if hook:
+        E.append(f'hook_text_over_face text covers a head on frames {hook[:12]}')
+    E += [f'head_overlap {x}' for x in G.head_overlap_errors({int(f): v['h'] for f, v in bx.items() if v.get('h')}, exempt)]   # the post gate's calls
+    E += [f'impact_text {x}' for x in G.impact_text_errors({f: v['w'] for f, v in bx.items() if v.get('w')}, G.dom_subjects(bx), {f: v['k'] for f, v in bx.items() if v.get('k')}, exempt=exempt)]
+    E += [f'stat_card_in_frame {x}' for x in G.card_in_frame_errors({f: v['k'] for f, v in bx.items() if v.get('k')})]
+    cutf = sorted({f for s_ in ('a', 'b') for f in range(n) if area[s_][f] >= 150 and (col[s_][f] & edge).sum() >= 3 and (s_, f) not in exempt} - stinger)
+    if cutf:
+        E.append(f'animal_in_frame {len(cutf)} frames with an animal cut by the frame edge: {cutf[:12]}')
     small = size_small(col, area, W, H, exempt, stinger)
     judged = n - len({f for _, f in exempt})
     if len(small) > .03 * judged:
