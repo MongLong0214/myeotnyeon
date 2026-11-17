@@ -412,9 +412,11 @@ def box_checks(b, c):
     size = G.size_errors(boxes, c, ex)
     head = G.head_overlap_errors({int(f): v['h'] for f, v in m.items() if v.get('h')}, ex)
     text = G.impact_text_errors({f: v['w'] for f, v in m.items() if v.get('w')}, boxes, {f: v['k'] for f, v in m.items() if v.get('k')}, exempt=ex)
+    card = G.card_in_frame_errors({f: v['k'] for f, v in m.items() if v.get('k')})
     return [('subject_size_each', not size, '; '.join(size) or 'each animal large enough per beat and in the first second'),
             ('head_overlap', not head, '; '.join(head) or 'the two heads never stack'),
-            ('impact_text', not text, '; '.join(text) or f'impact words keep {G.MARGIN} px from subjects, stat cards and the caption band')]
+            ('impact_text', not text, '; '.join(text) or f'impact words clear of subjects and stat cards, {G.MARGIN} px from the caption band'),
+            ('stat_card_in_frame', not card, '; '.join(card) or 'stat cards inside the frame once their entry is done')]
 
 
 def sfx_errors(cues):
