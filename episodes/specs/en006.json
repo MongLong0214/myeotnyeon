@@ -151,14 +151,14 @@
     },
     {
       "beat": "hook",
-      "text": "How long did he get?",
+      "text": "How long did he get for the car chase?",
       "fact": "F4",
       "actor": "driver",
       "shots": [
         {
           "scene": "act",
-          "set": "plaza",
-          "action": "sneak",
+          "set": "road",
+          "action": "drive",
           "cam": "wide",
           "who": "driver"
         }

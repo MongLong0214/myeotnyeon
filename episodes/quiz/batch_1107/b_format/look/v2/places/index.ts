@@ -5,9 +5,11 @@ import {place as place_saltfarm} from './saltfarm';
 import {place as place_storehouse} from './storehouse';
 import {place as place_train} from './train';
 import {place as place_plaza} from './plaza';
+import {place as place_traindoor} from './traindoor';
 export const PLACES:Record<string,SetDef>={
  saltfarm:place_saltfarm,
  storehouse:place_storehouse,
  train:place_train,
  plaza:place_plaza,
+ traindoor:place_traindoor,
 };

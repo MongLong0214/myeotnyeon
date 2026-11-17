@@ -6,7 +6,7 @@
   "channel": "nannenderu",
   "case": {
     "category": "assault",
-    "grave": false,
+    "grave": true,
     "deaths": 0,
     "victim_minor": false,
     "sexual_offence": false,
@@ -213,7 +213,7 @@
         },
         {
           "scene": "act",
-          "set": "train",
+          "set": "traindoor",
           "action": "flinch",
           "cam": "close",
           "who": "passenger"
@@ -229,7 +229,7 @@
         {
           "scene": "act",
           "set": "train",
-          "action": "threat",
+          "action": "argue",
           "cam": "dutch",
           "who": "driver",
           "other": "passenger"
@@ -245,20 +245,20 @@
     },
     {
       "beat": "fact",
-      "text": "トイレのドアが開かず、理不尽に立腹しました。",
+      "text": "車内のトイレのドアが開かず、理不尽に立腹しました。",
       "fact": "F4",
       "actor": "driver",
       "shots": [
         {
           "scene": "act",
-          "set": "train",
+          "set": "traindoor",
           "action": "sneak",
           "cam": "wide",
           "who": "driver"
         },
         {
           "scene": "act",
-          "set": "train",
+          "set": "traindoor",
           "action": "drink",
           "cam": "low",
           "who": "driver",
