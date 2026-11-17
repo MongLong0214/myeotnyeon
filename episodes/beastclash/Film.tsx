@@ -82,6 +82,8 @@ const boxOf=(c:Case,r:Side,x:number,y=0,face?:Side,rear=0,sc=1):Box=>{const k=ki
  const pd=1;   // anaconda / jaguar now have measured boxes in artbox.json (render.cjs boxcal, 11-17)   // the snake's S-curve poses run past its measured box (bc002v2 edge crops)
  return [Math.min(x+f*re*pd*G.sc,x-f*bk*pd*G.sc),GROUND-y-w-tp*G.sc,Math.max(x+f*re*pd*G.sc,x-f*bk*pd*G.sc),GROUND-y-w+bt*G.sc];};
 // fit the boxes into 1000 x 980 px (40 px side margin = the 30 px trauma shake + 10); an angled look (Look) shrinks it 7% more
+// declared partial framing (CTO 11-17): a long body is framed by its front half (head plus front coils); the tail runs off the tail side
+const partBox=(c:Case,q:Side,b:Box,face?:Side):Box=>{if(!((c as {long?:Side[]}).long??[]).includes(q))return b;const f=(face??q)==='a'?1:-1,len=b[2]-b[0];return f>0?[b[2]-len*.75,b[1],b[2],b[3]]:[b[0],b[1],b[0]+len*.75,b[3]];};
 const fitBoxes=(bx:Box[],zmax:number,sy=820,tight=1):Cam=>{const l=Math.min(...bx.map(b=>b[0])),t=Math.min(...bx.map(b=>b[1])),r=Math.max(...bx.map(b=>b[2])),b=Math.max(...bx.map(q=>q[3]));
  const z=Math.min(zmax,1000/(1.03*(r-l)),980/(1.03*(b-t)))*tight;return at([(l+r)/2,(t+b)/2],540,sy,z);};
 // v3 looks (owner 11-16: no repeated screens): every camera block gets its own background tone and angle by its index in the film.
@@ -195,6 +197,10 @@ const B:React.FC<{c:Case;r:Side;x:number;p:PX;t:number;y?:number;sq?:number;ghos
  const X4=x4(c)&&!!xf,fl0=(face??r)==='b',cl=(v:number)=>Math.max(-26,Math.min(26,v));
  const xg:XFx|undefined=X4?{boil:BOIL&&!c.mask,boilSeed:r==='a'?3:7,boilAmp:1.4,...xf,lag:xf!.lag??(vel?[cl(-vel[0]*(fl0?-1:1)*.9),cl(-vel[1]*.9)]:undefined)}:undefined;
  const k=kindOf(c,r),G=GEO[k],flip=(face??r)==='b',w=HAB[c.bg].water,fl=w?70+16*Math.sin(t*.09+(r==='a'?0:2)):0;
+ const LB=((c as {long?:Side[]}).long??[]).includes(r);
+ if(c.mask&&LB){const d=flip?-1:1,hp=headPos(k,p,t),A=(ABOX as Record<string,AB>)[k],sc=G.sc*s,hx=x+d*hp[0]*sc,hy=GROUND-y-fl+hp[1]*sc,hr=120*sc,L=A?A.reach+A.back:G.reach+G.back,tx=x+d*((A?A.reach:G.reach)-L/3)*sc;
+  return <g><g filter={`url(#mk${r})`}>{X4?<ExtremeAnimal kind={k} x={x} y={GROUND-y-fl} s={G.sc*s} flip={flip} p={{...gaitOf(k,p),...fx} as PX} t={t} sq={sq} tilt={tilt} vel={vel} art fx={xg}/>:<Animal kind={k} x={x} y={GROUND-y-fl} s={G.sc*s} flip={flip} p={{...gaitOf(k,p),...fx} as PX} t={t} sq={sq} tilt={tilt} vel={vel} art/>}</g>
+   <rect x={hx-hr} y={hy-hr} width={2*hr} height={2*hr} fill="#00FF00"/><circle cx={tx} cy={GROUND-y-fl-60*sc} r={40*sc} fill="#00FFFF"/></g>;}   // head box (green) and front-third point (cyan) for the partial-framing gate
  if(c.mask)return <g filter={`url(#mk${r})`}>{X4?<ExtremeAnimal kind={k} x={x} y={GROUND-y-fl} s={G.sc*s} flip={flip} p={{...gaitOf(k,p),...fx} as PX} t={t} sq={sq} tilt={tilt} vel={vel} art fx={xg}/>:<Animal kind={k} x={x} y={GROUND-y-fl} s={G.sc*s} flip={flip} p={{...gaitOf(k,p),...fx} as PX} t={t} sq={sq} tilt={tilt} vel={vel} art/>}</g>;
  if(dark)return <g style={{filter:'brightness(0.08)'}}>{X4?<ExtremeAnimal kind={k} x={x} y={GROUND-y-fl} s={G.sc*s} flip={flip} p={{...gaitOf(k,p),...fx} as PX} t={t} sq={sq} tilt={tilt} vel={vel} art fx={xg}/>:<Animal kind={k} x={x} y={GROUND-y-fl} s={G.sc*s} flip={flip} p={{...gaitOf(k,p),...fx} as PX} t={t} sq={sq} tilt={tilt} vel={vel} art/>}</g>;   // low angle: silhouettes against the light
  return <g>{!w&&<ellipse cx={x+(flip?-1:1)*G.cx*G.sc*s} cy={GROUND+10} rx={(G.reach+G.back)*.42*G.sc*s*(1-Math.min(.5,y/500))} ry={26*s} fill="#0B1E33" opacity={.2*(1-Math.min(.6,y/400))}/>}
@@ -270,7 +276,7 @@ const FaceOff3:React.FC<{c:Case;t:number;dur:number;title:number;line:string}>=(
 tg=look.rx||look.rz?.93:1;
  const P3=!solo&&t0>=a3,yl=(r:Side)=>P3&&r===l&&!x4(c)?GEO[kindOf(c,l)].top*GEO[kindOf(c,l)].sc*.28:0,big3=P3&&x4(c)?(cueSubj(c,f,line)??w):w,sl=(r:Side)=>P3&&x4(c)?(r===big3?1.25:.85):1;   // the caption animal is the big one   // engine 4: both feet on the ground, near/far by size
  if(P3&&!x4(c)){const m=(x.a+x.b)/2;x.a=m+(x.a-m)*.1-40;x.b=m+(x.b-m)*.1+40;}
- const cam=solo?fitBoxes([boxOf(c,sub,x[sub],0,undefined,0)],solo1?2.1:2.4,820,solo1?tg*.86:tg):fitBoxes([boxOf(c,'a',x.a,yl('a'),undefined,P('a').rear,sl('a')),boxOf(c,'b',x.b,yl('b'),undefined,P('b').rear,sl('b'))],x4(c)?2.5:2,P3&&x4(c)?1080:820,tg);
+ const cam=solo?fitBoxes([boxOf(c,sub,x[sub],0,undefined,0)],solo1?2.1:2.4,solo1?900:820,solo1?tg*.8:tg):fitBoxes([boxOf(c,'a',x.a,yl('a'),undefined,P('a').rear,sl('a')),boxOf(c,'b',x.b,yl('b'),undefined,P('b').rear,sl('b'))].map((b,i)=>P3?partBox(c,i?'b':'a',b):b),x4(c)?2.5:2,P3&&x4(c)?1080:820,tg);
  const ha=headAt(c,'a',x.a,pose('idle'),0),hb=headAt(c,'b',x.b,pose('idle'),0),iy=(ha[1]+hb[1])/2,cx=(x.a+x.b)/2+(GEO[c.a].reach*GEO[c.a].sc-GEO[c.b].reach*GEO[c.b].sc)/2;
  const XE=x4(c)&&XK.has(kindOf(c,l)),fh=[hit,...(XE?[]:[h2])].find(h=>t0>=h&&t0<h+4),imp:Imp=fh!==undefined&&!c.mask?{k:t0-fh,x:cx,y:iy,sil:true,gold:true}:null;
  // engine 4 faces (coordinator 11-16: a readable face in every shot): mad on the charge, shock on the bounce, the captioned animal
@@ -375,8 +381,14 @@ const Ecu:React.FC<{c:Case;r:Side;p:PX;t:number;f:number;u:number;face?:Side;win
    <rect width={1080} height={1920} fill="none" stroke={INK} strokeWidth={26}/></g>;})()}</svg></div>;
 const hardX=(c:Case,r:Side):XFx=>NO_RAGE.has(kindOf(c,r))?{expr:'deadpan',k:1}:rage(c,r);   // wind-up face (hippo: deadpan, its rage brow reads as a hat)
 // impact word centre: above the animals' boxes (screen), else below them, else the top band
-const wordY=(cam:Cam,bs:Box[])=>{const top=cam.sy+(Math.min(...bs.map(q=>q[1]))-cam.fy)*cam.z*1.03,bot=cam.sy+(Math.max(...bs.map(q=>q[3]))-cam.fy)*cam.z*1.03;
- return top-170>=330?top-170:bot+150<=1040?bot+150:320;};   // never down on the caption band (bc009 12.5 s)
+const cardBot=(c:Case,k:number|null|undefined,top:number)=>k==null||!c.stats[k]?0:top+60+(['a','b'] as Side[]).filter(r=>c.stats[k]![r]).length*95;
+// impact word centre y (CTO 11-17): the word box (+ its tilt) clears every subject box, the stat card and the caption band by 24 px
+const wordY=(cam:Cam,bs:Box[],o:{w?:number;h?:number;card?:number}={})=>{const W=o.w??620,hh=((o.h??230)+W*.13)/2+24,ww=W/2+24;
+ const rs=bs.map(b=>{const p=scr(cam,[b[0],b[1]]),q=scr(cam,[b[2],b[3]]);return [Math.min(p[0],q[0]),Math.min(p[1],q[1]),Math.max(p[0],q[0]),Math.max(p[1],q[1])];});
+ const ok=(y:number)=>y-hh>=Math.max(20,o.card??0)&&y+hh<=1330&&rs.every(r=>r[2]<540-ww||r[0]>540+ww||r[3]<y-hh||r[1]>y+hh);
+ for(let y=Math.max(20,o.card??0)+hh;y+hh<=1330;y+=6)if(ok(y))return y;
+ const top=cam.sy+(Math.min(...bs.map(q=>q[1]))-cam.fy)*cam.z*1.03,bot=cam.sy+(Math.max(...bs.map(q=>q[3]))-cam.fy)*cam.z*1.03;
+ return top-170>=330?top-170:bot+150<=1040?bot+150:320;};
 // ---------------- clash ----------------
 type Dist={a:number;b:number};
 type St={d:Dist;y?:Partial<Dist>;p:{a:PX;b:PX};sq?:Partial<Dist>;tilt?:Partial<Dist>;ghost?:{a?:Pt;b?:Pt};face?:{a?:Side;b?:Side};front:Side;fx?:React.ReactNode;word?:React.ReactNode;emote?:[string,Side];snap?:number;pre?:number;sh?:number;imp?:number;impAt?:Pt;big?:boolean;victim?:Side};
@@ -487,7 +499,7 @@ const Clash:React.FC<{c:Case;s:Shot;t:number;dur:number;seed:number;d0:Dist;dm0?
  // the caption animal; the retreat keeps the two-shot through the slam, then
  // cuts to whichever animal the caption names. Whole bodies only (the framing gates), each at least ~55% of the frame width.
  const LONGP=X4c&&(kindOf(c,'a')==='anaconda'||kindOf(c,'b')==='anaconda'),cs0=cueSubj(c,f,line);
- const soloX=LONGP&&(s.s==='charge'?cs0!==null:s.s==='retreat'?cs0!==null&&A>=CH.retreat.land:false);
+ const soloX=LONGP&&(s.s==='charge'?true:s.s==='retreat'?cs0!==null&&A>=CH.retreat.land:false);
  const stg=(q:Side,xx:number,yy:number):[number,number,number]=>soloX?[xx,yy,1.2]:X4c&&L4[comp]?st4(q,xx,yy):comp==='chase'?(X4c?[ms+(xx-ms)*.72,yy+(q===near?0:260),q===near?1.5:.95]:q===near?[xx,yy,1.35]:[xx,yy+380,.72])
   :comp==='low'?(X4c?[ms+(xx-ms)*.75,yy+(q===near?0:240),q===near?1.5:.95]:[xx,yy+(q===o?150:0),1])
   :comp==='dive'?(X4c?[xx,yy+liftY(q),q===w?1.3:.9]:[ms+(xx-ms)*.1+(q==='a'?-40:40),yy+(q===w?liftY(q):0),1])   // the mover dives from above
@@ -501,7 +513,7 @@ const Clash:React.FC<{c:Case;s:Shot;t:number;dur:number;seed:number;d0:Dist;dm0?
  const fl0=V&&!(x4(c)&&s.tank)?flashesOf(s,dur)[0]:undefined,look0=V?lookOf(4+2*gi+bi+(fl0!==undefined&&t>=fl0?1:0)+(x4(c)&&s.s==='retreat'&&A>=CH.retreat.land+14&&!LONGP?3:0)+(soloX?1:0)):undefined,look=comp==='low'?{tone:'#FFF1C9',rx:-20,rz:look0?.rz??0}:look0,tg=look&&(look.rx||look.rz)?.93:1;   // a new angle after the impact frames;   // gi = clash line index in the film (Film root)
  const hb=():Box=>{const A=HS('a'),Bh=HS('b');return [Math.min(A[0],Bh[0])-230,Math.min(A[1],Bh[1])-230,Math.max(A[0],Bh[0])+230,Math.max(A[1],Bh[1])+200];};
  const flee=X4c&&s.s==='retreat',bxC=(q:Side)=>{const dd=Math.min(st.d[q],d0[q]+140),g=stg(q,posOf(c,q,dd),0);return boxOf(c,q,g[0],g[1],undefined,0,g[2]);};
- const cam3=V?(comp==='ecu'?fitBoxes([hb()],3.4,760,tg):solo?fitBoxes([bx(rs),bxA(rs)],2.4,soloX?(s.s==='charge'?620:440):820,tg):flee?fitBoxes([bx(o),bxA(o),bx(w),bxA(w)],3.2,A<CH.retreat.land+14?900:420,tg):fitBoxes(X4c&&(comp==='chase'||comp==='diag')?[bx('a'),bx('b'),bxA('a'),bxA('b')]:[bx('a'),bx('b'),bxA('a'),bxA('b'),bxB('a'),bxB('b')],comp==='two'?2:X4c?3.2:2.6,X4c?(({chase:560,low:720,dive:760,diag:900} as Record<string,number>)[comp]??820):comp==='low'?620:820,X4c&&comp==='low'?tg*.92:tg)):null as unknown as Cam;   // low: 8% margin, the strike snap stretches the body for a frame (bc002v2 f233)
+ const cam3=V?(comp==='ecu'?fitBoxes([hb()],3.4,760,tg):solo?fitBoxes([bx(rs),bxA(rs)],2.4,soloX?(s.s==='charge'?620:440):820,tg):flee?fitBoxes([bx(o),bxA(o),bx(w),bxA(w)].map((b,i)=>partBox(c,i<2?o:w,b,st.face?.[i<2?o:w])),3.2,A<CH.retreat.land+14?900:420,tg):fitBoxes(X4c&&(comp==='chase'||comp==='diag')?[bx('a'),bx('b'),bxA('a'),bxA('b')]:[bx('a'),bx('b'),bxA('a'),bxA('b'),bxB('a'),bxB('b')],comp==='two'?2:X4c?3.2:2.6,X4c?(({chase:560,low:720,dive:760,diag:900} as Record<string,number>)[comp]??820):comp==='low'?620:820,X4c&&comp==='low'?tg*.92:tg)):null as unknown as Cam;   // low: 8% margin, the strike snap stretches the body for a frame (bc002v2 f233)
  const cam=V?cam3:k==='close'?at([H(r)[0]+fd*20,H(r)[1]+50],540,900,Math.min(2.6,soloZ(kindOf(c,r))*1.25)*push*Math.min(sn,1.1)):k==='low'?soloCam(c,r,H(r),fd,950,push*Math.min(sn,1.1)):fitCam(c,x('a'),x('b'),H('a'),H('b'),1040,1.55,push*sn,.12);   // v3: more room behind each body (art v3 bodies are fuller; a blown-back animal stays in frame)
  let imp:Imp=null;
  const ecuOn=(h:number)=>{const v=hitsOn(s,dur).find(q=>q[0]===h)?.[1];return X4c&&!s.tank&&!!v&&XK.has(kindOf(c,v));};   // 3 ECUs a film (coordinator 11-16): opening hit, the clean impact, the finisher; the tank counter gets neither ECU nor flash
@@ -536,7 +548,8 @@ const Clash:React.FC<{c:Case;s:Shot;t:number;dur:number;seed:number;d0:Dist;dm0?
  const pq=(q:Side):PX=>X&&comp==='low'&&LOWB.has(kindOf(c,q))?{...st.p[q],rear:(st.p[q].rear??0)*.3}:st.p[q];
  const one=(q:Side)=><B key={q} c={c} r={q} xf={xfOf(q)} dark={comp==='low'&&!c.mask} s={SG(q)[2]} fx={V?{dmg:dmg(q),expr:exprOf(q)}:undefined} x={SG(q)[0]} p={pq(q)} t={tq(q)} y={SG(q)[1]} sq={st.sq?.[q]} ghost={st.ghost?.[q]??(V?smear(q):undefined)} face={st.face?.[q]} tilt={tiltOf(q)} vel={V?vel(q):undefined}/>;
  // impact words sit above the animals, or below them when the animals reach the top (owner 11-16: no word on a silhouette)
- const wy=V?wordY(cam,[bx('a'),bx('b')])-430:0;   // low: animals sit high, the word goes under them (not on the stat card)   // impact words off the animals (owner 11-16)
+ const LN=c.lines.find(x=>x.id===line),WS:[number,number]=s.s==='strike'?[5*170*.62,170]:s.s==='retreat'?[7*190*.62,190]:[5*200*.62,200];
+ const wy=V?wordY(cam,solo?[bx(rs)]:[bx('a'),bx('b')],{w:WS[0],h:WS[1]*1.15,card:cardBot(c,LN?.stat,120)})-430:0;   // low: animals sit high, the word goes under them (not on the stat card)   // impact words off the animals (owner 11-16)
  return <AbsoluteFill><World c={c} cam={cam} sh={V?0:st.sh} sk={V?shakeAt(t,f,S,dirOf(w)):undefined} imp={imp} whip={whip} burst={V?undefined:k==='close'?TONES[(seed+bi)%4]:undefined} look={look}>{X4c&&L4[comp]&&comp!=='low'&&!soloX&&!c.mask&&(()=>{const up=L4[comp][1],H=HAB[c.bg],gy=GROUND-up+14;return <g key="floor"><rect x={-5000} y={gy} width={11000} height={8000} fill={H.g} opacity={.9}/><rect x={-5000} y={gy} width={11000} height={10} fill={H.line??INK} opacity={.55}/>{[0,1,2].map(i=><rect key={i} x={-5000} y={gy+(up+40)*(i+1)/3.4} width={11000} height={6} fill={H.line??INK} opacity={.18}/>)}</g>;})()}{X4c&&comp==='low'&&!c.mask&&<rect x={-1500} y={GROUND+8} width={4200} height={1400} fill="#4A3524"/>}{ledge('a')}{ledge('b')}{(!solo||rs===back)&&one(back)}{!imp&&!c.mask&&(comp==='two'||comp==='low')&&st.fx}{(!solo||rs===frontS)&&one(frontS)}{!imp&&!c.mask&&st.emote&&(st.emote[0]==='bang'?<Bang x={H(st.emote[1])[0]} y={H(st.emote[1])[1]-170} t={bt} s={1.2}/>:<Dizzy x={H(st.emote[1])[0]} y={H(st.emote[1])[1]-150} t={A}/>)}</World>{!c.mask&&(V?<div style={{position:'absolute',left:0,top:wy,width:1080,height:1920}}>{st.word}</div>:st.word)}{panel}</AbsoluteFill>;
 };
 

@@ -46,7 +46,8 @@ n = int(round((out[-1]['off'] + .2) * 30))
 lines = []
 for i, o in enumerate(out):
     fr = 0 if i == 0 else int(round(o['on'] * 30)) - 1
-    lines.append(dict(id=o['l']['id'], mode=o['l']['mode'], k=o['l'].get('k'), shots=o['l'].get('shots'), shown=o['l']['shown'], from_=fr, onset=round(o['on'], 3), offset=round(o['off'], 3)))
+    lines.append(dict(id=o['l']['id'], mode=o['l']['mode'], k=o['l'].get('k'), shots=o['l'].get('shots'), shown=o['l']['shown'], from_=fr, onset=round(o['on'], 3), offset=round(o['off'], 3),
+                  **({'stat': o['l']['stat']} if o['l'].get('stat') is not None else {}), **({'comp': o['l']['comp']} if o['l'].get('comp') else {})))
 for i, L in enumerate(lines): L['from'] = L.pop('from_'); L['dur'] = (lines[i + 1]['from_'] if i + 1 < len(lines) and 'from_' in lines[i + 1] else (lines[i + 1]['from'] if i + 1 < len(lines) else n)) - L['from'] if i + 1 < len(lines) else n - L['from']
 # subtitles: pack words into cues of <=2 lines x <=28 chars
 def wrap(ws, lim=26):
@@ -100,7 +101,8 @@ for i, o in enumerate(out):
     for k, p in enumerate(parts):
         e = starts[k + 1] if k + 1 < len(parts) else min(o['off'] + .25, nxt - 1 / 30 - .02)
         subs.append(dict(s=round(starts[k], 3), e=round(e, 3), text=p, line=o['l']['id']))
-case = dict(id=q, a=sp['a'], b=sp['b'], winner=sp['winner'], bg=sp['bg'], title=sp['title'], tag=sp.get('tag'), stats=sp['stats'], verdict=sp['verdict'], lines=lines, subs=subs, n=n, voice=sp['voice'], speed=sp['speed'])
+case = dict(id=q, a=sp['a'], b=sp['b'], winner=sp['winner'], bg=sp['bg'], title=sp['title'], tag=sp.get('tag'), stats=sp['stats'], verdict=sp['verdict'], lines=lines, subs=subs, n=n, voice=sp['voice'], speed=sp['speed'],
+            **{k: sp[k] for k in ('format', 'engine', 'sfx_palette', 'keys', 'long') if k in sp})
 (P / 'case.json').write_text(json.dumps(case, ensure_ascii=False, indent=1))
 nar = np.zeros(int(n / 30 * SR) + SR, np.float32)
 for o in out: s = int(o['on'] * SR); nar[s:s + len(o['clip'])] += o['clip']
