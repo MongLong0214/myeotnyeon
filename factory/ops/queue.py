@@ -6,6 +6,7 @@
   queue.py record --pkg P --video ID --publish-at ISO --channel KEY [--state scheduled|published]
   queue.py mark --video ID --state deleted|replaced|held [--note TEXT]   (held = pulled from schedule, private, awaiting rebuild)
   queue.py verify [--channel KEY]          read-only YouTube Data API check of privacy, publishAt, channel
+  queue.py experiment --video ID --variable V --value X --baseline B   what this upload varies (record also reads pkg/<pkg>/experiment.json)
   queue.py gaps [--hours 72] [--verify] [--notify]   publish slots in the next N hours with no scheduled/published ledger row
                                            (--verify: also read the video back with the channel's OAuth token;
                                            --notify: write factory/ops/GAPS.txt and send one Buzz message when the gap set changes)
@@ -161,6 +162,26 @@ def cmd_next(a):
         print(t.isoformat())
 
 
+EXPERIMENT_KEYS = ('variable', 'value', 'baseline')
+
+
+def package_experiment(pkg):
+    """upload/pkg/<pkg>/experiment.json {variable, value, baseline}: what this upload varies against the baseline. None if absent."""
+    x = load_json(PKG / pkg / 'experiment.json')
+    return {k: x[k] for k in EXPERIMENT_KEYS} if isinstance(x, dict) and all(k in x for k in EXPERIMENT_KEYS) else None
+
+
+def cmd_experiment(a):
+    led = ledger()
+    hit = [e for e in led['entries'] if e.get('video_id') == a.video]
+    if not hit:
+        sys.exit(f'video {a.video} not in ledger')
+    for e in hit:
+        e['experiment'] = dict(variable=a.variable, value=a.value, baseline=a.baseline)
+    write_ledger(led)
+    print('experiment set', a.video, a.variable, a.value, 'vs', a.baseline)
+
+
 def cmd_record(a):
     reg, led = registry(), ledger()
     if a.channel not in reg:
@@ -174,9 +195,13 @@ def cmd_record(a):
     if clash:
         sys.exit(f'slot {at} already taken by {clash[0].get("qid")} {clash[0].get("video_id")}')
     _, stem = channel_of_pkg(a.pkg, reg)
-    led['entries'].append(dict(qid=stem, pkg=a.pkg, channel=a.channel, video_id=a.video, state=a.state,
-                               date=at, publish_at=at, evidence=[a.evidence] if a.evidence else [],
-                               recorded_at=dt.datetime.now(KST).isoformat(timespec='seconds')))
+    entry = dict(qid=stem, pkg=a.pkg, channel=a.channel, video_id=a.video, state=a.state,
+                 date=at, publish_at=at, evidence=[a.evidence] if a.evidence else [],
+                 recorded_at=dt.datetime.now(KST).isoformat(timespec='seconds'))
+    exp = package_experiment(a.pkg)
+    if exp:
+        entry['experiment'] = exp
+    led['entries'].append(entry)
     write_ledger(led)
     print('recorded', stem, a.video, at)
 
@@ -347,13 +372,13 @@ def gap_lines(gaps, reg):
 
 
 def notify_gaps(lines, now, send=None):
-    """Write GAPS.txt; send one Buzz message only when the gap set differs from the last run. Returns True if sent."""
+    """Write GAPS.txt; send one Buzz message when the gap set differs from the last run or the day changed (a daily reminder while gaps stay open). Returns True if sent."""
     state = load_json(GAPS_STATE, {})
     GAPS_FILE.write_text((f'empty publish slots, next 72 h, checked {now.isoformat(timespec="minutes")}\n' + '\n'.join(lines) + '\n')
                          if lines else f'no empty slots in the next 72 h, checked {now.isoformat(timespec="minutes")}\n')
-    if state.get('gaps') == lines:
+    if state.get('gaps') == lines and state.get('day') == str(now.date()):  # unchanged AND already sent today
         return False
-    GAPS_STATE.write_text(json.dumps(dict(gaps=lines)))
+    GAPS_STATE.write_text(json.dumps(dict(gaps=lines, day=str(now.date()))))
     if not lines:
         return False
     text = 'Empty publish slots (no scheduled video) in the next 72 h:\n' + '\n'.join(lines)
@@ -361,7 +386,7 @@ def notify_gaps(lines, now, send=None):
         r = subprocess.run(['buzz', 'messages', 'send', '--channel', BUZZ_ROOM, '--content', text], capture_output=True, text=True,
                            env=dict(os.environ, BUZZ_IDENTITY='cto-myeotnyeon'))
         if r.returncode:  # leave state unset so the next run retries
-            GAPS_STATE.write_text(json.dumps(dict(gaps=None)))
+            GAPS_STATE.write_text(json.dumps(dict(gaps=None, day=None)))
             print('buzz send failed', r.stderr[:200])
             return False
         return True
@@ -464,6 +489,7 @@ def main(argv=None):
     x.add_argument('--state', choices=LIVE, default='scheduled'); x.add_argument('--evidence')
     x = s.add_parser('mark'); x.add_argument('--video', required=True); x.add_argument('--state', choices=('deleted', 'replaced', 'held'), required=True); x.add_argument('--note'); x.set_defaults(f=cmd_mark)
     x = s.add_parser('verify'); x.add_argument('--channel'); x.set_defaults(f=cmd_verify)
+    x = s.add_parser('experiment'); [x.add_argument('--' + k, required=True) for k in ('video', 'variable', 'value', 'baseline')]; x.set_defaults(f=cmd_experiment)
     x = s.add_parser('gaps'); x.add_argument('--hours', type=int, default=72); x.add_argument('--verify', action='store_true'); x.add_argument('--notify', action='store_true'); x.set_defaults(f=cmd_gaps)
     x = s.add_parser('judge'); x.add_argument('--channel', required=True); x.add_argument('--stats'); x.add_argument('--baseline'); x.set_defaults(f=cmd_judge)
     a = p.parse_args(argv)
