@@ -197,14 +197,17 @@ const B:React.FC<{c:Case;r:Side;x:number;p:PX;t:number;y?:number;sq?:number;ghos
  const X4=x4(c)&&!!xf,fl0=(face??r)==='b',cl=(v:number)=>Math.max(-26,Math.min(26,v));
  const xg:XFx|undefined=X4?{boil:BOIL&&!c.mask,boilSeed:r==='a'?3:7,boilAmp:1.4,...xf,lag:xf!.lag??(vel?[cl(-vel[0]*(fl0?-1:1)*.9),cl(-vel[1]*.9)]:undefined)}:undefined;
  const k=kindOf(c,r),G=GEO[k],flip=(face??r)==='b',w=HAB[c.bg].water,fl=w?70+16*Math.sin(t*.09+(r==='a'?0:2)):0;
+ // invisible head marker for render.cjs `boxes` (gates: head_overlap): a disk of HEAD_R local units at headPos, in the animal's own frame; paints nothing
+ const hp=c.mask?[0,0] as Pt:headPos(k,{...gaitOf(k,p),...fx} as PX,t),hx=x+(flip?-1:1)*hp[0]*G.sc*s,hy=GROUND-y-fl+hp[1]*G.sc*s,hm=Number.isFinite(hx+hy)?<circle data-head={r} cx={hx} cy={hy} r={HEAD_R*G.sc*s} fill="none" stroke="none"/>:null;
  const LB=((c as {long?:Side[]}).long??[]).includes(r);
  if(c.mask&&LB){const d=flip?-1:1,hp=headPos(k,p,t),A=(ABOX as Record<string,AB>)[k],sc=G.sc*s,hx=x+d*hp[0]*sc,hy=GROUND-y-fl+hp[1]*sc,hr=120*sc,L=A?A.reach+A.back:G.reach+G.back,tx=x+d*((A?A.reach:G.reach)-L/3)*sc;
   return <g><g filter={`url(#mk${r})`}>{X4?<ExtremeAnimal kind={k} x={x} y={GROUND-y-fl} s={G.sc*s} flip={flip} p={{...gaitOf(k,p),...fx} as PX} t={t} sq={sq} tilt={tilt} vel={vel} art fx={xg}/>:<Animal kind={k} x={x} y={GROUND-y-fl} s={G.sc*s} flip={flip} p={{...gaitOf(k,p),...fx} as PX} t={t} sq={sq} tilt={tilt} vel={vel} art/>}</g>
    <rect x={hx-hr} y={hy-hr} width={2*hr} height={2*hr} fill="#00FF00"/><circle cx={tx} cy={GROUND-y-fl-60*sc} r={40*sc} fill="#00FFFF"/></g>;}   // head box (green) and front-third point (cyan) for the partial-framing gate
  if(c.mask)return <g filter={`url(#mk${r})`}>{X4?<ExtremeAnimal kind={k} x={x} y={GROUND-y-fl} s={G.sc*s} flip={flip} p={{...gaitOf(k,p),...fx} as PX} t={t} sq={sq} tilt={tilt} vel={vel} art fx={xg}/>:<Animal kind={k} x={x} y={GROUND-y-fl} s={G.sc*s} flip={flip} p={{...gaitOf(k,p),...fx} as PX} t={t} sq={sq} tilt={tilt} vel={vel} art/>}</g>;
- if(dark)return <g style={{filter:'brightness(0.08)'}}>{X4?<ExtremeAnimal kind={k} x={x} y={GROUND-y-fl} s={G.sc*s} flip={flip} p={{...gaitOf(k,p),...fx} as PX} t={t} sq={sq} tilt={tilt} vel={vel} art fx={xg}/>:<Animal kind={k} x={x} y={GROUND-y-fl} s={G.sc*s} flip={flip} p={{...gaitOf(k,p),...fx} as PX} t={t} sq={sq} tilt={tilt} vel={vel} art/>}</g>;   // low angle: silhouettes against the light
+ if(dark)return <g><g data-subject={r} style={{filter:'brightness(0.08)'}}>{X4?<ExtremeAnimal kind={k} x={x} y={GROUND-y-fl} s={G.sc*s} flip={flip} p={{...gaitOf(k,p),...fx} as PX} t={t} sq={sq} tilt={tilt} vel={vel} art fx={xg}/>:<Animal kind={k} x={x} y={GROUND-y-fl} s={G.sc*s} flip={flip} p={{...gaitOf(k,p),...fx} as PX} t={t} sq={sq} tilt={tilt} vel={vel} art/>}</g>{hm}</g>;   // low angle: silhouettes against the light
  return <g>{!w&&<ellipse cx={x+(flip?-1:1)*G.cx*G.sc*s} cy={GROUND+10} rx={(G.reach+G.back)*.42*G.sc*s*(1-Math.min(.5,y/500))} ry={26*s} fill="#0B1E33" opacity={.2*(1-Math.min(.6,y/400))}/>}
-  {X4?<ExtremeAnimal kind={k} x={x} y={GROUND-y-fl} s={G.sc*s} flip={flip} p={{...gaitOf(k,p),...fx} as PX} t={t} sq={sq} ghost={ghost} tilt={tilt} vel={vel} art fx={xg}/>:<Animal kind={k} x={x} y={GROUND-y-fl} s={G.sc*s} flip={flip} p={v3(c)?{...gaitOf(k,p),...fx} as PX:p} t={t} sq={sq} ghost={ghost} tilt={tilt} vel={v3(c)?vel:undefined} art={v3(c)}/>}</g>;};
+  <g data-subject={r}>{X4?<ExtremeAnimal kind={k} x={x} y={GROUND-y-fl} s={G.sc*s} flip={flip} p={{...gaitOf(k,p),...fx} as PX} t={t} sq={sq} ghost={ghost} tilt={tilt} vel={vel} art fx={xg}/>:<Animal kind={k} x={x} y={GROUND-y-fl} s={G.sc*s} flip={flip} p={v3(c)?{...gaitOf(k,p),...fx} as PX:p} t={t} sq={sq} ghost={ghost} tilt={tilt} vel={v3(c)?vel:undefined} art={v3(c)}/>}</g>{hm}</g>;};
+const HEAD_R=105;   // head radius, local units (gate head_overlap)
 const headAt=(c:Case,r:Side,x:number,p:PX,t:number,face?:Side,y=0):Pt=>{const k=kindOf(c,r),d=(face??r)==='a'?1:-1,h=headPos(k,p,t),fl=HAB[c.bg].water?70:0;return [x+d*h[0]*GEO[k].sc,GROUND-y-fl+h[1]*GEO[k].sc];};
 // snouts meet at x=540 when both back-off distances are 0; idle keeps 120 each
 const X0=(c:Case,r:Side)=>{const G=GEO[kindOf(c,r)];return r==='a'?540-G.reach*G.sc+10:540+G.reach*G.sc-10;};
@@ -223,7 +226,7 @@ const Speed:React.FC<{t:number;dir:number;x0:number;y0:number;y1:number}>=({t,di
 const Star:React.FC<{x:number;y:number;t:number;s?:number}>=({x,y,t,s=1})=>{if(t<0||t>9)return null;const g=1-t/10;return <g transform={`translate(${x} ${y}) scale(${s*Math.min(1.4,.3+.3*t)}) rotate(${t*6})`} opacity={g}><path d="M0 -120L28 -40L110 -66L54 0L120 50L36 50L40 130L-8 60L-76 116L-60 32L-136 8L-60 -22L-88 -98L-18 -52Z" fill={GOLD} stroke={INK} strokeWidth={9} {...R}/></g>;};
 // hand-lettered impact word in the channel's lettering: every letter has its own tilt, size and baseline; lands on the hit frame
 const Word:React.FC<{t:number;text:string;y?:number;color?:string;size?:number}>=({t,text,y=470,color=GOLD,size=200})=>{if(t<0||t>24)return null;const sc=Math.min(1,.3+.24*t)*(1+(t>=3?.08*Math.exp(-(t-3)/3):0)),o=t>18?1-(t-18)/6:1,fs=Math.min(size,1500/text.length);
- return <div style={{position:'absolute',left:0,top:y-size/2,width:1080,display:'flex',justifyContent:'center',alignItems:'center',transform:`scale(${sc}) rotate(${-7+2*Math.sin(t*1.3)}deg)`,opacity:o,zIndex:20}}>
+ return <div data-word={text} style={{position:'absolute',left:0,top:y-size/2,width:1080,display:'flex',justifyContent:'center',alignItems:'center',transform:`scale(${sc}) rotate(${-7+2*Math.sin(t*1.3)}deg)`,opacity:o,zIndex:20}}>
   {text.split('').map((ch,i)=><span key={i} style={{...txt,display:'inline-block',fontSize:fs*(1+.22*(rnd(i+text.length)-.4)),color:i%2?color:'#FFFFFF',WebkitTextStroke:`18px ${INK}`,textShadow:`10px 12px 0 ${INK}`,transform:`translateY(${(rnd(i*3+1)-.5)*fs*.22}px) rotate(${(rnd(i*7+2)-.5)*22}deg)`,margin:`0 ${-fs*.02}px`}}>{ch}</span>)}</div>;};
 
 // ---------------- face-off (frame 0 = both already charging in, title up) ----------------
@@ -346,7 +349,7 @@ const StatTag:React.FC<{c:Case;k:number;t:number;top:number}>=({c,k,t,top})=>{co
  // one row per animal: NAME, condition, number, conversion; the smallest text is 36 px (phone-legible, text-size gate)
  const w=Math.max(...seg.map(x=>(x.name.length+1)*.6*44+(x.v.cond?(x.v.cond.length+1)*.5*36:0)+x.v.big.length*.62*84+(x.v.conv?(x.v.conv.length+1)*.5*36:0))),z=Math.min(1,960/Math.max(1,w));
  return <div style={{position:'absolute',left:0,top,width:1080,display:'flex',justifyContent:'center',zIndex:24,transform:`scale(${.55+.45*s})`,transformOrigin:'50% 0%'}}>
-  <div style={{display:'flex',flexDirection:'column',alignItems:'flex-start',gap:4*z,background:INK,border:`6px solid ${PAPER}`,borderRadius:28,padding:`${10*z}px ${22*z}px`,boxShadow:`0 8px 0 rgba(0,0,0,.35)`,whiteSpace:'nowrap'}}>
+  <div data-card="stat" style={{display:'flex',flexDirection:'column',alignItems:'flex-start',gap:4*z,background:INK,border:`6px solid ${PAPER}`,borderRadius:28,padding:`${10*z}px ${22*z}px`,boxShadow:`0 8px 0 rgba(0,0,0,.35)`,whiteSpace:'nowrap'}}>
    <span style={{fontFamily:'Lilita',fontSize:Math.max(36,44*z),color:INK,background:CARD[k%3],borderRadius:12,padding:'0 14px'}}>{st.label}</span>
    {seg.map((x,i)=><div key={i} style={{display:'flex',alignItems:'baseline',gap:12*z}}>
     <span style={{fontFamily:'Lilita',fontSize:Math.max(36,44*z),color:PAPER}}>{x.name}</span>
