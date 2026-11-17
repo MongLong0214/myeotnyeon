@@ -46,6 +46,22 @@ var readDialogVideoId = async (timeoutMs) => {
   }
   return null;
 };
+// finishUp: pre-check, schedule and publish the already-filled upload dialog. upM calls it; it can also resume a
+// dialog that upM left open after a stop, without uploading the file again.
+var finishUp = async (channelId, T, dateStr, timeStr, lang) => {
+  const pre = await st.evaluate(() => { const d = document.querySelector("ytcp-uploads-dialog"); return { title: d.querySelector("#title-textarea #textbox").innerText, descLen: d.querySelector("#description-textarea #textbox").innerText.length, mfk: d.querySelector("[name=VIDEO_MADE_FOR_KIDS_NOT_MFK]").getAttribute("aria-checked"), ai: d.querySelector("[name=VIDEO_HAS_ALTERED_CONTENT_YES]").getAttribute("aria-checked"), limit: /업로드 한도|upload limit|アップロード.*上限/i.test(d.innerText), ch: document.querySelector("#entity-name")?.innerText?.trim() }; });
+  if (pre.limit || pre.mfk !== "true" || pre.ai !== "true" || pre.title !== T || pre.ch !== CHANNELS[channelId]) return { stop: "pre-check failed", pre, lang };
+  for (let i = 0; i < 3; i++) { await st.locator("ytcp-uploads-dialog #next-button").click(); await sleep(2500); }
+  await st.locator("ytcp-uploads-dialog #second-container-expand-button").first().click(); await sleep(2000);
+  await st.locator("ytcp-visibility-scheduler #datepicker-trigger").click(); await sleep(1500);
+  const di = st.locator("ytcp-date-picker input").first(); await di.fill(dateStr); await di.press("Enter"); await sleep(1500);
+  const ti = st.locator("ytcp-visibility-scheduler #time-of-day-container input").first(); await ti.fill(timeStr); await ti.press("Enter"); await sleep(1500);
+  const sch = await st.evaluate(() => { const s = document.querySelector("ytcp-visibility-scheduler"); return { date: s.querySelector("#datepicker-trigger")?.innerText?.trim(), time: s.querySelector("#time-of-day-container input")?.value, tz: [...s.querySelectorAll("yt-icon")].map(i => i.getAttribute("aria-label")).find(a => a && a.includes("GMT")), done: document.querySelector("ytcp-uploads-dialog #done-button")?.innerText?.trim() }; });
+  // Studio shows times in the account's time zone; every slot in the registry is KST, so require GMT+0900.
+  if (sch.date !== dateStr || sch.time !== timeStr || !(sch.tz || "").includes("GMT+0900") || !/^(예약|Schedule|予約)$/.test(sch.done || "")) return { stop: "schedule check failed", sch };
+  await st.locator("ytcp-uploads-dialog #done-button").click(); await sleep(9000);
+  return { pre, sch, lang };
+};
 var upM = async (channelId, file, cover, T, D, dateStr, timeStr) => {
   if (!channelId || !file || !cover || !T || !dateStr || !timeStr) return { stop: "missing argument" };
   const started_at = new Date().toISOString();
@@ -72,18 +88,10 @@ var upM = async (channelId, file, cover, T, D, dateStr, timeStr) => {
   const LANG = { "UC7oNve8s4AOcQokpnvZUjtA": "영어", "UCSCDifMQsFnajHCOrr5YITg": "영어", "UC31gC7rrhZbZJgCZHhk7EEA": "일본어", "UCw5vw6Yf-tV9klm05p-0O0A": "한국어" };
   const want = LANG[channelId];
   const lang = !want ? { skipped: true } : typeof pickLang === "function" ? await pickLang(st.locator("ytcp-uploads-dialog"), want) : { stop: "pickLang not loaded (lang.js)" };
-  if (want && (lang.stop || lang.n < 2 || !lang.shown.every(x => x.endsWith(want)))) return { stop: "language check failed", want, lang };
-  const pre = await st.evaluate(() => { const d = document.querySelector("ytcp-uploads-dialog"); return { title: d.querySelector("#title-textarea #textbox").innerText, descLen: d.querySelector("#description-textarea #textbox").innerText.length, mfk: d.querySelector("[name=VIDEO_MADE_FOR_KIDS_NOT_MFK]").getAttribute("aria-checked"), ai: d.querySelector("[name=VIDEO_HAS_ALTERED_CONTENT_YES]").getAttribute("aria-checked"), limit: /업로드 한도|upload limit|アップロード.*上限/i.test(d.innerText), ch: document.querySelector("#entity-name")?.innerText?.trim() }; });
-  if (pre.limit || pre.mfk !== "true" || pre.ai !== "true" || pre.title !== T || pre.ch !== CHANNELS[channelId]) return { stop: "pre-check failed", pre, lang };
-  for (let i = 0; i < 3; i++) { await st.locator("ytcp-uploads-dialog #next-button").click(); await sleep(2500); }
-  await st.locator("ytcp-uploads-dialog #second-container-expand-button").first().click(); await sleep(2000);
-  await st.locator("ytcp-visibility-scheduler #datepicker-trigger").click(); await sleep(1500);
-  const di = st.locator("ytcp-date-picker input").first(); await di.fill(dateStr); await di.press("Enter"); await sleep(1500);
-  const ti = st.locator("ytcp-visibility-scheduler #time-of-day-container input").first(); await ti.fill(timeStr); await ti.press("Enter"); await sleep(1500);
-  const sch = await st.evaluate(() => { const s = document.querySelector("ytcp-visibility-scheduler"); return { date: s.querySelector("#datepicker-trigger")?.innerText?.trim(), time: s.querySelector("#time-of-day-container input")?.value, tz: [...s.querySelectorAll("yt-icon")].map(i => i.getAttribute("aria-label")).find(a => a && a.includes("GMT")), done: document.querySelector("ytcp-uploads-dialog #done-button")?.innerText?.trim() }; });
-  // Studio shows times in the account's time zone; every slot in the registry is KST, so require GMT+0900.
-  if (sch.date !== dateStr || sch.time !== timeStr || !(sch.tz || "").includes("GMT+0900") || !/^(예약|Schedule|予約)$/.test(sch.done || "")) return { stop: "schedule check failed", sch };
-  await st.locator("ytcp-uploads-dialog #done-button").click(); await sleep(9000);
-  return { channelId, started_at, dialog_video_id, dialog_filename, pre, sch, };
+  // The upload dialog has only the Video language dropdown (title/description language is on the edit page; setLang).
+  if (want && (lang.stop || lang.n < 1 || !lang.shown.every(x => x.endsWith(want)))) return { stop: "language check failed", want, lang };
+  const fin = await finishUp(channelId, T, dateStr, timeStr, lang);
+  return { channelId, started_at, dialog_video_id, dialog_filename, ...fin };
+
 };
 console.log("up(channelId, file, cover, title, desc, dateStr, timeStr) defined");
