@@ -192,6 +192,22 @@ def load_boxes(path, video_muted=None):
     return d, meta.get('pass') == 'video' and (video_muted is None or os.path.getmtime(path) >= os.path.getmtime(video_muted))
 
 
+TITLE_BAND = (100, 100, 980, 230)   # Film.tsx title pill, shown in the first seconds
+
+
+def hook_inputs(m, fps=30, seconds=3):
+    """({frame: [head boxes]}, {frame: [text boxes]}) for gate.py --head-boxes / --text-boxes, from synced boxes.json: the [data-head] disks, and the text
+    the viewer reads first (title pill, stat cards, impact words). gate.py hook_text_over_face judges these, not the vision detectors."""
+    heads, text = {}, {}
+    for f in range(fps * seconds):
+        v = m.get(str(f))
+        if not v:
+            continue
+        heads[str(f)] = list(v.get('h', {}).values())
+        text[str(f)] = [list(TITLE_BAND)] + [list(k) for k in v.get('k', [])] + [list(w[:4]) for w in v.get('w', [])]
+    return heads, text
+
+
 def dom_subjects(m):
     """per-frame {side: box} of the animals as the browser painted them (boxes.json `s`, from [data-subject] in render.cjs boxes)"""
     n = max((int(f) for f in m if f.isdigit()), default=-1) + 1
