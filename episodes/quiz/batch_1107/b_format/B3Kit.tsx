@@ -103,13 +103,15 @@ const BG:Record<string,[string,string]>={smug:['#3E2E4F','#7C5BA0'],shock:['#4A1
 // close framing (y 2040-2140, i.e. the library 'close' 2090) is drawn 80 px higher: at 2090 the face detector's box (chin + neck) sat ~13% under
 // a one-line subtitle (zzh049 L06, 11-14); specs that copied y:2090 get the fix without a spec edit
 const React1:React.FC<P>=({t,dur,p,i})=>{const ex=(p.expr as Expr)??'shock',mv=(p.move as string)??'nod',[c1,c2]=BG[ex]??BG.normal,y0=(p.y as number)??1960,fy=y0>=2040&&y0<=2140?y0-80:y0;
+ // default scale 1.6: at 2.45 the head is ~1000 px wide and the shrug arms ~1300, so ears/hands left the frame (framing gate, 11-17); the head centre (fy-1283) stays put
+ const k=(p.sc as number)??1.6,hy=fy-1283;
  const pose=(r:Parameters<NonNullable<React.ComponentProps<typeof Who>['pose']>>[0])=>{
   if(mv==='nod'){r.head=8*Math.sin(t*.45);}
   if(mv==='shake'){r.head=10*Math.sin(t*.9);r.torso=3*Math.sin(t*.9);}
   if(mv==='recoil'){const k=kf(t,[[0,0],[6,1]]);r.hip[1]+=30*k;r.torso=-8*k;r.hands=[[-120*k-70,-200-250*k],[120*k+70,-200-250*k]];r.handProps=[{pose:'open'},{pose:'open'}];r.head=-6*k;}
   if(mv==='shrug'){const k=Math.max(0,Math.sin(t*.25));r.hands=[[-160-60*k,-260-120*k],[160+60*k,-260-120*k]];r.handProps=[{pose:'open'},{pose:'open'}];r.head=6*Math.sin(t*.2);}};
  return <AbsoluteFill><Bg c={c1} c2={c2}/><Rays color="#FFFFFF" t={t}/><Cam t={t} dur={dur} i={i} origin="50% 40%">
-  <AbsoluteFill style={p.sc?{transform:`scale(${(p.sc as number)/2.45})`,transformOrigin:`540px ${fy}px`}:undefined}><P3 look={p.look as Look} x={540} y={fy} s={2.45} expr={ex} talk={false} phase={.4} eye={[0,0]} pose={pose}/></AbsoluteFill>{(ex==='shock'||ex==='scared')&&<Sweat x={780} y={560} t={t} s={1.4}/>}</Cam></AbsoluteFill>;};
+  <AbsoluteFill style={{transform:`scale(${k/2.45})`,transformOrigin:p.sc?`540px ${fy}px`:`540px ${hy}px`}}><P3 look={p.look as Look} x={540} y={fy} s={2.45} expr={ex} talk={false} phase={.4} eye={[0,0]} pose={pose}/></AbsoluteFill>{(ex==='shock'||ex==='scared')&&<Sweat x={p.sc?780:540+240*k/2.45} y={p.sc?560:hy-117*k/2.45} t={t} s={1.4*(p.sc?1:k/2.45)}/>}</Cam></AbsoluteFill>;};
 const Bubble:React.FC<P>=({t,dur,p,i})=>{const a=kf(t,[[0,.6],[6,1]]);return <AbsoluteFill><Bg c="#2E4A5A" c2="#5C8FA8"/><Rays color="#FFFFFF" t={t}/><Cam t={t} dur={dur} i={i}><svg width={W} height={H} {...S}>
  <g transform={`translate(540 760) scale(${a}) rotate(${-3+3*Math.sin(t*.12)})`}><path d="M-400 -260Q-400 -330 -330 -330H330Q400 -330 400 -260V180Q400 250 330 250H-60L-180 380L-150 250H-330Q-400 250 -400 180Z" fill="#FFFFFF" strokeWidth={12}/>
  <text y={-10} textAnchor="middle" fontFamily="Quiet Sans" fontWeight={800} fontSize={(p.size as number)??130} fill={INK} stroke="none">{(p.lines as string[])[0]}</text>{(p.lines as string[])[1]&&<text y={140} textAnchor="middle" fontFamily="Quiet Sans" fontWeight={800} fontSize={90} fill={RED} stroke="none">{(p.lines as string[])[1]}</text>}</g>

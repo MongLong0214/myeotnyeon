@@ -114,10 +114,10 @@ export const ACTIONS:Record<string,ActionFn>={
  argue:(c)=>{const a=base(c.A,270,c.light,{s:1.02,expr:'angry',eye:[20,0],pose:(r,ff)=>{const s=ff-c.t0,p=Math.max(0,Math.sin(s*.25));POSE.point(r,p,1);r.head+=3*Math.sin(s*.5);}}),
   b=base(c.B,810,c.light,{s:1.02,expr:'angry',seed:5,eye:[-20,0],pose:(r,ff)=>{const s=ff-c.t0,p=Math.max(0,-Math.sin(s*.25));POSE.point(r,p,-1);r.head+=3*Math.sin(s*.5+1);}});
   return {actors:[a,b],hits:[],focus:[545,1100],key:at(c,.5),pair:[270,810]};},
- // drive: the whole Sedan (74% of the frame width, upper-middle, wheels end at y~1130 so car and face stay above the subtitle band y 1190-1320) with the driver seated
- // behind its side window; the body hides the legs. The camera is forced to 'wide' (b.cam) because close/push crop the car into a wall.
- drive:(c)=>{const K=.85,ox=47,oy=-152,bob=3*Math.sin(c.f*.6),X=(x:number)=>ox+K*x,Y=(y:number)=>oy+K*y+bob;
-  const o=base(c.A,X(790),c.light,{s:.76*K,y:Y(1407)-40,expr:'serious',eye:[14,0],sit:()=>1,pose:(r,ff)=>{const s=ff-c.t0;r.hands=[[-140,-330+5*Math.sin(s*.3)],[-60,-320-5*Math.sin(s*.3)]];r.handProps=[hand(0,'fist'),hand(1,'fist')];r.head+=1.2*Math.sin(s*.25);}});
+ // drive: the front half of the Sedan at 1.6x (rear cropped by the frame edge) so the driver is big enough for the post subject_size gate (actor box >= 0.40 of frame
+ // height); the face and window sit at y~450-950, above the subtitle band y 1190-1320. The driver sits behind the side window; the body hides the legs. The camera is forced to 'wide' (b.cam) because close/push crop the car into a wall.
+ drive:(c)=>{const K=1.6,ox=-664,oy=-914,bob=3*Math.sin(c.f*.6),X=(x:number)=>ox+K*x,Y=(y:number)=>oy+K*y+bob;
+  const o=base(c.A,X(790),c.light,{s:.76*K,y:Y(1407-47),expr:'serious',eye:[14,0],sit:()=>1,pose:(r,ff)=>{const s=ff-c.t0;r.hands=[[-140,-330+5*Math.sin(s*.3)],[-60,-320-5*Math.sin(s*.3)]];r.handProps=[hand(0,'fist'),hand(1,'fist')];r.head+=1.2*Math.sin(s*.25);}});
   return {actors:[o],car:true,cam:'wide',front:<Sedan f={c.f} sc={K} ox={ox} oy={oy} speed={.6} spin={c.f*30} bob={bob/K}/>,hits:[],focus:[540,840],key:at(c,.5)};},
  drink:(c)=>{const o=base(c.A,560,c.light,{expr:ff=>Math.floor((ff-c.t0)/14)%2?'tired':'normal',eye:[0,-4],pose:(r,ff)=>{const s=ff-c.t0,u=Math.min(1,Math.max(0,(s%28)/10)),up=Math.sin(Math.PI*Math.min(1,u));r.hands=[[-78,-118],[60+40*(1-up),-200-260*up]];r.handProps=[hand(0,'relaxed'),hand(1,'grip',ITEMS[c.item==='none'?'glass':c.item]?.(.9),-20-80*up)];r.head=8*up;}});
   return {actors:[o],front:<Counter x={560} y={1500} item="none" show={false}/>,hits:[],focus:[560,1000],key:at(c,.5)};},
