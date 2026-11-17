@@ -94,7 +94,7 @@ for L in c['lines']:
             if s['s'] == 'impact':
                 h = CH['impact']['hit']; ct = round(Dd * CH['impact']['counter']); ev += [(a + max(0, h - 6), 'whoosh'), (a + h, 'impact')]
                 ev += [(a + ct - 5, 'whoosh'), (a + ct, 'big'), (a + ct + 16, 'thud')] if s.get('tank') else [(a + h + 14, 'thud')]
-            if s['s'] == 'retreat': partial += [[a, a + Dd, sd] for sd in LONG]
+            if L.get('comp') != 'ecu': partial += [[a, a + Dd, sd] for sd in LONG]   # Film.tsx headRegions in every non-ECU clash shot
             if s['s'] == 'retreat': ev += [(a + CH['retreat']['slam'] - 7, 'whoosh'), (a + CH['retreat']['slam'], 'big'), (a + CH['retreat']['land'], 'thud')]
             if X4:   # Film.tsx Clash: insert after the hit-stop of each flash contact whose receiver has an extreme face
                 who = s.get('who', 'a'); oth = 'b' if who == 'a' else 'a'; ct = round(Dd * CH['impact']['counter'])
