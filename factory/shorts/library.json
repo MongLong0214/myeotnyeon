@@ -1765,6 +1765,10 @@
     "needs": ["forklift", "ATM", "フォークリフト", "지게차"],
     "about": "street: the thief drives a forklift in, lifts an ATM on the forks and tips it over (dust, shake)"
    },
+   "pickupfast": {
+    "needs": ["pickup", "drive", "driving", "truck", "ATM", "ピックアップ", "트럭"],
+    "about": "road: side view of the stolen pickup speeding with the ATM strapped in the bed; spinning wheels, speed streaks, dust trail; silhouette driver"
+   },
    "forkload": {
     "needs": ["forklift", "ATM", "フォークリフト", "지게차"],
     "about": "street: a forklift carries an ATM, sets it in a pickup bed and backs away"

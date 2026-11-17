@@ -15,12 +15,12 @@ export const Atm:React.FC<{w?:number;h?:number}>=({w=230,h=340})=><g>
 </g>;
 // the forklift faces right: body centre (fx,GROUND); the forks tip reaches fx+430; fy = fork height above the ground (px)
 export const Fork:React.FC<{fx:number;fy:number;spin:number}>=({fx,fy,spin})=><g transform={`translate(${fx} ${GROUND})`}>
- <path d="M-210 -30V-170H-100L-60 -210H110V-30Z" fill="#E8B53A" strokeWidth={9}/>
- <path d="M-210 -170H-130V-90H-210Z" fill="#B88A24" strokeWidth={7}/>
- <path d="M-120 -210V-470M40 -210V-470" strokeWidth={10}/><path d="M-140 -470H60" strokeWidth={14}/>
- <path d="M110 -40V-500M150 -40V-500" strokeWidth={9}/>
- <path d={`M150 ${-fy-70}H190V${-fy+30}H150Z`} fill="#6A6E74" strokeWidth={7}/>
- <path d={`M190 ${-fy-8}H430V${-fy+16}H190Z`} fill="#8A8E94" strokeWidth={8}/>
- {[[60,0,70],[-130,6,52]].map(([x,y,r],i)=><g key={i} transform={`translate(${x} ${y-r})`}><circle r={r} fill="#16181C" strokeWidth={8}/><circle r={r*.45} fill="#9AA0A8" strokeWidth={5}/><path d={`M0 0l${r*.4*Math.cos(spin)} ${r*.4*Math.sin(spin)}`} strokeWidth={5}/></g>)}
+ <path d="M-230 -30V-170H-110L-70 -210H126V-30Z" fill="#E8B53A" strokeWidth={9}/>
+ <path d="M-230 -170H-150V-90H-230Z" fill="#B88A24" strokeWidth={7}/>
+ <path d="M-226 -210V-540M126 -210V-540" strokeWidth={10}/><path d="M-240 -540H140" strokeWidth={14}/>
+ <path d="M134 -40V-540M176 -40V-540" strokeWidth={9}/>
+ <path d={`M176 ${-fy-70}H216V${-fy+30}H176Z`} fill="#6A6E74" strokeWidth={7}/>
+ <path d={`M216 ${-fy-8}H436V${-fy+16}H216Z`} fill="#8A8E94" strokeWidth={8}/>
+ {[[60,0,70],[-140,6,52]].map(([x,y,r],i)=><g key={i} transform={`translate(${x} ${y-r})`}><circle r={r} fill="#16181C" strokeWidth={8}/><circle r={r*.45} fill="#9AA0A8" strokeWidth={5}/><path d={`M0 0l${r*.4*Math.cos(spin)} ${r*.4*Math.sin(spin)}`} strokeWidth={5}/></g>)}
 </g>;
 export {SV};

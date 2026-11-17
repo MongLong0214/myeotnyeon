@@ -180,7 +180,7 @@
         {
           "scene": "act",
           "set": "plaza",
-          "action": "forkload",
+          "action": "sneak",
           "cam": "wide",
           "who": "driver"
         }
@@ -195,15 +195,15 @@
         {
           "scene": "act",
           "set": "plaza",
-          "action": "sneak",
+          "action": "forkload",
           "cam": "wide",
           "who": "driver"
         },
         {
           "scene": "act",
           "set": "road",
-          "action": "drive",
-          "cam": "push",
+          "action": "pickupfast",
+          "cam": "wide",
           "who": "driver"
         }
       ]
