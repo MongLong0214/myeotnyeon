@@ -83,7 +83,7 @@ const boxOf=(c:Case,r:Side,x:number,y=0,face?:Side,rear=0,sc=1):Box=>{const k=ki
  return [Math.min(x+f*re*pd*G.sc,x-f*bk*pd*G.sc),GROUND-y-w-tp*G.sc,Math.max(x+f*re*pd*G.sc,x-f*bk*pd*G.sc),GROUND-y-w+bt*G.sc];};
 // fit the boxes into 1000 x 980 px (40 px side margin = the 30 px trauma shake + 10); an angled look (Look) shrinks it 7% more
 // declared partial framing (CTO 11-17): a long body is framed by its front half (head plus front coils); the tail runs off the tail side
-const partBox=(c:Case,q:Side,b:Box,face?:Side):Box=>{if(!((c as {long?:Side[]}).long??[]).includes(q))return b;const f=(face??q)==='a'?1:-1,len=b[2]-b[0];return f>0?[b[2]-len*.75,b[1],b[2],b[3]]:[b[0],b[1],b[0]+len*.75,b[3]];};
+const partBox=(c:Case,q:Side,b:Box,face?:Side):Box=>{if(!((c as {long?:Side[]}).long??[]).includes(q))return b;const f=(face??q)==='a'?1:-1,len=b[2]-b[0];return f>0?[b[2]-len*.85,b[1],b[2],b[3]]:[b[0],b[1],b[0]+len*.85,b[3]];};
 const fitBoxes=(bx:Box[],zmax:number,sy=820,tight=1):Cam=>{const l=Math.min(...bx.map(b=>b[0])),t=Math.min(...bx.map(b=>b[1])),r=Math.max(...bx.map(b=>b[2])),b=Math.max(...bx.map(q=>q[3]));
  const z=Math.min(zmax,1000/(1.03*(r-l)),980/(1.03*(b-t)))*tight;return at([(l+r)/2,(t+b)/2],540,sy,z);};
 // v3 looks (owner 11-16: no repeated screens): every camera block gets its own background tone and angle by its index in the film.
@@ -200,7 +200,7 @@ const B:React.FC<{c:Case;r:Side;x:number;p:PX;t:number;y?:number;sq?:number;ghos
  // invisible head marker for render.cjs `boxes` (gates: head_overlap): a disk of HEAD_R local units at headPos, in the animal's own frame; paints nothing
  const hp=c.mask?[0,0] as Pt:headPos(k,{...gaitOf(k,p),...fx} as PX,t),hx=x+(flip?-1:1)*hp[0]*G.sc*s,hy=GROUND-y-fl+hp[1]*G.sc*s,hm=Number.isFinite(hx+hy)?<circle data-head={r} cx={hx} cy={hy} r={HEAD_R*G.sc*s} fill="none" stroke="none"/>:null;
  const LB=((c as {long?:Side[]}).long??[]).includes(r);
- if(c.mask&&LB){const d=flip?-1:1,hp=headPos(k,p,t),A=(ABOX as Record<string,AB>)[k],sc=G.sc*s,hx=x+d*hp[0]*sc,hy=GROUND-y-fl+hp[1]*sc,hr=120*sc,L=A?A.reach+A.back:G.reach+G.back,tx=x+d*((A?A.reach:G.reach)-L/3)*sc;
+ if(c.mask&&LB){const d=flip?-1:1,hp=headPos(k,p,t),A=(ABOX as Record<string,AB>)[k],sc=G.sc*s,hx=x+d*hp[0]*sc,hy=GROUND-y-fl+hp[1]*sc,hr=120*sc,L=A?A.reach+A.back:G.reach+G.back,tx=hx-d*(L/3)*sc;   // a third of the body length back from the head
   return <g><g filter={`url(#mk${r})`}>{X4?<ExtremeAnimal kind={k} x={x} y={GROUND-y-fl} s={G.sc*s} flip={flip} p={{...gaitOf(k,p),...fx} as PX} t={t} sq={sq} tilt={tilt} vel={vel} art fx={xg}/>:<Animal kind={k} x={x} y={GROUND-y-fl} s={G.sc*s} flip={flip} p={{...gaitOf(k,p),...fx} as PX} t={t} sq={sq} tilt={tilt} vel={vel} art/>}</g>
    <rect x={hx-hr} y={hy-hr} width={2*hr} height={2*hr} fill="#00FF00"/><circle cx={tx} cy={GROUND-y-fl-60*sc} r={40*sc} fill="#00FFFF"/></g>;}   // head box (green) and front-third point (cyan) for the partial-framing gate
  if(c.mask)return <g filter={`url(#mk${r})`}>{X4?<ExtremeAnimal kind={k} x={x} y={GROUND-y-fl} s={G.sc*s} flip={flip} p={{...gaitOf(k,p),...fx} as PX} t={t} sq={sq} tilt={tilt} vel={vel} art fx={xg}/>:<Animal kind={k} x={x} y={GROUND-y-fl} s={G.sc*s} flip={flip} p={{...gaitOf(k,p),...fx} as PX} t={t} sq={sq} tilt={tilt} vel={vel} art/>}</g>;
@@ -295,7 +295,7 @@ tg=look.rx||look.rz?.93:1;
   {!imp&&!c.mask&&!solo&&<><Ring x={cx} y={W?iy:GROUND} t={t-hit} s={.9}/><Debris c={c} x={cx} y={W?iy:GROUND} t={t-hit} n={12}/><Ring x={cx} y={W?iy:GROUND} t={t-h2} s={1}/><Debris c={c} x={cx} y={W?iy:GROUND} t={t-h2} n={12}/><Dust c={c} x={x[l]} t={t-h2-1} n={6} s={1.2} dir={-dirOf(w)}/></>}
   {!imp&&!c.mask&&solo&&[0,6,12,18,24].map(q=><Dust key={q} c={c} x={x[sub]-dirOf(sub)*150} t={t0-a2-q} n={4} s={.9} dir={-dirOf(sub)} life={18}/>)}
  </World>
- {!c.mask&&t0>=0&&t0>=h2&&t0<h2+24&&<Word t={t0-h2} text={w==='a'?'WHAM!':'BAM!'} y={wordY(cam,[boxOf(c,'a',x.a,yl('a'),undefined,P('a').rear),boxOf(c,'b',x.b,yl('b'),undefined,P('b').rear)])}/>}{panel}
+ {!c.mask&&t0>=0&&t0>=h2&&t0<h2+24&&<Word t={t0-h2} text={w==='a'?'WHAM!':'BAM!'} y={wordY(cam,[boxOf(c,'a',x.a,yl('a'),undefined,P('a').rear),boxOf(c,'b',x.b,yl('b'),undefined,P('b').rear)],{w:5*200*.62,h:230,card:cardBot(c,c.lines.find(x=>x.id===line)?.stat,236)})}/>}{panel}
  {!c.mask&&title>0&&<div style={{position:'absolute',left:0,top:118,width:1080,display:'flex',justifyContent:'center',opacity:title,zIndex:22}}><div style={{background:INK,borderRadius:50,padding:'14px 36px',border:`6px solid ${PAPER}`}}>
    <span style={{fontFamily:'Lilita',fontSize:Math.min(66,1500/(c.title[0].length+c.title[1].length+4)),color:PAPER,whiteSpace:'nowrap'}}>{c.title[0]} <span style={{color:RED}}>VS</span> <span style={{color:GOLD}}>{c.title[1]}</span></span></div></div>}
  </AbsoluteFill>;
@@ -384,7 +384,7 @@ const Ecu:React.FC<{c:Case;r:Side;p:PX;t:number;f:number;u:number;face?:Side;win
    <rect width={1080} height={1920} fill="none" stroke={INK} strokeWidth={26}/></g>;})()}</svg></div>;
 const hardX=(c:Case,r:Side):XFx=>NO_RAGE.has(kindOf(c,r))?{expr:'deadpan',k:1}:rage(c,r);   // wind-up face (hippo: deadpan, its rage brow reads as a hat)
 // impact word centre: above the animals' boxes (screen), else below them, else the top band
-const cardBot=(c:Case,k:number|null|undefined,top:number)=>k==null||!c.stats[k]?0:top+60+(['a','b'] as Side[]).filter(r=>c.stats[k]![r]).length*95;
+const cardBot=(c:Case,k:number|null|undefined,top:number)=>k==null||!c.stats[k]?0:top+90+(['a','b'] as Side[]).filter(r=>c.stats[k]![r]).length*110;
 // impact word centre y (CTO 11-17): the word box (+ its tilt) clears every subject box, the stat card and the caption band by 24 px
 const wordY=(cam:Cam,bs:Box[],o:{w?:number;h?:number;card?:number}={})=>{const W=o.w??620,hh=((o.h??230)+W*.13)/2+24,ww=W/2+24;
  const rs=bs.map(b=>{const p=scr(cam,[b[0],b[1]]),q=scr(cam,[b[2],b[3]]);return [Math.min(p[0],q[0]),Math.min(p[1],q[1]),Math.max(p[0],q[0]),Math.max(p[1],q[1])];});
