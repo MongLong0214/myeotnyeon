@@ -11,8 +11,11 @@ never by you). Output: a scheduled Short and a ledger record.
    Aside closes an idle session after 30 min and deletes its dir; `send.sh` then recovers once. For that recovery, set
    `REPL_STAGE="<src> <name> ..."` (files to re-copy) and `REPL_HANDLE`/`REPL_CHANNEL_ID`/`REPL_CHANNEL_NAME` (identity
    is re-verified against the registry name; mismatch = exit 3, nothing sent). In it, use `upM` (same arguments as
-   `up` in `factory/ops/uploader/upfn_multi.js`; it also sets Video language and Title/description language per channel,
-   e.g. English for Beast Clash, via `repl/lang.js`, and stops if that fails; `setLang(vid)` fixes an existing video):
+   `up` in `factory/ops/uploader/upfn_multi.js`). upM sets the channel language (Beast Clash English) in the dialog, and after
+   scheduling calls `setLang(id)` for Title/description language; any language failure returns `stop` (with the id if the
+   video already exists). Then `.venv/bin/python factory/ops/uploader/repl/langcheck.py <key> <id>` must exit 0 (both API
+   language fields equal the channel language) before the upload counts as done. A dialog left open by a stop is finished
+   with `finishUp(channelId, title, dateStr, timeStr)`; never call upM again for the same file:
    `up(channelId, file, cover, title, desc, dateStr, timeStr)` with `file = upload/pkg/<id>_B/video.mp4`,
    `cover = cover.jpg`, title and description from `meta.txt` ([제목], [설명]). `channelId` comes from
    `factory/channels/registry.json`. If the guard returns `stop`, follow its message (switch identity); never bypass it.

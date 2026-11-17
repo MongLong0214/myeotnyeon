@@ -91,7 +91,17 @@ var upM = async (channelId, file, cover, T, D, dateStr, timeStr) => {
   // The upload dialog has only the Video language dropdown (title/description language is on the edit page; setLang).
   if (want && (lang.stop || lang.n < 1 || !lang.shown.every(x => x.endsWith(want)))) return { stop: "language check failed", want, lang };
   const fin = await finishUp(channelId, T, dateStr, timeStr, lang);
-  return { channelId, started_at, dialog_video_id, dialog_filename, ...fin };
+  if (fin.stop) return { channelId, started_at, dialog_video_id, dialog_filename, ...fin };
+  // Title/description language exists only on the edit page: set it (and re-set video language) once the id exists.
+  // The upload itself is already scheduled here; a failure is reported as stop with the id so the caller fixes it.
+  let post = { skipped: true };
+  if (want) {
+    if (!dialog_video_id) return { stop: "uploaded but no video id for language step", channelId, started_at, ...fin };
+    post = await setLang(dialog_video_id, want);
+    if (post.stop || post.n < 2 || !post.shown.every(x => x.endsWith(want)))
+      return { stop: "uploaded and scheduled, but language step failed; run setLang(id) and langcheck.py", video_id: dialog_video_id, want, post, ...fin };
+  }
+  return { channelId, started_at, dialog_video_id, dialog_filename, ...fin, post_lang: post, next: "run langcheck.py <channel> <id>" };
 
 };
 console.log("up(channelId, file, cover, title, desc, dateStr, timeStr) defined");
