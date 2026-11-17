@@ -343,7 +343,14 @@ def mask_checks(b, c):
         for f in np.where(cut[s_])[0]:
             if (s_, int(f)) in exempt:
                 cut[s_][f] = False
-    bad = sorted(set(np.where(cut['a'])[0]) | set(np.where(cut['b'])[0]))
+    from factory.shorts import post as _post
+    vid = _post.frames(b.P / 'video.mp4')
+    gold = np.array([255, 212, 90])   # impact frames (ink silhouettes on the gold burst) are a 4-frame stinger, not a framed shot
+    def _sting(fr):   # a gold burst, also the low-angle variant whose lower half is ink (bc002v2 f358)
+        g = (np.abs(fr - gold).sum(-1) < 60).mean()
+        return g > .3 or (g > .15 and (fr.max(-1) < 40).mean() > .3)
+    stinger = {f for f in range(min(len(F), len(vid))) if _sting(vid[f])}
+    bad = sorted((set(np.where(cut['a'])[0]) | set(np.where(cut['b'])[0])) - stinger)   # silhouettes in a stinger are not framing
     spans = []
     for f in bad:
         if spans and f == spans[-1][1] + 1:
@@ -362,11 +369,7 @@ def mask_checks(b, c):
             miss.append(f'"{q["text"]}" {q["s"]:.2f}-{q["e"]:.2f}s: {c["title"][0 if sd == "a" else 1]} whole on screen {ok}/{len(fr)} frames')
     # subject size (owner 11-16): a two-shot pair spans >= 70% of the frame width; a solo animal >= 55% of the width (or >= 50% of the
     # height when it rears); frames inside the verdict exit are not judged
-    from factory.shorts import post as _post
-    vid = _post.frames(b.P / 'video.mp4')
     small = []
-    gold = np.array([255, 212, 90])   # impact frames (ink silhouettes on the gold burst) are a 4-frame stinger, not a framed shot
-    stinger = {f for f in range(min(len(F), len(vid))) if (np.abs(vid[f] - gold).sum(-1) < 60).mean() > .3}
     for f in range(len(F)):
         if any((s_, f) in exempt for s_ in ('a', 'b')) or f in stinger:
             continue

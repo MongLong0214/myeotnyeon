@@ -1,0 +1,277 @@
+{
+ "spec_version": 1,
+ "id": "bc002v2",
+ "locale": "en",
+ "variant": "BC",
+ "channel": "beastclash",
+ "sources": [
+  {
+   "id": "S1",
+   "outlet": "National Geographic — Jaguar",
+   "url": "https://www.nationalgeographic.com/animals/mammals/facts/jaguar"
+  },
+  {
+   "id": "S2",
+   "outlet": "Smithsonian's Zoo — Green anaconda",
+   "url": "https://nationalzoo.si.edu/animals/green-anaconda"
+  },
+  {
+   "id": "S3",
+   "outlet": "National Geographic — Green anaconda",
+   "url": "https://www.nationalgeographic.com/animals/reptiles/facts/green-anaconda"
+  },
+  {
+   "id": "S5",
+   "outlet": "SDZWA Library — Jaguar diet & feeding",
+   "url": "https://ielc.libguides.com/sdzg/factsheets/jaguar/diet"
+  },
+  {
+   "id": "S6",
+   "outlet": "SDZWA Library — Jaguar characteristics",
+   "url": "https://ielc.libguides.com/sdzg/factsheets/jaguar/characteristics"
+  }
+ ],
+ "facts": [
+  {
+   "id": "F1",
+   "claim": "Jaguars weigh 100 to 250 pounds.",
+   "quotes": [
+    {
+     "source": "S1",
+     "text": "Weight : 100 to 250 pounds"
+    }
+   ],
+   "values": {
+    "weight": {
+     "kind": "measure",
+     "text": "250 pounds"
+    }
+   },
+   "evidence": "measurement"
+  },
+  {
+   "id": "F2",
+   "claim": "The green anaconda weighs up to 550 pounds, the heaviest snake in the world.",
+   "quotes": [
+    {
+     "source": "S3",
+     "text": "Weighing up to 550 pounds, the green anaconda is the heaviest and one of the largest snakes in the world"
+    }
+   ],
+   "values": {
+    "weight": {
+     "kind": "measure",
+     "text": "550 pounds"
+    }
+   },
+   "evidence": "measurement"
+  },
+  {
+   "id": "F3",
+   "claim": "Green anacondas can reach 30 feet long and 12 inches in diameter.",
+   "quotes": [
+    {
+     "source": "S2",
+     "text": "They can reach lengths of 30 feet (9 meters), diameters of 12 inches"
+    }
+   ],
+   "values": {
+    "length": {
+     "kind": "measure",
+     "text": "30 feet"
+    },
+    "diameter": {
+     "kind": "measure",
+     "text": "12 inches"
+    }
+   },
+   "evidence": "measurement"
+  },
+  {
+   "id": "F4",
+   "claim": "The jaguar has a powerful bite, more powerful than in other large cats.",
+   "quotes": [
+    {
+     "source": "S6",
+     "text": "Powerful bite; more powerful than in other large cats"
+    }
+   ],
+   "evidence": "measurement"
+  },
+  {
+   "id": "F5",
+   "claim": "Anaconda is listed among jaguar prey items.",
+   "quotes": [
+    {
+     "source": "S5",
+     "text": "Eat caiman (alligator), fish, turtles, iguana, anaconda, and birds"
+    }
+   ],
+   "evidence": "record"
+  }
+ ],
+ "title": "Jaguar vs Anaconda — Who Wins?",
+ "description": "A jaguar against a green anaconda. Nat Geo puts jaguars at 100 to 250 pounds and the green anaconda at up to 550 pounds; the Smithsonian's National Zoo says anacondas reach 30 feet and 12 inches across. San Diego Zoo Wildlife Alliance notes the jaguar's bite is more powerful than other large cats' and lists anaconda among jaguar prey. That prey record is one-way and not evidence of an adult fight. Hypothetical matchup.",
+ "hashtags": [
+  "#animals",
+  "#versus",
+  "#jaguar",
+  "#anaconda",
+  "#shorts"
+ ],
+ "bc": {
+  "a": "jaguar",
+  "b": "anaconda",
+  "winner": "a",
+  "bg": "jungle",
+  "voice": "af_bella",
+  "stats": [
+   {
+    "label": "MAX WEIGHT",
+    "a": "F1.weight",
+    "b": "F2.weight",
+    "win": "b"
+   },
+   {
+    "label": "MAX LENGTH",
+    "b": "F3.length",
+    "win": "b"
+   },
+   {
+    "label": "THICKNESS",
+    "b": "F3.diameter",
+    "win": "b"
+   }
+  ],
+  "verdict": {
+   "note": "HYPOTHETICAL · ONE-WAY PREY RECORD",
+   "note2": "ANACONDA LISTED AS JAGUAR PREY",
+   "pop1": "ON RECORD: JAGUARS EAT ANACONDAS",
+   "pop2": "BUT THE ANACONDA IS HEAVIER"
+  }
+ },
+ "notes": "Hypothetical. Verdict rests on a one-way prey record (F5, evidence=record; no counter-record in the sources checked) and is phrased as hypothetical with the weight limit stated. Fresh retry of bc002 (27u6CEWwNwA), fight-first v2 format.",
+ "format": "fight",
+ "sfx_cues": [
+  {
+   "sfx": "kenney-impact-impact-punch-heavy-000",
+   "role": "hit"
+  },
+  {
+   "sfx": "kenney-impact-impact-punch-heavy-002",
+   "role": "hit"
+  },
+  {
+   "sfx": "kenney-impact-impact-punch-heavy-004",
+   "role": "hit"
+  },
+  {
+   "sfx": "kenney-impact-impact-soft-heavy-000",
+   "role": "slam"
+  },
+  {
+   "sfx": "kenney-impact-impact-soft-heavy-002",
+   "role": "slam"
+  },
+  {
+   "sfx": "kenney-impact-impact-soft-heavy-004",
+   "role": "land"
+  },
+  {
+   "sfx": "kenney-impact-footstep-grass-000",
+   "role": "step"
+  },
+  {
+   "sfx": "kenney-impact-footstep-grass-001",
+   "role": "step"
+  },
+  {
+   "sfx": "kenney-impact-footstep-grass-002",
+   "role": "step"
+  },
+  {
+   "sfx": "kenney-impact-footstep-grass-003",
+   "role": "step"
+  }
+ ],
+ "lines": [
+  {
+   "beat": "face",
+   "text": "Jaguar vs anaconda! The anaconda: up to 550 pounds!",
+   "fact": "F2",
+   "stat": 0
+  },
+  {
+   "beat": "clash",
+   "text": "The jaguar charges in, biting harder than other big cats!",
+   "fact": "F4",
+   "shots": [
+    {
+     "scene": "charge",
+     "who": "a"
+    }
+   ]
+  },
+  {
+   "beat": "clash",
+   "text": "The anaconda rears up. It can reach 30 feet!",
+   "fact": "F3",
+   "shots": [
+    {
+     "scene": "rear",
+     "who": "b"
+    },
+    {
+     "scene": "strike",
+     "who": "b"
+    }
+   ],
+   "stat": 1
+  },
+  {
+   "beat": "clash",
+   "text": "The jaguar hits first, but the snake is 12 inches thick!",
+   "fact": "F3",
+   "shots": [
+    {
+     "scene": "impact",
+     "who": "a",
+     "tank": true
+    }
+   ],
+   "stat": 2
+  },
+  {
+   "beat": "clash",
+   "text": "BAM! The jaguar bites hard!",
+   "fact": "F4",
+   "shots": [
+    {
+     "scene": "impact",
+     "who": "a"
+    }
+   ]
+  },
+  {
+   "beat": "clash",
+   "text": "The anaconda backs off, and the jaguar holds!",
+   "fact": "F4",
+   "shots": [
+    {
+     "scene": "retreat",
+     "who": "b"
+    }
+   ]
+  },
+  {
+   "beat": "verdict",
+   "text": "Hypothetical edge: jaguar, but the anaconda is heavier.",
+   "fact": "F5"
+  },
+  {
+   "beat": "loop",
+   "text": "Round 2!",
+   "fact": "F1"
+  }
+ ]
+}
