@@ -1,10 +1,39 @@
 {
- "generated_at": "2026-11-16T11:58:46+09:00",
+ "generated_at": "2026-11-17T19:43:38+09:00",
  "channels": {
   "myeotnyeon": {
    "verdict": "keep (baseline channel; the kill rule applies to experiments)",
-   "scored": 16,
+   "scored": 19,
    "analytics_missing": 0,
+   "thirds": [
+    {
+     "feature": "category",
+     "value": "death",
+     "top_share": 0.33,
+     "bottom_share": 1.0,
+     "diff": -0.67,
+     "n_top": 3,
+     "n_bottom": 3
+    },
+    {
+     "feature": "first_frame",
+     "value": "branded_header_panel",
+     "top_share": 0.5,
+     "bottom_share": 0.17,
+     "diff": 0.33,
+     "n_top": 4,
+     "n_bottom": 6
+    },
+    {
+     "feature": "format_version",
+     "value": "v3",
+     "top_share": 0.5,
+     "bottom_share": 0.17,
+     "diff": 0.33,
+     "n_top": 4,
+     "n_bottom": 6
+    }
+   ],
    "top3": [
     {
      "video_id": "AzxfoCHwkBs",
@@ -12,10 +41,15 @@
      "engaged_share": 0.4675,
      "views_48h": 1260,
      "features": {
-      "hook": null,
-      "first_frame": null,
+      "hook": "이불 씌우고, 밟았습니다.",
+      "first_frame": "blanket",
+      "first_frame_desc": null,
+      "motion_2s": null,
       "category": null,
-      "hook_has_number": null
+      "format_version": "B1",
+      "hook_has_number": false,
+      "length_s": 31,
+      "length_bucket": "25-35s"
      }
     },
     {
@@ -24,10 +58,15 @@
      "engaged_share": 0.4587,
      "views_48h": 1175,
      "features": {
-      "hook": null,
-      "first_frame": null,
-      "category": null,
-      "hook_has_number": null
+      "hook": "이주노동자를 지게차에 묶어\n들어 올렸다",
+      "first_frame": "branded_header_panel",
+      "first_frame_desc": "지게차·묶인 노동자·운전자",
+      "motion_2s": "yes",
+      "category": "violence",
+      "format_version": "v3",
+      "hook_has_number": false,
+      "length_s": 23,
+      "length_bucket": "<25s"
      }
     },
     {
@@ -36,36 +75,34 @@
      "engaged_share": 0.4489,
      "views_48h": 1800,
      "features": {
-      "hook": null,
-      "first_frame": null,
-      "category": null,
-      "hook_has_number": null
+      "hook": "역주행 사고로 9명 사망",
+      "first_frame": "full_bleed_hero",
+      "first_frame_desc": "밤 도로·차량 빛 궤적·통제선",
+      "motion_2s": "yes",
+      "category": "death",
+      "format_version": "v52",
+      "hook_has_number": true,
+      "length_s": 30,
+      "length_bucket": "25-35s"
      }
     }
    ],
    "bottom3": [
     {
-     "video_id": "g6IHdEbtJoE",
-     "qid": "q012",
-     "engaged_share": 0.2741,
-     "views_48h": 1266,
+     "video_id": "MyOQf5l3dU4",
+     "qid": "q021",
+     "engaged_share": 0.2421,
+     "views_48h": 1012,
      "features": {
       "hook": null,
-      "first_frame": null,
+      "first_frame": "sillim",
+      "first_frame_desc": null,
+      "motion_2s": null,
       "category": null,
-      "hook_has_number": null
-     }
-    },
-    {
-     "video_id": "_AYRzLJaFLo",
-     "qid": "q008",
-     "engaged_share": 0.2435,
-     "views_48h": 1146,
-     "features": {
-      "hook": null,
-      "first_frame": null,
-      "category": null,
-      "hook_has_number": null
+      "format_version": "B2",
+      "hook_has_number": null,
+      "length_s": 34,
+      "length_bucket": "25-35s"
      }
     },
     {
@@ -74,19 +111,42 @@
      "engaged_share": 0.2209,
      "views_48h": 1041,
      "features": {
-      "hook": null,
-      "first_frame": null,
+      "hook": "훈련병 숨진 규정 위반 얼차려",
+      "first_frame": "full_bleed_hero",
+      "first_frame_desc": "빈 연병장·군부대 건물",
+      "motion_2s": "yes",
+      "category": "death",
+      "format_version": "v52",
+      "hook_has_number": false,
+      "length_s": 24,
+      "length_bucket": "<25s"
+     }
+    },
+    {
+     "video_id": "_d7_9KP5NqI",
+     "qid": "q026",
+     "engaged_share": 0.1922,
+     "views_48h": 1025,
+     "features": {
+      "hook": "딸 이름 팔아, 사기.",
+      "first_frame": "mom",
+      "first_frame_desc": null,
+      "motion_2s": null,
       "category": null,
-      "hook_has_number": null
+      "format_version": "B3",
+      "hook_has_number": false,
+      "length_s": 28,
+      "length_bucket": "25-35s"
      }
     }
    ],
-   "features": "insufficient data"
+   "features": "no separating feature"
   },
   "guessthesentence": {
    "verdict": "pending: 0/3 uploads have 48 h numbers",
    "scored": 0,
    "analytics_missing": 0,
+   "thirds": "insufficient data",
    "videos": [],
    "features": "insufficient data"
   },
@@ -94,6 +154,7 @@
    "verdict": "pending: 0/3 uploads have 48 h numbers",
    "scored": 0,
    "analytics_missing": 0,
+   "thirds": "insufficient data",
    "videos": [],
    "features": "insufficient data"
   },
@@ -101,6 +162,7 @@
    "verdict": "pending: 0/3 uploads have 48 h numbers",
    "scored": 0,
    "analytics_missing": 0,
+   "thirds": "insufficient data",
    "videos": [],
    "features": "insufficient data"
   }
