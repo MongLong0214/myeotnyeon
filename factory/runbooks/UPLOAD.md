@@ -21,6 +21,10 @@ never by you). Output: a scheduled Short and a ledger record.
    `factory/channels/registry.json`. If the guard returns `stop`, follow its message (switch identity); never bypass it.
 4. Pin the comment from `meta.txt` [고정 댓글].
 5. `python3 factory/ops/queue.py record --pkg upload/pkg/<id>_B --video <VIDEO_ID> --publish-at <ISO> --channel <key>`
+   Put the file's SHA256 in `--evidence`, then archive the exact uploaded file:
+   `.venv/bin/python factory/ops/uploader/archive.py <VIDEO_ID> upload/pkg/<id>_B/video.mp4` copies it to
+   `upload/archive/<VIDEO_ID>.mp4` (git-ignored), checks source and copy against the ledger SHA and writes
+   `archive_path`; exit 1 = nothing archived. Do this before rebuilding or overwriting the package.
 6. Readback: `python3 factory/ops/queue.py verify --channel <key>` must show the video `scheduled` at that time.
 
 ## Never do
