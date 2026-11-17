@@ -32,6 +32,25 @@ from factory.shorts.core import BF, PKG, LIB, Fail  # noqa: E402
 V = ROOT / '.venv/bin/python'
 K = ROOT / 'research/tts_kokoro/.venv/bin/python'
 MLX = ROOT / 'research/tts_bakeoff/venvs/mlx/bin/python'
+def package_locked(P, ledger=None):
+    """coordinator 11-18: a package that passed review (CTO_PASS*) or has an upload ledger entry is frozen; -> reason or ''"""
+    P = Path(P)
+    if any(P.glob('CTO_PASS*')):
+        return 'CTO-passed (' + ', '.join(x.name for x in P.glob('CTO_PASS*')) + ')'
+    lp = Path(ledger) if ledger else ROOT / 'upload/ledger.json'
+    if lp.exists():
+        rel = P.relative_to(ROOT).as_posix() if P.is_absolute() and ROOT in P.parents else P.as_posix()
+        for e in json.loads(lp.read_text()).get('entries', []):
+            if e.get('pkg') in (rel, rel.rstrip('/')) or (e.get('pkg') and Path(e['pkg']).name == P.name):
+                return f'in the upload ledger ({e.get("video_id") or e.get("state") or "entry"})'
+    return ''
+
+
+def next_version(i):
+    m = re.match(r'^(.*?)(?:v(\d))?(s?)$', i)
+    return f'{m.group(1)}v{int(m.group(2) or 1) + 1}{m.group(3)}'
+
+
 STEPS = ['schema', 'facts', 'policy', 'compile', 'tts', 'voice', 'timing', 'render', 'assemble', 'gate', 'post', 'package']
 SYN = json.loads((ROOT / 'factory/shorts/synonyms.json').read_text())
 
@@ -420,6 +439,10 @@ class Build:
         steps = STEPS[STEPS.index(start):STEPS.index(stop) + 1]
         if not self.dry and self.P.exists() and (self.P / 'video.mp4').exists() and not (self.P / 'build.json').exists():
             print(f'REFUSED: upload/pkg/{self.id}_B was made by the legacy path; never overwrite it. Use a new id (zz{self.id} for evaluation).', file=sys.stderr)
+            return 2
+        held = package_locked(self.P)
+        if not self.dry and held:
+            print(f'REFUSED: upload/pkg/{self.id}_B is {held}; a build never writes into it. Build a new version id (e.g. {next_version(self.id)}).', file=sys.stderr)
             return 2
         if start != 'schema':  # facts values are needed by later steps
             self.values = core.fact_values(self.spec)
