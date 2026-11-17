@@ -75,13 +75,13 @@ const ChoiceShot:React.FC<{c:Case}>=({c})=>{
   <Push t={t} dur={c.answer_frame-c.choice_frame} amt={.03} origin="50% 30%"><AbsoluteFill style={{transform:`scale(${1+.05*Math.max(0,...read.map(r=>f>=r-1&&f<r+12?1-Math.abs(f-r-2)/10:0))})`,transformOrigin:'50% 40%'}}>
   <GavelJudge x={290} y={930} s={1.0} impact={c.answer_frame-1}/>
   <svg width={1080} height={1920} style={{position:'absolute'}} {...S}><path d="M-20 540H600V640H-20Z" fill="#80573F"/><path d="M-20 525H600V550H-20Z" fill="#CFAB76"/><ellipse cx={GX} cy={532} rx={70} ry={14} fill="#5D3A30" strokeWidth={6}/></svg>
-  <Who look={c.defendant as never} x={830} y={930} s={1.0} expr={t<70?'concern':'scared'} talk={false} phase={1.3} eye={[eyeX,10]} pose={(r)=>{
+  <Who look={c.defendant as never} x={760} y={930} s={1.0} expr={t<70?'concern':'scared'} talk={false} phase={1.3} eye={[eyeX,10]} pose={(r)=>{
    // fidget cycle (every ~1.3 s a different big arm action) so the choice hold never reads as a still frame
    const k=Math.floor(t/40)%3,u=(t%40)/40,a=Math.sin(Math.PI*Math.min(1,u*1.25));r.hip[0]+=26*Math.sin(t*.16);r.hip[1]+=10*Math.abs(Math.sin(t*.32));
    if(k===0){r.hands=[[-40,-250],[60+40*a,-260-300*a]];r.handProps=[{pose:'relaxed'},{pose:a>.5?'open':'relaxed'}];r.head=-4*a;}
    else if(k===1){r.hands=[[-30-10*a,-250-60*a],[30+10*a,-250-60*a]];r.handProps=[{pose:a>.4?'fist':'relaxed'},{pose:a>.4?'fist':'relaxed'}];r.head=4*a;r.torso=-4*a;}
    else{r.hands=[[-60-60*a,-250-260*a],[30,-260]];r.handProps=[{pose:a>.5?'open':'relaxed'},{pose:'relaxed'}];r.head=5*a;}}}/>
-  {t>=70&&<Sweat x={900} y={290} t={t-70} s={1.1}/>}
+  {t>=70&&<Sweat x={830} y={290} t={t-70} s={1.1}/>}
   </AbsoluteFill></Push>
   <div style={{position:'absolute',left:0,top:190,width:1080,height:1}}/>
   <div style={{position:'absolute',left:0,top:0,width:1080,height:1920,transform:'translateY(170px)'}}><Cards c={c}/></div>
@@ -91,22 +91,22 @@ const AnswerJudge:React.FC<{t:number}>=({t})=>{
  const f=useCurrentFrame(),r=standing(),lift=kf(t,[[0,0],[10,0],[30,.35]]);
  r.hands=[[-85,-210],[65+60*lift,-336-110*lift]];r.elbows=[[-90,-262],[106,-330+20*lift]];r.head=.3*breathe(f,.6);r.hip[1]+=1.5*breathe(f,.2);
  r.handProps=[{pose:'relaxed'},{pose:'grip',anchor:'wrist',side:'left',rot:145-40*lift,object:<g stroke="#1E1712" strokeWidth={6} strokeLinejoin="round"><path d="M-8 10V-103H8V10Z" fill="#A17442"/><rect x={-61} y={-135} width={122} height={45} rx={6} fill="#AD7944"/><path d="M-44 -135V-90M44 -135V-90" fill="none" stroke="#D1AE78" strokeWidth={5}/></g>}];
- return <ArticulatedGuy look="judge" x={235} y={1230} scale={1.15} rig={r} expr="serious" eye={[8,1]}/>;
+ return <ArticulatedGuy look="judge" x={300} y={1230} scale={.95} rig={r} expr="serious" eye={[8,1]}/>;
 };
 const AnswerShot:React.FC<{c:Case;t:number}>=({c,t})=>{
  const zoom=1+.08*(1-Math.min(1,t/4));
  return <AbsoluteFill><CourtBackground dark/><AbsoluteFill style={{transform:`scale(${zoom})`,transformOrigin:'50% 55%'}}>
   <AnswerJudge t={t}/>
   <svg width={1080} height={1920} style={{position:'absolute'}} {...S}><path d="M20 930H570V1160H20Z" fill="#80573F"/><path d="M20 930H570V970H20Z" fill="#CFAB76"/><ellipse cx={385} cy={950} rx={85} ry={17} fill="#5D3A30" strokeWidth={7}/></svg>
-  <Who look={c.defendant as never} x={815} y={1260} s={1.08} expr={t<16?'shock':'scared'} phase={.6} eye={[-9,2]} pose={(r)=>{const b=kf(t,[[0,0],[8,1],[24,1],[40,.5]]);r.hands=[[-90-20*b,-180-120*b],[90+20*b,-180-120*b]];r.handProps=[{pose:'open'},{pose:'open'}];r.head=-6*b;r.hip[1]+=16*b;}}/>
-  {t>=6&&<Sweat x={930} y={650} t={t} s={1.1}/>}
+  <Who look={c.defendant as never} x={745} y={1260} s={.95} expr={t<16?'shock':'scared'} phase={.6} eye={[-9,2]} pose={(r)=>{const b=kf(t,[[0,0],[8,1],[24,1],[40,.5]]);r.hands=[[-90-20*b,-180-120*b],[90+20*b,-180-120*b]];r.handProps=[{pose:'open'},{pose:'open'}];r.head=-6*b;r.hip[1]+=16*b;}}/>
+  {t>=6&&<Sweat x={860} y={700} t={t} s={1}/>}
  </AbsoluteFill>{t<4&&<AbsoluteFill style={{background:'#FFF5CC',opacity:.65*(1-t/4)}}/>}</AbsoluteFill>;
 };
 // B3 result: whip-in push on the judge + gavel, the sentence pops big with a burst, then settles while the camera keeps drifting
 const AnswerB3:React.FC<{c:Case;t:number}>=({c,t})=>{
  const f=useCurrentFrame(),whip=t<6?(6-t)/6:0,pop=t<8?.55+.45*Math.min(1,t/5)+.18*Math.sin(t*1.3)*(1-t/8):1,cam=1.02+.10*Math.min(1,t/40);
  return <AbsoluteFill style={{overflow:'hidden'}}>
-  <AbsoluteFill style={{transform:`translate(${-260*whip*whip+16*Math.sin(f*.11)}px,${10*Math.sin(f*.08)}px) scale(${cam}) rotate(${-2*whip+.6*Math.sin(f*.07)}deg)`,transformOrigin:'40% 55%',filter:whip>0?`blur(${whip*6}px)`:undefined}}>
+  <AbsoluteFill style={{transform:`translate(${16*Math.sin(f*.11)}px,${10*Math.sin(f*.08)}px) scale(${cam+.06*whip*whip}) rotate(${-2*whip+.6*Math.sin(f*.07)}deg)`,transformOrigin:'40% 55%',filter:whip>0?`blur(${whip*6}px)`:undefined}}>
    <AnswerShot c={c} t={t}/>
   </AbsoluteFill>
   {t>=1&&t<10&&<svg width={1080} height={1920} style={{position:'absolute'}}><g transform={`translate(540 430) scale(${1+.15*t})`} opacity={1-t/10}>{Array.from({length:16}).map((_,k)=><path key={k} d="M0 -60L-14 -260H14Z" fill={GOLD} transform={`rotate(${k*22.5})`}/>)}</g></svg>}
