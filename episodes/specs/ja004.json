@@ -144,7 +144,7 @@
   "defendant": "driver",
   "quiz": {
     "choices": [
-      "執行猶予",
+      "罰金",
       "拘禁刑2年2か月",
       "求刑どおり"
     ],
@@ -185,7 +185,7 @@
           "scene": "act",
           "set": "train",
           "action": "sneak",
-          "cam": "push",
+          "cam": "close",
           "who": "driver"
         }
       ]
@@ -208,7 +208,7 @@
           "scene": "act",
           "set": "traindoor",
           "action": "flinch",
-          "cam": "close",
+          "cam": "wide",
           "who": "passenger"
         }
       ]
@@ -222,10 +222,11 @@
         {
           "scene": "act",
           "set": "train",
-          "action": "threat",
-          "cam": "dutch",
-          "who": "driver",
-          "other": "passenger"
+          "action": "give",
+          "cam": "wide",
+          "who": "passenger",
+          "other": "driver",
+          "item": "none"
         },
         {
           "scene": "act",
@@ -246,7 +247,7 @@
           "scene": "act",
           "set": "traindoor",
           "action": "sneak",
-          "cam": "wide",
+          "cam": "low",
           "who": "driver"
         },
         {
