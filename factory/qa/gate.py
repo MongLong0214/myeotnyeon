@@ -177,7 +177,7 @@ class Decoder:
             cue_at[int(c['start'] * fps):int(c['end'] * fps)] = k
         luma, sat, moved, diff, lag2, sig, cuts_d, hist = [], [], [], [], [], [], [], []
         spike, pf1, pf2 = [], None, None
-        glyph_box, glyph_edge, faces, skin_sub = [], [], {}, {}
+        glyph_box, glyph_edge, faces, skin_sub, glyph_hook = [], [], {}, {}, []
         prev = prev2 = None
         sheet, sheet_files, n = None, [], 0
         font = ImageFont.truetype(FONT, 18)
@@ -219,6 +219,9 @@ class Decoder:
                                   int(np.percentile(ys, 99)) + 1, int(len(xs))])
             else:
                 glyph_box.append(None)
+            # hook zone only: glyph_box is the union of ALL outlined text, hook letters down to the subtitle, so a head between them counted as covered
+            hy, hx = np.nonzero(gm[:int(AH * 0.55)])
+            glyph_hook.append([int(np.percentile(hx, 1)), int(np.percentile(hy, 1)), int(np.percentile(hx, 99)) + 1, int(np.percentile(hy, 99)) + 1, len(hx)] if len(hx) > 40 else None)
             border = np.concatenate([gm[:3].ravel(), gm[-3:].ravel(), gm[:, :3].ravel(), gm[:, -3:].ravel()])
             glyph_edge.append(int(border.sum()))
             k = cue_at[n] if n < len(cue_at) else -1
@@ -255,7 +258,7 @@ class Decoder:
         self.moved, self.diff, self.lag2 = np.array(moved), np.array(diff), np.array(lag2)
         self.spike = np.array(spike + [0.0] * (n - len(spike)))
         self.sig, self.hist = np.stack(sig), np.stack(hist)
-        self.glyph_box, self.glyph_edge, self.faces, self.skin_sub = glyph_box, glyph_edge, faces, skin_sub
+        self.glyph_box, self.glyph_edge, self.faces, self.skin_sub, self.glyph_hook = glyph_box, glyph_edge, faces, skin_sub, glyph_hook
         self.sheet_files = sheet_files
         return self
 
@@ -525,14 +528,31 @@ class Gate:
                         crop.append((f, [x, y, x + w, y + h]))
                 elif x <= 1 or y <= 1 or x + w >= W - 1:
                     crop.append((f, [x, y, x + w, y + h]))
-                if f < 3 * fps:
-                    ob = d.glyph_box[f] if f < n else None
-                    if ob and ob[1] < AH * 0.7:
-                        bx0, by0, bx1, by1 = ob[:4]
-                        ix = max(0, min(x + w, bx1) - max(x, bx0))
-                        iy = max(0, min(y + h, by1) - max(y, by0))
-                        if ix * iy > 0.12 * w * h:
-                            hook.append((f, [x, y, x + w, y + h], ob[:4]))
+        # hook-over-face: render-time head boxes when the build gave them (--head-boxes). The vision detectors (YuNet, imgutils) drew near-full-frame
+        # boxes over the title, card and caption and fired on every package (11-17/18), so they answer only when there are no render-time boxes,
+        # and the item says so.
+        rt = getattr(self, 'rt_heads', None)
+        hsrc = 'render-time head boxes' if rt is not None else src + ' (fallback: no render-time head boxes)'
+        hk_faces = {f: [[b[0] * sx, b[1] * sy, (b[2] - b[0]) * sx, (b[3] - b[1]) * sy, 1.0] for b in bs] for f, bs in rt.items()} if rt is not None else faces
+        rtt = getattr(self, 'rt_text', None)
+        use_rt_text = rt is not None and rtt is not None
+        if use_rt_text:
+            hsrc = 'render-time head and text boxes'
+        elif rt is not None:
+            hsrc += ' vs glyph mask (no render-time text boxes: eye whites and props can read as text)'
+        for f, boxes in sorted(hk_faces.items()):
+            if f >= 3 * fps:
+                continue
+            obs = [[v * sx if i % 2 == 0 else v * sy for i, v in enumerate(b[:4])] for b in rtt.get(f, [])] if use_rt_text else ([d.glyph_hook[f][:4]] if f < n and d.glyph_hook[f] else [])
+            for x, y, w, h, s_ in boxes:
+                if w < 6 or h < 6:
+                    continue
+                for bx0, by0, bx1, by1 in obs:
+                    ix = max(0, min(x + w, bx1) - max(x, bx0))
+                    iy = max(0, min(y + h, by1) - max(y, by0))
+                    if ix * iy > 0.12 * w * h:
+                        hook.append((f, [x, y, x + w, y + h], [bx0, by0, bx1, by1]))
+                        break
 
         def spans(hits, gap=6):
             out = []
@@ -553,7 +573,7 @@ class Gate:
         self.item('P-crop', 'face_cut_by_frame_edge', ('FAIL' if faces_rt else 'REVIEW') if cr else 'PASS',
                   f'{len(cr)} spans with a face cut by the frame edge ({src})', cr)
         hk = ev(spans(hook), 'H-hookface')
-        self.item('P-hook', 'hook_text_over_face', 'FAIL' if hk else 'PASS', f'{len(hk)} spans in the first 3 s where outlined text covers a face ({src})', hk)
+        self.item('P-hook', 'hook_text_over_face', 'FAIL' if hk else 'PASS', f'{len(hk)} spans in the first 3 s where outlined text covers a face ({hsrc})', hk)
         # subtitle over hands/skin (body): glyph box with skin-coloured background
         sk = [(f, [], []) for f, v in sorted(d.skin_sub.items()) if v > self.a.skin_frac]
         sks = ev(spans(sk), 'H-subskin')
@@ -740,7 +760,7 @@ class Gate:
                     if ix * iy > 0:
                         over.append(dict(frame=f, text=t, subtitle=b[4], box=[x0, y0, x1, y1]))
                 if f < 3 * fps:
-                    for hb in self.vis_heads(f):
+                    for hb in self.hook_heads(f):
                         fx0, fy0, fx1, fy1 = hb
                         ix = max(0, min(x1, fx1) - max(x0, fx0))
                         iy = max(0, min(y1, fy1) - max(y0, fy0))
@@ -771,7 +791,12 @@ class Gate:
                   f'{len(small)} lines < {self.a.ocr_min_px}px@1080, {len(over)} on-screen texts under the subtitle', bad)
         ev(hook, 'O5_hook_face')
         self.item('P-hook', 'hook_text_over_face_ocr', 'FAIL' if hook else 'PASS',
-                  f'{len(hook)} first-3s text boxes covering a detected head (imgutils heads)', hook)
+                  f'{len(hook)} first-3s text boxes covering a head ({"render-time head boxes" if getattr(self, "rt_heads", None) is not None else "fallback imgutils heads: no render-time head boxes"})', hook)
+
+    def hook_heads(self, f):
+        """heads for the hook-over-face checks, source px: render-time boxes when given, else the imgutils face part"""
+        rt = getattr(self, 'rt_heads', None)
+        return [list(b[:4]) for b in rt.get(f, [])] if rt is not None else self.vis_heads(f)
 
     def vis_heads(self, f):
         """Face part of imgutils head boxes (lower 65 %), source pixels."""
@@ -1092,6 +1117,10 @@ def main(argv=None):
     ap.add_argument('--script', nargs='*')
     ap.add_argument('--text-measure')
     ap.add_argument('--face-measure')
+    ap.add_argument('--text-boxes', help='render-time hook/title text boxes {frame: [[x0,y0,x1,y1],...]} in source px; with --head-boxes the hook-over-face item '
+                    'uses these instead of the glyph mask (which also reads the characters\' outlined eye whites as text)')
+    ap.add_argument('--head-boxes', help='render-time head boxes {frame: [[x0,y0,x1,y1],...]} in source px (quiz head_boxes.json; BC [data-head] disks): '
+                    'the hook-over-face items use them, the vision detectors only when this is missing')
     ap.add_argument('--voice')
     ap.add_argument('--facts')
     ap.add_argument('--titles', nargs='*')
@@ -1148,6 +1177,8 @@ def main(argv=None):
     g.subtitles(cues)
     g.timing(cues)
     g.frames(d)
+    g.rt_text = {int(f): v for f, v in json.loads(Path(a.text_boxes).read_text()).items()} if a.text_boxes else None
+    g.rt_heads = {int(f): v for f, v in json.loads(Path(a.head_boxes).read_text()).items()} if a.head_boxes else None
     g.vision(d, cues)
     g.ocr_checks(d, cues)
     g.subtitle_boxes(d, cues, tm)
