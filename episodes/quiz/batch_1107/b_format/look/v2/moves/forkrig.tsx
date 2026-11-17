@@ -17,8 +17,8 @@ export const Atm:React.FC<{w?:number;h?:number}>=({w=230,h=340})=><g>
 export const Fork:React.FC<{fx:number;fy:number;spin:number}>=({fx,fy,spin})=><g transform={`translate(${fx} ${GROUND})`}>
  <path d="M-230 -30V-170H-110L-70 -210H126V-30Z" fill="#E8B53A" strokeWidth={9}/>
  <path d="M-230 -170H-150V-90H-230Z" fill="#B88A24" strokeWidth={7}/>
- <path d="M-226 -210V-540M126 -210V-540" strokeWidth={10}/><path d="M-240 -540H140" strokeWidth={14}/>
- <path d="M134 -40V-540M176 -40V-540" strokeWidth={9}/>
+ <path d="M-226 -210V-610M126 -210V-610" strokeWidth={10}/><path d="M-240 -610H140" strokeWidth={14}/>
+ <path d="M134 -40V-610M176 -40V-610" strokeWidth={9}/>
  <path d={`M176 ${-fy-70}H216V${-fy+30}H176Z`} fill="#6A6E74" strokeWidth={7}/>
  <path d={`M216 ${-fy-8}H436V${-fy+16}H216Z`} fill="#8A8E94" strokeWidth={8}/>
  {[[60,0,70],[-140,6,52]].map(([x,y,r],i)=><g key={i} transform={`translate(${x} ${y-r})`}><circle r={r} fill="#16181C" strokeWidth={8}/><circle r={r*.45} fill="#9AA0A8" strokeWidth={5}/><path d={`M0 0l${r*.4*Math.cos(spin)} ${r*.4*Math.sin(spin)}`} strokeWidth={5}/></g>)}
