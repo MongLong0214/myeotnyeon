@@ -83,5 +83,42 @@ class AssetGaps(unittest.TestCase):
         self.assertTrue(any(e.startswith('assets: stage') for e in E))
 
 
+class LocaleLeak(unittest.TestCase):
+    """en006 (EN channel) shipped Korean shop signs, a Korean courtroom door and the SFX word 철컥; ja004 had the 제417호 법정 door. The OCR rows are the
+    packages' own gate/vision/probe.jsonl rows (only the rows that read Hangul; en001 = its first rows)."""
+    ROWS = json.loads((FX / 'ocr_probe_rows.json').read_text())
+
+    def probe(self, name):
+        import tempfile
+        d = Path(tempfile.mkdtemp())
+        (d / 'gate/vision').mkdir(parents=True)
+        (d / 'gate/vision/probe.jsonl').write_text('\n'.join(json.dumps(r, ensure_ascii=False) for r in self.ROWS[name]))
+        return d
+
+    def test_en006_signage_fails(self):
+        hg = post.hangul_ocr(self.probe('en006'))
+        self.assertTrue(any('떡볶이' in t or '최신폰' in t for _, t, _ in hg))
+
+    def test_ja004_courtroom_door_fails(self):
+        self.assertTrue(any('법정' in t for _, t, _ in post.hangul_ocr(self.probe('ja004'))))
+
+    def test_clean_en001_passes(self):
+        self.assertEqual(post.hangul_ocr(self.probe('en001')), [])
+
+    def test_korean_model_misreading_kana_is_not_hangul(self):   # ja001, ja003: confidence <= 0.69 or a single syllable
+        self.assertEqual(post.hangul_ocr(self.probe('ja003')), [])
+        self.assertEqual(post.hangul_ocr(self.probe('ja001')), [])
+
+    def test_spec_check_finds_declared_korean_sfx(self):
+        case = {'locale': 'en', 'stage': 'speed', 'utterances': [{'shots': [{'s': 'act', 'set': 'street', 'action': 'arrest'}]}]}
+        self.assertTrue(any('철컥' in e for e in core.locale_leak_errors(case)))
+        self.assertEqual(core.locale_leak_errors({**case, 'locale': 'ko'}), [])
+
+    def test_spec_check_finds_hangul_in_a_non_ko_line(self):
+        s = copy.deepcopy(spec('q056'))
+        s['locale'] = 'en'
+        self.assertTrue(core.locale_leak_errors(s))
+
+
 if __name__ == '__main__':
     unittest.main()
