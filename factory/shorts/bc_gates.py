@@ -23,7 +23,10 @@ from factory.shorts.core import BC_DIR, LIB
 S = 4                                   # mask px -> canvas px
 W, H = 1080, 1920
 CAPTION_BAND = (30, 1330, 1050, 1500)   # Film.tsx Caption: left 30, top 1330, width 1020, height 170
-MARGIN = 24                             # impact text keeps this far from subjects, cards, captions (coordinator 11-17)
+MARGIN = 24                             # impact text keeps this far from the caption band only (CTO 11-17: 24 px from subjects was miscalibrated:
+TEXT_MIN_FRAMES = 3                     # a one- or two-frame touch from the shake is not a layout defect (bc006v2 BAM! f345)
+CARD_SETTLE = 12                        # bc006v2 BAM! sits above the elephant without covering it). Subjects and stat cards: any overlap fails.
+# stat card entry: frames after it appears before it must sit inside the frame (the spring overshoots the width for ~10 frames)
 # Limits calibrated 11-17 on the known-good bc008 / bc009v2 (beat medians >= 0.076, opening per-animal 0.068) and the bad bc002v2 sheet
 # (opening 0.032 / 0.057 per animal, beats 0.054): box area share of the 1080x1920 frame.
 BEAT_BOX_MIN, OPEN_BOX_MIN, OPEN_FRAMES = 0.065, 0.060, 30
@@ -136,23 +139,46 @@ def head_overlap_errors(heads, exempt=frozenset(), limit=HEAD_OVERLAP_MAX, run=H
 
 def impact_text_errors(words, boxes, cards, margin=MARGIN, exempt=frozenset()):
     """words: {frame: [[x0,y0,x1,y1,text], ...]}; boxes: per-frame animal boxes; cards: {frame: [[x0,y0,x1,y1], ...]}.
-    A word whose glyph box, grown by `margin`, touches a subject box, a stat card or the caption band fails."""
+    Fails when a word's glyph box overlaps a subject box or a stat card by more than 0 px, or comes within `margin` px of the caption band."""
     out = {}
     for f, ws in words.items():
         f = int(f)
         for w in ws:
-            g = (w[0] - margin, w[1] - margin, w[2] + margin, w[3] + margin)
+            over = lambda r, m=0: min(w[2] + m, r[2]) > max(w[0] - m, r[0]) and min(w[3] + m, r[3]) > max(w[1] - m, r[1])  # noqa: E731
             hits = []
-            hit = lambda r: min(g[2], r[2]) > max(g[0], r[0]) and min(g[3], r[3]) > max(g[1], r[1])  # noqa: E731
             if f < len(boxes):
-                hits += [f'animal {s}' for s, b in boxes[f].items() if (s, f) not in exempt and hit(b)]
-            hits += ['stat card' for k in (cards.get(str(f)) or cards.get(f) or []) if hit(k)]
-            if hit(CAPTION_BAND):
+                hits += [f'animal {s}' for s, b in boxes[f].items() if (s, f) not in exempt and over(b)]
+            hits += ['stat card' for k in (cards.get(str(f)) or cards.get(f) or []) if over(k)]
+            if over(CAPTION_BAND, margin):
                 hits.append('caption band')
             if hits:
                 out.setdefault((w[4], tuple(hits)), []).append(f)
-    return [f'"{t}" frames {fs[0]}-{fs[-1]} ({len(fs)}): within {margin} px of {", ".join(h)} -> move the word (Film.tsx wordY) or shorten it'
-            for (t, h), fs in out.items()]
+    return [f'"{t}" frames {fs[0]}-{fs[-1]} ({len(fs)}): overlaps {", ".join(h)} (caption band: within {margin} px) -> move the word (Film.tsx wordY) or shorten it'
+            for (t, h), fs in out.items() if len(fs) >= TEXT_MIN_FRAMES]
+
+
+def card_in_frame_errors(cards, settle=CARD_SETTLE):
+    """cards: {frame: [[x0,y0,x1,y1], ...]}. After a stat card has been on screen `settle` frames (entry spring done), its box must lie inside the
+    1080x1920 frame; a card that stays cut off (header clipped at the top edge) fails. Frames before that are the entry animation."""
+    fr = sorted(int(f) for f, v in cards.items() if v)
+    start, prev, bad = None, None, []
+    for f in fr:
+        if prev is None or f != prev + 1:
+            start = f
+        if f - start >= settle:
+            for b in cards.get(str(f)) or cards.get(f) or []:
+                d = max(-b[0], -b[1], b[2] - W, b[3] - H)
+                if d > 0:
+                    bad.append((f, d))
+        prev = f
+    spans, cur = [], []
+    for f, d in bad:
+        if cur and f == cur[-1][0] + 1:
+            cur.append((f, d))
+        else:
+            cur = [(f, d)]
+            spans.append(cur)
+    return [f'stat card cut off by the frame edge ({max(d for _, d in s)} px) on frames {s[0][0]}-{s[-1][0]}, after its {settle}-frame entry' for s in spans]
 
 
 # ---------------------------------------------------------------- asset coverage at spec validation
