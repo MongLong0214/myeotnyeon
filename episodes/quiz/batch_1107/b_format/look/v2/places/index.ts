@@ -3,7 +3,9 @@
 import type {SetDef} from '../Kit3';
 import {place as place_saltfarm} from './saltfarm';
 import {place as place_storehouse} from './storehouse';
+import {place as place_train} from './train';
 export const PLACES:Record<string,SetDef>={
  saltfarm:place_saltfarm,
  storehouse:place_storehouse,
+ train:place_train,
 };

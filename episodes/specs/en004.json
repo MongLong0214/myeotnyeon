@@ -1,0 +1,280 @@
+{
+  "spec_version": 1,
+  "id": "en004",
+  "locale": "en",
+  "variant": "B3",
+  "channel": "guessthesentence",
+  "case": {
+    "category": "traffic",
+    "grave": false,
+    "deaths": 0,
+    "victim_minor": false,
+    "sexual_offence": false,
+    "court": "District Court",
+    "instance": "first_instance",
+    "finality": "appeal_unknown",
+    "verdict_date": "2026-11-04",
+    "sentence_fact": "F1"
+  },
+  "sources": [
+    {
+      "id": "S1",
+      "outlet": "New York Post",
+      "url": "https://nypost.com/2026/11/04/us-news/colorado-criminal-zakary-hirschfield-sentenced-to-five-years-in-prison-for-100-mph-high-speed-chase",
+      "published": "2026-11-04"
+    },
+    {
+      "id": "S2",
+      "outlet": "Fox News",
+      "url": "https://www.foxnews.com/us/repeat-offender-leads-deputies-100-mph-chase-hiding-under-porch-underwear"
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "claim": "Hirschfield was sentenced to five years in prison for felony eluding after a January chase in Douglas County, Colorado.",
+      "quotes": [
+        {
+          "source": "S1",
+          "text": "was sentenced to five years in prison for the multi-town pursuit in Colorado’s Douglas County"
+        },
+        {
+          "source": "S2",
+          "text": "received a five-year prison term after pleading guilty to felony eluding"
+        }
+      ],
+      "values": {
+        "term": {
+          "kind": "duration",
+          "text": "five years in prison"
+        }
+      }
+    },
+    {
+      "id": "F3",
+      "claim": "During a traffic stop he drove at the deputy, who had to jump out of the way.",
+      "quotes": [
+        {
+          "source": "S2",
+          "text": "Hirschfield suddenly accelerated toward the deputy, forcing the deputy to jump out of the way"
+        },
+        {
+          "source": "S1",
+          "text": "nearly hitting the Douglas County deputy who had pulled him over"
+        }
+      ]
+    },
+    {
+      "id": "F4",
+      "claim": "He drove through traffic across medians at speeds over 100 mph and crashed.",
+      "quotes": [
+        {
+          "source": "S2",
+          "text": "speeds exceeding 100 mph"
+        },
+        {
+          "source": "S1",
+          "text": "crossing over the median and hitting 100 mph"
+        }
+      ],
+      "values": {
+        "speed": {
+          "kind": "count",
+          "text": "100 mph"
+        }
+      }
+    },
+    {
+      "id": "F5",
+      "claim": "He abandoned his passenger and the wrecked vehicle and ran.",
+      "quotes": [
+        {
+          "source": "S2",
+          "text": "she repeatedly begged him to stop. Instead, he abandoned her and the wrecked vehicle and ran"
+        }
+      ]
+    },
+    {
+      "id": "F7",
+      "claim": "Deputies tracked him with a K9 team and drones and found him hiding under a porch in his underwear.",
+      "quotes": [
+        {
+          "source": "S1",
+          "text": "tracked down by cops, a K9 team and drones where he was found hiding under a porch wearing nothing but his underwear"
+        },
+        {
+          "source": "S2",
+          "text": "deputies found Hirschfield beneath a porch, wearing only his underwear"
+        }
+      ]
+    },
+    {
+      "id": "F9",
+      "claim": "The district attorney said he should have been locked up before he ever hit the gas.",
+      "quotes": [
+        {
+          "source": "S2",
+          "text": "Hirschfield should have been locked up before he ever hit the gas"
+        }
+      ]
+    }
+  ],
+  "title": "Colorado 100 MPH Chase: What Sentence?",
+  "description": "Zakary Hirschfield sped off from a traffic stop and nearly hit a deputy. He topped 100 mph, crossed medians and crashed. He left his passenger behind and ran. Deputies tracked him with a K9 team and drones and found him hiding under a porch in his underwear. He pleaded guilty to felony eluding.",
+  "hashtags": [
+    "#truecrime",
+    "#court",
+    "#sentencing",
+    "#colorado",
+    "#shorts"
+  ],
+  "cover": "100 MPH CHASE\nHow long?",
+  "hook": [
+    "Hid under a porch",
+    "IN HIS UNDERWEAR"
+  ],
+  "stage": "speed",
+  "defendant": "hoodie",
+  "quiz": {
+    "choices": [
+      "Probation and a fine",
+      "18 months in jail",
+      "5 years in prison"
+    ],
+    "answer": 2
+  },
+  "lines": [
+    {
+      "beat": "open",
+      "text": "He drove his car at a deputy.",
+      "fact": "F3",
+      "shots": [
+        {
+          "scene": "act",
+          "set": "road",
+          "action": "drive",
+          "cam": "close",
+          "who": "hoodie"
+        }
+      ]
+    },
+    {
+      "beat": "hook",
+      "text": "How long did he get for the car chase?",
+      "fact": "F1",
+      "actor": "hoodie",
+      "shots": [
+        {
+          "scene": "act",
+          "set": "road",
+          "action": "drive",
+          "cam": "close",
+          "who": "hoodie"
+        }
+      ]
+    },
+    {
+      "beat": "guess",
+      "text": "Over 100 mph in his car, down the street,",
+      "fact": "F4",
+      "actor": "hoodie",
+      "shots": [
+        {
+          "scene": "act",
+          "set": "road",
+          "action": "drive",
+          "cam": "close",
+          "who": "hoodie"
+        },
+        {
+          "scene": "act",
+          "set": "street",
+          "action": "walk",
+          "cam": "push",
+          "who": "hoodie"
+        }
+      ]
+    },
+    {
+      "beat": "twist",
+      "text": "he crashed his car on the street and left his passenger.",
+      "fact": "F5",
+      "actor": "hoodie",
+      "shots": [
+        {
+          "scene": "act",
+          "set": "road",
+          "action": "drive",
+          "cam": "close",
+          "who": "hoodie"
+        },
+        {
+          "scene": "act",
+          "set": "street",
+          "action": "walk",
+          "cam": "low",
+          "who": "hoodie"
+        }
+      ]
+    },
+    {
+      "beat": "fact",
+      "text": "Police, drones and a K9 team tracked him on the street.",
+      "fact": "F7",
+      "actor": "hoodie",
+      "shots": [
+        {
+          "scene": "act",
+          "set": "street",
+          "action": "sneak",
+          "cam": "pov",
+          "who": "hoodie"
+        },
+        {
+          "scene": "act",
+          "set": "street",
+          "action": "arrest",
+          "cam": "close",
+          "who": "hoodie",
+          "other": "cop"
+        }
+      ]
+    },
+    {
+      "beat": "fact",
+      "text": "The DA said he should have been locked up.",
+      "fact": "F9",
+      "actor": "hoodie",
+      "shots": [
+        {
+          "scene": "act",
+          "set": "court",
+          "action": "plead",
+          "cam": "push",
+          "who": "hoodie"
+        }
+      ]
+    },
+    {
+      "beat": "answer2",
+      "text": "The sentence was 5 years in prison.",
+      "fact": "F1",
+      "actor": "hoodie",
+      "shots": [
+        {
+          "scene": "act",
+          "set": "court",
+          "action": "sentence",
+          "cam": "snap",
+          "who": "hoodie"
+        }
+      ]
+    },
+    {
+      "beat": "loop",
+      "text": "And it started with a car",
+      "fact": "F3"
+    }
+  ],
+  "pops": []
+}

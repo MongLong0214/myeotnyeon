@@ -263,6 +263,7 @@
     "shots",
     "cash",
     "speed",
+    "train",
     "like",
     "voucher",
     "bank",
@@ -1025,7 +1026,8 @@
          "cell",
          "gate",
          "saltfarm",
-         "storehouse"
+         "storehouse",
+         "train"
         ]
        },
        "action": {
@@ -1056,6 +1058,9 @@
          "flinchr",
          "wanderl",
          "wanderr",
+        "threat",
+        "forklift",
+        "forkload",
          "windowin",
          "ignore",
          "drag",

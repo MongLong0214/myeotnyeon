@@ -6,9 +6,21 @@ import React from 'react';
 import {useCurrentFrame} from 'remotion';
 import {S,INK,PAPER,GOLD} from '../Kit';
 import {BlurSvg} from './BLook';
+import {LocaleCtx} from '../i18n';
 type P=[number,number];
-const T:React.FC<{x:number;y:number;s:number;fill?:string;children:string;anchor?:'middle'|'start'|'end';font?:string;rot?:number}>=({x,y,s,fill=INK,children,anchor='middle',font='Quiet Sans',rot=0})=>
- <text x={x} y={y} fontSize={s} fill={fill} stroke="none" fontFamily={font} fontWeight={800} textAnchor={anchor} transform={rot?`rotate(${rot} ${x} ${y})`:undefined}>{children}</text>;
+// Signage in the channel language (EN/JP videos must show no Hangul): every sign string is written once in Korean and looked up by locale.
+export const SIGN:Record<string,{en:string;ja:string}>={
+ '제417호 법정':{en:'COURT 417',ja:'第417法廷'},'정숙':{en:'QUIET',ja:'静粛'},'재판장':{en:'JUDGE',ja:'裁判長'},
+ '공소장 · 사건 2023고합':{en:'INDICTMENT · CASE 2023',ja:'起訴状 · 事件 2023'},'증거기록 3권':{en:'EVIDENCE · 3 VOLS',ja:'証拠記録 3巻'},
+ '골목분식':{en:'DINER',ja:'食堂'},'새봄약국':{en:'PHARMACY',ja:'薬局'},'모두폰':{en:'PHONES',ja:'携帯'},
+ '떡볶이':{en:'NOODLES',ja:'麺'},'순대':{en:'SOUP',ja:'汁'},'약':{en:'Rx',ja:'薬'},'할인':{en:'SALE',ja:'セール'},'최신폰':{en:'NEW',ja:'新型'},'공짜':{en:'FREE',ja:'無料'},
+ '오늘의':{en:'TODAY',ja:'本日の'},'메뉴':{en:'MENU',ja:'定食'},'임대 문의':{en:'FOR RENT',ja:'空き店舗'},'3번':{en:'#3',ja:'3番'},'11월':{en:'NOV',ja:'11月'},
+ '수용자':{en:'INMATE',ja:'収容者'},'준수사항':{en:'RULES',ja:'遵守事項'},'철컥':{en:'CLICK',ja:'ガチャ'},'철컹':{en:'CLANG',ja:'ガシャン'}};
+export const SignText:React.FC<{k:string}>=({k})=><>{sign(React.useContext(LocaleCtx),k)}</>;
+export const sign=(L:'ko'|'en'|'ja',ko:string)=>L==='ko'?ko:(SIGN[ko]?.[L]??ko);
+const T:React.FC<{x:number;y:number;s:number;fill?:string;children:string;anchor?:'middle'|'start'|'end';font?:string;rot?:number}>=({x,y,s,fill=INK,children,anchor='middle',font='Quiet Sans',rot=0})=>{
+ const L=React.useContext(LocaleCtx),txt=sign(L,children),k=L==='en'&&txt.length>7?Math.max(.6,7/txt.length):1;
+ return <text x={x} y={y} fontSize={s*k} fill={fill} stroke="none" fontFamily={font} fontWeight={800} textAnchor={anchor} transform={rot?`rotate(${rot} ${x} ${y})`:undefined}>{txt}</text>;};
 const box=(x:number,y:number,w:number,h:number)=>`M${x} ${y}h${w}v${h}h${-w}Z`;
 const SVG:React.FC<{children:React.ReactNode;style?:React.CSSProperties}>=({children,style})=><BlurSvg style={style} svgProps={S as any}>{children}</BlurSvg>;
 

@@ -3,6 +3,7 @@
 // (character looks), item (the prop in play) and an optional label. library.json "kit" lists every part with the words
 // a line must contain to use it (violence, driving, drinking, arrest... only when the line or its fact says so).
 // Geometry: actors stand with feet at y 1600-1660 and scale <= 1.3, so heads stay above the subtitle band (y 1192-1342).
+import {SignText} from '../Sets';
 import React from 'react';
 import {AbsoluteFill,useCurrentFrame} from 'remotion';
 import {type} from '../../CourtDynamic';
@@ -123,7 +124,7 @@ export const ACTIONS:Record<string,ActionFn>={
   return {actors:[o],front:<Counter x={560} y={1500} item="none" show={false}/>,hits:[],focus:[560,1000],key:at(c,.5)};},
  arrest:(c)=>{const k=at(c,.45),a=base(c.A,330,c.light,{s:1.05,expr:ff=>ff-c.t0<k?'concern':'shock',take:[{at:c.t0+k,from:'concern',amt:1.2}],eye:[20,0],pose:(r,ff)=>{const s=ff-c.t0,h=kf(s,[[k,0],[k+8,1]]);r.hands=[[-78+40*h,-118+10*h],[78-40*h,-118+10*h]];r.torso+=-6*h;r.head+=-8*h;r.hideHands=[h>.8,h>.8];}}),
   b=base(c.B==='hoodie'?'cop':c.B,900,c.light,{s:1.05,expr:'serious',seed:5,eye:[-20,0],walk:{x0:900,v:-6,from:c.t0,to:c.t0+k,cycle:18},pose:(r,ff)=>{const s=ff-c.t0,h=kf(s,[[k-4,0],[k,1]]);r.hands=[[-78-150*h,-118-120*h],[78,-118]];r.handProps=[hand(0,h>.5?'fist':'relaxed'),hand(1,'relaxed')];}});
-  return {actors:[a,b],hits:[[c.t0+k,10]],focus:[600,1150],key:k,pair:[330,640],over:c.tt>=k+8?<div style={{...type,position:'absolute',left:40,top:1450,width:1000,fontSize:90,color:PAPER,WebkitTextStroke:`10px ${INK}`,paintOrder:'stroke fill',zIndex:22}}>철컥</div>:undefined};},
+  return {actors:[a,b],hits:[[c.t0+k,10]],focus:[600,1150],key:k,pair:[330,640],over:c.tt>=k+8?<div style={{...type,position:'absolute',left:40,top:1450,width:1000,fontSize:90,color:PAPER,WebkitTextStroke:`10px ${INK}`,paintOrder:'stroke fill',zIndex:22}}><SignText k="철컥"/></div>:undefined};},
  plead:(c)=>{const o=base(c.A,540,c.light,{s:1.25,y:1620,expr:'concern',eye:[0,8],breath:1.6,pose:(r)=>{r.hands=[[-30,-160],[30,-160]];r.handProps=[hand(0,'relaxed'),hand(1,'relaxed')];r.head=-6;r.torso=-2;}});
   return {actors:[o],front:<SV><path d="M180 1440H900V1510H180Z" fill="#8A6A4E" strokeWidth={8}/><path d="M220 1510V1920M860 1510V1920" strokeWidth={14}/></SV>,hits:[],focus:[540,1050],key:at(c,.5)};},
  sentence:(c)=>{const k=at(c,.45),GAV=<g stroke={INK} strokeWidth={5}><rect x={-8} y={-10} width={16} height={110} fill="#8A5A2A"/><rect x={-60} y={-50} width={120} height={46} rx={10} fill="#6A3E1E"/></g>;
@@ -133,7 +134,7 @@ export const ACTIONS:Record<string,ActionFn>={
    over:tx>0&&c.text?<div style={{...type,position:'absolute',left:40,top:470,width:1000,zIndex:22,transform:`scale(${tx})`,transformOrigin:'50% 70%'}}><div style={{fontSize:Math.min(200,Math.floor(1180/Math.max(1,c.text.length))),color:'#FFE14D',WebkitTextStroke:`18px ${INK}`,paintOrder:'stroke fill'}}>{c.text}</div></div>:undefined};},
  jailed:(c)=>{const k=at(c,.35),sl=kf(c.tt,[[0,0],[k,1]]),o=base(c.A,540,c.light,{s:1.25,y:1620,expr:'tired',eye:[0,6],breath:1.6,pose:(r)=>{r.hands=[[-70,-120],[70,-120]];r.handProps=[hand(0,'relaxed'),hand(1,'relaxed')];r.head=-5;}});
   return {actors:[o],front:<ForeBars xs={[180,360,540,720,900].map(x=>x-1100*(1-sl))}/>,hits:[[c.t0+k,20]],focus:[540,1050],key:k,
-   over:c.tt>=k&&c.tt<k+8?<div style={{...type,position:'absolute',left:40,top:260,width:1000,fontSize:120,color:'#E8EEF0',WebkitTextStroke:`13px ${INK}`,paintOrder:'stroke fill',zIndex:22}}>철컹</div>:undefined};},
+   over:c.tt>=k&&c.tt<k+8?<div style={{...type,position:'absolute',left:40,top:260,width:1000,fontSize:120,color:'#E8EEF0',WebkitTextStroke:`13px ${INK}`,paintOrder:'stroke fill',zIndex:22}}><SignText k="철컹"/></div>:undefined};},
 };
 
 // ================= cameras =================

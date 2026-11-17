@@ -1,0 +1,290 @@
+{
+  "spec_version": 1,
+  "id": "en005",
+  "locale": "en",
+  "variant": "B3",
+  "channel": "guessthesentence",
+  "case": {
+    "category": "drugs",
+    "grave": false,
+    "deaths": 0,
+    "victim_minor": false,
+    "sexual_offence": false,
+    "court": "Federal Court",
+    "instance": "first_instance",
+    "finality": "appeal_unknown",
+    "verdict_date": "2026-11-05",
+    "sentence_fact": "F1"
+  },
+  "sources": [
+    {
+      "id": "S1",
+      "outlet": "KTLA",
+      "url": "https://ktla.com/news/local-news/castaic-jail-heroin-pringles-smuggling",
+      "published": "2026-11-05"
+    },
+    {
+      "id": "S2",
+      "outlet": "Los Angeles Times",
+      "url": "https://www.latimes.com/california/story/2026-11-06/ex-l-a-county-deputy-who-smuggled-heroin-into-jail-in-pringles-cans-sentenced-to-prison",
+      "published": "2026-11-06"
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "claim": "Former deputy Michael Meiser was sentenced to 67 months in federal prison for trying to bring heroin into a jail.",
+      "quotes": [
+        {
+          "source": "S1",
+          "text": "was sentenced to 67 months in federal prison after admitting that he tried to bring the drugs into a jail"
+        },
+        {
+          "source": "S2",
+          "text": "sentenced 40-year-old Michael Meiser to 67 months in federal prison"
+        }
+      ],
+      "values": {
+        "term": {
+          "kind": "duration",
+          "text": "67 months"
+        }
+      }
+    },
+    {
+      "id": "F2",
+      "claim": "At a gas station he took a grocery bag with 2 Pringles cans of heroin and 2 envelopes of cash.",
+      "quotes": [
+        {
+          "source": "S1",
+          "text": "a plastic grocery bag containing two Pringles cans loaded with approximately 511 grams (1.1 pounds) of heroin"
+        },
+        {
+          "source": "S1",
+          "text": "two envelopes holding a total of $15,000 in cash"
+        }
+      ],
+      "values": {
+        "weight": {
+          "kind": "count",
+          "text": "1.1 pounds"
+        }
+      }
+    },
+    {
+      "id": "F3",
+      "claim": "He put the bag into a backpack that also held his loaded handgun.",
+      "quotes": [
+        {
+          "source": "S1",
+          "text": "put it into a green backpack which also contained his loaded handgun"
+        }
+      ]
+    },
+    {
+      "id": "F4",
+      "claim": "He hid the bag with the Pringles cans beneath computer towers in a car trunk.",
+      "quotes": [
+        {
+          "source": "S1",
+          "text": "hid the grocery bag containing the two Pringles cans beneath computer towers in the car’s trunk"
+        }
+      ]
+    },
+    {
+      "id": "F5",
+      "claim": "Investigators stopped him as he drove out and found the backpack with cash and the gun.",
+      "quotes": [
+        {
+          "source": "S1",
+          "text": "they were stopped by LASD investigators"
+        },
+        {
+          "source": "S1",
+          "text": "found the backpack with $15,000 in cash, the loaded handgun"
+        }
+      ],
+      "values": {
+        "cash": {
+          "kind": "count",
+          "text": "$15,000"
+        }
+      }
+    }
+  ],
+  "title": "Deputy's Pringles Heroin: What Sentence?",
+  "description": "Former Los Angeles County deputy Michael Meiser took a grocery bag with two Pringles cans of heroin at a gas station. He put it in a backpack with his loaded handgun and hid it under computer towers in a car trunk. Investigators stopped him as he left the jail. He pleaded guilty and was sentenced in federal court.",
+  "hashtags": [
+    "#truecrime",
+    "#court",
+    "#sentencing",
+    "#losangeles",
+    "#shorts"
+  ],
+  "cover": "PRINGLES CANS\nof heroin",
+  "hook": [
+    "Heroin in Pringles",
+    "A JAIL DEPUTY"
+  ],
+  "stage": "kick",
+  "defendant": "driver",
+  "quiz": {
+    "choices": [
+      "18 months",
+      "67 months in prison",
+      "10 years"
+    ],
+    "answer": 1
+  },
+  "lines": [
+    {
+      "beat": "open",
+      "text": "A deputy took heroin and cash in a parking lot.",
+      "fact": "F2",
+      "shots": [
+        {
+          "scene": "act",
+          "set": "street",
+          "action": "grab",
+          "cam": "snap",
+          "who": "driver",
+          "item": "cash"
+        },
+        {
+          "scene": "act",
+          "set": "street",
+          "action": "walk",
+          "cam": "wide",
+          "who": "driver"
+        }
+      ]
+    },
+    {
+      "beat": "hook",
+      "text": "How long did he get?",
+      "fact": "F1",
+      "actor": "driver",
+      "shots": [
+        {
+          "scene": "act",
+          "set": "street",
+          "action": "sneak",
+          "cam": "pov",
+          "who": "driver"
+        }
+      ]
+    },
+    {
+      "beat": "guess",
+      "text": "He packed the bag with his gun in a parking lot,",
+      "fact": "F3",
+      "actor": "driver",
+      "shots": [
+        {
+          "scene": "act",
+          "set": "street",
+          "action": "grab",
+          "cam": "close",
+          "who": "driver",
+          "item": "bag"
+        },
+        {
+          "scene": "act",
+          "set": "street",
+          "action": "walk",
+          "cam": "wide",
+          "who": "driver"
+        }
+      ]
+    },
+    {
+      "beat": "twist",
+      "text": "then hid the cans in a car trunk in the parking lot.",
+      "fact": "F4",
+      "actor": "driver",
+      "shots": [
+        {
+          "scene": "act",
+          "set": "road",
+          "action": "sneak",
+          "cam": "low",
+          "who": "driver"
+        },
+        {
+          "scene": "act",
+          "set": "street",
+          "action": "walk",
+          "cam": "dutch",
+          "who": "driver"
+        }
+      ]
+    },
+    {
+      "beat": "fact",
+      "text": "Police stopped his car as he left the jail parking lot.",
+      "fact": "F5",
+      "actor": "driver",
+      "shots": [
+        {
+          "scene": "act",
+          "set": "road",
+          "action": "drive",
+          "cam": "wide",
+          "who": "driver"
+        },
+        {
+          "scene": "act",
+          "set": "street",
+          "action": "arrest",
+          "cam": "snap",
+          "who": "driver",
+          "other": "cop"
+        }
+      ]
+    },
+    {
+      "beat": "fact",
+      "text": "In the parking lot they found $15,000 and the gun.",
+      "fact": "F5",
+      "actor": "driver",
+      "shots": [
+        {
+          "scene": "act",
+          "set": "street",
+          "action": "grab",
+          "cam": "close",
+          "who": "driver",
+          "item": "cash"
+        },
+        {
+          "scene": "act",
+          "set": "street",
+          "action": "walk",
+          "cam": "wide",
+          "who": "driver"
+        }
+      ]
+    },
+    {
+      "beat": "answer2",
+      "text": "He got 67 months in prison.",
+      "fact": "F1",
+      "actor": "driver",
+      "shots": [
+        {
+          "scene": "act",
+          "set": "court",
+          "action": "sentence",
+          "cam": "snap",
+          "who": "driver"
+        }
+      ]
+    },
+    {
+      "beat": "loop",
+      "text": "It started with 2 Pringles cans",
+      "fact": "F2"
+    }
+  ],
+  "pops": []
+}

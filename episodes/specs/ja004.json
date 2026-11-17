@@ -1,0 +1,311 @@
+{
+  "spec_version": 1,
+  "id": "ja004",
+  "locale": "ja",
+  "variant": "B3",
+  "channel": "nannenderu",
+  "case": {
+    "category": "assault",
+    "grave": false,
+    "deaths": 0,
+    "victim_minor": false,
+    "sexual_offence": false,
+    "court": "高知地裁",
+    "instance": "first_instance",
+    "finality": "appeal_unknown",
+    "verdict_date": "2026-11-17",
+    "sentence_fact": "F1"
+  },
+  "sources": [
+    {
+      "id": "S1",
+      "outlet": "テレビ高知",
+      "url": "https://news.yahoo.co.jp/articles/b8c09e945774863883e157f22eeac51f68de261b",
+      "published": "2026-11-17"
+    },
+    {
+      "id": "S2",
+      "outlet": "高知さんさんテレビ",
+      "url": "https://news.yahoo.co.jp/articles/c4340683bd9511e01917e4d4b225d3e1af06698e",
+      "published": "2026-11-17"
+    },
+    {
+      "id": "S3",
+      "outlet": "RKC高知放送",
+      "url": "https://news.yahoo.co.jp/articles/35f0b05b0b189d90506d59df27a3f63c3764edb0",
+      "published": "2026-11-17"
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "claim": "高知地裁は男に拘禁刑2年2か月の実刑判決を言い渡した。",
+      "quotes": [
+        {
+          "source": "S1",
+          "text": "「拘禁刑2年2か月」の実刑判決"
+        },
+        {
+          "source": "S3",
+          "text": "拘禁刑2年2か月の実刑判決を言い渡しました"
+        }
+      ],
+      "values": {
+        "term": {
+          "kind": "duration",
+          "text": "拘禁刑2年2か月"
+        }
+      }
+    },
+    {
+      "id": "F2",
+      "claim": "男は特急の車内で「俺はナイフを持ってるんやぞ」と言いながら乗客の頬に刃物を押し当てて脅した。",
+      "quotes": [
+        {
+          "source": "S1",
+          "text": "「俺はナイフを持ってるんやぞ」などと言いながら乗客の顔に刃物を押し当て脅した"
+        },
+        {
+          "source": "S3",
+          "text": "「俺はナイフを持ってるんやぞ」と脅した"
+        }
+      ]
+    },
+    {
+      "id": "F3",
+      "claim": "ナイフを取り上げようとした車掌が全治2週間のけがをした。",
+      "quotes": [
+        {
+          "source": "S1",
+          "text": "全治2週間ほどのけがをさせた"
+        },
+        {
+          "source": "S2",
+          "text": "ナイフを取り上げようとした車掌の左手に全治2週間のけが"
+        }
+      ]
+    },
+    {
+      "id": "F4",
+      "claim": "判決は、大量に飲酒し、トイレのドアが開かなかったことなどに理不尽に立腹したと指摘した。",
+      "quotes": [
+        {
+          "source": "S2",
+          "text": "大量の飲酒をし、トイレのドアが開かなかったことなどについて理不尽に立腹した"
+        }
+      ]
+    },
+    {
+      "id": "F5",
+      "claim": "検察は拘禁刑3年6か月を求刑した。",
+      "quotes": [
+        {
+          "source": "S1",
+          "text": "「拘禁刑3年6か月」を求刑"
+        },
+        {
+          "source": "S3",
+          "text": "検察側の拘禁刑3年6か月の求刑"
+        }
+      ],
+      "values": {
+        "ask": {
+          "kind": "duration",
+          "text": "拘禁刑3年6か月"
+        }
+      }
+    },
+    {
+      "id": "F6",
+      "claim": "判決は累犯の前科があり常習性が認められるとした。",
+      "quotes": [
+        {
+          "source": "S2",
+          "text": "累犯の前科があり常習性が認められる"
+        }
+      ]
+    }
+  ],
+  "title": "走る特急でナイフ、男への判決は？",
+  "description": "特急の車内で飲酒した男が、乗客の頬にナイフの刃を押し当てて脅し、取り上げようとした車掌に全治2週間のけがをさせました。高知地裁の判決は、検察の求刑より短い実刑でした。",
+  "hashtags": [
+    "#判決",
+    "#裁判",
+    "#特急",
+    "#何年出る",
+    "#shorts"
+  ],
+  "cover": "特急でナイフ\n判決は？",
+  "hook": [
+    "走る特急で",
+    "ナイフ"
+  ],
+  "stage": "train",
+  "defendant": "driver",
+  "quiz": {
+    "choices": [
+      "執行猶予付き",
+      "拘禁刑2年2か月",
+      "拘禁刑3年6か月"
+    ],
+    "answer": 1,
+    "answer_text": "拘禁刑2年2か月の実刑"
+  },
+  "lines": [
+    {
+      "beat": "open",
+      "text": "飲酒した男が、特急の車内で乗客を脅した。",
+      "fact": "F2",
+      "shots": [
+        {
+          "scene": "act",
+          "set": "train",
+          "action": "drink",
+          "cam": "close",
+          "who": "driver",
+          "item": "glass"
+        },
+        {
+          "scene": "act",
+          "set": "train",
+          "action": "threat",
+          "cam": "push",
+          "who": "driver",
+          "other": "passenger"
+        }
+      ]
+    },
+    {
+      "beat": "hook",
+      "text": "この男、何年出た？",
+      "fact": "F1",
+      "actor": "driver",
+      "shots": [
+        {
+          "scene": "act",
+          "set": "train",
+          "action": "sneak",
+          "cam": "push",
+          "who": "driver"
+        },
+        {
+          "scene": "act",
+          "set": "court",
+          "action": "plead",
+          "cam": "low",
+          "who": "driver"
+        }
+      ]
+    },
+    {
+      "beat": "guess",
+      "text": "「俺はナイフを持ってるんやぞ」と、頬に刃物を。",
+      "fact": "F2",
+      "actor": "driver",
+      "shots": [
+        {
+          "scene": "act",
+          "set": "train",
+          "action": "threat",
+          "cam": "low",
+          "who": "driver",
+          "other": "passenger"
+        },
+        {
+          "scene": "act",
+          "set": "train",
+          "action": "flinch",
+          "cam": "close",
+          "who": "passenger"
+        }
+      ]
+    },
+    {
+      "beat": "twist",
+      "text": "取り上げようとした車掌は、全治2週間。",
+      "fact": "F3",
+      "actor": "driver",
+      "shots": [
+        {
+          "scene": "act",
+          "set": "train",
+          "action": "threat",
+          "cam": "dutch",
+          "who": "driver",
+          "other": "passenger"
+        },
+        {
+          "scene": "act",
+          "set": "train",
+          "action": "flinch",
+          "cam": "wide",
+          "who": "passenger"
+        }
+      ]
+    },
+    {
+      "beat": "fact",
+      "text": "トイレのドアが開かず、理不尽に立腹しました。",
+      "fact": "F4",
+      "actor": "driver",
+      "shots": [
+        {
+          "scene": "act",
+          "set": "train",
+          "action": "sneak",
+          "cam": "wide",
+          "who": "driver"
+        },
+        {
+          "scene": "act",
+          "set": "train",
+          "action": "drink",
+          "cam": "low",
+          "who": "driver",
+          "item": "glass"
+        }
+      ]
+    },
+    {
+      "beat": "fact",
+      "text": "累犯の前科もありました。",
+      "fact": "F6",
+      "actor": "driver",
+      "shots": [
+        {
+          "scene": "stamp",
+          "label": "前科",
+          "stamp": "累犯"
+        }
+      ]
+    },
+    {
+      "beat": "answer2",
+      "text": "判決は、拘禁刑2年2か月の実刑。",
+      "fact": "F1",
+      "actor": "driver",
+      "shots": [
+        {
+          "scene": "act",
+          "set": "court",
+          "action": "sentence",
+          "cam": "snap",
+          "who": "driver"
+        },
+        {
+          "scene": "act",
+          "set": "cell",
+          "action": "jailed",
+          "cam": "push",
+          "who": "driver"
+        }
+      ]
+    },
+    {
+      "beat": "loop",
+      "text": "あの日、特急の車内で、",
+      "fact": "F2"
+    }
+  ],
+  "pops": []
+}

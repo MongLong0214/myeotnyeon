@@ -1,0 +1,262 @@
+{
+  "spec_version": 1,
+  "id": "en006",
+  "locale": "en",
+  "variant": "B3",
+  "channel": "guessthesentence",
+  "case": {
+    "category": "theft",
+    "grave": true,
+    "deaths": 0,
+    "victim_minor": false,
+    "sexual_offence": false,
+    "court": "Federal Court",
+    "instance": "first_instance",
+    "finality": "appeal_unknown",
+    "verdict_date": "2026-11-05",
+    "sentence_fact": "F1"
+  },
+  "sources": [
+    {
+      "id": "S1",
+      "outlet": "CBS2 Iowa",
+      "url": "https://cbs2iowa.com/news/local/gilbertville-man-sentenced-after-cedar-falls-atm-theft-and-chase",
+      "published": "2026-11-05"
+    },
+    {
+      "id": "S2",
+      "outlet": "KCRG",
+      "url": "https://www.kyoutv.com/2026/11/06/gilbertville-man-sentenced-using-forklift-steal-cedar-falls-atm/",
+      "published": "2026-11-06"
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "claim": "John Bennett was sentenced to more than four years in federal prison (a 51-month sentence).",
+      "quotes": [
+        {
+          "source": "S1",
+          "text": "received a 51-month sentence Nov. 5"
+        },
+        {
+          "source": "S2",
+          "text": "sentenced Thursday to more than four years in federal prison"
+        }
+      ],
+      "values": {
+        "term": {
+          "kind": "duration",
+          "text": "four years in federal prison"
+        }
+      }
+    },
+    {
+      "id": "F4",
+      "claim": "He took a forklift from a construction site and tried to remove an ATM from a credit union, but it tipped over. He then used the forklift to steal an ATM from a second credit union.",
+      "quotes": [
+        {
+          "source": "S1",
+          "text": "took a forklift from a Cedar Falls construction site"
+        },
+        {
+          "source": "S1",
+          "text": "but it tipped over"
+        },
+        {
+          "source": "S1",
+          "text": "used the forklift to steal an ATM"
+        }
+      ]
+    },
+    {
+      "id": "F5",
+      "claim": "He loaded the ATM into the stolen pickup and officers chased him for about 46 miles at up to 100 mph.",
+      "quotes": [
+        {
+          "source": "S1",
+          "text": "loaded the ATM into the stolen pickup and drove away"
+        },
+        {
+          "source": "S1",
+          "text": "reaching speeds of up to 100 mph"
+        }
+      ],
+      "values": {
+        "speed": {
+          "kind": "count",
+          "text": "100 mph"
+        }
+      }
+    },
+    {
+      "id": "F7",
+      "claim": "The chase ended when the truck, which had lost its tires, stopped moving.",
+      "quotes": [
+        {
+          "source": "S1",
+          "text": "The pursuit ended when the truck, which had lost its tires"
+        }
+      ]
+    },
+    {
+      "id": "F9",
+      "claim": "He has a prior federal conviction for credit union burglary and larceny.",
+      "quotes": [
+        {
+          "source": "S1",
+          "text": "a prior federal conviction for credit union burglary and larceny"
+        }
+      ]
+    }
+  ],
+  "title": "Forklift ATM Heist: What Sentence?",
+  "description": "John Bennett stole a pickup and a forklift from a construction site. He tried to lift an ATM out of a credit union and it tipped over, so he used the forklift to steal an ATM from a second credit union. He loaded it into the pickup and led officers on a high-speed chase. He pleaded guilty to credit union larceny and was sentenced in federal court.",
+  "hashtags": [
+    "#truecrime",
+    "#court",
+    "#sentencing",
+    "#iowa",
+    "#shorts"
+  ],
+  "cover": "FORKLIFT ATM\nHEIST",
+  "hook": [
+    "Forklift vs ATM",
+    "STREET HEIST"
+  ],
+  "stage": "cash",
+  "defendant": "driver",
+  "quiz": {
+    "choices": [
+      "Over 4 yrs in prison",
+      "18 months",
+      "10 years"
+    ],
+    "answer": 0
+  },
+  "lines": [
+    {
+      "beat": "open",
+      "text": "He stole an ATM with a forklift.",
+      "fact": "F4",
+      "shots": [
+        {
+          "scene": "act",
+          "set": "street",
+          "action": "forklift",
+          "cam": "snap",
+          "who": "driver"
+        }
+      ]
+    },
+    {
+      "beat": "hook",
+      "text": "How long did he get?",
+      "fact": "F4",
+      "actor": "driver",
+      "shots": [
+        {
+          "scene": "act",
+          "set": "street",
+          "action": "forkload",
+          "cam": "wide",
+          "who": "driver"
+        }
+      ]
+    },
+    {
+      "beat": "guess",
+      "text": "The first ATM tipped over, so he tried a second.",
+      "fact": "F4",
+      "actor": "driver",
+      "shots": [
+        {
+          "scene": "act",
+          "set": "street",
+          "action": "forklift",
+          "cam": "low",
+          "who": "driver"
+        },
+        {
+          "scene": "act",
+          "set": "street",
+          "action": "forkload",
+          "cam": "push",
+          "who": "driver"
+        }
+      ]
+    },
+    {
+      "beat": "twist",
+      "text": "He loaded it up and tried to drive off at 100 mph.",
+      "fact": "F5",
+      "actor": "driver",
+      "shots": [
+        {
+          "scene": "act",
+          "set": "street",
+          "action": "forkload",
+          "cam": "dutch",
+          "who": "driver"
+        },
+        {
+          "scene": "act",
+          "set": "road",
+          "action": "drive",
+          "cam": "push",
+          "who": "driver"
+        }
+      ]
+    },
+    {
+      "beat": "fact",
+      "text": "Police ended it when his truck stopped.",
+      "fact": "F7",
+      "actor": "driver",
+      "shots": [
+        {
+          "scene": "act",
+          "set": "street",
+          "action": "arrest",
+          "cam": "snap",
+          "who": "driver",
+          "other": "cop"
+        }
+      ]
+    },
+    {
+      "beat": "fact",
+      "text": "He had a prior larceny conviction.",
+      "fact": "F9",
+      "actor": "driver",
+      "shots": [
+        {
+          "scene": "stamp",
+          "label": "PRIOR",
+          "stamp": "larceny"
+        }
+      ]
+    },
+    {
+      "beat": "answer2",
+      "text": "He got over 4 years in prison.",
+      "fact": "F1",
+      "actor": "driver",
+      "shots": [
+        {
+          "scene": "act",
+          "set": "court",
+          "action": "sentence",
+          "cam": "snap",
+          "who": "driver"
+        }
+      ]
+    },
+    {
+      "beat": "loop",
+      "text": "It began with an ATM and a forklift",
+      "fact": "F4"
+    }
+  ],
+  "pops": []
+}
