@@ -230,13 +230,13 @@
           "scene": "act",
           "set": "train",
           "action": "argue",
-          "cam": "push",
+          "cam": "wide",
           "who": "driver",
           "other": "passenger"
         },
         {
           "scene": "act",
-          "set": "train",
+          "set": "traindoor",
           "action": "flinch",
           "cam": "wide",
           "who": "passenger"
