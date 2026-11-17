@@ -196,7 +196,7 @@
           "scene": "act",
           "set": "plaza",
           "action": "sneak",
-          "cam": "dutch",
+          "cam": "wide",
           "who": "driver"
         },
         {
