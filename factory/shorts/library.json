@@ -263,6 +263,11 @@
    ],
    "about": "night expressway, a car streaks past, speedometer pinned"
   },
+  "atm": {
+   "chars": [],
+   "tags": ["atm", "theft"],
+   "about": "street: a forklift with a silhouette driver slides its forks under an ATM, lifts it and tips it over (dust)"
+  },
   "train": {
    "chars": [],
    "tags": ["train", "drunk", "assault"],
@@ -602,6 +607,11 @@
    "ko": ["열차", "기차", "전동차"],
    "en": ["train"],
    "ja": ["特急", "列車", "電車", "車内"]
+  },
+  "atm": {
+   "ko": ["ATM", "현금인출기"],
+   "en": ["ATM", "forklift"],
+   "ja": ["ATM", "現金自動預払機"]
   },
   "salt": {
    "ko": [
@@ -1498,6 +1508,10 @@
      "labor"
     ],
     "about": "inside the salt shed: plank walls, salt sacks, roof beam, bright door gap"
+   },
+   "plaza": {
+    "tags": ["atm"],
+    "about": "plain paved forecourt in front of a bank-style building, no signs"
    },
    "train": {
     "tags": ["train"],
