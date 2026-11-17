@@ -120,5 +120,19 @@ class LocaleLeak(unittest.TestCase):
         self.assertTrue(core.locale_leak_errors(s))
 
 
+class HookBoxes(unittest.TestCase):
+    CASE = {'locale': 'en', 'hook_text': ['Forklift vs ATM', 'ATM HEIST'], 'utterances': [{'from_frame': 0, 'dur': 60}]}   # en006 (11-18)
+
+    def test_hook_block_is_the_text_not_the_union_down_to_the_subtitle(self):
+        b = post.hook_text_boxes(self.CASE)
+        box = b['10'][0]
+        self.assertEqual(sorted(b, key=int)[0], '0')
+        self.assertEqual(box[:3], [60, 150, 1020])
+        self.assertLess(box[3], 500)   # the glyph-mask union of en006 f29 ran from y 217 to 1004 and swallowed the driver's head
+
+    def test_hook_in_s_delays_the_block(self):
+        self.assertEqual(min(int(f) for f in post.hook_text_boxes({**self.CASE, 'hook_in_s': 0.5})), 15)
+
+
 if __name__ == '__main__':
     unittest.main()
