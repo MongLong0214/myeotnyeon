@@ -47,6 +47,22 @@ class ScoringTests(unittest.TestCase):
         self.assertEqual(r['retention'], {'25': 0.82, '50': 0.55, '75': 0.41})
         self.assertEqual((r['features']['first_frame'], r['features']['category'], r['features']['hook_has_number']), ('story', 'other', True))
 
+    def test_old_schema_spec_and_features_json_fill_features(self):
+        f = self.m.spec_features(dict(kind='blanket', variant='B1', lines=[dict(shown='이불 씌우고, 밟았습니다.')]),
+                                 dict(topics=['death', 'violence'], local_video='upload/v52_q016.mp4',
+                                      hook_first_2s=dict(format='full_bleed_hero', picture='밤 도로', motion='hero zoom/pulse')))
+        self.assertEqual((f['hook'], f['first_frame'], f['category'], f['format_version'], f['motion_2s']),
+                         ('이불 씌우고, 밟았습니다.', 'full_bleed_hero', 'death', 'B1', 'yes'))
+        self.assertEqual(self.m.length_bucket(29.7), '25-35s')
+
+    def test_thirds_names_the_most_separating_features(self):
+        ok = [row('a', i, 0.6 - i * 0.01, scene='story', cat='fraud') for i in range(3)] + \
+             [row('a', 5 + i, 0.4 - i * 0.01, scene='story', cat='fraud') for i in range(3)] + \
+             [row('a', 10 + i, 0.2 - i * 0.01, scene='poster', cat='fraud') for i in range(3)]
+        got = self.m.thirds_diff(ok)
+        self.assertEqual((got[0]['feature'], got[0]['value'], got[0]['diff']), ('first_frame', 'poster', -1.0))
+        self.assertEqual(self.m.thirds_diff(ok[:5]), 'insufficient data')
+
     def test_missing_analytics_keeps_public_views_and_invents_nothing(self):
         r = self.m.score_row(FIX['entry'], None, None, dict(views=1500, length_s=30), self.m.spec_features(None), NOW)
         self.assertEqual((r['analytics'], r['views_public'], r['views_48h'], r['engaged_share'], r['retention']), ('missing', 1500, None, None, None))

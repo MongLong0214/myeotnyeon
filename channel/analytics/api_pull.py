@@ -18,6 +18,24 @@ p=f'channel/analytics/daily/api_{end}.json'
 import os; os.makedirs('channel/analytics/daily',exist_ok=True); json.dump(out,open(p,'w'),ensure_ascii=False,indent=1); print(p)
 for k,v in out.items(): print(k, 'ERR '+v['error'] if 'error' in v else f"rows={len(v.get('rows',[]))} cols={[c['name'] for c in v.get('columnHeaders',[])]}")
 
+# Brand channels: the same per-video pull with each channel's own token (keychain ...oauth_refresh_token.<key>); no token -> skipped.
+import importlib.util
+_s=importlib.util.spec_from_file_location('factory_ops_queue','factory/ops/queue.py'); _q=importlib.util.module_from_spec(_s); _s.loader.exec_module(_q)
+for key in _q.registry():
+    if key=='myeotnyeon': continue
+    try:
+        cr=_q.credentials(key)
+        if not cr: print(key,'no token; run channel/analytics/reauth.sh',key); continue
+        y=build('youtubeAnalytics','v2',credentials=cr,cache_discovery=False)
+        def qq(**kw):
+            try: return y.reports().query(ids='channel==MINE',startDate=start,endDate=end,**kw).execute()
+            except Exception as e: return {'error':str(e)[:300]}
+        o={'per_video':qq(metrics='views,estimatedMinutesWatched,averageViewDuration,averageViewPercentage,likes,comments,shares',dimensions='video',sort='-views',maxResults=50),
+           'shorts_swipe':qq(metrics='views,engagedViews',dimensions='video',sort='-views',maxResults=50)}  # swiped = views - engagedViews
+        pk=f'channel/analytics/daily/api_{end}_{key}.json'; json.dump(o,open(pk,'w'),ensure_ascii=False,indent=1)
+        print(pk,{k:('ERR' if 'error' in v else len(v.get('rows',[]))) for k,v in o.items()})
+    except Exception as e: print(key,'pull failed:',type(e).__name__)
+
 # After the pull: score videos that passed 48 h and rewrite factory/ops/learned.json (a failure here never fails the pull).
 try: subprocess.run([sys.executable,'factory/ops/learn.py','run'],timeout=900)
 except Exception as e: print('learn step failed:',type(e).__name__)

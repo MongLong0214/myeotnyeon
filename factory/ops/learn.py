@@ -27,7 +27,7 @@ LEARNED = Path(os.environ.get('FACTORY_LEARNED', HERE / 'learned.json'))
 KST = dt.timezone(dt.timedelta(hours=9))
 PACIFIC = dt.timezone(dt.timedelta(hours=-8))
 LAG_H = 48  # YouTube Analytics lags 1-2 days: score a video only 48 h + LAG_H after publishing
-FEATURES = ('first_frame', 'category', 'hook_has_number')
+FEATURES = ('first_frame', 'category', 'hook_has_number', 'motion_2s', 'format_version', 'length_bucket')
 MIN_SIDE = 3
 SEPARATION = 0.6  # a value counts when its share on one side exceeds the other side's by at least this
 MIN_VIEWS = 100  # below this the engaged share is noise (a 1-view video reads 100%): not ranked
@@ -64,16 +64,42 @@ def find_spec(qid):
     return None
 
 
-def spec_features(spec):
-    """Hook text, first-frame type (scene of the first shot), topic category. None where the spec lacks it."""
-    if not spec:
-        return dict(hook=None, first_frame=None, category=None, hook_has_number=None)
+def analytics_features(qid):
+    """Hand-measured features of the first 15 videos (channel/analytics/features.json; spec files do not exist for them)."""
+    for v in (read_json(ROOT / 'channel/analytics/features.json') or {}).get('videos', []):
+        if v.get('qid') == qid:
+            return v
+    return None
+
+
+def spec_features(spec, old=None):
+    """hook (first caption), first_frame (type), first_frame_desc, motion_2s, category, format_version, hook_has_number.
+    Sources, first hit wins: the episode spec (new schema: hook, case.category, first shot scene; old schema: lines[0].shown,
+    kind, variant), then features.json (`old`). None where no source has it."""
+    spec, old = spec or {}, old or {}
+    h2 = old.get('hook_first_2s') or {}
     hook = spec.get('hook')
     hook = ' / '.join(hook) if isinstance(hook, list) else hook
-    shots = next((ln.get('shots') for ln in spec.get('lines', []) if ln.get('shots')), None) or []
-    return dict(hook=hook, first_frame=(shots[0].get('scene') if shots else None),
-                category=(spec.get('case') or {}).get('category'),
+    lines = spec.get('lines') or []
+    hook = hook or (lines[0].get('shown') if lines else None) or h2.get('headline')
+    shots = next((ln.get('shots') for ln in lines if ln.get('shots')), None) or []
+    first_frame = (shots[0].get('scene') if shots else None) or h2.get('format') or spec.get('kind')
+    motion = h2.get('motion')
+    build = re.match(r'v\d+', Path(old.get('local_video') or '').name)
+    topics = old.get('topics') or []
+    return dict(hook=hook, first_frame=first_frame, first_frame_desc=h2.get('picture'),
+                motion_2s=None if motion is None else ('no' if re.search(r'static|none', motion, re.I) else 'yes'),
+                category=(spec.get('case') or {}).get('category') or (topics[0] if topics else None),
+                format_version=spec.get('variant') or (build[0] if build else None),
                 hook_has_number=bool(re.search(r'\d', hook)) if hook else None)
+
+
+def length_bucket(length_s):
+    return None if length_s is None else ('<25s' if length_s < 25 else '25-35s' if length_s <= 35 else '>35s')
+
+
+def episode_features(qid, length_s=None):
+    return dict(spec_features(find_spec(qid), analytics_features(qid)), length_s=length_s, length_bucket=length_bucket(length_s))
 
 
 def duration_s(iso):
@@ -145,10 +171,33 @@ def _brief(r):
                 features=r['features'])
 
 
+def thirds_diff(ok, top_n=3):
+    """Top third vs bottom third by engaged share (ok sorted best first): the top_n feature values whose share differs most.
+    Needs >= MIN_SIDE videos with the feature known on each side."""
+    k = len(ok) // 3
+    top, bot = ok[:k], ok[-k:] if k else []
+    out = []
+    for f in FEATURES:
+        t = [r['features'].get(f) for r in top if r['features'].get(f) is not None]
+        b = [r['features'].get(f) for r in bot if r['features'].get(f) is not None]
+        if len(t) < MIN_SIDE or len(b) < MIN_SIDE:
+            continue
+        for v in sorted(set(t) | set(b), key=str):
+            d = t.count(v) / len(t) - b.count(v) / len(b)
+            out.append(dict(feature=f, value=v, top_share=round(t.count(v) / len(t), 2), bottom_share=round(b.count(v) / len(b), 2),
+                            diff=round(d, 2), n_top=len(t), n_bottom=len(b)))
+    best = {}
+    for x in out:  # one entry per feature: its most separating value
+        if x['feature'] not in best or abs(x['diff']) > abs(best[x['feature']]['diff']):
+            best[x['feature']] = x
+    return sorted(best.values(), key=lambda x: -abs(x['diff']))[:top_n] or INSUFFICIENT
+
+
 def channel_block(rows, verdict):
     ok = sorted((r for r in rows if r.get('analytics') == 'ok' and r['views_48h'] >= MIN_VIEWS),
                 key=lambda r: (-r['engaged_share'], -r['views_48h']))
     blk = dict(verdict=verdict, scored=len(ok), analytics_missing=sum(r.get('analytics') != 'ok' for r in rows))
+    blk['thirds'] = thirds_diff(ok)
     if len(ok) < 2 * MIN_SIDE:
         return dict(blk, videos=[_brief(r) for r in ok], features=INSUFFICIENT)
     top, bottom = ok[:MIN_SIDE], ok[-MIN_SIDE:]
@@ -229,7 +278,7 @@ def _fetch_channel(q, key, entries, now):
                     ret = ya.reports().query(metrics='audienceWatchRatio', dimensions='elapsedVideoTimeRatio', **kw).execute().get('rows')
             except Exception as ex:  # expired token, quota: leave analytics missing, retry next run
                 print(f"{key} {e['video_id']}: analytics failed ({type(ex).__name__})")
-        rows.append(score_row(e, stats, ret, pub.get(e['video_id']), spec_features(find_spec(e.get('qid') or '')), now))
+        rows.append(score_row(e, stats, ret, pub.get(e['video_id']), episode_features(e.get('qid') or '', (pub.get(e['video_id']) or {}).get('length_s')), now))
     return rows
 
 
@@ -253,7 +302,11 @@ def score(now=None):
 def build(now=None):
     now = now or dt.datetime.now(KST)
     q = queue_mod()
-    data = build_learned((read_json(SCORES) or {}).get('rows', []), q.registry(), q.load_json(q.REGISTRY)['experiment_kill_rule'], now)
+    rows = (read_json(SCORES) or {}).get('rows', [])
+    for r in rows:  # specs and features.json may appear after a video was scored: refresh from them on every build
+        r['features'] = episode_features(r.get('qid') or '', r.get('length_s'))
+    write_json(SCORES, dict(rows=rows))
+    data = build_learned(rows, q.registry(), q.load_json(q.REGISTRY)['experiment_kill_rule'], now)
     write_json(LEARNED, data)
     for k, b in data['channels'].items():
         print(f"{k}: scored={b['scored']} verdict={b['verdict']} features={b['features'] if isinstance(b['features'], str) else 'found'}")

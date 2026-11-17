@@ -9,10 +9,15 @@
    "views_public": 1233,
    "length_s": 40,
    "features": {
-    "hook": null,
-    "first_frame": null,
-    "category": null,
-    "hook_has_number": null
+    "hook": "'싸움 각서' 쓰고 몸싸움\n1명 사망",
+    "first_frame": "branded_header_panel",
+    "first_frame_desc": "사무실 두 인물·각서",
+    "motion_2s": "yes",
+    "category": "death",
+    "format_version": "v3",
+    "hook_has_number": true,
+    "length_s": 40,
+    "length_bucket": ">35s"
    },
    "analytics": "ok",
    "views_48h": 1224,
@@ -35,10 +40,15 @@
    "views_public": 1218,
    "length_s": 35,
    "features": {
-    "hook": null,
-    "first_frame": null,
-    "category": null,
-    "hook_has_number": null
+    "hook": "전세보증금 760억 가로채고\n게임에 13억",
+    "first_frame": "branded_header_panel",
+    "first_frame_desc": "760억 숫자·돈 더미",
+    "motion_2s": "yes",
+    "category": "fraud",
+    "format_version": "v3",
+    "hook_has_number": true,
+    "length_s": 35,
+    "length_bucket": "25-35s"
    },
    "analytics": "ok",
    "views_48h": 1206,
@@ -61,10 +71,15 @@
    "views_public": 1164,
    "length_s": 34,
    "features": {
-    "hook": null,
-    "first_frame": null,
-    "category": null,
-    "hook_has_number": null
+    "hook": "허리 아파 침 맞으러 갔다가\n90대 환자 사망",
+    "first_frame": "branded_header_panel",
+    "first_frame_desc": "의사 캐릭터·베이지 패널",
+    "motion_2s": "yes",
+    "category": "death",
+    "format_version": "v3",
+    "hook_has_number": true,
+    "length_s": 34,
+    "length_bucket": "25-35s"
    },
    "analytics": "ok",
    "views_48h": 1146,
@@ -87,10 +102,15 @@
    "views_public": 1217,
    "length_s": 39,
    "features": {
-    "hook": null,
-    "first_frame": null,
-    "category": null,
-    "hook_has_number": null
+    "hook": "입양한 개·고양이 11마리\n모두 죽였다",
+    "first_frame": "branded_header_panel",
+    "first_frame_desc": "그림 없는 휴대전화",
+    "motion_2s": "yes",
+    "category": "animal",
+    "format_version": "v3",
+    "hook_has_number": true,
+    "length_s": 39,
+    "length_bucket": ">35s"
    },
    "analytics": "ok",
    "views_48h": 1204,
@@ -113,10 +133,15 @@
    "views_public": 1121,
    "length_s": 40,
    "features": {
-    "hook": null,
-    "first_frame": null,
-    "category": null,
-    "hook_has_number": null
+    "hook": "층간소음 탓하며\n윗집 이웃 살해",
+    "first_frame": "branded_header_panel",
+    "first_frame_desc": "아파트 문·이웃 캐릭터",
+    "motion_2s": "yes",
+    "category": "death",
+    "format_version": "v3",
+    "hook_has_number": false,
+    "length_s": 40,
+    "length_bucket": ">35s"
    },
    "analytics": "ok",
    "views_48h": 1106,
@@ -139,10 +164,15 @@
    "views_public": 1052,
    "length_s": 24,
    "features": {
-    "hook": null,
-    "first_frame": null,
-    "category": null,
-    "hook_has_number": null
+    "hook": "훈련병 숨진 규정 위반 얼차려",
+    "first_frame": "full_bleed_hero",
+    "first_frame_desc": "빈 연병장·군부대 건물",
+    "motion_2s": "yes",
+    "category": "death",
+    "format_version": "v52",
+    "hook_has_number": false,
+    "length_s": 24,
+    "length_bucket": "<25s"
    },
    "analytics": "ok",
    "views_48h": 1041,
@@ -165,10 +195,15 @@
    "views_public": 1286,
    "length_s": 33,
    "features": {
-    "hook": null,
-    "first_frame": null,
-    "category": null,
-    "hook_has_number": null
+    "hook": "27명 숨진 경북 산불",
+    "first_frame": "full_bleed_hero",
+    "first_frame_desc": "산불·연기·나무",
+    "motion_2s": "yes",
+    "category": "death",
+    "format_version": "v52",
+    "hook_has_number": true,
+    "length_s": 33,
+    "length_bucket": "25-35s"
    },
    "analytics": "ok",
    "views_48h": 1266,
@@ -191,10 +226,15 @@
    "views_public": 1827,
    "length_s": 30,
    "features": {
-    "hook": null,
-    "first_frame": null,
-    "category": null,
-    "hook_has_number": null
+    "hook": "역주행 사고로 9명 사망",
+    "first_frame": "full_bleed_hero",
+    "first_frame_desc": "밤 도로·차량 빛 궤적·통제선",
+    "motion_2s": "yes",
+    "category": "death",
+    "format_version": "v52",
+    "hook_has_number": true,
+    "length_s": 30,
+    "length_bucket": "25-35s"
    },
    "analytics": "ok",
    "views_48h": 1800,
@@ -217,10 +257,15 @@
    "views_public": 1337,
    "length_s": 23,
    "features": {
-    "hook": null,
-    "first_frame": null,
-    "category": null,
-    "hook_has_number": null
+    "hook": "아파트 이웃 일본도 살인",
+    "first_frame": "full_bleed_hero",
+    "first_frame_desc": "밤 아파트 주차장·통제선",
+    "motion_2s": "yes",
+    "category": "death",
+    "format_version": "v52",
+    "hook_has_number": false,
+    "length_s": 23,
+    "length_bucket": "<25s"
    },
    "analytics": "ok",
    "views_48h": 1307,
@@ -243,10 +288,15 @@
    "views_public": 1317,
    "length_s": 32,
    "features": {
-    "hook": null,
-    "first_frame": null,
-    "category": null,
-    "hook_has_number": null
+    "hook": "'야차룰 뜨자' 불러내",
+    "first_frame": "full_bleed_hero",
+    "first_frame_desc": "밤 골목·건물",
+    "motion_2s": "yes",
+    "category": "death",
+    "format_version": "v52",
+    "hook_has_number": false,
+    "length_s": 32,
+    "length_bucket": "25-35s"
    },
    "analytics": "ok",
    "views_48h": 1296,
@@ -271,8 +321,13 @@
    "features": {
     "hook": null,
     "first_frame": null,
+    "first_frame_desc": null,
+    "motion_2s": null,
     "category": null,
-    "hook_has_number": null
+    "format_version": null,
+    "hook_has_number": null,
+    "length_s": 27,
+    "length_bucket": "25-35s"
    },
    "analytics": "ok",
    "views_48h": 1119,
@@ -297,8 +352,13 @@
    "features": {
     "hook": null,
     "first_frame": null,
+    "first_frame_desc": null,
+    "motion_2s": null,
     "category": null,
-    "hook_has_number": null
+    "format_version": null,
+    "hook_has_number": null,
+    "length_s": 25,
+    "length_bucket": "25-35s"
    },
    "analytics": "ok",
    "views_48h": 1137,
@@ -323,8 +383,13 @@
    "features": {
     "hook": null,
     "first_frame": null,
+    "first_frame_desc": null,
+    "motion_2s": null,
     "category": null,
-    "hook_has_number": null
+    "format_version": null,
+    "hook_has_number": null,
+    "length_s": 24,
+    "length_bucket": "<25s"
    },
    "analytics": "ok",
    "views_48h": 1329,
@@ -347,10 +412,15 @@
    "views_public": 1190,
    "length_s": 23,
    "features": {
-    "hook": null,
-    "first_frame": null,
-    "category": null,
-    "hook_has_number": null
+    "hook": "이주노동자를 지게차에 묶어\n들어 올렸다",
+    "first_frame": "branded_header_panel",
+    "first_frame_desc": "지게차·묶인 노동자·운전자",
+    "motion_2s": "yes",
+    "category": "violence",
+    "format_version": "v3",
+    "hook_has_number": false,
+    "length_s": 23,
+    "length_bucket": "<25s"
    },
    "analytics": "ok",
    "views_48h": 1175,
@@ -373,10 +443,15 @@
    "views_public": 678,
    "length_s": 23,
    "features": {
-    "hook": null,
-    "first_frame": null,
-    "category": null,
-    "hook_has_number": null
+    "hook": "회사 냉장고 초코파이 먹고\n절도죄 재판",
+    "first_frame": "branded_header_panel",
+    "first_frame_desc": "사무실 냉장고·인물",
+    "motion_2s": "yes",
+    "category": "theft",
+    "format_version": "v3",
+    "hook_has_number": false,
+    "length_s": 23,
+    "length_bucket": "<25s"
    },
    "analytics": "ok",
    "views_48h": 653,
@@ -399,10 +474,15 @@
    "views_public": 1262,
    "length_s": 31,
    "features": {
-    "hook": null,
-    "first_frame": null,
+    "hook": "이불 씌우고, 밟았습니다.",
+    "first_frame": "blanket",
+    "first_frame_desc": null,
+    "motion_2s": null,
     "category": null,
-    "hook_has_number": null
+    "format_version": "B1",
+    "hook_has_number": false,
+    "length_s": 31,
+    "length_bucket": "25-35s"
    },
    "analytics": "ok",
    "views_48h": 1260,
@@ -427,8 +507,13 @@
    "features": {
     "hook": null,
     "first_frame": null,
+    "first_frame_desc": null,
+    "motion_2s": null,
     "category": null,
-    "hook_has_number": null
+    "format_version": null,
+    "hook_has_number": null,
+    "length_s": 283,
+    "length_bucket": ">35s"
    },
    "analytics": "ok",
    "views_48h": 1,
@@ -440,6 +525,99 @@
     "25": null,
     "50": null,
     "75": null
+   }
+  },
+  {
+   "video_id": "MyOQf5l3dU4",
+   "channel": "myeotnyeon",
+   "qid": "q021",
+   "publish_at": "2026-11-12T20:31:44+09:00",
+   "scored_at": "2026-11-16T21:05:03+09:00",
+   "views_public": 1008,
+   "length_s": 34,
+   "features": {
+    "hook": null,
+    "first_frame": "sillim",
+    "first_frame_desc": null,
+    "motion_2s": null,
+    "category": null,
+    "format_version": "B2",
+    "hook_has_number": null,
+    "length_s": 34,
+    "length_bucket": "25-35s"
+   },
+   "analytics": "ok",
+   "views_48h": 1012,
+   "engaged_views_48h": 245,
+   "engaged_share": 0.2421,
+   "avg_view_pct": 83.11,
+   "likes_per_1k": 4.94,
+   "retention": {
+    "25": 1.0327,
+    "50": 0.7959,
+    "75": 0.7102
+   }
+  },
+  {
+   "video_id": "_d7_9KP5NqI",
+   "channel": "myeotnyeon",
+   "qid": "q026",
+   "publish_at": "2026-11-13T12:00:00+09:00",
+   "scored_at": "2026-11-17T15:05:08+09:00",
+   "views_public": 1006,
+   "length_s": 28,
+   "features": {
+    "hook": "딸 이름 팔아, 사기.",
+    "first_frame": "mom",
+    "first_frame_desc": null,
+    "motion_2s": null,
+    "category": null,
+    "format_version": "B3",
+    "hook_has_number": false,
+    "length_s": 28,
+    "length_bucket": "25-35s"
+   },
+   "analytics": "ok",
+   "views_48h": 1025,
+   "engaged_views_48h": 197,
+   "engaged_share": 0.1922,
+   "avg_view_pct": 80.37,
+   "likes_per_1k": 1.95,
+   "retention": {
+    "25": 0.9695,
+    "50": 0.7868,
+    "75": 0.6396
+   }
+  },
+  {
+   "video_id": "QxVnb6IMqH0",
+   "channel": "myeotnyeon",
+   "qid": "q023",
+   "publish_at": "2026-11-13T19:00:00+09:00",
+   "scored_at": "2026-11-17T19:43:36+09:00",
+   "views_public": 1227,
+   "length_s": 35,
+   "features": {
+    "hook": "약에 취해,\n인도로 돌진.",
+    "first_frame": "rolls",
+    "first_frame_desc": null,
+    "motion_2s": null,
+    "category": null,
+    "format_version": "B1",
+    "hook_has_number": false,
+    "length_s": 35,
+    "length_bucket": "25-35s"
+   },
+   "analytics": "ok",
+   "views_48h": 1167,
+   "engaged_views_48h": 310,
+   "engaged_share": 0.2656,
+   "avg_view_pct": 69.74,
+   "likes_per_1k": 1.71,
+   "retention": {
+    "25": 0.8742,
+    "50": 0.7065,
+    "75": 0.5968
    }
   }
  ]
