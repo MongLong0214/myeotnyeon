@@ -16,6 +16,7 @@ import {snapZoom,whipBetween,slowPush,dutch,ForeBars,Motes} from './Look2';
 import {Office,RICE,FAN} from './Acts';
 import {PLACES} from './places';
 import {MOVES} from './moves';
+import {Sedan} from './Sedan';
 
 type Point=[number,number];
 export type KitShot={set:string;action:string;cam?:string;who?:string;other?:string;item?:string;label?:string;night?:boolean;text?:string};
@@ -86,7 +87,7 @@ export const SETS:Record<string,SetDef>={
 const lightOf=(s:SetDef,night:boolean):LightKey=>night&&s.light==='street'?'nightStreet':night&&s.light==='court'?'homeNight':s.light;
 
 // ================= actions: blocking + acting for who (A) and other (B); key times are fractions of the shot =================
-export type Blk={actors:Actor2Opt[];over?:React.ReactNode;front?:React.ReactNode;hits:[number,number][];focus:Point;key:number;impact?:number;pair?:[number,number];car?:boolean};
+export type Blk={actors:Actor2Opt[];over?:React.ReactNode;front?:React.ReactNode;hits:[number,number][];focus:Point;key:number;impact?:number;pair?:[number,number];car?:boolean;cam?:string};
 export type Ctx={t0:number;tt:number;dur:number;f:number;A:Look;B:Look;item:string;light:LightKey;text?:string};
 const baseA=(look:Look,x:number,light:LightKey,o:Partial<Actor2Opt>={}):Actor2Opt=>({look,x,y:1560,s:1.2,expr:'serious',seed:x%7,light,cast:true,breath:1.2,eye:[0,2],springs:{props:null},...o});
 export const at=(c:Ctx,u:number)=>Math.round(c.dur*u);
@@ -113,12 +114,11 @@ export const ACTIONS:Record<string,ActionFn>={
  argue:(c)=>{const a=base(c.A,270,c.light,{s:1.02,expr:'angry',eye:[20,0],pose:(r,ff)=>{const s=ff-c.t0,p=Math.max(0,Math.sin(s*.25));POSE.point(r,p,1);r.head+=3*Math.sin(s*.5);}}),
   b=base(c.B,810,c.light,{s:1.02,expr:'angry',seed:5,eye:[-20,0],pose:(r,ff)=>{const s=ff-c.t0,p=Math.max(0,-Math.sin(s*.25));POSE.point(r,p,-1);r.head+=3*Math.sin(s*.5+1);}});
   return {actors:[a,b],hits:[],focus:[545,1100],key:at(c,.5),pair:[270,810]};},
- // drive: lifted 260 px so the driver's head clears the subtitle band (y ~1190-1320); car, driver and focus move together
- drive:(c)=>{const o=base(c.A,640,c.light,{s:1.1,y:1400,expr:'serious',eye:[14,0],sit:()=>1,pose:(r,ff)=>{const s=ff-c.t0;r.hands=[[60,-260+6*Math.sin(s*.3)],[200,-250-6*Math.sin(s*.3)]];r.handProps=[hand(0,'fist'),hand(1,'fist')];}});
-  const bob=4*Math.sin(c.f*.6);
-  return {actors:[o],car:true,front:<SV><g transform={`translate(0 ${-410+bob})`}><path d="M60 1500Q80 1240 300 1200L420 1060H860L1000 1220Q1080 1260 1080 1500V1700H60Z M440 1090H840L950 1220H340Z" fill="#ECEAE4" fillRule="evenodd" strokeWidth={10}/>
-   <path d="M440 1090H840L950 1220H340Z" fill="#9FCFEA" opacity={.18} strokeWidth={6}/><circle cx={300} cy={1700} r={110} fill="#1A1A1E" strokeWidth={10}/><circle cx={300} cy={1700} r={40} fill="#9AA0A8" strokeWidth={6} transform={`rotate(${c.f*30} 300 1700)`}/><circle cx={880} cy={1700} r={110} fill="#1A1A1E" strokeWidth={10}/><circle cx={880} cy={1700} r={40} fill="#9AA0A8" strokeWidth={6}/>
-   <path d="M1060 1360h40" stroke="#FFE07A" strokeWidth={24}/></g></SV>,hits:[],focus:[600,740],key:at(c,.5)};},
+ // drive: the whole Sedan (74% of the frame width, upper-middle, wheels end at y~1130 so car and face stay above the subtitle band y 1190-1320) with the driver seated
+ // behind its side window; the body hides the legs. The camera is forced to 'wide' (b.cam) because close/push crop the car into a wall.
+ drive:(c)=>{const K=.85,ox=47,oy=-152,bob=3*Math.sin(c.f*.6),X=(x:number)=>ox+K*x,Y=(y:number)=>oy+K*y+bob;
+  const o=base(c.A,X(790),c.light,{s:.76*K,y:Y(1407)-40,expr:'serious',eye:[14,0],sit:()=>1,pose:(r,ff)=>{const s=ff-c.t0;r.hands=[[-140,-330+5*Math.sin(s*.3)],[-60,-320-5*Math.sin(s*.3)]];r.handProps=[hand(0,'fist'),hand(1,'fist')];r.head+=1.2*Math.sin(s*.25);}});
+  return {actors:[o],car:true,cam:'wide',front:<Sedan f={c.f} sc={K} ox={ox} oy={oy} speed={.6} spin={c.f*30} bob={bob/K}/>,hits:[],focus:[540,840],key:at(c,.5)};},
  drink:(c)=>{const o=base(c.A,560,c.light,{expr:ff=>Math.floor((ff-c.t0)/14)%2?'tired':'normal',eye:[0,-4],pose:(r,ff)=>{const s=ff-c.t0,u=Math.min(1,Math.max(0,(s%28)/10)),up=Math.sin(Math.PI*Math.min(1,u));r.hands=[[-78,-118],[60+40*(1-up),-200-260*up]];r.handProps=[hand(0,'relaxed'),hand(1,'grip',ITEMS[c.item==='none'?'glass':c.item]?.(.9),-20-80*up)];r.head=8*up;}});
   return {actors:[o],front:<Counter x={560} y={1500} item="none" show={false}/>,hits:[],focus:[560,1000],key:at(c,.5)};},
  arrest:(c)=>{const k=at(c,.45),a=base(c.A,330,c.light,{s:1.05,expr:ff=>ff-c.t0<k?'concern':'shock',take:[{at:c.t0+k,from:'concern',amt:1.2}],eye:[20,0],pose:(r,ff)=>{const s=ff-c.t0,h=kf(s,[[k,0],[k+8,1]]);r.hands=[[-78+40*h,-118+10*h],[78-40*h,-118+10*h]];r.torso+=-6*h;r.head+=-8*h;r.hideHands=[h>.8,h>.8];}}),
@@ -153,7 +153,7 @@ export const CAMS:Record<string,(c:Ctx,b:Blk)=>Cam>={
 export const KitAct:React.FC<{t:number;dur:number;p:KitShot}>=({t,dur,p})=>{
  const f=useCurrentFrame(),tt=Math.max(0,t),t0=f-t,set=SETS[p.set]??PLACES[p.set]??SETS.street,night=p.night??set.night??false,light=lightOf(set,night);
  const c:Ctx={t0,tt,dur,f,A:(p.who??'hoodie') as Look,B:(p.other??'clerk') as Look,item:p.item??'none',light,text:p.text};
- const b=(ACTIONS[p.action]??MOVES[p.action]??ACTIONS.walk)(c),camName=p.cam??'push',cm=(CAMS[camName]??CAMS.push)(c,b);
+ const b=(ACTIONS[p.action]??MOVES[p.action]??ACTIONS.walk)(c),camName=b.cam??p.cam??'push',cm=(CAMS[camName]??CAMS.push)(c,b);
  const Back=set.Back;
  return <AbsoluteFill style={{overflow:'hidden'}}><Stage cam={cm} light={light} impact={b.impact!==undefined?tt-b.impact:-1}>
   <Layer depth={b.car?.95:.9}><Back f={f} t={tt} night={night}/></Layer>
