@@ -10,6 +10,8 @@ Quiz episodes used to converge one post failure per full build (about 10 builds 
   subject_size      post.subjects          tallest actor box per shot
   layout_repeat     post.layout_repeats    on the exact mid frame of every shot, like the post gate
   longest_same_bg   post.LIMITS            colour-histogram jumps between sampled frames (shot boundaries are sampled on both sides)
+  jump_cuts         qa.gate                last frame of shot N against the first of N+1: PySceneDetect's content score > gate.SCENE_CONTENT_THRESHOLD
+                                           and the gate's 8x8x8 palette intersection > gate.JUMP_HIST; story-scene cuts exempt like post
 
 Every number is measured on real frames, so a failure here is a failure the full render would also report (framing, subtitle,
 layout, face: the sampled frames are a subset of what post sees). subject_size is a max over fewer frames and longest_same_bg may miss
@@ -24,10 +26,14 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+from factory.qa import gate
 from factory.shorts import framing, post
 
 FPS = post.FPS
 CONC = 3
+# the scene score is measured on half-size stills, not the decoded video: ja004 frame 153 scored 26.3 on the still and 27.8 on the video (threshold 27),
+# so the precheck flags from 90 % of the gate threshold; the palette test uses the gate's own threshold unchanged
+CONTENT_SLACK = .9
 
 
 def sample_frames(c):
@@ -60,6 +66,20 @@ def _hist(f540):
     """same colour histogram as post.cadence, on the 108x192 block mean of a 540x960 still"""
     a = f540.reshape(192, 5, 108, 5, 3).mean((1, 3))
     return np.concatenate([np.histogram(a[..., k], 16, (0, 256))[0] for k in range(3)]) / (192 * 108)
+
+
+def _content_val(a, b):
+    """PySceneDetect ContentDetector score of two frames: mean over H, S, V of the mean absolute difference (OpenCV HSV), as scenedetect does"""
+    import cv2
+    ha, hb = (cv2.cvtColor(x, cv2.COLOR_RGB2HSV).astype(np.float32) for x in (a, b))
+    return float(np.abs(ha - hb).mean((0, 1)).sum() / 3)
+
+
+def _gate_hist(f540):
+    """the gate's palette histogram (qa.gate frames(): 360x640 analysis decode, every 2nd pixel, 8 bins per channel)"""
+    small = np.asarray(Image.fromarray(f540).resize((360, 640), Image.BILINEAR))[::2, ::2].astype(np.int16) // 32
+    h = np.bincount((small[..., 0] * 64 + small[..., 1] * 8 + small[..., 2]).ravel(), minlength=512).astype(np.float32)
+    return h / h.sum()
 
 
 def evaluate(c, out):
@@ -121,6 +141,19 @@ def evaluate(c, out):
         i = int(segs.argmax())
         a = ([0] + cuts)[i]
         E.append(('longest_same_bg', f"longest same background about {longest} s (max {post.LIMITS['longest_same_bg_s_max']}), frames {a}-{a + int(segs[i])}: change the set / camera / shot kind of a shot in that range"))
+    # jump cuts: a shot boundary the scene detector sees as a cut whose two sides keep the same palette (same background, new camera/pose)
+    story = post.story_scene_cuts(c)
+    have = set(frames)
+    jc = []
+    for a, _b, _s in framing.shot_spans(c)[1:]:
+        if a - 1 in have and a in have and not any(abs(a - x) <= 2 for x in story):
+            fa, fb = _png(out, a - 1), _png(out, a)
+            if _content_val(fa, fb) > gate.SCENE_CONTENT_THRESHOLD * CONTENT_SLACK:
+                inter = float(np.minimum(_gate_hist(fa), _gate_hist(fb)).sum())
+                if inter > gate.JUMP_HIST:
+                    jc.append((a, round(inter, 2)))
+    if jc:
+        E.append(('jump_cuts', f"{len(jc)} cuts keep the same picture content (palette overlap > {gate.JUMP_HIST}): frames {[x[0] for x in jc]} -> give one of the two shots another set, stage or camera"))
     return E
 
 
