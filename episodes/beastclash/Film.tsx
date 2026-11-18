@@ -39,6 +39,7 @@ const v3=(c:Case)=>(c.engine??2)>=3;
 // reaction insert (Cutaway, CUT_LEN frames after the hit-stop) when the receiver has an extreme face (XK); rage on the attacker in the
 // wind-up, dazed after. Other species get the body FX only. mix.py writes the same insert windows to fx_events.json for the gates.
 const x4=(c:Case)=>(c.engine??2)>=4;
+const P2=(c:Case)=>((c as {pace?:number}).pace??1)>=2;   // pace 2 (owner 11-18): fewer, longer shots; energy from motion inside the shot
 const NO_RAGE=new Set(['hippo']);   // hippo rage brow reads as a black 'hat' at phone size (fx author caveat)
 const rage=(c:Case,r:Side):XFx=>NO_RAGE.has(kindOf(c,r))?{}:{expr:'rage',k:1,wobble:.8,steam:.7};
 const XK=new Set(['lion','tiger','grizzly','gorilla','hippo','croc','elephant','rhino','orca','shark','polar','jaguar','anaconda']);   // art/extreme.tsx overlays (hippo/croc need the art v3 body: B passes art)
@@ -282,7 +283,7 @@ const FaceOff3:React.FC<{c:Case;t:number;dur:number;title:number;line:string}>=(
   if(r===w){if(t<h2)return pose('roar',undefined,0,{crouch:.5*clamp01((t-a2)/10),rear:.2,strike:inBack(clamp01((t-a3)/(h2-a3)),2),jaw:.9});return pose('charge','roar',clamp01((t-h2)/10),{strike:Math.exp(-(t-h2)/6),jaw:.8});}
   return t<h2?pose('idle','charge',.5,{grit:1}):pose('hit','tired',clamp01((t-h2-8)/12),{sweat:1});};
  const x={a:posOf(c,'a',d.a)+(t0>=0&&t0<hit+6?jit:0)+(l==='a'&&t>=h2?jit:0),b:posOf(c,'b',d.b)-(t0>=0&&t0<hit+6?jit:0)-(l==='b'&&t>=h2?jit:0)};
- const LONG=x4(c)&&((c as {long?:Side[]}).long??[]).length>0,solo1=LONG&&t0<a2,open2=false,solo=(t0>=a2&&t0<a3)||solo1,sub=(solo?cueSubj(c,f,line):null)??w,run=solo&&!solo1?clamp01((t0-a2)/(a3-a2)):0,ps:PX=pose('charge',undefined,0,{stride:1,jaw:.6});   // P2: the captioned animal charges (tracked), trail behind
+ const LONG=x4(c)&&((c as {long?:Side[]}).long??[]).length>0,solo1=LONG&&t0<a2&&!P2(c),open2=false,solo=(t0>=a2&&t0<a3)||solo1,sub=(solo?cueSubj(c,f,line):null)??w,run=solo&&!solo1?clamp01((t0-a2)/(a3-a2)):0,ps:PX=pose('charge',undefined,0,{stride:1,jaw:.6});   // P2: the captioned animal charges (tracked), trail behind
  if(solo&&!solo1)x[sub]=posOf(c,sub,64+180*(1-run));
  const nth=solo1?c.subs.filter(q=>q.line===line&&q.s<=f/30&&sideIn(c,q.text)===sub).length:0;   // the n-th caption naming this animal
  const look=lookOf(solo1&&sub==='b'?5:t0<0||t0<a2?0:solo?1:t0>=h2?2:3),   // the opening's b solo gets its own tone (two habitat solos back to back read as a jump cut)   // after contact 2 a new angle: the impact frames split the shot and the halves must differ
@@ -292,7 +293,7 @@ tg=look.rx||look.rz?.93:1;
  const cam=solo?fitBoxes([boxOf(c,sub,x[sub],0,undefined,0)],solo1?2.1:2.4,solo1?(nth>1?1000:sub==='a'?900:740):LONG?880:820,solo1?tg:tg):fitBoxes([boxOf(c,'a',x.a,yl('a'),undefined,P('a').rear,sl('a')),boxOf(c,'b',x.b,yl('b'),undefined,P('b').rear,sl('b'))].map((b,i)=>{const q:Side=i?'b':'a';if(!(P3&&sl(q)>=1)&&!open2||!LONGS(c,q))return b;const tt=t+(q==='a'?100:117),hd=(u:number)=>{const h=headAt(c,q,x[q],P(q),u,undefined,yl(q));return x[q]+(h[0]-x[q])*sl(q);};return headRegions(c,q,b,undefined,hd(tt),hd(tt+3),GEO[kindOf(c,q)].sc*sl(q));}),x4(c)?2.5:2,P3&&x4(c)?1080:open2?900:820,tg);
  const camF=solo1&&nth>1?{...cam,cx:cam.cx+120/cam.z}:cam;   // the repeat solo sits off-centre (composition_repeat)
  const ha=headAt(c,'a',x.a,pose('idle'),0),hb=headAt(c,'b',x.b,pose('idle'),0),iy=(ha[1]+hb[1])/2,cx=(x.a+x.b)/2+(GEO[c.a].reach*GEO[c.a].sc-GEO[c.b].reach*GEO[c.b].sc)/2;
- const XE=x4(c)&&XK.has(kindOf(c,l)),fh=[hit,...(XE?[]:[h2])].find(h=>t0>=h&&t0<h+4),imp:Imp=fh!==undefined&&!c.mask?{k:t0-fh,x:cx,y:iy,sil:true,gold:true}:null;
+ const XE=x4(c)&&XK.has(kindOf(c,l))&&!P2(c),fh=(P2(c)?[]:[hit,...(XE?[]:[h2])]).find(h=>t0>=h&&t0<h+4),imp:Imp=fh!==undefined&&!c.mask?{k:t0-fh,x:cx,y:iy,sil:true,gold:true}:null;
  // engine 4 faces (coordinator 11-16: a readable face in every shot): mad on the charge, shock on the bounce, the captioned animal
  // smug (winner) or mad in its solo, the loser shocked as the winner winds up, dazed after contact 2, the winner smug
  const X=x4(c),xf=(r:Side):XFx|undefined=>!X?undefined:{flat:r===l?Math.max(paperFlat(t0,hit,3,10),paperFlat(t0,h2,3,12)):paperFlat(t0,hit,2,8)*.5,
@@ -516,7 +517,7 @@ const Clash:React.FC<{c:Case;s:Shot;t:number;dur:number;seed:number;d0:Dist;dm0?
  // the caption animal; the retreat keeps the two-shot through the slam, then
  // cuts to whichever animal the caption names. Whole bodies only (the framing gates), each at least ~55% of the frame width.
  const LONGP=X4c&&((c as {long?:Side[]}).long??[]).length>0,cs0=cueSubj(c,f,line);
- const soloX=LONGP&&(s.s==='charge'?true:s.s==='retreat'?A>=CH.retreat.slam+1:false);
+ const soloX=LONGP&&(s.s==='charge'?true:s.s==='retreat'&&!P2(c)?A>=CH.retreat.slam+1:false);
  const stg=(q:Side,xx:number,yy:number):[number,number,number]=>soloX?[xx,yy,1.2]:X4c&&L4[comp]?st4(q,xx,yy):comp==='chase'?(X4c?[ms+(xx-ms)*.72,yy+(q===near?0:260),q===near?1.5:.95]:q===near?[xx,yy,1.35]:[xx,yy+380,.72])
   :comp==='low'?(X4c?[ms+(xx-ms)*.75,yy+(q===near?0:240),q===near?1.5:.95]:[xx,yy+(q===o?150:0),1])
   :comp==='dive'?(X4c?[xx,yy+liftY(q),q===w?1.3:.9]:[ms+(xx-ms)*.1+(q==='a'?-40:40),yy+(q===w?liftY(q):0),1])   // the mover dives from above
@@ -527,7 +528,7 @@ const Clash:React.FC<{c:Case;s:Shot;t:number;dur:number;seed:number;d0:Dist;dm0?
  const ah=V?shotState(c,s,S.length?hitWarp(Math.min(dur,t+3),dur,S):Math.min(dur,t+3),dur,d0):st,bxA=(q:Side)=>{const g=stg(q,posOf(c,q,ah.d[q]),ah.y?.[q]??0);return boxOf(c,q,g[0],g[1],ah.face?.[q],ah.p[q].rear,g[2]);};   // 3 frames ahead
  const ah6=V?shotState(c,s,S.length?hitWarp(Math.min(dur,t+6),dur,S):Math.min(dur,t+6),dur,d0):st,bxB=(q:Side)=>{const g=stg(q,posOf(c,q,ah6.d[q]),ah6.y?.[q]??0);return boxOf(c,q,g[0],g[1],ah6.face?.[q],ah6.p[q].rear,g[2]);};   // and 6 ahead (knockback overshoot)
  const HS=(q:Side):Pt=>{const g=SG(q),h=headAt(c,q,g[0],st.p[q],tq(q),st.face?.[q],g[1]);return [g[0]+(h[0]-g[0])*g[2],GROUND-g[1]+(h[1]-GROUND+g[1])*g[2]];};
- const fl0=V&&!(x4(c)&&s.tank)?flashesOf(s,dur)[0]:undefined,look0=V?lookOf(4+2*gi+bi+(fl0!==undefined&&t>=fl0?1:0)+(x4(c)&&s.s==='retreat'&&A>=CH.retreat.land+14&&!LONGP?3:0)+(soloX?1:0)):undefined,look=comp==='low'?{tone:'#FFF1C9',rx:-20,rz:look0?.rz??0}:look0,tg=look&&(look.rx||look.rz)?.93:1;   // a new angle after the impact frames;   // gi = clash line index in the film (Film root)
+ const fl0=V&&!(x4(c)&&s.tank)?flashesOf(s,dur)[0]:undefined,look0=V?lookOf(4+2*gi+(P2(c)?0:bi+(fl0!==undefined&&t>=fl0?1:0)+(x4(c)&&s.s==='retreat'&&A>=CH.retreat.land+14&&!LONGP?3:0)+(soloX?1:0))):undefined,look=comp==='low'?{tone:'#FFF1C9',rx:-20,rz:look0?.rz??0}:look0,tg=look&&(look.rx||look.rz)?.93:1;   // a new angle after the impact frames;   // gi = clash line index in the film (Film root)
  const HSA=(q:Side):Pt=>{const g=stg(q,posOf(c,q,ah.d[q]),ah.y?.[q]??0),h=headAt(c,q,g[0],ah.p[q],tq(q)+3,ah.face?.[q],g[1]);return [g[0]+(h[0]-g[0])*g[2],GROUND-g[1]+(h[1]-GROUND+g[1])*g[2]];};
  const PR=(q:Side,b:Box,mv=true):Box=>X4c&&comp!=='ecu'&&LONGS(c,q)&&!(s.s==='strike'&&q===w)?headRegions(c,q,b,st.face?.[q],HS(q)[0],HSA(q)[0],GEO[kindOf(c,q)].sc*SG(q)[2],mv?Math.abs(posOf(c,q,ah.d[q])-posOf(c,q,st.d[q]))*2:0):b;   // the stretch and smear copies of a fast body   // declared partial (mix.py / compiler)
  const hb=():Box=>{const A=HS('a'),Bh=HS('b');return [Math.min(A[0],Bh[0])-230,Math.min(A[1],Bh[1])-230,Math.max(A[0],Bh[0])+230,Math.max(A[1],Bh[1])+200];};
@@ -535,8 +536,8 @@ const Clash:React.FC<{c:Case;s:Shot;t:number;dur:number;seed:number;d0:Dist;dm0?
  const cam3=V?(comp==='ecu'?fitBoxes([hb()],3.4,760,tg):solo?fitBoxes([bx(rs),bxA(rs)].map(b=>PR(rs,b,false)),soloX&&LONGS(c,rs)?3.4:2.4,soloX?(s.s==='charge'?620:440):820,tg):flee?fitBoxes([bx(o),bxA(o),bx(w),bxA(w)].map((b,i)=>PR(i<2?o:w,b)),3.2,A<CH.retreat.land?900:420,tg):fitBoxes((X4c&&(comp==='chase'||comp==='diag')?[bx('a'),bx('b'),bxA('a'),bxA('b')]:[bx('a'),bx('b'),bxA('a'),bxA('b'),bxB('a'),bxB('b')]).map((b,i)=>PR(i%2?'b':'a',b)),comp==='two'?2:X4c?3.2:2.6,X4c?(LONGP&&comp==='low'?600:({chase:560,low:720,dive:760,diag:900} as Record<string,number>)[comp]??820):comp==='low'?620:820,X4c&&comp==='low'?tg*.92:tg)):null as unknown as Cam;   // low: 8% margin, the strike snap stretches the body for a frame (bc002v2 f233)
  const cam=V?cam3:k==='close'?at([H(r)[0]+fd*20,H(r)[1]+50],540,900,Math.min(2.6,soloZ(kindOf(c,r))*1.25)*push*Math.min(sn,1.1)):k==='low'?soloCam(c,r,H(r),fd,950,push*Math.min(sn,1.1)):fitCam(c,x('a'),x('b'),H('a'),H('b'),1040,1.55,push*sn,.12);   // v3: more room behind each body (art v3 bodies are fuller; a blown-back animal stays in frame)
  let imp:Imp=null;
- const ecuOn=(h:number)=>{const v=hitsOn(s,dur).find(q=>q[0]===h)?.[1];return X4c&&!s.tank&&!!v&&XK.has(kindOf(c,v));};   // 3 ECUs a film (coordinator 11-16): opening hit, the clean impact, the finisher; the tank counter gets neither ECU nor flash
- if(V){const fh=flashesOf(s,dur).find(h=>t>=h&&t<h+4&&!ecuOn(h)&&!(X4c&&s.tank));if(fh!==undefined&&st.impAt){const A=HS('a'),Bh=HS('b'),pt:Pt=comp==='two'?st.impAt:[(A[0]+Bh[0])/2,(A[1]+Bh[1])/2];imp={k:t-fh,x:pt[0],y:pt[1],sil:true,gold:true};}}
+ const ecuOn=(h:number)=>{const v=hitsOn(s,dur).find(q=>q[0]===h)?.[1];return X4c&&!s.tank&&!!v&&XK.has(kindOf(c,v))&&(!P2(c)||s.s==='retreat');};   // 3 ECUs a film (coordinator 11-16): opening hit, the clean impact, the finisher; the tank counter gets neither ECU nor flash
+ if(V){const fh=flashesOf(s,dur).find(h=>t>=h&&t<h+4&&!ecuOn(h)&&!(X4c&&s.tank)&&(!P2(c)||(s.s==='impact'&&!s.tank)));if(fh!==undefined&&st.impAt){const A=HS('a'),Bh=HS('b'),pt:Pt=comp==='two'?st.impAt:[(A[0]+Bh[0])/2,(A[1]+Bh[1])/2];imp={k:t-fh,x:pt[0],y:pt[1],sil:true,gold:true};}}
  else imp=st.big&&st.imp!==undefined&&st.imp>=0&&st.imp<4&&st.impAt?{k:st.imp,x:st.impAt[0],y:st.impAt[1],sil:st.big}:null;
  const whip=0*seed,dep=X4c&&(comp==='chase'||comp==='low'||comp==='diag'),bigS:Side=SG('a')[2]>=SG('b')[2]?'a':'b',back=dep?other(bigS):other(st.front),frontS=dep?bigS:st.front;
  // v3: screen velocity -> area-preserving stretch along the motion, smear copies on fast moves, follow-through on body tilt (r>1 overshoots)

@@ -191,7 +191,7 @@ def compile_spec(spec):
         pal = {}
         for x in spec['sfx_cues']:
             pal.setdefault(x['role'], []).append(x['sfx'])
-        leg.update(long=[s_ for s_ in ('a', 'b') if bc[s_] in LIB['bc'].get('long_bodied', [])], format='fight', engine=spec.get('engine', 4), sfx_palette=pal, keys=subject_keys(bc))   # 4 = adult-cartoon FX (fx/); 3 keeps bc004v2 as built
+        leg.update(pace=spec.get('pace', 2), long=[s_ for s_ in ('a', 'b') if bc[s_] in LIB['bc'].get('long_bodied', [])], format='fight', engine=spec.get('engine', 4), sfx_palette=pal, keys=subject_keys(bc))   # 4 = adult-cartoon FX (fx/); 3 keeps bc004v2 as built
     return E, W, leg
 
 

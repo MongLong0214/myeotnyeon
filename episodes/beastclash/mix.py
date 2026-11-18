@@ -64,7 +64,7 @@ for L in c['lines']:
         a2 = max(26, round(L['dur'] * .3)); a3 = max(a2 + 18, round(L['dur'] * .58)); h2 = a3 + 8
         ev += [(0, 'whoosh'), (f0 + 5, 'impact'), (f0 + 19, 'rumble'), (f0 + a2 + 2, 'rumble'), (f0 + h2 - 6, 'whoosh'), (f0 + h2, 'big')]
         lo = 'a' if c['winner'] == 'b' else 'b'
-        if X4 and kind[lo] in XK:
+        if X4 and kind[lo] in XK and c.get('pace', 1) < 2:
             inserts.append([f0 + h2, f0 + h2 + ECU_LEN, lo])
         partial += [[f0 + a3, f0 + L['dur'], sd] for sd in LONG]   # FaceOff3 P3 two-shot
         bank += [(f0 + 5, 'hit', f'{L["id"]} face-off collision f{f0 + 5}', 'foreground'), (f0 + h2, 'hit', f'{L["id"]} face-off second contact (shove) f{f0 + h2}', 'foreground'),
@@ -100,7 +100,7 @@ for L in c['lines']:
                 who = s.get('who', 'a'); oth = 'b' if who == 'a' else 'a'; ct = round(Dd * CH['impact']['counter'])
                 fl = ([(ct, who)] if s.get('tank') else [(CH['impact']['hit'], oth)]) if s['s'] == 'impact' else [(CH['retreat']['slam'], who)] if s['s'] == 'retreat' else []
                 for h0, v in fl:
-                    if kind[v] in XK and not s.get('tank'):
+                    if kind[v] in XK and not s.get('tank') and (c.get('pace', 1) < 2 or s['s'] == 'retreat'):
                         inserts.append([a + h0, a + h0 + ECU_LEN, v])
             if V3:   # move the action-time events of this shot to their real frames; contacts (stop frames) map to themselves
                 ev[n0:] = [(a + R(fr - a), k) for fr, k in ev[n0:]]

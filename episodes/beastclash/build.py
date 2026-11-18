@@ -102,7 +102,7 @@ for i, o in enumerate(out):
         e = starts[k + 1] if k + 1 < len(parts) else min(o['off'] + .25, nxt - 1 / 30 - .02)
         subs.append(dict(s=round(starts[k], 3), e=round(e, 3), text=p, line=o['l']['id']))
 case = dict(id=q, a=sp['a'], b=sp['b'], winner=sp['winner'], bg=sp['bg'], title=sp['title'], tag=sp.get('tag'), stats=sp['stats'], verdict=sp['verdict'], lines=lines, subs=subs, n=n, voice=sp['voice'], speed=sp['speed'],
-            **{k: sp[k] for k in ('format', 'engine', 'sfx_palette', 'keys', 'long') if k in sp})
+            **{k: sp[k] for k in ('format', 'engine', 'sfx_palette', 'keys', 'long', 'pace') if k in sp})
 (P / 'case.json').write_text(json.dumps(case, ensure_ascii=False, indent=1))
 nar = np.zeros(int(n / 30 * SR) + SR, np.float32)
 for o in out: s = int(o['on'] * SR); nar[s:s + len(o['clip'])] += o['clip']
