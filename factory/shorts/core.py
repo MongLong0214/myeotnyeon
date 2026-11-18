@@ -573,6 +573,19 @@ def still_shot_errors(rows, estimated=False):
     return E
 
 
+# Pacing (owner 11-18: "컷전환이 너무 빨라서 정신없다"; 60-79 background changes/min was a cut every 0.8-1 s). A visible change at least every 1.5 s, motion inside a
+# shot counts as change, so shots must keep moving (motion_pct_min, static_hold in post.LIMITS) and cuts get slower. post.LIMITS and both prechecks read this.
+# bg_min stays 35: the coordinator asked for 30, which would LOOSEN the existing floor (standing rule: never loosen a threshold) - not applied without the owner's word.
+PACE = dict(bg_min=35.0, bg_max=45.0, min_shot_s=0.8, flash_per_3s=1)
+
+
+def short_shot_errors(rows, min_s=None, estimated=False):
+    """rows: [(line id/beat, duration s, n shots)] -> errors for shots shorter than PACE min_shot_s (a line's shots split it evenly)"""
+    min_s = PACE['min_shot_s'] if min_s is None else min_s
+    return [f'{lid}: {"about " if estimated else ""}{d / n:.2f} s per shot on {n} shots, under the {min_s} s minimum shot -> drop a shot or lengthen the line'
+            for lid, d, n in rows if n and d / n < min_s - 1e-9]
+
+
 def predicted_bg_per_min(n_shots, dur_s):
     return n_shots / max(dur_s, 1e-6) * 60
 
@@ -1559,10 +1572,13 @@ def check_b3(spec, values):
         if spec.get('format', 'quiz') == 'result_first':
             n_sh = sum(max(1, len(ln.get('shots', []))) for ln in lines)
             bg = predicted_bg_per_min(n_sh, sum(d for _, d, _ in est))
-            if bg < 34:
-                E.append(f'about {bg:.0f} background changes/min predicted (render needs >= 35) -> add a fact line with 2 shots, or a 2nd shot to a 1-shot line')
-            elif bg < 40:
-                W.append(f'about {bg:.0f} background changes/min predicted, near the 35 floor the render checks -> safer with one more fact line (2 shots)')
+            if bg > PACE['bg_max']:
+                E.append(f'about {bg:.0f} background changes/min predicted (render allows <= {PACE["bg_max"]:.0f}; owner 11-18: cuts too fast) -> fewer shots: one shot per line, or merge lines')
+            elif bg < PACE['bg_min'] - 1:
+                E.append(f'about {bg:.0f} background changes/min predicted (render needs >= {PACE["bg_min"]:.0f}) -> add a fact line with 2 shots, or a 2nd shot to a 1-shot line')
+            elif bg < PACE['bg_min'] + 5:
+                W.append(f'about {bg:.0f} background changes/min predicted, near the {PACE["bg_min"]:.0f} floor the render checks -> safer with one more fact line (2 shots)')
+        E += short_shot_errors([(w, d, len(sc)) for (w, d, sc), k in zip(est, keys) if k != 'loop'], estimated=True)
     # channel history: stage repeat and answer-position streaks
     hist = history(spec)
     if hist and hist[0][1] == spec['stage']:

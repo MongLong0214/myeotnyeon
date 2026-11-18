@@ -395,6 +395,12 @@ class Build:
             ff = self.P / 'facts_gate.md'
             ff.write_text('\n'.join(f['claim'] + '\n' + '\n'.join(q['text'] for q in f['quotes']) for f in spec['facts']) + '\n')
             cmd += ['--facts', ff]
+        if (self.P / 'head_boxes.json').exists() and (self.P / 'case.json').exists():
+            from factory.shorts import post
+            (self.P / 'hook_text_boxes.json').write_text(json.dumps(post.hook_text_boxes(json.loads((self.P / 'case.json').read_text()))))
+            cmd += ['--text-boxes', self.P / 'hook_text_boxes.json']
+        if (self.P / 'head_boxes.json').exists():  # render-time heads: hook_text_over_face judges these, not the vision detectors (fallback only)
+            cmd += ['--head-boxes', self.P / 'head_boxes.json']
         if (self.P / 'review_log.json').exists():  # human clearances of REVIEW candidates (gate --review-log)
             cmd += ['--review-log', self.P / 'review_log.json']
         rc, out = sh(cmd, cwd=ROOT, check=False)
