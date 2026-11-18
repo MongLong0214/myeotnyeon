@@ -165,7 +165,7 @@ class Pace(unittest.TestCase):
 
     def test_precheck_and_post_both_use_pace_errors(self):
         src = (Path(__file__).resolve().parents[2] / 'factory/shorts/bc.py').read_text()
-        self.assertEqual(src.count('post.pace_errors('), 2)   # step_render precheck and step_post row
+        self.assertEqual(src.count('post.pace_errors('), 2)   # bc.precheck (_post) and step_post row
 
 
 class AssetGaps(unittest.TestCase):

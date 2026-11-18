@@ -53,6 +53,26 @@ class Precheck(unittest.TestCase):
             names = {k for k, _ in precheck.evaluate(c, out)}
         self.assertFalse(names & {'framing', 'subject_size', 'longest_same_bg', 'layout_repeat', 'subtitle_over_head'}, names)
 
+    def test_jump_cut_between_two_shots_on_one_palette(self):
+        c = case(n=240, shots=2)
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d)
+            def pic(f):
+                a = np.full((960, 540, 3), 100, np.uint8)
+                if f < 120:
+                    a[:, :216] = 255   # white block on the left in shot 1, on the right in shot 2: same palette, new picture
+                else:
+                    a[:, 324:] = 255
+                return a
+            out.mkdir(exist_ok=True)
+            for f in precheck.sample_frames(c):
+                Image.fromarray(pic(f)).save(out / f'f{f:05d}.png')
+            boxes = dict(actors={}, heads={}, textOv={}, cards={})
+            (out / 'boxes.json').write_text(json.dumps(boxes))
+            E = dict(precheck.evaluate(c, out))
+        self.assertIn('jump_cuts', E)
+        self.assertIn('[120]', E['jump_cuts'])
+
 
 if __name__ == '__main__':
     unittest.main()

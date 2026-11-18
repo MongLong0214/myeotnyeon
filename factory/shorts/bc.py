@@ -343,6 +343,8 @@ def precheck(b, c):
     E += [f'min_shot_length {x}' for x in _post.pace_errors(cuts, met['frames'], flash)]
     if not L['bg_changes_per_min_min'] <= rate <= L['bg_changes_per_min_max']:
         E.append(f'bg_change_rate {rate:.1f}/min (allowed {L["bg_changes_per_min_min"]}-{L["bg_changes_per_min_max"]}); cuts {cuts}')
+    ecu = [(L_['from'], L_['from'] + L_['dur']) for L_ in c['lines'] if L_.get('comp') == 'ecu']
+    E += [f'min_shot_length {x}' for x in _post.pace_errors(cuts, n, ecu)]   # owner 11-18: no shot under 0.8 s except flashes / ECU punches
     fx = json.loads((b.P / 'fx_events.json').read_text()) if (b.P / 'fx_events.json').exists() else {}
     ins = fx.get('inserts', [])
     bounds = [0] + cuts + [n]
