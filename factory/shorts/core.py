@@ -1166,10 +1166,10 @@ def history(spec):
     reg = json.loads((ROOT / 'factory/channels/registry.json').read_text())
     ch = next(c for c in reg['channels'] if c['key'] == spec['channel'])
     pre = ch['package_prefix']
-    me = int(re.sub(r'\D', '', spec['id']))
+    me = int(re.search(r'\d+', spec['id']).group())   # base number: ja004v2 -> 4 (a version is not preceded by its own base)
     rows = []
     for p in PKG.glob(f'{pre}[0-9][0-9][0-9]_B'):
-        n = int(re.sub(r'\D', '', p.name))
+        n = int(re.search(r'\d+', p.name).group())
         cj = p / 'case.json'
         if n < me and cj.exists():
             try:
