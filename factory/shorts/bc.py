@@ -335,6 +335,12 @@ def precheck(b, c):
     E = []
     rate = met['bg_changes_per_min']
     L = _post.LIMITS
+    gold0 = np.array([255, 212, 90])
+    flash = [(f, f + 1) for f in range(len(vid)) if (np.abs(vid[f] - gold0).sum(-1) < 60).mean() > .3]   # step_post's own exemptions
+    flash += [(L_['from'], L_['from'] + L_['dur']) for L_ in c['lines'] if L_.get('comp') == 'ecu']
+    fx0 = json.loads((b.P / 'fx_events.json').read_text()) if (b.P / 'fx_events.json').exists() else {}
+    flash += [(a_, b_) for a_, b_, _v in fx0.get('inserts', [])]
+    E += [f'min_shot_length {x}' for x in _post.pace_errors(cuts, met['frames'], flash)]
     if not L['bg_changes_per_min_min'] <= rate <= L['bg_changes_per_min_max']:
         E.append(f'bg_change_rate {rate:.1f}/min (allowed {L["bg_changes_per_min_min"]}-{L["bg_changes_per_min_max"]}); cuts {cuts}')
     fx = json.loads((b.P / 'fx_events.json').read_text()) if (b.P / 'fx_events.json').exists() else {}
@@ -680,7 +686,7 @@ def step_gate(b):
 def step_post(b):
     from factory.shorts import post
     F = post.frames(b.P / 'video.mp4')
-    m, _ = post.cadence(F)
+    m, cuts = post.cadence(F)
     L = post.LIMITS
     g = json.loads((b.P / 'gate/gate.json').read_text())
     gi = {i['check']: i for i in g['items']}
@@ -689,6 +695,14 @@ def step_post(b):
             ('bg_change_rate', L['bg_changes_per_min_min'] <= m['bg_changes_per_min'] <= L['bg_changes_per_min_max'], f"{m['bg_changes_per_min']}/min"),
             ('longest_same_bg', m['longest_same_bg_s'] <= L['longest_same_bg_s_max'], f"{m['longest_same_bg_s']} s"),
             ('loop_seam', m['loop_seam'] <= L['loop_seam_max'], f"{m['loop_seam']}/255 (max {L['loop_seam_max']})")]
+    c0 = json.loads((b.P / 'case.json').read_text())
+    gold = np.array([255, 212, 90])   # impact frames: ink silhouettes on the gold burst, a 4-frame stinger
+    fl = [f for f in range(len(F)) if (np.abs(F[f] - gold).sum(-1) < 60).mean() > .3]
+    flash = [(f, f + 1) for f in fl] + [(L_['from'], L_['from'] + L_['dur']) for L_ in c0['lines'] if L_.get('comp') == 'ecu']
+    fxp = b.P / 'fx_events.json'
+    flash += [(a_, b_) for a_, b_, _v in json.loads(fxp.read_text()).get('inserts', [])] if fxp.exists() else []
+    slow = post.pace_errors(cuts, m['frames'], flash)
+    rows.append(('min_shot_length', not slow, '; '.join(slow[:4]) or f"no shot under {L['min_shot_s']} s except flashes and ECU punches"))
     rows += [(f'gate:{k}', bool(gi.get(k)) and gi[k]['status'].startswith('PASS'), (gi.get(k) or {}).get('summary', 'missing')[:140]) for k in GATE_BLOCKING]
     case = json.loads((b.P / 'case.json').read_text())
     if case.get('engine', 2) >= 3:   # BC animals have no character boxes for the shared framing checks; the mask pass measures them

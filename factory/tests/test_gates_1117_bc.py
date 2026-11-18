@@ -148,6 +148,26 @@ class HookInputs(unittest.TestCase):
         self.assertNotIn('200', h)   # after 3 s the hook items do not look
 
 
+class Pace(unittest.TestCase):
+    """owner 11-18: cuts too fast. bc006v3 66.1/min, bc008 59.6, bc009v2 60.2, bc007 62.1, bc002v2 75.0, bc005v3 79.6 (measure.json) against the 35-45 band."""
+
+    def test_every_scheduled_bc_package_is_over_the_band(self):
+        from factory.shorts import post
+        for k, v in dict(bc006v3=66.1, bc008=59.6, bc009v2=60.2, bc007=62.1, bc002v2=75.0, bc005v3=79.6).items():
+            self.assertGreater(v, post.LIMITS['bg_changes_per_min_max'], k)
+        self.assertEqual(post.LIMITS['bg_changes_per_min_max'], 45.0)
+
+    def test_stinger_and_ecu_shorts_are_exempt_but_not_a_plain_short_shot(self):
+        from factory.shorts import post
+        cuts = [100, 104, 160, 190, 202]      # 4-frame stinger, a 12-frame shot at 190-202
+        self.assertTrue(post.pace_errors(cuts, 300, [(100, 104)]))             # 190-202 is not exempt
+        self.assertEqual(post.pace_errors(cuts, 300, [(100, 104), (190, 202)]), [])
+
+    def test_precheck_and_post_both_use_pace_errors(self):
+        src = (Path(__file__).resolve().parents[2] / 'factory/shorts/bc.py').read_text()
+        self.assertEqual(src.count('post.pace_errors('), 2)   # step_render precheck and step_post row
+
+
 class AssetGaps(unittest.TestCase):
     ROOT = Path(__file__).resolve().parents[2]
 
