@@ -19,7 +19,11 @@ const {bundle}=req('@remotion/bundler'),{selectComposition,renderStill,renderMed
    const h={};for(const e of document.querySelectorAll('[data-head]'))h[e.getAttribute('data-head')]=R(e);
    // subject boxes: union of the painted shapes of each [data-subject] animal, from the rendered transform (camera, dutch roll, silhouette filter);
    // shapes under a mask / clip-path / defs and full-screen washes are not the animal
-   const P=g=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const ch of g.querySelectorAll('path,circle,ellipse,rect,polygon,polyline')){if(ch.closest('defs,clipPath,mask,filter,title')||ch.hasAttribute('mask')||ch.hasAttribute('clip-path'))continue;const st=getComputedStyle(ch);if(st.display==='none'||st.visibility==='hidden'||+st.opacity===0||(st.fill==='none'&&st.stroke==='none'))continue;const b=ch.getBoundingClientRect();if(b.width<1||b.height<1||b.width>1500)continue;x0=Math.min(x0,b.left);y0=Math.min(y0,b.top);x1=Math.max(x1,b.right);y1=Math.max(y1,b.bottom);}return x1>x0?[x0,y0,x1,y1].map(Math.round):null;};
+   const P=g=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const eff=el=>{let o=1;for(let n=el;n&&n!==g.parentNode;n=n.parentElement)o*=+getComputedStyle(n).opacity;return o;};   // effective opacity: faded parents and smear/ghost copies (.16-.26) are not the animal
+    for(const ch of g.querySelectorAll('path,circle,ellipse,rect,polygon,polyline')){if(ch.closest('defs,clipPath,mask,filter,title,[data-fx]')||ch.hasAttribute('mask')||ch.hasAttribute('clip-path'))continue;const st=getComputedStyle(ch);if(st.display==='none'||st.visibility==='hidden'||(st.fill==='none'&&st.stroke==='none'))continue;if(eff(ch)<.5)continue;const b=ch.getBoundingClientRect();if(b.width<1||b.height<1||b.width>1500)continue;if((b.width>700||b.height>1100)&&ch.closest('[mask],[clip-path]'))continue;   // a big shape under a mask / clip-path parent is a sheen or shade wash laid over the body, not its outline
+      x0=Math.min(x0,b.left);y0=Math.min(y0,b.top);x1=Math.max(x1,b.right);y1=Math.max(y1,b.bottom);}
+    x0=Math.max(0,x0);y0=Math.max(0,y0);x1=Math.min(1080,x1);y1=Math.min(1920,y1);   // the mask only sees what is on screen
+    return x1>x0&&y1>y0?[x0,y0,x1,y1].map(Math.round):null;};
    const sj={};for(const e of document.querySelectorAll('[data-subject]')){const b=P(e);if(b)sj[e.getAttribute('data-subject')]=b;}
    const U=es=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const e of es){const b=e.getBoundingClientRect();x0=Math.min(x0,b.left);y0=Math.min(y0,b.top);x1=Math.max(x1,b.right);y1=Math.max(y1,b.bottom);}return [x0,y0,x1,y1].map(Math.round);};   // glyph extent: the word's own div is 1080 wide
    const w=Array.from(document.querySelectorAll('[data-word]')).map(e=>U(Array.from(e.querySelectorAll('span'))).concat([e.getAttribute('data-word')]));
@@ -28,6 +32,8 @@ const {bundle}=req('@remotion/bundler'),{selectComposition,renderStill,renderMed
  // boxes: render-time DOM boxes for the gates (head_overlap, impact_text_over_subject). Same hook the quiz render.cjs uses: after every seek, read the
  // browser's own bounding boxes ([data-head] = head disk per animal, [data-word] = impact word), canvas px 1080x1920, camera transforms included.
  // The video it renders (1/16 of the pixels) is thrown away; the result is <pkg>/boxes.json {frame: {h:{a:[x0,y0,x1,y1],b:[..]}, w:[[x0,y0,x1,y1,text]]}}
+ // boxstills <f1,f2,...>: the same boxes for a few frames only (checks the measurement without a 5-minute pass) -> <pkg>/boxes_stills.json
+ if(mode==='boxstills'){const out={};hookBoxes(out);for(const frame of list.split(',').map(Number))await renderStill({...opts,composition,frame,output:path.join(require('node:os').tmpdir(),`bs_${q}_${frame}.png`),imageFormat:'png'});fs.writeFileSync(path.join(p,'boxes_stills.json'),JSON.stringify(out));console.log('BOXSTILLS',list);return;}
  if(mode==='boxes'){const out={};hookBoxes(out);
   const o={...base,inputProps:{c:{...c,boxes:true}}},comp=await selectComposition({...o,id:'VIDEO'});
   await renderMedia({...o,composition:comp,outputLocation:path.join(require('node:os').tmpdir(),`boxes_${q}.mp4`),codec:'h264',crf:40,pixelFormat:'yuv420p',scale:.25,muted:true,concurrency:Number(process.env.CONC||2)});
