@@ -35,7 +35,7 @@ const Cards:React.FC<{c:Case;answer?:boolean}>=({c,answer=false})=>{
   {c.choices.map((text,i)=>{const at=c.choice_frame+3+i*5,read=Math.round(c.option_onsets[i]*30)-1,d=f-at,lit=answer&&c.correct===i,beat=!answer&&(d>=0&&d<8||f>=read&&f<read+10);
    if(!answer&&d<0)return <div key={text} style={{height:165}}/>;
    const ink=answer&&!lit?'#D0D5DC':INK;
-   return <div data-choice={'ABC'[i]} data-answer-lit={lit} key={text} style={{width:wide?860:273,height:wide?165:150,background:answer&&!lit?'#40505D':COLORS[i],border:`${lit||beat?9:7}px solid ${lit||beat?'#FFF8C3':INK}`,borderRadius:9,display:'flex',flexDirection:wide?'row':'column',alignItems:'center',justifyContent:'center',gap:wide?45:0,boxSizing:'border-box',opacity:answer&&!lit?.3:1,boxShadow:`7px 9px 0 ${INK}`,transform:!answer&&d<4?`translateY(${(4-d)*7}px) scale(${1+.04*(4-d)})`:'none'}}>
+   return <div data-choice={'ABC'[i]} data-answer-lit={lit} key={text} style={{width:wide?860:273,height:wide?165:150,background:answer&&!lit?'#40505D':COLORS[i],border:`${lit||beat?9:7}px solid ${lit||beat?'#FFF8C3':INK}`,borderRadius:9,display:'flex',flexDirection:wide?'row':'column',alignItems:'center',justifyContent:'center',gap:wide?45:0,boxSizing:'border-box',opacity:(answer&&!lit?.3:1)*(answer?1:Math.min(1,(d+1)/5)),boxShadow:`7px 9px 0 ${INK}`,transform:!answer&&d<4?`translateY(${(4-d)*7}px) scale(${1+.04*(4-d)})`:'none'}}>
     <span style={{fontFamily:'Quiet Sans',fontWeight:800,fontSize:wide?70:34,color:ink}}>{'ABC'[i]}</span>
     <span style={{fontFamily:'Quiet Sans',fontWeight:800,fontSize:localeOf(c)==='ko'?(wide?84:text.length>6?40:46):Math.min(wide?84:46,Math.floor((wide?660:250)/Math.max(1,em(localeOf(c),text)))),letterSpacing:'-.04em',wordBreak:'keep-all',color:ink}}>{text}</span>
    </div>;})}
@@ -100,14 +100,14 @@ const AnswerShot:React.FC<{c:Case;t:number;burst?:React.ReactNode}>=({c,t,burst}
   <svg width={1080} height={1920} style={{position:'absolute'}} {...S}><path d="M20 930H570V1160H20Z" fill="#80573F"/><path d="M20 930H570V970H20Z" fill="#CFAB76"/><ellipse cx={385} cy={950} rx={85} ry={17} fill="#5D3A30" strokeWidth={7}/></svg>
   <Who look={c.defendant as never} x={745} y={1260} s={.95} expr={t<16?'shock':'scared'} phase={.6} eye={[-9,2]} pose={(r)=>{const b=kf(t,[[0,0],[8,1],[24,1],[40,.5]]);r.hands=[[-90-20*b,-180-120*b],[90+20*b,-180-120*b]];r.handProps=[{pose:'open'},{pose:'open'}];r.head=-6*b;r.hip[1]+=16*b;}}/>
   {t>=6&&<Sweat x={860} y={700} t={t} s={1}/>}
- </AbsoluteFill>{t<4&&<AbsoluteFill style={{background:'#FFF5CC',opacity:.65*(1-t/4)}}/>}</AbsoluteFill>;
+ </AbsoluteFill></AbsoluteFill>;
 };
 // B3 result: whip-in push on the judge + gavel, the sentence pops big with a burst, then settles while the camera keeps drifting
 const AnswerB3:React.FC<{c:Case;t:number}>=({c,t})=>{
  const f=useCurrentFrame(),whip=t<6?(6-t)/6:0,pop=t<8?.55+.45*Math.min(1,t/5)+.18*Math.sin(t*1.3)*(1-t/8):1,cam=1.02+.10*Math.min(1,t/40);
  return <AbsoluteFill style={{overflow:'hidden'}}>
   <AbsoluteFill style={{transform:`translate(${16*Math.sin(f*.11)}px,${10*Math.sin(f*.08)}px) scale(${cam+.06*whip*whip}) rotate(${-2*whip+.6*Math.sin(f*.07)}deg)`,transformOrigin:'40% 55%',filter:whip>0?`blur(${whip*6}px)`:undefined}}>
-   <AnswerShot c={c} t={t} burst={t>=1&&t<10&&<svg width={1080} height={1920} style={{position:'absolute'}}><g transform={`translate(540 430) scale(${1+.15*t})`} opacity={1-t/10}>{Array.from({length:16}).map((_,k)=><path key={k} d="M0 -60L-14 -260H14Z" fill={GOLD} transform={`rotate(${k*22.5})`}/>)}</g></svg>}/>
+   <AnswerShot c={c} t={t} burst={t>=1&&t<10&&<svg width={1080} height={1920} style={{position:'absolute'}}><g transform={`translate(540 430) scale(${1+.15*t})`} opacity={Math.min(1,t/4)*(1-t/10)}>{Array.from({length:16}).map((_,k)=><path key={k} d="M0 -60L-14 -260H14Z" fill={GOLD} transform={`rotate(${k*22.5})`}/>)}</g></svg>}/>
   </AbsoluteFill>
   <div style={{...type,position:'absolute',left:30,top:190,width:1020,zIndex:22,transform:`scale(${pop})`,transformOrigin:'50% 40%'}}>
    <div style={{fontFamily:'Quiet Sans',fontSize:50,color:PAPER,WebkitTextStroke:`5px ${INK}`,marginBottom:14}}>{str(c).answer('ABC'[c.correct],c.answer_label)}</div>
