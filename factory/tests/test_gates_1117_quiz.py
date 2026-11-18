@@ -120,5 +120,54 @@ class LocaleLeak(unittest.TestCase):
         self.assertTrue(core.locale_leak_errors(s))
 
 
+class HookBoxes(unittest.TestCase):
+    CASE = {'locale': 'en', 'hook_text': ['Forklift vs ATM', 'ATM HEIST'], 'utterances': [{'from_frame': 0, 'dur': 60}]}   # en006 (11-18)
+
+    def test_hook_block_is_the_text_not_the_union_down_to_the_subtitle(self):
+        b = post.hook_text_boxes(self.CASE)
+        box = b['10'][0]
+        self.assertEqual(sorted(b, key=int)[0], '0')
+        self.assertEqual(box[:3], [60, 150, 1020])
+        self.assertLess(box[3], 500)   # the glyph-mask union of en006 f29 ran from y 217 to 1004 and swallowed the driver's head
+
+    def test_hook_in_s_delays_the_block(self):
+        self.assertEqual(min(int(f) for f in post.hook_text_boxes({**self.CASE, 'hook_in_s': 0.5})), 15)
+
+
+class Pace(unittest.TestCase):
+    """owner 11-18: cuts too fast. Measured background changes/min of the packages (measure.json): bc006v3 66.1, bc008 59.6, bc009v2 60.2, bc007 62.1,
+    bc002v2 75.0, bc005v3 79.6, en006 40.6, ja004 39.0, en001 45.9, en004 35.8, q056 35.5."""
+    MEASURED = dict(bc006v3=66.1, bc008=59.6, bc009v2=60.2, bc007=62.1, bc002v2=75.0, bc005v3=79.6, en006=40.6, ja004=39.0, en001=45.9, en004=35.8, q056=35.5)
+
+    def band(self, v):
+        return post.LIMITS['bg_changes_per_min_min'] <= v <= post.LIMITS['bg_changes_per_min_max']
+
+    def test_band_is_the_shared_pace_and_keeps_the_floor(self):
+        self.assertEqual((post.LIMITS['bg_changes_per_min_min'], post.LIMITS['bg_changes_per_min_max']), (core.PACE['bg_min'], core.PACE['bg_max']))
+        self.assertEqual(post.LIMITS['bg_changes_per_min_max'], 45.0)
+        self.assertGreaterEqual(post.LIMITS['bg_changes_per_min_min'], 35.0)   # never loosened
+        self.assertEqual((post.LIMITS['motion_pct_min'], post.LIMITS['static_hold_s_max']), (95.0, 2.0))
+
+    def test_fast_packages_fail_the_band_and_paced_ones_pass(self):
+        fail = {k for k, v in self.MEASURED.items() if not self.band(v)}
+        self.assertEqual(fail, {'bc006v3', 'bc008', 'bc009v2', 'bc007', 'bc002v2', 'bc005v3', 'en001'})
+        self.assertTrue(all(self.band(self.MEASURED[k]) for k in ('en006', 'ja004', 'en004', 'q056')))
+
+    def test_short_shot_fails_and_flash_is_exempt_once_per_3s(self):
+        n = 300
+        self.assertTrue(post.pace_errors([100, 112], n))                       # a 12-frame (0.4 s) shot
+        self.assertEqual(post.pace_errors([100, 112], n, exempt=[(100, 112)]), [])   # an impact flash
+        self.assertTrue(post.pace_errors([100, 112, 124, 136], n, exempt=[(100, 112), (112, 124), (124, 136)]))   # 3 flashes inside 3 s
+        self.assertEqual(post.pace_errors([30, 60, 90], 120), [])              # 1 s shots
+
+    def test_spec_precheck_lists_shots_under_0_8_s(self):
+        E = core.short_shot_errors([('lines[fact2]', 1.7, 3), ('lines[twist]', 2.6, 2)], estimated=True)
+        self.assertEqual(len(E), 1)
+        self.assertIn('fact2', E[0])
+        s = copy.deepcopy(spec('q049s'))
+        Ev, _ = core.check_b3(s, core.fact_values(s))
+        self.assertTrue(any('under the 0.8 s minimum shot' in e for e in Ev))   # q049s: 0.65 s per shot on fact1
+
+
 if __name__ == '__main__':
     unittest.main()
