@@ -68,17 +68,17 @@ class AssetGaps(unittest.TestCase):
 
     def test_missing_stage_set_action_and_look_are_listed_together(self):
         s = copy.deepcopy(spec('q056'))
-        s['stage'] = 'train'                       # no train stage (11-17 build failure)
+        s['stage'] = 'spaceship'                   # no such stage (11-17: train and parking-lot were missing; train exists since quiz-layout)
         sh = s['lines'][1]['shots'][0]
         sh.update(scene='act', set='parkinglot', action='ramraid')   # no parking-lot set, no such action
         s['defendant'] = 'conductor'               # no face set for this look
         G = core.asset_gaps(s)
-        for want in ('stage `train`', 'set `parkinglot`', 'action `ramraid`', 'look `conductor`'):
+        for want in ('stage `spaceship`', 'set `parkinglot`', 'action `ramraid`', 'look `conductor`'):
             self.assertTrue(any(want in g for g in G), (want, G))
 
     def test_check_b3_reports_the_gaps(self):
         s = copy.deepcopy(spec('q056'))
-        s['stage'] = 'train'
+        s['stage'] = 'spaceship'
         E, _ = core.check_b3(s, core.fact_values(s))
         self.assertTrue(any(e.startswith('assets: stage') for e in E))
 
@@ -110,8 +110,8 @@ class LocaleLeak(unittest.TestCase):
         self.assertEqual(post.hangul_ocr(self.probe('ja001')), [])
 
     def test_spec_check_finds_declared_korean_sfx(self):
-        case = {'locale': 'en', 'stage': 'speed', 'utterances': [{'shots': [{'s': 'act', 'set': 'street', 'action': 'arrest'}]}]}
-        self.assertTrue(any('철컥' in e for e in core.locale_leak_errors(case)))
+        case = {'locale': 'en', 'stage': 'speed', 'utterances': [{'shots': [{'s': 'act', 'set': 'street', 'action': 'trunk'}]}]}   # arrest's 철컥 was localised by quiz-layout
+        self.assertTrue(any('쾅' in e for e in core.locale_leak_errors(case)))
         self.assertEqual(core.locale_leak_errors({**case, 'locale': 'ko'}), [])
 
     def test_spec_check_finds_hangul_in_a_non_ko_line(self):
