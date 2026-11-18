@@ -13,10 +13,10 @@ from PIL import Image, ImageDraw
 
 import math
 
-from factory.shorts.core import LIB, fit, em, card_shot_errors, CARD_SHOTS_MAX
+from factory.shorts.core import LIB, fit, em, card_shot_errors, CARD_SHOTS_MAX, PACE
 
 FPS, W, H = 30, 1080, 1920
-LIMITS = dict(motion_pct_min=95.0, static_hold_s_max=2.0, bg_changes_per_min_min=35.0, bg_changes_per_min_max=75.0,
+LIMITS = dict(motion_pct_min=95.0, static_hold_s_max=2.0, bg_changes_per_min_min=PACE['bg_min'], bg_changes_per_min_max=PACE['bg_max'], min_shot_s=PACE['min_shot_s'], flash_per_3s=PACE['flash_per_3s'],
               longest_same_bg_s_max=5.0, loop_seam_max=25.0, subject_height_min=0.40, hook_overlap_frames_max=0)
 # gate.py items that PASS on >= 80% of the 15 hand-made reference packages (q038-q046, en001-003, ja001-003; 2026-11-13).
 # They block. The rest fail or need review on references too and are listed for REVIEW.md, not blocking.
@@ -48,6 +48,31 @@ def cadence(F):
     return dict(frames=n, motion_pct=round(100 * float((diff > .25).mean()), 1), static_hold_s=round((best + 1) / FPS, 2),
                 bg_changes_per_min=round(len(cuts) / (n / FPS) * 60, 1), longest_same_bg_s=round(float(segs.max()) / FPS, 2),
                 loop_seam=round(float(np.abs(F[-1] - F[0]).mean()), 1)), [int(x) for x in cuts]
+
+
+def pace_errors(cuts, n, exempt=(), fps=FPS):
+    """Shots are the runs between background cuts. None may be shorter than LIMITS min_shot_s, except `exempt` spans [(f0, f1), ...] (impact flashes and ECU
+    punches), and those at most LIMITS flash_per_3s per 3 s. -> [error]"""
+    edges = [0] + list(cuts) + [n]
+    segs = list(zip(edges, edges[1:]))
+    lo = LIMITS['min_shot_s'] * fps
+    inside = lambda a, b: any(a < y + 1 and b > x - 1 for x, y in exempt)  # noqa: E731   # the short shot touches a flash / ECU span
+    E, flash = [], []
+    for a, b in segs:
+        if b - a < lo - 1e-9:
+            if inside(a, b):
+                flash.append(a)
+            else:
+                E.append(f'shot {a / fps:.2f}-{b / fps:.2f} s is {(b - a) / fps:.2f} s, under the {LIMITS["min_shot_s"]} s minimum (not an impact flash or ECU punch)')
+    events = []   # one impact flash = the short shots that follow each other within 12 frames (a stinger cuts in and out)
+    for a in flash:
+        if not events or a - events[-1] > 12:
+            events.append(a)
+    for a in events:
+        if sum(1 for x in events if a <= x < a + 3 * fps) > LIMITS['flash_per_3s']:
+            E.append(f'more than {LIMITS["flash_per_3s"]} flash/ECU shot per 3 s from {a / fps:.2f} s')
+            break
+    return E
 
 
 def shot_spans(c):
@@ -283,6 +308,18 @@ def hook_overlap(c, boxes):
     return round(bottom), bad
 
 
+def hook_text_boxes(c):
+    """{frame: [[x0,y0,x1,y1]]} canvas px: the hook text block on every frame it is on screen (same layout as hook_overlap: x 60-1020, y 150 down to the
+    two fitted lines). gate.py hook_text_over_face judges head boxes against this, not against the glyph mask."""
+    L = c.get('locale', 'ko')
+    h0, h1 = c['hook_text']
+    D = LIB['defaults']
+    s0, s1 = fit(h0, D['fixed_size']['hook1'], D['fit_box_px']['hook'], L), fit(h1, D['fixed_size']['hook2'], D['fit_box_px']['hook'], L)
+    box = [60, 150, 1020, round(150 + 1.25 * s0 + 1.0 * s1)]
+    first = c['utterances'][0]
+    return {str(f): [box] for f in range(first['from_frame'] + round(c.get('hook_in_s', 0) * FPS), first['from_frame'] + first['dur'])}
+
+
 def caption_boxes(cue, L):
     """drawn subtitle box in canvas px (BStandard captionStyle: centre x540, band y1192-1342, 72 px ko / fitted en, ja)"""
     lines = cue['text'].split('\n')
@@ -462,6 +499,7 @@ def run(pkg):
     boxes = json.loads((P / 'actor_boxes.json').read_text()) if (P / 'actor_boxes.json').exists() else {}
     F = frames(P / 'video.mp4')
     m, cuts = cadence(F)
+    pace_exempt = []
     subj = subjects(c, boxes) if boxes else []
     small = [r for r in subj if r['subject_height'] < LIMITS['subject_height_min'] and r['scene'] not in ('react', 'cell')]
     small += [r for r in subj if r['subject_height'] < LIMITS['subject_height_min'] and r['scene'] in ('react', 'cell')]
@@ -483,6 +521,7 @@ def run(pkg):
         ('bg_change_rate', LIMITS['bg_changes_per_min_min'] <= m['bg_changes_per_min'] <= LIMITS['bg_changes_per_min_max'],
          f"{m['bg_changes_per_min']} background changes/min (allowed {LIMITS['bg_changes_per_min_min']}-{LIMITS['bg_changes_per_min_max']})"
          + ('' if LIMITS['bg_changes_per_min_min'] <= m['bg_changes_per_min'] <= LIMITS['bg_changes_per_min_max'] else bg_rate_hint(c, m, cuts))),
+        ('min_shot_length', not pace_errors(cuts, m['frames'], pace_exempt), '; '.join(pace_errors(cuts, m['frames'], pace_exempt)[:4]) or f"no shot under {LIMITS['min_shot_s']} s"),
         ('longest_same_bg', m['longest_same_bg_s'] <= LIMITS['longest_same_bg_s_max'], f"longest same background {m['longest_same_bg_s']} s (max {LIMITS['longest_same_bg_s_max']})"),
         ('loop_seam', m['loop_seam'] <= LIMITS['loop_seam_max'], f"last vs first frame {m['loop_seam']}/255 (max {LIMITS['loop_seam_max']})"),
         ('subject_size', bool(boxes) and not small, (f"{len(subj)} character shots, smallest {min([r['subject_height'] for r in subj] or [0]):.2f} of frame height (min {LIMITS['subject_height_min']}); "

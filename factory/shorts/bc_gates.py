@@ -181,9 +181,36 @@ def card_in_frame_errors(cards, settle=CARD_SETTLE):
     return [f'stat card cut off by the frame edge ({max(d for _, d in s)} px) on frames {s[0][0]}-{s[-1][0]}, after its {settle}-frame entry' for s in spans]
 
 
+def load_boxes(path, video_muted=None):
+    """-> (frames {str: {h,w,k,s}}, synced). synced = boxes.json was written by the `render.cjs video` pass that drew video_muted.mp4
+    (`_meta.pass == "video"`, not older than the video). Anything else is pre-sync: measured by another pass, maybe another engine."""
+    import os
+    if not os.path.exists(path):
+        return {}, False
+    d = json.loads(open(path).read())
+    meta = d.pop('_meta', {})
+    return d, meta.get('pass') == 'video' and (video_muted is None or os.path.getmtime(path) >= os.path.getmtime(video_muted))
+
+
+TITLE_BAND = (100, 100, 980, 230)   # Film.tsx title pill, shown in the first seconds
+
+
+def hook_inputs(m, fps=30, seconds=3):
+    """({frame: [head boxes]}, {frame: [text boxes]}) for gate.py --head-boxes / --text-boxes, from synced boxes.json: the [data-head] disks, and the text
+    the viewer reads first (title pill, stat cards, impact words). gate.py hook_text_over_face judges these, not the vision detectors."""
+    heads, text = {}, {}
+    for f in range(fps * seconds):
+        v = m.get(str(f))
+        if not v:
+            continue
+        heads[str(f)] = list(v.get('h', {}).values())
+        text[str(f)] = [list(TITLE_BAND)] + [list(k) for k in v.get('k', [])] + [list(w[:4]) for w in v.get('w', [])]
+    return heads, text
+
+
 def dom_subjects(m):
     """per-frame {side: box} of the animals as the browser painted them (boxes.json `s`, from [data-subject] in render.cjs boxes)"""
-    n = max((int(f) for f in m), default=-1) + 1
+    n = max((int(f) for f in m if f.isdigit()), default=-1) + 1
     return [{k: tuple(v) for k, v in (m.get(str(f)) or {}).get('s', {}).items()} for f in range(n)]
 
 
