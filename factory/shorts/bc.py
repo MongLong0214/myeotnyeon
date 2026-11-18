@@ -290,7 +290,7 @@ def _mask_cols(path):
     return {'a': (R > 140) & (G < 110) & (B_ < 110), 'b': (B_ > 140) & (R < 110) & (G < 130)}, W, H, len(F)
 
 
-def layout_precheck(b, c):
+def layout_precheck(b, c, out=None):
     """before the video render (coordinator 11-17: no more one-pair-per-render fixes): render the mask pass only, cut it into shots from
     the plan (line starts, the face ECUs - drawn empty in the mask - and camera jumps), and run the same composition_repeat test."""
     _sh(b, ['node', 'render.cjs', b.id, 'mask'], tail=2)
@@ -312,6 +312,8 @@ def layout_precheck(b, c):
             f = g
         else:
             f += 1
+    if out is not None:   # the same cut list drives the pacing precheck (minimum shot length)
+        out.update(cuts=sorted(x for x in bounds if 0 < x < n), ins=[(a_, b_) for a_, b_, _v in ins], n=n)
     return layout_repeats(col, W, H, shots, ins)
 
 
@@ -532,7 +534,13 @@ def step_render(b):
     t = time.time()
     c = json.loads((b.P / 'case.json').read_text())
     if c.get('engine', 2) >= 4:   # composition_repeat precheck on the mask pass before the full render (~1/16 of its pixels)
-        reps = layout_precheck(b, c)
+        pre = {}
+        reps = layout_precheck(b, c, pre)
+        from factory.shorts import post
+        ecu = [(L['from'], L['from'] + L['dur']) for L in c['lines'] if L.get('comp') == 'ecu']
+        slow = post.pace_errors(pre['cuts'], pre['n'], pre['ins'] + ecu)   # owner 11-18: cuts too fast; no shot under 0.8 s except flashes / ECU punches
+        if slow:
+            raise Fail('render', [f'pacing precheck: {len(slow)} shots too short (fix the plan, no video rendered): ' + '; '.join(slow[:6])])
         if reps:
             raise Fail('render', [f'layout precheck: {len(reps)} shot pairs share a layout (fix the plan, no video rendered): ' + ', '.join(reps[:8])])
     _, out = _sh(b, ['node', 'render.cjs', b.id, 'video'], tail=4)
@@ -575,7 +583,7 @@ def step_gate(b):
 def step_post(b):
     from factory.shorts import post
     F = post.frames(b.P / 'video.mp4')
-    m, _ = post.cadence(F)
+    m, cuts = post.cadence(F)
     L = post.LIMITS
     g = json.loads((b.P / 'gate/gate.json').read_text())
     gi = {i['check']: i for i in g['items']}
@@ -584,6 +592,14 @@ def step_post(b):
             ('bg_change_rate', L['bg_changes_per_min_min'] <= m['bg_changes_per_min'] <= L['bg_changes_per_min_max'], f"{m['bg_changes_per_min']}/min"),
             ('longest_same_bg', m['longest_same_bg_s'] <= L['longest_same_bg_s_max'], f"{m['longest_same_bg_s']} s"),
             ('loop_seam', m['loop_seam'] <= L['loop_seam_max'], f"{m['loop_seam']}/255 (max {L['loop_seam_max']})")]
+    c0 = json.loads((b.P / 'case.json').read_text())
+    gold = np.array([255, 212, 90])   # impact frames: ink silhouettes on the gold burst, a 4-frame stinger
+    fl = [f for f in range(len(F)) if (np.abs(F[f] - gold).sum(-1) < 60).mean() > .3]
+    flash = [(f, f + 1) for f in fl] + [(L_['from'], L_['from'] + L_['dur']) for L_ in c0['lines'] if L_.get('comp') == 'ecu']
+    fxp = b.P / 'fx_events.json'
+    flash += [(a_, b_) for a_, b_, _v in json.loads(fxp.read_text()).get('inserts', [])] if fxp.exists() else []
+    slow = post.pace_errors(cuts, m['frames'], flash)
+    rows.append(('min_shot_length', not slow, '; '.join(slow[:4]) or f"no shot under {L['min_shot_s']} s except flashes and ECU punches"))
     rows += [(f'gate:{k}', bool(gi.get(k)) and gi[k]['status'].startswith('PASS'), (gi.get(k) or {}).get('summary', 'missing')[:140]) for k in GATE_BLOCKING]
     case = json.loads((b.P / 'case.json').read_text())
     if case.get('engine', 2) >= 3:   # BC animals have no character boxes for the shared framing checks; the mask pass measures them
