@@ -575,8 +575,8 @@ def still_shot_errors(rows, estimated=False):
 
 # Pacing (owner 11-18: "컷전환이 너무 빨라서 정신없다"; 60-79 background changes/min was a cut every 0.8-1 s). A visible change at least every 1.5 s, motion inside a
 # shot counts as change, so shots must keep moving (motion_pct_min, static_hold in post.LIMITS) and cuts get slower. post.LIMITS and both prechecks read this.
-# bg_min stays 35: the coordinator asked for 30, which would LOOSEN the existing floor (standing rule: never loosen a threshold) - not applied without the owner's word.
-PACE = dict(bg_min=35.0, bg_max=45.0, min_shot_s=0.8, flash_per_3s=1)
+# bg_min 35 -> 30 is a deliberate policy change on the owner's direction of 11-18 09:00 KST (fewer cuts; memory cuts-not-frantic), not a gate relaxed to pass a build.
+PACE = dict(bg_min=30.0, bg_max=45.0, min_shot_s=0.8, flash_per_3s=1)
 
 
 def short_shot_errors(rows, min_s=None, estimated=False):

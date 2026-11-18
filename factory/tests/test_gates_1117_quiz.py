@@ -145,7 +145,7 @@ class Pace(unittest.TestCase):
     def test_band_is_the_shared_pace_and_keeps_the_floor(self):
         self.assertEqual((post.LIMITS['bg_changes_per_min_min'], post.LIMITS['bg_changes_per_min_max']), (core.PACE['bg_min'], core.PACE['bg_max']))
         self.assertEqual(post.LIMITS['bg_changes_per_min_max'], 45.0)
-        self.assertGreaterEqual(post.LIMITS['bg_changes_per_min_min'], 35.0)   # never loosened
+        self.assertEqual(post.LIMITS['bg_changes_per_min_min'], 30.0)   # owner 11-18: fewer cuts, floor 35 -> 30 on purpose
         self.assertEqual((post.LIMITS['motion_pct_min'], post.LIMITS['static_hold_s_max']), (95.0, 2.0))
 
     def test_fast_packages_fail_the_band_and_paced_ones_pass(self):
