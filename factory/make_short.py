@@ -71,6 +71,41 @@ class Build:
         self.P.mkdir(parents=True, exist_ok=True)
         (self.P / 'build.json').write_text(json.dumps(self.log, ensure_ascii=False, indent=1))
 
+    # ---- compile stamp (11-17): a stage run with --from render/tts/... reads the compile output of the LAST compile. If the spec changed since, that
+    # output is a stale cut list and render + precheck would pass it. compile.json records the spec hash and the kit commit; later starts check it.
+    def spec_hash(self):
+        return hashlib.sha256(self.path.read_bytes()).hexdigest()
+
+    def kit_state(self):
+        try:
+            head = subprocess.run(['git', 'rev-parse', '--short', 'HEAD'], cwd=ROOT, capture_output=True, text=True, timeout=20).stdout.strip()
+            dirty = bool(subprocess.run(['git', 'status', '--porcelain', '--', 'factory', 'episodes/quiz/batch_1107/b_format'], cwd=ROOT, capture_output=True, text=True, timeout=30).stdout.strip())
+        except Exception:  # noqa: BLE001
+            head, dirty = '', False
+        return head, dirty
+
+    def write_compile_stamp(self):
+        if self.dry:
+            return
+        head, dirty = self.kit_state()
+        self.P.mkdir(parents=True, exist_ok=True)
+        (self.P / 'compile.json').write_text(json.dumps(dict(spec=str(self.path), spec_sha256=self.spec_hash(), kit_commit=head, kit_dirty=dirty,
+                                                             at=dt.datetime.now().isoformat(timespec='seconds')), indent=1))
+
+    def stale_compile(self):
+        """None when the compile output matches this spec (or cannot be judged: no stamp = a package from before the guard), else the refusal text"""
+        f = self.P / 'compile.json'
+        if not f.exists():
+            print('note: no compile.json (package compiled before the stamp existed); a spec change since then cannot be detected', flush=True)
+            return None
+        st = json.loads(f.read_text())
+        if st.get('spec_sha256') != self.spec_hash():
+            return f'spec changed since compile; run --from compile (spec hash {self.spec_hash()[:10]} now, {str(st.get("spec_sha256"))[:10]} at compile {st.get("at")}, kit {st.get("kit_commit")})'
+        head, _ = self.kit_state()
+        if head and st.get('kit_commit') and head != st['kit_commit']:
+            print(f'note: kit commit {st["kit_commit"]} at compile, {head} now; compile output is only affected if factory/shorts changed in between', flush=True)
+        return None
+
     # ---- 1-3
     def s_schema(self):
         e = core.validate(self.spec, core.SCHEMA)
@@ -421,6 +456,11 @@ class Build:
         if not self.dry and self.P.exists() and (self.P / 'video.mp4').exists() and not (self.P / 'build.json').exists():
             print(f'REFUSED: upload/pkg/{self.id}_B was made by the legacy path; never overwrite it. Use a new id (zz{self.id} for evaluation).', file=sys.stderr)
             return 2
+        if not self.dry and STEPS.index(start) > STEPS.index('compile'):
+            why = self.stale_compile()
+            if why:
+                print('REFUSED: ' + why, file=sys.stderr)
+                return 2
         if start != 'schema':  # facts values are needed by later steps
             self.values = core.fact_values(self.spec)
         if not self.dry and self.P.exists():
@@ -433,6 +473,8 @@ class Build:
                     from factory.shorts import bc
                     fn = lambda: getattr(bc, 'step_' + name)(self)  # noqa: E731
                 detail = fn()
+                if name == 'compile':
+                    self.write_compile_stamp()
                 self.log['steps'].append(dict(step=name, status='PASS', seconds=round(time.time() - t, 1), detail=detail))
                 print(f'PASS {name:9s} {json.dumps(detail, ensure_ascii=False, default=str)[:160]}', flush=True)
             except Fail as e:
