@@ -29,7 +29,6 @@
    ],
    "uploads_per_day": 2,
    "status": "active",
-   "paused": true,
    "paused_note": "new production paused 2026-11-16 (channel focus); remove this flag to resume the empty-slot check",
    "package_prefix": "q",
    "package_glob": "q*_B",
@@ -48,9 +47,11 @@
    ],
    "slot_note": "09:00 KST = 19:00 US Eastern (EST); 20:00 EDT in summer",
    "uploads_per_day": 1,
-   "status": "experiment",
+   "status": "closed",
    "package_prefix": "en",
-   "package_glob": "en*_B"
+   "package_glob": "en*_B",
+   "closed_note": "channel no longer exists on YouTube (API returns nothing) as of 2026-11-20; owner: focus on the remaining 2 channels",
+   "paused": true
   },
   {
    "key": "nannenderu",
@@ -64,9 +65,11 @@
    ],
    "slot_note": "JST = KST",
    "uploads_per_day": 1,
-   "status": "experiment",
+   "status": "closed",
    "package_prefix": "ja",
-   "package_glob": "ja*_B"
+   "package_glob": "ja*_B",
+   "closed_note": "channel no longer exists on YouTube (API returns nothing) as of 2026-11-20; owner: focus on the remaining 2 channels",
+   "paused": true
   },
   {
    "key": "beastclash",
