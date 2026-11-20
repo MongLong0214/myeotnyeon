@@ -14,7 +14,18 @@ Overall PASS needs every automatic item PASS, every REVIEW candidate cleared, an
 Frame-level checks read ALL decoded frames (no sampling); face detection fallback runs every 3rd frame.
 Limits: no real-time playback; OCR-free (render-time boxes when given, glyph heuristics otherwise).
 """
-HOOK_HEAD_SHARE = 0.12   # hook_text_over_face: text covering more than this share of a head box (shared with factory/shorts/bc.py precheck)
+HOOK_HEAD_SHARE = 0.12
+
+
+def ocr_drawn_text(box, rt_boxes):
+    """hook_text_over_face_ocr counts an OCR box only if the render drew text there: with render-time text boxes (title, stat cards,
+    impact words) the OCR box must overlap one of them by >= 50 % of its own area; without them every OCR box counts. Cartoon teeth
+    read as letters (bc005v3 f65 'OM', conf 0.876 above real card text) overlap no drawn text."""
+    if rt_boxes is None:
+        return True
+    x0, y0, x1, y1 = box[:4]
+    a = max(1, (x1 - x0) * (y1 - y0))
+    return any(max(0, min(x1, b[2]) - max(x0, b[0])) * max(0, min(y1, b[3]) - max(y0, b[1])) >= .5 * a for b in rt_boxes)   # hook_text_over_face: text covering more than this share of a head box (shared with factory/shorts/bc.py precheck)
 import argparse
 import hashlib
 import os
@@ -761,7 +772,7 @@ class Gate:
                     iy = max(0, min(y1, b[3]) - max(y0, b[1]))
                     if ix * iy > 0:
                         over.append(dict(frame=f, text=t, subtitle=b[4], box=[x0, y0, x1, y1]))
-                if f < 3 * fps:
+                if f < 3 * fps and ocr_drawn_text([x0, y0, x1, y1], (getattr(self, 'rt_text', None) or {}).get(f)):
                     for hb in self.hook_heads(f):
                         fx0, fy0, fx1, fy1 = hb
                         ix = max(0, min(x1, fx1) - max(x0, fx0))
