@@ -1,8 +1,9 @@
 """Kokoro-82M (Apache-2.0) local synth for every spec line. Runs in research/tts_kokoro/.venv (reuses that install,
 HF cache offline). usage: synth.py <id> [voice] [speed] -> cand/<id>/<Lxx>.wav (24 kHz)"""
 import os, sys, json
-K = '/Users/isaac/projects/verdict-kr/work/research/tts_kokoro'
-os.environ['HF_HOME'] = K + '/hf'; os.environ['HF_HUB_OFFLINE'] = '1'
+K = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../research/tts_kokoro')   # this checkout's install (was a fixed main-tree path)
+os.environ['HF_HOME'] = K + '/hf'
+if os.path.isdir(K + '/hf/hub'): os.environ['HF_HUB_OFFLINE'] = '1'   # first run downloads the weights
 sys.path.insert(0, K)
 from gen import synth
 import soundfile as sf
