@@ -64,8 +64,9 @@ def _area(b):
 
 # box area under-reads long, flat bodies (11-20 measurement on bc005v3 / bc009v3: area / longest_axis^2 is 0.20 for the croc, 0.39-0.40
 # for tiger and grizzly). Per-animal size = max(box area share, ASPECT_K x longest-axis share^2), ASPECT_K = the cat/bear ratio, so a
-# compact animal reads the same and a long one is credited for its length. The bar (BEAT_BOX_MIN / OPEN_BOX_MIN) is unchanged.
-ASPECT_K = 0.199
+# compact animal reads the same and a long one is credited for its length (a flat box needs the same length a passing tiger needs:
+# sqrt(bar / ASPECT_K) ~ 0.39-0.40). The bar (BEAT_BOX_MIN / OPEN_BOX_MIN) is unchanged. bc005v2 (rejected by eye) still fails at 0.058.
+ASPECT_K = 0.40
 
 
 def size_share(b, k=None):

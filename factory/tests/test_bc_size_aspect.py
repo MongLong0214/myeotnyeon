@@ -2,7 +2,7 @@
 Calibration constraints:
  (a) bc007, bc008, bc009v3 keep their verdict (PASS);
  (b) bc005v2 (rejected by eye: animals too small) still FAILS;
- (c) a flat box at bc005v3's old failing croc area (0.050 of the frame) passes the opening bar only with a longest axis >= 0.55.
+ (c) a flat box passes only with a longest axis >= sqrt(threshold / ASPECT_K) (~0.39-0.40), the length a passing compact animal needs.
   .venv/bin/python -m pytest factory/tests/test_bc_size_aspect.py -q"""
 import json
 import sys
@@ -32,9 +32,12 @@ def verdict(q):
     return not G.size_errors(bx, c, G.exempt_frames(c, len(bx), fx.get('inserts', [])))
 
 
-def test_c_flat_box_needs_a_long_axis():
-    assert G.size_share(flat_box(0.55)) >= G.OPEN_BOX_MIN
-    assert G.size_share(flat_box(0.50)) < G.OPEN_BOX_MIN
+def test_c_flat_box_needs_the_threshold_length():
+    """a flat box passes only at the length a passing compact animal needs: sqrt(threshold / ASPECT_K)"""
+    for bar in (G.OPEN_BOX_MIN, G.BEAT_BOX_MIN):
+        need = (bar / G.ASPECT_K) ** .5
+        assert G.size_share(flat_box(need + .01)) >= bar
+        assert G.size_share(flat_box(need - .01)) < bar
 
 
 def test_compact_box_reads_as_its_area():
