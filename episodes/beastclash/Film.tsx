@@ -540,7 +540,7 @@ const Clash:React.FC<{c:Case;s:Shot;t:number;dur:number;seed:number;d0:Dist;dm0?
  const PR=(q:Side,b:Box,mv=true):Box=>X4c&&comp!=='ecu'&&LONGS(c,q)&&!(s.s==='strike'&&q===w)?headRegions(c,q,b,st.face?.[q],HS(q)[0],HSA(q)[0],GEO[kindOf(c,q)].sc*SG(q)[2],mv?Math.abs(posOf(c,q,ah.d[q])-posOf(c,q,st.d[q]))*2:0):b;   // the stretch and smear copies of a fast body   // declared partial (mix.py / compiler)
  const hb=():Box=>{const A=HS('a'),Bh=HS('b');return [Math.min(A[0],Bh[0])-230,Math.min(A[1],Bh[1])-230,Math.max(A[0],Bh[0])+230,Math.max(A[1],Bh[1])+200];};
  const flee=X4c&&s.s==='retreat',bxC=(q:Side)=>{const dd=Math.min(st.d[q],d0[q]+140),g=stg(q,posOf(c,q,dd),0);return boxOf(c,q,g[0],g[1],undefined,0,g[2]);};
- const cam3=V?(comp==='ecu'?fitBoxes([hb()],3.4,760,tg):solo?fitBoxes([bx(rs),bxA(rs)].map(b=>PR(rs,b,false)),soloX&&LONGS(c,rs)?3.4:2.4,soloX?(s.s==='charge'?620:440):820,tg):flee?fitBoxes([bx(o),bxA(o),bx(w),bxA(w)].map((b,i)=>PR(i<2?o:w,b)),pace2(c)?4.5:3.2,A<CH.retreat.land||pace2(c)?900:420,tg):fitBoxes((X4c&&(comp==='chase'||comp==='diag')?[bx('a'),bx('b'),bxA('a'),bxA('b')]:[bx('a'),bx('b'),bxA('a'),bxA('b'),bxB('a'),bxB('b')]).map((b,i)=>PR(i%2?'b':'a',b)),comp==='two'?2:X4c?(pace2(c)?4.5:3.2):2.6,X4c?(LONGP&&comp==='low'?600:({chase:560,low:720,dive:760,diag:900} as Record<string,number>)[comp]??820):comp==='low'?620:820,X4c&&comp==='low'?tg*.92:tg)):null as unknown as Cam;   // low: 8% margin, the strike snap stretches the body for a frame (bc002v2 f233)
+ const cam3=V?(comp==='ecu'?fitBoxes([hb()],3.4,760,tg):solo?fitBoxes((contactX?[bx(rs),bxA(rs),bxB(rs)]:[bx(rs),bxA(rs)]).map(b=>PR(rs,b,false)),contactX?4.5:soloX&&LONGS(c,rs)?3.4:2.4,soloX?(s.s==='charge'?620:440):820,contactX?tg*.88:tg):flee?fitBoxes([bx(o),bxA(o),bx(w),bxA(w)].map((b,i)=>PR(i<2?o:w,b)),pace2(c)?4.5:3.2,A<CH.retreat.land||pace2(c)?900:420,tg):fitBoxes((X4c&&(comp==='chase'||comp==='diag')?[bx('a'),bx('b'),bxA('a'),bxA('b')]:[bx('a'),bx('b'),bxA('a'),bxA('b'),bxB('a'),bxB('b')]).map((b,i)=>PR(i%2?'b':'a',b)),comp==='two'?2:X4c?(pace2(c)?4.5:3.2):2.6,X4c?(LONGP&&comp==='low'?600:({chase:560,low:720,dive:760,diag:900} as Record<string,number>)[comp]??820):comp==='low'?620:820,X4c&&comp==='low'?tg*.92:tg)):null as unknown as Cam;   // low: 8% margin, the strike snap stretches the body for a frame (bc002v2 f233)
  const cam0=V?cam3:k==='close'?at([H(r)[0]+fd*20,H(r)[1]+50],540,900,Math.min(2.6,soloZ(kindOf(c,r))*1.25)*push*Math.min(sn,1.1)):k==='low'?soloCam(c,r,H(r),fd,950,push*Math.min(sn,1.1)):fitCam(c,x('a'),x('b'),H('a'),H('b'),1040,1.55,push*sn,.12);   // v3: more room behind each body (art v3 bodies are fuller; a blown-back animal stays in frame)
  if(probe){probe.cam=cam0;return null;}
  const cam=camIn??cam0;
@@ -607,7 +607,7 @@ const Verdict:React.FC<{c:Case;t:number;dur:number;k:number}>=({c,t,dur,k})=>{
 // v3 verdict (owner 11-16): the decisive action, the beaten animal flees out of frame (an exit: the framing gate exempts the loser in
 // VERDICT_EXIT), then the winner's pose alone. Land: a lunging bite with a head shake; water: a ram. One short honest line on screen.
 const VERDICT_EXIT:[number,number]=[14,34];
-const Verdict3:React.FC<{c:Case;t:number;dur:number;k:number;g:number}>=({c,t:t0,dur,k,g})=>{
+const Verdict3:React.FC<{c:Case;t:number;dur:number;k:number;g:number;off?:number}>=({c,t:t0,dur,k,g,off=0})=>{
  const w=c.winner,l=other(w),f=useCurrentFrame(),V=c.verdict,hit=8,S:Stop[]=k===0?[[hit,stopFrames(.6),.8]]:[],t=k===0?(S.length?hitWarp(t0,Math.max(dur,40),S):t0):t0+60,W=!!HAB[c.bg].water;
  const [e0,e1]=VERDICT_EXIT,pose2=t>=e1;
  const lg=kf(t,[[0,0],[hit,1],[hit+10,.6]]),shake=t>=hit&&t<hit+12&&!W?14*Math.sin((t-hit)*1.9)*(1-(t-hit)/12):0;
@@ -616,7 +616,7 @@ const Verdict3:React.FC<{c:Case;t:number;dur:number;k:number;g:number}>=({c,t:t0
  const xw=posOf(c,w,dw),xl=posOf(c,l,dl),pl=t<e0?pose('hit','tired',clamp01((t-hit)/8),{sweat:1}):pose('charge',undefined,0,{stride:1,sweat:1});
  const look=lookOf(g+(pose2?1:0)),tg=look.rx||look.rz?.93:1,bw=boxOf(c,w,xw,0,undefined,pw.rear);
  const ly=GEO[kindOf(c,l)].top*GEO[kindOf(c,l)].sc*1.1;   // loser far and high, winner near and big: not the opening's side-by-side
- const cam=pose2?fitBoxes([bw],2.6,1060,tg):fitBoxes([boxOf(c,w,posOf(c,w,60),0,undefined,.5,1.35),boxOf(c,l,posOf(c,l,40),ly,undefined,0,.75)],2,860,tg*.95);   // held: the loser is knocked out of it
+ const cam=pose2?(cm=>({...cm,cx:cm.cx+off/cm.z}))(fitBoxes([bw],2.6,1060,tg)):fitBoxes([boxOf(c,w,posOf(c,w,60),0,undefined,.5,1.35),boxOf(c,l,posOf(c,l,40),ly,undefined,0,.75)],2,860,tg*.95);   // held: the loser is knocked out of it
  const ix=(xw+xl)/2,iy=headAt(c,l,xl,pl,t)[1],imp:Imp=null;   // no impact frames here: hit-stop + shake + word carry it (bg-change ceiling)
  const panel=x4(c)&&k===0&&S.length&&t0>=hit+S[0][1]&&t0<hit+S[0][1]+CUT_LEN&&XK.has(kindOf(c,l))?<Insert c={c} r={l} p={pl} t={t} f={f} u={t0-hit-S[0][1]}/>:null;
  return <AbsoluteFill><World c={c} cam={cam} imp={imp} look={look} sk={shakeAt(t0,f,S,dirOf(w))}>
@@ -645,7 +645,7 @@ const verdictWord=(c:Case,W:boolean)=>W?'WHAM!':BITERS.has(kindOf(c,c.winner))?'
 const VerdictX:React.FC<{c:Case;t:number;dur:number;g:number}>=({c,t:t0,dur,g})=>{
  const w=c.winner,l=other(w),f=useCurrentFrame(),hit=8,S:Stop[]=[[hit,stopFrames(.6),.8]],t=hitWarp(t0,Math.max(dur,40),S);
  const VH=pace2(c)?VX_HERO2:VX_HERO;   // pace 2: the hero pose gets >= 0.8 s
- if(t0>=VH)return <Verdict3 c={c} t={t0-VH+40} dur={dur} k={0} g={g}/>;
+ if(t0>=VH)return <Verdict3 c={c} t={t0-VH+40} dur={dur} k={0} g={g} off={((c as {long?:Side[]}).long??[]).length&&pace2(c)?160:0}/>;
  if(!BITERS.has(kindOf(c,w)))return <VerdictRam c={c} t={t0} dur={dur} g={g}/>;
  // nape bite (coordinator 11-17): the loser stands ahead facing away, the winner comes down on its neck/shoulders from behind, so
  // the loser's whole body stays readable in front of the jaws; then a head toss flings it up and out of frame
