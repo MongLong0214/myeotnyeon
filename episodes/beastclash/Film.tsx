@@ -290,7 +290,7 @@ const FaceOff3:React.FC<{c:Case;t:number;dur:number;title:number;line:string;pro
 tg=look.rx||look.rz?.93:1;
  const P3=!solo&&t0>=a3,yl=(r:Side)=>P3&&r===l&&!x4(c)?GEO[kindOf(c,l)].top*GEO[kindOf(c,l)].sc*.28:0,big3=P3&&x4(c)?(cueSubj(c,f,line)??w):w,sl=(r:Side)=>P3&&x4(c)?(r===big3?1.25:.85):open2?(LONGS(c,r)?1.25:.9):1;   // the caption animal is the big one   // engine 4: both feet on the ground, near/far by size
  if(P3&&!x4(c)){const m=(x.a+x.b)/2;x.a=m+(x.a-m)*.1-40;x.b=m+(x.b-m)*.1+40;}
- const cam=solo?fitBoxes([boxOf(c,sub,x[sub],0,undefined,0)],solo1?2.1:2.4,solo1?(nth>1?1000:sub==='a'?900:740):LONG?880:820,solo1?tg:tg):fitBoxes([boxOf(c,'a',x.a,yl('a'),undefined,P('a').rear,sl('a')),boxOf(c,'b',x.b,yl('b'),undefined,P('b').rear,sl('b'))].map((b,i)=>{const q:Side=i?'b':'a';if(!(P3&&sl(q)>=1)&&!open2||!LONGS(c,q))return b;const tt=t+(q==='a'?100:117),hd=(u:number)=>{const h=headAt(c,q,x[q],P(q),u,undefined,yl(q));return x[q]+(h[0]-x[q])*sl(q);};return headRegions(c,q,b,undefined,hd(tt),hd(tt+3),GEO[kindOf(c,q)].sc*sl(q));}),pace2(c)?4.5:x4(c)?2.5:2,P3&&x4(c)?1080:open2?900:820,tg);
+ const cam=solo?fitBoxes([boxOf(c,sub,x[sub],0,undefined,0)],solo1?2.1:2.4,solo1?(nth>1?1000:sub==='a'?900:740):LONG?1020:820,solo1?tg:tg):fitBoxes([boxOf(c,'a',x.a,yl('a'),undefined,P('a').rear,sl('a')),boxOf(c,'b',x.b,yl('b'),undefined,P('b').rear,sl('b'))].map((b,i)=>{const q:Side=i?'b':'a';if(!(P3&&sl(q)>=1)&&!open2||!LONGS(c,q))return b;const tt=t+(q==='a'?100:117),hd=(u:number)=>{const h=headAt(c,q,x[q],P(q),u,undefined,yl(q));return x[q]+(h[0]-x[q])*sl(q);};return headRegions(c,q,b,undefined,hd(tt),hd(tt+3),GEO[kindOf(c,q)].sc*sl(q));}),pace2(c)?4.5:x4(c)?2.5:2,P3&&x4(c)?1080:open2?900:820,tg);
  const camF0=solo1&&nth>1?{...cam,cx:cam.cx+120/cam.z}:cam;   // the repeat solo sits off-centre (composition_repeat)
  if(probe){probe.cam=camF0;return null;}
  const camF=camIn??camF0;
@@ -514,7 +514,7 @@ const Clash:React.FC<{c:Case;s:Shot;t:number;dur:number;seed:number;d0:Dist;dm0?
  // the receiver (dive, 'stacked': the attacker looms above and behind), the winner (diag), or the loser in the retreat.
  const L4:Record<string,[number,number,number,number]>={chase:[.82,340,1.4,1.25],low:[1.05,380,1.45,.95],dive:[.8,460,1.45,1.2],diag:[.82,300,1.35,1.25]};
  const nearOf:Side=comp==='dive'?o:comp==='diag'?(s.s==='retreat'?w:o):near;
- const st4=(q:Side,xx:number,yy:number):[number,number,number]=>{const [k0,up,sn,sf]=L4[comp],k=LONGP&&comp==='low'?k0*(LOW_SPREAD[kindOf(c,((c as {long?:Side[]}).long??['a'])[0])]??.78):LONGP&&pace2(c)&&(comp==='diag'||comp==='dive')?k0*.75:k0;return [ms+(xx-ms)*k,yy+(q===nearOf?0:up),q===nearOf?sn:sf];};
+ const st4=(q:Side,xx:number,yy:number):[number,number,number]=>{const [k0,up,sn,sf]=L4[comp],k=LONGP&&comp==='low'?k0*(LOW_SPREAD[kindOf(c,((c as {long?:Side[]}).long??['a'])[0])]??.78):LONGP&&pace2(c)&&(comp==='diag'||comp==='dive')?k0*(comp==='diag'?.62:.75):k0;return [ms+(xx-ms)*k,yy+(q===nearOf?0:up),q===nearOf?sn:sf];};
  // long-body pairs (CTO 11-17, bc002v2): two whole long bodies in one frame read small. The charge plays as a single-animal shot of
  // the caption animal; the retreat keeps the two-shot through the slam, then
  // cuts to whichever animal the caption names. Whole bodies only (the framing gates), each at least ~55% of the frame width.
@@ -682,7 +682,7 @@ const VerdictRam:React.FC<{c:Case;t:number;dur:number;g:number}>=({c,t:t0,dur,g}
 };
 // camera ease (owner 11-18 pace 2: change carried inside the shot): the camera of this frame and the 8 before it, fed through a rate
 // limiter (zoom <= 6 %/frame, pan <= 60 px/frame on screen); during a hit-stop the target zoom is pushed in 12 % (contact push-in).
-const CAM_ZRATE=.06,CAM_PAN=60,CAM_PUSH=1.12,CAM_PUSH_LONG=1.12,CAM_WIN=8;
+const CAM_ZRATE=.06,CAM_PAN=60,CAM_PUSH=1.12,CAM_PUSH_LONG=1.2,CAM_WIN=8;
 // zoom-in is rate limited (no snap-in), zoom-out is immediate (a lagging camera loses the subject); pan follows the subject
 const easeCam=(cams:Cam[]):Cam=>{const last=cams[cams.length-1];let z=cams[0].z;for(const n of cams.slice(1))z=Math.min(n.z,z*(1+CAM_ZRATE));
  if(z===last.z)return last;const k=z/last.z,cx=last.cx+540/last.z-540/z;return {...last,z,cx};};   // zoom about the frame centre
@@ -692,7 +692,7 @@ const camsOf=(probeAt:(tt:number)=>Cam|undefined,t:number,hs:number[],pz=CAM_PUS
  for(let k=CAM_WIN;k>=0;k--){const tt=Math.max(0,t-k),cm=probeAt(tt);if(cm)out.push({...cm,z:cm.z*(1+(pz-1)*pushW(tt,hs))});}return out;};
 const ClashE:React.FC<React.ComponentProps<typeof Clash>>=p=>{if(!pace2(p.c))return <Clash {...p}/>;const S=stopsOf(p.s,p.dur),hs=hitsOn(p.s,p.dur).map(h=>h[0]);
  const probeAt=(tt:number)=>{const o:{cam?:Cam}={};(Clash as unknown as (q:React.ComponentProps<typeof Clash>)=>null)({...p,t:tt,probe:o});return o.cam;};
- const cams=camsOf(probeAt,p.t,[...hs,...S.map(q=>q[0])],((p.c as {long?:Side[]}).long??[]).length?CAM_PUSH_LONG:CAM_PUSH);void S;return <Clash {...p} camIn={cams.length?easeCam(cams):undefined}/>;};
+ const cams=camsOf(probeAt,p.t,p.s.s==='strike'&&((p.c as {long?:Side[]}).long??[]).includes(p.s.who??'a')?[]:[...hs,...S.map(q=>q[0])],((p.c as {long?:Side[]}).long??[]).length?CAM_PUSH_LONG:CAM_PUSH);void S;return <Clash {...p} camIn={cams.length?easeCam(cams):undefined}/>;};
 const FaceOffE:React.FC<React.ComponentProps<typeof FaceOff3>>=p=>{if(!pace2(p.c)||p.t<0)return <FaceOff3 {...p}/>;const {hit,h2}=faceBeats(p.dur);
  const probeAt=(tt:number)=>{const o:{cam?:Cam}={};(FaceOff3 as unknown as (q:React.ComponentProps<typeof FaceOff3>)=>null)({...p,t:tt,probe:o});return o.cam;};
  const {a2,a3}=faceBeats(p.dur),b0=p.t<a2?0:p.t<a3?a2:a3,cams=camsOf(tt=>probeAt(Math.max(b0,tt)),p.t,[h2],((p.c as {long?:Side[]}).long??[]).length?CAM_PUSH_LONG:CAM_PUSH);return <FaceOff3 {...p} camIn={cams.length?easeCam(cams):undefined}/>;};
