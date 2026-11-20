@@ -695,7 +695,7 @@ const ClashE:React.FC<React.ComponentProps<typeof Clash>>=p=>{if(!pace2(p.c))ret
  const cams=camsOf(probeAt,p.t,[...hs,...S.map(q=>q[0])],((p.c as {long?:Side[]}).long??[]).length?CAM_PUSH_LONG:CAM_PUSH);void S;return <Clash {...p} camIn={cams.length?easeCam(cams):undefined}/>;};
 const FaceOffE:React.FC<React.ComponentProps<typeof FaceOff3>>=p=>{if(!pace2(p.c)||p.t<0)return <FaceOff3 {...p}/>;const {hit,h2}=faceBeats(p.dur);
  const probeAt=(tt:number)=>{const o:{cam?:Cam}={};(FaceOff3 as unknown as (q:React.ComponentProps<typeof FaceOff3>)=>null)({...p,t:tt,probe:o});return o.cam;};
- const {a2,a3}=faceBeats(p.dur),b0=p.t<a2?0:p.t<a3?a2:a3,cams=camsOf(tt=>probeAt(Math.max(b0,tt)),p.t,[hit,h2],((p.c as {long?:Side[]}).long??[]).length?CAM_PUSH_LONG:CAM_PUSH);return <FaceOff3 {...p} camIn={cams.length?easeCam(cams):undefined}/>;};
+ const {a2,a3}=faceBeats(p.dur),b0=p.t<a2?0:p.t<a3?a2:a3,cams=camsOf(tt=>probeAt(Math.max(b0,tt)),p.t,[h2],((p.c as {long?:Side[]}).long??[]).length?CAM_PUSH_LONG:CAM_PUSH);return <FaceOff3 {...p} camIn={cams.length?easeCam(cams):undefined}/>;};
 const Caption:React.FC<{text:string}>=({text})=>{const s=text.replace(/\n/g,' '),fs=Math.min(CAP_FONT,1000/(.58*s.length));return <div data-narration style={{...txt,fontFamily:'Quiet Sans',fontWeight:800,position:'absolute',left:30,top:1330,width:1020,height:170,display:'flex',alignItems:'center',justifyContent:'center',fontSize:fs,lineHeight:1,WebkitTextStroke:`15px ${INK}`,zIndex:30,whiteSpace:'nowrap'}}>{s}</div>;};
 export const Film:React.FC<{c:Case;cover?:boolean}>=({c,cover})=>{
  const f=useCurrentFrame();
