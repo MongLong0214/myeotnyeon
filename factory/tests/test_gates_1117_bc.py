@@ -21,9 +21,11 @@ BAD_BOXES = [OPEN] * 100 + [CLASH] * 100
 
 class SubjectSize(unittest.TestCase):
     def test_bc002v2_small_pair_fails_opening_and_beat(self):
+        # rule (b) (CTO 11-20): the rejected build still fails as a build, and at its opening line. With the long-body aspect correction
+        # (bc_gates.ASPECT_K 0.40) its chase line L02 measures 0.100 (box area alone 0.062) and passes; CTO ruled to keep 0.40.
         E = G.size_errors(BAD_BOXES, BAD_CASE)
+        self.assertTrue(E, 'the rejected bc002v2 must still fail')
         self.assertTrue(any(e.startswith('opening') for e in E), E)
-        self.assertTrue(any('L02' in e for e in E), E)
 
     def test_bc009v2_passes(self):
         self.assertEqual(G.size_errors(GOOD_BOXES, GOOD_CASE, GOOD_EX), [])
