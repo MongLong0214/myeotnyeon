@@ -277,13 +277,13 @@ const FaceOff3:React.FC<{c:Case;t:number;dur:number;title:number;line:string;pro
  const f=useCurrentFrame(),{hit,a2,a3,h2}=faceBeats(dur),w=c.winner,l=other(w),S:Stop[]=t0>=0?[[hit,stopFrames(.5),.8],[h2,stopFrames(.5),.8]]:[],t=S.length?hitWarp(t0,Math.max(dur,h2+30),S):t0,jit=stopJitter(t0,S,14);
  const W=HAB[c.bg].water,d:Dist={a:0,b:0};
  if(t<0){d.a=d.b=70+(-t)*3;}else if(t<hit){d.a=d.b=70*(1-t/hit);}else if(t<a3){const r=(x4(c)?30:64)*outBack((t-hit)/10,2);d.a=d.b=r;}
- else{const u=clamp01((t-a3)/(h2-a3)),kb=t>=h2?outBack((t-h2)/12,1.3):0;d[w]=64*(1-u*u)-30*kb;d[l]=64-20*u+150*kb;}
+ else{const u=clamp01((t-a3)/(h2-a3)),kb=t>=h2?outBack((t-h2)/12,1.3):0;d[w]=64*(1-u*u)-30*kb;d[l]=64-20*u+(pace2(c)?60:150)*kb;}
  const P=(r:Side):PX=>{if(t<hit)return pose('charge',undefined,0,{jaw:.8,grit:0});if(t<hit+8)return pose('hit','roar',(t-hit)/8);
   if(t<a2)return pose('idle','roar',.7,{rear:.12,head:-6});
   if(r===w){if(t<h2)return pose('roar',undefined,0,{crouch:.5*clamp01((t-a2)/10),rear:.2,strike:inBack(clamp01((t-a3)/(h2-a3)),2),jaw:.9});return pose('charge','roar',clamp01((t-h2)/10),{strike:Math.exp(-(t-h2)/6),jaw:.8});}
   return t<h2?pose('idle','charge',.5,{grit:1}):pose('hit','tired',clamp01((t-h2-8)/12),{sweat:1});};
  const x={a:posOf(c,'a',d.a)+(t0>=0&&t0<hit+6?jit:0)+(l==='a'&&t>=h2?jit:0),b:posOf(c,'b',d.b)-(t0>=0&&t0<hit+6?jit:0)-(l==='b'&&t>=h2?jit:0)};
- const LONG=x4(c)&&((c as {long?:Side[]}).long??[]).length>0,solo1=LONG&&t0<a2&&!pace2(c),open2=LONG&&t0<a2&&pace2(c),solo=(t0>=a2&&t0<a3)||solo1,sub=(solo?cueSubj(c,pace2(c)&&!solo1?f-Math.max(0,t0-a2):f,line):null)??w,run=solo&&!solo1?clamp01((t0-a2)/(a3-a2)):0,ps:PX=pose('charge',undefined,0,{stride:1,jaw:.6});   // P2: the captioned animal charges (tracked), trail behind
+ const LONG=x4(c)&&((c as {long?:Side[]}).long??[]).length>0,solo1=LONG&&t0<a2,open2=false,solo=(t0>=a2&&t0<a3)||solo1,sub=(solo?cueSubj(c,pace2(c)&&!solo1?f-Math.max(0,t0-a2):f,line):null)??w,run=solo&&!solo1?clamp01((t0-a2)/(a3-a2)):0,ps:PX=pose('charge',undefined,0,{stride:1,jaw:.6});   // P2: the captioned animal charges (tracked), trail behind
  if(solo&&!solo1)x[sub]=posOf(c,sub,64+180*(1-run));
  const nth=solo1?c.subs.filter(q=>q.line===line&&q.s<=f/30&&sideIn(c,q.text)===sub).length:0;   // the n-th caption naming this animal
  const look=lookOf(solo1&&sub==='b'?5:t0<0||t0<a2?0:solo?1:t0>=h2&&!pace2(c)?2:3),   // the opening's b solo gets its own tone (two habitat solos back to back read as a jump cut)   // after contact 2 a new angle: the impact frames split the shot and the halves must differ
@@ -457,7 +457,7 @@ const shotState=(c:Case,s:Shot,T:number,D:number,d0:Dist,rt?:number):St=>{   // 
  // retreat: the winner (o) lands a finisher ground slam, the loser (w) is blown back, then turns and trudges off
  const sl=CH.retreat.slam,ld=CH.retreat.land,an=kf(T,[[0,0],[5,1]]),up=kf(T,[[4,0],[sl-2,1],[sl,0]]),bl=clamp01((T-sl)/(ld-sl)),walk=clamp01((T-ld-4)/Math.max(1,D-ld-4));
  const X4=x4(c),run=X4?clamp01((T-ld-2)/Math.max(1,D-ld-2)):0;   // engine 4 (coordinator 11-16: 13.5 s read static): the loser runs off frame, the winner struts after it
- d[w]=d0[w]+(X4&&LONGS(c,w)?55:90)*(V?outBack(bl,1.6):1-(1-bl)*(1-bl))+(X4?(pace2(c)?50:120)*run*run:60*walk);if(X4)d[o]=d0[o]-150*ease(run);const ix=posOf(c,o,d0[o]-GEO[kindOf(c,o)].reach*GEO[kindOf(c,o)].sc*.8);
+ d[w]=d0[w]+(X4&&LONGS(c,w)?55:90)*(V?outBack(bl,1.6):1-(1-bl)*(1-bl))+(X4?(pace2(c)?20:120)*run*run:60*walk);if(X4)d[o]=d0[o]-150*ease(run);const ix=posOf(c,o,d0[o]-GEO[kindOf(c,o)].reach*GEO[kindOf(c,o)].sc*.8);
  const po=T<sl?pose('idle','roar',up,{crouch:.5*an*(1-up),rear:up}):pose('roar','win',clamp01((T-sl-10)/10),{strike:Math.exp(-(T-sl)/6),jaw:.6+.4*Math.abs(Math.sin(T*.3)),rear:.5*clamp01((T-sl-8)/10)});
  const pw=T<sl?pose('tired','dodge',up):T<ld?pose('hit'):X4?pose('charge',undefined,0,{stride:1,sweat:1}):pose('tired',undefined,0,{stride:.4});
  const po2=X4&&T>=ld+2?pose('charge','win',.4,{stride:clamp01(run*3),jaw:.5+.4*Math.abs(Math.sin(T*.35))}):null;
