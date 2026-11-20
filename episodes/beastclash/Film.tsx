@@ -87,6 +87,9 @@ const boxOf=(c:Case,r:Side,x:number,y=0,face?:Side,rear=0,sc=1):Box=>{const k=ki
 // fit the boxes into 1000 x 980 px (40 px side margin = the 30 px trauma shake + 10); an angled look (Look) shrinks it 7% more
 // declared partial framing (CTO 11-17): a long body is framed by its front half (head plus front coils); the tail runs off the tail side
 const partBox=(c:Case,q:Side,b:Box,face?:Side):Box=>{if(!((c as {long?:Side[]}).long??[]).includes(q))return b;const f=(face??q)==='a'?1:-1,len=b[2]-b[0];return f>0?[b[2]-len*.85,b[1],b[2],b[3]]:[b[0],b[1],b[0]+len*.85,b[3]];};
+// a long body hit in a single-animal shot keeps its head forward: the hit pose's strike -0.4 and rise .5 coil it to ~0.49 of the
+// frame (bc002v2 f5-9, f383), under the 55 % solo width
+const keepLong=(p:PX):PX=>({...p,strike:Math.max(0,p.strike??0),rise:Math.min(p.rise??0,.2)} as PX);
 const LONGS=(c:Case,q:Side)=>((c as {long?:Side[]}).long??[]).includes(q);
 const headRegion=(c:Case,q:Side,b:Box,face:Side|undefined,hx:number,sc:number):Box=>{const A=(ABOX as Record<string,AB>)[kindOf(c,q)],G=GEO[kindOf(c,q)],f=(face??q)==='a'?1:-1;
  const L=((A?A.reach+A.back:G.reach+G.back))*sc,x1=hx+f*260*sc,x0=hx-f*(L/3+300*sc);return [Math.min(x0,x1),b[1],Math.max(x0,x1),b[3]];};
@@ -303,7 +306,7 @@ tg=look.rx||look.rz?.93:1;
   ...(t0<hit?{expr:'mad',k:1}:t0<a2?{expr:'shock',k:1,sweat:1}:solo?(r===w?{expr:'smug',k:1}:{expr:'mad',k:1}):t0<h2?(r===w?hardX(c,r):{expr:'shock',k:1.1,sweat:1,twitch:f%5<1?1:0}):r===l?{expr:'dazed',k:clamp01((t0-h2)/4)}:{expr:'smug',k:1})};
  const panel=XE&&t0>=h2&&t0<h2+ECU_LEN?<Ecu c={c} r={l} p={P(l)} t={t+(l==='a'?100:117)} f={f} u={t0-h2} win={false}/>:null;
  const ly=yl,ls=sl;   // P3 is a vertical stack: a different layout from P1
- const one=(r:Side)=><B key={r} c={c} r={r} xf={xf(r)} y={ly(r)} s={ls(r)} fx={t>=hit?{expr:r===l&&t>=h2?'hurt':'roar',dmg:r===l&&t>=h2?.25:0}:undefined} x={x[r]} p={solo1?P(r):solo?ps:P(r)} t={t+(r==='a'?100:117)} ghost={c.mask?undefined:t>=0&&t<hit?[r==='a'?60:-60,0]:undefined} sq={t>=hit?-.1*Math.exp(-(t-Math.max(hit,t>=h2?h2:hit))/4):.06}/>;
+ const one=(r:Side)=><B key={r} c={c} r={r} xf={xf(r)} y={ly(r)} s={ls(r)} fx={t>=hit?{expr:r===l&&t>=h2?'hurt':'roar',dmg:r===l&&t>=h2?.25:0}:undefined} x={x[r]} p={solo1?(LONGS(c,r)&&pace2(c)?keepLong(P(r)):P(r)):solo?ps:P(r)} t={t+(r==='a'?100:117)} ghost={c.mask?undefined:t>=0&&t<hit?[r==='a'?60:-60,0]:undefined} sq={t>=hit?-.1*Math.exp(-(t-Math.max(hit,t>=h2?h2:hit))/4):.06}/>;
  return <AbsoluteFill><World c={c} cam={camF} imp={imp} ik={fh!==undefined} look={look} sk={shakeAt(t0,f,S,dirOf(w))}>
   {!imp&&!c.mask&&(t<hit||solo)&&<Speed t={t} dir={solo?dirOf(sub):1} x0={(solo?x[sub]:540)-900} y0={GROUND-620} y1={GROUND-30}/>}
   {solo?one(sub):<>{one(l)}{one(w)}</>}
@@ -541,7 +544,7 @@ const Clash:React.FC<{c:Case;s:Shot;t:number;dur:number;seed:number;d0:Dist;dm0?
  const PR=(q:Side,b:Box,mv=true):Box=>X4c&&comp!=='ecu'&&LONGS(c,q)&&!(s.s==='strike'&&q===w)?headRegions(c,q,b,st.face?.[q],HS(q)[0],ah.face?.[q]===st.face?.[q]?HSA(q)[0]:HS(q)[0],GEO[kindOf(c,q)].sc*SG(q)[2],mv?Math.abs(posOf(c,q,ah.d[q])-posOf(c,q,st.d[q]))*2:0):b;   // the stretch and smear copies of a fast body   // declared partial (mix.py / compiler)
  const hb=():Box=>{const A=HS('a'),Bh=HS('b');return [Math.min(A[0],Bh[0])-230,Math.min(A[1],Bh[1])-230,Math.max(A[0],Bh[0])+230,Math.max(A[1],Bh[1])+200];};
  const flee=X4c&&s.s==='retreat',bxC=(q:Side)=>{const dd=Math.min(st.d[q],d0[q]+140),g=stg(q,posOf(c,q,dd),0);return boxOf(c,q,g[0],g[1],undefined,0,g[2]);};
- const cam3=V?(comp==='ecu'?fitBoxes([hb()],3.4,760,tg):solo?fitBoxes((contactX?[bx(rs),...(ah.face?.[rs]===st.face?.[rs]?[bxA(rs)]:[]),...(ah6.face?.[rs]===st.face?.[rs]?[bxB(rs)]:[])]:[bx(rs),bxA(rs)]).map(b=>PR(rs,b,false)),contactX?4.5:soloX&&LONGS(c,rs)?3.4:2.4,soloX?(s.s==='charge'?620:440):820,contactX?tg*.92:tg):flee?fitBoxes([bx(o),bxA(o),bx(w),bxA(w)].map((b,i)=>PR(i<2?o:w,b)),pace2(c)?4.5:3.2,A<CH.retreat.land||pace2(c)?900:420,tg):fitBoxes((X4c&&(comp==='chase'||comp==='diag')?[bx('a'),bx('b'),bxA('a'),bxA('b')]:[bx('a'),bx('b'),bxA('a'),bxA('b'),bxB('a'),bxB('b')]).map((b,i)=>PR(i%2?'b':'a',b)),comp==='two'?2:X4c?(pace2(c)?4.5:3.2):2.6,X4c?(LONGP&&comp==='low'?600:({chase:560,low:720,dive:760,diag:900} as Record<string,number>)[comp]??820):comp==='low'?620:820,X4c&&comp==='low'?tg*.92:tg)):null as unknown as Cam;   // low: 8% margin, the strike snap stretches the body for a frame (bc002v2 f233)
+ const cam3=V?(comp==='ecu'?fitBoxes([hb()],3.4,760,tg):solo?fitBoxes((contactX?[bx(rs),...(ah.face?.[rs]===st.face?.[rs]?[bxA(rs)]:[]),...(ah6.face?.[rs]===st.face?.[rs]?[bxB(rs)]:[])]:[bx(rs),bxA(rs)]).map(b=>PR(rs,b,false)),contactX?4.5:soloX&&LONGS(c,rs)?3.4:2.4,soloX?(s.s==='charge'?620:440):820,contactX?tg*(rs===w?.86:.92):tg):flee?fitBoxes([bx(o),bxA(o),bx(w),bxA(w)].map((b,i)=>PR(i<2?o:w,b)),pace2(c)?4.5:3.2,A<CH.retreat.land||pace2(c)?900:420,tg):fitBoxes((X4c&&(comp==='chase'||comp==='diag')?[bx('a'),bx('b'),bxA('a'),bxA('b')]:[bx('a'),bx('b'),bxA('a'),bxA('b'),bxB('a'),bxB('b')]).map((b,i)=>PR(i%2?'b':'a',b)),comp==='two'?2:X4c?(pace2(c)?4.5:3.2):2.6,X4c?(LONGP&&comp==='low'?600:({chase:560,low:720,dive:760,diag:900} as Record<string,number>)[comp]??820):comp==='low'?620:820,X4c&&comp==='low'?tg*.92:tg)):null as unknown as Cam;   // low: 8% margin, the strike snap stretches the body for a frame (bc002v2 f233)
  const cam0=V?cam3:k==='close'?at([H(r)[0]+fd*20,H(r)[1]+50],540,900,Math.min(2.6,soloZ(kindOf(c,r))*1.25)*push*Math.min(sn,1.1)):k==='low'?soloCam(c,r,H(r),fd,950,push*Math.min(sn,1.1)):fitCam(c,x('a'),x('b'),H('a'),H('b'),1040,1.55,push*sn,.12);   // v3: more room behind each body (art v3 bodies are fuller; a blown-back animal stays in frame)
  if(probe){probe.cam=cam0;return null;}
  const cam=camIn??cam0;
@@ -575,7 +578,7 @@ const Clash:React.FC<{c:Case;s:Shot;t:number;dur:number;seed:number;d0:Dist;dm0?
   return {flat:fl*(contactX?.3:1),flatAng:0,...(run?E('cry',1,{sweat:1}):ev[0]?.[1]??baseX(q)),...(run&&A<ld+8?{lag:[30*(1-(A-ld)/8),-12] as Pt,twitch:1}:{})};};
  const ecuH=X?flashesOf(s,dur).map(h=>{const v=H3.find(q=>q[0]===h)?.[1];return v&&ecuOn(h)&&t>=h&&t<h+ECU_LEN?{v,u:t-h}:null;}).find(v=>v):null;
  const er:Side=ecuH?cueSubj(c,f,line)??ecuH.v:'a',panel=ecuH?<Ecu c={c} r={er} p={st.p[er]} t={tq(er)} f={f} u={ecuH.u} face={st.face?.[er]} win={er===c.winner} hitter={er!==ecuH.v} vi={s.s==='retreat'?2:1}/>:null;
- const pq=(q:Side):PX=>X&&comp==='low'&&LOWB.has(kindOf(c,q))?{...st.p[q],rear:(st.p[q].rear??0)*.3}:st.p[q];
+ const pq=(q:Side):PX=>X&&comp==='low'&&LOWB.has(kindOf(c,q))?{...st.p[q],rear:(st.p[q].rear??0)*.3}:contactX&&LONGS(c,q)?keepLong(st.p[q]):st.p[q];
  const one=(q:Side)=><B key={q} c={c} r={q} xf={xfOf(q)} dark={comp==='low'&&!c.mask} s={SG(q)[2]} fx={V?{dmg:dmg(q),expr:exprOf(q)}:undefined} x={SG(q)[0]} p={pq(q)} t={tq(q)} y={SG(q)[1]} sq={st.sq?.[q]} ghost={st.ghost?.[q]??(V?smear(q):undefined)} face={st.face?.[q]} tilt={tiltOf(q)} vel={V?vel(q):undefined}/>;
  // impact words sit above the animals, or below them when the animals reach the top (owner 11-16: no word on a silhouette)
  const LN=c.lines.find(x=>x.id===line),WS:[number,number]=s.s==='strike'?[5*170*.62,170]:s.s==='retreat'?[7*190*.62,190]:[5*200*.62,200];
