@@ -62,6 +62,18 @@ def _area(b):
     return max(0, b[2] - b[0]) * max(0, b[3] - b[1])
 
 
+# box area under-reads long, flat bodies (11-20 measurement on bc005v3 / bc009v3: area / longest_axis^2 is 0.20 for the croc, 0.39-0.40
+# for tiger and grizzly). Per-animal size = max(box area share, ASPECT_K x longest-axis share^2), ASPECT_K = the cat/bear ratio, so a
+# compact animal reads the same and a long one is credited for its length. The bar (BEAT_BOX_MIN / OPEN_BOX_MIN) is unchanged.
+ASPECT_K = 0.199
+
+
+def size_share(b, k=None):
+    k = ASPECT_K if k is None else k
+    w, h = max(0, b[2] - b[0]) / W, max(0, b[3] - b[1]) / H
+    return max(w * h, k * max(w, h) ** 2)
+
+
 def exempt_frames(c, n, inserts=()):
     """{(side, frame)} the framing gates do not judge (mirror of bc.mask_checks): the verdict exit, declared ECUs and the face inserts"""
     ex = set()
@@ -94,7 +106,7 @@ def size_errors(boxes, c, exempt=frozenset()):
     part = partial_sides(c)
 
     def shares(f, lo=False):
-        v = [_area(b) / (W * H) for s, b in boxes[f].items() if (s, f) not in exempt]
+        v = [size_share(b) for s, b in boxes[f].items() if (s, f) not in exempt]
         return (min(v) if lo else max(v)) if v else None
     op = [x for x in (shares(f, True) for f in range(min(OPEN_FRAMES, n))) if x is not None]
     if op and float(np.median(op)) < OPEN_BOX_MIN:

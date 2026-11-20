@@ -519,14 +519,19 @@ const Clash:React.FC<{c:Case;s:Shot;t:number;dur:number;seed:number;d0:Dist;dm0?
  // the caption animal; the retreat keeps the two-shot through the slam, then
  // cuts to whichever animal the caption names. Whole bodies only (the framing gates), each at least ~55% of the frame width.
  const LONGP=X4c&&((c as {long?:Side[]}).long??[]).length>0,cs0=cueSubj(c,f,line);
- const soloX=LONGP&&(s.s==='charge'?true:s.s==='retreat'&&!pace2(c)?A>=CH.retreat.slam+1:false);
+ // long-pair contact (CTO 11-20): an impact or retreat line is one single-animal reaction shot, the struck animal framed large (a
+// two-shot of an overlapping long pair spans < 70 % at contact); the whole line, so no shot drops under 0.8 s. If the line's caption
+// names only the other animal, that one is shown (caption_subject)
+ const contactX=LONGP&&pace2(c)&&(s.s==='impact'||s.s==='retreat'),struck:Side=s.s==='retreat'||s.tank?w:o;
+ const named=new Set(c.subs.filter(q=>q.line===line).map(q=>sideIn(c,q.text)).filter((x):x is Side=>!!x)),reactS:Side=named.has(struck)||!named.size?struck:other(struck);
+ const soloX=LONGP&&(s.s==='charge'?true:contactX?true:s.s==='retreat'&&!pace2(c)?A>=CH.retreat.slam+1:false);
  const stg=(q:Side,xx:number,yy:number):[number,number,number]=>soloX?[xx,yy,1.2]:X4c&&L4[comp]?st4(q,xx,yy):comp==='chase'?(X4c?[ms+(xx-ms)*.72,yy+(q===near?0:260),q===near?1.5:.95]:q===near?[xx,yy,1.35]:[xx,yy+380,.72])
   :comp==='low'?(X4c?[ms+(xx-ms)*.75,yy+(q===near?0:240),q===near?1.5:.95]:[xx,yy+(q===o?150:0),1])
   :comp==='dive'?(X4c?[xx,yy+liftY(q),q===w?1.3:.9]:[ms+(xx-ms)*.1+(q==='a'?-40:40),yy+(q===w?liftY(q):0),1])   // the mover dives from above
   :comp==='vertical'?[ms+(xx-ms)*.1+(q==='a'?-40:40),yy+(q===o?G2(q).top*G2(q).sc*.4:0),1]
   :comp==='diag'?(X4c?[ms+(xx-ms)*.72,yy+liftY(q)+(q===o?0:250),q===o?1.45:.95]:[ms+(xx-ms)*.55,yy+(q===o?liftY(q):0),1]):[xx,yy,1];
  const SG=(q:Side)=>stg(q,x(q),st.y?.[q]??0);
- const solo=(V&&comp==='two'&&(k==='close'||k==='low'))||soloX,rs:Side=solo?(cueSubj(c,f,line)??r):r,bx=(q:Side)=>{const g=SG(q),sp=Math.abs(posOf(c,q,ah.d[q])-posOf(c,q,st.d[q]))/3;return boxOf(c,q,g[0],g[1],st.face?.[q],st.p[q].rear,g[2]*(1+.35*Math.min(1,sp/60)));};   // + the velocity stretch (Animal sqAlong)
+ const solo=(V&&comp==='two'&&(k==='close'||k==='low'))||soloX,rs:Side=contactX?reactS:solo?(cueSubj(c,f,line)??r):r,bx=(q:Side)=>{const g=SG(q),sp=Math.abs(posOf(c,q,ah.d[q])-posOf(c,q,st.d[q]))/3;return boxOf(c,q,g[0],g[1],st.face?.[q],st.p[q].rear,g[2]*(1+.35*Math.min(1,sp/60)));};   // + the velocity stretch (Animal sqAlong)
  const ah=V?shotState(c,s,S.length?hitWarp(Math.min(dur,t+3),dur,S):Math.min(dur,t+3),dur,d0):st,bxA=(q:Side)=>{const g=stg(q,posOf(c,q,ah.d[q]),ah.y?.[q]??0);return boxOf(c,q,g[0],g[1],ah.face?.[q],ah.p[q].rear,g[2]);};   // 3 frames ahead
  const ah6=V?shotState(c,s,S.length?hitWarp(Math.min(dur,t+6),dur,S):Math.min(dur,t+6),dur,d0):st,bxB=(q:Side)=>{const g=stg(q,posOf(c,q,ah6.d[q]),ah6.y?.[q]??0);return boxOf(c,q,g[0],g[1],ah6.face?.[q],ah6.p[q].rear,g[2]);};   // and 6 ahead (knockback overshoot)
  const HS=(q:Side):Pt=>{const g=SG(q),h=headAt(c,q,g[0],st.p[q],tq(q),st.face?.[q],g[1]);return [g[0]+(h[0]-g[0])*g[2],GROUND-g[1]+(h[1]-GROUND+g[1])*g[2]];};
