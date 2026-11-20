@@ -75,7 +75,7 @@ def write_ledger(data):
 def channel_of_pkg(name, reg):
     stem = name[:-2] if name.endswith('_B') else name
     for key, c in sorted(reg.items(), key=lambda kv: -len(kv[1]['package_prefix'])):
-        if re.fullmatch(re.escape(c['package_prefix']) + r'\d+', stem):
+        if re.fullmatch(re.escape(c['package_prefix']) + r'\d+(?:v\d+)?', stem):
             return key, stem
     return None, stem
 
