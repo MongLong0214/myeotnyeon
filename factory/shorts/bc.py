@@ -684,6 +684,10 @@ def step_render(b):
         pre = precheck(b, c)
         if pre:
             raise Fail('render', ['pre-render checks (mask pass, no video rendered): ' + x for x in pre])
+    import os
+    final = bool(getattr(b, 'final', False))
+    os.environ['BC_RENDER_SCALE'] = '1' if final else '0.5'   # draft: half resolution, fastest encode, upscaled to 1080x1920 for the gates
+    st0 = json.loads((b.P / 'engine_state.json').read_text()); st0['draft'] = not final; (b.P / 'engine_state.json').write_text(json.dumps(st0))
     _, out = _sh(b, ['node', 'render.cjs', b.id, 'video'], tail=4)
     if not any(x.startswith('DONE') for x in out):
         raise Fail('render', out[-3:])
@@ -795,7 +799,7 @@ def step_package(b):
     m = chk['metrics']
     ev = b.id.startswith('zz')
     (b.P / 'READY.txt').write_text('\n'.join([
-        ('EVAL BUILD — never upload. ' if ev else '') + f'{b.id.upper()}_B · {s["title"]} · Beast Clash · make_short.py (spec {b.path.name}) · producer self-check, no upload',
+        ('EVAL BUILD — never upload. ' if ev else '') + ('DRAFT — not for upload (rebuild with --final after the final PASS). ' if st.get('draft') else '') + f'{b.id.upper()}_B · {s["title"]} · Beast Clash · make_short.py (spec {b.path.name}) · producer self-check, no upload',
         f'file: upload/pkg/{b.id}_B/video.mp4  SHA256 {sha}',
         f'engine_commit {st["engine_commit"]} git_dirty=false',
         f'{m["frames"]} frames ({m["frames"] / 30:.2f}s) · motion {m["motion_pct"]}% · bg {m["bg_changes_per_min"]}/min · loop {m["loop_seam"]}/255',

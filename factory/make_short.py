@@ -76,6 +76,7 @@ class Build:
         self.L = self.spec.get('locale', 'ko')
         self.P = PKG / f'{self.id}_B'
         self.force_tts = force_tts
+        self.final = False   # owner 11-20: every build is a low-res draft until the final PASS; --final renders upload quality once
         self.log = dict(spec=str(self.path), id=self.id, started=dt.datetime.now().isoformat(timespec='seconds'), steps=[])
         self.values = {}
         self.py = V if self.L == 'ko' else K
@@ -800,6 +801,7 @@ def main(argv=None):
     ap.add_argument('shots', nargs='?', help='reshoot: JSON file {line id: [shots]}')
     ap.add_argument('--from', dest='start', default='schema', choices=STEPS)
     ap.add_argument('--force-tts', action='store_true')
+    ap.add_argument('--final', action='store_true', help='BC: full-quality render for upload (only after the final PASS); default is a draft')
     ap.add_argument('--tags')
     ap.add_argument('--channel')
     a = ap.parse_args(argv)
@@ -817,6 +819,7 @@ def main(argv=None):
     if a.cmd == 'reshoot':
         return reshoot(a.target, a.shots, a.dry)
     b = Build(a.target, force_tts=a.force_tts)
+    b.final = bool(getattr(a, 'final', False))
     if a.cmd == 'validate':
         b.dry = True
         return b.run('schema', 'compile')
