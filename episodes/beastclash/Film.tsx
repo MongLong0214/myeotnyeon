@@ -298,7 +298,7 @@ tg=look.rx||look.rz?.93:1;
  const XE=x4(c)&&XK.has(kindOf(c,l))&&!pace2(c),fh=(pace2(c)?[]:[hit,...(XE?[]:[h2])]).find(h=>t0>=h&&t0<h+4),imp:Imp=fh!==undefined&&!c.mask?{k:t0-fh,x:cx,y:iy,sil:true,gold:true}:null;
  // engine 4 faces (coordinator 11-16: a readable face in every shot): mad on the charge, shock on the bounce, the captioned animal
  // smug (winner) or mad in its solo, the loser shocked as the winner winds up, dazed after contact 2, the winner smug
- const X=x4(c),xf=(r:Side):XFx|undefined=>!X?undefined:{flat:r===l?Math.max(paperFlat(t0,hit,3,10),paperFlat(t0,h2,3,12)):paperFlat(t0,hit,2,8)*.5,
+ const X=x4(c),xf=(r:Side):XFx|undefined=>!X?undefined:{flat:(solo&&pace2(c)?.3:1)*(r===l?Math.max(paperFlat(t0,hit,3,10),paperFlat(t0,h2,3,12)):paperFlat(t0,hit,2,8)*.5),
   ...(t0<hit?{expr:'mad',k:1}:t0<a2?{expr:'shock',k:1,sweat:1}:solo?(r===w?{expr:'smug',k:1}:{expr:'mad',k:1}):t0<h2?(r===w?hardX(c,r):{expr:'shock',k:1.1,sweat:1,twitch:f%5<1?1:0}):r===l?{expr:'dazed',k:clamp01((t0-h2)/4)}:{expr:'smug',k:1})};
  const panel=XE&&t0>=h2&&t0<h2+ECU_LEN?<Ecu c={c} r={l} p={P(l)} t={t+(l==='a'?100:117)} f={f} u={t0-h2} win={false}/>:null;
  const ly=yl,ls=sl;   // P3 is a vertical stack: a different layout from P1
@@ -540,7 +540,7 @@ const Clash:React.FC<{c:Case;s:Shot;t:number;dur:number;seed:number;d0:Dist;dm0?
  const PR=(q:Side,b:Box,mv=true):Box=>X4c&&comp!=='ecu'&&LONGS(c,q)&&!(s.s==='strike'&&q===w)?headRegions(c,q,b,st.face?.[q],HS(q)[0],HSA(q)[0],GEO[kindOf(c,q)].sc*SG(q)[2],mv?Math.abs(posOf(c,q,ah.d[q])-posOf(c,q,st.d[q]))*2:0):b;   // the stretch and smear copies of a fast body   // declared partial (mix.py / compiler)
  const hb=():Box=>{const A=HS('a'),Bh=HS('b');return [Math.min(A[0],Bh[0])-230,Math.min(A[1],Bh[1])-230,Math.max(A[0],Bh[0])+230,Math.max(A[1],Bh[1])+200];};
  const flee=X4c&&s.s==='retreat',bxC=(q:Side)=>{const dd=Math.min(st.d[q],d0[q]+140),g=stg(q,posOf(c,q,dd),0);return boxOf(c,q,g[0],g[1],undefined,0,g[2]);};
- const cam3=V?(comp==='ecu'?fitBoxes([hb()],3.4,760,tg):solo?fitBoxes((contactX?[bx(rs),bxA(rs),bxB(rs)]:[bx(rs),bxA(rs)]).map(b=>PR(rs,b,false)),contactX?4.5:soloX&&LONGS(c,rs)?3.4:2.4,soloX?(s.s==='charge'?620:440):820,contactX?tg*.88:tg):flee?fitBoxes([bx(o),bxA(o),bx(w),bxA(w)].map((b,i)=>PR(i<2?o:w,b)),pace2(c)?4.5:3.2,A<CH.retreat.land||pace2(c)?900:420,tg):fitBoxes((X4c&&(comp==='chase'||comp==='diag')?[bx('a'),bx('b'),bxA('a'),bxA('b')]:[bx('a'),bx('b'),bxA('a'),bxA('b'),bxB('a'),bxB('b')]).map((b,i)=>PR(i%2?'b':'a',b)),comp==='two'?2:X4c?(pace2(c)?4.5:3.2):2.6,X4c?(LONGP&&comp==='low'?600:({chase:560,low:720,dive:760,diag:900} as Record<string,number>)[comp]??820):comp==='low'?620:820,X4c&&comp==='low'?tg*.92:tg)):null as unknown as Cam;   // low: 8% margin, the strike snap stretches the body for a frame (bc002v2 f233)
+ const cam3=V?(comp==='ecu'?fitBoxes([hb()],3.4,760,tg):solo?fitBoxes((contactX?[bx(rs),...(ah.face?.[rs]===st.face?.[rs]?[bxA(rs)]:[]),...(ah6.face?.[rs]===st.face?.[rs]?[bxB(rs)]:[])]:[bx(rs),bxA(rs)]).map(b=>PR(rs,b,false)),contactX?4.5:soloX&&LONGS(c,rs)?3.4:2.4,soloX?(s.s==='charge'?620:440):820,contactX?tg*.88:tg):flee?fitBoxes([bx(o),bxA(o),bx(w),bxA(w)].map((b,i)=>PR(i<2?o:w,b)),pace2(c)?4.5:3.2,A<CH.retreat.land||pace2(c)?900:420,tg):fitBoxes((X4c&&(comp==='chase'||comp==='diag')?[bx('a'),bx('b'),bxA('a'),bxA('b')]:[bx('a'),bx('b'),bxA('a'),bxA('b'),bxB('a'),bxB('b')]).map((b,i)=>PR(i%2?'b':'a',b)),comp==='two'?2:X4c?(pace2(c)?4.5:3.2):2.6,X4c?(LONGP&&comp==='low'?600:({chase:560,low:720,dive:760,diag:900} as Record<string,number>)[comp]??820):comp==='low'?620:820,X4c&&comp==='low'?tg*.92:tg)):null as unknown as Cam;   // low: 8% margin, the strike snap stretches the body for a frame (bc002v2 f233)
  const cam0=V?cam3:k==='close'?at([H(r)[0]+fd*20,H(r)[1]+50],540,900,Math.min(2.6,soloZ(kindOf(c,r))*1.25)*push*Math.min(sn,1.1)):k==='low'?soloCam(c,r,H(r),fd,950,push*Math.min(sn,1.1)):fitCam(c,x('a'),x('b'),H('a'),H('b'),1040,1.55,push*sn,.12);   // v3: more room behind each body (art v3 bodies are fuller; a blown-back animal stays in frame)
  if(probe){probe.cam=cam0;return null;}
  const cam=camIn??cam0;
@@ -571,7 +571,7 @@ const Clash:React.FC<{c:Case;s:Shot;t:number;dur:number;seed:number;d0:Dist;dm0?
   const ev:[number,XFx][]=[...got.filter(([h])=>t>=h&&t<h+40).map(([h]):[number,XFx]=>[h,E(q===c.winner?'cry':'dazed',clamp01((t-h)/4),{sweat:1})]),
    ...gave.filter(([h])=>t>=h-14&&t<h+30).map(([h]):[number,XFx]=>[h-14,t<h?hardX(c,q):E('smug')])].sort((a,b)=>b[0]-a[0]);
   const ld=CH.retreat.land,run=s.s==='retreat'&&q===w&&A>=ld;   // the loser turns (eye-lag whip) and runs off crying
-  return {flat:fl,flatAng:0,...(run?E('cry',1,{sweat:1}):ev[0]?.[1]??baseX(q)),...(run&&A<ld+8?{lag:[30*(1-(A-ld)/8),-12] as Pt,twitch:1}:{})};};
+  return {flat:fl*(contactX?.3:1),flatAng:0,...(run?E('cry',1,{sweat:1}):ev[0]?.[1]??baseX(q)),...(run&&A<ld+8?{lag:[30*(1-(A-ld)/8),-12] as Pt,twitch:1}:{})};};
  const ecuH=X?flashesOf(s,dur).map(h=>{const v=H3.find(q=>q[0]===h)?.[1];return v&&ecuOn(h)&&t>=h&&t<h+ECU_LEN?{v,u:t-h}:null;}).find(v=>v):null;
  const er:Side=ecuH?cueSubj(c,f,line)??ecuH.v:'a',panel=ecuH?<Ecu c={c} r={er} p={st.p[er]} t={tq(er)} f={f} u={ecuH.u} face={st.face?.[er]} win={er===c.winner} hitter={er!==ecuH.v} vi={s.s==='retreat'?2:1}/>:null;
  const pq=(q:Side):PX=>X&&comp==='low'&&LOWB.has(kindOf(c,q))?{...st.p[q],rear:(st.p[q].rear??0)*.3}:st.p[q];
@@ -700,7 +700,7 @@ const ClashE:React.FC<React.ComponentProps<typeof Clash>>=p=>{if(!pace2(p.c))ret
  const cams=camsOf(probeAt,p.t,p.s.s==='strike'&&((p.c as {long?:Side[]}).long??[]).includes(p.s.who??'a')?[]:[...hs,...S.map(q=>q[0])],((p.c as {long?:Side[]}).long??[]).length?CAM_PUSH_LONG:CAM_PUSH);void S;return <Clash {...p} camIn={cams.length?easeCam(cams):undefined}/>;};
 const FaceOffE:React.FC<React.ComponentProps<typeof FaceOff3>>=p=>{if(!pace2(p.c)||p.t<0)return <FaceOff3 {...p}/>;const {hit,h2}=faceBeats(p.dur);
  const probeAt=(tt:number)=>{const o:{cam?:Cam}={};(FaceOff3 as unknown as (q:React.ComponentProps<typeof FaceOff3>)=>null)({...p,t:tt,probe:o});return o.cam;};
- const {a2,a3}=faceBeats(p.dur),b0=p.t<a2?0:p.t<a3?a2:a3,cams=camsOf(tt=>probeAt(Math.max(b0,tt)),p.t,[h2],((p.c as {long?:Side[]}).long??[]).length?CAM_PUSH_LONG:CAM_PUSH);return <FaceOff3 {...p} camIn={cams.length?easeCam(cams):undefined}/>;};
+ const {a2,a3}=faceBeats(p.dur),b0=p.t<a2?0:p.t<a3?a2:a3,cams=camsOf(tt=>probeAt(Math.max(b0,tt)),p.t,((p.c as {long?:Side[]}).long??[]).length?[]:[h2],CAM_PUSH);return <FaceOff3 {...p} camIn={cams.length?easeCam(cams):undefined}/>;};
 const Caption:React.FC<{text:string}>=({text})=>{const s=text.replace(/\n/g,' '),fs=Math.min(CAP_FONT,1000/(.58*s.length));return <div data-narration style={{...txt,fontFamily:'Quiet Sans',fontWeight:800,position:'absolute',left:30,top:1330,width:1020,height:170,display:'flex',alignItems:'center',justifyContent:'center',fontSize:fs,lineHeight:1,WebkitTextStroke:`15px ${INK}`,zIndex:30,whiteSpace:'nowrap'}}>{s}</div>;};
 export const Film:React.FC<{c:Case;cover?:boolean}>=({c,cover})=>{
  const f=useCurrentFrame();
