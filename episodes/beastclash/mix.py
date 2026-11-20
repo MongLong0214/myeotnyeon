@@ -66,12 +66,13 @@ for L in c['lines']:
         lo = 'a' if c['winner'] == 'b' else 'b'
         if X4 and kind[lo] in XK and c.get('pace', 1) < 2:
             inserts.append([f0 + h2, f0 + h2 + ECU_LEN, lo])
-        partial += [[f0 + a3, f0 + L['dur'], sd] for sd in LONG]   # FaceOff3 P3 two-shot
+        partial += [[f0 if c.get('pace', 1) >= 2 else f0 + a3, f0 + L['dur'], sd] for sd in LONG]   # FaceOff3 P3 two-shot (pace 2: the whole opening)
         bank += [(f0 + 5, 'hit', f'{L["id"]} face-off collision f{f0 + 5}', 'foreground'), (f0 + h2, 'hit', f'{L["id"]} face-off second contact (shove) f{f0 + h2}', 'foreground'),
                  (f0 + h2 + 12, 'land', f'{L["id"]} shoved animal lands f{f0 + h2 + 12}', 'support')]
     elif m == 'face':
         ev += [(0, 'whoosh'), (f0 + 5, 'impact'), (f0 + 13, 'rumble')]
     if m == 'loop': ev.append((f0 + L['dur'] - 22, 'whoosh'))
+    if m == 'loop' and c.get('pace', 1) >= 2: partial += [[f0, f0 + L['dur'], sd] for sd in LONG]   # the loop replays the opening (front-framed long body)
     if m == 'stat': ev += [(f0, 'whoosh'), (f0 + 2, 'ticks'), (f0 + 9, 'thud'), (f0 + 14, 'ding')]
     if m == 'prompt': bA = round(L['onset'] * 30) + 24; ev += [(f0, 'thud'), (bA, 'pop'), (bA + 12, 'pop2')]
     if m == 'verdict' and V3:   # Film.tsx Verdict3: decisive bite (land) or ram (water) on frame 8
@@ -100,7 +101,7 @@ for L in c['lines']:
                 who = s.get('who', 'a'); oth = 'b' if who == 'a' else 'a'; ct = round(Dd * CH['impact']['counter'])
                 fl = ([(ct, who)] if s.get('tank') else [(CH['impact']['hit'], oth)]) if s['s'] == 'impact' else [(CH['retreat']['slam'], who)] if s['s'] == 'retreat' else []
                 for h0, v in fl:
-                    if kind[v] in XK and not s.get('tank') and (c.get('pace', 1) < 2 or s['s'] == 'retreat'):
+                    if kind[v] in XK and not s.get('tank') and c.get('pace', 1) < 2:
                         inserts.append([a + h0, a + h0 + ECU_LEN, v])
             if V3:   # move the action-time events of this shot to their real frames; contacts (stop frames) map to themselves
                 ev[n0:] = [(a + R(fr - a), k) for fr, k in ev[n0:]]

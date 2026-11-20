@@ -179,6 +179,8 @@ def compile_spec(spec):
         if ln['beat'] == 'clash':
             d['shots'] = [dict(s=x['scene'], who=x['who'], **{k: True for k in ('tank', 'pin') if x.get(k)}) for x in ln['shots']]
             d['hold'] = LIB['bc']['holds']['last_clash' if i == clashes[-1] else 'clash']
+        if fight and ln['beat'] == 'loop' and spec.get('pace', 2) >= 2:
+            d['hold'] = .35   # pace 2: the loop shot is >= 0.8 s
         if ln['beat'] in sp:
             d['speed'] = sp[ln['beat']]
         lines.append(d)
@@ -293,6 +295,30 @@ def _mask_cols(path):
     return {'a': (R > 140) & (G < 110) & (B_ < 110), 'b': (B_ > 140) & (R < 110) & (G < 130)}, W, H, len(F)
 
 
+CAM_JUMP = 1.25   # subject-box size change per frame inside one shot (Film.tsx easeCam allows 6 %/frame plus the animals' own motion)
+
+
+def camera_jumps(dom, cuts, n, limit=CAM_JUMP):
+    """frames inside a shot where the union of the drawn subject boxes grows or shrinks by more than `limit` in one frame: a camera jump
+    (bc005v3 f415-418 zoomed out and back in 3 frames, which the post gate reads as two cuts). dom: per-frame {side: box}. -> [frame]"""
+    def size(f):
+        bs = list(dom[f].values()) if f < len(dom) else []
+        if not bs:
+            return None
+        x0, y0 = min(b[0] for b in bs), min(b[1] for b in bs)
+        x1, y1 = max(b[2] for b in bs), max(b[3] for b in bs)
+        return max(1.0, ((x1 - x0) * (y1 - y0)) ** .5)
+    cs = set(cuts)
+    out = []
+    for f in range(1, n):
+        if f in cs:
+            continue
+        a, b = size(f - 1), size(f)
+        if a and b and max(a / b, b / a) > limit:
+            out.append(f)
+    return out
+
+
 def size_small(col, area, W, H, exempt, stinger):
     """frames below the pair/solo size rule (owner 11-16): a pair spans >= 70% width (or 55% height), a solo >= 55% width (or 50% height)"""
     small = []
@@ -376,6 +402,9 @@ def precheck(b, c):
         E.append(f'hook_text_over_face text covers a head on frames {hook[:12]}')
     E += [f'head_overlap {x}' for x in G.head_overlap_errors({int(f): v['h'] for f, v in bx.items() if v.get('h')}, exempt)]   # the post gate's calls
     E += [f'impact_text {x}' for x in G.impact_text_errors({f: v['w'] for f, v in bx.items() if v.get('w')}, G.dom_subjects(bx), {f: v['k'] for f, v in bx.items() if v.get('k')}, exempt=exempt)]
+    jumps = camera_jumps(G.dom_subjects(bx), cuts, n)
+    if jumps:
+        E.append(f'camera_rate {len(jumps)} frames where the framing jumps inside a shot: {jumps[:10]}')
     E += [f'stat_card_in_frame {x}' for x in G.card_in_frame_errors({f: v['k'] for f, v in bx.items() if v.get('k')})]
     cutf = sorted({f for s_ in ('a', 'b') for f in range(n) if area[s_][f] >= 150 and (col[s_][f] & edge).sum() >= 3 and (s_, f) not in exempt} - stinger)
     if cutf:

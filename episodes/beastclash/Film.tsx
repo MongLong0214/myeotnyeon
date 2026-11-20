@@ -273,7 +273,7 @@ const FaceOff:React.FC<{c:Case;t:number;title:number;big?:boolean;flash?:boolean
 // frames); P2 the captioned animal alone, full body, winding up; P3 wide again, it drives in: contact 2 (hit-stop, impact frames), the
 // other is shoved back. t<0 = the loop line's approach (wide). mix.py mirrors the contact frames (faceBeats).
 const faceBeats=(dur:number)=>{const a2=Math.max(26,Math.round(dur*.3)),a3=Math.max(a2+18,Math.round(dur*.58));return {hit:5,a2,a3,h2:a3+8};};
-const FaceOff3:React.FC<{c:Case;t:number;dur:number;title:number;line:string}>=({c,t:t0,dur,title,line})=>{   // looks g 0 (P1 + loop), 1 (P2), 3 (P3, toned: P1 and P3 must not read as the same screen)
+const FaceOff3:React.FC<{c:Case;t:number;dur:number;title:number;line:string;probe?:{cam?:Cam};camIn?:Cam}>=({c,t:t0,dur,title,line,probe,camIn})=>{   // looks g 0 (P1 + loop), 1 (P2), 3 (P3, toned: P1 and P3 must not read as the same screen)
  const f=useCurrentFrame(),{hit,a2,a3,h2}=faceBeats(dur),w=c.winner,l=other(w),S:Stop[]=t0>=0?[[hit,stopFrames(.5),.8],[h2,stopFrames(.5),.8]]:[],t=S.length?hitWarp(t0,Math.max(dur,h2+30),S):t0,jit=stopJitter(t0,S,14);
  const W=HAB[c.bg].water,d:Dist={a:0,b:0};
  if(t<0){d.a=d.b=70+(-t)*3;}else if(t<hit){d.a=d.b=70*(1-t/hit);}else if(t<a3){const r=(x4(c)?30:64)*outBack((t-hit)/10,2);d.a=d.b=r;}
@@ -283,15 +283,17 @@ const FaceOff3:React.FC<{c:Case;t:number;dur:number;title:number;line:string}>=(
   if(r===w){if(t<h2)return pose('roar',undefined,0,{crouch:.5*clamp01((t-a2)/10),rear:.2,strike:inBack(clamp01((t-a3)/(h2-a3)),2),jaw:.9});return pose('charge','roar',clamp01((t-h2)/10),{strike:Math.exp(-(t-h2)/6),jaw:.8});}
   return t<h2?pose('idle','charge',.5,{grit:1}):pose('hit','tired',clamp01((t-h2-8)/12),{sweat:1});};
  const x={a:posOf(c,'a',d.a)+(t0>=0&&t0<hit+6?jit:0)+(l==='a'&&t>=h2?jit:0),b:posOf(c,'b',d.b)-(t0>=0&&t0<hit+6?jit:0)-(l==='b'&&t>=h2?jit:0)};
- const LONG=x4(c)&&((c as {long?:Side[]}).long??[]).length>0,solo1=LONG&&t0<a2&&!pace2(c),open2=false,solo=(t0>=a2&&t0<a3)||solo1,sub=(solo?cueSubj(c,f,line):null)??w,run=solo&&!solo1?clamp01((t0-a2)/(a3-a2)):0,ps:PX=pose('charge',undefined,0,{stride:1,jaw:.6});   // P2: the captioned animal charges (tracked), trail behind
+ const LONG=x4(c)&&((c as {long?:Side[]}).long??[]).length>0,solo1=LONG&&t0<a2&&!pace2(c),open2=LONG&&t0<a2&&pace2(c),solo=(t0>=a2&&t0<a3)||solo1,sub=(solo?cueSubj(c,pace2(c)&&!solo1?f-Math.max(0,t0-a2):f,line):null)??w,run=solo&&!solo1?clamp01((t0-a2)/(a3-a2)):0,ps:PX=pose('charge',undefined,0,{stride:1,jaw:.6});   // P2: the captioned animal charges (tracked), trail behind
  if(solo&&!solo1)x[sub]=posOf(c,sub,64+180*(1-run));
  const nth=solo1?c.subs.filter(q=>q.line===line&&q.s<=f/30&&sideIn(c,q.text)===sub).length:0;   // the n-th caption naming this animal
  const look=lookOf(solo1&&sub==='b'?5:t0<0||t0<a2?0:solo?1:t0>=h2&&!pace2(c)?2:3),   // the opening's b solo gets its own tone (two habitat solos back to back read as a jump cut)   // after contact 2 a new angle: the impact frames split the shot and the halves must differ
 tg=look.rx||look.rz?.93:1;
- const P3=!solo&&t0>=a3,yl=(r:Side)=>P3&&r===l&&!x4(c)?GEO[kindOf(c,l)].top*GEO[kindOf(c,l)].sc*.28:0,big3=P3&&x4(c)?(cueSubj(c,f,line)??w):w,sl=(r:Side)=>P3&&x4(c)?(r===big3?1.25:.85):1;   // the caption animal is the big one   // engine 4: both feet on the ground, near/far by size
+ const P3=!solo&&t0>=a3,yl=(r:Side)=>P3&&r===l&&!x4(c)?GEO[kindOf(c,l)].top*GEO[kindOf(c,l)].sc*.28:0,big3=P3&&x4(c)?(cueSubj(c,f,line)??w):w,sl=(r:Side)=>P3&&x4(c)?(r===big3?1.25:.85):open2?(LONGS(c,r)?1.25:.9):1;   // the caption animal is the big one   // engine 4: both feet on the ground, near/far by size
  if(P3&&!x4(c)){const m=(x.a+x.b)/2;x.a=m+(x.a-m)*.1-40;x.b=m+(x.b-m)*.1+40;}
- const cam=solo?fitBoxes([boxOf(c,sub,x[sub],0,undefined,0)],solo1?2.1:2.4,solo1?(nth>1?1000:sub==='a'?900:740):LONG?880:820,solo1?tg:tg):fitBoxes([boxOf(c,'a',x.a,yl('a'),undefined,P('a').rear,sl('a')),boxOf(c,'b',x.b,yl('b'),undefined,P('b').rear,sl('b'))].map((b,i)=>{const q:Side=i?'b':'a';if(!(P3&&sl(q)>=1)&&!open2||!LONGS(c,q))return b;const tt=t+(q==='a'?100:117),hd=(u:number)=>{const h=headAt(c,q,x[q],P(q),u,undefined,yl(q));return x[q]+(h[0]-x[q])*sl(q);};return headRegions(c,q,b,undefined,hd(tt),hd(tt+3),GEO[kindOf(c,q)].sc*sl(q));}),pace2(c)&&!P3?3.2:x4(c)?2.5:2,P3&&x4(c)?1080:open2?900:820,tg);
- const camF=solo1&&nth>1?{...cam,cx:cam.cx+120/cam.z}:cam;   // the repeat solo sits off-centre (composition_repeat)
+ const cam=solo?fitBoxes([boxOf(c,sub,x[sub],0,undefined,0)],solo1?2.1:2.4,solo1?(nth>1?1000:sub==='a'?900:740):LONG?880:820,solo1?tg:tg):fitBoxes([boxOf(c,'a',x.a,yl('a'),undefined,P('a').rear,sl('a')),boxOf(c,'b',x.b,yl('b'),undefined,P('b').rear,sl('b'))].map((b,i)=>{const q:Side=i?'b':'a';if(!(P3&&sl(q)>=1)&&!open2||!LONGS(c,q))return b;const tt=t+(q==='a'?100:117),hd=(u:number)=>{const h=headAt(c,q,x[q],P(q),u,undefined,yl(q));return x[q]+(h[0]-x[q])*sl(q);};return headRegions(c,q,b,undefined,hd(tt),hd(tt+3),GEO[kindOf(c,q)].sc*sl(q));}),pace2(c)?4.5:x4(c)?2.5:2,P3&&x4(c)?1080:open2?900:820,tg);
+ const camF0=solo1&&nth>1?{...cam,cx:cam.cx+120/cam.z}:cam;   // the repeat solo sits off-centre (composition_repeat)
+ if(probe){probe.cam=camF0;return null;}
+ const camF=camIn??camF0;
  const ha=headAt(c,'a',x.a,pose('idle'),0),hb=headAt(c,'b',x.b,pose('idle'),0),iy=(ha[1]+hb[1])/2,cx=(x.a+x.b)/2+(GEO[c.a].reach*GEO[c.a].sc-GEO[c.b].reach*GEO[c.b].sc)/2;
  const XE=x4(c)&&XK.has(kindOf(c,l))&&!pace2(c),fh=(pace2(c)?[]:[hit,...(XE?[]:[h2])]).find(h=>t0>=h&&t0<h+4),imp:Imp=fh!==undefined&&!c.mask?{k:t0-fh,x:cx,y:iy,sil:true,gold:true}:null;
  // engine 4 faces (coordinator 11-16: a readable face in every shot): mad on the charge, shock on the bounce, the captioned animal
@@ -459,7 +461,7 @@ const shotState=(c:Case,s:Shot,T:number,D:number,d0:Dist,rt?:number):St=>{   // 
  const po=T<sl?pose('idle','roar',up,{crouch:.5*an*(1-up),rear:up}):pose('roar','win',clamp01((T-sl-10)/10),{strike:Math.exp(-(T-sl)/6),jaw:.6+.4*Math.abs(Math.sin(T*.3)),rear:.5*clamp01((T-sl-8)/10)});
  const pw=T<sl?pose('tired','dodge',up):T<ld?pose('hit'):X4?pose('charge',undefined,0,{stride:1,sweat:1}):pose('tired',undefined,0,{stride:.4});
  const po2=X4&&T>=ld+2?pose('charge','win',.4,{stride:clamp01(run*3),jaw:.5+.4*Math.abs(Math.sin(T*.35))}):null;
- return {d,y:one(w,90*arc(bl)) as St['y'],p:P2(pw,po2??po),tilt:one(w,-20*arc(bl)) as St['tilt'],sq:{[o]:T<sl?.1*up-.1*an*(1-up):-.12*Math.exp(-(T-sl)/4),[w]:land(T-ld)} as St['sq'],
+ return {d,y:one(w,(pace2(c)?25:90)*arc(bl)) as St['y'],p:P2(pw,po2??po),tilt:one(w,(pace2(c)?-6:-20)*arc(bl)) as St['tilt'],sq:{[o]:T<sl?.1*up-.1*an*(1-up):-.12*Math.exp(-(T-sl)/4),[w]:land(T-ld)} as St['sq'],
   ghost:one(w,T>=sl&&T<sl+6?[-dw*70,-20] as Pt:undefined) as St['ghost'],face:(T>=ld?{[w]:o}:{}) as St['face'],front:o,sh:T>=sl&&T<sl+16?20*(1-(T-sl)/16):0,snap:T>=sl?Math.exp(-(T-sl)/5):0,pre:T<sl?up:0,imp:T-sl,big:true,impAt:[ix,GROUND-40],victim:w,
   word:<Word t={RT-sl} text="CRUNCH!" y={430} color={RED} size={190}/>,
   fx:<><Ring x={ix} t={T-sl} s={1.2}/><Ring x={ix} t={T-sl-4} s={.9}/><Debris c={c} x={ix} t={T-sl} n={16} s={1.2}/><Dust c={c} x={ix} t={T-sl} n={7} s={1.5} dir={1}/><Dust c={c} x={ix} t={T-sl} n={7} s={1.5} dir={-1}/><Dust c={c} x={posOf(c,w,d[w])} t={T-ld} n={3} s={.5} dir={-dw}/><Dust c={c} x={posOf(c,w,d[w])+dw*80} t={(T-ld-8)%20} n={3} s={.6} dir={dw} life={20}/></>};
@@ -486,7 +488,7 @@ const flashesOf=(s:Shot,D:number):number[]=>{const h=CH.impact.hit,ct=Math.round
 // v3: one camera block per shot (each shot has its own look); only the charge keeps its tracking solo. Fewer cuts: the bg-change
 // ceiling (75/min) leaves room for the opening's angle changes and the verdict.
 const planV3=(s:Shot,D:number):[number,string][]=>s.s==='charge'?planOf(s,D):[[0,'two']];
-const Clash:React.FC<{c:Case;s:Shot;t:number;dur:number;seed:number;d0:Dist;dm0?:Dist;line?:string;gi?:number;comp?:string}>=({c,s,t,dur,seed,d0,dm0={a:0,b:0},line='',gi=0,comp:cmp})=>{
+const Clash:React.FC<{c:Case;s:Shot;t:number;dur:number;seed:number;d0:Dist;dm0?:Dist;line?:string;gi?:number;comp?:string;probe?:{cam?:Cam};camIn?:Cam}>=({c,s,t,dur,seed,d0,dm0={a:0,b:0},line='',gi=0,comp:cmp,probe,camIn})=>{
  const V=v3(c),S=V?stopsOf(s,dur):[],A=S.length?hitWarp(t,dur,S):t,f=useCurrentFrame();
  const st=shotState(c,s,A,dur,d0,t),w=s.who??'a',o=other(w),plan=V?planV3(s,dur):planOf(s,dur);let bi=0;const pf=(v:number)=>v;for(let i=0;i<plan.length;i++)if(A>=pf(plan[i][0]))bi=i;
  const b0=pf(plan[bi][0]),b1=bi+1<plan.length?pf(plan[bi+1][0]):dur,bt=A-b0,u=bt/Math.max(1,b1-b0),[k,who]=plan[bi][1].split(':');
@@ -512,7 +514,7 @@ const Clash:React.FC<{c:Case;s:Shot;t:number;dur:number;seed:number;d0:Dist;dm0?
  // the receiver (dive, 'stacked': the attacker looms above and behind), the winner (diag), or the loser in the retreat.
  const L4:Record<string,[number,number,number,number]>={chase:[.82,340,1.4,1.25],low:[1.05,380,1.45,.95],dive:[.8,460,1.45,1.2],diag:[.82,300,1.35,1.25]};
  const nearOf:Side=comp==='dive'?o:comp==='diag'?(s.s==='retreat'?w:o):near;
- const st4=(q:Side,xx:number,yy:number):[number,number,number]=>{const [k0,up,sn,sf]=L4[comp],k=LONGP&&comp==='low'?k0*(LOW_SPREAD[kindOf(c,((c as {long?:Side[]}).long??['a'])[0])]??.78):k0;return [ms+(xx-ms)*k,yy+(q===nearOf?0:up),q===nearOf?sn:sf];};
+ const st4=(q:Side,xx:number,yy:number):[number,number,number]=>{const [k0,up,sn,sf]=L4[comp],k=LONGP&&comp==='low'?k0*(LOW_SPREAD[kindOf(c,((c as {long?:Side[]}).long??['a'])[0])]??.78):LONGP&&pace2(c)&&(comp==='diag'||comp==='dive')?k0*.75:k0;return [ms+(xx-ms)*k,yy+(q===nearOf?0:up),q===nearOf?sn:sf];};
  // long-body pairs (CTO 11-17, bc002v2): two whole long bodies in one frame read small. The charge plays as a single-animal shot of
  // the caption animal; the retreat keeps the two-shot through the slam, then
  // cuts to whichever animal the caption names. Whole bodies only (the framing gates), each at least ~55% of the frame width.
@@ -533,10 +535,12 @@ const Clash:React.FC<{c:Case;s:Shot;t:number;dur:number;seed:number;d0:Dist;dm0?
  const PR=(q:Side,b:Box,mv=true):Box=>X4c&&comp!=='ecu'&&LONGS(c,q)&&!(s.s==='strike'&&q===w)?headRegions(c,q,b,st.face?.[q],HS(q)[0],HSA(q)[0],GEO[kindOf(c,q)].sc*SG(q)[2],mv?Math.abs(posOf(c,q,ah.d[q])-posOf(c,q,st.d[q]))*2:0):b;   // the stretch and smear copies of a fast body   // declared partial (mix.py / compiler)
  const hb=():Box=>{const A=HS('a'),Bh=HS('b');return [Math.min(A[0],Bh[0])-230,Math.min(A[1],Bh[1])-230,Math.max(A[0],Bh[0])+230,Math.max(A[1],Bh[1])+200];};
  const flee=X4c&&s.s==='retreat',bxC=(q:Side)=>{const dd=Math.min(st.d[q],d0[q]+140),g=stg(q,posOf(c,q,dd),0);return boxOf(c,q,g[0],g[1],undefined,0,g[2]);};
- const cam3=V?(comp==='ecu'?fitBoxes([hb()],3.4,760,tg):solo?fitBoxes([bx(rs),bxA(rs)].map(b=>PR(rs,b,false)),soloX&&LONGS(c,rs)?3.4:2.4,soloX?(s.s==='charge'?620:440):820,tg):flee?fitBoxes([bx(o),bxA(o),bx(w),bxA(w)].map((b,i)=>PR(i<2?o:w,b)),3.2,A<CH.retreat.land||pace2(c)?900:420,tg):fitBoxes((X4c&&(comp==='chase'||comp==='diag')?[bx('a'),bx('b'),bxA('a'),bxA('b')]:[bx('a'),bx('b'),bxA('a'),bxA('b'),bxB('a'),bxB('b')]).map((b,i)=>PR(i%2?'b':'a',b)),comp==='two'?2:X4c?3.2:2.6,X4c?(LONGP&&comp==='low'?600:({chase:560,low:720,dive:760,diag:900} as Record<string,number>)[comp]??820):comp==='low'?620:820,X4c&&comp==='low'?tg*.92:tg)):null as unknown as Cam;   // low: 8% margin, the strike snap stretches the body for a frame (bc002v2 f233)
- const cam=V?cam3:k==='close'?at([H(r)[0]+fd*20,H(r)[1]+50],540,900,Math.min(2.6,soloZ(kindOf(c,r))*1.25)*push*Math.min(sn,1.1)):k==='low'?soloCam(c,r,H(r),fd,950,push*Math.min(sn,1.1)):fitCam(c,x('a'),x('b'),H('a'),H('b'),1040,1.55,push*sn,.12);   // v3: more room behind each body (art v3 bodies are fuller; a blown-back animal stays in frame)
+ const cam3=V?(comp==='ecu'?fitBoxes([hb()],3.4,760,tg):solo?fitBoxes([bx(rs),bxA(rs)].map(b=>PR(rs,b,false)),soloX&&LONGS(c,rs)?3.4:2.4,soloX?(s.s==='charge'?620:440):820,tg):flee?fitBoxes([bx(o),bxA(o),bx(w),bxA(w)].map((b,i)=>PR(i<2?o:w,b)),pace2(c)?4.5:3.2,A<CH.retreat.land||pace2(c)?900:420,tg):fitBoxes((X4c&&(comp==='chase'||comp==='diag')?[bx('a'),bx('b'),bxA('a'),bxA('b')]:[bx('a'),bx('b'),bxA('a'),bxA('b'),bxB('a'),bxB('b')]).map((b,i)=>PR(i%2?'b':'a',b)),comp==='two'?2:X4c?(pace2(c)?4.5:3.2):2.6,X4c?(LONGP&&comp==='low'?600:({chase:560,low:720,dive:760,diag:900} as Record<string,number>)[comp]??820):comp==='low'?620:820,X4c&&comp==='low'?tg*.92:tg)):null as unknown as Cam;   // low: 8% margin, the strike snap stretches the body for a frame (bc002v2 f233)
+ const cam0=V?cam3:k==='close'?at([H(r)[0]+fd*20,H(r)[1]+50],540,900,Math.min(2.6,soloZ(kindOf(c,r))*1.25)*push*Math.min(sn,1.1)):k==='low'?soloCam(c,r,H(r),fd,950,push*Math.min(sn,1.1)):fitCam(c,x('a'),x('b'),H('a'),H('b'),1040,1.55,push*sn,.12);   // v3: more room behind each body (art v3 bodies are fuller; a blown-back animal stays in frame)
+ if(probe){probe.cam=cam0;return null;}
+ const cam=camIn??cam0;
  let imp:Imp=null;
- const ecuOn=(h:number)=>{const v=hitsOn(s,dur).find(q=>q[0]===h)?.[1];return X4c&&!s.tank&&!!v&&XK.has(kindOf(c,v))&&(!pace2(c)||s.s==='retreat');};   // 3 ECUs a film (coordinator 11-16): opening hit, the clean impact, the finisher; the tank counter gets neither ECU nor flash
+ const ecuOn=(h:number)=>{const v=hitsOn(s,dur).find(q=>q[0]===h)?.[1];return X4c&&!s.tank&&!!v&&XK.has(kindOf(c,v))&&!pace2(c);};   // 3 ECUs a film (coordinator 11-16): opening hit, the clean impact, the finisher; the tank counter gets neither ECU nor flash
  if(V){const fh=flashesOf(s,dur).find(h=>t>=h&&t<h+4&&!ecuOn(h)&&!(X4c&&s.tank)&&!pace2(c));if(fh!==undefined&&st.impAt){const A=HS('a'),Bh=HS('b'),pt:Pt=comp==='two'?st.impAt:[(A[0]+Bh[0])/2,(A[1]+Bh[1])/2];imp={k:t-fh,x:pt[0],y:pt[1],sil:true,gold:true};}}
  else imp=st.big&&st.imp!==undefined&&st.imp>=0&&st.imp<4&&st.impAt?{k:st.imp,x:st.impAt[0],y:st.impAt[1],sil:st.big}:null;
  const whip=0*seed,dep=X4c&&(comp==='chase'||comp==='low'||comp==='diag'),bigS:Side=SG('a')[2]>=SG('b')[2]?'a':'b',back=dep?other(bigS):other(st.front),frontS=dep?bigS:st.front;
@@ -629,13 +633,14 @@ const Verdict3:React.FC<{c:Case;t:number;dur:number;k:number;g:number}>=({c,t:t0
 const CAP_FONT=92;
 // engine 4 verdict (coordinator 11-16, as bc004 r3): an ECU of the winner's jaws clamping the loser (hit-stop, CHOMP), a head toss that
 // flings the loser out of frame, then the winner alone (Verdict3's hero pose and stamped heading, entered at its exit frame).
-const VX_FLING=16,VX_HERO=28;
+const VX_FLING=16,VX_HERO=28,VX_HERO2=22;
 // verdict impact by species (coordinator 11-17): only jaw animals bite; tusk/horn/head animals ram and flip the loser out of frame
 const BITERS=new Set(['lion','tiger','grizzly','polar','hippo','croc','shark','orca','wolf','hyena','leopard','jaguar','cheetah','komodo','anaconda']);
 const verdictWord=(c:Case,W:boolean)=>W?'WHAM!':BITERS.has(kindOf(c,c.winner))?'CHOMP!':'SMASH!';
 const VerdictX:React.FC<{c:Case;t:number;dur:number;g:number}>=({c,t:t0,dur,g})=>{
  const w=c.winner,l=other(w),f=useCurrentFrame(),hit=8,S:Stop[]=[[hit,stopFrames(.6),.8]],t=hitWarp(t0,Math.max(dur,40),S);
- if(t0>=VX_HERO)return <Verdict3 c={c} t={t0-VX_HERO+40} dur={dur} k={0} g={g}/>;
+ const VH=pace2(c)?VX_HERO2:VX_HERO;   // pace 2: the hero pose gets >= 0.8 s
+ if(t0>=VH)return <Verdict3 c={c} t={t0-VH+40} dur={dur} k={0} g={g}/>;
  if(!BITERS.has(kindOf(c,w)))return <VerdictRam c={c} t={t0} dur={dur} g={g}/>;
  // nape bite (coordinator 11-17): the loser stands ahead facing away, the winner comes down on its neck/shoulders from behind, so
  // the loser's whole body stays readable in front of the jaws; then a head toss flings it up and out of frame
@@ -675,6 +680,19 @@ const VerdictRam:React.FC<{c:Case;t:number;dur:number;g:number}>=({c,t:t0,dur,g}
  {!c.mask&&t0>=hit&&<Word t={t0-hit} text="SMASH!" y={330} color={RED} size={240}/>}
  </AbsoluteFill>;
 };
+// camera ease (owner 11-18 pace 2: change carried inside the shot): the camera of this frame and the 8 before it, fed through a rate
+// limiter (zoom <= 6 %/frame, pan <= 60 px/frame on screen); during a hit-stop the target zoom is pushed in 12 % (contact push-in).
+const CAM_ZRATE=.06,CAM_PAN=60,CAM_PUSH=1.12,CAM_WIN=8;
+const easeCam=(cams:Cam[]):Cam=>{let q={...cams[0]};for(const n of cams.slice(1)){const z=Math.min(q.z*(1+CAM_ZRATE),Math.max(q.z*(1-CAM_ZRATE),n.z)),
+ lim=(a:number,b:number)=>a+Math.max(-CAM_PAN/z,Math.min(CAM_PAN/z,b-a));q={cx:lim(q.cx,n.cx),fy:lim(q.fy,n.fy),sy:q.sy+Math.max(-CAM_PAN,Math.min(CAM_PAN,n.sy-q.sy)),z};}return q;};
+const camsOf=(probeAt:(tt:number)=>Cam|undefined,t:number,push:(tt:number)=>boolean):Cam[]=>{const out:Cam[]=[];
+ for(let k=CAM_WIN;k>=0;k--){const tt=Math.max(0,t-k),cm=probeAt(tt);if(cm)out.push(push(tt)?{...cm,z:cm.z*CAM_PUSH}:cm);}return out;};
+const ClashE:React.FC<React.ComponentProps<typeof Clash>>=p=>{if(!pace2(p.c))return <Clash {...p}/>;const S=stopsOf(p.s,p.dur),hs=hitsOn(p.s,p.dur).map(h=>h[0]);
+ const probeAt=(tt:number)=>{const o:{cam?:Cam}={};(Clash as unknown as (q:React.ComponentProps<typeof Clash>)=>null)({...p,t:tt,probe:o});return o.cam;};
+ const cams=camsOf(probeAt,p.t,tt=>!!inStop(tt,S)||hs.some(h=>tt>=h&&tt<h+6));return <Clash {...p} camIn={cams.length?easeCam(cams):undefined}/>;};
+const FaceOffE:React.FC<React.ComponentProps<typeof FaceOff3>>=p=>{if(!pace2(p.c)||p.t<0)return <FaceOff3 {...p}/>;const {hit,h2}=faceBeats(p.dur);
+ const probeAt=(tt:number)=>{const o:{cam?:Cam}={};(FaceOff3 as unknown as (q:React.ComponentProps<typeof FaceOff3>)=>null)({...p,t:tt,probe:o});return o.cam;};
+ const cams=camsOf(probeAt,p.t,tt=>(tt>=hit&&tt<hit+8)||(tt>=h2&&tt<h2+8));return <FaceOff3 {...p} camIn={cams.length?easeCam(cams):undefined}/>;};
 const Caption:React.FC<{text:string}>=({text})=>{const s=text.replace(/\n/g,' '),fs=Math.min(CAP_FONT,1000/(.58*s.length));return <div data-narration style={{...txt,fontFamily:'Quiet Sans',fontWeight:800,position:'absolute',left:30,top:1330,width:1020,height:170,display:'flex',alignItems:'center',justifyContent:'center',fontSize:fs,lineHeight:1,WebkitTextStroke:`15px ${INK}`,zIndex:30,whiteSpace:'nowrap'}}>{s}</div>;};
 export const Film:React.FC<{c:Case;cover?:boolean}>=({c,cover})=>{
  const f=useCurrentFrame();
@@ -683,7 +701,7 @@ export const Film:React.FC<{c:Case;cover?:boolean}>=({c,cover})=>{
  const L=c.lines,u=L.find(x=>f>=x.from&&f<x.from+x.dur)??L[L.length-1],t=f-u.from;
  let scene:React.ReactNode=null;
  const V=v3(c);
- if(u.mode==='face')scene=V?<FaceOff3 c={c} t={t} dur={u.dur} title={1} line={u.id}/>:<FaceOff c={c} t={t} title={1} flash={false}/>;
+ if(u.mode==='face')scene=V?<FaceOffE c={c} t={t} dur={u.dur} title={1} line={u.id}/>:<FaceOff c={c} t={t} title={1} flash={false}/>;
  else if(u.mode==='loop')scene=V?<FaceOff3 c={c} t={t-u.dur} dur={u.dur} title={clamp01((t-u.dur+16)/8)} line={u.id}/>:<FaceOff c={c} t={t-u.dur} title={clamp01((t-u.dur+16)/8)}/>;
  else if(u.mode==='stat')scene=<StatScene c={c} k={u.k??0} t={t} dur={u.dur}/>;
  else if(u.mode==='prompt')scene=<Prompt c={c} t={t} dur={u.dur} line={u}/>;
@@ -692,7 +710,7 @@ export const Film:React.FC<{c:Case;cover?:boolean}>=({c,cover})=>{
  else if(u.mode==='clash'){let d:Dist={a:IDLE,b:IDLE},hit:React.ReactNode=null;
   const dm:Dist={a:0,b:0};let gi=0;   // v3 damage carried from earlier shots; gi = clash LINE index: shots of one line share a look (no cut between them)
   for(const ln of L){if(ln.mode!=='clash')continue;const sh=ln.shots??[{s:'charge'}],n=sh.length,seg=Math.floor(ln.dur/n);
-   for(let i=0;i<n;i++){const Di=i===n-1?ln.dur-i*seg:seg;if(ln===u&&i===Math.min(n-1,Math.floor(t/seg))){hit=<Clash c={c} s={sh[i]} t={t-i*seg} dur={Di} seed={L.indexOf(u)+i} d0={d} dm0={{...dm}} line={u.id} gi={gi} comp={ln.comp}/>;break;}d=endDist(sh[i],d);for(const [,v,k] of hitsOn(sh[i],Di))dm[v]=Math.min(1,dm[v]+k);}
+   for(let i=0;i<n;i++){const Di=i===n-1?ln.dur-i*seg:seg;if(ln===u&&i===Math.min(n-1,Math.floor(t/seg))){hit=<ClashE c={c} s={sh[i]} t={t-i*seg} dur={Di} seed={L.indexOf(u)+i} d0={d} dm0={{...dm}} line={u.id} gi={gi} comp={ln.comp}/>;break;}d=endDist(sh[i],d);for(const [,v,k] of hitsOn(sh[i],Di))dm[v]=Math.min(1,dm[v]+k);}
    if(hit)break;gi++;}
   scene=hit;}
  const sec=f/30,cue=c.subs.find(s=>sec>=s.s&&sec<s.e);

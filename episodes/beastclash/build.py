@@ -42,7 +42,7 @@ for l in sp['lines']:
             quiet = 0
     out.append(dict(l=l, clip=clip, on=on, off=off, ws=ws, ons=ons))
     cur = off + sp.get('gap', .14) + l.get('hold', 0)
-n = int(round((out[-1]['off'] + .2) * 30))
+n = int(round((out[-1]['off'] + .2 + out[-1]['l'].get('hold', 0)) * 30))   # the last line's hold extends the film (pace 2 loop >= 0.8 s)
 lines = []
 for i, o in enumerate(out):
     fr = 0 if i == 0 else int(round(o['on'] * 30)) - 1
