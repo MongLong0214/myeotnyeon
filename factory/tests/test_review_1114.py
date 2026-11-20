@@ -39,7 +39,8 @@ class P0(unittest.TestCase):
         s = copy.deepcopy(Q049)
         s['hook'][1] = '징역 2년?'  # result_first: the hook is the outcome
         self.assertTrue(any(e.startswith('hook[1]') for e in b3(s)))
-        self.assertEqual(b3(Q049), [])
+        # q049 (shipped 11-14) predates the approximation rule (test_eval4_gaps): its "양주 700ml" lacks 약, which is episode content, not this test's subject
+        self.assertEqual([e for e in b3(Q049) if 'approximation' not in e], [])
 
     def test_1b_number_with_unit(self):
         self.assertEqual(core.nums_missing('징역 3년', '3억 원을 챙겼다', 'ko'), ['3년'])

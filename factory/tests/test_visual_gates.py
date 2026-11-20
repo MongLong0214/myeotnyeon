@@ -148,7 +148,10 @@ class VisualGateTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             c = self.context(Path(tmp)); c.shots = [s for s in c.shots if s['id']=='SH034']
             source = Path(tmp)/'Animatic.tsx'; source.write_text(left)
-            c.config.update(salute_source=str(source),salute_geometry=str(r.ROOT/'production/lf_toon/src/ToonRig.tsx'))
+            # the house ToonRig (untracked, rewritten 11-13: no `const shoulders` any more) was the geometry this test read; e4 only needs the shoulder
+            # line to know the index mapping applies, so the test carries that line itself and no longer depends on an untracked, drifting file
+            geometry = Path(tmp)/'ToonRig.tsx'; geometry.write_text('const shoulders: Pt[] = [u([-50,-302]),u([50,-302])];')
+            c.config.update(salute_source=str(source),salute_geometry=str(geometry))
             gate = r.e4(c)
             self.assertEqual(gate['status'], 'FAIL')
             self.assertTrue(gate['evidence']['static_left_arm_calls'])
