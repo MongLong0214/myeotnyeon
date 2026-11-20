@@ -187,7 +187,7 @@ const World:React.FC<{c:Case;cam:Cam;sh?:number;sk?:Shk;imp?:Imp;ik?:boolean;whi
    return <div data-fx="shotkey" style={{position:'absolute',left:0,top:0,width:24,height:24,background:`rgb(${g},${g},${g})`,zIndex:99}}/>;})()}<AbsoluteFill style={{transform:lk,transformOrigin:'540px 960px'}}><AbsoluteFill style={{transform:`translate(${dx}px,${dy+cam.sy-cam.fy}px) rotate(${rz}deg) scale(${cam.z*1.03})`,transformOrigin:`540px ${cam.fy}px`}}>
   <svg width={1080} height={1920} style={{position:'absolute',overflow:'visible'}}><defs>{(['a','b'] as Side[]).map(r=><filter key={r} id={'mk'+r} x="-50%" y="-50%" width="200%" height="200%"><feFlood floodColor={r==='a'?'#FF0000':'#0000FF'}/><feComposite in2="SourceAlpha" operator="in"/></filter>)}</defs>
    <g transform={`translate(${-cam.cx} 0)`}>{children}</g></svg></AbsoluteFill></AbsoluteFill></AbsoluteFill>;
- return <AbsoluteFill style={{overflow:'hidden',background:INK}}><AbsoluteFill style={{transform:lk||undefined,transformOrigin:'540px 960px'}}>
+ return <AbsoluteFill data-cam={cam.z.toFixed(4)} style={{overflow:'hidden',background:INK}}><AbsoluteFill style={{transform:lk||undefined,transformOrigin:'540px 960px'}}>
   <AbsoluteFill style={{transform:`translate(${dx+whip*40}px,${dy+cam.sy-cam.fy}px) rotate(${rz}deg) scale(${cam.z*1.03})`,transformOrigin:`540px ${cam.fy}px`,filter:wb>.05?`blur(${wb*7}px)`:undefined}}>
    {imp?<svg width={1080} height={1920} style={{position:'absolute',overflow:'visible'}}><rect x={-3000} y={-3000} width={7000} height={8000} fill={sil&&!imp.gold?'#FFFFFF':GOLD}/>
      <g transform={`translate(${imp.x-cam.cx} ${imp.y})`}>{Array.from({length:26}).map((_,i)=>{const a=i*13.85*Math.PI/180,r0=sil?230+rnd(i)*160:120,w=.035+.05*rnd(i+9);return <path key={i} d={`M${Math.cos(a)*r0} ${Math.sin(a)*r0}L${Math.cos(a-w)*3600} ${Math.sin(a-w)*3600}L${Math.cos(a+w)*3600} ${Math.sin(a+w)*3600}Z`} fill={sil||imp.gold?INK:(i%2?RED:'#FFFFFF')}/>;})}</g></svg>
@@ -682,17 +682,20 @@ const VerdictRam:React.FC<{c:Case;t:number;dur:number;g:number}>=({c,t:t0,dur,g}
 };
 // camera ease (owner 11-18 pace 2: change carried inside the shot): the camera of this frame and the 8 before it, fed through a rate
 // limiter (zoom <= 6 %/frame, pan <= 60 px/frame on screen); during a hit-stop the target zoom is pushed in 12 % (contact push-in).
-const CAM_ZRATE=.06,CAM_PAN=60,CAM_PUSH=1.12,CAM_WIN=8;
-const easeCam=(cams:Cam[]):Cam=>{let q={...cams[0]};for(const n of cams.slice(1)){const z=Math.min(q.z*(1+CAM_ZRATE),Math.max(q.z*(1-CAM_ZRATE),n.z)),
- lim=(a:number,b:number)=>a+Math.max(-CAM_PAN/z,Math.min(CAM_PAN/z,b-a));q={cx:lim(q.cx,n.cx),fy:lim(q.fy,n.fy),sy:q.sy+Math.max(-CAM_PAN,Math.min(CAM_PAN,n.sy-q.sy)),z};}return q;};
-const camsOf=(probeAt:(tt:number)=>Cam|undefined,t:number,push:(tt:number)=>boolean):Cam[]=>{const out:Cam[]=[];
- for(let k=CAM_WIN;k>=0;k--){const tt=Math.max(0,t-k),cm=probeAt(tt);if(cm)out.push(push(tt)?{...cm,z:cm.z*CAM_PUSH}:cm);}return out;};
+const CAM_ZRATE=.06,CAM_PAN=60,CAM_PUSH=1.12,CAM_PUSH_LONG=1.12,CAM_WIN=8;
+// zoom-in is rate limited (no snap-in), zoom-out is immediate (a lagging camera loses the subject); pan follows the subject
+const easeCam=(cams:Cam[]):Cam=>{const last=cams[cams.length-1];let z=cams[0].z;for(const n of cams.slice(1))z=Math.min(n.z,z*(1+CAM_ZRATE));
+ if(z===last.z)return last;const k=z/last.z,cx=last.cx+540/last.z-540/z;return {...last,z,cx};};   // zoom about the frame centre
+// contact push-in as a bell (in over 4 frames, held 6, out over 8): the zoom never snaps back out (camera_rate)
+const pushW=(tt:number,hs:number[])=>Math.max(0,...hs.map(h=>{const u=tt-h;return u<-4?0:u<0?(u+4)/4:u<6?1:u<14?1-(u-6)/8:0;}));
+const camsOf=(probeAt:(tt:number)=>Cam|undefined,t:number,hs:number[],pz=CAM_PUSH):Cam[]=>{const out:Cam[]=[];
+ for(let k=CAM_WIN;k>=0;k--){const tt=Math.max(0,t-k),cm=probeAt(tt);if(cm)out.push({...cm,z:cm.z*(1+(pz-1)*pushW(tt,hs))});}return out;};
 const ClashE:React.FC<React.ComponentProps<typeof Clash>>=p=>{if(!pace2(p.c))return <Clash {...p}/>;const S=stopsOf(p.s,p.dur),hs=hitsOn(p.s,p.dur).map(h=>h[0]);
  const probeAt=(tt:number)=>{const o:{cam?:Cam}={};(Clash as unknown as (q:React.ComponentProps<typeof Clash>)=>null)({...p,t:tt,probe:o});return o.cam;};
- const cams=camsOf(probeAt,p.t,tt=>!!inStop(tt,S)||hs.some(h=>tt>=h&&tt<h+6));return <Clash {...p} camIn={cams.length?easeCam(cams):undefined}/>;};
+ const cams=camsOf(probeAt,p.t,[...hs,...S.map(q=>q[0])],((p.c as {long?:Side[]}).long??[]).length?CAM_PUSH_LONG:CAM_PUSH);void S;return <Clash {...p} camIn={cams.length?easeCam(cams):undefined}/>;};
 const FaceOffE:React.FC<React.ComponentProps<typeof FaceOff3>>=p=>{if(!pace2(p.c)||p.t<0)return <FaceOff3 {...p}/>;const {hit,h2}=faceBeats(p.dur);
  const probeAt=(tt:number)=>{const o:{cam?:Cam}={};(FaceOff3 as unknown as (q:React.ComponentProps<typeof FaceOff3>)=>null)({...p,t:tt,probe:o});return o.cam;};
- const cams=camsOf(probeAt,p.t,tt=>(tt>=hit&&tt<hit+8)||(tt>=h2&&tt<h2+8));return <FaceOff3 {...p} camIn={cams.length?easeCam(cams):undefined}/>;};
+ const {a2,a3}=faceBeats(p.dur),b0=p.t<a2?0:p.t<a3?a2:a3,cams=camsOf(tt=>probeAt(Math.max(b0,tt)),p.t,[hit,h2],((p.c as {long?:Side[]}).long??[]).length?CAM_PUSH_LONG:CAM_PUSH);return <FaceOff3 {...p} camIn={cams.length?easeCam(cams):undefined}/>;};
 const Caption:React.FC<{text:string}>=({text})=>{const s=text.replace(/\n/g,' '),fs=Math.min(CAP_FONT,1000/(.58*s.length));return <div data-narration style={{...txt,fontFamily:'Quiet Sans',fontWeight:800,position:'absolute',left:30,top:1330,width:1020,height:170,display:'flex',alignItems:'center',justifyContent:'center',fontSize:fs,lineHeight:1,WebkitTextStroke:`15px ${INK}`,zIndex:30,whiteSpace:'nowrap'}}>{s}</div>;};
 export const Film:React.FC<{c:Case;cover?:boolean}>=({c,cover})=>{
  const f=useCurrentFrame();

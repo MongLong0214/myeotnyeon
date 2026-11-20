@@ -27,7 +27,7 @@ const {bundle}=req('@remotion/bundler'),{selectComposition,renderStill,renderMed
    const sj={};for(const e of document.querySelectorAll('[data-subject]')){const b=P(e);if(b)sj[e.getAttribute('data-subject')]=b;}
    const U=es=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const e of es){const b=e.getBoundingClientRect();x0=Math.min(x0,b.left);y0=Math.min(y0,b.top);x1=Math.max(x1,b.right);y1=Math.max(y1,b.bottom);}return [x0,y0,x1,y1].map(Math.round);};   // glyph extent: the word's own div is 1080 wide
    const w=Array.from(document.querySelectorAll('[data-word]')).map(e=>U(Array.from(e.querySelectorAll('span'))).concat([e.getAttribute('data-word')]));
-   const k=Array.from(document.querySelectorAll('[data-card]')).map(e=>R(e));return {h,w,k,s:sj};});};};
+   const k=Array.from(document.querySelectorAll('[data-card]')).map(e=>R(e)),cm=document.querySelector('[data-cam]');return {h,w,k,s:sj,z:cm?Number(cm.getAttribute('data-cam')):null};});};};   // z: the camera zoom (camera_rate)
  const composition=await selectComposition({...opts,id:'VIDEO'});
  // boxes: render-time DOM boxes for the gates (head_overlap, impact_text_over_subject). Same hook the quiz render.cjs uses: after every seek, read the
  // browser's own bounding boxes ([data-head] = head disk per animal, [data-word] = impact word), canvas px 1080x1920, camera transforms included.

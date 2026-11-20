@@ -25,3 +25,9 @@ def test_eased_zoom_passes():
 def test_a_real_cut_is_not_a_jump():
     s = [400] * 10 + [200] * 10
     assert bc.camera_jumps(track(s), cuts=[10], n=len(s)) == []
+
+
+def test_camera_zoom_series():
+    z = [1.0] * 10 + [.7, .7, .7] + [1.0] * 5
+    assert bc.camera_jumps_z(z, cuts=[]) == [10, 13]
+    assert bc.camera_jumps_z([1.0 * 1.06 ** i for i in range(12)], cuts=[]) == []

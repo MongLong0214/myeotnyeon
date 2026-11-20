@@ -319,6 +319,14 @@ def camera_jumps(dom, cuts, n, limit=CAM_JUMP):
     return out
 
 
+def camera_jumps_z(zs, cuts, limit=CAM_JUMP):
+    """camera_rate on the camera's own zoom per frame (Film.tsx World data-cam, render.cjs boxes `z`): a change of more than `limit`
+    in one frame inside a shot. The subject-box fallback misfires in declared ECU lines, where a cropped body moving changes its
+    visible box with the camera still (bc005v3 f284 tank shove, f485 verdict bite). -> [frame]"""
+    cs = set(cuts)
+    return [f for f in range(1, len(zs)) if f not in cs and zs[f] and zs[f - 1] and max(zs[f] / zs[f - 1], zs[f - 1] / zs[f]) > limit]
+
+
 def size_small(col, area, W, H, exempt, stinger):
     """frames below the pair/solo size rule (owner 11-16): a pair spans >= 70% width (or 55% height), a solo >= 55% width (or 50% height)"""
     small = []
@@ -402,7 +410,8 @@ def precheck(b, c):
         E.append(f'hook_text_over_face text covers a head on frames {hook[:12]}')
     E += [f'head_overlap {x}' for x in G.head_overlap_errors({int(f): v['h'] for f, v in bx.items() if v.get('h')}, exempt)]   # the post gate's calls
     E += [f'impact_text {x}' for x in G.impact_text_errors({f: v['w'] for f, v in bx.items() if v.get('w')}, G.dom_subjects(bx), {f: v['k'] for f, v in bx.items() if v.get('k')}, exempt=exempt)]
-    jumps = camera_jumps(G.dom_subjects(bx), cuts, n)
+    zs = [(bx.get(str(f)) or {}).get('z') for f in range(n)]
+    jumps = camera_jumps_z(zs, cuts) if any(z for z in zs) else camera_jumps(G.dom_subjects(bx), cuts, n)   # the camera's own zoom (data-cam)
     if jumps:
         E.append(f'camera_rate {len(jumps)} frames where the framing jumps inside a shot: {jumps[:10]}')
     E += [f'stat_card_in_frame {x}' for x in G.card_in_frame_errors({f: v['k'] for f, v in bx.items() if v.get('k')})]
