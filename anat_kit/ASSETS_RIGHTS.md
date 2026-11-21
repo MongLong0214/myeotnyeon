@@ -82,3 +82,8 @@ FMA ids used (isa_parts_list_e.txt): atlas 12519, axis 12520, C3-C7 12521-12525,
 | Licence | CC0 per Blender's description; the blender.org demo-files page could not be opened by our fetcher (403), so the licence wording is from a search summary. **Confirm in a browser before the About block claims it.** |
 | Used | GEO-body_male_realistic (multires level 1), cut at x = 0.001 and z = 1.30, fitted over the BodyParts3D skull (max ~5 % scale), rendered as a translucent ghost |
 | Gate | provenance_gate accepts `cc0:human_base_meshes_bundle_v1.4.1:<sha256 of the .blend>` only if the hash matches the file on disk |
+
+## earshot (2026-11-21)
+Installed in the kit venv: `pip install "earshot[listen] @ git+https://github.com/Leonxlnx/earshot"` -> earshot 1.0.0, commit 7a7f7c5c70d4a763a1eca4b3666af7c77e313f97, MIT licence (repository statement: every sound it makes is ours to use). Listening model laion/larger_clap_general@16c8cc3 downloaded to ~/.cache/earshot/hf. Used for all SFX (layout/sfx_earshot.py) and the audio gate.
+## approved-source allowlist
+`anat_kit/approved_sources.json` (65 sources, verdicts USE 26 / USE-WITH-CREDIT 26 / EXCLUDE 13) parsed from research/public_assets_survey.md; provenance_gate accepts `src = ext:<id>:<sha256>` only for non-EXCLUDE ids and lists credit-required ones.

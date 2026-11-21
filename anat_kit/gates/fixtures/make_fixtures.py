@@ -29,3 +29,34 @@ os.makedirs(os.path.join(H, 'dead-time-no-event/frames'), exist_ok=True)
 for i in range(120):
     a = np.zeros((800, 1080, 4), np.uint8); a[100:700, 200:900] = (180, 170, 150, 255); Image.fromarray(a).save(os.path.join(H, 'dead-time-no-event/frames/f_%04d.png' % i))
 w('dead-time-no-event/episode.json', {'beats': [{'t0': 0, 't1': 4}], 'labels': []})
+
+# visibility window: arc still visible at f200 although its windows end at 135
+w('arc-visible-outside-beats/scene_dump.json', {'CurveLine': {str(f): 1.0 for f in range(300)}})
+# blinking glow: on/off three times
+w('muscle-glow-blinks/scene_dump.json', {'MuscleGlow': {str(f): (1.0 if (f // 10) % 2 == 0 else 0.0) for f in range(100)}})
+# reversed C weaker than the C
+w('reversed-curve-weak/pose_dump.json', {'380': [-4, -5, -6, -5, -4, -3, 0, 0], '510': [1, 1, 1, 1, 1, 1, 0, 0]})
+# ear and acromion on top of each other
+w('plumb-landmarks-too-close/label_pos.json', {'9': {'A_Ear': [0.5, 0.50], 'A_Acro': [0.5, 0.55]}})
+# no red pixels at the contact
+os.makedirs(os.path.join(H, 'herniation-not-visible/frames'), exist_ok=True)
+for i in range(0, 12):
+    a = np.zeros((400, 540, 4), np.uint8); a[100:300, 100:400] = (200, 190, 170, 255); a[200:210, 250:260] = (230, 190, 160, 255); Image.fromarray(a).save(os.path.join(H, 'herniation-not-visible/frames/f_%04d.png' % i))
+# load arrow without a second anchor
+w('load-arrow-in-air/episode.json', {'beats': [], 'labels': [{'id': 'k', 'kind': 'load', 'anchor': 'A_Head', 'f0': 0, 'f1': 9, 'kg': 12, 'text': 'x'}]})
+
+w('label-spans-caption-change/episode.json', {'beats': [{'t0': 0, 't1': 10}, {'t0': 10, 't1': 20}], 'labels': [{'id': 'x', 'kind': 'note', 'f0': 250, 'f1': 400}]})
+w('audio-poor-fit/sfx_report.json', {'tick': {'z': 0.9, 'pass': False}})
+
+# opening speck: tiny static subject, no motion
+os.makedirs(os.path.join(H, 'opening-speck/frames'), exist_ok=True)
+for i in range(20):
+    a = np.zeros((800, 1080, 4), np.uint8); a[300:400, 480:600] = (200, 190, 170, 255); Image.fromarray(a).save(os.path.join(H, 'opening-speck/frames/f_%04d.png' % i))
+# legend covering the subject anchor
+w('graphics-cover-subject/episode.json', {'beats': [], 'labels': [{'id': 'lg', 'kind': 'legend', 'f0': 0, 'f1': 9, 'dx': 100, 'dy': 100}]}); w('graphics-cover-subject/label_pos.json', {'0': {'A_Contact': [0.2, 0.2], 'A_C56': [0.9, 0.9], 'A_Root': [0.9, 0.9]}})
+# landmark marker missing at the ending
+w('landmark-marker-missing/scene_dump.json', {'EarMarker': {str(f): 0.0 for f in range(990)}})
+# bass-only audio
+import soundfile as sf
+t = np.arange(48000 * 4) / 48000; sf.write(os.path.join(H, 'audio-bass-only.wav'), (0.3 * np.sin(2 * np.pi * 80 * t)).astype(np.float32), 48000)
+os.makedirs(os.path.join(H, 'audio-bass-only'), exist_ok=True); os.replace(os.path.join(H, 'audio-bass-only.wav'), os.path.join(H, 'audio-bass-only/sfx.wav'))

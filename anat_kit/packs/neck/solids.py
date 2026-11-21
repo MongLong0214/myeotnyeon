@@ -78,7 +78,7 @@ HBP = '/Users/isaac/projects/verdict-kr/work/research/anatomy3d/human_base_meshe
 with bpy.data.libraries.load(HBP) as (_s, _d): _d.objects = ['GEO-body_male_realistic']
 _ho = _d.objects[0]; link(_ho)
 for _m in _ho.modifiers:
-    if _m.type == 'MULTIRES': _m.levels = 1; _m.render_levels = 1; _m.sculpt_levels = 1
+    if _m.type == 'MULTIRES': _m.levels = 2; _m.render_levels = 2; _m.sculpt_levels = 2
 _dg = bpy.context.evaluated_depsgraph_get(); _e = _ho.evaluated_get(_dg); _me = D.meshes.new_from_object(_e); _me.transform(_ho.matrix_world)
 D.objects.remove(_ho); SKIN = link(D.objects.new('Skin', _me)); import hashlib
 SKIN['src'] = 'cc0:human_base_meshes_bundle_v1.4.1:' + hashlib.sha256(open(HBP, 'rb').read()).hexdigest()
@@ -94,7 +94,8 @@ for _k in range(4):   # at most ~5 % scale-up: a bigger skin would stop being th
     if _fr > 0.995: break
     _me.transform(Matrix.Translation(_c) @ Matrix.Scale(1.012, 4) @ Matrix.Translation(-_c)); _tr = BVHTree.FromObject(SKIN, bpy.context.evaluated_depsgraph_get())
 _bm = bmesh.new(); _bm.from_mesh(_me)
-for _co, _no in (((X_CUT, 0, 0), (1, 0, 0)), ((0, 0, 1.30), (0, 0, 1))): bmesh.ops.bisect_plane(_bm, geom=list(_bm.verts) + list(_bm.edges) + list(_bm.faces), plane_co=_co, plane_no=_no, clear_inner=True)
+for _co, _no in (((X_CUT, 0, 0), (1, 0, 0)),):   # full body kept (establishing shot): only the sagittal cut
+    bmesh.ops.bisect_plane(_bm, geom=list(_bm.verts) + list(_bm.edges) + list(_bm.faces), plane_co=_co, plane_no=_no, clear_inner=True)
 _bm.to_mesh(_me); _bm.free()
 for _pg in _me.polygons: _pg.use_smooth = True
 KEEP = ('Vertebra', 'Axis', 'Atlas', 'Skull', 'Mandible', 'Rim_', 'Disc_', 'Nuc_', 'Skin', 'Teeth', 'Brain', 'Clavicle', 'Scapula', 'SpinalCord', 'SpinalRoots', 'SpinalGanglia', 'Splenius', 'Semispinalis', 'Levator', 'Descending part', 'Longus colli', 'Sternocleido')

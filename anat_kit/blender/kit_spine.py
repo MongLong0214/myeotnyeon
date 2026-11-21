@@ -6,12 +6,12 @@ from mathutils import Vector, Matrix
 from kit import *
 
 # ------------------------------------------------------------------ materials
-def trabecular_material(name='Trabecular', scale=3400, base=(0.66, 0.60, 0.50, 1)):
+def trabecular_material(name='Trabecular', scale=2200, base=(0.80, 0.66, 0.50, 1)):
     m, nt, out, p = newmat(name)
     tc = nt.nodes.new('ShaderNodeTexCoord'); vor = nt.nodes.new('ShaderNodeTexVoronoi'); vor.feature = 'DISTANCE_TO_EDGE'; vor.inputs['Scale'].default_value = scale
     nt.links.new(tc.outputs['Object'], vor.inputs['Vector'])
     r = nt.nodes.new('ShaderNodeValToRGB'); r.color_ramp.elements[0].color = base; r.color_ramp.elements[0].position = 0.10
-    r.color_ramp.elements[1].color = (0.17, 0.09, 0.08, 1); r.color_ramp.elements[1].position = 0.22
+    r.color_ramp.elements[1].color = (0.30, 0.13, 0.09, 1); r.color_ramp.elements[1].position = 0.26
     nt.links.new(vor.outputs['Distance'], r.inputs['Fac']); nt.links.new(r.outputs['Color'], p.inputs['Base Color'])
     b = nt.nodes.new('ShaderNodeBump'); b.inputs['Strength'].default_value = 0.5; b.inputs['Distance'].default_value = 0.0001
     nt.links.new(vor.outputs['Distance'], b.inputs['Height']); nt.links.new(b.outputs['Normal'], p.inputs['Normal'])
@@ -294,7 +294,7 @@ def tint_material(mat, color=(1.0, 0.55, 0.10, 1), glow=0.8, name=None):
     nt.links.new(v.outputs[0], g.inputs[0]); nt.links.new(g.outputs[0], p.inputs['Emission Strength']); return m, v
 
 # ------------------------------------------------------------------ own-built cord and roots (BodyParts3D has no spinal cord or spinal nerves)
-def cord_and_roots(info, order, rb_dir=12, cord_r=0.0036, behind=0.0055, out_x=0.040):
+def cord_and_roots(info, order, rb_dir=12, cord_r=0.0031, behind=0.0055, out_x=0.040):
     """Spinal cord = one round tube along the canal (x = 0, y = posterior disc edge + behind); at each disc level a root pair leaves it laterally to a ganglion
     in the intervertebral foramen and a short trunk beyond. Returns (cord, roots, ganglia) meshes. info: {tag: {'yc','zm','rb'}}; order: tags top -> bottom."""
     P = []
@@ -302,7 +302,7 @@ def cord_and_roots(info, order, rb_dir=12, cord_r=0.0036, behind=0.0055, out_x=0
         i = info[t]; P.append(Vector((0.0, i['yc'] + i['rb'][rb_dir] + behind, i['zm'])))
     import numpy as _np
     _c = _np.polyfit([p.z for p in P], [p.y for p in P], 3); P = [Vector((p.x, float(_np.polyval(_c, p.z)), p.z)) for p in P]   # smooth canal axis (disc centres are noisy)
-    up = P[0] + (P[0] - P[1]).normalized() * 0.035; dn = P[-1] + (P[-1] - P[-2]).normalized() * 0.045
+    up = P[0] + (P[0] - P[1]).normalized() * 0.035; dn = P[-1] + (P[-1] - P[-2]).normalized() * 0.30
     mC = newmat('CordTmp')[0]; mR = newmat('RootTmp')[0]
     pts = catmull_rom([up] + P + [dn], 10)
     cord = tube_from_points('SpinalCord', pts, cord_r, mC, res=20); sel_only(cord); bpy.ops.object.convert(target='MESH'); cord = bpy.context.active_object; cord.name = 'SpinalCord'
