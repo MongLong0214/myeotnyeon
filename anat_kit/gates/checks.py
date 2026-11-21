@@ -123,6 +123,7 @@ def steady_glow(scene_dump, key, win, max_turns=2):
 # ---- contact colour: saturated red pixels exist in the band during the contact frames (the lobe/contact is actually drawn)
 def red_contact(frames_dir, f0, f1, min_px):
     best = 0
+    _w0 = Image.open(os.path.join(frames_dir, 'f_%04d.png' % f0)).size[0]; min_px = min_px * (_w0 / 1080.0) ** 2   # the pixel budget is stated for a 1080 px band; fast drafts render at 25 % (area scales with the square)
     for f in range(f0, f1 + 1, 5):
         a = np.asarray(Image.open(os.path.join(frames_dir, 'f_%04d.png' % f)).convert('RGBA')).astype(int); m = (a[..., 3] > 200) & (a[..., 0] > 190) & (a[..., 1] < 100) & (a[..., 2] < 70); best = max(best, int(m.sum()))
     return best >= min_px, {'max_red_px': best, 'need': min_px}
@@ -254,10 +255,55 @@ def audio_beat_balance(wav, beats, fps=30, max_db=6.0):
     med = float(np.median(out)); bad = [(i, round(v - med, 1)) for i, v in enumerate(out) if abs(v - med) > max_db]
     return not bad, {'beat_rms_db': [round(v, 1) for v in out], 'off_median': bad}
 
+# ---- frame cadence: no periodic low-delta pattern (review 9: f792-f876 every third frame barely changed = judder). Over every 48-frame window with real motion (median delta >= 1.0)
+#      fewer than 6 % of frames may fall under half the local (7-frame) median (draft14: 8-12 % in f768-f852, 0 % everywhere else).
+def cadence_ok(deltas, win=48, stride=12, min_med=1.0):
+    bad = []; d = np.asarray(deltas, float); k = 7; pad = np.pad(d, k // 2, mode='edge'); loc = np.array([np.median(pad[i:i + k]) for i in range(len(d))])   # local median: smooth speed changes are not judder
+    res = d - np.array([pad[i:i + k].mean() for i in range(len(d))])
+    for i in range(0, len(d) - win, stride):
+        w = d[i:i + win]; med = float(np.median(w))
+        if med < min_med: continue
+        low = float((w < 0.5 * loc[i:i + win]).mean()); x = res[i:i + win]; den = float((x * x).sum()) + 1e-9
+        ac = max(float((x[:-l] * x[l:]).sum()) / den for l in range(2, 7))
+        if low >= 0.06: bad.append((i, round(low, 2), round(ac, 2)))
+    return not bad, {'bad_windows': bad[:8], 'n': len(bad)}
+def frame_cadence(frames_dir):
+    fs = sorted(glob.glob(os.path.join(frames_dir, 'f_*.png'))); prev = None; dl = []
+    for f in fs:
+        im = Image.open(f).convert('RGBA'); bg = Image.new('RGBA', im.size, (20, 20, 20, 255)); bg.alpha_composite(im); g = np.asarray(bg.convert('L').resize((270, 200))).astype(float); dl.append(0.0 if prev is None else float(np.abs(g - prev).mean())); prev = g
+    return cadence_ok(dl)
+
+# ---- narration (owner): character error rate of the whisper transcript against the script <= 8 %, and caption/narration sync (each line starts within 0.6 s of its beat start,
+#      ends inside the beat, pace 5.6-7.2 syll/s)
+def _norm(t):
+    import re
+    for a in ('씨짜', '씨자', '십자', '시자', '흰시자', 'C자', 'c자'): t = t.replace(a, 'c자')   # spoken/heard variants of the written 'C자' (lexicon: spoken 씨짜)
+    t = t.replace('km', '킬로').replace('KM', '킬로')
+    return re.sub(r'[^가-힣0-9a-zA-Z]', '', t).lower()
+def cer(ref, hyp):
+    a, b = _norm(ref), _norm(hyp)
+    if not a: return 0.0 if not b else 1.0
+    d = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        prev, d[0] = d[0], i
+        for j, cb in enumerate(b, 1): prev, d[j] = d[j], min(d[j] + 1, d[j - 1] + 1, prev + (ca != cb))
+    return d[len(b)] / len(a)
+def narration_wer(pairs, max_cer=0.08):
+    errs = [(i, round(cer(r, h), 3)) for i, (r, h) in enumerate(pairs)]; tot = sum(cer(r, h) * len(_norm(r)) for r, h in pairs) / max(1, sum(len(_norm(r)) for r, h in pairs))
+    return tot <= max_cer, {'cer_total': round(tot, 3), 'per_line': errs}
+def narration_sync(lines, beats, start_tol=0.6, rate=(5.6, 7.2)):
+    bad = []
+    for l in lines:
+        b = beats[l['beat']]
+        if not (b['t0'] <= l['start'] <= b['t0'] + start_tol): bad.append((l['line'], 'starts off the caption change', round(l['start'] - b['t0'], 2)))
+        if l['end'] > b['t1'] + 0.05: bad.append((l['line'], 'runs past its beat', round(l['end'] - b['t1'], 2)))
+        if not (rate[0] <= l['rate'] <= rate[1]): bad.append((l['line'], 'pace outside 5.6-7.2 syll/s', l['rate']))
+    return not bad, {'bad': bad}
+
 def run_all(E, tag):
     ep = _load(E + '/episode.json'); res = {}; frames = f'{E}/frames_{tag}_raw'
     res['subject_size'] = subject_size(frames, allow=tuple(tuple(a) for a in ep.get('subject_size_allow', [])))
-    res['dead_time'] = dead_time(frames, ep)
+    res['dead_time'] = dead_time(frames, ep); res['frame_cadence'] = frame_cadence(frames)
     res['text_size'] = text_size(ep)
     lp = E + '/label_pos.json'; res['leaders_cross'] = leaders_cross(ep, _load(lp)) if os.path.exists(lp) else (False, {'error': 'no label_pos.json'})
     pd = _load(E + '/pose_dump.json'); sd = _load(E + '/scene_dump.json')

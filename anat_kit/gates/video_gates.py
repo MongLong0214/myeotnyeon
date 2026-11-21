@@ -106,6 +106,9 @@ if layout.get('assets_manifest'):
     cr = epj.get('credits'); toks = epj.get('credits', {}).get('ocr_tokens', ['BodyParts3D']); found = []; ok = True
     if need:
         ok = bool(cr)
+        if not cr:   # owner: no in-video credit; the attribution block must be in description.txt
+            import importlib.util as _iu; _sp = _iu.spec_from_file_location('description_gate', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'description_gate.py')); _m = _iu.module_from_spec(_sp); _sp.loader.exec_module(_m)
+            ok, _dr = _m.check_description(os.path.join(os.path.dirname(os.path.abspath(layout['episode_json'])), 'description.txt')); found = ['description.txt'] if ok else _dr.get('missing', [])
         if cr:
             import tempfile; tmp = tempfile.mkdtemp(); fr = os.path.join(tmp, 'last.png')
             dur = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', mp4], capture_output=True, text=True).stdout)

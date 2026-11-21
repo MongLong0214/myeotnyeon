@@ -120,3 +120,15 @@ Runbook-enforced (review 5): arc-fade-patch-and-contact-disc. Plumb ending is ga
 Runbook-enforced (review 6): ghost-mesh-wires-and-fans-materials. Landmarks are gated by what is DRAWN (`plumb_drawn`: plumb_draw.json from labels2d + label_pos `_plumb` from labelpos.py), not by anchors. Lessons that cost three rounds: (1) `FKChain._parent` bakes the pose of the frame the file was saved on into the parent-inverse, so every anchor parented after keyframing sits off the rig by that pose (A_Ear was 1 cm off the ghost's ear) -- parent anchors at rest with an identity inverse; (2) the plumb dots must be drawn at their true projected positions (the old layer put the shoulder dot at the ear's x); (3) find a covering object by ray cast at the cited pixel and by `hide` renders of the suspects, never by guess (the "pale disc" was a 14-triangle cap island of SpinalRoots).
 
 Runbook-enforced (review 7): pose-step-at-caption-change, shoulder-bones-brighter-than-spine, lobe-pale-touch-soft, materials-rim-annulus-tendon-missing, cord-stick-and-muscle-tip-through-fade, full-frame-bottom-unchecked. Ear position is gated (ear-not-over-jaw-joint, via plumb_drawn).
+
+Runbook-enforced (review 8): oval-beside-cerebellum-reads-as-ear, mouth-smear-loops-scratches-kink, bones-colour-and-disc-annulus, muscle-beat-held-pose.
+
+Runbook-enforced (review 9): disc-beat-loops-nucleus-strokes-beads, hook-starts-small-held-pose. Gate: judder-periodic-low-delta-frames (frame_cadence).
+
+Runbook-enforced (owner round): on-screen-jargon-and-duplicate-text. Gates: payoff-shows-consequence, narration-misheard, narration-out-of-sync-or-wrong-pace. Narration stage: layout/narration.py (Qwen3-TTS Sohee, ducked under SFX), gate gates/narration_gate.py.
+
+Owner round: no in-video credit. Attribution is gated on description.txt (layout/make_description.py from ABOUT_BLOCK.txt + SOURCES.md; gates/description_gate.py: DBCLS string verbatim, source link, CC BY 4.0 link, changes, other assets, narration voice). episode.json has no 'credits'; credit_ui_check skips.
+
+Runbook-enforced (owner round 2): human-figure-reads-as-human, establishing-shot-at-least-1-5-s. Fast draft preset (owner): rset.py --draft = 25 % resolution, 4 spp + OIDN, no DOF / motion blur, low bounce caps, persistent data; override with RS_PCT / RS_SPP; finals unchanged.
+
+Narration lexicon (layout/narration.py LEXICON): 'C자' is spoken as '씨짜' (owner), 'S자' as '에스짜'; captions keep the written form. Variant flag episode.json kg_variant: A = kg numbers plus a 컴퓨터 모델 예시 note; B = episode_variantB.json without on-screen kg numbers (CEO condition).

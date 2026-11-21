@@ -27,7 +27,10 @@ for p in ep['sfx_parts']:
 mix = np.zeros(N, np.float32)
 bed = ep.get('sfx_bed')
 if bed:
-    b = parts[bed['part']]; reps = int(np.ceil(N / len(b))); b = np.tile(b, reps)[:N]; fade = int(0.5 * SR); b[:fade] *= np.linspace(0, 1, fade); b[-fade:] *= np.linspace(1, 0, fade); mix += bed['gain'] * b
+    b = parts[bed['part']]; reps = int(np.ceil(N / len(b))); b = np.tile(b, reps)[:N]; fade = int(0.5 * SR); b[:fade] *= np.linspace(0, 1, fade); b[-fade:] *= np.linspace(1, 0, fade); env = np.ones(N, np.float32) * bed['gain']
+    for (t0, g0), (t1, g1) in zip(bed.get('curve', []), bed.get('curve', [])[1:]): i0, i1 = int(t0 * SR), min(N, int(t1 * SR)); env[i0:i1] = np.linspace(g0, g1, i1 - i0)
+    if bed.get('curve'): env[int(bed['curve'][-1][0] * SR):] = bed['curve'][-1][1]
+    mix += env * b
 for e in ep['sfx']:
     x = parts[e['part']] * e.get('gain', 1.0); s = int(e['t'] * SR); m = min(len(x), N - s)
     if m > 0: mix[s:s + m] += x[:m]

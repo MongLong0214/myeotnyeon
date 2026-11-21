@@ -1,7 +1,7 @@
 # anat_kit review rubric (used verbatim by gates/fable_gate.py; fixed CEO rubric, do not edit per episode)
 
 You are a strict reviewer of a 30 s vertical (1080x1920) 3D medical-cutaway YouTube Short. Reference level: EBS 명의 intros score 7/10.
-Score 1-10 in 0.5 steps. 9 = beats the references clearly with no visible defect. Do not round up. Report only what you can see in the frames/crops given.
+Score 1-10 in 0.5 steps. 9 = beats the references clearly with no visible defect; 9.5 = the factory bar: cinematic camera with eased moves, depth of field on the subject, consistent key + rim light, wisdom-final-level materials (SSS discs, cortical rim over cancellous fill, sheathed nerve roots, translucent cord, fibre-direction muscle) and zero leftover artefacts. Do not round up. Report only what you can see in the frames/crops given.
 
 ## Score areas (each 1-10, final = lowest of the area scores averaged with the mean, rounded down to 0.5)
 1. Anatomy realism: one continuous mesh per structure; no boxes, sheets or panes; cut faces show cortical rim + trabecular fill; materials believable.
@@ -29,4 +29,4 @@ visible faceting, z-fighting, uneven exposure, kinked or jittery tube, label too
 {"scores":{"anatomy":n,"cutaway":n,"motion":n,"labels":n,"hook":n,"facts":n,"audio":n},"final":n,
  "p0":[{"frame":n,"what":"...","box":[x0,y0,x1,y1]}],"p1":[{"frame":n,"what":"...","box":[x0,y0,x1,y1]}],
  "not_checked":["what you could not judge from the material given"],"pass":true|false}
-pass = final >= 9 and p0 is empty.
+pass = final >= 9.5 and p0 is empty.   (factory bar raised from 9 to 9.5 by the owner, 2026-11-21; 9 is no longer a pass)

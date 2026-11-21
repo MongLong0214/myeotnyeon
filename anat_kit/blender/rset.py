@@ -14,8 +14,12 @@ import os
 if argv and argv[0].startswith("//"): sc.render.filepath = argv[0]
 if mode == 'draft':
     cy.samples = 16; sc.render.resolution_percentage = 50; sc.render.use_motion_blur = False
-    cy.samples = int(os.environ.get('RS_SPP', 16)); sc.render.resolution_percentage = int(os.environ.get('RS_PCT', 50))
-    cy.adaptive_threshold = 0.05; cy.transparent_max_bounces = 12; cy.max_bounces = 6; cy.use_denoising = True
+    # FAST DRAFT PRESET (owner, draft18+): same geometry and framing, far cheaper pixels. 25 % resolution (assemble upscales), 4 spp + OIDN denoise, no DOF, no motion blur,
+    # low light-path caps, persistent data. env RS_PCT / RS_SPP override. Final renders (--final / --final-fast) are untouched.
+    cy.samples = int(os.environ.get('RS_SPP', 4)); sc.render.resolution_percentage = int(os.environ.get('RS_PCT', 25))
+    cy.adaptive_threshold = 0.1; cy.transparent_max_bounces = 8; cy.max_bounces = 4; cy.diffuse_bounces = 2; cy.glossy_bounces = 2; cy.transmission_bounces = 2; cy.volume_bounces = 0; cy.use_denoising = True
+    sc.render.use_persistent_data = True
+    if sc.camera and sc.camera.data: sc.camera.data.dof.use_dof = False
 elif mode == 'final-fast':   # 30 s finals: measured preset (see RUNBOOK 'render presets'); env RS_SPP / RS_PCT override for experiments
     cy.samples = int(os.environ.get('RS_SPP', 24)); sc.render.resolution_percentage = int(os.environ.get('RS_PCT', 100)); sc.render.use_motion_blur = False
     cy.adaptive_threshold = 0.03; cy.use_denoising = True; cy.denoiser = 'OPENIMAGEDENOISE'; cy.transparent_max_bounces = 16; cy.max_bounces = 6; cy.transmission_bounces = 4; cy.diffuse_bounces = 3; cy.glossy_bounces = 3
