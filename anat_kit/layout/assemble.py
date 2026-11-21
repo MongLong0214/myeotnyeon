@@ -12,8 +12,12 @@ fl = f"[2]scale={bw}:{bh}:flags=lanczos[fr];[1][fr]overlay=0:0:format=auto,eq=co
 for i, b in enumerate(ep['beats']):
     ins += ['-framerate', str(fps), '-loop', '1', '-i', f'{E}/comp/cap_{i}.png']
     fl += f";[v{i}][{3 + i}]overlay=0:0:enable='between(t,{b['t0']},{b['t1'] - 0.01})'[v{i + 1}]"
-n = len(ep['beats']); fl += f";[v{n}]format=yuv420p[v]"
+n = len(ep['beats']); cr = ep.get('credits'); aidx = 3 + n
+if cr:
+    t0 = dur - cr.get('last_s', 1.2); ins += ['-framerate', str(fps), '-loop', '1', '-i', f'{E}/comp/credit.png']
+    fl += f";[{aidx}]format=rgba,fade=t=in:st={t0}:d={6 / fps}:alpha=1[cr];[v{n}][cr]overlay=0:0:enable='gte(t,{t0})'[v{n + 1}]"; n += 1; aidx += 1
+fl += f";[v{n}]format=yuv420p[v]"
 ins += ['-i', f'{E}/audio/sfx_norm.wav']
-r = run(['ffmpeg', '-v', 'error', '-y'] + ins + ['-filter_complex', fl, '-map', '[v]', '-map', f'{3 + n}:a', '-t', str(dur), '-r', str(fps),
+r = run(['ffmpeg', '-v', 'error', '-y'] + ins + ['-filter_complex', fl, '-map', '[v]', '-map', f'{aidx}:a', '-t', str(dur), '-r', str(fps),
          '-c:v', 'libx264', '-preset', 'slow', '-crf', '15', '-profile:v', 'high', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', OUT])
 print(r.stderr[-800:] or 'done ' + OUT)

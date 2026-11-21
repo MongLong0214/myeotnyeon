@@ -1,0 +1,46 @@
+"""2D label layer drawn ABOVE the finished 3D band frames (nothing can occlude it). usage: python -I labels2d.py EPISODE_DIR RAW_DIR OUT_DIR
+episode.json "labels": [{"id","kind","text","sub","anchor","f0","f1","kg","dx","dy"}]
+kinds: load    amber arrow from the anchor straight down, length ~ kg, pill "text" (+ small "sub") left of the arrow tail
+       callout dark pill at (dx,dy) px offset from the anchor with a thin leader line to the anchor and a dot on it
+       note    small pill at a fixed band position (dx,dy in band px from the top-left): source / disclaimer lines
+Scale in over 14 frames, out over 14 (no pops). Frames may be half resolution."""
+import sys, os, json, shutil
+from PIL import Image, ImageDraw, ImageFont
+E, raw, out = sys.argv[1:4]; os.makedirs(out, exist_ok=True)
+ep = json.load(open(E + '/episode.json')); L = ep.get('labels', []); pos = {int(k): v for k, v in json.load(open(E + '/label_pos.json')).items()} if os.path.exists(E + '/label_pos.json') else {}
+FONT = '/Users/isaac/projects/verdict-kr/work/branding/_src/public/fonts/Pretendard-Bold.otf'; AMBER = (255, 184, 28, 255)
+def sstep(t): t = max(0.0, min(1.0, t)); return t * t * (3 - 2 * t)
+def scale_at(l, f):
+    r = 20 if l['kind'] == 'load' else 14
+    return sstep((f - l['f0']) / r) * (1 - sstep((f - (l['f1'] - r)) / r))
+def pill(txt, sub, size, S):
+    f1 = ImageFont.truetype(FONT, int(size * S)); f2 = ImageFont.truetype(FONT, int(size * 0.55 * S)); d0 = ImageDraw.Draw(Image.new('RGBA', (4, 4)))
+    w1 = d0.textlength(txt, font=f1); w2 = d0.textlength(sub, font=f2) if sub else 0; w = int(max(w1, w2) + 44 * S); h = int((size * 1.45 + (size * 0.7 if sub else 0)) * S)
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im); d.rounded_rectangle([0, 0, w - 1, h - 1], radius=h // 4, fill=(6, 6, 8, 235), outline=(255, 255, 255, 60), width=max(1, int(2 * S)))
+    if sub:
+        d.text((w / 2, h * 0.30), sub, font=f2, fill=(200, 200, 205, 255), anchor='mm'); d.text((w / 2, h * 0.68), txt, font=f1, fill=(255, 255, 255, 255), anchor='mm')
+    else: d.text((w / 2, h / 2), txt, font=f1, fill=(255, 255, 255, 255), anchor='mm')
+    return im
+def put(pl, layer, cx, cy, k):
+    if k < 0.02: return
+    w, h = layer.size; layer = layer.resize((max(1, int(w * k)), max(1, int(h * k))), Image.LANCZOS); im.alpha_composite(layer, (int(cx - layer.size[0] / 2), int(cy - layer.size[1] / 2)))
+for fn in sorted(os.listdir(raw)):
+    if not fn.endswith('.png'): continue
+    f = int(fn[2:6]); act = [l for l in L if l['f0'] <= f <= l['f1']]; dst = os.path.join(out, fn)
+    if not act: shutil.copyfile(os.path.join(raw, fn), dst); continue
+    im = Image.open(os.path.join(raw, fn)).convert('RGBA'); W, H = im.size; S = W / 1080; sc_ = lambda v: v * S
+    pl = Image.new('RGBA', im.size, (0, 0, 0, 0)); ov = Image.new('RGBA', im.size, (0, 0, 0, 0)); dr = ImageDraw.Draw(ov)   # lines/arrows go on an overlay that is alpha-composited (drawing straight onto the RGBA band punched translucent holes)
+    for l in act:
+        k = scale_at(l, f); kind = l['kind']; size = l.get('size', 54)
+        if kind == 'note':
+            put(pl, pill(l['text'], l.get('sub'), l.get('size', 30), S), sc_(l['dx']) + 0, sc_(l['dy']), k); continue
+        ax, ay = pos[f][l['anchor']][0] * W, pos[f][l['anchor']][1] * H
+        if kind == 'load':
+            ln = sc_(30 + l['kg'] * 7) * k; x = ax + sc_(l.get('dx', 0)); y0 = ay + sc_(l.get('dy', 0)); w = sc_(14)
+            dr.rectangle([x - w / 2 * k, y0, x + w / 2 * k, y0 + ln], fill=AMBER); dr.polygon([(x - w * 1.3 * k, y0 + ln), (x + w * 1.3 * k, y0 + ln), (x, y0 + ln + w * 2.2 * k)], fill=AMBER)
+            put(pl, pill(l['text'], l.get('sub'), size, S), x - sc_(150) * 1.0, y0 + ln * 0.5, k)
+        elif kind == 'callout':
+            px, py = ax + sc_(l['dx']), ay + sc_(l['dy']); dr.line([(px, py), (ax, ay)], fill=(255, 255, 255, int(220 * k)), width=max(1, int(sc_(3))))
+            r = sc_(8) * k; dr.ellipse([ax - r, ay - r, ax + r, ay + r], fill=AMBER); put(pl, pill(l['text'], l.get('sub'), size, S), px, py, k)
+    im.alpha_composite(ov); im.alpha_composite(pl); im.save(dst)
+print('labels2d done', out)
