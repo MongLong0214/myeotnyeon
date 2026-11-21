@@ -60,3 +60,47 @@ Copy `anat_kit/blender/build_template.py` to the episode as `build.py`; fill ana
 
 ## 6. Licences
 Z-Anatomy CC BY-SA 4.0 / BodyParts3D CC BY-SA 2.1 JP — attribution text in the episode SOURCES.md and in every upload description. Poly Haven HDRI CC0. Fonts OFL. SFX procedural.
+
+---
+# FACTORY (v2) — for a Sonnet-class builder. Read this first; sections 1-6 above are the wisdom (jaw) worked example.
+
+## F0. What you do
+One episode = `episodes/<id>/` with `episode.json`, a region pack, a stage-C `build.py`, then ONE command per draft:
+`python anat_kit/run.py episodes/<id> draftNN --draft` (build -> render -> label positions -> 2D labels -> layout -> SFX -> assemble -> sheet -> gates).
+Final: `--final-fast` (preset in rset.py). Then `python anat_kit/gates/fable_gate.py episodes/<id> final` (score >= 9 and no P0).
+
+## F1. Region packs (pre-validated, you only pick from them)
+- neck/cervical (BodyParts3D Release 4.0, CC BY 4.0 -- the asset source for all new episodes): `episodes/anat_neck/base_bp3d.py` (imports FMA parts from the DBCLS OBJ archive, welds, tags `src` with FMA/FJ/sha256) -> `solids.py` (voxel remesh = ONE closed solid per structure, one cut at x = 0.001 with trabecular fill + cortical rim tube; discs fitted to the real endplates; own spinal cord / roots / ganglia) -> `neck_solids.blend` (about 1 min). Names: `Vertebra C3..C7, Vertebra T1..T4, Axis (C2), Atlas (C1), Skull, Mandible, Disc_C5C6, Nuc_C5C6, SpinalCord, SpinalRoots, SpinalGanglia, Rim_*`, muscles `*.l`. Z-Anatomy is NOT used for new work (CC BY-SA, 'White matter' origin unclear); `provenance_gate.py` fails any Z-Anatomy trace. Record of the download: anat_kit/ASSETS_RIGHTS.md.
+- jaw: see sections 2-4 (wisdom).
+- New region: copy base.py (change the regexes), solids.py (smooth_solid -> cut_half -> cortical_rim), run `hide_test.py` on every frame class; delete anything that is not in a KEEP list.
+
+## F2. Kit components (anat_kit/blender/kit_spine.py) — reuse, do not rewrite
+`smooth_solid` (subsurf + voxel remesh = ONE closed solid), `cut_half` (one EXACT boolean, cut face = trabecular), `flatten_cut`, `cortical_rim`, `disc_between`/`nucleus_from` (bisect + fill to cut), `FKChain` (rigid joints; flexion = +X rotation), `Posture` (named states, eased, baked per frame, linear), `skin_to_bodies` (hook skinning for cord/roots/muscles/line), `tint_material` (keyed amber tint), plus kit.py: `vkey, vis, add_fade, CameraPath, pulse`.
+2D: `labelpos.py` projects anchor empties; `labels2d.py` draws `load` (arrow + kg), `callout`, `note` above the 3D. Labels live ONLY in the 2D layer.
+
+## F3. episode.json (schema: anat_kit/schema/episode.schema.json)
+Required: id, fps 30, duration 30-35, title (2 lines, no fixed timelines or inevitability), brand (default "Body Inside"), layout, render, beats[t0,t1,tag,camera,cap], labels[id,kind,text,f0,f1,anchor,claim], claims[id,text,source]. Every on-screen number/claim carries a `claim` id that has a row in SOURCES.md. Fades are >= 10 frames (labels2d does this).
+
+## F4. Gates — all must pass without moving a threshold (`gates/<tag>_gates.json`)
+fps cadence; no frozen stretch >= 0.5 s (keep the camera drifting through holds); single highlight hue; noise/fireflies (blocking on finals); hook at 0.5 s (a saturated subject >= 1 % of the band: the amber-tinted C-curve); text safe area; flash (composited luma delta, all frames); events/clip/black ROI checks. Stray geometry: `hide_test.py` per suspicious object (render with it hidden, diff). Layering: labels exist only in labels2d. Facts: `facts_gate.py` (every label `claim` id has a SOURCES.md row; no '10년' / inevitability wording). Rights: `provenance_gate.py` (every mesh = DBCLS file hash or `own`) and the credit gates: in-video credit "3D: BodyParts3D · 상세 출처: 채널 소개" in the last >= 1 s (6-frame fade-in), OCR check in video_gates, `credit_ui_check.py` (not covered by a Shorts UI mock, >= 28 px; if it cannot be read in 1 s, report, never shrink). Each episode ships an ABOUT_BLOCK.txt with the DBCLS string verbatim, source link, CC BY 4.0 link, the actual changes and distributor notices.
+
+## F5. Verify, do not assume
+Each draft gets `sheet_draftNN.png` and a `verifyNN.png` (verify_sheet.py before/after crops at the cited frames). Claim only what the crop shows.
+
+## F6. Proof rules (fixed by the CEO)
+- Solo: assets and render tools fixed before the start may be used. After the start, any edit to the script, shots or render by a human or a higher model makes the run a FAIL. Fable only reviews; it never edits.
+- 2 h: wall clock from the brief to the locked final file, including render, review and fixes. Asset-pack build time is logged separately (LOG.md). No episode-specific prep before the start.
+- >= 9: fixed rubric (anat_kit/rubric.md) on the locked final. Any P0 (medical error, unverified rights) fails even at 9. Log the first-submission score and the final score; no best-of re-scoring.
+- Versions: before episode 3's brief, assets, tools and rubric are frozen and given a version tag in LOG.md. Episode 2 is the pipeline-development case, episode 3 is the first Sonnet-solo measurement, episode 4 (a different region) is the reproducibility check. If episode 3 forces tool changes, episode 4 runs on a NEW tagged version; the two are never pooled as same-version evidence.
+
+## F7. Worked example: neck (episode 2)
+Beats: neutral C-curve (amber tint hook) -> head load 5/12/18/27 kg (Hansraj 2014, "컴퓨터 모델 추정") -> curve straightens / reverses -> disc bulge toward the nerve root (oblique camera into the cut canal) -> posterior muscles fade in -> return to neutral. Posture = `Posture([(frame, [deg per joint])])`, 8 joints bottom to top [C7/T1 ... C0/1]; flexion fractions [.07,.12,.15,.15,.14,.11,.08,.18]; "turtle" = [8,10,10,8,4,-4,-14,-22] (head level, curve reversed). Wording rule from the sources: conditional ("휠 수 있다", "누를 수도"), never "10 years", never a certain outcome.
+
+## F8. Pitfalls found in episode 2 (each is now code or a gate)
+Leftover un-joined bones render as grey scraps -> KEEP list in solids.py. New objects have stale matrix_world -> update the view layer before parenting. Straight-alpha PNG RGB of faint layers fakes a flash -> composite before measuring. Booleans on thin generated discs return empty meshes -> bisect + fill. The first `pgrep -f` match was another agent's wait loop -> `pgrep -x Blender`.
+
+## F9. Render presets (measured on the neck scene; details in LOG.md)
+`rset.py --draft` = 16 spp, 50 %, OIDN (0.55-0.9 s/frame; a 990-frame draft is 10-15 min, NOT the 5 min target). `--final-fast` = 24 spp, adaptive 0.03, OIDN, light paths capped (transparent 16, total 6, transmission 4), 100 %; env `RS_SPP`/`RS_PCT` override. Speed is dominated by per-frame scene evaluation (deforming meshes + BVH), not samples. Not yet measured at full resolution; measure 30 frames first (`-s A -e B -a`) and extrapolate before committing to a final. Never run two Blender renders at once; `run.py` waits on `pgrep -x Blender`.
+
+## F10. Credits, About block, provenance (rights closed per CEO, 2026-11-21)
+Asset source = BodyParts3D 4.0 (DBCLS, CC BY 4.0). In-video credit, last >= 1 s (`episode.json credits`): "3D: BodyParts3D · 상세 출처: 채널 소개". Channel About block per episode (ABOUT_BLOCK.txt): DBCLS string verbatim "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International", source link, CC BY 4.0 link https://creativecommons.org/licenses/by/4.0/, the changes actually made, distributor notices. Never write "CC BY-SA" or "이 영상 CC ..." for BodyParts3D material. The Z-Anatomy wisdom episode keeps its own dossier (anat_wisdom/review/rights_dossier.md).

@@ -1,0 +1,30 @@
+"""Mesh provenance gate. usage: Blender -b EPISODE.blend -P provenance_gate.py -- OUT.json
+Every renderable object (MESH/CURVE/FONT) must carry custom property `src`:
+  "bp3d:<FMA>:<FJ file id>:<sha256>"  (parts joined with ' | ', optional ' (derived)' suffix)  -> the sha256 must equal the hash of that file in the DBCLS Release 4.0 archive on disk
+  "own"                                                                                         -> built by us (procedural)
+Anything else, a missing property, a hash mismatch, or any trace of Z-Anatomy ('zanatomy' path, 'White matter', Z-Anatomy material names) FAILS.
+Z-Anatomy-derived wisdom assets are NOT covered by the DBCLS notice and must never pass this gate."""
+import bpy, sys, json, hashlib, os, re
+OUT = sys.argv[sys.argv.index('--') + 1]
+BP = '/Users/isaac/projects/verdict-kr/work/research/anatomy3d/bodyparts3d_4.0/obj/isa_BP3D_4.0_obj_99/'
+BAD = re.compile(r'zanatomy|z-anatomy|white matter', re.I); res = {'objects': 0, 'bp3d_parts': 0, 'own': 0, 'fail': []}
+cache = {}
+def sha(p):
+    if p not in cache: cache[p] = hashlib.sha256(open(p, 'rb').read()).hexdigest()
+    return cache[p]
+for o in bpy.data.objects:
+    if o.type not in ('MESH', 'CURVE', 'FONT'): continue
+    res['objects'] += 1; src = o.get('src', ''); txt = ' '.join([o.name, str(src)] + [m.name for m in o.data.materials if m])
+    if BAD.search(txt): res['fail'].append({'obj': o.name, 'why': 'Z-Anatomy trace', 'src': str(src)[:80]}); continue
+    if not src: res['fail'].append({'obj': o.name, 'why': 'no src property'}); continue
+    if src.startswith('own'): res['own'] += 1; continue
+    for part in src.replace(' (derived)', '').split(' | '):
+        m = re.fullmatch(r'bp3d:(FMA\d+):(FJ\w+):([0-9a-f]{64})', part.strip())
+        if not m: res['fail'].append({'obj': o.name, 'why': 'bad src format', 'src': part[:60]}); continue
+        f = BP + m.group(2) + '.obj'
+        if not os.path.exists(f): res['fail'].append({'obj': o.name, 'why': 'file missing', 'file': m.group(2)})
+        elif sha(f) != m.group(3): res['fail'].append({'obj': o.name, 'why': 'sha256 mismatch', 'file': m.group(2)})
+        else: res['bp3d_parts'] += 1
+for im in bpy.data.images:
+    if BAD.search(im.filepath or ''): res['fail'].append({'image': im.name, 'why': 'Z-Anatomy path'})
+res['ok'] = not res['fail']; json.dump(res, open(OUT, 'w'), indent=1); print('PROVENANCE', json.dumps(res)[:400]); sys.exit(0)
