@@ -18,7 +18,7 @@ pl = [l for l in ep.get('labels', []) if l['kind'] == 'plumb']
 if pl:
     from mathutils.bvhtree import BVHTree
     from mathutils import Vector
-    sk = bpy.data.objects['Skin']; CERV = ['Atlas (C1)', 'Axis (C2)', 'Vertebra C3', 'Vertebra C4', 'Vertebra C5', 'Vertebra C6', 'Vertebra C7']; out['_plumb'] = {}
+    sk = bpy.data.objects.get('HumanBody') or bpy.data.objects['Skin']; CERV = ['Atlas (C1)', 'Axis (C2)', 'Vertebra C3', 'Vertebra C4', 'Vertebra C5', 'Vertebra C6', 'Vertebra C7']; out['_plumb'] = {}
     def inside(poly, x, y):
         c = False; n = len(poly)
         for i in range(n):
@@ -28,7 +28,7 @@ if pl:
     for f in range(pl[0]['f0'], pl[0]['f1'] + 1):
         sc.frame_set(f); dg = bpy.context.evaluated_depsgraph_get(); tree = BVHTree.FromObject(sk, dg); co = cam.matrix_world.translation
         dot = bpy.data.objects[pl[0]['anchor2']].matrix_world.translation; ear = bpy.data.objects[pl[0]['anchor']].matrix_world.translation
-        hit = tree.ray_cast(co, (dot - co).normalized()); hit_e = tree.ray_cast(co, (ear - co).normalized())
+        mwi = sk.matrix_world.inverted(); co_l = mwi @ co; hit = tree.ray_cast(co_l, (mwi @ dot - co_l).normalized()); hit_e = tree.ray_cast(co_l, (mwi @ ear - co_l).normalized())   # BVH is in object space (the rigged person carries a root scale/offset)
         W_, H_ = sc.render.resolution_x, sc.render.resolution_y; Mp = np.array(cam.calc_matrix_camera(dg, x=W_, y=H_)) @ np.array(cam.matrix_world.inverted()); pts = []
         for n in CERV:   # exact projected extent of the cervical vertebrae (all vertices, not their loose bound boxes)
             o = bpy.data.objects[n]; k = len(o.data.vertices); a = np.empty(k * 3, dtype=np.float32); o.data.vertices.foreach_get('co', a); a = a.reshape(-1, 3)

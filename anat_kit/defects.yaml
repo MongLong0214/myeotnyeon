@@ -240,8 +240,8 @@
 - id: human-figure-reads-as-human
   description: The severe forward-head figure does not read as a person (ghost body at low opacity, torso blob, no arms or hips in silhouette).
   sources: ["owner feedback on draft17 (coordinator message)"]
-  enforcement: {type: runbook, crop_fixture: "verify crop of the payoff beat (f900-f960): full silhouette head, shoulders, arms, torso, hips at 60-70 % skin opacity; Mixamo retarget base", note: "RUNBOOK F11 owner round 2; defect id human-figure-reads-as-human (OPEN: needs a rigged body and the Mixamo retarget)"}
+  enforcement: {type: gate, check: human_reads_as_human, fixture: human-figure-reads-as-human, note: "gates/human_gate.py measures the MPFB person at f872-f968 + f1040: projected silhouette >= 50 % of the band height, head top above the shoulder dot, skull not below the shoulder line, ear 4-10 cm in front of the shoulder, gap <= 3 cm after the straightening. ENFORCED (owner round 3; rigged MPFB human + Mixamo mocap retarget)"}
 - id: establishing-shot-at-least-1-5-s
   description: The opening full-body person dissolves within 0.3 s, before the viewer reads it as a person.
   sources: ["owner feedback on draft17 (coordinator message)"]
-  enforcement: {type: runbook, crop_fixture: "sheet frames f0-f60: full body visible >= 1.5 s, slump on the person, dissolve 12-18 frames", note: "RUNBOOK F11 owner round 2; defect id establishing-shot-at-least-1-5-s (OPEN: conflicts with the opening_event gate, which wants the subject >= 30 % of the band at f12)"}
+  enforcement: {type: gate, check: establishing_person, fixture: establishing-shot-at-least-1-5-s, note: "scene_dump HumanFade >= 0.6 for >= 90 consecutive frames from f0 (keyed: opaque to f90, 24-frame dissolve); opening_event is redefined on the person: silhouette bbox >= 30 % of the band at f12 and the silhouette changed >= 1.5 % by f12 (slump started). ENFORCED (owner round 3)"}

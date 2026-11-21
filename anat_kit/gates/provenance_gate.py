@@ -23,6 +23,12 @@ for o in bpy.data.objects:
         if os.path.exists(hb) and sha(hb) == src.split(':')[-1]: res['cc0'] = res.get('cc0', 0) + 1
         else: res['fail'].append({'obj': o.name, 'why': 'cc0 hash mismatch'})
         continue
+    if src.startswith('mpfb:'):   # MPFB2 (CC0 output) human + Mixamo mocap: mpfb:<sha256 human_mpfb.blend>|mocap:<sha256 Texting>|<sha256 Looking Down>|<sha256 Standing Idle>; every hash must equal the file on disk
+        ak = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'assets'); hs = re.fullmatch(r'mpfb:([0-9a-f]{64})\|mocap:([0-9a-f]{64})\|([0-9a-f]{64})\|([0-9a-f]{64})', src)
+        fl = [ak + '/mpfb/human_mpfb.blend'] + [ak + '/mocap/' + n + '.fbx' for n in ('Texting While Standing', 'Looking Down', 'Standing Idle')]
+        if hs and all(os.path.exists(p) and sha(p) == h for p, h in zip(fl, hs.groups())): res['mpfb_mocap'] = res.get('mpfb_mocap', 0) + 1
+        else: res['fail'].append({'obj': o.name, 'why': 'mpfb/mocap hash mismatch or bad format'})
+        continue
     if src.startswith('ext:'):   # asset from the approved-source list (approved_sources.json, from research/public_assets_survey.md): ext:<id>:<sha256>
         _a = {x['id']: x for x in json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(OUT if False else __file__))), 'approved_sources.json')))}
         _id = src.split(':')[1]
