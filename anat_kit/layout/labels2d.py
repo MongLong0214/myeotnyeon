@@ -67,7 +67,8 @@ for fn in sorted(os.listdir(raw)):
             ex, ey = ax, ay; sx, sy = pos[f][l['anchor2']][0] * W, pos[f][l['anchor2']][1] * H; w = max(2, int(sc_(5)))
             dr.line([(ex, ey), (ex, sy)], fill=(255, 255, 255, int(235 * k)), width=w); r = sc_(11) * k
             for cx, cy in ((ex, ey), (sx, sy)): dr.ellipse([cx - r, cy - r, cx + r, cy + r], fill=AMBER)
-            dr.line([(sx, sy), (ex, sy)], fill=AMBER, width=w); put(pl, pill(l['text'], l.get('sub'), size, S), (ex + sx) / 2 + sc_(230), (ey + sy) / 2, k)
+            sx = ex   # one straight vertical: the shoulder dot sits on the line (the head slide aligns the ear over the acromion)
+            put(pl, pill(l['text'], l.get('sub'), size, S), (ex + sx) / 2 + sc_(230), (ey + sy) / 2, k)
             put(pl, pill('귀', None, 46, S), ex - sc_(80), ey, k); put(pl, pill('어깨', None, 46, S), sx - sc_(95), sy, k)
         elif kind == 'callout':
             px, py = ax + sc_(l['dx']), ay + sc_(l['dy']); dr.line([(px, py), (ax, ay)], fill=(255, 255, 255, int(220 * k)), width=max(1, int(sc_(3))))

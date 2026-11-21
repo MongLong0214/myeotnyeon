@@ -19,7 +19,7 @@ def trabecular_material(name='Trabecular', scale=2200, base=(0.80, 0.66, 0.50, 1
 
 def cortex_material(name='Cortex'):
     m, nt, out, p = newmat(name)
-    colvar(nt, p, (0.93, 0.90, 0.82, 1), (0.86, 0.82, 0.72, 1), 2000); p.inputs['Roughness'].default_value = 0.35
+    colvar(nt, p, (0.80, 0.72, 0.58, 1), (0.72, 0.64, 0.50, 1), 2000); p.inputs['Roughness'].default_value = 0.5   # rim = bone colour (white rims read as loose fragments)
     nt.links.new(p.outputs[0], out.inputs['Surface']); return m
 
 def disc_materials():

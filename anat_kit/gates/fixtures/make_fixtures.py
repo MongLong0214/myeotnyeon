@@ -60,3 +60,7 @@ w('landmark-marker-missing/scene_dump.json', {'EarMarker': {str(f): 0.0 for f in
 import soundfile as sf
 t = np.arange(48000 * 4) / 48000; sf.write(os.path.join(H, 'audio-bass-only.wav'), (0.3 * np.sin(2 * np.pi * 80 * t)).astype(np.float32), 48000)
 os.makedirs(os.path.join(H, 'audio-bass-only'), exist_ok=True); os.replace(os.path.join(H, 'audio-bass-only.wav'), os.path.join(H, 'audio-bass-only/sfx.wav'))
+
+w('plumb-line-jog/episode.json', {'beats': [{'t0': 0, 't1': 1, 'cap': [['x', [255, 255, 255]]], 'evidence': [{'type': 'anchors_aligned', 'a': 'A_Ear', 'b': 'A_Acro', 'frames': [9], 'max_dx': 0.04}]}], 'labels': []}); w('plumb-line-jog/label_pos.json', {'9': {'A_Ear': [0.60, 0.2], 'A_Acro': [0.45, 0.7]}}); w('plumb-line-jog/pose_dump.json', {}); w('plumb-line-jog/scene_dump.json', {})
+w('hook-event-late/episode.json', {'beats': [{'t0': 0, 't1': 1, 'cap': [['x', [255, 255, 255]]], 'evidence': [{'type': 'dump_change', 'key': 'VertebraTint', 'f0': 0, 'f1': 12, 'min': 0.5}]}], 'labels': []}); w('hook-event-late/scene_dump.json', {'VertebraTint': {str(f): 0.9 for f in range(30)}}); w('hook-event-late/pose_dump.json', {})
+w('bottom-space-unused/episode.json', {'layout': {'band_y': 520, 'band_h': 800}})
