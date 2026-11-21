@@ -72,3 +72,13 @@ Provenance record (neck episode and every later episode on this asset pack):
 | Scope limit | This notice is NOT applied retroactively to the Z-Anatomy-derived wisdom assets (CC BY-SA 4.0 over BodyParts3D under its earlier licence); they stay under the dossier in anat_wisdom/review/rights_dossier.md |
 Not in BodyParts3D, therefore built by us (marked `own`): intervertebral discs (fitted to the real endplates), spinal cord, spinal nerve roots and ganglia (procedural tubes), the curve line, labels, SFX.
 FMA ids used (isa_parts_list_e.txt): atlas 12519, axis 12520, C3-C7 12521-12525, T1-T4 9165/9187/9209/9248, frontal 52734, occipital 52735, parietal 9613, temporal 52737, sphenoid 52736, zygomatic 52747, maxilla 9711, mandible 52748, left splenius capitis 22729, splenius cervicis 22727, semispinalis capitis 22877, semispinalis cervicis 22875, levator scapulae 32541, descending trapezius 33587, sternocleidomastoid 13409, longus colli 46284/46286/46288. The OBJ files store unwelded triangles: we weld at 0.01 mm (a change), then remesh.
+
+## CC0 skin shell (2026-11-21): Blender Studio "Human Base Meshes" bundle v1.4.1
+| Item | Value |
+|---|---|
+| URL | https://download.blender.org/demo/asset-bundles/human-base-meshes/human-base-meshes-bundle-v1.4.1.zip (50,643,039 bytes, Last-Modified 2026-01-20) |
+| SHA256 zip | 811f43accbb31a88266d932f8f5563b2d13586fca0ba2693aad1f5fe582b3515 |
+| SHA256 human_base_meshes_bundle.blend | 3c121505651140ceb4d69fd1d8923f7788ffadd81672f5be14845a5f2c75c137 |
+| Licence | CC0 per Blender's description; the blender.org demo-files page could not be opened by our fetcher (403), so the licence wording is from a search summary. **Confirm in a browser before the About block claims it.** |
+| Used | GEO-body_male_realistic (multires level 1), cut at x = 0.001 and z = 1.30, fitted over the BodyParts3D skull (max ~5 % scale), rendered as a translucent ghost |
+| Gate | provenance_gate accepts `cc0:human_base_meshes_bundle_v1.4.1:<sha256 of the .blend>` only if the hash matches the file on disk |
