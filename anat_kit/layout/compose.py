@@ -29,18 +29,13 @@ boxes = [[150, 250, 930, 345], [150, 360, 930, 455], [380, ep['layout'].get('bra
 for i, b in enumerate(ep['beats']):
     im = Image.new('RGBA', (W, HH), (0, 0, 0, 0)); dr = ImageDraw.Draw(im)
     tf = PB(36); tw = dr.textlength(b['tag'], font=tf)
-    if ep['layout'].get('tags', True) and b.get('tag'):   # review (owner): no tag chips; only the caption, essential labels, brand and credit stay on screen
+    if ep['layout'].get('tags', False) and b.get('tag'):   # legacy layout option
         dr.rectangle([18, BAND_Y + 18, 28, BAND_Y + 72], fill=(40, 120, 255, 255))
         dr.rectangle([28, BAND_Y + 18, 28 + tw + 28, BAND_Y + 72], fill=(250, 250, 250, 235)); dr.text((42, BAND_Y + 23), b['tag'], font=tf, fill=(20, 24, 32))
     cf = PB(ep['layout'].get('caption_size', 56)); tot = sum(dr.textlength(t, font=cf) for t, c in b['cap']); x = (W - tot) / 2; x0 = x
     for t, c in b['cap']:
         dr.text((x, BAND_Y + BAND_H + ep['layout'].get('caption_dy', 26)), t, font=cf, fill=tuple(c), stroke_width=5, stroke_fill=(10, 10, 10)); x += dr.textlength(t, font=cf)
-    im.save(f'{C}/cap_{i}.png'); boxes += ([[18, BAND_Y + 18, int(56 + tw), BAND_Y + 72]] if ep['layout'].get('tags', True) and b.get('tag') else []) + [[int(x0), BAND_Y + BAND_H + ep['layout'].get('caption_dy', 26), int(x), BAND_Y + BAND_H + 96]]
-cr = ep.get('credits')   # end credit (CC BY-SA attribution inside the video): {"lines": [...], "last_s": 1.2}; replaces the brand line while it shows
-if cr:
-    im = Image.new('RGBA', (W, HH), (0, 0, 0, 0)); dr = ImageDraw.Draw(im); by_ = ep['layout'].get('brand_y', 1440); dr.rectangle([0, by_ - 4, W, 1500], fill=(24, 24, 26, 255)); cf = PB(cr.get('size', 34)); y = by_ + 2
-    for ln in cr['lines']:
-        w_ = dr.textlength(ln, font=cf); dr.text(((W - w_) / 2, y), ln, font=cf, fill=(236, 232, 224, 255)); boxes.append([int((W - w_) / 2), y, int((W + w_) / 2), y + cr.get('size', 34) + 4]); y += cr.get('size', 34) + 8
-    im.save(f'{C}/credit.png')
+    im.save(f'{C}/cap_{i}.png'); boxes += ([[18, BAND_Y + 18, int(56 + tw), BAND_Y + 72]] if ep['layout'].get('tags', False) and b.get('tag') else []) + [[int(x0), BAND_Y + BAND_H + ep['layout'].get('caption_dy', 26), int(x), BAND_Y + BAND_H + 96]]
+if ep.get('credits'): raise ValueError('put attribution in description.txt')
 json.dump(boxes, open(f'{C}/text_boxes.json', 'w'))
 print('ok')

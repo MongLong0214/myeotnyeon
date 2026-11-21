@@ -5,7 +5,7 @@ Inputs the builder writes (all in EPISODE_DIR):
   items.json    [{"id", "frame", "box": [x0,y0,x1,y1] band px, "claim": "fixed"|"partial"|"not_fixed"}]  last review's items
   episode.json  optional "payoff_frames": [f, ...] for the figure check; "establishing": true if the clip opens on a person
 Writes gates/<TAG>_media.json and verify_<TAG>.png (before/after crops cut from the two mp4s); exit 1 if any check fails."""
-import sys, os, json, glob, subprocess
+import sys, os, json, subprocess
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import media_checks as m, thresholds
 
@@ -25,20 +25,25 @@ if PREV:
     ch = json.load(open(IN + '/changes.json')).get(TAG, {}) if os.path.exists(IN + '/changes.json') else {}
     if not ch.get('windows'): R['changed_beats_differ'] = {'ok': False, 'error': f'changes.json has no windows for {TAG}: declare what this draft changed'}
     else: run('changed_beats_differ', m.changed_beats_differ, mp4, f'{E}/{PREV}.mp4', ch['windows'])
-    if os.path.exists(IN + '/items.json'):
+    if not os.path.exists(IN + '/items.json'):
+        R['claimed_fixes_visible']={'ok':False,'error':'missing previous review items'}
+    else:
         run('claimed_fixes_visible', m.claimed_fixes_visible, mp4, f'{E}/{PREV}.mp4', json.load(open(IN + '/items.json')), sheet=f'{OUT}/verify_{TAG}.png', band_y=by)
-sp = [f for f in range(0, len(glob.glob(raw + '/f_*.png')), 30)]
-res = [m.no_speckle(m.fpath(raw, f)) for f in sp]
-R['no_speckle'] = {'ok': all(r[0] for r in res), 'worst': max((r[1].get('rel_residual', 0) for r in res), default=0), 'failing_frames': [f for f, r in zip(sp, res) if not r[0]][:12]}
-if ep.get('establishing'): run('establishing_shot', m.establishing_shot, raw, ep.get('fps', 30))
+run('no_speckle', m.speckle_frames, raw, m.frames_in(raw))
+if ep.get('establishing') or ep.get('shots'):
+    person_file=os.path.join(OUT,f'{TAG}_shot_evidence.json')
+    person=json.load(open(person_file)) if ep.get('shots') else None
+    run('establishing_shot', m.establishing_shot, raw, ep.get('fps',30),person)
 if ep.get('payoff_frames'): run('figure_reads_human', m.figure_reads_human, fin, ep['payoff_frames'])
 run('caption_evidence', m.caption_evidence, ep); run('caption_reading_speed', m.caption_reading_speed, ep); run('on_screen_wording', m.on_screen_wording, ep)
 if ep.get('narration') and os.path.exists(E + '/audio/narration.json'):
     run('narration_snr', m.narration_snr, E + '/audio'); run('narration_gaps', m.narration_gaps, E + '/audio', ep)
 if blend:
     fx = f'{OUT}/{TAG}_scene_facts.json'
-    subprocess.run(['/Applications/Blender.app/Contents/MacOS/Blender', '-b', blend, '-P', os.path.dirname(os.path.abspath(__file__)) + '/scene_facts.py', '--', fx, str(ep.get('rim_frame', 1))], capture_output=True)
-    if os.path.exists(fx): f = json.load(open(fx)); run('rim_bevel', m.rim_bevel, f); run('no_3d_text', m.no_3d_text, f)
+    os.makedirs(OUT, exist_ok=True)
+    if os.path.exists(fx): os.unlink(fx)
+    result = subprocess.run([os.environ.get('BLENDER','/Applications/Blender.app/Contents/MacOS/Blender'), '-b', blend, '--python-exit-code','1','-P', os.path.dirname(os.path.abspath(__file__)) + '/scene_facts.py', '--', fx, str(ep.get('rim_frame', 1))], capture_output=True)
+    if result.returncode == 0 and os.path.exists(fx): f = json.load(open(fx)); run('rim_bevel', m.rim_bevel, f); run('no_3d_text', m.no_3d_text, f)
     else: R['scene_facts'] = {'ok': False, 'error': 'scene_facts.py wrote nothing'}
 R['pass'] = all(v['ok'] for v in R.values() if isinstance(v, dict))
 os.makedirs(OUT, exist_ok=True); json.dump(R, open(f'{OUT}/{TAG}_media.json', 'w'), ensure_ascii=False, indent=1, default=float)

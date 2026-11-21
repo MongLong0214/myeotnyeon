@@ -2,6 +2,9 @@
 
 Version tags are written here when assets, tools and rubric are frozen (see RUNBOOK "Proof rules"). Same-version evidence is never pooled across tags.
 
+## Current production directives
+Use the DBCLS CC BY 4.0 archive for new anatomy. Keep attribution in description.txt. The person opens for two seconds before the dissolve. Use Sohee and pronounce C자 as 씨짜. Keep model kg values and their estimate qualifier in narration only. Render drafts at low resolution and wait for the owner's confirmation before a full-resolution render. The historical entries below retain earlier experiments and their outcomes.
+
 ## Time accounting for episode 2 (anat_neck) — development case
 Wall-clock timestamps from file mtimes (local time, 2026-11-21). Approximate; the shared build and the episode build are logged separately on purpose.
 
@@ -32,3 +35,10 @@ Reading: the draft is dominated by per-frame overhead (deforming meshes, BVH reb
 
 ## Asset-pack switch (2026-11-21)
 Rebuild from Z-Anatomy to BodyParts3D 4.0 (CEO rights decision): base_bp3d.py + solids.py changes + own cord/roots: about 1 h wall clock including three debugging loops (OBJ axis import, unwelded triangles -> voxel remesh returned empty, disc probe start offset). Logged as SHARED ASSET PACK time.
+
+## Threshold reason log
+- 2026-11-21 `human_reads_as_human` ear offset in the payoff beat: 4-10 cm -> 12-15 cm (checks.human_reads_as_human gap=(0.12, 0.15)). Reason: owner instruction, "기괴한 자세" (a striking, almost grotesque severe forward-head posture); relayed by the coordinator after proof_payoff2 was approved. Anatomically possible (extreme forward head posture); the neutral ending gap limit (<= 3 cm) is unchanged. Fixture human-figure-reads-as-human still fails (skull below shoulder, ear 19 cm).
+- 2026-11-21 `establishing_person` min frames: 90 -> 60. Reason: owner instruction (the opening person shot is 2 s, not 3 s); the 24-frame dissolve follows, so opening beat = 84 frames (2.8 s). Fixture establishing-shot-at-least-1-5-s (9 frames) still fails.
+- 2026-11-21 20:0x on-screen kg numbers and the model-estimate chip removed (final uses variant B). Reason: owner instruction "컴퓨터 모델추정 이거빼"; the CEO condition (muted viewer must not read the kg values as measured) is met by having no kg numbers on screen; the narration keeps "컴퓨터 모델로는 ... 추정돼요". Gate no_kg_on_screen; defects.yaml model-estimate-chip-or-kg-on-screen. No 3D frame changes.
+- 2026-11-21 21:3x narration: the sentence "모두에게 생기는 건 아니에요" removed from beat 3 (episode.json, episode_variantB.json). Reason: owner instruction (cut it). Rule from now on (lexicon/rubric note): no blanket "not everyone gets this" disclaimers; the hedge stays in the verbs ("수도 있어요", "휠 수 있다", "추정돼요"). facts_gate still forbids inevitability wording.
+- 2026-11-21 narration lexicon (review 16 item 8): 하중 -> 하-중, 눌린 -> 눌-린 (layout/narration.py LEXICON; the recogniser heard 화중 / 물린). Tried first respelling per coordinator; result recorded below after the WER re-run.

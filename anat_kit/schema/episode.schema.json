@@ -10,7 +10,8 @@
   "layout",
   "render",
   "beats",
-  "claims"
+  "claims",
+  "shots"
  ],
  "properties": {
   "id": {
@@ -68,6 +69,7 @@
       "enum": [
        "push_in",
        "pull_back",
+       "orbit",
        "orbit_push",
        "hold",
        "follow"
@@ -118,13 +120,27 @@
      "kind": {
       "enum": [
        "pill",
-       "arrow_load",
+       "callout",
        "angle_arc",
-       "bracket"
+       "bracket",
+       "gap",
+       "plumb",
+       "legend",
+       "note",
+       "inset",
+       "arrow_load"
       ]
      },
      "anchor": {
       "type": "string"
+     },
+     "surface": {
+      "type": "string",
+      "minLength": 1
+     },
+     "context_surfaces": {
+      "type": "object",
+      "additionalProperties": {"type": "string", "minLength": 1}
      }
     }
    }
@@ -141,22 +157,33 @@
     ]
    }
   },
-  "credits": {
-   "type": "object",
-   "required": [
-    "lines"
-   ],
-   "properties": {
-    "lines": {
-     "type": "array",
-     "items": {
-      "type": "string"
+  "credits": false,
+  "shots": {
+   "type": "array",
+   "minItems": 3,
+   "items": {
+    "type": "object",
+    "required": [
+     "kind",
+     "f0",
+     "f1"
+    ],
+    "properties": {
+     "kind": {
+      "enum": [
+       "person",
+       "dissolve",
+       "anatomy"
+      ]
      },
-     "description": "arbitrary lines, final text comes from review/rights_dossier.md; one licence per asset, never a combined CC BY-SA"
-    },
-    "last_s": {
-     "type": "number",
-     "minimum": 1.0
+     "f0": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "f1": {
+      "type": "integer",
+      "minimum": 1
+     }
     }
    }
   }

@@ -1,43 +1,516 @@
-#!/usr/bin/env python3
-"""One command per draft/final:  python anat_kit/run.py EPISODE_DIR TAG [--draft|--final|--final-fast] [--from STAGE] [--prev PREV_TAG]
-Stages: build -> render -> labelpos -> labels -> compose -> sfx -> assemble -> sheet -> gates.
-Outputs in EPISODE_DIR: frames_<TAG>_raw/, frames_<TAG>/, <TAG>.mp4, sheet_<TAG>.png, gates/<TAG>_gates.json.
-Needs episode.json (anat_kit/schema/episode.schema.json), build.py (stage C) and the region pack blend (solids.py output)."""
-import sys, os, subprocess, json, time, shutil
-KIT = os.path.dirname(os.path.abspath(__file__)); E = os.path.abspath(sys.argv[1]); TAG = sys.argv[2]
-mode = [a for a in sys.argv[3:] if a.startswith('--') and a not in ('--from', '--prev')]; mode = mode[0] if mode else '--draft'
-start = sys.argv[sys.argv.index('--from') + 1] if '--from' in sys.argv else 'build'
-B = '/Applications/Blender.app/Contents/MacOS/Blender'; PY = '/Users/isaac/projects/verdict-kr/work/.venv/bin/python'; PYSCI = '/Users/isaac/projects/verdict-kr/work/research/tts_bakeoff/venvs/melo/bin/python'
-STAGES = ['build', 'render', 'labelpos', 'labels', 'compose', 'sfx', 'narration', 'assemble', 'sheet', 'gates']   # gates also run provenance_gate.py and credit_ui_check.py
-def sh(cmd, **kw):
-    t = time.time(); r = subprocess.run(cmd, cwd=E, **kw); print('  %.0fs' % (time.time() - t), ' '.join(map(str, cmd))[:110], flush=True); return r
-def ep_has_narration(): return bool(json.load(open(E + '/episode.json')).get('narration'))
-def go(s): return STAGES.index(s) >= STAGES.index(start)
-raw, fin = f'frames_{TAG}_raw', f'frames_{TAG}'
-if go('build'): sh([B, '-b', 'neck_solids.blend', '-P', 'build.py'], stdout=open(f'build_{TAG}.log', 'w'), stderr=subprocess.STDOUT)
-if go('render'):
-    while subprocess.run(['pgrep', '-x', 'Blender'], capture_output=True).stdout.strip(): print('another Blender job is running; waiting', flush=True); time.sleep(20)
-    shutil.rmtree(raw, ignore_errors=True); os.makedirs(raw)
-    sh([B, '-b', 'neck.blend', '-P', KIT + '/blender/rset.py', '-a', '--', f'//{raw}/f_', mode], stdout=open(f'render_{TAG}.log', 'w'), stderr=subprocess.STDOUT)
-if go('labelpos'): sh([B, '-b', 'neck.blend', '-P', KIT + '/blender/labelpos.py', '--', E], stdout=subprocess.DEVNULL)
-if go('labels'): sh([PY, '-I', KIT + '/layout/labels2d.py', E, raw, fin], stdout=subprocess.DEVNULL)
-if go('compose'): sh([PY, KIT + '/layout/compose.py', E], stdout=subprocess.DEVNULL)
-if go('sfx'): sh([PY, KIT + '/layout/sfx_earshot.py', E], stdout=subprocess.DEVNULL)   # ALL sound from earshot (numpy sfx.py retired)
-if go('narration') and ep_has_narration(): sh([PYSCI.replace('melo', 'mlx'), KIT + '/layout/narration.py', E], stdout=open('narration.log', 'w'), stderr=subprocess.STDOUT)   # Qwen3-TTS Sohee + SFX ducking
-if go('assemble'): sh([PY, KIT + '/layout/assemble.py', E, f'{fin}/f_%04d.png', f'{TAG}.mp4'])
-if go('sheet'): sh(['ffmpeg', '-v', 'error', '-y', '-i', f'{TAG}.mp4', '-vf', 'fps=0.5,scale=216:384,tile=11x2', '-frames:v', '1', '-update', '1', f'sheet_{TAG}.png'])
-if go('gates'):
-    os.makedirs(E + '/gates', exist_ok=True)
-    r = sh([PY, KIT + '/gates/video_gates.py', f'{TAG}.mp4', fin, E + '/gates/layout.json'] + (['--draft'] if mode == '--draft' else []), stdout=open(f'gates/{TAG}_gates.json', 'w'), stderr=subprocess.DEVNULL)
-    print('video_gates exit', r.returncode)
-    sh([B, '-b', 'neck.blend', '-P', KIT + '/gates/provenance_gate.py', '--', f'gates/{TAG}_provenance.json'], stdout=subprocess.DEVNULL)
-    sh([PY, KIT + '/gates/facts_gate.py', E], stdout=open(f'gates/{TAG}_facts.json', 'w'))
-    m = sh([PY, KIT + '/gates/defects_meta.py'], stdout=open(f'gates/{TAG}_defects_meta.json', 'w')); print('defects_meta exit', m.returncode)   # the build fails if a defect class lacks enforcement or a failing fixture
-    c = sh([PY, KIT + '/gates/checks.py', 'all', E, TAG], stdout=open(f'gates/{TAG}_checks.json', 'w')); print('checks exit', c.returncode)
-    sh([B, '-b', 'neck.blend', '-P', KIT + '/gates/penetration_gate.py', '--', f'gates/{TAG}_penetration.json'], stdout=subprocess.DEVNULL)
-    au = sh([PY, KIT + '/gates/audio_gate.py', E, f'{TAG}.mp4'], stdout=open(f'gates/{TAG}_audio.json', 'w')); print('audio exit', au.returncode)
-    if ep_has_narration(): nr = sh([PY, KIT + '/gates/narration_gate.py', E], stdout=open(f'gates/{TAG}_narration.json', 'w')); print('narration exit', nr.returncode)
-    sh([PY, KIT + '/layout/make_description.py', E], stdout=subprocess.DEVNULL); dg = sh([PY, KIT + '/gates/description_gate.py', E], stdout=open(f'gates/{TAG}_description.json', 'w')); print('description exit', dg.returncode)
-    r2 = sh([PY, KIT + '/gates/credit_ui_check.py', f'{TAG}.mp4', E, f'gates/{TAG}_credit_ui.png'], stdout=open(f'gates/{TAG}_credit_ui.json', 'w')); print('credit_ui exit', r2.returncode)
-    prev = [sys.argv[sys.argv.index('--prev') + 1]] if '--prev' in sys.argv else []   # previous draft tag: changed-beat and claimed-fix checks
-    dc = sh([PY, KIT + '/gates/draft_checks.py', E, TAG] + prev + ['--blend', 'neck.blend'], stdout=subprocess.DEVNULL); print('draft_checks exit', dc.returncode, '(gates/%s_media.json)' % TAG)
+"""Build, preflight, render and review a local episode. See RUNBOOK.md."""
+
+import argparse
+import fcntl
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+KIT = Path(__file__).resolve().parent
+sys.path.insert(0, str(KIT / "gates"))
+from PIL import Image
+from thresholds import T
+import checks
+import media_checks
+import shot_checks
+import playback
+
+BLENDER = os.environ.get("BLENDER", "/Applications/Blender.app/Contents/MacOS/Blender")
+PY = sys.executable
+TTS = os.environ.get(
+    "ANAT_TTS_PY",
+    "/Users/isaac/projects/verdict-kr/work/research/tts_bakeoff/venvs/mlx/bin/python",
+)
+STAGES = [
+    "build",
+    "render",
+    "labelpos",
+    "labels",
+    "compose",
+    "sfx",
+    "narration",
+    "assemble",
+    "sheet",
+    "gates",
+]
+
+
+def read(path):
+    return json.loads(Path(path).read_text())
+
+
+def save(path, data):
+    Path(path).write_text(json.dumps(data, ensure_ascii=False, indent=1))
+
+
+def stamp(paths):
+    digest = hashlib.sha256()
+    for path in paths:
+        with path.open("rb") as stream:
+            while block := stream.read(1 << 20):
+                digest.update(block)
+    return digest.hexdigest()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("episode", type=Path)
+    parser.add_argument("tag")
+    mode = parser.add_mutually_exclusive_group()
+    for flag in ("preflight", "draft", "final", "final-fast"):
+        mode.add_argument("--" + flag, dest="mode", action="store_const", const=flag)
+    parser.set_defaults(mode="draft")
+    parser.add_argument("--from", dest="start", choices=STAGES, default="build")
+    parser.add_argument("--prev")
+    parser.add_argument(
+        "--confirmed",
+        help="owner-confirmed passing draft tag for a high-resolution render",
+    )
+    args = parser.parse_args()
+    E = args.episode.resolve()
+    os.chdir(E)
+    lock = (E / ".runner.lock").open("a")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        parser.error("another render or review is running in this episode directory")
+    env = dict(os.environ, ANAT_KIT=str(KIT), ANAT_EPISODE=str(E))
+    tag = args.tag
+    if not re.fullmatch(r"[\w-]+", tag):
+        parser.error("invalid tag")
+    gates = E / "gates"
+    gates.mkdir(exist_ok=True)
+    ep = read("episode.json")
+    frames = shot_checks.keyframes(ep)
+    n = round(ep["duration"] * ep["fps"])
+    pre = args.mode == "preflight"
+    draft = args.mode == "draft"
+    scene = E / ep.get("scene", "neck.blend")
+    script = E / ep.get("build", "build.py")
+    movie = E / (tag + ".mp4")
+    raw = E / ("frames_" + tag + "_raw")
+    labels = E / ("frames_" + tag)
+    errors = []
+
+    def stage(s):
+        return STAGES.index(s) >= STAGES.index(args.start)
+
+    def run(cmd, log=None):
+        cmd = [str(x) for x in cmd]
+        start = time.monotonic()
+        if log:
+            with open(log, "w") as stream:
+                res = subprocess.run(
+                    cmd, env=env, stdout=stream, stderr=subprocess.STDOUT
+                )
+        else:
+            res = subprocess.run(cmd, env=env)
+        print(
+            f"{time.monotonic() - start:.1f}s {Path(cmd[0]).name} {log or ''}",
+            flush=True,
+        )
+        if res.returncode:
+            raise RuntimeError(
+                f"{' '.join(cmd[:7])} exited {res.returncode}; see {log}"
+            )
+
+    def blender(blend, py, *extra):
+        return [BLENDER, "-b", blend, "--python-exit-code", "1", "-P", py, *extra]
+
+    def gate(name, cmd, emitted=False):
+        output = gates / f"{tag}_{name}.json"
+        try:
+            if emitted:
+                output.unlink(missing_ok=True)
+                run(cmd + (["--", output]), gates / f"{tag}_{name}.log")
+            else:
+                run(cmd, output)
+            data = read(output)
+            if data.get("ok", data.get("pass")) is not True:
+                errors.append(name)
+        except (OSError, ValueError, RuntimeError) as ex:
+            errors.append(f"{name}: {ex}")
+
+    def review(extra):
+        result = subprocess.run(
+            [PY, KIT / "gates/review_gate.py", E, tag, *extra], env=env
+        )
+        if result.returncode:
+            errors.append("Opus review (see review JSON)")
+
+    def signature():
+        sources = [
+            E / name
+            for name in (
+                "episode.json",
+                "SOURCES.md",
+                "ABOUT_BLOCK.txt",
+                "assets.json",
+                "scene_dump.json",
+                "pose_dump.json",
+            )
+        ]
+        settings = [
+            KIT / name
+            for name in (
+                "blender/rset.py",
+                "gates/thresholds.json",
+                "defects.yaml",
+                "rubric.md",
+            )
+        ]
+        if (E / "bp3d_provenance.json").is_file():
+            sources.append(E / "bp3d_provenance.json")
+        return stamp([*sources, script, scene, *settings])
+
+    if not draft and not pre:
+        if not args.confirmed:
+            parser.error("high resolution requires --confirmed PASSING_DRAFT_TAG")
+        approved = read(gates / f"{args.confirmed}_submission.json")
+        if (
+            not approved["pass"]
+            or approved["signature"] != signature()
+            or approved["movie_sha256"] != stamp([E / (args.confirmed + ".mp4")])
+        ):
+            parser.error("confirmed draft or its inputs changed")
+        playback_file = E / "playback.json"
+        if not playback_file.is_file() or not playback.checked(
+            read(playback_file), approved["movie_sha256"]
+        ):
+            parser.error(
+                "record the owner listener, phone, listened=true and confirmed movie_sha256 in playback.json"
+            )
+    if not pre and movie.exists() and stage("assemble"):
+        parser.error("this movie exists; use a new draft tag")
+    prefile = gates / "preflight.json"
+    if not pre and (
+        not prefile.is_file()
+        or not read(prefile)["pass"]
+        or read(prefile)["signature"] != signature()
+    ):
+        parser.error("run --preflight on these scene and episode inputs first")
+    if pre:
+        # Invalidate previous approval even if the rebuild fails partway.
+        save(prefile, {"pass": False})
+        base = ep.get("base_blend", "neck_solids.blend")
+        if base:
+            cmd = blender(base, script)
+        else:
+            cmd = [
+                BLENDER,
+                "-b",
+                "--factory-startup",
+                "--python-exit-code",
+                "1",
+                "-P",
+                script,
+            ]
+        run(cmd, E / f"build_{tag}.log")
+        if not scene.is_file():
+            raise ValueError(f"build did not produce {scene}")
+    if draft:
+        if not re.fullmatch(r"draft0[1-5]", tag):
+            parser.error("submit measured movies as draft01 through draft05")
+        number = int(tag[5:])
+        if number > 1:
+            previous = f"draft{number - 1:02d}"
+            if args.prev != previous or not (E / (previous + ".mp4")).is_file():
+                parser.error(f"submit {previous} first and supply --prev {previous}")
+    render_receipt = gates / f"{tag}_render.json"
+    assembly_receipt = gates / f"{tag}_assembly.json"
+    input_signature = signature()
+    if not pre and not stage("render"):
+        render_data = read(render_receipt) if render_receipt.is_file() else {}
+        if (render_data.get("signature"), render_data.get("mode")) != (
+            input_signature,
+            args.mode,
+        ):
+            parser.error(
+                "the existing render belongs to different or unverified inputs"
+            )
+    if not pre and not stage("assemble"):
+        assembly_data = read(assembly_receipt) if assembly_receipt.is_file() else {}
+        if (
+            assembly_data.get("signature") != input_signature
+            or not movie.is_file()
+            or assembly_data.get("movie_sha256") != stamp([movie])
+        ):
+            parser.error("the assembled movie or its inputs changed before review")
+    if pre or stage("render"):
+        if raw.exists() and any(raw.iterdir()):
+            parser.error(f"use a new tag, existing raw frames in {raw}")
+        raw.mkdir(exist_ok=True)
+        start = time.monotonic()
+        selection = ["-f", ",".join(map(str, frames))] if pre else ["-a"]
+        run(
+            blender(
+                scene,
+                KIT / "blender/rset.py",
+                "-o",
+                raw / "f_",
+                *selection,
+                "--",
+                "unused",
+                "--" + ("draft" if pre else args.mode),
+            ),
+            E / f"render_{tag}.log",
+        )
+        elapsed = time.monotonic() - start
+        save(
+            render_receipt,
+            {
+                "seconds": round(elapsed, 2),
+                "frames": len(frames) if pre else n,
+                "mode": args.mode,
+                "signature": input_signature,
+            },
+        )
+    if (
+        not pre
+        and draft
+        and read(gates / f"{tag}_render.json")["seconds"] > T["draft_render_max_s"]
+    ):
+        errors.append("draft render exceeded 300 seconds")
+    expected = frames if pre else range(n)
+    if {p.name for p in raw.glob("f_*.png")} != {f"f_{f:04d}.png" for f in expected}:
+        raise ValueError("raw frames differ from required frame set")
+    if ep.get("procedure") == "molar_sectioning" and not ep.get(
+        "geometry_gates", {}
+    ).get("disjoint"):
+        raise ValueError(
+            "sectioning requires an every-frame tool/nerve intersection check"
+        )
+    if ep.get("geometry_gates"):
+        spec = gates / f"{tag}_geometry_spec.json"
+        geom = gates / f"{tag}_geometry.json"
+        save(spec, ep["geometry_gates"])
+        geom.unlink(missing_ok=True)
+        run(
+            blender(scene, KIT / "gates/geo_gate.py", "--", spec, geom),
+            gates / f"{tag}_geometry.log",
+        )
+        if read(geom).get("pass") is not True:
+            errors.append("geometry")
+    schedule = gates / f"{tag}_frames.json"
+    save(schedule, list(expected))
+    if pre or stage("labelpos"):
+        run(
+            blender(
+                scene,
+                KIT / "blender/labelpos.py",
+                "--",
+                E,
+                *([schedule] if pre else []),
+            ),
+            gates / f"{tag}_projection.log",
+        )
+    if pre or stage("labels"):
+        run([PY, "-I", KIT / "layout/labels2d.py", E, raw, labels])
+    if pre or stage("compose"):
+        run([PY, KIT / "layout/compose.py", E])
+    run([PY, KIT / "layout/make_description.py", E])
+    gate("description", [PY, KIT / "gates/description_gate.py", E])
+    gate("facts", [PY, KIT / "gates/facts_gate.py", E])
+    gate("defects_meta", [PY, KIT / "gates/defects_meta.py"])
+    gate("provenance", blender(scene, KIT / "gates/provenance_gate.py"), emitted=True)
+    gate("penetration", blender(scene, KIT / "gates/penetration_gate.py"), emitted=True)
+    measured = gates / f"{tag}_shot_evidence.json"
+    run(
+        blender(
+            scene,
+            KIT / "blender/shot_evidence.py",
+            "--",
+            E / "episode.json",
+            schedule,
+            measured,
+        ),
+        gates / f"{tag}_evidence.log",
+    )
+    visual = shot_checks.inspect(ep, expected, read(measured), raw)
+    save(gates / f"{tag}_shots.json", visual)
+    if not visual["ok"]:
+        errors.append("shot visibility / landmarks / transition")
+    if pre:
+        stills = gates / (tag + "_stills")
+        stills.mkdir(exist_ok=True)
+        layout = ep["layout"]
+        for f in frames:
+            base = Image.open("comp/base.png").convert("RGBA")
+            bg = Image.open("comp/band_bg.png").convert("RGBA")
+            fg = Image.open(labels / f"f_{f:04d}.png").convert("RGBA")
+            bg.alpha_composite(fg.resize(bg.size, Image.Resampling.LANCZOS))
+            base.alpha_composite(bg, (0, layout["band_y"]))
+            beat = next(
+                i
+                for i, b in enumerate(ep["beats"])
+                if round(b["t0"] * ep["fps"]) <= f < round(b["t1"] * ep["fps"])
+            )
+            base.alpha_composite(Image.open(f"comp/cap_{beat}.png").convert("RGBA"))
+            base.convert("RGB").resize((540, 960), Image.Resampling.LANCZOS).save(
+                stills / f"f_{f:04d}.jpg", quality=90
+            )
+        tests = {
+            fn.__name__: fn(ep)
+            for fn in (
+                checks.no_kg_on_screen,
+                checks.text_size,
+                checks.labels_anchored,
+                checks.label_beat_alignment,
+                checks.labels_clear_of_dots,
+                checks.layout_uses_height,
+                media_checks.on_screen_wording,
+                media_checks.caption_evidence,
+                media_checks.caption_reading_speed,
+            )
+        }
+        tests["opening_event"] = checks.opening_event(raw)
+        tests["subject_size"] = checks.subject_size(
+            raw, step=1, allow=ep.get("subject_size_allow", [])
+        )
+        tests["no_speckle"] = media_checks.speckle_frames(raw, frames)
+        if ep.get("payoff_frames"):
+            tests["figure_reads_human"] = media_checks.figure_reads_human(
+                labels, ep["payoff_frames"]
+            )
+        tests["establishing_person"] = checks.establishing_person(
+            read("scene_dump.json")
+        )
+        tests["leaders_cross"] = checks.leaders_cross(ep, read("label_pos.json"))
+        tests["safe_area"] = (
+            all(
+                x0 >= 16 and y0 >= 180 and x1 <= 1064 and y1 <= 1500
+                for x0, y0, x1, y1 in read("comp/text_boxes.json")
+            ),
+            {},
+        )
+        poses, scene_values = read("pose_dump.json"), read("scene_dump.json")
+        tests.update(checks.scene_timing(ep, poses, scene_values))
+        tests["caption_truth"] = checks.caption_truth(
+            ep, poses, scene_values, read("label_pos.json")
+        )
+        save(gates / f"{tag}_stills_checks.json", tests)
+        errors.extend(k for k, v in tests.items() if not v[0])
+        review(["--stills", str(stills), "--draft"])
+        if signature() != input_signature:
+            errors.append("scene or episode inputs changed during preflight")
+        save(
+            prefile,
+            dict(
+                tag=tag,
+                signature=input_signature,
+                errors=errors,
+                **{"pass": not errors},
+            ),
+        )
+    else:
+        if draft and stage("sfx"):
+            run([PY, KIT / "layout/sfx_earshot.py", E])
+        if not ep.get("narration"):
+            errors.append("missing Sohee narration")
+        elif draft and stage("narration"):
+            keep_stem = [] if stage("sfx") else ["--keep-sfx"]
+            run(
+                [TTS, KIT / "layout/narration.py", E, *keep_stem],
+                E / f"narration_{tag}.log",
+            )
+        if stage("assemble"):
+            pending = E / f".{tag}.assembling.mp4"
+            run(
+                [PY, KIT / "layout/assemble.py", E, labels / "f_%04d.png", pending]
+                + (
+                    ["--draft"]
+                    if draft
+                    else ["--audio-from", E / (args.confirmed + ".mp4")]
+                )
+            )
+            save(
+                assembly_receipt,
+                {"signature": input_signature, "movie_sha256": stamp([pending])},
+            )
+            pending.replace(movie)
+        if stage("sheet"):
+            run(
+                [
+                    "ffmpeg",
+                    "-v",
+                    "error",
+                    "-y",
+                    "-i",
+                    movie,
+                    "-vf",
+                    "fps=0.5,scale=216:384,tile=11x2",
+                    "-frames:v",
+                    "1",
+                    E / f"sheet_{tag}.png",
+                ]
+            )
+        layout = gates / "layout.json"
+        if not layout.exists():
+            save(
+                layout,
+                dict(
+                    read(KIT / "gates/layout_default.json"),
+                    assets_manifest="assets.json",
+                    episode_json="episode.json",
+                ),
+            )
+        gate(
+            "gates",
+            [PY, KIT / "gates/video_gates.py", movie, labels, layout]
+            + (["--draft"] if draft else []),
+        )
+        if ep.get("payoff_frames"):
+            run(
+                blender(
+                    scene, KIT / "gates/human_gate.py", "--", gates / "human_dump.json"
+                ),
+                gates / f"{tag}_human.log",
+            )
+        gate("checks", [PY, KIT / "gates/checks.py", "all", E, tag])
+        gate("audio", [PY, KIT / "gates/audio_gate.py", E, movie])
+        if ep.get("narration"):
+            gate("narration", [PY, KIT / "gates/narration_gate.py", E])
+        gate(
+            "credit_ui",
+            [
+                PY,
+                KIT / "gates/credit_ui_check.py",
+                movie,
+                E,
+                gates / f"{tag}_credit_ui.png",
+            ],
+        )
+        dc = (
+            [PY, KIT / "gates/draft_checks.py", E, tag]
+            + ([args.prev] if args.prev else [])
+            + ["--blend", scene]
+        )
+        if subprocess.run(dc, env=env).returncode:
+            errors.append("draft media checks")
+        review(["--draft"] if draft else [])
+        if signature() != input_signature:
+            errors.append("scene or episode inputs changed during review")
+        save(
+            gates / f"{tag}_submission.json",
+            {
+                "pass": not errors,
+                "errors": errors,
+                "signature": input_signature,
+                "movie_sha256": stamp([movie]),
+            },
+        )
+    print(
+        json.dumps(
+            {"tag": tag, "errors": errors, "pass": not errors}, ensure_ascii=False
+        )
+    )
+    return int(bool(errors))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

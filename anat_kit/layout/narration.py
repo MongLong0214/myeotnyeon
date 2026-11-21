@@ -7,7 +7,7 @@ import numpy as np, soundfile as sf
 from mlx_audio.tts.utils import load_model
 E = sys.argv[1]; ep = json.load(open(E + '/episode.json')); A = E + '/audio'
 STYLE = "Warm, clear, brisk documentary narration. Natural Korean, steady, not dramatic."
-LEXICON = {'C자': '씨짜', 'S자': '에스짜'}   # pronunciation lexicon (owner): spoken forms for the TTS input; on-screen text keeps the written form
+LEXICON = {'C자': '씨짜', 'S자': '에스짜', '하중': '하-중', '눌린': '눌-린'}
 def spoken(t):
     for a, b in LEXICON.items(): t = t.replace(a, b)
     return t
@@ -28,7 +28,10 @@ m = load_model('mlx-community/Qwen3-TTS-12Hz-1.7B-CustomVoice-6bit'); m.generate
 if not os.path.exists(A + '/sfx_only.wav') or '--keep-sfx' not in sys.argv: shutil.copyfile(A + '/sfx.wav', A + '/sfx_only.wav')
 sfx, ssr = sf.read(A + '/sfx_only.wav', dtype='float32', always_2d=True); sfx = sfx.mean(1); voice = np.zeros(len(sfx), np.float32); info = []
 for k, ln in enumerate(ep['narration']):
-    b = ep['beats'][ln['beat']]; ln = dict(ln, text=spoken(ln['text'])); n = syl(ln['text']); slot = (b['t1'] - b['t0']) - 0.3
+    b = ep['beats'][ln['beat']]; ln = dict(ln, text=spoken(ln['text'])); n = syl(ln['text'])
+    start = b['t0'] + 0.15 + ln.get('dt', 0.0)
+    slot = b['t1'] - start - 0.15
+    if start < b['t0'] or slot <= 0: raise ValueError(f'invalid speech offset for beat {ln["beat"]}')
     for attempt in range(4):   # a take that needs more than 1.45x tempo is re-synthesised with a faster instruction (memory: never stretch past 1.4x)
         rs = list(m.generate_custom_voice(text=ln['text'], speaker='sohee', language='Korean', instruct=STYLE if attempt == 0 else STYLE + ' Speak quickly and briskly, about 7 syllables per second.')); sr = rs[0].sample_rate
         x = np.concatenate([np.asarray(np.array(r.audio), np.float32).reshape(-1) for r in rs]); x = squeeze(trim(x, sr), sr)
@@ -37,11 +40,11 @@ for k, ln in enumerate(ep['narration']):
     f = min(1.45, max(0.95, f)); f = min(1.45, max(f, (len(x) / sr) / slot))
     tmp = f'{A}/_n{k}.wav'; sf.write(tmp, x, sr); out = f'{A}/narr_{k}.wav'
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', tmp, '-af', f'atempo={f:.4f},aresample={ssr}', out], check=True); y, _ = sf.read(out, dtype='float32'); y = y.reshape(-1)
-    s0 = int((b['t0'] + 0.15) * ssr); e0 = min(len(voice), s0 + len(y)); voice[s0:e0] = y[:e0 - s0]
+    s0 = int(start * ssr); e0 = min(len(voice), s0 + len(y)); voice[s0:e0] = y[:e0 - s0]
     info.append({'line': k, 'beat': ln['beat'], 'text': ln['text'], 'start': s0 / ssr, 'end': e0 / ssr, 'syll': n, 'rate': round(n / (len(y) / ssr), 2), 'atempo': round(f, 3), 'file': f'narr_{k}.wav'})
     print(info[-1], flush=True)
 json.dump(info, open(A + '/narration.json', 'w'), ensure_ascii=False, indent=1)
-w = int(ssr * 0.02); env = np.sqrt(np.convolve(voice ** 2, np.ones(w) / w, 'same')); g = (env > 0.01).astype(np.float32); g = np.convolve(g, np.ones(int(ssr * .25)) / int(ssr * .25), 'same')   # duck: voice present -> SFX -8 dB
-mix = sfx * (1 - 0.6 * np.clip(g, 0, 1)) + voice * 1.2; mix = np.tanh(1.0 * mix) / np.tanh(1.0) * 0.85
+w = int(ssr * 0.02); env = np.sqrt(np.convolve(voice ** 2, np.ones(w) / w, 'same')); g = (env > 0.01).astype(np.float32); g = np.convolve(g, np.ones(int(ssr * .25)) / int(ssr * .25), 'same')   # duck: voice present -> SFX -16 dB (owner round 13: SFX masked the speech at 4-5.5 s, 12.5-14 s, 25-27 s)
+mix = sfx * (1 - 0.84 * np.clip(g, 0, 1)) + voice * 1.2; mix = np.tanh(1.5 * mix) / np.tanh(1.5) * 0.96
 sf.write(A + '/sfx.wav', mix.astype(np.float32), ssr); print('narration mixed', len(info), 'lines')
-sf.write(A + '/sfx_ducked.wav', (sfx * (1 - 0.6 * np.clip(g, 0, 1))).astype(np.float32), ssr)   # stem for gates/media_checks.narration_snr
+sf.write(A + '/sfx_ducked.wav', (sfx * (1 - 0.84 * np.clip(g, 0, 1))).astype(np.float32), ssr)   # stem for gates/media_checks.narration_snr

@@ -16,7 +16,7 @@ Box coordinates are band px of the full-resolution band (1080 wide); frames of a
   narration_snr          speech-to-SFX ratio per window, 300 Hz-4 kHz, while narration is active (draft19 masking)
   on_screen_wording      no jargon / source qualifiers on screen; no label that repeats its caption
 """
-import os, sys, json, glob, subprocess
+import os, sys, json, glob, re, subprocess
 import numpy as np
 from PIL import Image
 from scipy import ndimage as ndi
@@ -113,6 +113,12 @@ def no_speckle(frame):
     s = float((np.abs(g - ndi.median_filter(g, 3)) / (ndi.uniform_filter(g, 5) + 8))[tr].mean())
     return s <= c['max_rel_residual'], {'rel_residual': round(s, 3), 'translucent_px': int(tr.sum()), 'max_rel_residual': c['max_rel_residual']}
 
+def speckle_frames(raw, frames):
+    samples = [(frame, no_speckle(fpath(raw, frame))) for frame in frames]
+    failures = [frame for frame, (ok, _) in samples if not ok]
+    worst = max((detail.get('rel_residual', 0) for _, (_, detail) in samples), default=0)
+    return bool(samples) and not failures, {'worst': worst, 'failing_frames': failures[:12]}
+
 def figure_reads_human(frames_dir, frames):
     c = M['figure_reads_human']; res, ok = [], True
     for f in frames:
@@ -122,9 +128,19 @@ def figure_reads_human(frames_dir, frames):
         res.append({'f': f, 'height': round(float(h), 3), 'luma': round(lum, 1), 'ok': bool(good)})
     return ok, {'frames': res, 'min_height': c['min_height'], 'min_luma': c['min_luma']}
 
-def establishing_shot(raw_dir, fps=30):
+def establishing_shot(raw_dir, fps=30, person=None):
     """Frames from 0 in order (every frame or a fixed step); held = translucent-skin area >= min_area."""
     c = M['establishing_shot']; nums = [f for f in frames_in(raw_dir) if f <= fps * 4]; held = 0
+    if person is not None:
+        # Modern Astra skin is opaque. Measure the evaluated skin material,
+        # render visibility and actual occupied pixels in each required frame.
+        from thresholds import T
+        need=round(T['human']['opening_s'] * fps)
+        for f in range(need):
+            al=load(fpath(raw_dir,f),270)[...,3]/255
+            if person.get(str(f),{}).get('skin_alpha',0)<.6 or float((al>.05).mean())<c['min_area']:
+                return False, {'person_held_s':f/fps,'required_frames':need}
+        return True,{'person_held_s':need/fps,'required_frames':need}
     for f in nums:
         al = load(fpath(raw_dir, f), 270)[..., 3] / 255
         if float(((al > 0.05) & (al < 0.95)).mean()) < c['min_area']: break
@@ -197,13 +213,24 @@ def caption_reading_speed(ep):
     return not bad, {'too_fast_[beat,caption,cps]': bad, 'max_cps': c['max_cps']}
 
 def on_screen_wording(ep):
-    c = M['on_screen_wording']; bad = []
-    caps = [''.join(seg[0] if isinstance(seg, list) else str(seg) for seg in b.get('cap', [])).replace(' ', '') for b in ep.get('beats', [])]
-    items = [(l.get('id'), str(l.get('text', ''))) for l in ep.get('labels', [])] + [('note', str(n)) for n in ep.get('notes', [])]
-    for i, t in items:
-        bad += [[i, t, 'banned word ' + w] for w in c['banned'] if w in t]
-        flat = t.replace(' ', '')
-        if len(flat) >= 4 and any(flat in cp for cp in caps): bad.append([i, t, 'repeats the caption'])
+    def flat(value):
+        return ''.join(str(value).split()).casefold()
+
+    captions = [''.join(seg[0] if isinstance(seg, list) else str(seg) for seg in beat.get('cap', [])) for beat in ep.get('beats', [])]
+    items = [('note', str(note)) for note in ep.get('notes', [])]
+    for label in ep.get('labels', []):
+        items.extend((label.get('id'), str(label.get(field, ''))) for field in ('text', 'sub'))
+        items.extend((label.get('id'), str(item.get('text', ''))) for item in label.get('items', []))
+    lines = items + [('caption', cap) for cap in captions] + [('title', line) for line in ep.get('title', [])]
+    if ep.get('layout', {}).get('tags'):
+        lines.extend(('tag', beat.get('tag', '')) for beat in ep.get('beats', []))
+    banned = [(word, re.compile(r'\s*'.join(map(re.escape, word.split())), re.I)) for word in M['on_screen_wording']['banned']]
+    bad = [[key, value, 'banned word ' + word] for key, value in lines for word, pattern in banned if pattern.search(str(value))]
+    caption_text = [flat(cap) for cap in captions]
+    for key, value in items:
+        text = flat(value)
+        if len(text) >= 4 and any(text in cap for cap in caption_text):
+            bad.append([key, value, 'repeats the caption'])
     return not bad, {'violations': bad}
 
 if __name__ == '__main__':

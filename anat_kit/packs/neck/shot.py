@@ -1,5 +1,6 @@
+import os
 # one still with a free camera. usage: Blender -b neck.blend -P shot.py -- out.png frame cx cy cz dx dy dz dist [spp] [pct]
-import sys; sys.path.insert(0, '/Users/isaac/projects/verdict-kr/work/anat_kit/blender')
+import sys; sys.path.insert(0, os.path.join(os.environ['ANAT_KIT'],'blender'))
 import bpy
 from mathutils import Vector
 a = sys.argv[sys.argv.index('--') + 1:]; sc = bpy.context.scene

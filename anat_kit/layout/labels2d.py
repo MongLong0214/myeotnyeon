@@ -12,7 +12,8 @@ FONT = '/Users/isaac/projects/verdict-kr/work/branding/_src/public/fonts/Pretend
 def sstep(t): t = max(0.0, min(1.0, t)); return t * t * (3 - 2 * t)
 def scale_at(l, f):
     r = l.get('ramp', 20 if l['kind'] == 'load' else 14)
-    return sstep((f - l['f0']) / r) * (1 - sstep((f - (l['f1'] - r)) / r))
+    remaining = 1 if l.get('hold_to_end') and l['f1'] == round(ep['duration']*ep['fps'])-1 else 1 - sstep((f - (l['f1'] - r)) / r)
+    return sstep((f - l['f0']) / r) * remaining
 def pill(txt, sub, size, S):
     f1 = ImageFont.truetype(FONT, int(size * S)); f2 = ImageFont.truetype(FONT, int(size * 0.55 * S)); d0 = ImageDraw.Draw(Image.new('RGBA', (4, 4)))
     w1 = d0.textlength(txt, font=f1); w2 = d0.textlength(sub, font=f2) if sub else 0; w = int(max(w1, w2) + 44 * S); h = int((size * 1.45 + (size * 0.7 if sub else 0)) * S)
@@ -38,7 +39,7 @@ for fn in sorted(os.listdir(raw)):
     for l in act:
         k = scale_at(l, f); kind = l['kind']; size = l.get('size', 54)
         if kind == 'inset':   # picture-in-picture close-up of the contact: circular magnified crop of the same frame around the anchor, amber ring, leader line
-            ax_, ay_ = ax, ay; hr = sc_(l.get('src_half', 70)); z = l.get('zoom', 2.6); R_ = int(hr * z); cx_, cy_ = sc_(l['dx']), sc_(l['dy'])
+            ax_, ay_ = pos[f][l['anchor']][0]*W, pos[f][l['anchor']][1]*H; hr = sc_(l.get('src_half', 70)); z = l.get('zoom', 2.6); R_ = int(hr * z); cx_, cy_ = sc_(l['dx']), sc_(l['dy'])
             crop = base.crop((int(ax_ - hr), int(ay_ - hr), int(ax_ + hr), int(ay_ + hr))).resize((2 * R_, 2 * R_), Image.LANCZOS)
             mk = Image.new('L', (2 * R_, 2 * R_), 0); ImageDraw.Draw(mk).ellipse([0, 0, 2 * R_ - 1, 2 * R_ - 1], fill=255); ring = Image.new('RGBA', (2 * R_, 2 * R_), (0, 0, 0, 0))
             bg_ = Image.new('RGBA', (2 * R_, 2 * R_), (14, 14, 16, 255)); bg_.alpha_composite(crop); ImageDraw.Draw(ring).ellipse([0, 0, 2 * R_ - 1, 2 * R_ - 1], outline=AMBER, width=max(3, int(sc_(6))))
@@ -56,13 +57,13 @@ for fn in sorted(os.listdir(raw)):
         if kind == 'note':
             put(pl, pill(l['text'], l.get('sub'), l.get('size', 30), S), sc_(l['dx']) + 0, sc_(l['dy']), k); continue
         ax, ay = pos[f][l['anchor']][0] * W, pos[f][l['anchor']][1] * H
-        if kind == 'load':   # arrow from the skull centre of mass to the C7 anchor (the load path), thickness ~ kg; pill beside it
+        if kind in ('load','arrow_load'):   # arrow from the skull centre of mass to the C7 anchor (the load path), thickness ~ kg; pill beside it
             import math as _m
-            x1, y1 = pos[f][l['anchor2']][0] * W, pos[f][l['anchor2']][1] * H; w = sc_(6 + l['kg'] * 1.1) * k; dx_, dy_ = x1 - ax, y1 - ay; ln_ = max(1.0, _m.hypot(dx_, dy_)); ux, uy = dx_ / ln_, dy_ / ln_; nx, ny = -uy, ux
+            x1, y1 = pos[f][l['anchor2']][0] * W, pos[f][l['anchor2']][1] * H; w = sc_(l['width_px'] if kind=='arrow_load' else 6 + l['kg'] * 1.1) * k; dx_, dy_ = x1 - ax, y1 - ay; ln_ = max(1.0, _m.hypot(dx_, dy_)); ux, uy = dx_ / ln_, dy_ / ln_; nx, ny = -uy, ux
             ex, ey = ax + dx_ * k, ay + dy_ * k; bx, by = ex - ux * w * 1.8, ey - uy * w * 1.8
             dr.polygon([(ax + nx * w / 2, ay + ny * w / 2), (ax - nx * w / 2, ay - ny * w / 2), (bx - nx * w / 2, by - ny * w / 2), (bx + nx * w / 2, by + ny * w / 2)], fill=AMBER)
             dr.polygon([(bx + nx * w * 1.6, by + ny * w * 1.6), (bx - nx * w * 1.6, by - ny * w * 1.6), (ex, ey)], fill=AMBER)
-            put(pl, pill(l['text'], l.get('sub'), size, S), min(ax, x1) - sc_(175), (ay + y1) / 2, k)
+            if kind=='load': put(pl, pill(l['text'], l.get('sub'), size, S), min(ax, x1) - sc_(175), (ay + y1) / 2, k)
         elif kind == 'plumb':   # landmarks drawn at their TRUE projected positions: the ear outline is the hull of the ghost's own ear vertices, the ear dot sits inside it,
             # the shoulder dot sits on the acromial end of the clavicle; the line joins the two dots (it is vertical only because the pose really stacks ear over shoulder). Pills hug their dots.
             pp = PLUMB[str(f)]; ex, ey = pp['ear'][0] * W, pp['ear'][1] * H; sx, sy = pp['shoulder'][0] * W, pp['shoulder'][1] * H; al = int(255 * k); r = sc_(13); wl = max(2, int(sc_(5)))

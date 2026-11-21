@@ -1,7 +1,8 @@
+import os
 # Stage B (slow, run once): remesh every bone into ONE closed solid, cut it once at the sagittal plane, build discs from the real endplates.
 # usage: Blender -b base.blend -P solids.py   -> neck_solids.blend
 import sys
-sys.path.insert(0, '/Users/isaac/projects/verdict-kr/work/anat_kit/blender')
+sys.path.insert(0, os.path.join(os.environ['ANAT_KIT'],'blender'))
 import bpy, bmesh, math, json, time, builtins
 _t0 = time.time()
 _p = builtins.print

@@ -1,20 +1,18 @@
 #!/usr/bin/env python3
-"""Automated strict review against anat_kit/rubric.md (verbatim).
-usage: python review_gate.py EPISODE_DIR TAG [--draft] [--model opus|fable|<full id>] [--mp4 PATH] [--out DIR] [--dry-run]
-
-Default grader is Opus (owner 2026-11-21: Fable is an occasional audit, once on the final of a measured episode, never in the loop).
-Material handed to the grader (all cut from the mp4 under review, never from a frames folder):
-  1 fps contact sheets, 12 full stills, the bottom of the full frame (y 1500-1920), the reviewer crops in EPISODE_DIR/items.json
-  if present, the per-frame luma-difference profile, loudness, a local whisper transcript, SOURCES.md, and episode.json (only if
-  its duration matches the file, so an older draft never gets a newer shot list).
-The grader runs `claude -p --model <m>` with the Read tool only and structured output (--json-schema); it never edits.
-Score: the gate recomputes `final` from the area scores with the rubric formula (lowest area averaged with the mean, rounded
-down to 0.5). Pass = final >= the calibrated threshold for that model (thresholds.json review_gate.<model>.pass_final) and no P0.
-The md5 of the mp4 is taken before and after; a file that changed during review voids the review (review 13: the file was
-overwritten twice while it was being reviewed).
-Writes OUT/<TAG>_review_<model>.json; exit 0 pass, 1 fail, 2 error."""
+"""Opus grades a movie or composited preflight stills against the EBS=7 rubric.
+Read-only evidence includes the reference, layout, close views and motion, audio
+measurements and class-specific dispositions. --historical omits mutable sidecars
+and review labels. Use --out outside the source episode when replaying an archive.
+Exit 0 pass, 1 editorial fail, 2 grader error.
+"""
 import sys, os, json, subprocess, re, hashlib, math, time
 import numpy as np
+from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
+import shutil
+from PIL import Image, ImageDraw
+from review_classes import MOVIE_ONLY, checklist, review_failures
+from score_scale import predict
 
 KIT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -30,6 +28,8 @@ MODE = ('a DRAFT render (reduced resolution and samples): judge noise and softne
         if '--draft' in args else 'the FINAL render: judge everything')
 MAT = f'{OUT}/review_{TAG}'; os.makedirs(MAT, exist_ok=True)
 PYW = '/Users/isaac/projects/verdict-kr/work/.venv/bin/python'
+HISTORICAL = '--historical' in args
+STILLS = opt('--stills')
 FAMILY = 'fable' if 'fable' in MODEL else ('opus' if 'opus' in MODEL else MODEL)
 cfg = T['review_gate'].get(FAMILY) or T['review_gate']['opus']
 
@@ -51,9 +51,18 @@ def grab(t, out, vf=None):
 def luma_profile():
     """Mean abs luma difference between consecutive frames of the whole file (at 1/4 size)."""
     w, h = 270, 480
-    p = subprocess.run(['ffmpeg', '-v', 'error', '-i', MP4, '-vf', f'scale={w}:{h},format=gray', '-f', 'rawvideo', '-'], capture_output=True).stdout
-    a = np.frombuffer(p, np.uint8).reshape(-1, h, w).astype(np.float32)
-    return np.abs(np.diff(a, axis=0)).mean((1, 2))
+    cmd = ['ffmpeg', '-v', 'error', '-i', MP4, '-vf', f'scale={w}:{h},format=gray', '-f', 'rawvideo', '-']
+    deltas = []
+    with subprocess.Popen(cmd, stdout=subprocess.PIPE) as pipe:
+        prev = None
+        while raw := pipe.stdout.read(w * h):
+            current = np.frombuffer(raw, np.uint8).astype(np.int16)
+            if prev is not None:
+                deltas.append(float(np.abs(current - prev).mean()))
+            prev = current
+        if pipe.wait() or not deltas:
+            raise ValueError('could not measure video motion')
+    return np.asarray(deltas)
 
 def loudness():
     r = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', MP4, '-af', 'ebur128=peak=true', '-f', 'null', '-'], capture_output=True, text=True).stderr
@@ -82,9 +91,9 @@ def build_material():
     yb = round(H * 1500 / 1920); f = round(dur * 0.9 * fps)
     files.append((grab(dur * 0.9, f'{MAT}/bottom_f{f:04d}.png', f'crop={W}:{H - yb}:0:{yb}'), f'bottom of the full frame (y 1500-1920), frame {f}'))
     it = f'{E}/items.json'   # reviewer-cited boxes from the previous round, cut from THIS mp4: claimed fixes are judged on these
-    if os.path.exists(it):
+    if not HISTORICAL and os.path.exists(it):
         by = (json.load(open(E + '/episode.json')).get('layout', {}) if os.path.exists(E + '/episode.json') else {}).get('band_y', 470); sx = W / 1080
-        for k, item in enumerate(json.load(open(it))[:8]):
+        for k, item in enumerate(json.load(open(it))):
             x0, y0, x1, y1 = item['box']; f = item['frame']
             o = grab(f / fps, f'{MAT}/item{k}_f{f:04d}.png', f'crop={int((x1-x0)*sx)}:{int((y1-y0)*sx)}:{int(x0*sx)}:{int((y0+by)*sx)},scale=iw*2:-1')
             files.append((o, f'reviewer crop "{item["id"]}" at frame {f}, band box {item["box"]}, enlarged 2x'))
@@ -102,7 +111,16 @@ def build_material():
             'loudness': loudness(), 'transcript_[start,end,text]': transcript()}
     json.dump(meas, open(f'{MAT}/measurements.json', 'w'), ensure_ascii=False, indent=1)
     ep = None
-    if os.path.exists(E + '/episode.json') and abs(json.load(open(E + '/episode.json')).get('duration', 0) - dur) < 0.2: ep = E + '/episode.json'
+    if not HISTORICAL and os.path.exists(E + '/episode.json') and abs(json.load(open(E + '/episode.json')).get('duration', 0) - dur) < 0.2: ep = E + '/episode.json'
+    # A one-second stride skips entire dissolves. Sample the band eight times/s
+    # for those short-lived defects; the static full stills retain layout context.
+    for start in range(0, math.ceil(dur), 4):
+        image = f'{MAT}/motion_{start:03d}.jpg'
+        vf = "fps=8,crop=iw:ih/2:0:ih/4,scale=240:-2,tile=8x4"
+        subprocess.run(['ffmpeg','-v','error','-y','-ss',str(start),'-i',MP4,'-t','4','-vf',vf,
+                        '-frames:v','1',image], check=True)
+        if not os.path.isfile(image): raise ValueError(f'missing motion strip at {start}s')
+        files.append((image, f'band motion strip, first frame at {start}s, 8 columns per second; black trailing cells are padding'))
     return files, meas, ep
 
 ITEM = {"type": "object", "required": ["frame", "what", "box"], "properties": {"frame": {"type": "integer"}, "what": {"type": "string"}, "box": {"type": "array", "items": {"type": "number"}}}}
@@ -115,38 +133,57 @@ SCHEMA = {"type": "object", "required": ["scores", "final", "p0", "p1", "not_che
 def rubric_final(s):
     v = [float(s[k]) for k in AREAS]; return math.floor(((min(v) + sum(v) / len(v)) / 2) * 2) / 2
 
+DISPOSITIONS = ('clear', 'absent', 'unseen', 'defects')
+SCHEMA['properties']['inspection'] = {'type':'object', 'required':list(DISPOSITIONS), 'properties': {
+    key: {'type':'array', 'items':{'type':'string'}} for key in DISPOSITIONS}}
+SCHEMA['required'].append('inspection')
+SCHEMA['properties']['final'].update(minimum=1, maximum=10, multipleOf=0.5)
+for spec in SCHEMA['properties']['scores']['properties'].values():
+    spec.update(minimum=1, maximum=10, multipleOf=0.5)
+
 def claude(prompt, schema, cwd):
     cmd = ['claude', '-p', '--model', MODEL, '--output-format', 'json', '--no-session-persistence', '--strict-mcp-config',
-           '--allowedTools', 'Read', '--add-dir', E, '--add-dir', MAT, '--json-schema', json.dumps(schema),
+           '--tools', 'Read', '--allowedTools', 'Read', '--disable-slash-commands', '--json-schema', json.dumps(schema),
            '--max-budget-usd', str(cfg.get('max_usd', 20))]
     r = subprocess.run(cmd, input=prompt, capture_output=True, text=True, timeout=cfg.get('timeout_s', 2400), cwd=cwd)
-    env = json.loads(r.stdout); body = env.get('structured_output') or env.get('result', '')
+    if r.returncode:
+        raise RuntimeError((r.stderr or r.stdout)[-1000:])
+    env = json.loads(r.stdout)
+    if env.get('is_error'): raise RuntimeError(env.get('result',env.get('subtype')))
+    body = env.get('structured_output') or env.get('result', '')
     if isinstance(body, str): body = json.loads(re.search(r'\{.*\}', body, re.S).group(0))
     return dict(body), env.get('total_cost_usd') or 0
 
 CONFIRM = {"type": "object", "required": ["items"], "properties": {"items": {"type": "array", "items": {"type": "object",
            "required": ["n", "visible", "why"], "properties": {"n": {"type": "integer"}, "visible": {"type": "boolean"}, "why": {"type": "string"}}}}}}
 
-def confirm_p0(res):
+def confirm_p0(res, run_id):
     """Calibration rule (thresholds.json review_gate.opus.confirm_p0): every P0 is re-checked on a native-resolution crop of the cited
     frame and box (plus the neighbouring frames for pops). Opus misjudged sizes and noise on downscaled stills in calibration;
     a P0 stands only if the second look confirms it. Rejected P0s are kept in p0_rejected for the builder to see."""
     W, H, nf, fps = probe(MP4); items = []
     for n, p in enumerate(res.get('p0', [])):
         f = max(0, min(nf - 1, int(p.get('frame', 0)))); b = p.get('box') or [0, 0, 1080, 880]
-        x0, y0, x1, y1 = [int(v) for v in b]; x0, y0 = max(0, x0 - 60), max(-470, y0 - 60); x1, y1 = min(1080, x1 + 60), min(1450, y1 + 60)
-        sx = W / 1080; crops = []
+        if len(b)!=4: b=[0,0,1080,880]
+        sx = W/1080
+        band_y = 470
+        if not HISTORICAL and (Path(E)/'episode.json').is_file():
+            band_y = json.loads((Path(E)/'episode.json').read_text())['layout']['band_y']
+        x0,x1=sorted((int(b[0]),int(b[2]))); y0,y1=sorted((int(b[1]),int(b[3])))
+        x0=max(0,min(W-2,int((x0-60)*sx))); x1=max(x0+2,min(W,int((x1+60)*sx)))
+        y0=max(0,min(H-2,int((y0+band_y-60)*sx))); y1=max(y0+2,min(H,int((y1+band_y+60)*sx)))
+        crops = []
         for g in ([f - 1, f, f + 1] if any(k in p['what'].lower() for k in ('pop', 'flash', 'strobe', 'single-frame', 'jump')) else [f]):
-            g = max(0, min(nf - 1, g)); o = f'{MAT}/p0_{n}_f{g:04d}.png'
-            crops.append(grab(g / fps, o, f'crop={int((x1-x0)*sx)}:{int((y1-y0)*sx)}:{int(x0*sx)}:{int((y0+470)*sx)}'))
+            g = max(0, min(nf - 1, g)); o = f'{MAT}/r{run_id}_p0_{n}_f{g:04d}.png'
+            crops.append(grab(g / fps, o, f'crop={x1-x0}:{y1-y0}:{x0}:{y0}'))
         items.append((n, p, crops))
     if not items: return res, 0
     txt = '\n'.join(f'{n}. frame {p["frame"]}: "{p["what"]}"\n   crops (native resolution, 1:1): {", ".join(c)}' for n, p, c in items)
     prompt = f"""You are checking another reviewer's P0 findings on a 3D medical short ({MODE}). For each numbered finding, open its crop(s)
 with the Read tool. They are at native resolution (1:1 pixels of the {W}x{H} file), so measure sizes here, not on downscaled sheets.
 Picture defects (geometry, noise, text size, pops, occlusion): visible=true only if the defect as described is clearly present in the crop;
-false if the crop contradicts it. A label caught mid scale-in/out fade is not 'unreadable' unless it stays small for >= 8 frames.
-Facts, wording, rights and narration findings: the crop only shows the wording; judge the claim against {E}/SOURCES.md and the
+false only if this crop disproves the finding. Keep any multi-frame, view-dependent or compound finding unless all of it is disproved. A single crop cannot disprove a motion finding. A label caught mid scale-in/out fade is not 'unreadable' unless it stays small for >= 8 frames.
+Facts, wording, rights and narration findings: the crop only shows the wording; judge the claim against {MAT}/sources.md and the
 measurements file {MAT}/measurements.json (transcript) and answer true if the finding holds there.
 {txt}
 Answer with JSON only: {{"items":[{{"n":0,"visible":true,"why":"..."}}]}}"""
@@ -160,40 +197,139 @@ Answer with JSON only: {{"items":[{{"n":0,"visible":true,"why":"..."}}]}}"""
     return res, cost
 
 def main():
-    if not os.path.exists(MP4): print(json.dumps({'error': 'no mp4 ' + MP4})); sys.exit(2)
-    h0 = md5(MP4); files, meas, ep = build_material()
-    lines = '\n'.join(f'- {p} : {what}' for p, what in files)
-    prompt = open(KIT + '/rubric.md').read() + f"""
+    if STILLS:
+        still_dir = Path(STILLS)
+        files = [(str(p.resolve()), f"composited keyframe {p.stem}") for p in sorted(still_dir.glob('f_*.jpg'))]
+        if not files: raise ValueError('no composited keyframes')
+        fingerprint = lambda original=tuple(files): hashlib.sha256(''.join(md5(p) for p, _ in original).encode()).hexdigest()
+        h0 = fingerprint()
+        # Batch timestamped full-frame thumbnails. Every original 540x960
+        # still stays in this packet for native inspection at a suspect frame.
+        detail = Path(MAT)/'detail'
+        detail.mkdir(exist_ok=True)
+        native = list(files)
+        for source,_ in native:
+            shutil.copyfile(source,detail/Path(source).name)
+        files = []
+        for i in range(0,len(native),6):
+            batch=native[i:i+6]
+            page=Image.new('RGB',(960,592*math.ceil(len(batch)/3)),(18,18,18))
+            draw=ImageDraw.Draw(page)
+            for n,(source,_) in enumerate(batch):
+                with Image.open(source) as im:
+                    im.thumbnail((320,568))
+                    x,y=n%3*320,n//3*592
+                    page.paste(im,(x,y+22))
+                draw.text((x+4,y+2),Path(source).stem,fill='white')
+            path=Path(MAT)/f'keyframes_{i:03d}.jpg'
+            page.save(path,quality=90)
+            files.append((str(path),'labelled full-frame keyframes; native stills are at detail/f_FRAME.jpg'))
+        ep = None if HISTORICAL else f'{E}/episode.json'
+        mode = 'draft-resolution still preflight; assess picture, text and shot order. Audio and intervening frames are tested on the movie.'
+    else:
+        fingerprint = lambda: md5(MP4)
+        h0 = fingerprint()
+        files, meas, ep = build_material()
+        mode = f"{MODE}. {meas['frames']} frames at {meas['fps']} fps. Read measurements.json for luma, loudness and speech recognition."
+    if HISTORICAL and STILLS:
+        mode = 'Partial archived native anatomy-band stills only. Score the visible anatomy and event. The original title, layout, later sequence and soundtrack are unavailable.'
+    # Only hand the grader the evidence for this cut. Archived source notes,
+    # episode files and filenames can disclose later fixes and review labels.
+    reference = Path(os.environ.get('ANAT_SHARED_KIT','/Users/isaac/projects/verdict-kr/work/anat_kit')) / 'refs/sheet.png'
+    with Image.open(reference) as im:
+        im.thumbnail((1500,1500)); im.convert('RGB').save(f'{MAT}/reference.jpg')
+    inputs = ['reference.jpg (EBS reference level 7)']
+    for path, desc in files:
+        dst = Path(MAT) / Path(path).name
+        if dst.resolve() != Path(path).resolve(): shutil.copyfile(path, dst)
+        inputs.append(f'{dst.name} — {desc}')
+    if not HISTORICAL:
+        for path, name in [(Path(E)/'SOURCES.md','sources.md'),(Path(E)/'description.txt','description.txt'),(Path(E)/'assets.json','assets.json'),(Path(E)/'bp3d_provenance.json','anatomy_objects.json'),(Path(KIT)/'ASSETS_RIGHTS.md','rights.md'),(Path(KIT)/'astra_human/SOURCES.md','character_rights.md')]:
+            if path.is_file():
+                shutil.copyfile(path,Path(MAT)/name); inputs.append(name)
+    if ep:
+        shutil.copyfile(ep,Path(MAT)/'shots.json'); inputs.append('shots.json')
+    classes = checklist(historical=HISTORICAL)
+    if not HISTORICAL:
+        # Signed-off phone playback belongs to final confirmation. A still has
+        # no sound, and an automated grader cannot perform a human listen.
+        for kind in ('provenance','facts','description','audio','narration','shots','geometry'):
+            report=Path(E)/'gates'/f'{TAG}_{kind}.json'
+            if report.is_file():
+                name=f'{kind}_checks.json'
+                shutil.copyfile(report,Path(MAT)/name)
+                inputs.append(name)
 
-## Material (open EVERY image with the Read tool before scoring; anything you did not open goes in not_checked)
-{lines}
-- measurements of this exact file (per-frame luma difference on every frame, loudness, local speech-recognition transcript): {MAT}/measurements.json
-- facts / sources: {E}/SOURCES.md
-- shot list, captions and narration script: {ep if ep else '(omitted: the episode.json on disk belongs to a different cut; read the captions from the frames)'}
-File under review: {MP4} ({meas['frames']} frames, {meas['fps']:.0f} fps, {meas['duration_s']} s), {MODE}. Coordinates: band px (1080x880, band top at y 470 of the full frame; boxes outside the band use negative or > 880 y); frame numbers are video frames.
-Answer with the JSON object only."""
+    # Encode checklist keys compactly; the result is expanded before being saved.
+    codes = {str(i): k for i,k in enumerate(classes,1)}
+    prompt = (Path(KIT)/'rubric.md').read_text() + '\n' + mode + '\nRead only these files in this directory:\n' + '\n'.join(inputs)
+    prompt += '\nThe frame labels are source frame indices. Boxes are 1080-wide band pixels. Checklist (return the numeric IDs as strings):\n'
+    prompt += '\n'.join(f"{code} {classes[key]}" for code,key in codes.items())
     open(f'{MAT}/prompt.md', 'w').write(prompt)
     if DRY: print(prompt[:3000]); sys.exit(0)
-    t0 = time.time(); runs, cost = [], 0.0
-    for k in range(int(opt('--runs', cfg.get('runs', 1)))):   # independent runs; calibration found +-0.75 run-to-run spread
+    def grade_run(run_id):
+        cost = 0.0
         try:
             r1, c1 = claude(prompt, SCHEMA, MAT); cost += c1
-            if cfg.get('confirm_p0'): r1, c2 = confirm_p0(r1); cost += c2
-            r1['final'] = rubric_final(r1['scores']); runs.append(r1)
+            if not STILLS and cfg.get('confirm_p0'): r1, c2 = confirm_p0(r1, run_id); cost += c2
+            r1['inspection'] = {state: [codes[v] for v in r1['inspection'][state]] for state in DISPOSITIONS}
+            r1['class_failures'] = review_failures(classes, r1['inspection'])
+            r1['area_floor'] = rubric_final(r1['scores'])
+            if not 1 <= r1['final'] <= 10: raise ValueError('overall outside rubric')
+            return r1, cost
         except Exception as ex:
-            runs.append({'error': 'grader call failed', 'exception': repr(ex)})
-    h1 = md5(MP4); ok = [r for r in runs if 'scores' in r and 'error' not in r]
+            return {'error': 'grader call failed', 'exception': repr(ex)}, cost
+    t0 = time.time()
+    count = int(opt('--runs', 1 if STILLS else cfg.get('runs', 1)))
+    with ThreadPoolExecutor(max_workers=min(2, count)) as pool:
+        graded = list(pool.map(grade_run, range(count)))
+    runs = [result for result, _ in graded]
+    cost = sum(cost for _, cost in graded)
+    h1 = fingerprint(); ok = [r for r in runs if 'scores' in r and 'error' not in r]
     res = {'runs': runs, '_model': MODEL, '_mp4': MP4, '_md5': h0, '_seconds': round(time.time() - t0), '_cost_usd': round(cost, 3)}
     if len(ok) < len(runs): res['error'] = 'a grader run failed'
     if h1 != h0: res['error'] = f'mp4 changed during review ({h0} -> {h1}); review is void'
     if ok and 'error' not in res:
         res['scores'] = {a: round(sum(r['scores'][a] for r in ok) / len(ok), 2) for a in AREAS}
-        res['final'] = math.floor(sum(r['final'] for r in ok) / len(ok) * 2) / 2; res['run_finals'] = [r['final'] for r in ok]
+        res['run_finals'] = [r['final'] for r in ok]
+        res['raw_overall'] = sum(res['run_finals']) / len(ok)
+        res['final'] = predict(res['raw_overall'], cfg.get('fable_scale',{}) if not STILLS else {},res['scores'])
         res['p0'] = [p for r in ok for p in r.get('p0', [])]; res['p1'] = [p for r in ok for p in r.get('p1', [])]
         res['p0_rejected'] = [p for r in ok for p in r.get('p0_rejected', [])]; res['threshold'] = cfg['pass_final']
-        res['pass'] = res['final'] >= cfg['pass_final'] and not res['p0']
+        res['class_failures'] = {k:v for r in ok for k,v in r['class_failures'].items()}
+        res['findings'] = [dict(priority=priority, **p) for priority in ('p0','p1') for p in res[priority]]
+        res['not_checked'] = sorted({n for r in ok for n in r['not_checked']})
+        res['area_composite'] = math.floor(sum(r['area_floor'] for r in ok)/len(ok)*2)/2
+        # Temporal, audio and human playback evidence is unavailable on sparse stills.
+        # Any observed recurrence still blocks, and the movie review checks the full list.
+        blocking = {key:state for key,state in res['class_failures'].items()
+                    if not STILLS or state=='defects' or key not in MOVIE_ONLY}
+        if STILLS:
+            # A sparse silent packet has no full-episode score. The estimated
+            # still score is feedback; the finished movie owns the numeric bar.
+            res['stage']='stills'
+            res['pass']=not res['p0'] and not blocking
+        else:
+            res['stage']='movie'
+            res['pass']=(res['final']>=cfg['pass_final'] and res['raw_overall']>=cfg['pass_final'] and not res['p0'] and not blocking
+                         and res['area_composite']>=cfg.get('min_area_composite',1))
+
     else:
         res['pass'] = False
+    if ok and 'error' not in res and not STILLS:
+        from close_review import attach, cached_audit
+        try:
+            close=cached_audit(Path(MP4),Path(OUT)/('close_'+h0),MODEL)
+            attach(res,close)
+            from severity import rank_review
+            band_y=470 if HISTORICAL else json.loads((Path(E)/'episode.json').read_text())['layout']['band_y']
+            rank_review(Path(MP4),Path(OUT)/('severity_'+h0),res,band_y)
+            from transients import apply as check_transients
+            check_transients(Path(MP4),res,band_y)
+            if fingerprint()!=h0: raise ValueError('movie changed during review')
+        except Exception as exc:
+            res.update(error=f'visual review failed: {exc}', **{'pass':False})
+    res['_seconds']=round(time.time()-t0)
     out = f'{OUT}/{TAG}_review_{FAMILY}.json'
     json.dump(res, open(out, 'w'), ensure_ascii=False, indent=1)
     print(json.dumps({k: res.get(k) for k in ['final', 'run_finals', 'threshold', 'pass', 'scores', 'error', '_cost_usd', '_seconds']}, ensure_ascii=False))

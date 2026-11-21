@@ -1,6 +1,9 @@
 """anat_kit Blender library: materials, ghosting, animation helpers, rigs, procedural anatomy, gates-friendly placement.
 Import from a build script run inside Blender:  import sys; sys.path.insert(0, KIT + '/blender'); from kit import *
-Units: metres (Z-Anatomy scale). Every function is extracted from the wisdom-tooth episode that passed the geometry gates."""
+Units: metres. Every function is extracted from the wisdom-tooth episode that passed the geometry gates."""
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from asset_paths import asset
 import bpy, bmesh, math, os
 from mathutils import Vector, Quaternion
 from mathutils.bvhtree import BVHTree
@@ -227,7 +230,7 @@ def light_rig(target, scale=1.0, hdri=True, hdri_strength=0.14):
     w = D.worlds.new('W'); _sc().world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']
     if hdri:
         env = w.node_tree.nodes.new('ShaderNodeTexEnvironment')
-        env.image = D.images.load(KIT + '/assets/studio_small_09_2k.exr'); w.node_tree.links.new(env.outputs['Color'], bg.inputs['Color'])
+        env.image = D.images.load(asset('assets/studio_small_09_2k.exr')); w.node_tree.links.new(env.outputs['Color'], bg.inputs['Color'])
     bg.inputs['Strength'].default_value = hdri_strength
 
 def render_settings(w=1080, h=800, spp=64, blur=0.35):
@@ -259,25 +262,9 @@ def pulse(value_node, frames_peaks, base=0.0, peak=3.0, width=8):
         vkey(value_node, f - width, base); vkey(value_node, f, peak); vkey(value_node, f + width * 2, base)
 
 def import_parts(fbx_name, keep):
-    """Import a Z-Anatomy FBX (anat_kit/assets/zanatomy) keeping meshes for which keep(obj) is True; world transforms baked, transforms applied."""
-    before = set(D.objects); bpy.ops.import_scene.fbx(filepath=KIT + '/assets/zanatomy/' + fbx_name)
-    new = [o for o in D.objects if o not in before]
-    meshes = [o for o in new if o.type == 'MESH']
-    for o in meshes:
-        mw = o.matrix_world.copy(); o.parent = None; o.matrix_world = mw
-    keepnames = {o.name for o in meshes if keep(o)}
-    for o in new:
-        if o.name not in keepnames: D.objects.remove(o)
-    kept = [D.objects[n] for n in keepnames]
-    bpy.ops.object.select_all(action='DESELECT')
-    for o in kept: o.select_set(True)
-    if kept:
-        bpy.context.view_layer.objects.active = kept[0]
-        bpy.ops.object.make_single_user(object=True, obdata=True)
-        bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
-        for o in kept:
-            sel_only(o); bpy.ops.object.shade_smooth()
-    return kept
+    """Legacy entry point retained to explain the DBCLS source requirement."""
+    raise ValueError("New anatomy must come from DBCLS BodyParts3D Release 4.0. Use the region pack.")
+
 
 def frosted_bone(name):
     """The look that passed review: translucent frosted cortical shell (SSS + coat), rim kept. Key the returned ghost node (0.8 typical)."""
