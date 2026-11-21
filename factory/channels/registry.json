@@ -86,6 +86,22 @@
    "status": "experiment",
    "package_prefix": "bc",
    "package_glob": "bc*_B"
+  },
+  {
+   "key": "anatomy",
+   "name": "몸속 3D 해부도",
+   "channel_id": "UCla8gYyh62a2g8UYTxkSV1w",
+   "handle": "@momsok3dkr",
+   "language": "ko",
+   "format": "3D medical-illustration anatomy Shorts",
+   "publish_slots_kst": [
+    "09:00"
+   ],
+   "slot_note": "first upload scheduled 19:00 KST by owner request; regular slot 09:00 KST",
+   "uploads_per_day": 1,
+   "status": "experiment",
+   "package_prefix": "anat",
+   "package_glob": "anat*_B"
   }
  ]
 }
