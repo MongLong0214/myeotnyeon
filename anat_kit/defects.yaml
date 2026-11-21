@@ -32,3 +32,67 @@
   description: Seconds with no declared event and no large motion.
   sources: ["anat_neck/review/fable_review1.md P1-11 (f117-f150, f470-f520, f700-f726)"]
   enforcement: {type: gate, check: dead_time, fixture: dead-time-no-event, note: "mean motion < 0.9 over 2 s with no label/beat boundary"}
+
+# ---- neck review 2 (draft06, score 6)
+- id: herniation-not-visible
+  description: The disc/nerve contact the caption promises is a faint smudge; nothing in frame is red though the legend says so.
+  sources: ["anat_neck/review/fable_review2.md P0-1 (f560-f750, f640 at 630-680, 395-430)"]
+  enforcement: {type: gate, check: red_contact, fixture: herniation-not-visible, note: "episode.json contact_color_check: >= 150 saturated red px in the band during f610-f700"}
+- id: reversed-curve-weaker-than-c
+  description: The reversed curve is a straight incline; it must bow the other way at least as strongly as the C.
+  sources: ["anat_neck/review/fable_review2.md P0-2 (f465-f510)"]
+  enforcement: {type: gate, check: pose_ratio, fixture: reversed-curve-weak, note: "caption_truth evidence pose_ratio: opposite sign, >= 0.9x"}
+- id: plumb-landmarks-too-close-or-misplaced
+  description: Plumb line ends on the spine; ear not drawn, shoulder not under it.
+  sources: ["anat_neck/review/fable_review2.md P0-3 (f885-f975, f940 at 555,495)"]
+  enforcement: {type: gate, check: anchors_apart, fixture: plumb-landmarks-too-close, note: "ear and acromion anchors >= 0.2 of the band apart; ear anchored on the ghost skin's ear; marker on the acromion"}
+- id: object-visible-outside-its-beat
+  description: Arc on screen in every beat (and a lens-pass bar); clavicle sticking out of the neck in every shot.
+  sources: ["anat_neck/review/fable_review2.md P1-4 (f756-f771), P1-6 (f0)"]
+  enforcement: {type: gate, check: visibility_windows, fixture: arc-visible-outside-beats, note: "episode.json scene_visibility windows checked on scene_dump.json"}
+- id: effect-blinks-instead-of-steady
+  description: Muscle glow cycles red/peach three times and reads as flashing.
+  sources: ["anat_neck/review/fable_review2.md P1-5 (f798-f861)"]
+  enforcement: {type: gate, check: steady_glow, fixture: muscle-glow-blinks, note: "episode.json steady_glow window: <= 2 direction changes"}
+- id: load-arrow-ends-in-air
+  description: Load arrow does not land on the lower neck at 30 and 60 degrees.
+  sources: ["anat_neck/review/fable_review2.md P1-12 (f225, f300)"]
+  enforcement: {type: gate, check: labels_anchored, fixture: load-arrow-in-air, note: "every load/plumb label has anchor2; labels2d draws the arrow to that landmark"}
+- id: caption-and-label-overlap
+  description: A label from one beat stays visible while the next beat's caption is already shown.
+  sources: ["anat_neck/review/fable_review2.md P2-12 (f300-f336)"]
+  enforcement: {type: gate, check: label_beat_alignment, fixture: label-spans-caption-change, note: "no label active across a beat boundary (8-frame slack)"}
+- id: audio-unreviewed-or-poor-fit
+  description: Audio has never been reviewed; sounds must fit their description and the mix must meet loudness.
+  sources: ["CEO/owner 2026-11-21 (audio never reviewed in any round)"]
+  enforcement: {type: gate, check: audio_fit, fixture: audio-poor-fit, note: "earshot match z >= 2.0 per part (sfx_report.json); audio_gate.py: -14 LUFS +/- 1.5, true peak <= -1 dBTP, bed present, an event in every beat"}
+
+# ---- neck review 3 (draft07, score 6.5)
+- id: opening-subject-speck-no-event
+  description: The first second shows a speck (< 100 px) in a black band; no physical event by 0.5 s.
+  sources: ["anat_neck/review/fable_review3.md P0-1 (f0-f45), hook 5"]
+  enforcement: {type: gate, check: opening_event, fixture: opening-speck, note: "alpha bbox area >= 0.30 at f12 and motion >= 2.5 within f0-f15"}
+- id: graphics-cover-the-subject
+  description: Legend/magnifier sits on the disc and lobe they explain; the magnifier shows blur, not the lobe.
+  sources: ["anat_neck/review/fable_review3.md P0-2 (f585-f717), fable_review2.md P1-7"]
+  enforcement: {type: gate, check: labels_clear_of_anchors, fixture: graphics-cover-subject, note: "legend/inset rectangles must not contain A_Contact / A_C56 / A_Root on any active frame"}
+- id: landmark-not-drawn
+  description: Plumb line between an ear and a shoulder that are not drawn (dots on skull base and vertebra).
+  sources: ["anat_neck/review/fable_review3.md P0-3 (f885-f975)", "fable_review2.md P0-3"]
+  enforcement: {type: gate, check: marker_present, fixture: landmark-marker-missing, note: "evidence object_scale on EarMarker and AcromionMarker at the ending, plus anchors_apart"}
+- id: audio-bass-only-no-gaps
+  description: Pulse train over a zoom; most energy at 55-130 Hz (phones cannot reproduce it); no silence between events.
+  sources: ["anat_neck/review/fable_review3.md Audio"]
+  enforcement: {type: gate, check: audio_balance, fixture: audio-bass-only, note: "500 Hz-3 kHz share >= 12 % and loudness range >= 10 dB (p95-p10); audio_gate adds -14 LUFS / -1.5 dBTP"}
+- id: lobe-reads-as-glossy-bead
+  description: The herniation is a glossy sphere on top of the disc, and stays on screen in later beats.
+  sources: ["anat_neck/review/fable_review3.md P1-5 (f620, f756-f860)"]
+  enforcement: {type: runbook, crop_fixture: "verify crop of f620 (lobe continuous with the disc, irregular) and f780 (lobe hidden); visibility_windows covers the hiding", note: "RUNBOOK F5 crop verify; defect id lobe-reads-as-glossy-bead"}
+- id: material-reads-wrong-colour
+  description: Disc nuclei olive-brown ovals; muscles bleach to peach; ghost panels flat and orange.
+  sources: ["anat_neck/review/fable_review3.md P1-6, P1-7, P1-8 (f620, f795-f807, f40-f60)"]
+  enforcement: {type: runbook, crop_fixture: "verify crop of f620 nuclei, f810 muscles, f50 ghost head", note: "RUNBOOK F5 crop verify; defect id material-reads-wrong-colour"}
+- id: white-fragments-and-rod-leftovers
+  description: White fragments between lower spinous processes; clavicle rod in beats 3, 5, 6; cord skewer during the zoom.
+  sources: ["anat_neck/review/fable_review3.md P1-8, P1-9 (f490, f940, f30-f42)", "fable_review2.md P1-8"]
+  enforcement: {type: runbook, crop_fixture: "hide_test.py per suspect object; crops at f490 (420-520, 600-650) and f940", note: "RUNBOOK F5 hide test; defect id white-fragments-and-rod-leftovers; visibility_windows covers the shoulder girdle"}

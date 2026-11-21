@@ -21,7 +21,7 @@ if go('render'):
 if go('labelpos'): sh([B, '-b', 'neck.blend', '-P', KIT + '/blender/labelpos.py', '--', E], stdout=subprocess.DEVNULL)
 if go('labels'): sh([PY, '-I', KIT + '/layout/labels2d.py', E, raw, fin], stdout=subprocess.DEVNULL)
 if go('compose'): sh([PY, KIT + '/layout/compose.py', E], stdout=subprocess.DEVNULL)
-if go('sfx'): sh([PYSCI, KIT + '/layout/sfx.py', E], stdout=subprocess.DEVNULL)
+if go('sfx'): sh([PY, KIT + '/layout/sfx_earshot.py', E], stdout=subprocess.DEVNULL)   # ALL sound from earshot (numpy sfx.py retired)
 if go('assemble'): sh([PY, KIT + '/layout/assemble.py', E, f'{fin}/f_%04d.png', f'{TAG}.mp4'])
 if go('sheet'): sh(['ffmpeg', '-v', 'error', '-y', '-i', f'{TAG}.mp4', '-vf', 'fps=0.5,scale=216:384,tile=11x2', '-frames:v', '1', '-update', '1', f'sheet_{TAG}.png'])
 if go('gates'):
@@ -33,4 +33,5 @@ if go('gates'):
     m = sh([PY, KIT + '/gates/defects_meta.py'], stdout=open(f'gates/{TAG}_defects_meta.json', 'w')); print('defects_meta exit', m.returncode)   # the build fails if a defect class lacks enforcement or a failing fixture
     c = sh([PY, KIT + '/gates/checks.py', 'all', E, TAG], stdout=open(f'gates/{TAG}_checks.json', 'w')); print('checks exit', c.returncode)
     sh([B, '-b', 'neck.blend', '-P', KIT + '/gates/penetration_gate.py', '--', f'gates/{TAG}_penetration.json'], stdout=subprocess.DEVNULL)
+    au = sh([PY, KIT + '/gates/audio_gate.py', E, f'{TAG}.mp4'], stdout=open(f'gates/{TAG}_audio.json', 'w')); print('audio exit', au.returncode)
     r2 = sh([PY, KIT + '/gates/credit_ui_check.py', f'{TAG}.mp4', E, f'gates/{TAG}_credit_ui.png'], stdout=open(f'gates/{TAG}_credit_ui.json', 'w')); print('credit_ui exit', r2.returncode)

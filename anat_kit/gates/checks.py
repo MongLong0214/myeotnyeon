@@ -82,6 +82,13 @@ def caption_truth(episode, pose_dump, scene_dump, label_pos=None):
             elif ev['type'] == 'object_scale':   # object visibly present (scale * radius_mm * 2 >= min_mm) at frame f
                 v = scene_dump[ev['object']][str(ev['f'])] * ev['radius_mm'] * 2
                 if v < ev['min_mm']: bad.append((bi, ev['type'], round(v, 2), ev['min_mm']))
+            elif ev['type'] == 'pose_ratio':   # the reversed bow is at least min_ratio x the C bow, in the opposite direction
+                sc_, sr = (sum(pose_dump[str(ev[k])][j] for j in ev['joints']) for k in ('f_c', 'f_rev'))
+                if sc_ * sr >= 0 or abs(sr) < ev['min_ratio'] * abs(sc_): bad.append((bi, 'reversed curve weaker than C', round(sc_, 1), round(sr, 1)))
+            elif ev['type'] == 'anchors_apart':   # two landmarks are at least min_dy of the band height apart (ear clearly above the shoulder)
+                for f in ev['frames']:
+                    pa, pb = label_pos[str(f)][ev['a']], label_pos[str(f)][ev['b']]
+                    if abs(pa[1] - pb[1]) < ev['min_dy']: bad.append((bi, 'landmarks too close', ev['a'], f))
             elif ev['type'] == 'anchors_visible':   # every named anchor projects inside the band on the listed frames (a caption about the ear/shoulder needs them in frame)
                 for f in ev['frames']:
                     for a_ in ev['anchors']:
@@ -91,6 +98,76 @@ def caption_truth(episode, pose_dump, scene_dump, label_pos=None):
         if b.get('cap') and not b.get('evidence') and b.get('claims_visual', True): bad.append((bi, 'caption without declared evidence', 0, 0))
     return not bad, {'unproven': bad}
 
+# ---- visibility windows: a named object's opacity/scale (scene_dump) is zero outside its declared windows (arc only in beats 1 and 3; shoulder girdle only at the end)
+def visibility_windows(scene_dump, windows, nf=990):
+    bad = []
+    for key, wins in windows.items():
+        for f in range(nf):
+            v = scene_dump[key][str(f)]
+            if v > 0.02 and not any(a <= f <= b for a, b in wins): bad.append((key, f)); break
+    return not bad, {'visible_outside_window': bad}
+
+# ---- steady glow: the signal inside the window has at most `max_turns` direction changes (no blinking)
+def steady_glow(scene_dump, key, win, max_turns=2):
+    v = [scene_dump[key][str(f)] for f in range(win[0], win[1] + 1)]; d = [b - a for a, b in zip(v, v[1:]) if abs(b - a) > 1e-4]
+    turns = sum(1 for a, b in zip(d, d[1:]) if a * b < 0)
+    return turns <= max_turns, {'turns': turns}
+
+# ---- contact colour: saturated red pixels exist in the band during the contact frames (the lobe/contact is actually drawn)
+def red_contact(frames_dir, f0, f1, min_px):
+    best = 0
+    for f in range(f0, f1 + 1, 5):
+        a = np.asarray(Image.open(os.path.join(frames_dir, 'f_%04d.png' % f)).convert('RGBA')).astype(int); m = (a[..., 3] > 200) & (a[..., 0] > 190) & (a[..., 1] < 100) & (a[..., 2] < 70); best = max(best, int(m.sum()))
+    return best >= min_px, {'max_red_px': best, 'need': min_px}
+
+# ---- every load arrow is anchored to a second landmark (ends on the lower neck, not in air)
+def labels_anchored(episode):
+    bad = [l['id'] for l in episode.get('labels', []) if l['kind'] in ('load', 'plumb') and not l.get('anchor2')]
+    return not bad, {'unanchored': bad}
+
+# ---- labels belong to one beat: no label is visible across a caption change (caption/label overlap)
+def label_beat_alignment(episode, fps=30, slack=8):
+    bad = []; cuts = [int(b['t1'] * fps) for b in episode['beats'][:-1]]
+    for l in episode.get('labels', []):
+        for c in cuts:
+            if l['f0'] + slack < c < l['f1'] - slack: bad.append((l['id'], c))
+    return not bad, {'spans_caption_change': bad}
+
+# ---- audio parts fit their descriptions (earshot match z >= 2.0)
+def audio_fit(report):
+    bad = [k for k, v in report.items() if v['z'] < 2.0]; return not bad, {'poor_fit': bad}
+
+# ---- opening: the subject is framed from f0 (alpha bbox area at frame `at` >= min_area) and a physical event happens by 0.5 s (motion between f0 and f14)
+def opening_event(frames_dir, at=12, min_area=0.30, min_motion=2.5):
+    fs = sorted(glob.glob(os.path.join(frames_dir, 'f_*.png'))); a = np.asarray(Image.open(fs[at]).convert('RGBA'))[..., 3] > 40; ys, xs = np.nonzero(a)
+    area = 0.0 if not len(ys) else ((ys.max() - ys.min()) / a.shape[0]) * ((xs.max() - xs.min()) / a.shape[1])
+    def L(i):
+        im = Image.open(fs[i]).convert('RGBA'); bg = Image.new('RGBA', im.size, (20, 20, 20, 255)); bg.alpha_composite(im); return np.asarray(bg.convert('L').resize((270, 200))).astype(float)
+    mot = max(float(np.abs(L(i + 3) - L(i)).mean()) for i in range(0, 12, 3))
+    return area >= min_area and mot >= min_motion, {'subject_area_at_f%d' % at: round(area, 2), 'max_motion_f0_15': round(mot, 2)}
+
+# ---- graphics must not cover the subject: legend/inset rectangles must not contain the declared subject anchors on any active frame
+def labels_clear_of_anchors(episode, label_pos, anchors, W=1080, H=800):
+    bad = []
+    for l in episode.get('labels', []):
+        if l['kind'] not in ('legend', 'inset'): continue
+        w = 360 if l['kind'] == 'legend' else 2 * l.get('src_half', 60) * l.get('zoom', 2.6); h = 3 * 72 + 24 if l['kind'] == 'legend' else w
+        x0, y0 = l['dx'], l['dy'] - (h / 2 if l['kind'] == 'inset' else 0); x1, y1 = x0 + w, y0 + h
+        for f in range(l['f0'], l['f1'] + 1, 6):
+            for a in anchors:
+                p = label_pos.get(str(f), {}).get(a)
+                if p and x0 <= p[0] * W <= x1 and y0 <= p[1] * H <= y1: bad.append((l['id'], f, a)); break
+    return not bad, {'covers_subject': bad[:6]}
+
+# ---- audio balance: share of energy in 500 Hz-3 kHz (phones) and loudness range (silence between events)
+def audio_balance(wav, min_mid=0.12, min_range_db=10.0):
+    import soundfile as sf
+    x, sr = sf.read(wav, always_2d=True); x = x.mean(1); X = np.abs(np.fft.rfft(x)) ** 2; fr = np.fft.rfftfreq(len(x), 1 / sr)
+    mid = float(X[(fr >= 500) & (fr <= 3000)].sum() / (X.sum() + 1e-12)); w = int(0.1 * sr)
+    rms = np.array([np.sqrt(np.mean(x[i:i + w] ** 2) + 1e-12) for i in range(0, len(x) - w, w)]); db = 20 * np.log10(rms)
+    rng = float(np.percentile(db, 95) - np.percentile(db, 10))
+    return mid >= min_mid and rng >= min_range_db, {'mid_band_share': round(mid, 3), 'loudness_range_db': round(rng, 1)}
+
 def run_all(E, tag):
     ep = _load(E + '/episode.json'); res = {}; frames = f'{E}/frames_{tag}_raw'
     res['subject_size'] = subject_size(frames, allow=tuple(tuple(a) for a in ep.get('subject_size_allow', [])))
@@ -99,6 +176,13 @@ def run_all(E, tag):
     lp = E + '/label_pos.json'; res['leaders_cross'] = leaders_cross(ep, _load(lp)) if os.path.exists(lp) else (False, {'error': 'no label_pos.json'})
     pd = _load(E + '/pose_dump.json'); sd = _load(E + '/scene_dump.json')
     rb = ep.get('rigid_bend_check', {'chain': [0, 1, 2, 3, 4, 5], 'frames': []}); res['rigid_bend'] = rigid_bend(pd, rb['chain'], rb['frames'])
+    res['visibility_windows'] = visibility_windows(sd, {k: [tuple(w) for w in v] for k, v in ep.get('scene_visibility', {}).items()})
+    for k, w in ep.get('steady_glow', {}).items(): res['steady_glow_' + k] = steady_glow(sd, k, w)
+    if 'contact_color_check' in ep: cc = ep['contact_color_check']; res['red_contact'] = red_contact(frames, cc['f0'], cc['f1'], cc['min_px'])
+    res['opening_event'] = opening_event(frames); res['labels_clear_of_anchors'] = labels_clear_of_anchors(ep, _load(lp), ['A_Contact', 'A_C56', 'A_Root']) if os.path.exists(lp) else (False, {'error': 'no label_pos'})
+    if os.path.exists(E + '/audio/sfx.wav'): res['audio_balance'] = audio_balance(E + '/audio/sfx.wav')
+    res['labels_anchored'] = labels_anchored(ep); res['label_beat_alignment'] = label_beat_alignment(ep)
+    if os.path.exists(E + '/audio/sfx_report.json'): res['audio_fit'] = audio_fit(_load(E + '/audio/sfx_report.json'))
     res['caption_truth'] = caption_truth(ep, pd, sd, _load(lp) if os.path.exists(lp) else None)
     return res
 

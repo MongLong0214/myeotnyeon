@@ -23,6 +23,12 @@ for o in bpy.data.objects:
         if os.path.exists(hb) and sha(hb) == src.split(':')[-1]: res['cc0'] = res.get('cc0', 0) + 1
         else: res['fail'].append({'obj': o.name, 'why': 'cc0 hash mismatch'})
         continue
+    if src.startswith('ext:'):   # asset from the approved-source list (approved_sources.json, from research/public_assets_survey.md): ext:<id>:<sha256>
+        _a = {x['id']: x for x in json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(OUT if False else __file__))), 'approved_sources.json')))}
+        _id = src.split(':')[1]
+        if _id not in _a or _a[_id]['verdict'] == 'EXCLUDE': res['fail'].append({'obj': o.name, 'why': 'source not approved or EXCLUDE', 'src': _id})
+        else: res['ext'] = res.get('ext', 0) + 1; res.setdefault('credit_required', []).append(_id) if _a[_id]['verdict'] == 'USE-WITH-CREDIT' else None
+        continue
     for part in src.replace(' (derived)', '').split(' | '):
         m = re.fullmatch(r'bp3d:(FMA\d+):(FJ\w+):([0-9a-f]{64})', part.strip())
         if not m: res['fail'].append({'obj': o.name, 'why': 'bad src format', 'src': part[:60]}); continue

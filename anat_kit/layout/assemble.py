@@ -19,5 +19,5 @@ if cr:
 fl += f";[v{n}]format=yuv420p[v]"
 ins += ['-i', f'{E}/audio/sfx_norm.wav']
 r = run(['ffmpeg', '-v', 'error', '-y'] + ins + ['-filter_complex', fl, '-map', '[v]', '-map', f'{aidx}:a', '-t', str(dur), '-r', str(fps),
-         '-c:v', 'libx264', '-preset', 'slow', '-crf', '15', '-profile:v', 'high', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', OUT])
+         '-af', 'alimiter=limit=0.78:level=false', '-c:v', 'libx264', '-preset', 'slow', '-crf', '15', '-profile:v', 'high', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', OUT])
 print(r.stderr[-800:] or 'done ' + OUT)
