@@ -4,6 +4,7 @@ must not intersect any of them and every line must be >= 28 px tall; the last fr
 import sys, json, subprocess
 from PIL import Image, ImageDraw
 mp4, E, out = sys.argv[1:4]; ep = json.load(open(E + '/episode.json')); cr = ep.get('credits')
+if not cr: print(json.dumps({'ok': True, 'skipped': 'no in-video credit (attribution is in description.txt, gated by description_gate.py)'})); sys.exit(0)
 dur = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', mp4], capture_output=True, text=True).stdout)
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(dur - 0.15), '-i', mp4, '-frames:v', '1', '/tmp/_cr_last.png'])
 im = Image.open('/tmp/_cr_last.png').convert('RGBA'); ov = Image.new('RGBA', im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(ov)

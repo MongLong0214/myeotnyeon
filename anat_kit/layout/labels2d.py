@@ -70,7 +70,9 @@ for fn in sorted(os.listdir(raw)):
             dr.line(poly + [poly[0]], fill=(10, 8, 6, int(200 * k)), width=wl + max(2, int(sc_(4))), joint='curve'); dr.line(poly + [poly[0]], fill=(255, 184, 28, al), width=wl, joint='curve')
             for key_, w_ in (('ear_inner', max(2, int(wl * 0.7))), ('ear_tragus', max(2, int(wl * 0.7)))):   # antihelix arc and tragus tick make the outline read as an ear
                 pts_ = [(a * W, b * H) for a, b in pp[key_]]; dr.line(pts_, fill=(10, 8, 6, int(170 * k)), width=w_ + max(1, int(sc_(3))), joint='curve'); dr.line(pts_, fill=(255, 184, 28, int(230 * k)), width=w_, joint='curve')
-            dr.line([(ex, ey), (sx, sy)], fill=(255, 255, 255, int(235 * k)), width=wl)
+            _SS = 4; _x0, _x1 = int(min(ex, sx) - wl * 2 - 2), int(max(ex, sx) + wl * 2 + 2); _y0, _y1 = int(min(ey, sy)) - 1, int(max(ey, sy)) + 2   # one anti-aliased segment (review 8: a 1 px kink at mid-height)
+            _ln = Image.new('RGBA', ((_x1 - _x0) * _SS, (_y1 - _y0) * _SS), (0, 0, 0, 0)); ImageDraw.Draw(_ln).line([((ex - _x0) * _SS, (ey - _y0) * _SS), ((sx - _x0) * _SS, (sy - _y0) * _SS)], fill=(255, 255, 255, int(235 * k)), width=wl * _SS)
+            ov.alpha_composite(_ln.resize((_x1 - _x0, _y1 - _y0), Image.LANCZOS), (_x0, _y0))
             for cx_, cy_ in ((ex, ey), (sx, sy)): dr.ellipse([cx_ - r, cy_ - r, cx_ + r, cy_ + r], fill=(255, 184, 28, al), outline=(10, 8, 6, al), width=max(1, int(sc_(3))))
             gap = sc_(l.get('pill_gap', 16)); geo = {'k': round(k, 3), 'ear': [ex / S, ey / S], 'acro': [sx / S, sy / S], 'tmj': [pp['tmj'][0] * W / S, pp['tmj'][1] * H / S], 'r': 13, 'line': [[ex / S, ey / S], [sx / S, sy / S]], 'poly': [[a / S, b / S] for a, b in poly]}
             for nm, txt, cx_, cy_ in (('ear', '귀', ex, ey), ('acro', '어깨', sx, sy)):
@@ -78,6 +80,15 @@ for fn in sorted(os.listdir(raw)):
                 geo['pill_' + nm] = [(pcx - pw * k / 2) / S, (cy_ - ph * k / 2) / S, (pcx + pw * k / 2) / S, (cy_ + ph * k / 2) / S]
             if l.get('text'): lay = pill(l['text'], l.get('sub'), size, S); pw, ph = lay.size; put(pl, lay, ex - r - gap - pw * k / 2 - sc_(10), (ey + sy) / 2, k)
             PDRAW[str(f)] = geo
+        elif kind == 'gap':   # payoff figure: the ear is far in front of the shoulder; a dashed segment marks the gap between the two true projected landmarks
+            import math as _g
+            gx0, gy0 = pos[f][l['anchor']][0] * W, pos[f][l['anchor']][1] * H; gx1, gy1 = pos[f][l['anchor2']][0] * W, pos[f][l['anchor2']][1] * H; gl = max(1.0, _g.hypot(gx1 - gx0, gy1 - gy0)); ux, uy = (gx1 - gx0) / gl, (gy1 - gy0) / gl; dsh, gp = sc_(16), sc_(10); t_ = 0.0; wl = max(2, int(sc_(5)))
+            while t_ < gl:
+                dr.line([(gx0 + ux * t_, gy0 + uy * t_), (gx0 + ux * min(t_ + dsh, gl), gy0 + uy * min(t_ + dsh, gl))], fill=(255, 255, 255, int(235 * k)), width=wl); t_ += dsh + gp
+            r = sc_(13)
+            for nm_, txt_, cx_, cy_ in (('ear', '귀', gx0, gy0), ('acro', '어깨', gx1, gy1)):
+                dr.ellipse([cx_ - r, cy_ - r, cx_ + r, cy_ + r], fill=(255, 184, 28, int(255 * k)), outline=(10, 8, 6, int(255 * k)), width=max(1, int(sc_(3))))
+                lay = pill(txt_, None, 46, S); pw, ph = lay.size; put(pl, lay, cx_ + (r + sc_(16) + pw * k / 2) * (1 if nm_ == 'ear' else -1), cy_, k)
         elif kind == 'callout':
             px, py = ax + sc_(l['dx']), ay + sc_(l['dy']); dr.line([(px, py), (ax, ay)], fill=(255, 255, 255, int(220 * k)), width=max(1, int(sc_(3))))
             r = sc_(8) * k; dr.ellipse([ax - r, ay - r, ax + r, ay + r], fill=AMBER); put(pl, pill(l['text'], l.get('sub'), size, S), px, py, k)
