@@ -17,6 +17,7 @@ FIX = {   # check name -> function(fixture_dir) -> ok (True = the check PASSED, 
  'dead_time': lambda d: checks.dead_time(d + '/frames', J(d + '/episode.json'))[0],
  'penetration_gate': lambda d: not any(json.load(open('/tmp/_pen.json'))['violations'] == [] for _ in [subprocess.run([B, '-b', d + '/scene.blend', '-P', K + '/gates/penetration_gate.py', '--', '/tmp/_pen.json', d + '/pairs.json'], capture_output=True)]),
 }
+if not os.path.isdir(F + 'subject-too-small/frames'): subprocess.run([sys.executable, F + 'make_fixtures.py'])   # synthetic image fixtures are generated, not committed
 defects = yaml.safe_load(open(K + '/defects.yaml')); rb = open(K + '/RUNBOOK.md').read(); sch = open(K + '/schema/episode.schema.json').read(); errs = []
 for d in defects:
     e = d.get('enforcement')
