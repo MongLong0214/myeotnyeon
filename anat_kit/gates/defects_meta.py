@@ -1,0 +1,36 @@
+#!/usr/bin/env python3
+"""META-GATE. usage: python defects_meta.py  -> exit 1 (the build fails) if any defect class in defects.yaml
+ (1) lacks an enforcement, or (2) is enforced by a gate whose regression fixture does not FAIL that gate, or (3) is a runbook check without its id in RUNBOOK.md and a crop fixture name,
+ or (4) is a schema constraint whose key is absent from anat_kit/schema/episode.schema.json.
+Rule (RUNBOOK 'Defect registry'): after every review each new P0/P1 maps to an existing class (and that class's check is fixed) or creates a new class with its enforcement BEFORE the next draft renders."""
+import sys, os, json, subprocess, yaml
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import checks
+K = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); F = K + '/gates/fixtures/'; B = '/Applications/Blender.app/Contents/MacOS/Blender'
+J = lambda p: json.load(open(p))
+FIX = {   # check name -> function(fixture_dir) -> ok (True = the check PASSED, which is wrong for a fixture)
+ 'caption_truth': lambda d: checks.caption_truth(J(d + '/episode.json'), J(d + '/pose_dump.json'), J(d + '/scene_dump.json'), J(d + '/label_pos.json') if os.path.exists(d + '/label_pos.json') else None)[0],
+ 'subject_size': lambda d: checks.subject_size(d + '/frames', step=5)[0],
+ 'rigid_bend': lambda d: checks.rigid_bend(J(d + '/pose_dump.json'), [0, 1, 2, 3, 4, 5], [0, 1, 2, 3, 4])[0],
+ 'leaders_cross': lambda d: checks.leaders_cross({'beats': [], 'labels': [dict(l, dx=l['dx'], dy=l['dy']) for l in J(d + '/episode.json')['labels']]}, J(d + '/label_pos.json'), auto=False)[0],
+ 'text_size': lambda d: checks.text_size(J(d + '/episode.json'))[0],
+ 'dead_time': lambda d: checks.dead_time(d + '/frames', J(d + '/episode.json'))[0],
+ 'penetration_gate': lambda d: not any(json.load(open('/tmp/_pen.json'))['violations'] == [] for _ in [subprocess.run([B, '-b', d + '/scene.blend', '-P', K + '/gates/penetration_gate.py', '--', '/tmp/_pen.json', d + '/pairs.json'], capture_output=True)]),
+}
+defects = yaml.safe_load(open(K + '/defects.yaml')); rb = open(K + '/RUNBOOK.md').read(); sch = open(K + '/schema/episode.schema.json').read(); errs = []
+for d in defects:
+    e = d.get('enforcement')
+    if not e or e.get('type') not in ('gate', 'schema', 'runbook'): errs.append((d['id'], 'no enforcement')); continue
+    if e['type'] == 'gate':
+        fx = e.get('fixture')
+        if e.get('check') not in FIX and not e.get('existing_gate'): errs.append((d['id'], 'unknown check ' + str(e.get('check')))); continue
+        if e.get('existing_gate'):   # enforced by an existing script (video_gates etc.): script must exist and the fixture file must exist
+            if not os.path.exists(K + '/gates/' + e['existing_gate']) or not (fx and os.path.exists(F + fx)): errs.append((d['id'], 'existing gate/fixture missing'))
+            continue
+        if not fx or not os.path.isdir(F + fx): errs.append((d['id'], 'fixture missing')); continue
+        if FIX[e['check']](F + fx): errs.append((d['id'], 'fixture PASSES its check (must fail)'))
+    elif e['type'] == 'schema':
+        if e.get('key') not in sch: errs.append((d['id'], 'schema key absent'))
+    else:
+        if d['id'] not in rb or not e.get('crop_fixture'): errs.append((d['id'], 'runbook check not mapped / no crop fixture'))
+print(json.dumps({'classes': len(defects), 'errors': errs, 'ok': not errs}, ensure_ascii=False)); sys.exit(0 if not errs else 1)

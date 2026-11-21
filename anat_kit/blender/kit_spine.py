@@ -294,7 +294,7 @@ def tint_material(mat, color=(1.0, 0.55, 0.10, 1), glow=0.8, name=None):
     nt.links.new(v.outputs[0], g.inputs[0]); nt.links.new(g.outputs[0], p.inputs['Emission Strength']); return m, v
 
 # ------------------------------------------------------------------ own-built cord and roots (BodyParts3D has no spinal cord or spinal nerves)
-def cord_and_roots(info, order, rb_dir=12, cord_r=0.0042, behind=0.0055, out_x=0.034):
+def cord_and_roots(info, order, rb_dir=12, cord_r=0.0036, behind=0.0055, out_x=0.040):
     """Spinal cord = one round tube along the canal (x = 0, y = posterior disc edge + behind); at each disc level a root pair leaves it laterally to a ganglion
     in the intervertebral foramen and a short trunk beyond. Returns (cord, roots, ganglia) meshes. info: {tag: {'yc','zm','rb'}}; order: tags top -> bottom."""
     P = []
@@ -310,10 +310,10 @@ def cord_and_roots(info, order, rb_dir=12, cord_r=0.0042, behind=0.0055, out_x=0
     for t, p in zip(order, P):
         for sgn, dy in ((1, -0.0035), (2, 0.0035)):   # anterior and posterior rootlet
             a = Vector((0.001, p.y + dy * 0.6, p.z + 0.0015 * sgn)); b = Vector((0.010, p.y + dy * 0.8, p.z + 0.0004 * sgn - 0.001)); c = Vector((0.016, p.y + dy * 0.2, p.z - 0.0012))
-            r = tube_from_points('Rt_%s_%d' % (t, sgn), catmull_rom([a, b, c], 8), 0.0009, mR, res=8); roots.append(r)
+            r = tube_from_points('Rt_%s_%d' % (t, sgn), catmull_rom([a, b, c], 8), 0.0014, mR, res=8); roots.append(r)
         g = Vector((0.0175, p.y + 0.0006, p.z - 0.0012))
-        n = tube_from_points('Tr_%s' % t, catmull_rom([g, g + Vector((0.006, -0.002, -0.002)), Vector((out_x, p.y - 0.004, p.z - 0.005))], 8), 0.0016, mR, res=10); roots.append(n)
-        bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=20, v_segments=12, radius=0.0032); bmesh.ops.scale(bm, vec=(1.3, 0.9, 1.0), verts=bm.verts)
+        n = tube_from_points('Tr_%s' % t, catmull_rom([g, g + Vector((0.006, -0.002, -0.002)), Vector((out_x, p.y - 0.004, p.z - 0.005))], 8), 0.0024, mR, res=10); roots.append(n)
+        bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=20, v_segments=12, radius=0.0045); bmesh.ops.scale(bm, vec=(1.3, 0.9, 1.1), verts=bm.verts)
         me = D.meshes.new('Ga_' + t); bm.to_mesh(me); bm.free(); go = link(D.objects.new('Ga_' + t, me)); go.location = g; gang.append(go)
     def merge(objs, name):
         bpy.ops.object.select_all(action='DESELECT')

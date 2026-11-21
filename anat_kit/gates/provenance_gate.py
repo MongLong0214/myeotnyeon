@@ -18,6 +18,11 @@ for o in bpy.data.objects:
     if BAD.search(txt): res['fail'].append({'obj': o.name, 'why': 'Z-Anatomy trace', 'src': str(src)[:80]}); continue
     if not src: res['fail'].append({'obj': o.name, 'why': 'no src property'}); continue
     if src.startswith('own'): res['own'] += 1; continue
+    if src.startswith('cc0:human_base_meshes_bundle_v1.4.1:'):   # CC0 asset: sha256 of the bundle .blend must match the file on disk
+        hb = '/Users/isaac/projects/verdict-kr/work/research/anatomy3d/human_base_meshes/x/human-base-meshes-bundle-v1.4.1/human_base_meshes_bundle.blend'
+        if os.path.exists(hb) and sha(hb) == src.split(':')[-1]: res['cc0'] = res.get('cc0', 0) + 1
+        else: res['fail'].append({'obj': o.name, 'why': 'cc0 hash mismatch'})
+        continue
     for part in src.replace(' (derived)', '').split(' | '):
         m = re.fullmatch(r'bp3d:(FMA\d+):(FJ\w+):([0-9a-f]{64})', part.strip())
         if not m: res['fail'].append({'obj': o.name, 'why': 'bad src format', 'src': part[:60]}); continue

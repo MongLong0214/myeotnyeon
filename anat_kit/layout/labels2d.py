@@ -11,7 +11,7 @@ ep = json.load(open(E + '/episode.json')); L = ep.get('labels', []); pos = {int(
 FONT = '/Users/isaac/projects/verdict-kr/work/branding/_src/public/fonts/Pretendard-Bold.otf'; AMBER = (255, 184, 28, 255)
 def sstep(t): t = max(0.0, min(1.0, t)); return t * t * (3 - 2 * t)
 def scale_at(l, f):
-    r = 20 if l['kind'] == 'load' else 14
+    r = l.get('ramp', 20 if l['kind'] == 'load' else 14)
     return sstep((f - l['f0']) / r) * (1 - sstep((f - (l['f1'] - r)) / r))
 def pill(txt, sub, size, S):
     f1 = ImageFont.truetype(FONT, int(size * S)); f2 = ImageFont.truetype(FONT, int(size * 0.55 * S)); d0 = ImageDraw.Draw(Image.new('RGBA', (4, 4)))
@@ -30,15 +30,33 @@ for fn in sorted(os.listdir(raw)):
     if not act: shutil.copyfile(os.path.join(raw, fn), dst); continue
     im = Image.open(os.path.join(raw, fn)).convert('RGBA'); W, H = im.size; S = W / 1080; sc_ = lambda v: v * S
     pl = Image.new('RGBA', im.size, (0, 0, 0, 0)); ov = Image.new('RGBA', im.size, (0, 0, 0, 0)); dr = ImageDraw.Draw(ov)   # lines/arrows go on an overlay that is alpha-composited (drawing straight onto the RGBA band punched translucent holes)
+    cos_ = [l for l in act if l['kind'] == 'callout']
+    if len(cos_) > 1:
+        for l in cos_:
+            xs = sorted(pos[f][c['anchor']][0] for c in cos_); ys = sorted(pos[f][c['anchor']][1] for c in cos_)
+            l['dx'] = -260 if pos[f][l['anchor']][0] <= xs[0] else 260; l['dy'] = -150 if pos[f][l['anchor']][1] <= ys[0] else 150
     for l in act:
         k = scale_at(l, f); kind = l['kind']; size = l.get('size', 54)
+        if kind == 'legend':   # colour legend box, lower-left: dot + term per item, colours match the scene (l['items'] = [{'color': [r,g,b], 'text': ...}])
+            f1 = ImageFont.truetype(FONT, int(l.get('size', 40) * S)); rh = int(l.get('size', 40) * 1.5 * S); d0 = ImageDraw.Draw(Image.new('RGBA', (4, 4)))
+            wmax = max(d0.textlength(it['text'], font=f1) for it in l['items']); bw = int(wmax + 90 * S); bh = int(rh * len(l['items']) + 24 * S)
+            bx = Image.new('RGBA', (bw, bh), (0, 0, 0, 0)); bd = ImageDraw.Draw(bx); bd.rounded_rectangle([0, 0, bw - 1, bh - 1], radius=int(16 * S), fill=(6, 6, 8, 225), outline=(255, 255, 255, 60), width=max(1, int(2 * S)))
+            for i, it in enumerate(l['items']):
+                cy = 12 * S + rh * (i + 0.5); bd.ellipse([22 * S, cy - 13 * S, 48 * S, cy + 13 * S], fill=tuple(it['color']) + (255,)); bd.text((64 * S, cy), it['text'], font=f1, fill=(255, 255, 255, 255), anchor='lm')
+            lay = bx.resize((max(1, int(bw * k)), max(1, int(bh * k))), Image.LANCZOS); pl.alpha_composite(lay, (int(sc_(l['dx'])), int(sc_(l['dy']) - lay.size[1] / 2 * 0 + (bh - lay.size[1]) / 2 - bh / 2)))
+            continue
         if kind == 'note':
             put(pl, pill(l['text'], l.get('sub'), l.get('size', 30), S), sc_(l['dx']) + 0, sc_(l['dy']), k); continue
         ax, ay = pos[f][l['anchor']][0] * W, pos[f][l['anchor']][1] * H
-        if kind == 'load':
-            ln = sc_(30 + l['kg'] * 7) * k; x = ax + sc_(l.get('dx', 0)); y0 = ay + sc_(l.get('dy', 0)); w = sc_(14)
-            dr.rectangle([x - w / 2 * k, y0, x + w / 2 * k, y0 + ln], fill=AMBER); dr.polygon([(x - w * 1.3 * k, y0 + ln), (x + w * 1.3 * k, y0 + ln), (x, y0 + ln + w * 2.2 * k)], fill=AMBER)
-            put(pl, pill(l['text'], l.get('sub'), size, S), x - sc_(150) * 1.0, y0 + ln * 0.5, k)
+        if kind == 'load':   # arrow from the skull centre of mass straight down to C7; thickness ~ kg; pill beside it
+            x, y0 = ax, ay; y1 = pos[f][l['anchor2']][1] * H; w = sc_(6 + l['kg'] * 1.1) * k; yb = y0 + (y1 - y0) * k
+            dr.rectangle([x - w / 2, y0, x + w / 2, yb - w * 1.6], fill=AMBER); dr.polygon([(x - w * 1.6, yb - w * 1.6), (x + w * 1.6, yb - w * 1.6), (x, yb)], fill=AMBER)
+            put(pl, pill(l['text'], l.get('sub'), size, S), x - sc_(175), (y0 + y1) / 2, k)
+        elif kind == 'plumb':   # ear-to-shoulder vertical guide: line down from the ear, dots on ear and acromion, offset bar
+            ex, ey = ax, ay; sx, sy = pos[f][l['anchor2']][0] * W, pos[f][l['anchor2']][1] * H; w = max(2, int(sc_(5)))
+            dr.line([(ex, ey), (ex, sy)], fill=(255, 255, 255, int(235 * k)), width=w); r = sc_(11) * k
+            for cx, cy in ((ex, ey), (sx, sy)): dr.ellipse([cx - r, cy - r, cx + r, cy + r], fill=AMBER)
+            dr.line([(sx, sy), (ex, sy)], fill=AMBER, width=w); put(pl, pill(l['text'], l.get('sub'), size, S), (ex + sx) / 2 + sc_(200), (ey + sy) / 2, k)
         elif kind == 'callout':
             px, py = ax + sc_(l['dx']), ay + sc_(l['dy']); dr.line([(px, py), (ax, ay)], fill=(255, 255, 255, int(220 * k)), width=max(1, int(sc_(3))))
             r = sc_(8) * k; dr.ellipse([ax - r, ay - r, ax + r, ay + r], fill=AMBER); put(pl, pill(l['text'], l.get('sub'), size, S), px, py, k)

@@ -30,4 +30,7 @@ if go('gates'):
     print('video_gates exit', r.returncode)
     sh([B, '-b', 'neck.blend', '-P', KIT + '/gates/provenance_gate.py', '--', f'gates/{TAG}_provenance.json'], stdout=subprocess.DEVNULL)
     sh([PY, KIT + '/gates/facts_gate.py', E], stdout=open(f'gates/{TAG}_facts.json', 'w'))
+    m = sh([PY, KIT + '/gates/defects_meta.py'], stdout=open(f'gates/{TAG}_defects_meta.json', 'w')); print('defects_meta exit', m.returncode)   # the build fails if a defect class lacks enforcement or a failing fixture
+    c = sh([PY, KIT + '/gates/checks.py', 'all', E, TAG], stdout=open(f'gates/{TAG}_checks.json', 'w')); print('checks exit', c.returncode)
+    sh([B, '-b', 'neck.blend', '-P', KIT + '/gates/penetration_gate.py', '--', f'gates/{TAG}_penetration.json'], stdout=subprocess.DEVNULL)
     r2 = sh([PY, KIT + '/gates/credit_ui_check.py', f'{TAG}.mp4', E, f'gates/{TAG}_credit_ui.png'], stdout=open(f'gates/{TAG}_credit_ui.json', 'w')); print('credit_ui exit', r2.returncode)

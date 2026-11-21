@@ -23,18 +23,25 @@ def tissue(name, col, rough=0.45, sss=0.25, ghost=False):
     g = ghostable(nt, out, p.outputs[0], 'Ghost', 0.0, 1.0) if ghost else None
     if not ghost: nt.links.new(p.outputs[0], out.inputs['Surface'])
     return m, em
-mCord, _ = tissue('Cord', (0.93, 0.89, 0.72, 1), 0.5, 0.2, ghost=True)
+mCord, _ = tissue('Cord', (0.95, 0.88, 0.66, 1), 0.42, 0.3, ghost=True)
+_nt = mCord.node_tree; _p = [n for n in _nt.nodes if n.type == 'BSDF_PRINCIPLED'][0]
+_tc = _nt.nodes.new('ShaderNodeTexCoord'); _mp = _nt.nodes.new('ShaderNodeMapping'); _mp.inputs['Scale'].default_value = (900, 900, 60)   # fibres run along z
+_nz = _nt.nodes.new('ShaderNodeTexNoise'); _nz.inputs['Scale'].default_value = 1.0; _nz.inputs['Detail'].default_value = 6
+_nt.links.new(_tc.outputs['Object'], _mp.inputs['Vector']); _nt.links.new(_mp.outputs['Vector'], _nz.inputs['Vector'])
+_bp = _nt.nodes.new('ShaderNodeBump'); _bp.inputs['Strength'].default_value = 0.6; _bp.inputs['Distance'].default_value = 0.00012; _nt.links.new(_nz.outputs['Fac'], _bp.inputs['Height']); _nt.links.new(_bp.outputs['Normal'], _p.inputs['Normal'])
+_cr = _nt.nodes.new('ShaderNodeValToRGB'); _cr.color_ramp.elements[0].color = (0.78, 0.66, 0.40, 1); _cr.color_ramp.elements[1].color = (0.98, 0.93, 0.76, 1); _nt.links.new(_nz.outputs['Fac'], _cr.inputs['Fac']); _nt.links.new(_cr.outputs['Color'], _p.inputs['Base Color'])
 fadeC = add_fade(mCord)
-mRoot, eRoot = tissue('RootMat', (1.0, 0.78, 0.12, 1), 0.4, 0.1)
+mRoot, eRoot = tissue('RootMat', (0.95, 0.62, 0.02, 1), 0.4, 0.0)
 mMus, eMus = tissue('Muscle', (0.52, 0.12, 0.10, 1), 0.38, 0.35, ghost=True)
-mLine, nt, out, p = newmat('CurveLineMat'); p.inputs['Base Color'].default_value = HIGHLIGHT; p.inputs['Emission Color'].default_value = HIGHLIGHT
-eLine = nt.nodes.new('ShaderNodeValue'); eLine.outputs[0].default_value = 1.6; nt.links.new(eLine.outputs[0], p.inputs['Emission Strength'])
+mLine, nt, out, p = newmat('CurveLineMat'); p.inputs['Base Color'].default_value = (1.0, 0.42, 0.02, 1); p.inputs['Emission Color'].default_value = (1.0, 0.42, 0.02, 1)
+eLine = nt.nodes.new('ShaderNodeValue'); eLine.outputs[0].default_value = 3.0; nt.links.new(eLine.outputs[0], p.inputs['Emission Strength'])
 ghostable(nt, out, p.outputs[0], 'Ghost', 0.0, 1.0); fadeL = add_fade(mLine)
 for f, v in ((0, 1.0), (470, 1.0), (500, 0.0), (740, 0.0), (775, 1.0)): vkey(fadeL, f, v)
 fLine = add_fade_simple = None
 for n in ('SpinalCord',): setmat(D.objects[n], mCord)
 for n in ('SpinalRoots', 'SpinalGanglia'): setmat(D.objects[n], mRoot)
-MUS = [o for o in D.objects if o.type == 'MESH' and any(k in o.name for k in ('Splenius', 'Semispinalis', 'Levator', 'trapezius', 'Spinalis', 'Longus', 'Sternocleido', 'Rhomboid'))]
+for _o in [o for o in D.objects if o.name.startswith(('Sternocleido', 'Longus colli'))]: D.objects.remove(_o)   # anterior strap muscles end as torn strips: removed (review 1 P1-10)
+MUS = [o for o in D.objects if o.type == 'MESH' and any(k in o.name for k in ('Splenius', 'Semispinalis', 'Levator', 'trapezius'))]
 fadeM = add_fade(mMus)
 for o in MUS: setmat(o, mMus); o.hide_render = False
 # hook: the cervical cut faces glow amber at the start (the C-curve is the subject), fading out by f110
@@ -42,6 +49,14 @@ mTC, vTC = tint_material(D.materials['Trabecular'], name='TrabC')
 for n in ('Axis (C2)', 'Vertebra C3', 'Vertebra C4', 'Vertebra C5', 'Vertebra C6', 'Vertebra C7'):
     o = D.objects[n]; i = [m.name if m else '' for m in o.data.materials].index('Trabecular'); o.data.materials[i] = mTC
 for f, v in ((0, 0.9), (45, 0.9), (110, 0.0)): vkey(vTC, f, v)
+# CC0 skin shell: translucent, dissolves in at the start and at the ending
+mSkin, nt_, out_, p_ = newmat('SkinGhost'); p_.inputs['Base Color'].default_value = (0.86, 0.60, 0.50, 1); p_.inputs['Roughness'].default_value = 0.5; p_.inputs['Subsurface Weight'].default_value = 0.3
+fadeS = nt_.nodes.new('ShaderNodeValue'); fadeS.name = 'Fade'; lw_ = nt_.nodes.new('ShaderNodeLayerWeight'); lw_.inputs['Blend'].default_value = 0.5
+mr_ = nt_.nodes.new('ShaderNodeMapRange'); mr_.inputs['To Min'].default_value = 0.16; mr_.inputs['To Max'].default_value = 0.62; nt_.links.new(lw_.outputs['Facing'], mr_.inputs['Value'])
+mu_ = nt_.nodes.new('ShaderNodeMath'); mu_.operation = 'MULTIPLY'; nt_.links.new(mr_.outputs['Result'], mu_.inputs[0]); nt_.links.new(fadeS.outputs[0], mu_.inputs[1])   # same opacity on back faces: the far half of the shell is what we look at
+tr_ = nt_.nodes.new('ShaderNodeBsdfTransparent'); ms_ = nt_.nodes.new('ShaderNodeMixShader'); nt_.links.new(mu_.outputs[0], ms_.inputs['Fac']); nt_.links.new(tr_.outputs[0], ms_.inputs[1]); nt_.links.new(p_.outputs[0], ms_.inputs[2]); nt_.links.new(ms_.outputs[0], out_.inputs['Surface'])
+setmat(D.objects['Skin'], mSkin)
+for f, v in ((0, 1.0), (60, 1.0), (100, 0.0), (850, 0.0), (900, 1.0), (NF, 1.0)): vkey(fadeS, f, v)
 # ---------------- rig
 jp = [Vector((0, INFO[t]['yc'], INFO[t]['zm'])) for t in ('C7T1', 'C6C7', 'C5C6', 'C4C5', 'C3C4', 'C2C3')] + [Vector((0, 0.012, 1.5335)), Vector((0, 0.015, 1.5535))]
 chain = FKChain(B, jp)
@@ -50,7 +65,10 @@ for o in D.objects:
         nm = o.name[4:].replace('_', ' '); tgt = [b for b in B if b.name.replace(' ', '_') == o.name[4:]]
         if tgt: FKChain._parent(o, tgt[0])
         elif nm == 'Mandible': FKChain._parent(o, D.objects['Skull'])
-FKChain._parent(D.objects['Mandible'], D.objects['Skull'])
+FKChain._parent(D.objects['Mandible'], D.objects['Skull']); FKChain._parent(D.objects['TeethUpper'], D.objects['Skull']); FKChain._parent(D.objects['TeethLower'], D.objects['Skull']); FKChain._parent(D.objects['Brain'], D.objects['Skull'])
+mEn = enamel('Enamel')[0]
+for _n in ('TeethUpper', 'TeethLower'): D.objects[_n].data.materials.clear(); setmat(D.objects[_n], mEn)
+for _n in ('Clavicle.l', 'Scapula.l'): pass
 for o in D.objects:
     if o.name.startswith('Rim_Mandible'): FKChain._parent(o, D.objects['Skull'])
 # discs: hooks to the vertebra above / below, weights from the ray-measured height inside the gap
@@ -70,7 +88,7 @@ for tag, (un, ln) in up_lo.items():
             t = max(0.0, min(1.0, t)); gt.add([v.index], t, 'REPLACE'); gb.add([v.index], 1 - t, 'REPLACE')
             mid = math.sin(math.pi * t); u = (p.y - yc) / 0.008; lat = 1 + 0.9 * max(0.0, min(1.0, (p.x - 0.003) / 0.007))
             post = max(0.0, min(1.0, (u - 0.1) / 0.8)); ant = max(0.0, min(1.0, (-u - 0.1) / 0.8))
-            amp = 1.0 if tag == 'C5C6' else 0.45
+            amp = 1.9 if tag == 'C5C6' else 0.5
             if pre == 'Disc_': d = Vector((0.0004 * post * lat * mid * amp * 0.0 + 0.0003 * post * mid * amp * max(0, lat - 1), (0.0032 * post * lat * mid - 0.0008 * ant * mid) * amp, 0))
             else: d = Vector((0, 0.0013 * amp * (0.4 + 0.6 * (1 - abs(t - 0.5) * 2)), 0))
             sk.data[v.index].co = p + d
@@ -81,56 +99,104 @@ for tag, (un, ln) in up_lo.items():
 zc = [(lambda bb: (bb[0].z + bb[1].z) / 2)(world_bbox(b)) for b in B]
 zc[-1] = 1.56
 for n in ('SpinalCord', 'SpinalRoots', 'SpinalGanglia'): skin_to_bodies(D.objects[n], B, zc, spread=0.75)
+_Bs = [x for x in B if x.name != 'Atlas (C1)']; _zs = [z for x, z in zip(B, zc) if x.name != 'Atlas (C1)']; _zs[-1] = 1.52; skin_to_bodies(D.objects['Skin'], _Bs, _zs)
 for o in MUS: skin_to_bodies(o, B, zc)
-# curve line along the anterior vertebral bodies
-def catmull(P, n=14):
-    out = []
-    Pp = [P[0]] + P + [P[-1]]
+# ---------------- posture: states = joint angles (deg, bottom->top [C7/T1 .. C0/1]) + head slide (m, -y = forward)
+fa = [.07, .12, .15, .15, .14, .11, .08, .18]; S = lambda d: [x * d for x in fa]
+P_C = [-4, -5, -6, -5, -4, -3, 10, 17]; P_STR = [0] * 8; P_REV = [7, 8, 8, 7, 5, 3, -16, -22]   # lordosis (exaggerated) / straight / reversed, head level
+add = lambda a, b: [x + y for x, y in zip(a, b)]; sc_ = lambda a, k: [x * k for x in a]
+ST = lambda v, s: v + [s]
+P = Posture([(0, ST(P_C, 0)), (110, ST(P_C, 0)), (150, ST(add(P_C, S(15)), -0.004)), (178, ST(add(P_C, S(15)), -0.004)), (210, ST(add(P_C, S(30)), -0.009)), (238, ST(add(P_C, S(30)), -0.009)),
+             (275, ST(add(P_C, S(60)), -0.020)), (300, ST(add(P_C, S(60)), -0.020)), (345, ST(P_C, 0)), (380, ST(P_C, 0)), (410, ST(P_STR, -0.010)), (440, ST(P_STR, -0.010)),
+             (470, ST(P_REV, -0.025)), (510, ST(P_REV, -0.025)), (750, ST(sc_(P_REV, 1.06), -0.028)), (855, ST(sc_(P_REV, 1.06), -0.028)), (930, ST(sc_(P_C, 0.3), 0)), (NF, ST(sc_(P_C, 0.3), 0))])
+_at = P.at
+def pose(f):
+    v = _at(f); br = [1.8 * math.sin(2 * math.pi * f / 70) if i == 7 else 1.2 * math.sin(2 * math.pi * f / 96 + 1.0) if i == 1 else 0.0 for i in range(8)]   # breathing
+    return [a + d for a, d in zip(v[:8], br)], v[8]
+def chain_mats(degs, slide):
+    """analytic FK: world matrix of every body (same maths as the Blender joint hierarchy)"""
+    from mathutils import Matrix as Mx
+    Ms = [Mx.Identity(4)]
+    for i, (pv, a) in enumerate(zip(jp, degs)):
+        Rp = Mx.Translation(pv) @ Mx.Rotation(math.radians(a), 4, 'X') @ Mx.Translation(-pv)
+        Ms.append(Ms[-1] @ (Mx.Translation((0, slide, 0)) if i == 7 else Mx.Identity(4)) @ Rp)
+    return Ms
+bpy.context.preferences.edit.keyframe_new_interpolation_type = 'LINEAR'
+J7 = chain.joints[7]; J7_loc = Vector(J7.location)
+for f in range(NF):
+    degs, sl = pose(f); chain.set_angles(f, degs); J7.location = J7_loc + Vector((0, sl, 0)); J7.keyframe_insert('location', frame=f)
+# ---------------- the C-curve arc: a thick tube through the anterior vertebral bodies, baked from the analytic chain (one smooth curve at every frame)
+def catmull(P_, n=6):
+    out = []; Pp = [P_[0]] + list(P_) + [P_[-1]]
     for i in range(1, len(Pp) - 2):
         p0, p1, p2, p3 = Pp[i - 1], Pp[i], Pp[i + 1], Pp[i + 2]
         for k in range(n): t = k / n; out.append(0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t ** 3))
-    out.append(P[-1]); return out
-pts = []
-for n in ('Axis (C2)', 'Vertebra C3', 'Vertebra C4', 'Vertebra C5', 'Vertebra C6', 'Vertebra C7'):
+    out.append(P_[-1]); return out
+ARC = []
+for n, bi in (('Axis (C2)', 6), ('Vertebra C3', 5), ('Vertebra C4', 4), ('Vertebra C5', 3), ('Vertebra C6', 2), ('Vertebra C7', 1)):
     o = D.objects[n]; vs = [v.co for v in o.data.vertices if abs(v.co.x - X_CUT) < 0.0015]; ymn = min(v.y for v in vs); zs = [v.z for v in vs if v.y < ymn + 0.003]
-    pts.append(Vector((X_CUT - 0.0005, ymn - 0.0028, sum(zs) / len(zs))))
-import numpy as _np
-_c = _np.polyfit([q.z for q in pts], [q.y for q in pts], 3); _zz = _np.linspace(pts[0].z + 0.004, pts[-1].z - 0.004, 70)
-LINE = tube_from_points('CurveLine', [Vector((X_CUT - 0.0005, float(_np.polyval(_c, z)), float(z))) for z in _zz], 0.0016, mLine, res=12)   # smooth cubic through the anterior body points
-sel_only(LINE); bpy.ops.object.convert(target='MESH'); LINE = bpy.context.active_object; LINE.name = 'CurveLine'; LINE['src'] = 'own'
-skin_to_bodies(LINE, B, zc, spread=0.5)   # the hook blend kinks between bodies; smooth the centreline
-# ---------------- posture timeline
-fa = [.07, .12, .15, .15, .14, .11, .08, .18]; S = lambda d: [x * d for x in fa]
-TURTLE = [8, 10, 10, 8, 4, -4, -14, -22]; Z0 = [0] * 8
-P = Posture([(0, Z0), (125, Z0), (165, S(15)), (195, S(15)), (240, S(30)), (265, S(30)), (300, S(60)), (325, S(60)), (405, TURTLE), (735, TURTLE), (855, TURTLE), (930, Z0), (NF, Z0)])
-_at = P.at
-P.at = lambda f: [a + (1.8 * math.sin(2 * math.pi * f / 70) if i == 7 else 0.9 * math.sin(2 * math.pi * f / 96 + 1.0) if i == 1 else 0.0) for i, a in enumerate(_at(f))]   # breathing: the neck is never perfectly still
-P.bake(chain, 0, NF - 1)
+    ARC.append((bi, Vector((X_CUT - 0.0005, ymn - 0.0035, sum(zs) / len(zs)))))
+cu = D.curves.new('CurveLine', 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = 0.0036; cu.bevel_resolution = 5; cu.use_fill_caps = True; cu.materials.append(mLine)
+NP = 5 * 6 + 1; sp = cu.splines.new('POLY'); sp.points.add(NP - 1); LINE = link(D.objects.new('CurveLine', cu)); LINE['src'] = 'own'
+for f in range(NF):
+    degs, sl = pose(f); Ms = chain_mats(degs, sl); pp = catmull([Ms[bi] @ p for bi, p in reversed(ARC)], 6)
+    for i, q in enumerate(pp[:NP]):
+        sp.points[i].co = (q.x, q.y, q.z, 1.0); sp.points[i].keyframe_insert('co', frame=f)
+bpy.context.preferences.edit.keyframe_new_interpolation_type = 'BEZIER'
+json.dump({str(f): pose(f)[0] for f in range(NF)}, open(HERE + '/pose_dump.json', 'w'))   # per-frame joint angles for caption_truth / rigid_bend checks
 for tag, sks in BULGE.items():
     for sk in sks:
-        for f, v in ((0, 0), (470, 0), (600, 1), (735, 1), (855, 1), (930, 0)): sk.value = v; sk.keyframe_insert('value', frame=f)
-# disc beat: the cord turns translucent so the root and the bulging disc can be seen behind it; the root pulses
-for f, v in ((0, 1.0), (500, 1.0), (530, 0.18), (720, 0.18), (750, 1.0)): vkey(fadeC, f, v)
-pulse(eRoot, [610, 650, 690], base=0.0, peak=4.0, width=10)
-# muscles / line fades
-for f, v in ((0, 0.0), (722, 0.0), (760, 1.0), (850, 1.0), (880, 0.0)): vkey(fadeM, f, v)
-for o in MUS: vis(o, [(722, 882)])
-for f, v in ((0, 0.0), (20, 2.5), (60, 2.5)): pass
+        for f, v in ((0, 0), (520, 0), (620, 1), (855, 1), (930, 0)): sk.value = v; sk.keyframe_insert('value', frame=f)
+# disc beat: the cord turns translucent so the root and the bulging disc can be seen behind it; root + contact pulse
+for f, v in ((0, 1.0), (490, 1.0), (525, 0.18), (750, 0.18), (785, 1.0)): vkey(fadeC, f, v)
+pulse(eRoot, [630, 670, 710], base=0.0, peak=4.0, width=10)
+for f, v in ((0, 1.0), (500, 1.0), (535, 0.0), (750, 0.0), (790, 1.0)): vkey(fadeL, f, v)
+# muscles: fade in, tension pulses on the posterior group, fade out
+for f, v in ((0, 0.0), (752, 0.0), (790, 1.0), (860, 1.0), (888, 0.0)): vkey(fadeM, f, v)
+for o in MUS: vis(o, [(752, 890)])
+pulse(eMus, [805, 835, 865], base=0.0, peak=1.6, width=10)
+# disc close-up: less bloom
+sc.view_settings.exposure = -0.6; sc.view_settings.keyframe_insert('exposure', frame=0); sc.view_settings.keyframe_insert('exposure', frame=500)
+sc.view_settings.exposure = -1.0; sc.view_settings.keyframe_insert('exposure', frame=550); sc.view_settings.keyframe_insert('exposure', frame=750)
+sc.view_settings.exposure = -0.6; sc.view_settings.keyframe_insert('exposure', frame=790)
+# herniation lobe (own, illustrative): gel pushed out of the C5/C6 annulus toward the C6 root, scaled in with the bulge
+import bmesh as _bm
+_b = _bm.new(); _bm.ops.create_uvsphere(_b, u_segments=32, v_segments=20, radius=0.0042); _me = D.meshes.new('Herniation'); _b.to_mesh(_me); _b.free()
+for _pg in _me.polygons: _pg.use_smooth = True
+HER = link(D.objects.new('Herniation', _me)); HER['src'] = 'own'
+mHer, eHer = tissue('HerniationMat', (0.9, 0.18, 0.02, 1), 0.15, 0.0); setmat(HER, mHer)
+_i = INFO['C5C6']; HER.location = (0.0055, _i['yc'] + _i['rb'][12] + 0.0004, _i['zm'] - 0.0006)
+FKChain._parent(HER, D.objects['Vertebra C6'])
+for f, v in ((0, 0.001), (520, 0.001), (620, 1.0), (855, 1.0), (930, 0.001)):
+    HER.scale = (v, v, v * 0.75); HER.keyframe_insert('scale', frame=f)
+pulse(eHer, [640, 680, 720], base=0.8, peak=3.5, width=10)
+_kk = {0: 0.001, 520: 0.001, 620: 1.0, 855: 1.0, 930: 0.001}
+def _lin(f, kk):
+    ks = sorted(kk)
+    for a, c in zip(ks, ks[1:]):
+        if a <= f <= c: return kk[a] + (kk[c] - kk[a]) * (f - a) / (c - a)
+    return kk[ks[-1]]
+json.dump({'Herniation': {str(f): _lin(f, _kk) for f in range(NF)}}, open(HERE + '/scene_dump.json', 'w'))
 # ---------------- anchors for the 2D label layer
 def anchor(name, parent, p):
-    e = D.objects.new(name, None); link(e); e.location = p; FKChain._parent(e, parent); return e
-anchor('A_Head', D.objects['Skull'], Vector((0, 0.012, 1.60))); anchor('A_C56', D.objects['Vertebra C5'], Vector((0, INFO['C5C6']['yc'], INFO['C5C6']['zm'])))
+    e = D.objects.new(name, None); link(e); e.location = p; FKChain._parent(e, parent) if parent else None; return e
+anchor('A_Head', D.objects['Skull'], Vector((0, 0.002, 1.615))); anchor('A_C7', D.objects['Vertebra C7'], Vector((0, INFO['C6C7']['yc'], 1.446)))
+anchor('A_Ear', D.objects['Skull'], Vector((0, 0.014, 1.572)))
+_sv = sorted([v.co for v in D.objects['Scapula.l'].data.vertices if v.co.x > 0.08], key=lambda c: -c.z)[:60]; anchor('A_Acro', None, sum(_sv, Vector()) / len(_sv))
+anchor('A_C56', D.objects['Vertebra C5'], Vector((0.0055, INFO['C5C6']['yc'] + INFO['C5C6']['rb'][12], INFO['C5C6']['zm'])))
 _g = [v.co for v in D.objects['SpinalGanglia'].data.vertices if abs(v.co.z - INFO['C5C6']['zm'] + 0.0012) < 0.0025]
 anchor('A_Root', D.objects['Vertebra C6'], sum(_g, Vector()) / len(_g))
-# ---------------- camera
+# ---------------- camera: skull base -> T2 fills the band height
 cam = CameraPath(lens=70, fstop=11)
+for _f, _v in ((0, 11), (500, 11), (540, 64), (790, 64), (830, 11)): cam.cam.data.dof.aperture_fstop = _v; cam.cam.data.dof.keyframe_insert('aperture_fstop', frame=_f)
 def dirn(az, el=0.03): return Vector((-math.cos(math.radians(az)), math.sin(math.radians(az)), el))
-N0 = Vector((0, 0.012, 1.545)); DC = Vector((0.004, INFO['C5C6']['yc'], INFO['C5C6']['zm']))
-for f, tg, d, dist in ((0, Vector((0, 0.012, 1.49)), dirn(-4), 0.55), (60, Vector((0, 0.012, 1.50)), dirn(0), 0.70), (120, N0, dirn(2), 0.95), (165, Vector((0, 0.0, 1.54)), dirn(4), 1.12),
-                       (330, Vector((-0.012, 0.0, 1.54)), dirn(-3), 1.25), (465, Vector((-0.012, 0.0, 1.53)), dirn(3), 1.18),
-                       (600, DC + Vector((0.0, 0.004, 0.0)), Vector((-1, 0.22, 0.10)), 0.20), (720, DC + Vector((0.004, 0.006, 0.0)), Vector((-1, 0.30, 0.12)), 0.15),
-                       (780, Vector((0, 0.03, 1.51)), dirn(0), 0.9), (885, Vector((-0.01, 0.02, 1.53)), dirn(-4), 1.2), (930, N0, dirn(3), 1.1), (NF - 1, N0, dirn(-2), 0.98)):
+DC = Vector((0.004, INFO['C5C6']['yc'], INFO['C5C6']['zm']))
+for f, tg, d, dist in ((0, Vector((0, 0.012, 1.495)), dirn(-4), 0.58), (60, Vector((0, 0.012, 1.50)), dirn(0), 0.66), (110, Vector((0, 0.008, 1.50)), dirn(2), 0.74), (210, Vector((-0.004, 0.0, 1.50)), dirn(4), 0.82),
+                       (300, Vector((-0.012, -0.002, 1.50)), dirn(-3), 0.88), (360, Vector((-0.006, 0.005, 1.495)), dirn(4), 0.70), (440, Vector((-0.01, 0.004, 1.49)), dirn(-2), 0.72), (510, Vector((-0.014, 0.004, 1.49)), dirn(3), 0.74),
+                       (570, DC + Vector((0.0, 0.004, 0.0)), Vector((-1, 0.22, 0.10)), 0.20), (750, DC + Vector((0.004, 0.006, 0.0)), Vector((-1, 0.30, 0.12)), 0.15),
+                       (800, Vector((0, 0.01, 1.49)), dirn(0), 0.66), (885, Vector((-0.01, 0.012, 1.49)), dirn(-4), 0.74), (930, Vector((0, 0.03, 1.47)), dirn(3), 0.86), (960, Vector((0.002, 0.026, 1.48)), dirn(-1), 0.78), (NF - 1, Vector((0.004, 0.02, 1.49)), dirn(-4), 0.68)):
     cam.key(f, tg, d, dist)
+N0 = Vector((0, 0.012, 1.52))
 # ---------------- light + render
 t = link(D.objects.new('LightTarget', None)); t.location = N0
 def area(name, off, energy, size, color):
