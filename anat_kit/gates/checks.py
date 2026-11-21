@@ -149,14 +149,36 @@ def audio_fit(report):
 def layout_uses_height(episode, y_min=1340):
     l = episode['layout']; return l['band_y'] + l['band_h'] >= y_min, {'band_bottom': l['band_y'] + l['band_h'], 'need': y_min}
 
-# ---- opening: the subject is framed from f0 (alpha bbox area at frame `at` >= min_area) and a physical event happens by 0.5 s (motion between f0 and f14)
-def opening_event(frames_dir, at=12, min_area=0.30, min_motion=2.5):
-    fs = sorted(glob.glob(os.path.join(frames_dir, 'f_*.png'))); a = np.asarray(Image.open(fs[at]).convert('RGBA'))[..., 3] > 40; ys, xs = np.nonzero(a)
+# ---- opening (owner round 3): the subject IS THE PERSON. The person's silhouette (alpha > 40) bbox covers >= 30 % of the band at f12 and the slump has started
+# (the silhouette differs from f0 by >= 1.5 % of the band by f12).
+def opening_event(frames_dir, at=12, min_area=0.30, min_change=0.015):
+    fs = sorted(glob.glob(os.path.join(frames_dir, 'f_*.png')))
+    def mask(i): return np.asarray(Image.open(fs[i]).convert('RGBA'))[..., 3] > 40
+    a = mask(at); ys, xs = np.nonzero(a)
     area = 0.0 if not len(ys) else ((ys.max() - ys.min()) / a.shape[0]) * ((xs.max() - xs.min()) / a.shape[1])
-    def L(i):
-        im = Image.open(fs[i]).convert('RGBA'); bg = Image.new('RGBA', im.size, (20, 20, 20, 255)); bg.alpha_composite(im); return np.asarray(bg.convert('L').resize((270, 200))).astype(float)
-    mot = max(float(np.abs(L(i + 3) - L(i)).mean()) for i in range(0, 12, 3))
-    return area >= min_area and mot >= min_motion, {'subject_area_at_f%d' % at: round(area, 2), 'max_motion_f0_15': round(mot, 2)}
+    chg = float((mask(0) != a).mean())
+    return area >= min_area and chg >= min_change, {'person_bbox_area_at_f%d' % at: round(area, 2), 'silhouette_change_f0_f%d' % at: round(chg, 3)}
+
+# ---- establishing person (owner round 3): the person is on screen at skin opacity >= 0.6 for at least 90 consecutive frames from f0 (scene_dump HumanFade is the keyed material alpha)
+def establishing_person(scene_dump, min_frames=90, min_alpha=0.6):
+    fade = scene_dump.get('HumanFade', {}); n = 0
+    while str(n) in fade and fade[str(n)] >= min_alpha: n += 1
+    return n >= min_frames, {'frames_at_alpha_ge_%.1f' % min_alpha: n, 'need': min_frames}
+
+# ---- person reads as human (owner round 3): human_dump.json is measured by gates/human_gate.py in Blender on the payoff frames: projected body silhouette >= 50 % of the band height,
+# head top above the shoulder dot on screen, no skull (or jaw) below the shoulder line, ear 4-10 cm in front of the shoulder, and the gap closed (<= 3 cm) in the neutral frame
+def human_reads_as_human(hd, min_h=0.5, gap=(0.04, 0.10), gap_end=0.03):
+    bad = []
+    for r in hd.get('payoff', []):
+        if r['band_h'] < min_h: bad.append((r['f'], 'silhouette height %.2f of the band' % r['band_h']))
+        if not r['head_above_shoulder']: bad.append((r['f'], 'head top not above the shoulder dot'))
+        if r['skull_min_z'] < r['shoulder_z']: bad.append((r['f'], 'skull below the shoulder line'))
+        if not (gap[0] <= r['ear_fwd'] <= gap[1]): bad.append((r['f'], 'ear %.1f cm in front of the shoulder' % (100 * r['ear_fwd'])))
+    e = hd.get('neutral')
+    if not e: bad.append(('neutral', 'missing'))
+    elif abs(e['ear_fwd']) > gap_end: bad.append((e['f'], 'ear-shoulder gap not closed: %.1f cm' % (100 * e['ear_fwd'])))
+    if not hd.get('payoff'): bad.append(('payoff', 'no frames'))
+    return not bad, {'violations': bad[:10], 'frames': len(hd.get('payoff', []))}
 
 # ---- graphics must not cover the subject: legend/inset rectangles must not contain the declared subject anchors on any active frame
 def labels_clear_of_anchors(episode, label_pos, anchors, W=1080, H=800):
@@ -311,6 +333,9 @@ def run_all(E, tag):
     res['visibility_windows'] = visibility_windows(sd, {k: [tuple(w) for w in v] for k, v in ep.get('scene_visibility', {}).items()})
     for k, w in ep.get('steady_glow', {}).items(): res['steady_glow_' + k] = steady_glow(sd, k, w)
     if 'contact_color_check' in ep: cc = ep['contact_color_check']; res['red_contact'] = red_contact(frames, cc['f0'], cc['f1'], cc['min_px'])
+    res['establishing_person'] = establishing_person(sd)
+    if os.path.exists(E + '/gates/human_dump.json'): res['human_reads_as_human'] = human_reads_as_human(_load(E + '/gates/human_dump.json'))
+    else: res['human_reads_as_human'] = (False, {'error': 'no gates/human_dump.json (run human_gate.py)'})
     res['opening_event'] = opening_event(frames); res['labels_clear_of_anchors'] = labels_clear_of_anchors(ep, _load(lp), ['A_Contact', 'A_C56', 'A_Root']) if os.path.exists(lp) else (False, {'error': 'no label_pos'})
     if os.path.exists(E + '/audio/sfx.wav'): res['audio_balance'] = audio_balance(E + '/audio/sfx.wav')
     res['layout_uses_height'] = layout_uses_height(ep)

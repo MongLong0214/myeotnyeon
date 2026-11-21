@@ -41,6 +41,6 @@ for k, ln in enumerate(ep['narration']):
     info.append({'line': k, 'beat': ln['beat'], 'text': ln['text'], 'start': s0 / ssr, 'end': e0 / ssr, 'syll': n, 'rate': round(n / (len(y) / ssr), 2), 'atempo': round(f, 3), 'file': f'narr_{k}.wav'})
     print(info[-1], flush=True)
 json.dump(info, open(A + '/narration.json', 'w'), ensure_ascii=False, indent=1)
-w = int(ssr * 0.02); env = np.sqrt(np.convolve(voice ** 2, np.ones(w) / w, 'same')); g = (env > 0.01).astype(np.float32); g = np.convolve(g, np.ones(int(ssr * .25)) / int(ssr * .25), 'same')   # duck: voice present -> SFX -8 dB
-mix = sfx * (1 - 0.6 * np.clip(g, 0, 1)) + voice * 1.2; mix = np.tanh(1.0 * mix) / np.tanh(1.0) * 0.85
+w = int(ssr * 0.02); env = np.sqrt(np.convolve(voice ** 2, np.ones(w) / w, 'same')); g = (env > 0.01).astype(np.float32); g = np.convolve(g, np.ones(int(ssr * .25)) / int(ssr * .25), 'same')   # duck: voice present -> SFX -16 dB (owner round 13: SFX masked the speech at 4-5.5 s, 12.5-14 s, 25-27 s)
+mix = sfx * (1 - 0.84 * np.clip(g, 0, 1)) + voice * 1.2; mix = np.tanh(1.5 * mix) / np.tanh(1.5) * 0.90
 sf.write(A + '/sfx.wav', mix.astype(np.float32), ssr); print('narration mixed', len(info), 'lines')

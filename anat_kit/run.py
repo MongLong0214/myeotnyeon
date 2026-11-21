@@ -33,6 +33,7 @@ if go('gates'):
     sh([B, '-b', 'neck.blend', '-P', KIT + '/gates/provenance_gate.py', '--', f'gates/{TAG}_provenance.json'], stdout=subprocess.DEVNULL)
     sh([PY, KIT + '/gates/facts_gate.py', E], stdout=open(f'gates/{TAG}_facts.json', 'w'))
     m = sh([PY, KIT + '/gates/defects_meta.py'], stdout=open(f'gates/{TAG}_defects_meta.json', 'w')); print('defects_meta exit', m.returncode)   # the build fails if a defect class lacks enforcement or a failing fixture
+    sh([B, '-b', 'neck.blend', '-P', KIT + '/gates/human_gate.py', '--', 'gates/human_dump.json'], stdout=subprocess.DEVNULL)   # person-reads-as-human measurements (checks.human_reads_as_human)
     c = sh([PY, KIT + '/gates/checks.py', 'all', E, TAG], stdout=open(f'gates/{TAG}_checks.json', 'w')); print('checks exit', c.returncode)
     sh([B, '-b', 'neck.blend', '-P', KIT + '/gates/penetration_gate.py', '--', f'gates/{TAG}_penetration.json'], stdout=subprocess.DEVNULL)
     au = sh([PY, KIT + '/gates/audio_gate.py', E, f'{TAG}.mp4'], stdout=open(f'gates/{TAG}_audio.json', 'w')); print('audio exit', au.returncode)

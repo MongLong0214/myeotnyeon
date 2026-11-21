@@ -31,4 +31,10 @@ for a in argv:   # --hide=Dust,Chip : spray-off renders for A/B gates
         for o in bpy.data.objects:
             if any(o.name.startswith(k) for k in a[7:].split(',')):
                 o.animation_data_clear() if o.animation_data else None; o.hide_render = True
+if mode == 'draft' and 'spp_boost' in sc:   # frames where the person is partly transparent (stochastic alpha) get more samples
+    import json as _j
+    _bo = _j.loads(sc['spp_boost']); _base = cy.samples
+    def _boost(scene, *a):
+        f = scene.frame_current; scene.cycles.samples = max([b[2] for b in _bo if b[0] <= f < b[1]] + [_base])
+    bpy.app.handlers.frame_change_pre.append(_boost)
 print('RSET', mode, cy.samples, sc.render.resolution_percentage)
