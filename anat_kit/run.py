@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""One command per draft/final:  python anat_kit/run.py EPISODE_DIR TAG [--draft|--final|--final-fast] [--from STAGE]
+"""One command per draft/final:  python anat_kit/run.py EPISODE_DIR TAG [--draft|--final|--final-fast] [--from STAGE] [--prev PREV_TAG]
 Stages: build -> render -> labelpos -> labels -> compose -> sfx -> assemble -> sheet -> gates.
 Outputs in EPISODE_DIR: frames_<TAG>_raw/, frames_<TAG>/, <TAG>.mp4, sheet_<TAG>.png, gates/<TAG>_gates.json.
 Needs episode.json (anat_kit/schema/episode.schema.json), build.py (stage C) and the region pack blend (solids.py output)."""
 import sys, os, subprocess, json, time, shutil
 KIT = os.path.dirname(os.path.abspath(__file__)); E = os.path.abspath(sys.argv[1]); TAG = sys.argv[2]
-mode = [a for a in sys.argv[3:] if a.startswith('--') and a != '--from']; mode = mode[0] if mode else '--draft'
+mode = [a for a in sys.argv[3:] if a.startswith('--') and a not in ('--from', '--prev')]; mode = mode[0] if mode else '--draft'
 start = sys.argv[sys.argv.index('--from') + 1] if '--from' in sys.argv else 'build'
 B = '/Applications/Blender.app/Contents/MacOS/Blender'; PY = '/Users/isaac/projects/verdict-kr/work/.venv/bin/python'; PYSCI = '/Users/isaac/projects/verdict-kr/work/research/tts_bakeoff/venvs/melo/bin/python'
 STAGES = ['build', 'render', 'labelpos', 'labels', 'compose', 'sfx', 'narration', 'assemble', 'sheet', 'gates']   # gates also run provenance_gate.py and credit_ui_check.py
@@ -39,3 +39,5 @@ if go('gates'):
     if ep_has_narration(): nr = sh([PY, KIT + '/gates/narration_gate.py', E], stdout=open(f'gates/{TAG}_narration.json', 'w')); print('narration exit', nr.returncode)
     sh([PY, KIT + '/layout/make_description.py', E], stdout=subprocess.DEVNULL); dg = sh([PY, KIT + '/gates/description_gate.py', E], stdout=open(f'gates/{TAG}_description.json', 'w')); print('description exit', dg.returncode)
     r2 = sh([PY, KIT + '/gates/credit_ui_check.py', f'{TAG}.mp4', E, f'gates/{TAG}_credit_ui.png'], stdout=open(f'gates/{TAG}_credit_ui.json', 'w')); print('credit_ui exit', r2.returncode)
+    prev = [sys.argv[sys.argv.index('--prev') + 1]] if '--prev' in sys.argv else []   # previous draft tag: changed-beat and claimed-fix checks
+    dc = sh([PY, KIT + '/gates/draft_checks.py', E, TAG] + prev + ['--blend', 'neck.blend'], stdout=subprocess.DEVNULL); print('draft_checks exit', dc.returncode, '(gates/%s_media.json)' % TAG)

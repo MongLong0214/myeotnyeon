@@ -44,3 +44,4 @@ json.dump(info, open(A + '/narration.json', 'w'), ensure_ascii=False, indent=1)
 w = int(ssr * 0.02); env = np.sqrt(np.convolve(voice ** 2, np.ones(w) / w, 'same')); g = (env > 0.01).astype(np.float32); g = np.convolve(g, np.ones(int(ssr * .25)) / int(ssr * .25), 'same')   # duck: voice present -> SFX -8 dB
 mix = sfx * (1 - 0.6 * np.clip(g, 0, 1)) + voice * 1.2; mix = np.tanh(1.0 * mix) / np.tanh(1.0) * 0.85
 sf.write(A + '/sfx.wav', mix.astype(np.float32), ssr); print('narration mixed', len(info), 'lines')
+sf.write(A + '/sfx_ducked.wav', (sfx * (1 - 0.6 * np.clip(g, 0, 1))).astype(np.float32), ssr)   # stem for gates/media_checks.narration_snr
