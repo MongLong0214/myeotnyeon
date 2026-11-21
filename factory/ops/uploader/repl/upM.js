@@ -16,7 +16,7 @@ var CHANNELS = {
   "UCSCDifMQsFnajHCOrr5YITg": "Guess The Sentence",
   "UC31gC7rrhZbZJgCZHhk7EEA": "何年出る 判決クイズ",
   "UC7oNve8s4AOcQokpnvZUjtA": "Beast Clash",
-  "UCla8gYyh62a2g8UYTxkSV1w": "몸속 3D 해부도"
+  "UCla8gYyh62a2g8UYTxkSV1w": "Body Inside"
 };
 var sleep = ms => new Promise(r => setTimeout(r, ms));
 var guard = async (channelId) => {
