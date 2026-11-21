@@ -1,12 +1,38 @@
 {
  "review_gate": {
   "opus": {
-   "pass_final": 7.5,
+   "pass_final": 9.5,
    "runs": 2,
    "confirm_p0": true,
    "max_usd": 20,
    "timeout_s": 2400,
-   "note": "calibrated 2026-11-21 (see RUNBOOK 'Review gate calibration'): 9 Opus runs on neck draft15 (Fable 9), draft17 (Fable 8.5), wisdom draft34 (Fable 9) scored 4.0-7.0. Pass = mean of 2 runs >= 7.5 and no confirmed P0. Provisional: no Fable >= 9.5 sample exists; recalibrate at the first Fable audit of a final"
+   "note": "Owner factory bar on the EBS=7 overall scale. Report score agreement and P0 recall separately.",
+   "min_area_composite": 7.5,
+   "fable_scale": {
+    "slope": 0.22277235421641478,
+    "intercept": -9.839975037373527,
+    "areas": {
+     "anatomy": 9.044410912230704e-20,
+     "cutaway": 2.4829893623720202e-17,
+     "motion": 1.5608335934553038e-20,
+     "labels": 0.29233647093498666,
+     "hook": 1.5479134200281376e-21,
+     "facts": 1.5436516008487575,
+     "audio": 0.4479460722913775
+    },
+    "raw_support": [
+     4.75,
+     7.75
+    ],
+    "upper_anchor": 9.5,
+    "development_cv_mae": {
+     "0": 1.34375,
+     "16": 1.21875,
+     "4": 1.0625,
+     "1": 0.90625
+    },
+    "ridge_penalty": 1
+   }
   },
   "fable": {
    "pass_final": 9.5,
@@ -63,7 +89,8 @@
     "AANS",
     "OrthoInfo",
     "과장",
-    "모식도"
+    "모식도",
+    "단순화한 3D 그림"
    ]
   },
   "narration_gaps": {
@@ -74,5 +101,25 @@
    "max_cps": 7.5,
    "note": "CEO: 7.8 chars/s tight (wisdom draft21); shipped final 7.1"
   }
+ },
+ "human": {
+  "opening_s": 2,
+  "payoff_ear_offset_m": [
+   0.12,
+   0.15
+  ]
+ },
+ "shot_checks": {
+  "min_transition_area": 0.065,
+  "landmark_radius_px": 13,
+  "astra_neck_cord_stop_m": 1.4,
+  "bone_landmark_max_skin_alpha": 0.1,
+  "landmark_visibility_depth_m": 0.012
+ },
+ "draft_render_max_s": 300,
+ "visibility_pop": {
+  "pixel_excursion": 10,
+  "min_area_fraction": 0.02,
+  "isolation_ratio": 8
  }
 }

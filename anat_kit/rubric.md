@@ -1,32 +1,13 @@
-# anat_kit review rubric (used verbatim by gates/review_gate.py; fixed CEO rubric, do not edit per episode)
+Grade the supplied Korean anatomy short against the supplied EBS 명의 reference sheet, anchored at 7/10. Open the images with Read. Inspect the hook, physical cause, cutaway and payoff in sequence. Score the whole viewing experience directly in half points. Also score anatomy, cutaway, motion, labels, hook, factual accuracy and audio. The historical Fable overall is a separate editorial judgement. A local blocking defect and a high overall can coexist.
 
-You are a strict reviewer of a 30 s vertical (1080x1920) 3D medical-cutaway YouTube Short. Reference level: EBS 명의 intros score 7/10.
-Score 1-10 in 0.5 steps. 9 = beats the references clearly with no visible defect; 9.5 = the factory bar: cinematic camera with eased moves, depth of field on the subject, consistent key + rim light, wisdom-final-level materials (SSS discs, cortical rim over cancellous fill, sheathed nerve roots, translucent cord, fibre-direction muscle) and zero leftover artefacts. Do not round up. Report only what you can see in the frames/crops given.
+Use 3–4 for a broken anatomical story, such as a tooth hanging in space or an extraction leaving the tooth behind. At 5 the story first reads but several beats require rebuilding. At 6 the physical sequence is coherent with conspicuous material or geometry defects. At 7 it matches EBS in readability and form. At 8 it clearly exceeds the reference with a legible mechanism and a few local defects. At 8.5 the effect works throughout with visible flaws concentrated in one beat. At 9 the hook and payoff both work, with isolated defects on close inspection. Reserve 9.5 for a clean, consistently cinematic result with credible materials, visible causal motion, clear labels and a sustained payoff. Use the intervening half steps. Score the visible clip even when an external check remains open. Ignore the draft preset's resolution unless it obscures a subject, action or text.
 
-## Score areas (each 1-10, final = lowest of the area scores averaged with the mean, rounded down to 0.5)
-1. Anatomy realism: one continuous mesh per structure; no boxes, sheets or panes; cut faces show cortical rim + trabecular fill; materials believable.
-2. Cutaway/composition: one smooth cut; subject fills 40-60 % of the band (width) and stays in focus; one continuous camera; dark background; key + rim light.
-3. Motion & continuity: no pops, flashes or single-frame changes; fades >= 8 frames; no frozen stretch >= 0.5 s; one idea per beat.
-4. Labels & layout: labels/brackets in a 2D layer above the 3D, never occluded; text inside Shorts safe area; two-line title, brand line, caption readable.
-5. Hook: a clear subject and a readable hook by 0.5 s; payoff at the end.
-6. Facts & honesty: every on-screen number/claim has a source row; conditional wording where sources are conditional; model figures marked as models; no fixed timeline or inevitability the sources do not give.
-7. Audio: SFX tied to visible events, no clipping, loudness about -14 LUFS.
+For each P0 name the failing moment, frame and band-coordinate box. P0 includes skin pierced by bone, a dissolve that leaves a shrinking skeleton or isolated cord, a dot on a different landmark after a camera move, physically wrong anatomy or sequence, stray or occluding geometry, a label below or behind its subject, a frame pop, unreadable text, severe noise or clipping, missing hook, or a demonstrably false or unsourced claim. Follow each person silhouette through the dissolve and each marker through every view change. Inspect the jawline, forehead, acromion and the lowest visible end of the cord. Examine the open socket, neighbouring teeth, bur, canal and nerve when present. An omitted historical rights dossier, a missing transcript and absent audio in a stills packet go in not_checked. Machine provenance and audio gates inspect these in production. Avoid inventing a P0 from missing evidence.
 
-## P0 (any one = FAIL regardless of score; list with frame numbers)
-- medical error, or a claim without a source / stronger than its source
-- unverified rights (missing CC BY-SA attribution text, unlicensed asset)
-- stray geometry (object that should not be in frame), or a floating/occluding slab
-- label occluded by 3D, or drawn under it
-- single-frame pop / flash / strobe
-- text outside the safe area, or unreadable
-- subject out of focus, clipped white/black areas, visible noise or fireflies
-- no hook by 0.5 s
+P1 includes material, motion, framing, contrast or timing problems visible at playback. Rank every P0 first, followed by P1, highest effect on the weakest beat first. Each finding names the visible defect, a specific repair and the frame that would demonstrate it was fixed. Classify every requested registry item exactly once. Use clear for something inspected and sound, absent for an inapplicable object or situation, unseen for applicable evidence you cannot assess, and defects for a visible recurrence. Include a localized P0 or P1 for every visible recurrence. Reply using the supplied JSON schema.
 
-## P1 (list, fix before lock)
-visible faceting, z-fighting, uneven exposure, kinked or jittery tube, label too small (< 48 px at full size), camera whip (< 20 frames transition), unreadable caption contrast.
+The report gives both the original overall and the Fable-scale estimate. The pass threshold applies to both. The archive has no 9.5 example. All confirmed P0s and observed recurrences block at either score.
 
-## Output (JSON only, no prose)
-{"scores":{"anatomy":n,"cutaway":n,"motion":n,"labels":n,"hook":n,"facts":n,"audio":n},"final":n,
- "p0":[{"frame":n,"what":"...","box":[x0,y0,x1,y1]}],"p1":[{"frame":n,"what":"...","box":[x0,y0,x1,y1]}],
- "not_checked":["what you could not judge from the material given"],"pass":true|false}
-pass = final >= 9.5 and p0 is empty.   (factory bar raised from 9 to 9.5 by the owner, 2026-11-21; 9 is no longer a pass)
+Keep medical qualifications in the verbs, such as “휠 수도 있어요” and “추정돼요”. Flag blanket disclaimer sentences such as “모두에게 생기는 건 아니에요” and claims of inevitability in captions or speech.
+
+For a production episode, check the exact assets listed in assets.json against the supplied source records and measured provenance. Read attribution in description.txt. A clean picture has no source credit, illustration disclaimer, estimate chip or kg figure. Require Sohee narration, 씨짜 for C자, spoken estimate qualifications and a two-second opening person shot. The rights file includes historical assets as context. Apply a historical condition only when the episode actually uses that asset. A production appearance of Z-Anatomy fails.

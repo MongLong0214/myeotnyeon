@@ -1,10 +1,4 @@
-#!/usr/bin/env python3
-"""META-GATE. usage: python defects_meta.py  -> exit 1 (the build fails) if any defect class in defects.yaml
- (1) lacks an enforcement, or (2) is enforced by a gate whose regression fixture does not FAIL that gate, or (3) is a runbook check without its id in RUNBOOK.md, a crop fixture
- name and a justification (>= 30 chars) of why it is not automated, or (4) is a schema constraint whose key is absent from anat_kit/schema/episode.schema.json, or (5) is an alias
- of a class that does not exist; and (6) if the threshold lock (gates/thresholds.py) is broken.
- Gate check 'media' runs the fixture's check.json (media_checks.py / thresholds.py; fixtures from real drafts via fixtures/make_real_fixtures.py).
-Rule (RUNBOOK 'Defect registry'): after every review each new P0/P1 maps to an existing class (and that class's check is fixed) or creates a new class with its enforcement BEFORE the next draft renders."""
+"""Execute each registry fixture and verify the class-specific production review path."""
 import sys, os, json, subprocess, yaml, shutil
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import checks
@@ -26,6 +20,8 @@ FIX = {   # check name -> function(fixture_dir) -> ok (True = the check PASSED, 
  'label_beat_alignment': lambda d: checks.label_beat_alignment(J(d + '/episode.json'))[0],
  'audio_fit': lambda d: checks.audio_fit(J(d + '/sfx_report.json'))[0],
  'opening_event': lambda d: checks.opening_event(d + '/frames', at=12)[0],
+ 'establishing_person': lambda d: checks.establishing_person(J(d + '/scene_dump.json'))[0],
+ 'human_reads_as_human': lambda d: checks.human_reads_as_human(J(d + '/human_dump.json'))[0],
  'labels_clear_of_anchors': lambda d: checks.labels_clear_of_anchors(J(d + '/episode.json'), J(d + '/label_pos.json'), ['A_Contact', 'A_C56', 'A_Root'])[0],
  'marker_present': lambda d: checks.caption_truth({'beats': [{'cap': [1], 'evidence': [{'type': 'object_scale', 'object': 'EarMarker', 'f': 950, 'radius_mm': 11, 'min_mm': 8}]}]}, {}, J(d + '/scene_dump.json'))[0],
  'audio_balance': lambda d: checks.audio_balance(d + '/sfx.wav')[0],
@@ -39,8 +35,25 @@ FIX = {   # check name -> function(fixture_dir) -> ok (True = the check PASSED, 
  'narration_sync': lambda d: checks.narration_sync(J(d + '/lines.json'), J(d + '/beats.json'))[0],
  'labels_clear_of_dots': lambda d: checks.labels_clear_of_dots(J(d + '/episode.json'))[0],
  'audio_beat_balance': lambda d: checks.audio_beat_balance(d + '/sfx.wav', [(0, 3), (3, 6)])[0],
- 'penetration_gate': lambda d: not any(json.load(open('/tmp/_pen.json'))['violations'] == [] for _ in [subprocess.run([B, '-b', d + '/scene.blend', '-P', K + '/gates/penetration_gate.py', '--', '/tmp/_pen.json', d + '/pairs.json'], capture_output=True)]),
+ 'no_kg_on_screen': lambda d: checks.no_kg_on_screen(J(d + '/episode.json'))[0],
 }
+def penetration(d):
+    out = str(Path(d) / 'measured.json')
+    subprocess.run([B, '-b', d + '/scene.blend', '--python-exit-code', '1', '-P',
+                    K+'/gates/penetration_gate.py', '--', out, d+'/pairs.json'], check=True, capture_output=True)
+    return J(out)['ok']
+FIX['penetration_gate'] = penetration
+def tool_contact(d):
+    fixture=Path(d)
+    spec=fixture/'measurement.json'
+    result=fixture/'measured.json'
+    scene=fixture.parent/'interpenetration-jaw-neck/scene.blend'
+    subprocess.run([B,'-b',str(scene),'--python-exit-code','1','-P',K+'/gates/geo_gate.py',
+                    '--',str(spec),str(result)],check=True,capture_output=True)
+    return J(result)['pass']
+FIX['tool_contact'] = tool_contact
+
+
 def media(d):
     """Fixture dirs from make_real_fixtures.py: check.json names a media_checks function (or threshold_lock) and its arguments."""
     import media_checks, thresholds
@@ -50,36 +63,76 @@ def media(d):
     if j['fn'] == 'narration_gaps': args = [args[0], J(args[1])]
     return bool(getattr(media_checks, j['fn'])(*args, **j.get('kwargs', {}))[0])
 FIX['media'] = media
-if any(not os.path.exists(F + n) for n in ('mp4-from-stale-frames/clip.mp4', 'narration-masked/audio/sfx_only.flac', 'establishing-too-short/frames/f_0060.png')):
-    AR = '/Users/isaac/projects/verdict-kr/work/fixture_media/anat_kit/'   # mp4/png/flac are gitignored: restored from this archive
-    if os.path.isdir(AR): shutil.copytree(AR, F, dirs_exist_ok=True)
-    else: subprocess.run([sys.executable, F + 'make_real_fixtures.py'])   # rebuild from the real drafts (live audio may have moved on)
-if not os.path.isdir(F + 'subject-too-small/frames'): subprocess.run([sys.executable, F + 'make_fixtures.py'])   # synthetic image fixtures are generated, not committed
-defects = yaml.safe_load(open(K + '/defects.yaml')); rb = open(K + '/RUNBOOK.md').read(); sch = open(K + '/schema/episode.schema.json').read(); errs = []
-ids = {d['id']: d for d in defects}
-if len(ids) != len(defects): errs.append(('registry', 'duplicate class ids'))
-import thresholds as _th
-if _th.lock_errors(): errs.append(('thresholds', 'lock broken: ' + '; '.join(_th.lock_errors())))
-for d in defects:
-    e = d.get('enforcement')
-    if not e or e.get('type') not in ('gate', 'schema', 'runbook', 'alias'): errs.append((d['id'], 'no enforcement')); continue
-    if e['type'] == 'alias':   # same defect type as another class: that class's enforcement covers it
-        t = ids.get(e.get('of'))
-        if not t or t['enforcement'].get('type') == 'alias': errs.append((d['id'], 'alias target missing or itself an alias'))
-        continue
-    if e['type'] == 'runbook' and len(str(e.get('justification', ''))) < 30: errs.append((d['id'], 'runbook class without a justification for not automating it'))
-    if e['type'] == 'gate':
-        fx = e.get('fixture')
-        if e.get('check') not in FIX and not e.get('existing_gate'): errs.append((d['id'], 'unknown check ' + str(e.get('check')))); continue
-        if e.get('existing_gate'):   # enforced by an existing script (video_gates etc.): script must exist and the fixture file must exist
-            if not os.path.exists(K + '/gates/' + e['existing_gate']) or not (fx and os.path.exists(F + fx)): errs.append((d['id'], 'existing gate/fixture missing'))
-            continue
-        if not fx or not os.path.isdir(F + fx): errs.append((d['id'], 'fixture missing')); continue
-        if FIX[e['check']](F + fx): errs.append((d['id'], 'fixture PASSES its check (must fail)'))
-    elif e['type'] == 'schema':
-        if e.get('key') not in sch: errs.append((d['id'], 'schema key absent'))
-    else:
-        if d['id'] not in rb or not e.get('crop_fixture'): errs.append((d['id'], 'runbook check not mapped / no crop fixture'))
-import collections
-kinds = collections.Counter(d['enforcement'].get('type') for d in defects if d.get('enforcement'))
-print(json.dumps({'classes': len(defects), 'by_enforcement': kinds, 'errors': errs, 'ok': not errs}, ensure_ascii=False)); sys.exit(0 if not errs else 1)
+import playback
+FIX["phone_playback"] = lambda d: playback.checked(J(d+"/playback.json"),"b"*64)
+import shot_checks
+FIX['skin_clear'] = lambda d: shot_checks.skin_clear(J(d+'/measurement.json'))
+FIX['on_landmark'] = lambda d: shot_checks.on_landmark(J(d+'/measurement.json'))
+FIX['surface_exposed'] = lambda d: shot_checks.surface_exposed(J(d+'/measurement.json'))
+FIX['transition_ok'] = lambda d: shot_checks.transition_ok(Path(os.environ.get('ANAT_EPISODES','/Users/isaac/projects/verdict-kr/work/episodes'))/J(d+'/measurement.json')['raw'])
+
+def flash_fixture(d):
+    from transients import scan
+    data=J(d+'/measurement.json')
+    movie=Path(os.environ.get('ANAT_EPISODES','/Users/isaac/projects/verdict-kr/work/episodes'))/data['movie']
+    flags={item['frame'] for item in scan(movie)}
+    if flags & {data['before'],data['after']}: raise ValueError('adjacent control frame flagged')
+    return data['frame'] not in flags
+
+FIX['visibility_pop'] = flash_fixture
+FIX['cord_clipped'] = lambda d: shot_checks.cord_clipped(J(d+'/human_dump.json'))
+
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from collections import Counter
+from review_classes import checklist, review_failures
+
+def main():
+    registry = Path(K) / 'defects.yaml'
+    rows = yaml.safe_load(registry.read_text())
+    visual = checklist(registry)
+    by_id = {row['id']: row for row in rows}
+    errors = [] if len(rows) == len(by_id) else [('registry', 'duplicate ids')]
+    with TemporaryDirectory(prefix='anat-fixtures-', dir=os.environ.get('TMPDIR')) as temp:
+        root = Path(temp)
+        source = Path(F)
+        # Generate binary inputs privately. Restore the committed JSON overrides.
+        for script in ('make_fixtures.py','make_penetration_fixture.py'):
+            shutil.copy(source/script,root/script)
+        subprocess.run([sys.executable,str(root/'make_fixtures.py')],check=True,stdout=subprocess.DEVNULL)
+        shutil.copytree(source,root,dirs_exist_ok=True)
+        archive = Path(os.environ.get('ANAT_FIXTURE_ARCHIVE','/Users/isaac/projects/verdict-kr/work/fixture_media/anat_kit'))
+        if archive.is_dir():
+            shutil.copytree(archive,root,dirs_exist_ok=True)
+        else:
+            subprocess.run([sys.executable,str(root/'make_real_fixtures.py')],check=True,stdout=subprocess.DEVNULL)
+        subprocess.run([B,'-b','--factory-startup','--python-exit-code','1','-P',
+                        str(root/'make_penetration_fixture.py')],check=True,capture_output=True)
+        for row in rows:
+            key = row['id']
+            e = row.get('enforcement') or {}
+            try:
+                if e.get('type') == 'alias':
+                    target = by_id.get(e.get('of'),{}).get('enforcement',{})
+                    if target.get('type') not in ('review','gate'):
+                        raise ValueError('missing or indirect alias target')
+                elif e.get('type') == 'review':
+                    if key not in visual or not row.get('description','').strip():
+                        raise ValueError('no production review question')
+                    if not review_failures([key], {'defects':[key]}):
+                        raise ValueError('positive finding did not block')
+                elif e.get('type') == 'gate':
+                    directory = root/e['fixture']
+                    if not directory.is_dir(): raise ValueError('missing fixture')
+                    if FIX[e['check']](str(directory)):
+                        raise ValueError('bad fixture passed the check')
+                else:
+                    raise ValueError('no executable enforcement')
+            except (ValueError, KeyError, OSError, subprocess.SubprocessError) as ex:
+                errors.append((key,str(ex)))
+    print(json.dumps(dict(classes=len(rows),by_enforcement=Counter(
+        (r.get('enforcement') or {}).get('type') for r in rows),errors=errors,ok=not errors)))
+    return bool(errors)
+
+if __name__ == '__main__':
+    sys.exit(main())

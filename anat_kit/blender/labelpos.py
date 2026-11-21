@@ -7,8 +7,16 @@ from bpy_extras.object_utils import world_to_camera_view
 E = sys.argv[sys.argv.index('--') + 1]; ep = json.load(open(E + '/episode.json')); sc = bpy.context.scene; cam = sc.camera
 names = sorted({l[k] for l in ep.get('labels', []) for k in ('anchor', 'anchor2') if l.get(k)}); out = {}
 frames = sorted({f for l in ep.get('labels', []) for f in range(l['f0'], l['f1'] + 1)})
+evidence = [ev for b in ep['beats'] for ev in b.get('evidence',[]) if ev['type'].startswith('anchors_')]
+names = sorted(set(names) | {n for ev in evidence for n in (ev.get('anchors') or [ev.get('a'),ev.get('b')]) if n})
+frames = sorted(set(frames) | {f for ev in evidence for f in ev.get('frames',[])})
+args = sys.argv[sys.argv.index('--')+1:]
+selection = set(json.load(open(args[1]))) if len(args)>1 else None
+if selection is not None:
+    evidence_frames = {f for ev in evidence for f in ev.get('frames', [])}
+    frames = sorted((set(frames) & selection) | evidence_frames)
 for f in frames:
-    sc.frame_set(f); bpy.context.view_layer.update(); row = {}
+    sc.frame_set(f); row = {}
     for n in names:
         c = world_to_camera_view(sc, cam, bpy.data.objects[n].matrix_world.translation); row[n] = [round(c.x, 4), round(1 - c.y, 4)]
     out[f] = row
@@ -18,17 +26,18 @@ pl = [l for l in ep.get('labels', []) if l['kind'] == 'plumb']
 if pl:
     from mathutils.bvhtree import BVHTree
     from mathutils import Vector
-    sk = bpy.data.objects['Skin']; CERV = ['Atlas (C1)', 'Axis (C2)', 'Vertebra C3', 'Vertebra C4', 'Vertebra C5', 'Vertebra C6', 'Vertebra C7']; out['_plumb'] = {}
+    sk = bpy.data.objects.get('Skin.001') or bpy.data.objects.get('HumanBody') or bpy.data.objects['Skin']; CERV = ['Atlas (C1)', 'Axis (C2)', 'Vertebra C3', 'Vertebra C4', 'Vertebra C5', 'Vertebra C6', 'Vertebra C7']; out['_plumb'] = {}
     def inside(poly, x, y):
         c = False; n = len(poly)
         for i in range(n):
             x1, y1 = poly[i]; x2, y2 = poly[(i + 1) % n]
             if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1) + x1: c = not c
         return c
-    for f in range(pl[0]['f0'], pl[0]['f1'] + 1):
+    for f in frames:
+        if not pl[0]['f0'] <= f <= pl[0]['f1']: continue
         sc.frame_set(f); dg = bpy.context.evaluated_depsgraph_get(); tree = BVHTree.FromObject(sk, dg); co = cam.matrix_world.translation
         dot = bpy.data.objects[pl[0]['anchor2']].matrix_world.translation; ear = bpy.data.objects[pl[0]['anchor']].matrix_world.translation
-        hit = tree.ray_cast(co, (dot - co).normalized()); hit_e = tree.ray_cast(co, (ear - co).normalized())
+        mwi = sk.matrix_world.inverted(); co_l = mwi @ co; hit = tree.ray_cast(co_l, (mwi @ dot - co_l).normalized()); hit_e = tree.ray_cast(co_l, (mwi @ ear - co_l).normalized())   # BVH is in object space (the rigged person carries a root scale/offset)
         W_, H_ = sc.render.resolution_x, sc.render.resolution_y; Mp = np.array(cam.calc_matrix_camera(dg, x=W_, y=H_)) @ np.array(cam.matrix_world.inverted()); pts = []
         for n in CERV:   # exact projected extent of the cervical vertebrae (all vertices, not their loose bound boxes)
             o = bpy.data.objects[n]; k = len(o.data.vertices); a = np.empty(k * 3, dtype=np.float32); o.data.vertices.foreach_get('co', a); a = a.reshape(-1, 3)

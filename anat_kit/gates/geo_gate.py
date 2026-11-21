@@ -10,9 +10,24 @@ def wverts(o):
     dg = bpy.context.evaluated_depsgraph_get(); e = o.evaluated_get(dg); m = e.to_mesh()
     vs = [e.matrix_world @ v.co for v in m.vertices]; ps = [list(p.vertices) for p in m.polygons]; e.to_mesh_clear(); return vs, ps
 def mindist(a, b):
-    va, _ = wverts(a); vb, pb = wverts(b); t = BVHTree.FromPolygons(vb, pb)
+    va, pa = wverts(a); vb, pb = wverts(b); t = BVHTree.FromPolygons(vb, pb)
+    if BVHTree.FromPolygons(va, pa).overlap(t): return 0.0
     return min(t.find_nearest(v)[3] for v in va[::max(1, len(va) // 4000)])
 out = {'contacts': [], 'gaps': [], 'pass': True}
+for tool, protected, first, last in spec.get('disjoint', []):
+    hits = []
+    for frame in range(first, last + 1):
+        sc.frame_set(frame)
+        tool_verts, tool_faces = wverts(bpy.data.objects[tool])
+        organ_verts, organ_faces = wverts(bpy.data.objects[protected])
+        tool_tree = BVHTree.FromPolygons(tool_verts, tool_faces)
+        organ_tree = BVHTree.FromPolygons(organ_verts, organ_faces)
+        if tool_tree.overlap(organ_tree):
+            hits.append(frame)
+    ok = not hits
+    out.setdefault('disjoint', []).append({'tool': tool, 'protected': protected,
+        'violations': hits, 'frames': [first,last], 'ok': ok})
+    out['pass'] &= ok
 for a, b, tol in spec.get('contacts', []):
     sc.frame_set(0); d = mindist(bpy.data.objects[a], bpy.data.objects[b]); ok = d <= tol
     out['contacts'].append({'a': a, 'b': b, 'dist_mm': round(d * 1000, 3), 'tol_mm': tol * 1000, 'ok': ok}); out['pass'] &= ok
@@ -54,3 +69,7 @@ for n in spec.get('stable', []):
     med = sorted(cnt)[len(cnt) // 2]; bad = [sc.frame_start + i for i, c in enumerate(cnt) if c < 0.5 * med]
     ok = not bad; out.setdefault('stable', []).append({'obj': n, 'median_verts': med, 'bad_frames': bad[:20], 'ok': ok}); out['pass'] &= ok
 print('GATE_JSON ' + json.dumps(out))
+
+args = sys.argv[sys.argv.index('--') + 1:]
+if len(args)>1:
+    with open(args[1],'w') as report: json.dump(out,report)

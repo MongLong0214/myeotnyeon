@@ -1,5 +1,6 @@
+import os
 # Cycles preview of the current scene from the -X side. usage: Blender -b X.blend -P prev.py -- out.png cx cy cz dist [azimuth_deg elev_deg lens spp]
-import sys; sys.path.insert(0, '/Users/isaac/projects/verdict-kr/work/anat_kit/blender')
+import sys; sys.path.insert(0, os.path.join(os.environ['ANAT_KIT'],'blender'))
 import bpy, math
 from kit import *
 a = sys.argv[sys.argv.index('--') + 1:]; out = a[0]; c = Vector(tuple(float(v) for v in a[1:4])); dist = float(a[4])

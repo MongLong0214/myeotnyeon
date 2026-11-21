@@ -12,7 +12,7 @@ PARTS = {   # object name: [FMA ids]  (concept ids from isa_parts_list_e.txt, Re
  'Vertebra T1': ['FMA9165'], 'Vertebra T2': ['FMA9187'], 'Vertebra T3': ['FMA9209'], 'Vertebra T4': ['FMA9248'],
  'SkullFrontal': ['FMA52734'], 'SkullOccipital': ['FMA52735'], 'SkullParietal': ['FMA9613'], 'SkullTemporal': ['FMA52737'], 'SkullSphenoid': ['FMA52736'], 'SkullZygomatic': ['FMA52747'], 'SkullMaxilla': ['FMA9711'],
  'Mandible': ['FMA52748'],
- 'Clavicle.l': ['FMA13323'], 'Scapula.l': ['FMA13396'],
+ 'Clavicle.l': ['FMA13323'], 'Scapula.l': ['FMA13396'], 'Clavicle.r': ['FMA13322'], 'Scapula.r': ['FMA13395'],
  'TeethUpper': ['FMA55682', 'FMA55683', 'FMA55799', 'FMA55690', 'FMA55691', 'FMA55699', 'FMA55700'],
  'TeethLower': ['FMA57143', 'FMA57141', 'FMA55687', 'FMA55693', 'FMA55692', 'FMA55704', 'FMA55703'],
  'Brain': ['FMA61820', 'FMA67944', 'FMA61993', 'FMA61998'],
@@ -38,5 +38,5 @@ for name, fmas in PARTS.items():
     bm.to_mesh(o.data); bm.free()
     for pg in o.data.polygons: pg.use_smooth = True
     print('K', name, len(o.data.vertices))
-json.dump(prov, open(os.path.dirname(bpy.data.filepath or '/Users/isaac/projects/verdict-kr/work/episodes/anat_neck/x') + '/bp3d_provenance.json', 'w'), indent=1)
-bpy.ops.wm.save_as_mainfile(filepath='/Users/isaac/projects/verdict-kr/work/episodes/anat_neck/base.blend')
+json.dump(prov, open(os.environ.get('ANAT_EPISODE', os.getcwd()) + '/bp3d_provenance.json', 'w'), indent=1)
+bpy.ops.wm.save_as_mainfile(filepath=os.path.join(os.environ.get('ANAT_EPISODE', os.getcwd()),'base.blend'))

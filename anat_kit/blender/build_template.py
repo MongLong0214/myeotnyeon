@@ -1,16 +1,16 @@
+import os
 # Episode build template. Copy to episodes/<id>/build.py, fill the marked parts, run:
 #   blender -b --factory-startup -P build.py
 # It must leave <id>.blend with: one camera (CameraPath), named meshes used by episode.json geometry_gates,
 # film-transparent RGBA band render at episode.json render.res.
 import sys, os, math, json
-sys.path.insert(0, '/Users/isaac/projects/verdict-kr/work/anat_kit/blender')
+sys.path.insert(0, os.path.join(os.environ['ANAT_KIT'],'blender'))
 import bpy
-bpy.ops.wm.read_factory_settings(use_empty=True)
 from kit import *
-HERE = os.path.dirname(os.path.abspath(__file__)); EP = json.load(open(HERE + '/episode.json'))
-sc = bpy.context.scene; sc.render.fps = EP['fps']; sc.frame_start = 0; sc.frame_end = int(EP['fps'] * EP['duration']) - 1
-# 1. ANATOMY (Z-Anatomy names: see anat_kit/assets/zanatomy/*.fbx; list names with RUNBOOK step 2)
-bones = import_parts('SkeletalSystem100.fbx', lambda o: o.name in ('Vertebra C3', 'Vertebra C4'))   # <- FILL
+HERE = os.environ['ANAT_EPISODE']; EP = json.load(open(HERE + '/episode.json'))
+sc = bpy.context.scene; sc.render.fps = EP['fps']; sc.frame_start = 0; sc.frame_end = round(EP['fps'] * EP['duration']) - 1
+# Open the approved DBCLS solids as base_blend; name the structures the shot needs.
+bones = [bpy.data.objects[n] for n in ('Vertebra C3', 'Vertebra C4')]
 # 2. MATERIALS: frosted_bone (translucent), enamel, gum_material, metal; ONE highlight hue = HIGHLIGHT
 mB, gB, eB = frosted_bone('Bone')
 for o in bones: setmat(o, mB)

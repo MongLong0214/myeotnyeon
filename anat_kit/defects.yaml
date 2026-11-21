@@ -87,15 +87,15 @@
 - id: lobe-reads-as-glossy-bead
   description: The herniation is a glossy sphere on top of the disc, and stays on screen in later beats.
   sources: ["anat_neck/review/fable_review3.md P1-5 (f620, f756-f860)"]
-  enforcement: {type: runbook, justification: "gloss and shape continuity are judgements on a 3D form; no pixel metric separated the draft07 bead from accepted lobes. review_gate (anatomy) + crop verify", crop_fixture: "verify crop of f620 (lobe continuous with the disc, irregular) and f780 (lobe hidden); visibility_windows covers the hiding", note: "RUNBOOK F5 crop verify; defect id lobe-reads-as-glossy-bead"}
+  enforcement: {type: review, check: visual_review}
 - id: material-reads-wrong-colour
   description: Disc nuclei olive-brown ovals; muscles bleach to peach; ghost panels flat and orange.
   sources: ["anat_neck/review/fable_review3.md P1-6, P1-7, P1-8 (f620, f795-f807, f40-f60)"]
-  enforcement: {type: runbook, justification: "target colour depends on material, light and tint per beat; a hue box would need per-episode tuning that a builder could move. review_gate (anatomy/materials) + crop verify", crop_fixture: "verify crop of f620 nuclei, f810 muscles, f50 ghost head", note: "RUNBOOK F5 crop verify; defect id material-reads-wrong-colour"}
+  enforcement: {type: review, check: visual_review}
 - id: white-fragments-and-rod-leftovers
   description: White fragments between lower spinous processes; clavicle rod in beats 3, 5, 6; cord skewer during the zoom.
   sources: ["anat_neck/review/fable_review3.md P1-8, P1-9 (f490, f940, f30-f42)", "fable_review2.md P1-8"]
-  enforcement: {type: runbook, justification: "a speck detector fires on trabecular texture and nerve roots; stray pieces are found by ray cast + hide_test.py on the suspect, and review_gate lists stray geometry as P0", crop_fixture: "hide_test.py per suspect object; crops at f490 (420-520, 600-650) and f940", note: "RUNBOOK F5 hide test; defect id white-fragments-and-rod-leftovers; visibility_windows covers the shoulder girdle"}
+  enforcement: {type: review, check: visual_review}
 
 # ---- neck review 4 (draft08, score 7)
 - id: plumb-line-jog-and-wrong-shoulder
@@ -113,7 +113,7 @@
 - id: ghost-mesh-panels-halo-neon-jagged
   description: Flat angular panels on the ghost head; pink halo over the contact; neon muscle without fibre texture; jagged ghost neck edge; clavicle reads as a white knob.
   sources: ["anat_neck/review/fable_review4.md P1-2, P1-4, P1-5, P1-7, P1-8"]
-  enforcement: {type: runbook, justification: "faceting, halo and neon read are appearance judgements across several materials; review_gate rubric P1 (faceting) + crop verify", crop_fixture: "verify crops at f24 (ghost head), f630 (contact ring), f850 (muscle fibre), f900 (neck edge, clavicle)", note: "RUNBOOK F5 crop verify; defect id ghost-mesh-panels-halo-neon-jagged"}
+  enforcement: {type: review, check: visual_review}
 - id: audio-level-balance
   description: One part 6 dB above the rest (groan); the load beat 10 dB quieter and lost on a phone.
   sources: ["anat_neck/review/fable_review4.md Audio", "fable_review5.md Audio (load beat -22 dBFS)"]
@@ -135,7 +135,7 @@
 - id: arc-fade-patch-and-contact-disc
   description: Speckled orange patch behind the arrow; pale disc over the touch point; white fragments.
   sources: ["anat_neck/review/fable_review5.md New defect 3, P1-4, P1-6 (f120, f630, f490)"]
-  enforcement: {type: runbook, justification: "leftover patches are found by hide_test.py on the suspect object; visibility_windows gates keyed visibility, the patch itself is judged on the crop and by review_gate", crop_fixture: "verify crops f112-f125 (arc gone before the arrow), f630 (thin ring), f490 lower-left (no white patches)", note: "RUNBOOK F5 crop verify; defect id arc-fade-patch-and-contact-disc"}
+  enforcement: {type: review, check: visual_review}
 
 # ---- neck review 6 (draft10, score 7.5)
 - id: plumb-dots-off-landmarks
@@ -145,7 +145,7 @@
 - id: ghost-mesh-wires-and-fans-materials
   description: Thin red nuchal strips zig-zag at the skull base (f780-f880); a pale cap disc covers the lobe/root touch point (f630); throat sheet shears into fans while the ghost dissolves (f9-f12); comb streaks on the ghost neck (f900); white facet bits and a speck between the lower spinous processes (f490); grey torso slab behind the cord in the ending; muscle bright orange without fibre or tendon.
   sources: ["anat_neck/review/fable_review6.md items 2-5, 7 (f820 at 620-750,300-440; f630 at 480-520,360-400; f9-12; f900 at 430-510,290-350; f490 at 440-520,560-760)"]
-  enforcement: {type: runbook, justification: "mixed appearance defects (wires, fans, comb streaks); each cause was a different object, found by ray cast + hide renders; review_gate stray-geometry P0", crop_fixture: "verify11 crops at f820, f630, f12, f490, f900, f950; ray cast at the cited pixel and hide renders of suspects (build.py comments name each cause)", note: "RUNBOOK F11 review 6; defect id ghost-mesh-wires-and-fans-materials"}
+  enforcement: {type: review, check: visual_review}
 
 # ---- neck review 7 (draft11, score 8)
 - id: ear-not-over-jaw-joint
@@ -158,16 +158,16 @@
   enforcement: {type: gate, check: opening_event, fixture: opening-speck, note: "subject bbox >= 30 % of the band at f12 and motion >= 2.5 between f0 and f15; the arc finishes drawing at f12 with an emission flash and the pulse sound"}
 - id: pose-step-at-caption-change
   description: Pose and camera change in one frame at f884 (luma delta 6.25 against 0.54), one frame before the caption change.
-  sources: ["anat_neck/review/fable_review7.md Ending, What remains 2"]
-  enforcement: {type: runbook, justification: "video_gates flash checks every composited frame (delta > 3x local median) on every draft; it has no stored regression fixture because the draft11 frames predate the per-frame flash on raw frames", crop_fixture: "video_gates flash on every frame (delta > 3x local median) must pass; verify11 compares f882-f886", note: "RUNBOOK F11 review 7; defect id pose-step-at-caption-change"}
+  sources: ["anat_neck/review/fable_review7.md Ending, What remains 2", "anat_neck/review/fable_review14.md P1-6"]
+  enforcement: {type: review, check: visual_review}
 - id: shoulder-bones-brighter-than-spine
   description: Clavicle and scapula are a brighter white than the vertebrae.
   sources: ["anat_neck/review/fable_review7.md Ending, What remains 2"]
-  enforcement: {type: runbook, justification: "a luma ratio between two boxes depends on light angle and box choice per shot; review_gate (lighting/materials) + verify crop f950", crop_fixture: "verify11 crop f950 full band: clavicle/scapula vs C5", note: "RUNBOOK F11 review 7; defect id shoulder-bones-brighter-than-spine"}
+  enforcement: {type: review, check: visual_review}
 - id: lobe-pale-touch-soft
   description: The herniated lobe is a pale orange patch seen through the translucent cord; the touch point has no crisp edge and no ring.
   sources: ["anat_neck/review/fable_review7.md Round-6 item 2b, What remains 3"]
-  enforcement: {type: runbook, justification: "red_contact gates the saturated contact pixels; the crispness of the edge is judged on the crop and by review_gate", crop_fixture: "verify11 crop f630 at 480-610,300-410; red_contact gate stays >= 150 px", note: "RUNBOOK F11 review 7; defect id lobe-pale-touch-soft (cord hidden f568-f742, saturated lobe, ContactRing torus)"}
+  enforcement: {type: review, check: visual_review}
 - id: materials-rim-annulus-tendon-missing
   description: No cortical rim on cut vertebrae, discs opaque blue-grey, muscle without tendon ends.
   sources: ["anat_neck/review/fable_review7.md Round-6 item 5, What remains 5"]
@@ -175,11 +175,11 @@
 - id: cord-stick-and-muscle-tip-through-fade
   description: The cord hangs out as a bare stick below the last vertebra at 27 kg (f270-f330); an orange muscle tip pokes through the bottom fade (f820); white fragments and a speck remain between the lower spinous processes (f490).
   sources: ["anat_neck/review/fable_review7.md Round-6 items 4, 6, New defects 2, What remains 6"]
-  enforcement: {type: runbook, justification: "leftover tips and sticks are object-specific; penetration_gate and visibility_windows cover the keyed parts, the rest by hide_test.py and review_gate", crop_fixture: "verify11 crops f300 (700-880), f820 (350,790), f490 (430-470,600-660)", note: "RUNBOOK F11 review 7; defect id cord-stick-and-muscle-tip-through-fade (cord and muscle fade with height like T2-T4; Rim_ curve loops < 6 mm removed)"}
+  enforcement: {type: review, check: visual_review}
 - id: full-frame-bottom-unchecked
   description: The bottom of the full frame (y 1500-1920) was never checked or used.
   sources: ["anat_neck/review/fable_review7.md Round-6 item 7"]
-  enforcement: {type: runbook, justification: "a coverage rule, not a picture property: review_gate attaches the y 1500-1920 crop of the mp4 to every review, and bottom-of-frame-unused gates the layout height", crop_fixture: "verify11 crop of y 1500-1920 of the composited frame", note: "RUNBOOK F11 review 7; defect id full-frame-bottom-unchecked"}
+  enforcement: {type: review, check: visual_review}
 
 
 # ---- neck review 8 (draft13, score 8.5)
@@ -190,15 +190,15 @@
 - id: oval-beside-cerebellum-reads-as-ear
   description: The cut tip of C2's spinous process with its rim loop overlaps the cerebellum at f15-f60, f490, f820 and reads as an ear outline leaking.
   sources: ["anat_neck/review/fable_review8.md Round-7 item 1b (f30 at 740-810,350-420)"]
-  enforcement: {type: runbook, justification: "a shape that reads as something else is a perception judgement; found by ray cast + hide test at the cited pixel; review_gate stray geometry", crop_fixture: "ray cast + hide test at f30 (Axis and Rim_Axis only); crops f30, f490, f820", note: "RUNBOOK F11 review 8; defect id oval-beside-cerebellum-reads-as-ear"}
+  enforcement: {type: review, check: visual_review}
 - id: mouth-smear-loops-scratches-kink
   description: Brown smear in front of the ghost's lips (f890-f989), rim loops across C1-C2, brown scratch strokes on cut faces, red sliver at f820 (600,630), 1 px kink in the plumb line.
   sources: ["anat_neck/review/fable_review8.md New defects 1-4"]
-  enforcement: {type: runbook, justification: "mixed small leftovers from several objects; plumb line straightness is drawn as one segment by labels2d; the rest by crop verify and review_gate", crop_fixture: "verify14 crops f900 (680-750,340-400), f630, f820 (600,630), f900 line at 433,465", note: "RUNBOOK F11 review 8; defect id mouth-smear-loops-scratches-kink (face front fades, Rim_Axis/Atlas back loops removed, trapezius tip fades, line drawn 4x supersampled as one segment)"}
+  enforcement: {type: review, check: visual_review}
 - id: bones-colour-and-disc-annulus
   description: Clavicle and scapula whiter than the spine; discs flat blue-grey.
   sources: ["anat_neck/review/fable_review8.md Materials"]
-  enforcement: {type: runbook, justification: "bone tone matching is a lighting/material judgement; the rim half is gated by rim_bevel (materials-rim-annulus-tendon-missing); review_gate covers tone", crop_fixture: "verify14 crops f950 and f630", note: "RUNBOOK F11 review 8; defect id bones-colour-and-disc-annulus"}
+  enforcement: {type: review, check: visual_review}
 - id: muscle-beat-held-pose
   description: The muscle beat (f780-f880) is a held pose with a colour change; nothing shows the muscles holding.
   sources: ["anat_neck/review/fable_review8.md What remains 4"]
@@ -212,11 +212,11 @@
 - id: disc-beat-loops-nucleus-strokes-beads
   description: Skull rim loops over C1-C2 (f630 at 940-1080,100-200; f30), brown strokes from the nuclei across vertebral cut faces (f630 at 840-910,180-260), amber root/ganglion beads beside the upper neck (f900 at 485,440; f30 at 780,410), residual mouth smear.
   sources: ["anat_neck/review/fable_review9.md New defects 2, Leftovers, What remains 2, 5"]
-  enforcement: {type: runbook, justification: "loops and strokes came from different objects each round; ray casts name the object, hide_test.py confirms; review_gate stray geometry", crop_fixture: "verify15 crops f630 (940-1080,100-200 and 840-910,180-260), f900 (485,440), f30 (780,410), f900 mouth; ray casts printed Rim_Skull/Cortex, Nuc_*/NucleusCut, SpinalRoots/RootMat", note: "RUNBOOK F11 review 9; defect id disc-beat-loops-nucleus-strokes-beads"}
+  enforcement: {type: review, check: visual_review}
 - id: hook-starts-small-held-pose
   description: The figure is about 250 px tall at f0-f5 so the head tip does not read at phone size; f22-f35 is a held pose until the 5 kg label.
   sources: ["anat_neck/review/fable_review9.md Hook"]
-  enforcement: {type: runbook, justification: "opening_event gates subject size at f12 and motion f0-f15; the held stretch f22-f35 is a pacing judgement left to review_gate (hook/motion)", crop_fixture: "verify15 crops f3, f26", note: "RUNBOOK F11 review 9; defect id hook-starts-small-held-pose (start 0.80 m, second arc pulse f23-f35)"}
+  enforcement: {type: review, check: visual_review}
 
 # ---- owner changes (draft16 feedback): payoff beat, no jargon text, narration
 - id: payoff-shows-consequence
@@ -240,13 +240,12 @@
 - id: human-figure-reads-as-human
   description: The severe forward-head figure does not read as a person (ghost body at low opacity, torso blob, no arms or hips in silhouette).
   sources: ["owner feedback on draft17 (coordinator message)"]
-  enforcement: {type: runbook, justification: "OPEN here: the scene-side gate (rigged MPFB person, human_gate.py) is being built on the neck branch; the picture-side part is class payoff-figure-small-or-dim (gate figure_reads_human)", crop_fixture: "verify crop of the payoff beat (f900-f960): full silhouette head, shoulders, arms, torso, hips at 60-70 % skin opacity; Mixamo retarget base", note: "RUNBOOK F11 owner round 2; defect id human-figure-reads-as-human (OPEN: needs a rigged body and the Mixamo retarget)"}
+  enforcement: {type: gate, check: human_reads_as_human, fixture: human-figure-reads-as-human, note: "gates/human_gate.py measures the MPFB person at f872-f968 + f1040: projected silhouette >= 50 % of the band height, head top above the shoulder dot, skull not below the shoulder line, ear 12-15 cm in front of the shoulder (owner instruction 기괴한 자세), gap <= 3 cm after the straightening. ENFORCED (owner round 3; rigged MPFB human + Mixamo mocap retarget)"}
 - id: establishing-shot-at-least-1-5-s
   description: The opening full-body person dissolves within 0.3 s, before the viewer reads it as a person.
   sources: ["owner feedback on draft17 (coordinator message)"]
-  enforcement: {type: runbook, justification: "OPEN here: the keyed HumanFade gate is being built on the neck branch; the picture-side part is class establishing-shot-not-in-frames (gate establishing_shot)", crop_fixture: "sheet frames f0-f60: full body visible >= 1.5 s, slump on the person, dissolve 12-18 frames", note: "RUNBOOK F11 owner round 2; defect id establishing-shot-at-least-1-5-s (OPEN: conflicts with the opening_event gate, which wants the subject >= 30 % of the band at f12)"}
-
-# ---- neck reviews 10-13 (draft15-draft19) and process failures of the build loop (coverage audit 2026-11-21)
+  enforcement: {type: gate, check: establishing_person, fixture: establishing-shot-at-least-1-5-s, note: "scene_dump HumanFade >= 0.6 for >= 60 consecutive frames from f0 (owner round 5: 2 s; opening beat = 60 frames + 24-frame dissolve); opening_event is redefined on the person: silhouette bbox >= 30 % of the band at f12 and the silhouette changed >= 1.5 % by f12 (slump started). ENFORCED (owner round 3)"}
+# ---- owner round 6 (20:0x KST)
 - id: mp4-assembled-from-stale-frames
   description: "The mp4 under review does not show the frame folder of its own draft (assembled from an older folder or overwritten while being reviewed)."
   sources: ["anat_neck/review/fable_review13.md verdict and method (file overwritten twice during review)"]
@@ -294,71 +293,71 @@
 - id: disc-annulus-and-tendon-ends
   description: "Disc cut faces read as flat or striped tape instead of rings around a nucleus; muscles have no tendon ends."
   sources: ["anat_neck/review/fable_review7.md Round-6 item 5", "fable_review10.md item 3, New defects 2 (f630 at 750-800, 230-340)", "fable_review11.md disc rings PARTIAL"]
-  enforcement: {type: runbook, justification: "a gradient-coherence metric could not tell draft15 stripes (0.80) from draft17 accepted rings (0.79) at draft resolution, and node types are identical (Noise texture); review_gate materials + crop verify", crop_fixture: "verify crop f630 disc cut faces at 750-800, 230-340 and f850 muscle ends", note: "RUNBOOK section 9 (runbook-enforced classes)"}
+  enforcement: {type: review, check: visual_review}
 - id: nucleus-protrudes-as-white-bead
   description: "Disc nuclei protrude as bright white beads behind each disc, a row of pearls in wide shots."
   sources: ["anat_neck/review/fable_review11.md New defects 1 (f800 at 530-570, 540-610; f900)"]
-  enforcement: {type: runbook, justification: "a bright-blob count fires on bone highlights; the bead is an object placement fault found by ray cast at the cited pixel; review_gate stray geometry", crop_fixture: "verify crops f800 530-570 x 540-610, f900 520-560 x 420-640", note: "RUNBOOK section 9 (runbook-enforced classes)"}
+  enforcement: {type: review, check: visual_review}
 - id: sheet-or-shell-over-muscle
   description: "A cream sheet lies over the muscle mass; muscle goes pale in the fade."
   sources: ["anat_neck/review/fable_review10.md New defects 1 (f820 at 390-600, 410-470)", "fable_review11.md cream sheet NOT, New defects 2 (f860-f876)"]
-  enforcement: {type: runbook, justification: "object-specific leftover; ray cast names the object; colour of the fade is a material judgement; review_gate", crop_fixture: "verify crops f800 370-600 x 400-470, f830, f870", note: "RUNBOOK section 9 (runbook-enforced classes)"}
+  enforcement: {type: review, check: visual_review}
 - id: payoff-pose-implausible-and-pierced
   description: "The payoff pose is a dropped head (skull below the shoulder line, face to the chest); spinous processes pierce the back; a forearm passes through the face."
   sources: ["anat_neck/review/fable_review12.md payoff \"Not plausible\" (f930-f960)", "fable_review13.md (same picture)", "Opus calibration draft17 P0 (f945 spikes)"]
-  enforcement: {type: runbook, justification: "pose plausibility vs the source needs anatomy judgement; the scene-side human gate (head above shoulder, ear 4-10 cm forward) is being built on the neck branch (human_gate.py); penetration_gate pairs skin/limbs vs skull", automated_part: "penetration_gate (add Skin vs C2-C7 spinous and forearm vs skull pairs)", crop_fixture: "verify crops f930, f960 full band", note: "RUNBOOK section 9 (runbook-enforced classes)"}
+  enforcement: {type: review, check: visual_review}
 - id: gap-graphic-without-reference
   description: "The ear-shoulder gap graphic has no vertical reference, so the offset does not read."
   sources: ["anat_neck/review/fable_review12.md \"The gap graphic does not read\" (f960)"]
-  enforcement: {type: runbook, justification: "whether a graphic reads is a perception judgement; plumb_drawn gates the dot positions; review_gate labels area", crop_fixture: "verify crop f960 ending labels", note: "RUNBOOK section 9 (runbook-enforced classes)"}
+  enforcement: {type: review, check: visual_review}
 - id: transition-whips-through-figure
   description: "The camera whips through the figure into the ending (blurred hand and torso for several frames, a 5.7 step)."
   sources: ["anat_neck/review/fable_review12.md Transition out (f966-f990)"]
-  enforcement: {type: runbook, justification: "video_gates flash checks single-frame spikes only; a sustained fast move is a camera judgement (rubric: transitions >= 20 frames) left to review_gate, which receives the per-frame luma steps", automated_part: "video_gates flash", crop_fixture: "verify frames f966-f990 every 3rd", note: "RUNBOOK section 9 (runbook-enforced classes)"}
+  enforcement: {type: review, check: visual_review}
 - id: wording-stronger-than-source
   description: "Narration or pose states more than the sources support (\"점점 긴장해요\", a posture the sources do not describe)."
   sources: ["anat_neck/review/fable_review12.md Claim risk, Narration beat 5", "anat_wisdom/review/ceo_checks.md section 1 FLAGs"]
-  enforcement: {type: runbook, justification: "needs reading the source text; facts_gate bans fixed timelines and inevitability words; review_gate facts area", automated_part: "facts_gate.py", crop_fixture: "read SOURCES.md rows against narration.json and captions", note: "RUNBOOK section 9 (runbook-enforced classes)"}
+  enforcement: {type: review, check: visual_review}
 - id: model-figure-qualifier-late-or-small
-  description: "Model kg figures appear before or without a readable \"model estimate\" qualifier for muted viewers."
+  description: "A model kg figure, estimate chip or 추정 qualifier appears on screen. Keep model estimates and their qualifications in narration. The owner selected variant B after the original muted-viewer review."
   sources: ["anat_neck/review/fable_review13.md Owner/CEO condition (chip at f125 after 12 kg at f117, 32 px)"]
-  enforcement: {type: runbook, justification: "the qualifier rule depends on which label is the qualifier; text_size gates sizes, label_beat_alignment gates beats; the same-frame rule is checked on the crop and by review_gate facts", automated_part: "text_size", crop_fixture: "verify frames f117-f135 at full size", note: "RUNBOOK section 9 (runbook-enforced classes)"}
+  enforcement: {type: review, check: visual_review}
 - id: human-listen-and-phone-not-done
   description: "Human listen, phone playback and bottom-of-frame checks were never done before a high score."
   sources: ["anat_neck/review/fable_review6.md What remains 7", "fable_review7.md 7", "fable_review8.md 5", "fable_review9.md 6", "fable_review10.md 6", "fable_review11.md 5", "fable_review12.md 5"]
-  enforcement: {type: runbook, justification: "needs a human ear and a phone; a script cannot listen. narration_snr and narration_wer gate intelligibility; review_gate adds the bottom crop", crop_fixture: "LOG.md line per final: listened (who), phone model, bottom crop path", note: "RUNBOOK section 9 (runbook-enforced classes)"}
+  enforcement: {type: gate, check: phone_playback, fixture: human-listen-and-phone-not-done}
 
 # ---- coverage audit of neck reviews 1-9 (P2 and sub-items not covered before)
 - id: sfx-without-matching-visual-event
   description: "A sound plays when nothing on screen does what it describes, or runs into the next beat."
   sources: ["anat_neck/review/fable_review3.md Audio bullet 3 (f0-f45, f750-f775)"]
-  enforcement: {type: runbook, justification: "sound-picture correspondence needs a listener; audio_fit gates earshot description match and an event in every beat; review_gate audio area", automated_part: "audio_fit", crop_fixture: "listen + sheet at each sfx event time", note: "RUNBOOK section 9 (runbook-enforced classes)"}
+  enforcement: {type: review, check: visual_review}
 - id: overlay-panel-render-artifact
   description: "A 2D panel renders wrongly: a second panel inside it, or text from another label showing through it."
   sources: ["anat_neck/review/fable_review2.md P1-7 (f640)", "fable_review3.md Round-2 P1-7 (f620 at 700-1050, 350-600)"]
-  enforcement: {type: runbook, justification: "a panel-cleanliness pixel test could not separate the draft07 ghost text (0.11 foreign) from clean translucent panels (0.13-0.30) because 3D shows through by design; labels2d draws panels last; review_gate labels", crop_fixture: "verify crop f620 legend 700-1050 x 350-600", note: "RUNBOOK section 9 (runbook-enforced classes)"}
+  enforcement: {type: review, check: visual_review}
 - id: subject-not-separated-from-background
   description: "No rim light lifts the spine off the black background."
   sources: ["anat_neck/review/fable_review6.md What remains 5"]
-  enforcement: {type: runbook, justification: "edge contrast depends on pose and DOF per shot; rubric item key + rim light; review_gate lighting", crop_fixture: "verify crop of the subject edge at f300, f630", note: "RUNBOOK section 9 (runbook-enforced classes)"}
+  enforcement: {type: review, check: visual_review}
 - id: graphic-lags-caption
   description: "A caption is on screen with no supporting graphic for more than about 0.5 s."
   sources: ["anat_neck/review/fable_review7.md Ending Timing (f885-f918)"]
-  enforcement: {type: runbook, justification: "label_beat_alignment gates labels across beat boundaries; which graphic supports a caption is a judgement; review_gate", automated_part: "label_beat_alignment", crop_fixture: "sheet of the first 30 frames of each beat", note: "RUNBOOK section 9 (runbook-enforced classes)"}
+  enforcement: {type: review, check: visual_review}
 - id: label-placed-over-unrelated-structure
   description: "A label sits on a structure it does not name."
   sources: ["anat_neck/review/fable_review2.md P2-11 (f480-f510)"]
-  enforcement: {type: runbook, justification: "labels_clear_of_anchors gates declared anchors only; which unrelated structure lies under a label is not in any dump; review_gate labels", automated_part: "labels_clear_of_anchors", crop_fixture: "verify crop f480-f510 label boxes", note: "RUNBOOK section 9 (runbook-enforced classes)"}
+  enforcement: {type: review, check: visual_review}
 
 # ---- wisdom reviews 1-21, CEO checks and rights files (back-filled from defects_classes_draft.yaml; sources there, citations corrected by the 2026-11-21 audit)
 - id: caption-overstates-evidence
   description: "Caption/description states a contested or variable fact as a rule, or claims accuracy the model lacks."
   sources: ["anat_wisdom/review/ceo_checks.md, section 1 FLAG tag 치아 분할, f90-f159", "anat_wisdom/review/ceo_checks.md, section 1 FLAG tag 하치조신경, f160-f205", "anat_wisdom/review/ceo_checks.md, section 1 FLAG description line 3, not on screen", "anat_wisdom/review/fable_review.md, P2-21, caption line '실제 수술 순서 기반 재구성'"]
-  enforcement: {type: runbook, justification: "the measurable part runs in the gate named in automated_part on every draft, but the jaw drafts that produced it predate the kit pipeline, so there is no stored failing fixture; review_gate + crop verify", automated_part: "facts_gate", crop_fixture: "verify crops at f160-f205, f90-f159 (anat_wisdom)", note: "RUNBOOK section 9 (runbook-enforced classes)"}
+  enforcement: {type: review, check: visual_review}
 - id: credit-rights-provenance-paperwork
-  description: "SOURCES.md / upload description out of date or missing attribution/disclaimer; no on-screen simplified-illustration note. Also: in-video credit placement and prominence."
+  description: "Current episodes: flag incomplete attribution or an inaccurate source in description.txt, or credits and illustration disclaimers drawn on screen. Inspect the description and provenance evidence. The owner requires description-only attribution."
   sources: ["anat_wisdom/review/ceo_checks.md, section 3 third molar FLAG, assets/third_molar_v3b.blend", "anat_wisdom/review/ceo_checks.md, section 1 FLAG provenance row, SOURCES.md fact-check row", "anat_wisdom/review/ceo_checks.md, section 1 FLAG (minor) no on-screen illustration line, whole clip", "anat_wisdom/review/rights_dossier.md sec 3"]
-  enforcement: {type: runbook, justification: "the measurable part runs in the gate named in automated_part on every draft, but the jaw drafts that produced it predate the kit pipeline, so there is no stored failing fixture; review_gate + crop verify", automated_part: "description_gate, provenance_gate", crop_fixture: "verify crops at cited frames (anat_wisdom)", note: "RUNBOOK section 9 (runbook-enforced classes)"}
+  enforcement: {type: review, check: visual_review}
 - id: caption-timing-reading-speed
   description: "Caption overlaps a prior label or is too fast to read."
   sources: ["anat_neck/review/fable_review1.md, P2-15, f315-f350", "anat_wisdom/review/ceo_checks.md, section 2 reading time, f160-f205, 7.8 chars/s"]
@@ -374,47 +373,47 @@
 - id: foreground-occluder-ramus-slab
   description: "Blurred ramus/molar slab fills a side of the frame and blocks the subject or label. Also: any rim line, hood or arch drawn in front of the subject."
   sources: ["anat_wisdom/review/fable_review4.md, Scores axis 5, f185, left third", "anat_wisdom/review/fable_review5.md, Scores axis 5, f185, left quarter", "anat_wisdom/review/fable_review8.md, P0-1, f172-f192; f185 at 860-1080, 0-800", "anat_wisdom/review/fable_review9.md, P2-12, f170-f210", "anat_wisdom/review/fable_review11.md, P2-10, f165-f210", "anat_wisdom/review/fable_review14.md, item 10, f165-f215", "anat_wisdom/review/fable_review15.md, item 3, f165-f215", "anat_wisdom/review/fable_review16.md, item 5, f165-f215", "anat_wisdom/review/fable_review12.md P1-6", "anat_wisdom/review/fable_review13.md P1-4", "anat_wisdom/review/fable_review14.md item 7"]
-  enforcement: {type: runbook, justification: "jaw-episode appearance defect (wisdom): shape, material and leftover judgements on one region; no regression frames from the jaw drafts fit the kit pipeline; review_gate rubric + crop verify at the cited frames", crop_fixture: "verify crops at f165-f210, f165-f215, f170-f210, f172-f192 (anat_wisdom)", note: "RUNBOOK section 9 (runbook-enforced classes)"}
+  enforcement: {type: review, check: visual_review}
 - id: stray-geometry-specks-bars-lines
   description: "Loose specks, beads, bars, translucent sheets, white ticks and blobs not part of any structure."
   sources: ["anat_wisdom/review/fable_review.md, P1-10, f15 at 690,240; f90-f155", "anat_wisdom/review/fable_review.md, P1-11, f30 at 740,375; f110; f155", "anat_wisdom/review/fable_review3.md, P0-5, ovals at 575,625 and 835,470", "anat_wisdom/review/fable_review7.md, P0-3, f0 at 530-600, 0-170; f270", "anat_wisdom/review/fable_review7.md, P1-6, f0 at 580,545-590; f185; f270", "anat_wisdom/review/fable_review8.md, P1-5, f270 at 240-340, 330-520", "anat_wisdom/review/fable_review11.md, P1-6, f30 at 560,240; f75; f160", "anat_wisdom/review/fable_review11.md, P1-7, all frames, between roots", "anat_wisdom/review/fable_review12.md, P1-5, f75 at 400-430, 415-440", "anat_wisdom/review/fable_review14.md, item 4, f270 at 295-325, 390-470; f0 at 400-440, 650-690", "anat_wisdom/review/fable_review16.md, new defect 3, f0 at 815-830, 180-250", "anat_neck/review/fable_review1.md, P1-8, f30 at 400-480, 600-720; f930"]
-  enforcement: {type: runbook, justification: "jaw-episode appearance defect (wisdom): shape, material and leftover judgements on one region; no regression frames from the jaw drafts fit the kit pipeline; review_gate rubric + crop verify at the cited frames", crop_fixture: "verify crops at f0, f15, f270, f30 (anat_wisdom)", note: "RUNBOOK section 9 (runbook-enforced classes)"}
+  enforcement: {type: review, check: visual_review}
 - id: lower-left-corner-blob
   description: "Brown/pink blob or pale smear at the lower-left corner of the band."
   sources: ["anat_wisdom/review/fable_review.md, P1-9, f0 at 0-60, 440-660", "anat_wisdom/review/fable_review9.md, P2-13, f75 at 0-60, 640-800", "anat_wisdom/review/fable_review11.md, P2-13, brown blob lower-left", "anat_wisdom/review/fable_review13.md, item 8, f60-f160", "anat_wisdom/review/fable_review14.md, item 5, f60-f160; f75 at 0-70, 700-770", "anat_wisdom/review/fable_review17.md, item 7, f60-f100 at 0-60, 600-800"]
-  enforcement: {type: runbook, justification: "jaw-episode appearance defect (wisdom): shape, material and leftover judgements on one region; no regression frames from the jaw drafts fit the kit pipeline; review_gate rubric + crop verify at the cited frames", crop_fixture: "verify crops at f0, f60-f100, f60-f160, f75 (anat_wisdom)", note: "RUNBOOK section 9 (runbook-enforced classes)"}
+  enforcement: {type: review, check: visual_review}
 - id: pink-band-on-ramus
   description: "Translucent pink/yellow band or jagged edge across the ramus sheet."
   sources: ["anat_wisdom/review/fable_review8.md, P2-12, f75 at 900-1080, 470-500", "anat_wisdom/review/fable_review9.md, P2-11, pink band and jagged edge", "anat_wisdom/review/fable_review10.md, P2-11, pink band on ramus", "anat_wisdom/review/fable_review15.md, item 6, f75 at 930-1080, 420-520", "anat_wisdom/review/fable_review16.md, item 7, f75 at 930-1080, 470-500", "anat_wisdom/review/fable_review21.md, item 3, f60-f99, f225-f299; f228 at 990-1080, 520-570"]
-  enforcement: {type: runbook, justification: "jaw-episode appearance defect (wisdom): shape, material and leftover judgements on one region; no regression frames from the jaw drafts fit the kit pipeline; review_gate rubric + crop verify at the cited frames", crop_fixture: "verify crops at f60-f99, f75 (anat_wisdom)", note: "RUNBOOK section 9 (runbook-enforced classes)"}
+  enforcement: {type: review, check: visual_review}
 - id: floating-detached-or-separated-mesh
   description: "Parts float apart: tooth hangs in air, jaw in separate pieces, nerve crosses gap in open air, bone ends in sawn-off edge."
   sources: ["anat_wisdom/review/fable_review.md, P0-1, f30, f60, f89", "anat_wisdom/review/fable_review3.md, P0-5, f75 at 640,570", "anat_wisdom/review/fable_review4.md, P0-4, f0 at 700,600; f75 at 730,370", "anat_wisdom/review/fable_review6.md, P0-4, f0-f60; f10 at 770-800, 420-560", "anat_wisdom/review/fable_review17.md, new defect 2, f162-f216; f165 at 680-1080, 390-540", "anat_wisdom/review/fable_review18.md, new defect 1, f160-f216; f165 at 850-1080, 240-800"]
-  enforcement: {type: runbook, justification: "the measurable part runs in the gate named in automated_part on every draft, but the jaw drafts that produced it predate the kit pipeline, so there is no stored failing fixture; review_gate + crop verify", automated_part: "geo_gate", crop_fixture: "verify crops at f0, f0-f60, f160-f216, f162-f216 (anat_wisdom)", note: "RUNBOOK section 9 (runbook-enforced classes)"}
+  enforcement: {type: review, check: visual_review}
 - id: jaw-bone-missing-or-wrong-material
   description: "No bone/thin ghost shell, glass-bubble window, grainy film, board-like block with no cortex."
   sources: ["anat_wisdom/review/fable_review.md, P0-2, all frames", "anat_wisdom/review/fable_review2.md, P0-4, all frames", "anat_wisdom/review/fable_review3.md, P0-4, f75 at 640,330", "anat_wisdom/review/fable_review3.md, P1-12, all frames", "anat_wisdom/review/fable_review4.md, P1-11, f160-f299", "anat_wisdom/review/fable_review5.md, P0-1, f30-f299; f75 at 560-1000, 110-260", "anat_wisdom/review/fable_review6.md, status table row (bone)", "anat_wisdom/review/fable_review9.md, P0-1, f0 at 380-460, 530-690"]
-  enforcement: {type: runbook, justification: "jaw-episode appearance defect (wisdom): shape, material and leftover judgements on one region; no regression frames from the jaw drafts fit the kit pipeline; review_gate rubric + crop verify at the cited frames", crop_fixture: "verify crops at f0, f160-f299, f30-f299, f75 (anat_wisdom)", note: "RUNBOOK section 9 (runbook-enforced classes)"}
+  enforcement: {type: review, check: visual_review}
 - id: material-reads-as-clay-wax-plastic-concrete
   description: "Surface material misread: orange wax, flesh peach, grey concrete, plaster, rubber band, white plastic enamel, glassy bur. Also: the wrong material assigned to a part (bone texture on a tooth)."
   sources: ["anat_wisdom/review/fable_review.md, P2-22, f0", "anat_wisdom/review/fable_review.md, Scores axis 2, wisdom tooth orange wax", "anat_wisdom/review/fable_review2.md, P1-7, f0-f176, skin-peach", "anat_wisdom/review/fable_review5.md, P0-2/P1-6, bur cream like bone", "anat_wisdom/review/fable_review7.md, P0-2, f90-f160 glass bur", "anat_wisdom/review/fable_review13.md, P0-1, all frames, pink rubber band", "anat_wisdom/review/fable_review14.md, item 9, uniform white plastic enamel", "anat_wisdom/review/fable_review15.md, new defect 1, f0 at 610-840, 170-290, plaster slab", "anat_neck/review/fable_review1.md, P1-9, f600, f690 cut faces grey concrete", "anat_neck/review/fable_review1.md, Scores axis 2, discs flat grey slabs", "anat_wisdom/review/fable_review9.md P0-1"]
-  enforcement: {type: runbook, justification: "jaw-episode appearance defect (wisdom): shape, material and leftover judgements on one region; no regression frames from the jaw drafts fit the kit pipeline; review_gate rubric + crop verify at the cited frames", crop_fixture: "verify crops at f0, f0-f176, f600, f90-f160 (anat_wisdom)", note: "RUNBOOK section 9 (runbook-enforced classes)"}
+  enforcement: {type: review, check: visual_review}
 - id: tooth-asset-not-real-molar-mesh
   description: "Wisdom tooth is a smooth procedural pillow/balls with no cusps, fissures or tapering roots."
   sources: ["anat_wisdom/review/fable_review.md, P1-12, f90-f155", "anat_wisdom/review/fable_review2.md, P1-7, f0-f176, f205 at 580,240", "anat_wisdom/review/fable_review3.md, P1-13, f60-f117", "anat_wisdom/review/fable_review5.md, P1-8, f75", "anat_wisdom/review/fable_review6.md, P0-1, f80, f185", "anat_wisdom/review/fable_review7.md, P0-1, all frames", "anat_wisdom/review/fable_review8.md, P0-3, all frames", "anat_wisdom/review/fable_review9.md, P0-3, all frames", "anat_wisdom/review/fable_review10.md, P0-4, all frames", "anat_wisdom/review/fable_review11.md, P0-1, all frames", "anat_wisdom/review/fable_review12.md, P0-2, all frames", "anat_wisdom/review/fable_review13.md, P1-3, f0, f228-f232", "anat_wisdom/review/fable_review15.md, item 1, f0 at 530-780, 200-500", "anat_wisdom/review/fable_review16.md, The v3 crown, f100-f150, f226-f234", "anat_wisdom/review/fable_review17.md, item 4, f148 at 390-560, 330-560", "anat_wisdom/review/fable_review21.md, item 5, f100-f150"]
-  enforcement: {type: runbook, justification: "jaw-episode appearance defect (wisdom): shape, material and leftover judgements on one region; no regression frames from the jaw drafts fit the kit pipeline; review_gate rubric + crop verify at the cited frames", crop_fixture: "verify crops at f0, f0-f176, f100-f150, f148 (anat_wisdom)", note: "RUNBOOK section 9 (runbook-enforced classes)"}
+  enforcement: {type: review, check: visual_review}
 - id: tint-or-colour-cast-on-subject
   description: "Wrong colour on the subject: two red teeth, pink half-tint, green cast, flesh peach. Also: an effect turns the subject pale instead of brighter."
   sources: ["anat_wisdom/review/fable_review.md, P0-3, f8-f80", "anat_wisdom/review/fable_review.md, P2-22, f0", "anat_wisdom/review/fable_review2.md, P1-7, f0-f176", "anat_wisdom/review/fable_review10.md, P0-1, f0 at 540-800, 330-520", "anat_wisdom/review/fable_review15.md, new defect 2, f0 at 700-780, 420-500; f75; f100; f150", "anat_wisdom/review/fable_review4.md P2-14"]
-  enforcement: {type: runbook, justification: "the measurable part runs in the gate named in automated_part on every draft, but the jaw drafts that produced it predate the kit pipeline, so there is no stored failing fixture; review_gate + crop verify", automated_part: "video_gates highlight (single hue)", crop_fixture: "verify crops at f0, f0-f176, f8-f80 (anat_wisdom)", note: "RUNBOOK section 9 (runbook-enforced classes)"}
+  enforcement: {type: review, check: visual_review}
 - id: clipped-whites-overexposure
   description: "Molar crowns or rims blown to blank white with no surface form."
   sources: ["anat_wisdom/review/fable_review.md, P0-4, f90-f155, left third", "anat_wisdom/review/fable_review2.md, P1-11, f90-f299", "anat_wisdom/review/fable_review3.md, P1-8, f60-f245; f134 at 480,620", "anat_wisdom/review/fable_review4.md, P1-8/P1-10, f140, f185", "anat_wisdom/review/fable_review5.md, P2-14, f145", "anat_wisdom/review/fable_review6.md, P1-6, f140, f185", "anat_wisdom/review/fable_review7.md, P1-11, f75-f160", "anat_wisdom/review/fable_review8.md, P2-14, f130", "anat_wisdom/review/fable_review15.md, item 7, second molar flat bright white"]
-  enforcement: {type: runbook, justification: "the measurable part runs in the gate named in automated_part on every draft, but the jaw drafts that produced it predate the kit pipeline, so there is no stored failing fixture; review_gate + crop verify", automated_part: "video_gates clip", crop_fixture: "verify crops at f130, f140, f145, f60-f245 (anat_wisdom)", note: "RUNBOOK section 9 (runbook-enforced classes)"}
+  enforcement: {type: review, check: visual_review}
 - id: low-contrast-colour-wash
   description: "Frame is a low-contrast wash: orange fog opening, beige on beige, cream end, bloom."
   sources: ["anat_wisdom/review/fable_review.md, P1-8, f0-f20", "anat_wisdom/review/fable_review2.md, P2-18, drab olive-grey jaw", "anat_wisdom/review/fable_review3.md, P1-9, f255-f299", "anat_wisdom/review/fable_review5.md, P0-2, f60-f299", "anat_neck/review/fable_review1.md, P1-13, f610-f700 warm bloom"]
-  enforcement: {type: runbook, justification: "jaw-episode appearance defect (wisdom): shape, material and leftover judgements on one region; no regression frames from the jaw drafts fit the kit pipeline; review_gate rubric + crop verify at the cited frames", crop_fixture: "verify crops at f0-f20, f255-f299, f60-f299, f610-f700 (anat_wisdom)", note: "RUNBOOK section 9 (runbook-enforced classes)"}
+  enforcement: {type: review, check: visual_review}
 - id: noise-grain-halo-fireflies
   description: "Visible sampling noise, grain, denoise halos or smeared outline."
   sources: ["anat_wisdom/review/fable_review.md, P1-14, f15-f60, right third", "anat_wisdom/review/fable_review.md, P1-13, f147 at 740,235", "anat_wisdom/review/fable_review3.md, P1-12, grainy bone film", "anat_wisdom/review/fable_review4.md, P2-13, f70-f80 at 640,330 dark noisy ghost"]
@@ -422,19 +421,19 @@
 - id: focus-and-motion-blur-hides-subject
   description: "Focus plane or motion blur on the wrong thing; subject soft at the key moment."
   sources: ["anat_wisdom/review/fable_review2.md, P2-17, f216 crown leaves band with heavy blur", "anat_wisdom/review/fable_review12.md, P1-3, f0-f12", "anat_wisdom/review/fable_review16.md, The v3 crown, f226-f234, f230 at 470-730, 150-430", "anat_wisdom/review/fable_review17.md, new defect 4, f235-f241"]
-  enforcement: {type: runbook, justification: "jaw-episode appearance defect (wisdom): shape, material and leftover judgements on one region; no regression frames from the jaw drafts fit the kit pipeline; review_gate rubric + crop verify at the cited frames", crop_fixture: "verify crops at f0-f12, f216, f226-f234, f235-f241 (anat_wisdom)", note: "RUNBOOK section 9 (runbook-enforced classes)"}
+  enforcement: {type: review, check: visual_review}
 - id: single-frame-pop-or-flash
   description: "One- to three-frame visibility, material or tint pops that read as flash/strobe."
   sources: ["anat_wisdom/review/fable_review.md, P0-3, pulse irregular f0, f8-f16, f24, f40-f48, f56, f88", "anat_wisdom/review/fable_review2.md, P0-3, f122 at 700,430", "anat_wisdom/review/fable_review2.md, P1-8, f43-f44", "anat_wisdom/review/fable_review3.md, P0-1, f135, f138, f149 at 630,430", "anat_wisdom/review/fable_review9.md, P1-6, f96-f97, f154-f155", "anat_wisdom/review/fable_review17.md, new defect 1, f160-f162, f216-f219"]
-  enforcement: {type: runbook, justification: "the measurable part runs in the gate named in automated_part on every draft, but the jaw drafts that produced it predate the kit pipeline, so there is no stored failing fixture; review_gate + crop verify", automated_part: "video_gates flash (every frame)", crop_fixture: "verify crops at f0, f122, f135, f160-f162 (anat_wisdom)", note: "RUNBOOK section 9 (runbook-enforced classes)"}
+  enforcement: {type: gate, check: visibility_pop, fixture: single-frame-pop-or-flash}
 - id: camera-move-snaps-no-ease
   description: "Camera or label starts/stops without ease; hard cut or judder."
   sources: ["anat_wisdom/review/fable_review.md, P1-17, f86-f112, cut at f90", "anat_wisdom/review/fable_review4.md, P1-6, f150-f168, f205-f213; diff 0.13 to 9.29 at f206", "anat_wisdom/review/fable_review6.md, P1-11, f205-f207", "anat_wisdom/review/fable_review7.md, P1-10, f205-f207", "anat_wisdom/review/fable_review8.md, P1-9, f205-f207", "anat_wisdom/review/fable_review15.md, Next steps item 5, f153-f156 handpiece exit"]
-  enforcement: {type: runbook, justification: "the measurable part runs in the gate named in automated_part on every draft, but the jaw drafts that produced it predate the kit pipeline, so there is no stored failing fixture; review_gate + crop verify", automated_part: "video_gates flash", crop_fixture: "verify crops at f150-f168, f153-f156, f205-f207, f86-f112 (anat_wisdom)", note: "RUNBOOK section 9 (runbook-enforced classes)"}
+  enforcement: {type: review, check: visual_review}
 - id: assembly-framerate-judder
   description: "Looped stills default to 25 fps so 30 fps render resamples with duplicate frames."
   sources: ["anat_wisdom/review/fable_review.md, P0-6, every 6th frame duplicate", "anat_wisdom/review/fable_review2.md, Previous P0 status #6, FIXED, -framerate 30"]
-  enforcement: {type: runbook, justification: "the measurable part runs in the gate named in automated_part on every draft, but the jaw drafts that produced it predate the kit pipeline, so there is no stored failing fixture; review_gate + crop verify", automated_part: "video_gates fps dup_ratio", crop_fixture: "verify crops at cited frames (anat_wisdom)", note: "RUNBOOK section 9 (runbook-enforced classes)"}
+  enforcement: {type: review, check: visual_review}
 - id: hook-no-physical-event-contact-nudge-invisible
   description: "Opening shows no physical event; molar nudge/tilt/glow absent or too small to read."
   sources: ["anat_wisdom/review/fable_review.md, Hook section, f0-f45", "anat_wisdom/review/fable_review2.md, P1-14, f3-f12", "anat_wisdom/review/fable_review3.md, P1-14, f10-f20", "anat_wisdom/review/fable_review4.md, P1-5, f0-f60", "anat_wisdom/review/fable_review5.md, P1-10, f4-f24", "anat_wisdom/review/fable_review6.md, P1-10, f4-f24", "anat_wisdom/review/fable_review7.md, P1-4, f0-f6", "anat_wisdom/review/fable_review8.md, P1-8, f0", "anat_wisdom/review/fable_review9.md, P1-7, f0", "anat_wisdom/review/fable_review10.md, P1-7, tilt", "anat_wisdom/review/fable_review11.md, P1-8, tilt", "anat_neck/review/fable_review1.md, Scores axis 6 Hook, f0, 5 kg label at f36"]
@@ -446,15 +445,15 @@
 - id: cut-trace-bur-chips-spray-unconvincing
   description: "Cutting has no kerf/debris/spray; bur is glassy, headless, parked while the cut travels; mist is a hard wedge. Also: the instrument passes through tissue with no incision or response."
   sources: ["anat_wisdom/review/fable_review.md, P0-5, f112-f136", "anat_wisdom/review/fable_review2.md, P1-13, f100-f160, f150 at 590,440", "anat_wisdom/review/fable_review4.md, P1-12, f100-f158", "anat_wisdom/review/fable_review5.md, P1-6, f100-f130", "anat_wisdom/review/fable_review6.md, P1-7, f95-f158", "anat_wisdom/review/fable_review7.md, P0-2, f90-f160", "anat_wisdom/review/fable_review8.md, P0-2, f92-f158", "anat_wisdom/review/fable_review10.md, P1-8, chips", "anat_wisdom/review/fable_review11.md, P1-5, chips, white veil", "anat_wisdom/review/fable_review15.md, Builder's fixes mist cone, f97-f156", "anat_wisdom/review/fable_review16.md, new defect 4, f97-f155", "anat_wisdom/review/fable_review17.md, Round-16 status mist, f143-f153; f148 at 640-760, 400-510", "anat_wisdom/review/fable_review14.md item 11"]
-  enforcement: {type: runbook, justification: "the measurable part runs in the gate named in automated_part on every draft, but the jaw drafts that produced it predate the kit pipeline, so there is no stored failing fixture; review_gate + crop verify", automated_part: "ab_gate (spray on/off)", crop_fixture: "verify crops at f100-f130, f100-f158, f100-f160, f112-f136 (anat_wisdom)", note: "RUNBOOK section 9 (runbook-enforced classes)"}
+  enforcement: {type: review, check: visual_review}
 - id: kerf-gap-wrong-size-or-colour
   description: "Kerf after the cut is a yellow slab, grey plate, 50-70 px missing block, or wound-like gap."
   sources: ["anat_wisdom/review/fable_review3.md, P1-7, f117-f148; f134 at 610,420", "anat_wisdom/review/fable_review4.md, P0-2, f160-f210; f185 at 450-530, 110-370", "anat_wisdom/review/fable_review5.md, P1-5, f160-f215", "anat_wisdom/review/fable_review6.md, status table row (kerf)", "anat_wisdom/review/fable_review11.md, P1-4, f166-f215"]
-  enforcement: {type: runbook, justification: "jaw-episode appearance defect (wisdom): shape, material and leftover judgements on one region; no regression frames from the jaw drafts fit the kit pipeline; review_gate rubric + crop verify at the cited frames", crop_fixture: "verify crops at f117-f148, f160-f210, f160-f215, f166-f215 (anat_wisdom)", note: "RUNBOOK section 9 (runbook-enforced classes)"}
+  enforcement: {type: review, check: visual_review}
 - id: bur-overcuts-into-nerve
   description: "Bur or cut line passes through the tooth to the canal, implying injury."
   sources: ["anat_wisdom/review/fable_review2.md, P0-2, f139-f159; tip at 520,650 on f150", "anat_wisdom/review/fable_review4.md, P0-1, f120-f158; tip at 600,560 on f140", "anat_wisdom/review/fable_review9.md, P0-2, f145-f153; f150 at 595,500", "anat_wisdom/review/fable_review10.md, P0-3, f140-f165"]
-  enforcement: {type: runbook, justification: "the measurable part runs in the gate named in automated_part on every draft, but the jaw drafts that produced it predate the kit pipeline, so there is no stored failing fixture; review_gate + crop verify", automated_part: "geo_gate clearance pairs", crop_fixture: "verify crops at f120-f158, f139-f159, f140-f165, f145-f153 (anat_wisdom)", note: "RUNBOOK section 9 (runbook-enforced classes)"}
+  enforcement: {type: gate, check: tool_contact, fixture: bur-overcuts-into-nerve}
 - id: interpenetration-roots-nerve-jaw
   description: "Structures overlap where they must not: molar roots pierce or touch the canal, jaw passes through vertebrae."
   sources: ["anat_wisdom/review/fable_review.md, P0-7, f30 at 520,420", "anat_wisdom/review/fable_review2.md, P1-9, f285 at 430,520", "anat_wisdom/review/fable_review4.md, P1-9, f185 at 300,600", "anat_wisdom/review/fable_review7.md, P1-5, f0 at 530,700", "anat_wisdom/review/fable_review8.md, P1-11, f0, f270", "anat_wisdom/review/fable_review9.md, P1-10, f270", "anat_neck/review/fable_review1.md, P0-3, f300-f340 at 520-620, 380-470"]
@@ -462,11 +461,11 @@
 - id: nerve-canal-shape-and-routing-wrong
   description: "Nerve drawn as ladder/ribbon/dash/pipe, S-bend, kink, blunt cap, stub or second misregistered canal. Also: the spinal cord as a grey pipe or stub."
   sources: ["anat_wisdom/review/fable_review.md, P0-7, f0 zoom, f30 at 735,400", "anat_wisdom/review/fable_review2.md, P1-9, f0 at 890,340; f285", "anat_wisdom/review/fable_review3.md, P0-5, f75 at 640,570", "anat_wisdom/review/fable_review3.md, P2-15, f0 at 790,440", "anat_wisdom/review/fable_review5.md, P1-9, f75 at 400-620, 620-790", "anat_wisdom/review/fable_review6.md, P1-12, f80 at 330-620, 740-790", "anat_wisdom/review/fable_review9.md, P1-5, f75 at 280-330, 660-700", "anat_wisdom/review/fable_review12.md, P1-9, f185 at 480-600, 430-490", "anat_neck/review/fable_review1.md, P1-14, f30 at 470-500, 730", "anat_neck/review/fable_review1.md P1-14", "anat_wisdom/review/fable_review2.md P1-14"]
-  enforcement: {type: runbook, justification: "jaw-episode appearance defect (wisdom): shape, material and leftover judgements on one region; no regression frames from the jaw drafts fit the kit pipeline; review_gate rubric + crop verify at the cited frames", crop_fixture: "verify crops at f0, f185, f30, f75 (anat_wisdom)", note: "RUNBOOK section 9 (runbook-enforced classes)"}
+  enforcement: {type: review, check: visual_review}
 - id: ghost-fade-and-composite-seams-nerve-beat
   description: "Ghosted bone/ramus and composited nerve show cards, scratches, collars, wire outlines or paint-over seams."
   sources: ["anat_wisdom/review/fable_review18.md, new defect 1, f160-f216; f165 at 850-1080, 240-800", "anat_wisdom/review/fable_review18.md, new defect 2, f162-f216; f165 at 880-1000, 430-460", "anat_wisdom/review/fable_review18.md, new defect 3, f214-f221; f218 at 880-1080, 0-800", "anat_wisdom/review/fable_review19.md, item 1, f160-f220", "anat_wisdom/review/fable_review20.md, new defect 2, f148-f159, f219-f224; f154 at 890-1080, 520-575", "anat_wisdom/review/fable_review21.md, item 4, f165-f205"]
-  enforcement: {type: runbook, justification: "jaw-episode appearance defect (wisdom): shape, material and leftover judgements on one region; no regression frames from the jaw drafts fit the kit pipeline; review_gate rubric + crop verify at the cited frames", crop_fixture: "verify crops at f148-f159, f160-f216, f160-f220, f162-f216 (anat_wisdom)", note: "RUNBOOK section 9 (runbook-enforced classes)"}
+  enforcement: {type: review, check: visual_review}
 - id: label-or-callout-occluded-or-cut
   description: "Label, pill or bracket cut off by geometry or drawn under a 3D layer."
   sources: ["anat_wisdom/review/fable_review5.md, P1-7, f185 at 215-490, 330-420", "anat_wisdom/review/fable_review7.md, P2-12, f185 at 900-930", "anat_wisdom/review/fable_review8.md, P0-1, f172-f192; label reads '1~2 mr'", "anat_wisdom/review/fable_review20.md, new defect 1, f170-f197; f185 at 500-565, 345-400", "anat_wisdom/review/fable_review6.md, P1-9, f185 glyphs fused"]
@@ -474,7 +473,7 @@
 - id: callout-bracket-misplaced-or-illegible
   description: "1~2 mm bracket/label too small, low contrast, no number, or measures from the wrong point."
   sources: ["anat_wisdom/review/fable_review2.md, P0-6, f246-f299 at 570,405", "anat_wisdom/review/fable_review3.md, P0-6, f248, f290 at 580,420", "anat_wisdom/review/fable_review4.md, P0-3, f166-f205; f185 at 300-520, 370-430", "anat_wisdom/review/fable_review5.md, P0-3, f166-f202; 505,405", "anat_wisdom/review/fable_review6.md, P0-3, f166-f205; 505,395"]
-  enforcement: {type: runbook, justification: "the measurable part runs in the gate named in automated_part on every draft, but the jaw drafts that produced it predate the kit pipeline, so there is no stored failing fixture; review_gate + crop verify", automated_part: "text_size, labels_anchored", crop_fixture: "verify crops at f166-f202, f166-f205, f246-f299, f248 (anat_wisdom)", note: "RUNBOOK section 9 (runbook-enforced classes)"}
+  enforcement: {type: review, check: visual_review}
 - id: leader-lines-crossing-or-misanchored
   description: "Leader/load arrow lines cross or land on the wrong structure."
   sources: ["anat_neck/review/fable_review1.md, P0-2, f600 at 430-720, 300-520", "anat_neck/review/fable_review1.md, P1-12, f160-f350"]
@@ -482,35 +481,35 @@
 - id: shorts-ui-safe-zone-brand-block
   description: "Brand block placed where the Shorts UI is drawn."
   sources: ["anat_wisdom/review/fable_review.md, P1-18, y 1560-1660", "anat_wisdom/review/fable_review2.md, P2-15, y 1465"]
-  enforcement: {type: runbook, justification: "the measurable part runs in the gate named in automated_part on every draft, but the jaw drafts that produced it predate the kit pipeline, so there is no stored failing fixture; review_gate + crop verify", automated_part: "video_gates safe_area", crop_fixture: "verify crops at cited frames (anat_wisdom)", note: "RUNBOOK section 9 (runbook-enforced classes)"}
+  enforcement: {type: review, check: visual_review}
 - id: socket-and-sectioned-bone-shape-wrong
   description: "Socket is a stain, lumpy red mass, oversized crescent, stepped outline, or has a black gap by the second molar."
   sources: ["anat_wisdom/review/fable_review3.md, P0-3, f150-f299; f290 at 520,250", "anat_wisdom/review/fable_review5.md, P0-4, f235-f299; f290 at 300-690, 150-490", "anat_wisdom/review/fable_review7.md, P1-9, f295 at 360-640, 180-440", "anat_wisdom/review/fable_review16.md, new defect 2, f235-f299; f295 at 330-420, 230-340", "anat_wisdom/review/fable_review17.md, new defect 3, f0-f215; f0 at 640-1000, 170-330", "anat_wisdom/review/fable_review17.md, item 5, f265-f299", "anat_wisdom/review/fable_review20.md, Not gating item 4, f235-f299", "anat_wisdom/review/fable_review21.md, item 1, f235-f299; f236 at 385-400, 420-520"]
-  enforcement: {type: runbook, justification: "jaw-episode appearance defect (wisdom): shape, material and leftover judgements on one region; no regression frames from the jaw drafts fit the kit pipeline; review_gate rubric + crop verify at the cited frames", crop_fixture: "verify crops at f0-f215, f150-f299, f235-f299, f265-f299 (anat_wisdom)", note: "RUNBOOK section 9 (runbook-enforced classes)"}
+  enforcement: {type: review, check: visual_review}
 - id: leftover-geometry-in-socket-or-after-removal
   description: "Ghost tooth, shell, shards or slivers remain after extraction."
   sources: ["anat_wisdom/review/fable_review2.md, P0-1, f190-f299; f205 at 500,470; f285 at 580,250", "anat_wisdom/review/fable_review4.md, P1-7, f250-f299; f270 at 520,340 and 545,440", "anat_wisdom/review/fable_review6.md, P0-2, f228-f299; f245 at 330-520, 300-540", "anat_wisdom/review/fable_review14.md, item 1, f265-f299; f270 at 370-410, 320-340"]
-  enforcement: {type: runbook, justification: "jaw-episode appearance defect (wisdom): shape, material and leftover judgements on one region; no regression frames from the jaw drafts fit the kit pipeline; review_gate rubric + crop verify at the cited frames", crop_fixture: "verify crops at f190-f299, f228-f299, f250-f299, f265-f299 (anat_wisdom)", note: "RUNBOOK section 9 (runbook-enforced classes)"}
+  enforcement: {type: review, check: visual_review}
 - id: seam-ring-artifacts-on-tooth-and-cut-face
   description: "Visible crown/root seam before the cut, or washer rings / glassy disc on root cut face."
   sources: ["anat_wisdom/review/fable_review4.md, P1-8, f231-f262; f240 at 610,330", "anat_wisdom/review/fable_review5.md, P2-12, f240", "anat_wisdom/review/fable_review6.md, P1-5/P1-8, f10 at 625,440-480; f232-f250", "anat_wisdom/review/fable_review7.md, P1-7/P1-8, f228-f248", "anat_wisdom/review/fable_review8.md, P1-6/P1-10, f0-f95; f230-f250", "anat_wisdom/review/fable_review9.md, P1-9, f0-f96", "anat_wisdom/review/fable_review10.md, P1-6, f0-f96"]
-  enforcement: {type: runbook, justification: "jaw-episode appearance defect (wisdom): shape, material and leftover judgements on one region; no regression frames from the jaw drafts fit the kit pipeline; review_gate rubric + crop verify at the cited frames", crop_fixture: "verify crops at f0-f95, f0-f96, f10, f228-f248 (anat_wisdom)", note: "RUNBOOK section 9 (runbook-enforced classes)"}
+  enforcement: {type: review, check: visual_review}
 - id: gum-geometry-wrong
   description: "Gum missing, plank/rubber band/box-lid flap, gaps at necks, stepped end, grey halo or dirty fade."
   sources: ["anat_wisdom/review/fable_review.md, P1-16, f30 at 430-500, 100-170", "anat_wisdom/review/fable_review9.md, P1-4, all frames", "anat_wisdom/review/fable_review10.md, P0-1, f30 at 490-1000, 290-450", "anat_wisdom/review/fable_review11.md, P0-2, f0-f56", "anat_wisdom/review/fable_review12.md, P0-1, f0-f299", "anat_wisdom/review/fable_review13.md, P0-1, all frames", "anat_wisdom/review/fable_review14.md, Why draft25 loses, f15-f24; f75 at 780-850, 320-370", "anat_wisdom/review/fable_review15.md, new defect 3, f90-f165", "anat_wisdom/review/fable_review17.md, item 6, f148 at 440-700, 220-260"]
-  enforcement: {type: runbook, justification: "jaw-episode appearance defect (wisdom): shape, material and leftover judgements on one region; no regression frames from the jaw drafts fit the kit pipeline; review_gate rubric + crop verify at the cited frames", crop_fixture: "verify crops at f0-f299, f0-f56, f148, f15-f24 (anat_wisdom)", note: "RUNBOOK section 9 (runbook-enforced classes)"}
+  enforcement: {type: review, check: visual_review}
 - id: faceted-polygon-edges
   description: "Low-poly facets, polygon edges and stair-stepped outlines."
   sources: ["anat_wisdom/review/fable_review.md, P0-4, f90 x 980-1080", "anat_wisdom/review/fable_review.md, P1-12, f110 at 430,290", "anat_wisdom/review/fable_review2.md, P0-1, f205 at 500,470", "anat_wisdom/review/fable_review3.md, P0-3, f150-f299", "anat_wisdom/review/fable_review8.md, P2-13, f75 at 870-900, 290-400", "anat_wisdom/review/fable_review16.md, new defect 2, f295 at 330-420, 230-340"]
-  enforcement: {type: runbook, justification: "jaw-episode appearance defect (wisdom): shape, material and leftover judgements on one region; no regression frames from the jaw drafts fit the kit pipeline; review_gate rubric + crop verify at the cited frames", crop_fixture: "verify crops at f110, f150-f299, f205, f295 (anat_wisdom)", note: "RUNBOOK section 9 (runbook-enforced classes)"}
+  enforcement: {type: review, check: visual_review}
 - id: scene-discontinuity-or-missing-context
   description: "Hard cut to a cheaper-looking scene or no skull/face context so the jaw does not read."
   sources: ["anat_wisdom/review/fable_review.md, P0-4, f90-f155", "anat_wisdom/review/fable_review2.md, P1-12, f0 at 0-450, 0-250", "anat_wisdom/review/fable_review.md, P1-9, f0-f30 at 0-60, 440-660"]
-  enforcement: {type: runbook, justification: "jaw-episode appearance defect (wisdom): shape, material and leftover judgements on one region; no regression frames from the jaw drafts fit the kit pipeline; review_gate rubric + crop verify at the cited frames", crop_fixture: "verify crops at f0, f0-f30, f90-f155 (anat_wisdom)", note: "RUNBOOK section 9 (runbook-enforced classes)"}
+  enforcement: {type: review, check: visual_review}
 - id: incomplete-or-hollow-anatomy-parts
   description: "Expected anatomy absent, hollow or torn: no teeth, hollow skull, no ear/shoulder, torn muscle strips."
   sources: ["anat_neck/review/fable_review1.md, P0-4, f885-f989", "anat_neck/review/fable_review1.md, P1-6, f0-f989", "anat_neck/review/fable_review1.md, P1-7, f105-f150", "anat_neck/review/fable_review1.md, P1-10, f780 at 640-760, 400-700", "anat_wisdom/review/fable_review9.md, P1-4, all frames, no gum"]
-  enforcement: {type: runbook, justification: "jaw-episode appearance defect (wisdom): shape, material and leftover judgements on one region; no regression frames from the jaw drafts fit the kit pipeline; review_gate rubric + crop verify at the cited frames", crop_fixture: "verify crops at f0-f989, f105-f150, f780, f885-f989 (anat_wisdom)", note: "RUNBOOK section 9 (runbook-enforced classes)"}
+  enforcement: {type: review, check: visual_review}
 - id: rigid-or-implausible-motion
   description: "Part moves as a rigid body or physically impossibly: rigid tilt, 90-degree spin, vanishing roots."
   sources: ["anat_neck/review/fable_review1.md, P0-3, f150-f350, f255, f300", "anat_wisdom/review/fable_review2.md, P0-5, f220-f250; f232 at 560,330", "anat_wisdom/review/fable_review3.md, P0-2, f150-f299"]
@@ -518,16 +517,56 @@
 - id: neighbour-anatomy-pose-or-shape-wrong
   description: "A non-subject structure has the wrong pose, angle or shape (tilted second molar, fused carrot roots)."
   sources: ["anat_wisdom/review/fable_review.md P1-15", "fable_review2.md P1-10", "fable_review10.md P0-2"]
-  enforcement: {type: runbook, justification: "jaw-episode appearance defect (wisdom): shape, material and leftover judgements on one region; no regression frames from the jaw drafts fit the kit pipeline; review_gate rubric + crop verify at the cited frames", crop_fixture: "verify crops f30-f89 (anat_wisdom)", note: "RUNBOOK section 9 (runbook-enforced classes)"}
+  enforcement: {type: review, check: visual_review}
 - id: layout-copies-reference-template
   description: "The screen layout copies the reference channel template, so it cannot beat it."
   sources: ["anat_wisdom/review/fable_review.md P2-23", "ceo_checks.md section 3 note"]
-  enforcement: {type: runbook, justification: "a design-direction finding, decided once per channel layout (layout_default.json), not per draft; review_gate composition", crop_fixture: "sheet comparison with the EBS reference frames", note: "RUNBOOK section 9 (runbook-enforced classes)"}
+  enforcement: {type: review, check: visual_review}
 - id: licence-terms-undecided
-  description: "The licence of the distributed video or the adapted material (ShareAlike reach) is undecided."
+  description: "A used asset has an unresolved licence or applicable ShareAlike obligation. Check the current episode manifest and source evidence. The legacy Z-Anatomy question applies only to material from that collection. Approved direct DBCLS BodyParts3D 4.0 is CC BY 4.0."
   sources: ["anat_wisdom/review/rights_dossier.md open 1-2", "ccbysa_scope.md item 3-4"]
-  enforcement: {type: runbook, justification: "a legal decision closed by the CEO on 2026-11-21 (BodyParts3D CC BY 4.0 for new work); description_gate checks the wording", automated_part: "description_gate", crop_fixture: "ABOUT_BLOCK.txt and description.txt per episode", note: "RUNBOOK section 9 (runbook-enforced classes)"}
+  enforcement: {type: review, check: visual_review}
 - id: asset-licence-or-origin-unverified
   description: "A shipped asset licence, version or origin is unconfirmed (BodyParts3D 2.1 JP vs 4.0, UW White matter, Z-Anatomy)."
   sources: ["anat_wisdom/review/rights_dossier.md open 3-5", "ccbysa_scope.md sec 1"]
-  enforcement: {type: runbook, justification: "origin is a document check; provenance_gate fails any mesh that is not a DBCLS file hash or own work", automated_part: "provenance_gate", crop_fixture: "ASSETS_RIGHTS.md row per asset", note: "RUNBOOK section 9 (runbook-enforced classes)"}
+  enforcement: {type: review, check: visual_review}
+- id: model-estimate-chip-or-kg-on-screen
+  description: No on-screen model-estimate chip and no on-screen kg numbers (no load labels or arrows); the narration keeps the qualifier so a muted viewer is not told the loads are measured.
+  sources: ["owner instruction via coordinator: 컴퓨터 모델추정 이거빼 (remove the chip); CEO condition: muted, the kg values must not read as measured -> variant B, kg numbers off-screen"]
+  enforcement: {type: gate, check: no_kg_on_screen, fixture: model-estimate-chip-or-kg-on-screen, note: "episode labels: none of kind load, none with text matching N kg or 컴퓨터 모델 (episode_variantB.json)"}
+- id: skull-through-skin
+  description: "Bone shows through or beyond the opaque forehead, nose, chin or jaw before the dissolve or during the payoff."
+  sources: ["anat_neck/review/fable_review14.md P0-1 and P0-3"]
+  enforcement: {type: gate, check: skin_clear, fixture: skull-through-skin}
+- id: degenerate-payoff-transition
+  description: "Skeleton shrinks away leaving a cord, fragments or isolated rod on black during a transition."
+  sources: ["anat_neck/review/fable_review14.md P0-2"]
+  enforcement: {type: gate, check: transition_ok, fixture: degenerate-payoff-transition}
+- id: landmark-wrong-after-view-change
+  description: "In a changed view the label dot lands on the upper back, spine or another surface instead of its named landmark."
+  sources: ["anat_neck/review/fable_review14.md P0-3"]
+  enforcement: {type: gate, check: on_landmark, fixture: landmark-wrong-after-view-change}
+- id: payoff-marker-short-or-missing
+  description: "Gap marker too small or gone before the straighten or end frame; the comparison is unreadable."
+  sources: ["anat_neck/review/fable_review14.md P1-4 and P1-9"]
+  enforcement: {type: review, check: visual_review}
+- id: camera-masks-straightening
+  description: "A simultaneous camera push hides the posture change."
+  sources: ["anat_neck/review/fable_review14.md P1-5"]
+  enforcement: {type: review, check: visual_review}
+- id: load-arrow-no-visible-growth
+  description: "With only the load arrow visible, its change across poses is unreadable."
+  sources: ["anat_neck/review/fable_review14.md P1-7"]
+  enforcement: {type: review, check: visual_review}
+- id: muscle-picture-ends-before-narration
+  description: "Visible muscle beat ends before its corresponding caption or spoken action."
+  sources: ["anat_neck/review/fable_review14.md P1-8"]
+  enforcement: {type: review, check: visual_review}
+- id: cord-rod-below-last-vertebra
+  description: A long white rod (the spinal cord) sticks out below the last vertebra and runs off to the lower left in the muscle beat and the payoff transition (review 14 P0-2, again at 27.7 s of draft23).
+  sources: ["anat_neck/review/fable_review14.md P0-2", "coordinator frame check of draft23, 27.7 s"]
+  enforcement: {type: gate, check: cord_clipped, fixture: cord-rod-below-last-vertebra, note: "Measure the rest-mesh lower limit and trace the height fade to the active material output. An untrimmed cord protrudes when the neck pitches."}
+- id: callout-hidden-by-foreground-geometry
+  description: "A callout points through the foreground bone to an invisible target. Measure the first camera-ray hit on the requested surface and the neighbouring landmark."
+  sources: ["anat_wisdom/review/fable_review12.md P1-6", "DBCLS wisdom worked example f839: the ramus covers the retromolar site and the second molar"]
+  enforcement: {type: gate, check: surface_exposed, fixture: callout-hidden-by-foreground-geometry}

@@ -11,7 +11,8 @@
  "region": "neck",
  "layout": {
   "band_y": 520,
-  "band_h": 800
+  "band_h": 800,
+  "tags": false
  },
  "build": "build.py",
  "render": {
@@ -24,5 +25,22 @@
  "beats": [],
  "labels": [],
  "claims": [],
- "sfx": []
+ "sfx": [],
+ "shots": [
+  {
+   "kind": "person",
+   "f0": 0,
+   "f1": 60
+  },
+  {
+   "kind": "dissolve",
+   "f0": 60,
+   "f1": 84
+  },
+  {
+   "kind": "anatomy",
+   "f0": 84,
+   "f1": 960
+  }
+ ]
 }
