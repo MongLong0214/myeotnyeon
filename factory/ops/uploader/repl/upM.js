@@ -15,7 +15,8 @@ var CHANNELS = {
   "UCw5vw6Yf-tV9klm05p-0O0A": "철컹철컹",
   "UCSCDifMQsFnajHCOrr5YITg": "Guess The Sentence",
   "UC31gC7rrhZbZJgCZHhk7EEA": "何年出る 判決クイズ",
-  "UC7oNve8s4AOcQokpnvZUjtA": "Beast Clash"
+  "UC7oNve8s4AOcQokpnvZUjtA": "Beast Clash",
+  "UCla8gYyh62a2g8UYTxkSV1w": "몸속 3D 해부도"
 };
 var sleep = ms => new Promise(r => setTimeout(r, ms));
 var guard = async (channelId) => {
@@ -78,14 +79,15 @@ var upM = async (channelId, file, cover, T, D, dateStr, timeStr) => {
   const dialog_video_id = dlg.id, dialog_filename = dlg.filename;
   await st.locator("ytcp-uploads-dialog #title-textarea #textbox").fill(T);
   await st.locator("ytcp-uploads-dialog #description-textarea #textbox").fill(D || "");
-  await st.locator("ytcp-uploads-dialog input#file-loader").setInputFiles(cover);
+  // cover "none": keep YouTube's auto frame (new channels cannot set custom thumbnails before phone verification).
+  if (cover !== "none") await st.locator("ytcp-uploads-dialog input#file-loader").setInputFiles(cover);
   await sleep(5000);
   await st.locator("ytcp-uploads-dialog tp-yt-paper-radio-button[name=VIDEO_MADE_FOR_KIDS_NOT_MFK]").click(); await sleep(800);
   await st.locator("ytcp-uploads-dialog #toggle-button").click(); await sleep(2500);
   await st.locator("ytcp-uploads-dialog tp-yt-paper-radio-button[name=VIDEO_HAS_ALTERED_CONTENT_YES]").click(); await sleep(1200);
   // Video language + title/description language per channel (lang.js pickLang; Studio UI is Korean). A missing option or a
   // mismatching result stops the upload. Channels not in the map are left unset.
-  const LANG = { "UC7oNve8s4AOcQokpnvZUjtA": "영어", "UCSCDifMQsFnajHCOrr5YITg": "영어", "UC31gC7rrhZbZJgCZHhk7EEA": "일본어", "UCw5vw6Yf-tV9klm05p-0O0A": "한국어" };
+  const LANG = { "UC7oNve8s4AOcQokpnvZUjtA": "영어", "UCSCDifMQsFnajHCOrr5YITg": "영어", "UC31gC7rrhZbZJgCZHhk7EEA": "일본어", "UCw5vw6Yf-tV9klm05p-0O0A": "한국어", "UCla8gYyh62a2g8UYTxkSV1w": "한국어" };
   const want = LANG[channelId];
   const lang = !want ? { skipped: true } : typeof pickLang === "function" ? await pickLang(st.locator("ytcp-uploads-dialog"), want) : { stop: "pickLang not loaded (lang.js)" };
   // The upload dialog has only the Video language dropdown (title/description language is on the edit page; setLang).

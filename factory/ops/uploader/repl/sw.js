@@ -7,7 +7,8 @@ var SW_CHANNELS = {
   "몇년나옴": ["UCw5vw6Yf-tV9klm05p-0O0A", "철컹철컹"],
   "guessthesentence": ["UCSCDifMQsFnajHCOrr5YITg", "Guess The Sentence"],
   "nannenderu": ["UC31gC7rrhZbZJgCZHhk7EEA", "何年出る 判決クイズ"],
-  "beastclashtoon": ["UC7oNve8s4AOcQokpnvZUjtA", "Beast Clash"]
+  "beastclashtoon": ["UC7oNve8s4AOcQokpnvZUjtA", "Beast Clash"],
+  "momsok3dkr": ["UCla8gYyh62a2g8UYTxkSV1w", "몸속 3D 해부도"]
 };
 var switchTo = async (handle) => {
   const want = SW_CHANNELS[handle];

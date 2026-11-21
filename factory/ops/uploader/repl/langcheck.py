@@ -2,7 +2,7 @@
 Data API (the channel's OAuth token) and exit 1 unless both equal the channel language. Run after every upM upload."""
 import importlib.util, pathlib, sys
 
-LANG = {'beastclash': 'en', 'guessthesentence': 'en', 'nannenderu': 'ja', 'myeotnyeon': 'ko'}
+LANG = {'beastclash': 'en', 'guessthesentence': 'en', 'nannenderu': 'ja', 'myeotnyeon': 'ko', 'anatomy': 'ko'}
 root = pathlib.Path(__file__).resolve().parents[4]
 spec = importlib.util.spec_from_file_location('fq', root / 'factory/ops/queue.py')
 fq = importlib.util.module_from_spec(spec); spec.loader.exec_module(fq)
