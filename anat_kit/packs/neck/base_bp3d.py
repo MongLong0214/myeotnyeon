@@ -12,6 +12,10 @@ PARTS = {   # object name: [FMA ids]  (concept ids from isa_parts_list_e.txt, Re
  'Vertebra T1': ['FMA9165'], 'Vertebra T2': ['FMA9187'], 'Vertebra T3': ['FMA9209'], 'Vertebra T4': ['FMA9248'],
  'SkullFrontal': ['FMA52734'], 'SkullOccipital': ['FMA52735'], 'SkullParietal': ['FMA9613'], 'SkullTemporal': ['FMA52737'], 'SkullSphenoid': ['FMA52736'], 'SkullZygomatic': ['FMA52747'], 'SkullMaxilla': ['FMA9711'],
  'Mandible': ['FMA52748'],
+ 'Clavicle.l': ['FMA13323'], 'Scapula.l': ['FMA13396'],
+ 'TeethUpper': ['FMA55682', 'FMA55683', 'FMA55799', 'FMA55690', 'FMA55691', 'FMA55699', 'FMA55700'],
+ 'TeethLower': ['FMA57143', 'FMA57141', 'FMA55687', 'FMA55693', 'FMA55692', 'FMA55704', 'FMA55703'],
+ 'Brain': ['FMA61820', 'FMA67944', 'FMA61993', 'FMA61998'],
  'Splenius capitis.l': ['FMA22729'], 'Splenius cervicis.l': ['FMA22727'], 'Semispinalis capitis.l': ['FMA22877'], 'Semispinalis cervicis.l': ['FMA22875'], 'Levator scapulae.l': ['FMA32541'],
  'Descending part of trapezius.l': ['FMA33587'], 'Sternocleidomastoid.l': ['FMA13409'], 'Longus colli.l': ['FMA46284', 'FMA46286', 'FMA46288'],
 }

@@ -4,7 +4,7 @@ Labels are drawn in 2D (labels2d.py) above the finished 3D frames, so nothing in
 import bpy, json, sys
 from bpy_extras.object_utils import world_to_camera_view
 E = sys.argv[sys.argv.index('--') + 1]; ep = json.load(open(E + '/episode.json')); sc = bpy.context.scene; cam = sc.camera
-names = sorted({l['anchor'] for l in ep.get('labels', []) if l.get('anchor')}); out = {}
+names = sorted({l[k] for l in ep.get('labels', []) for k in ('anchor', 'anchor2') if l.get(k)}); out = {}
 frames = sorted({f for l in ep.get('labels', []) for f in range(l['f0'], l['f1'] + 1)})
 for f in frames:
     sc.frame_set(f); bpy.context.view_layer.update(); row = {}
