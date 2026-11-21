@@ -7,7 +7,7 @@ Scale in over 14 frames, out over 14 (no pops). Frames may be half resolution.""
 import sys, os, json, shutil
 from PIL import Image, ImageDraw, ImageFont
 E, raw, out = sys.argv[1:4]; os.makedirs(out, exist_ok=True)
-ep = json.load(open(E + '/episode.json')); L = ep.get('labels', []); pos = {int(k): v for k, v in json.load(open(E + '/label_pos.json')).items()} if os.path.exists(E + '/label_pos.json') else {}
+ep = json.load(open(E + '/episode.json')); L = ep.get('labels', []); _lp = json.load(open(E + '/label_pos.json')) if os.path.exists(E + '/label_pos.json') else {}; pos = {int(k): v for k, v in _lp.items() if not k.startswith('_')}; PLUMB = _lp.get('_plumb', {}); PDRAW = {}
 FONT = '/Users/isaac/projects/verdict-kr/work/branding/_src/public/fonts/Pretendard-Bold.otf'; AMBER = (255, 184, 28, 255)
 def sstep(t): t = max(0.0, min(1.0, t)); return t * t * (3 - 2 * t)
 def scale_at(l, f):
@@ -63,15 +63,23 @@ for fn in sorted(os.listdir(raw)):
             dr.polygon([(ax + nx * w / 2, ay + ny * w / 2), (ax - nx * w / 2, ay - ny * w / 2), (bx - nx * w / 2, by - ny * w / 2), (bx + nx * w / 2, by + ny * w / 2)], fill=AMBER)
             dr.polygon([(bx + nx * w * 1.6, by + ny * w * 1.6), (bx - nx * w * 1.6, by - ny * w * 1.6), (ex, ey)], fill=AMBER)
             put(pl, pill(l['text'], l.get('sub'), size, S), min(ax, x1) - sc_(175), (ay + y1) / 2, k)
-        elif kind == 'plumb':   # ear-to-shoulder vertical guide: line down from the ear, dots on ear and acromion, offset bar
-            ex, ey = ax, ay; sx, sy = pos[f][l['anchor2']][0] * W, pos[f][l['anchor2']][1] * H; w = max(2, int(sc_(5)))
-            dr.line([(ex, ey), (ex, sy)], fill=(255, 255, 255, int(235 * k)), width=w); r = sc_(11) * k
-            for cx, cy in ((ex, ey), (sx, sy)): dr.ellipse([cx - r, cy - r, cx + r, cy + r], fill=AMBER)
-            sx = ex   # one straight vertical: the shoulder dot sits on the line (the head slide aligns the ear over the acromion)
-            put(pl, pill(l['text'], l.get('sub'), size, S), (ex + sx) / 2 + sc_(230), (ey + sy) / 2, k)
-            put(pl, pill('귀', None, 46, S), ex - sc_(80), ey, k); put(pl, pill('어깨', None, 46, S), sx - sc_(95), sy, k)
+        elif kind == 'plumb':   # landmarks drawn at their TRUE projected positions: the ear outline is the hull of the ghost's own ear vertices, the ear dot sits inside it,
+            # the shoulder dot sits on the acromial end of the clavicle; the line joins the two dots (it is vertical only because the pose really stacks ear over shoulder). Pills hug their dots.
+            pp = PLUMB[str(f)]; ex, ey = pp['ear'][0] * W, pp['ear'][1] * H; sx, sy = pp['shoulder'][0] * W, pp['shoulder'][1] * H; al = int(255 * k); r = sc_(13); wl = max(2, int(sc_(5)))
+            poly = [(a * W, b * H) for a, b in pp['ear_poly']]
+            dr.line(poly + [poly[0]], fill=(10, 8, 6, int(200 * k)), width=wl + max(2, int(sc_(4))), joint='curve'); dr.line(poly + [poly[0]], fill=(255, 184, 28, al), width=wl, joint='curve')
+            for key_, w_ in (('ear_inner', max(2, int(wl * 0.7))), ('ear_tragus', max(2, int(wl * 0.7)))):   # antihelix arc and tragus tick make the outline read as an ear
+                pts_ = [(a * W, b * H) for a, b in pp[key_]]; dr.line(pts_, fill=(10, 8, 6, int(170 * k)), width=w_ + max(1, int(sc_(3))), joint='curve'); dr.line(pts_, fill=(255, 184, 28, int(230 * k)), width=w_, joint='curve')
+            dr.line([(ex, ey), (sx, sy)], fill=(255, 255, 255, int(235 * k)), width=wl)
+            for cx_, cy_ in ((ex, ey), (sx, sy)): dr.ellipse([cx_ - r, cy_ - r, cx_ + r, cy_ + r], fill=(255, 184, 28, al), outline=(10, 8, 6, al), width=max(1, int(sc_(3))))
+            gap = sc_(l.get('pill_gap', 16)); geo = {'k': round(k, 3), 'ear': [ex / S, ey / S], 'acro': [sx / S, sy / S], 'tmj': [pp['tmj'][0] * W / S, pp['tmj'][1] * H / S], 'r': 13, 'line': [[ex / S, ey / S], [sx / S, sy / S]], 'poly': [[a / S, b / S] for a, b in poly]}
+            for nm, txt, cx_, cy_ in (('ear', '귀', ex, ey), ('acro', '어깨', sx, sy)):
+                lay = pill(txt, None, 46, S); pw, ph = lay.size; pcx = cx_ + (r + gap + pw * k / 2 if nm == 'ear' else -(r + gap + pw * k / 2)); put(pl, lay, pcx, cy_, k)   # the ear's outline extends behind its dot, so its pill sits in front of the dot
+                geo['pill_' + nm] = [(pcx - pw * k / 2) / S, (cy_ - ph * k / 2) / S, (pcx + pw * k / 2) / S, (cy_ + ph * k / 2) / S]
+            if l.get('text'): lay = pill(l['text'], l.get('sub'), size, S); pw, ph = lay.size; put(pl, lay, ex - r - gap - pw * k / 2 - sc_(10), (ey + sy) / 2, k)
+            PDRAW[str(f)] = geo
         elif kind == 'callout':
             px, py = ax + sc_(l['dx']), ay + sc_(l['dy']); dr.line([(px, py), (ax, ay)], fill=(255, 255, 255, int(220 * k)), width=max(1, int(sc_(3))))
             r = sc_(8) * k; dr.ellipse([ax - r, ay - r, ax + r, ay + r], fill=AMBER); put(pl, pill(l['text'], l.get('sub'), size, S), px, py, k)
     im.alpha_composite(ov); im.alpha_composite(pl); im.save(dst)
-print('labels2d done', out)
+json.dump(PDRAW, open(E + '/plumb_draw.json', 'w')); print('labels2d done', out)
