@@ -2,6 +2,7 @@
 Checks: fps/duplicate-frame cadence, frozen stretches >= 0.5 s, single highlight hue in the CG band, noise/firefly metric,
 hook readability at 0.5 s, text boxes inside Shorts safe area,
 flash frames (per-frame luma delta > 3x the local median on ALL band frames: a single-frame check missed f135/138/149 strobes)."""
+from noise_metric import frame_metrics
 import sys, json, subprocess, re, glob, os
 import numpy as np
 from PIL import Image
@@ -33,7 +34,7 @@ hist = np.histogram(hues, bins=12, range=(0, 360))[0] if hues else np.zeros(12)
 allowed = layout.get('allowed_hue_bins', [])  # e.g. nerve yellow + highlight amber
 clusters = [i for i, c in enumerate(hist) if c > 0.08 * max(1, sum(hist)) and i not in allowed]
 R['highlight'] = {'hue_hist': hist.tolist(), 'unexpected_bins': clusters, 'ok': len(clusters) <= layout.get('max_highlight_clusters', 1)}
-# 4 noise / fireflies: high-pass energy on dark flat areas + isolated bright pixels
+# 4 noise / fireflies (noise_metric.py): high-pass energy on flat untextured areas + isolated hot pixels
 nz, ffly = [], []
 bgp = os.path.join(os.path.dirname(os.path.abspath(fdir)), 'comp', 'band_bg.png')
 for f in frames:
@@ -41,9 +42,7 @@ for f in frames:
     if os.path.exists(bgp):
         b_ = Image.open(bgp).convert('RGBA').resize(im_.size); b_.alpha_composite(im_); im_ = b_
     g = np.asarray(im_.convert('L')).astype(float)
-    hp = g[1:-1, 1:-1] * 4 - g[:-2, 1:-1] - g[2:, 1:-1] - g[1:-1, :-2] - g[1:-1, 2:]
-    flat = (np.abs(g[1:-1, 1:-1] - np.median(g)) < 25)
-    nz.append(float(np.std(hp[flat])) if flat.any() else 0); ffly.append(int(((hp > 120) & (g[1:-1, 1:-1] > 200)).sum()))
+    _hs, _ff = frame_metrics(g); nz.append(_hs); ffly.append(_ff)
 R['noise'] = {'hp_std': round(float(np.median(nz)), 2), 'fireflies_max': int(max(ffly) if ffly else 0),
               'ok': np.median(nz) < layout.get('noise_max', 6.0) and (max(ffly) if ffly else 0) < layout.get('firefly_max', 40)}
 # 5 hook at 0.5 s: subject (highlight) visible and contrast present in the band
