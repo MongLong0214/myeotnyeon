@@ -48,7 +48,7 @@ def _seg(a, b, c, d):
     return o(a, b, c) * o(a, b, d) < 0 and o(c, d, a) * o(c, d, b) < 0
 def leaders_cross(episode, label_pos, W=1080, H=800, auto=True):
     bad = []; cos_ = [l for l in episode.get('labels', []) if l['kind'] == 'callout']
-    frames = sorted({int(f) for f in label_pos})
+    frames = sorted({int(f) for f in label_pos if not str(f).startswith('_')})
     for f in frames:
         act = [l for l in cos_ if l['f0'] <= f <= l['f1']]; segs = []
         for l in act:
@@ -179,6 +179,81 @@ def audio_balance(wav, min_mid=0.12, min_range_db=10.0):
     rng = float(np.percentile(db, 95) - np.percentile(db, 10))
     return mid >= min_mid and rng >= min_range_db, {'mid_band_share': round(mid, 3), 'loudness_range_db': round(rng, 1)}
 
+# ---- plumb landmarks, measured in projected pixels (label_pos['_plumb'], written by labelpos.py): the shoulder dot lies inside the ghost body's silhouette (camera ray hits the skin)
+#      and OUTSIDE the projected bbox of the cervical vertebrae (not on the spine), on every frame of the plumb label; the ear is above it.
+def _rect_dist(px, py, r):   # distance from a point to an axis-aligned rect [x0,y0,x1,y1]
+    dx = max(r[0] - px, 0, px - r[2]); dy = max(r[1] - py, 0, py - r[3]); return (dx * dx + dy * dy) ** 0.5
+def _in_poly(poly, x, y):
+    c = False; n = len(poly)
+    for i in range(n):
+        x1, y1 = poly[i]; x2, y2 = poly[(i + 1) % n]
+        if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1) + x1: c = not c
+    return c
+def plumb_projected(label_pos, f0, f1, W=1080, H=880, r=13):
+    pl = label_pos.get('_plumb'); bad = []
+    if not pl: return False, {'error': 'no _plumb section'}
+    for f in range(f0, f1 + 1):
+        p = pl.get(str(f))
+        if p is None: bad.append((f, 'missing')); continue
+        if not p['in_skin']: bad.append((f, 'shoulder dot outside the ghost silhouette'))
+        elif not p['outside_spine_bbox']: bad.append((f, 'shoulder dot on the spine'))
+        elif 'spine_bbox' in p and _rect_dist(p['shoulder'][0] * W, p['shoulder'][1] * H, [v * s_ for v, s_ in zip(p['spine_bbox'], (W, H, W, H))]) < r: bad.append((f, 'shoulder dot disc touches the spine bbox'))
+        elif not p['ear_above']: bad.append((f, 'ear not above shoulder'))
+        elif 'ear_in_outline' in p and not p['ear_in_outline']: bad.append((f, 'ear dot outside the ghost ear outline'))
+        elif 'ear_in_skin' in p and not p['ear_in_skin']: bad.append((f, 'ear dot outside the ghost head silhouette'))
+    return not bad, {'bad_frames': bad[:8], 'n': len(bad), 'frames_checked': f1 - f0 + 1}
+
+# ---- plumb as DRAWN (plumb_draw.json written by labels2d + the composited frames): dots exactly on the projected landmarks, ear dot inside the drawn ear outline, each label <= 40 px from its dot,
+#      the line's end points are the two dots and its pixels exist on every visible frame, the ear outline pixels exist (k >= 0.9 frames are verified in the image).
+def plumb_drawn(draw, label_pos, frames_dir, f0, f1, W=1080, H=880, max_label_px=40, k_min=0.02, k_pix=0.9):
+    from PIL import Image
+    bad = []; n = 0; pl = label_pos.get('_plumb', {})
+    def near(img, x, y, test, rad=1):
+        s = img.shape[1] / W; cx, cy = int(round(x * s)), int(round(y * s)); y0, y1, x0, x1 = max(cy - rad, 0), cy + rad + 1, max(cx - rad, 0), cx + rad + 1
+        return any(test(*img[yy, xx]) for yy in range(y0, min(y1, img.shape[0])) for xx in range(x0, min(x1, img.shape[1])))
+    white = lambda r_, g, b: min(r_, g, b) > 175; amber = lambda r_, g, b: r_ > 200 and 130 < g < 215 and b < 100
+    for f in range(f0, f1 + 1):
+        d = draw.get(str(f)); p = pl.get(str(f))
+        if d is None or p is None: bad.append((f, 'plumb not drawn')); continue
+        if d['k'] < k_min: continue
+        n += 1
+        ear, acro = d['ear'], d['acro']
+        if abs(ear[0] - p['ear'][0] * W) > 1.5 or abs(ear[1] - p['ear'][1] * H) > 1.5: bad.append((f, 'ear dot is not on the projected ear landmark')); continue
+        if abs(acro[0] - p['shoulder'][0] * W) > 1.5 or abs(acro[1] - p['shoulder'][1] * H) > 1.5: bad.append((f, 'shoulder dot is not on the projected acromion')); continue
+        if not _in_poly(d['poly'], ear[0], ear[1]): bad.append((f, 'ear dot not inside the drawn ear outline')); continue
+        if max(abs(d['line'][0][0] - ear[0]), abs(d['line'][0][1] - ear[1]), abs(d['line'][1][0] - acro[0]), abs(d['line'][1][1] - acro[1])) > 1.0: bad.append((f, 'line does not join the two dots')); continue
+        dl = _rect_dist(ear[0], ear[1], d['pill_ear']); ds = _rect_dist(acro[0], acro[1], d['pill_acro'])
+        if dl > max_label_px or ds > max_label_px: bad.append((f, 'label farther than %d px from its dot' % max_label_px, round(dl), round(ds))); continue
+        if 'tmj' in d:   # the ear sits just behind and above the jaw joint (review 7: it was drawn over the cerebellum, 130 px behind it)
+            ddx = d['tmj'][0] - ear[0]; ddy = d['tmj'][1] - ear[1]
+            if not (0 <= ddx <= 90 and 8 <= ddy <= 100): bad.append((f, 'ear not just behind/above the jaw joint', round(ddx), round(ddy))); continue
+        if frames_dir and d['k'] >= k_pix:
+            img = np.asarray(Image.open(os.path.join(frames_dir, 'f_%04d.png' % f)).convert('RGBA')); a = img[..., 3:4] / 255.0; img = (img[..., :3] * a).astype(np.uint8)
+            miss = [t for t in (0.15, 0.3, 0.45, 0.6, 0.75, 0.88) if not near(img, ear[0] + (acro[0] - ear[0]) * t, ear[1] + (acro[1] - ear[1]) * t, white)]
+            if miss: bad.append((f, 'line pixels missing along the segment', miss)); continue
+            if not near(img, ear[0], ear[1], amber, 3) or not near(img, acro[0], acro[1], amber, 3): bad.append((f, 'dot pixels missing')); continue
+            P = d['poly']; hits = sum(near(img, P[i][0], P[i][1], amber, 2) for i in range(len(P)))
+            if hits < 0.75 * len(P): bad.append((f, 'ear outline not drawn', hits, len(P)))
+    return (not bad and n > 0), {'bad_frames': bad[:8], 'n': len(bad), 'frames_checked': n}
+
+# ---- plumb pills sit clear of the dots (pill half width + dot radius < pill_dx)
+def labels_clear_of_dots(episode, dot_r=14):
+    bad = []
+    for l in episode.get('labels', []):
+        if l['kind'] == 'plumb':
+            half = l.get('pill_half_w', 70); dx = l.get('pill_dx', 140)
+            if half + dot_r >= dx: bad.append((l['id'], half, dx))
+    return not bad, {'pill_covers_dot': bad}
+
+# ---- per-beat loudness: every beat within max_db of the median beat (no quiet beat lost on a phone)
+def audio_beat_balance(wav, beats, fps=30, max_db=6.0):
+    import soundfile as sf
+    x, sr = sf.read(wav, always_2d=True); x = x.mean(1); out = []
+    for b in beats:
+        s, e = int(b[0] * sr), int(b[1] * sr); out.append(20 * np.log10(np.sqrt(np.mean(x[s:e] ** 2)) + 1e-9))
+    med = float(np.median(out)); bad = [(i, round(v - med, 1)) for i, v in enumerate(out) if abs(v - med) > max_db]
+    return not bad, {'beat_rms_db': [round(v, 1) for v in out], 'off_median': bad}
+
 def run_all(E, tag):
     ep = _load(E + '/episode.json'); res = {}; frames = f'{E}/frames_{tag}_raw'
     res['subject_size'] = subject_size(frames, allow=tuple(tuple(a) for a in ep.get('subject_size_allow', [])))
@@ -193,6 +268,12 @@ def run_all(E, tag):
     res['opening_event'] = opening_event(frames); res['labels_clear_of_anchors'] = labels_clear_of_anchors(ep, _load(lp), ['A_Contact', 'A_C56', 'A_Root']) if os.path.exists(lp) else (False, {'error': 'no label_pos'})
     if os.path.exists(E + '/audio/sfx.wav'): res['audio_balance'] = audio_balance(E + '/audio/sfx.wav')
     res['layout_uses_height'] = layout_uses_height(ep)
+    pl = [l for l in ep.get('labels', []) if l['kind'] == 'plumb']
+    if pl and os.path.exists(lp):
+        res['plumb_projected'] = plumb_projected(_load(lp), pl[0]['f0'] + 1, pl[0]['f1'] - 1)
+        res['plumb_drawn'] = plumb_drawn(_load(E + '/plumb_draw.json'), _load(lp), f'{E}/frames_{tag}', pl[0]['f0'] + 1, pl[0]['f1'] - 1) if os.path.exists(E + '/plumb_draw.json') else (False, {'error': 'no plumb_draw.json'})
+    res['labels_clear_of_dots'] = labels_clear_of_dots(ep)
+    if os.path.exists(E + '/audio/sfx.wav'): res['audio_beat_balance'] = audio_beat_balance(E + '/audio/sfx.wav', [(b['t0'], b['t1']) for b in ep['beats']])
     res['labels_anchored'] = labels_anchored(ep); res['label_beat_alignment'] = label_beat_alignment(ep)
     if os.path.exists(E + '/audio/sfx_report.json'): res['audio_fit'] = audio_fit(_load(E + '/audio/sfx_report.json'))
     res['caption_truth'] = caption_truth(ep, pd, sd, _load(lp) if os.path.exists(lp) else None)

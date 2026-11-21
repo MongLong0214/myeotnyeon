@@ -27,6 +27,7 @@ for o in bpy.data.objects:
         _a = {x['id']: x for x in json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(OUT if False else __file__))), 'approved_sources.json')))}
         _id = src.split(':')[1]
         if _id not in _a or _a[_id]['verdict'] == 'EXCLUDE': res['fail'].append({'obj': o.name, 'why': 'source not approved or EXCLUDE', 'src': _id})
+        elif _a[_id].get('sha256') and (src.split(':')[-1] != _a[_id]['sha256'] or (os.path.exists(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), '..', _a[_id]['local_file'])) and sha(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), '..', _a[_id]['local_file'])) != _a[_id]['sha256'])): res['fail'].append({'obj': o.name, 'why': 'ext sha256 mismatch', 'src': _id})
         else: res['ext'] = res.get('ext', 0) + 1; res.setdefault('credit_required', []).append(_id) if _a[_id]['verdict'] == 'USE-WITH-CREDIT' else None
         continue
     for part in src.replace(' (derived)', '').split(' | '):

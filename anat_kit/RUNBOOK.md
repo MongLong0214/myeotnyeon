@@ -114,3 +114,9 @@ Asset source = BodyParts3D 4.0 (DBCLS, CC BY 4.0). In-video credit, last >= 1 s 
 Runbook-enforced defect classes (crop verify at the cited frames, hide_test.py for leftovers): lobe-reads-as-glossy-bead, material-reads-wrong-colour, white-fragments-and-rod-leftovers. Their ids are listed here so the meta-gate can map them.
 
 Runbook-enforced (review 4): ghost-mesh-panels-halo-neon-jagged, audio-level-balance.
+
+Runbook-enforced (review 5): arc-fade-patch-and-contact-disc. Plumb ending is gated by projected pixels (plumb_projected), not by assertion.
+
+Runbook-enforced (review 6): ghost-mesh-wires-and-fans-materials. Landmarks are gated by what is DRAWN (`plumb_drawn`: plumb_draw.json from labels2d + label_pos `_plumb` from labelpos.py), not by anchors. Lessons that cost three rounds: (1) `FKChain._parent` bakes the pose of the frame the file was saved on into the parent-inverse, so every anchor parented after keyframing sits off the rig by that pose (A_Ear was 1 cm off the ghost's ear) -- parent anchors at rest with an identity inverse; (2) the plumb dots must be drawn at their true projected positions (the old layer put the shoulder dot at the ear's x); (3) find a covering object by ray cast at the cited pixel and by `hide` renders of the suspects, never by guess (the "pale disc" was a 14-triangle cap island of SpinalRoots).
+
+Runbook-enforced (review 7): pose-step-at-caption-change, shoulder-bones-brighter-than-spine, lobe-pale-touch-soft, materials-rim-annulus-tendon-missing, cord-stick-and-muscle-tip-through-fade, full-frame-bottom-unchecked. Ear position is gated (ear-not-over-jaw-joint, via plumb_drawn).
