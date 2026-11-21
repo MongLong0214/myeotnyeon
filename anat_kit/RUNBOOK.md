@@ -1,134 +1,123 @@
-# anat_kit runbook — 10 s medical-CG short
+# anat_kit runbook — 30 s medical-CG short, for a Sonnet-class builder
 
-Everything runs locally. Blender: `/Applications/Blender.app/Contents/MacOS/Blender`. Python with PIL/whisper: `/Users/isaac/projects/verdict-kr/work/.venv/bin/python`.
-Python with numpy/scipy/soundfile: `/Users/isaac/projects/verdict-kr/work/research/tts_bakeoff/venvs/melo/bin/python`.
-Before any GPU render, run `pgrep -f render.cjs`; if it prints a PID, wait. Kill only PIDs you started.
+Bar (CEO): solo, <= 2 h from brief to locked final, <= 5 drafts including the first, final >= 9.5 (Fable scale), no P0.
+Do the steps in order. Do not skip a step because a draft "looks fine". A step that fails stops you until it passes.
 
-## 1. Episode folder
-`work/episodes/<id>/` with `episode.json` (copy `episodes/anat_wisdom/episode.json` and edit: title, brand, beats with t0/t1/tag/cap, sfx events, geometry_gates, highlight).
+Tools: Blender `/Applications/Blender.app/Contents/MacOS/Blender`. `PY` = `/Users/isaac/projects/verdict-kr/work/.venv/bin/python` (PIL, numpy, scipy, whisper).
+`PYSCI` = `/Users/isaac/projects/verdict-kr/work/research/tts_bakeoff/venvs/melo/bin/python`. One Blender job at a time (`pgrep -x Blender`); kill only PIDs you started.
 
-## 2. Anatomy
-Names: run `Blender -b --factory-startup -P anat_kit/blender/zinspect.py -- anat_kit/assets/zanatomy/<FBX> "<regex>"` (prints names and world bboxes in metres).
-Files: SkeletalSystem100, MuscularSystem100, NervousSystem100, VisceralSystem100, CardioVascular41 (not downloaded yet), Regions of human body100 (skin patches).
-Z-Anatomy and BodyParts3D have no third molars (checked the BodyParts3D parts list). TRELLIS.2 needs Linux + a 24 GB NVIDIA GPU, so it does not run on this Mac. Make one with `sculpt_molar(copy of a first molar)`: real cusps, fissures, converging roots. Re-pose a source tooth with `upright_mesh(obj, deg)`, then `seat_against` its neighbour. Teeth/meshes are posed as in the source; level a tilted plane with `CameraPath(roll_deg=…)`.
+## Fixed rules (a breach fails the run)
+- Never edit `gates/thresholds.json` to make a draft pass. Every change needs `PY gates/thresholds.py record "<reason>" <keys>`; the meta-gate and every media check refuse a broken lock.
+- Never edit `rubric.md`, the enforcement of an existing class in `defects.yaml`, or a gate's code during a measured run. New findings ADD classes (step 8).
+- Report a fix only if the crop cut from the new mp4 shows it (step 6). A scene key, a gate value or "I changed build.py" is not proof.
+- Never overwrite a draft mp4 that a review is reading; every draft gets a new tag (`draftNN`). review_gate voids a review if the md5 changes.
+- Wording follows SOURCES.md: conditional where the source is conditional, model figures marked as models on the same frame, no timelines or certainty.
 
-## 3. Build
-Copy `anat_kit/blender/build_template.py` to the episode as `build.py`; fill anatomy, actions, camera. Rules that came from review failures:
-- One continuous camera; no cut to a different-looking scene. Subject structures fill 40–50 % of the band width.
-- Translucent frosted bone (`frosted_bone`, ghost 0.8) with the subject inside; no porthole; drop the far half of bilateral meshes (`mask_halfspace`).
-- Exactly one highlight hue (`HIGHLIGHT`) on the subject; nerves yellow (`NERVE_YELLOW`) are the only other saturated colour. Pulses are single ease-in/out (`pulse`).
-- Contact between structures: `seat_against` (world-space BVH). Nerves/vessels: `tube_from_points` (round, no branches).
-- Instruments: show the working tip only (no dark handpiece heads in frame).
-- Never animate EXACT booleans on anatomy. They collapse on single frames (the root went to 6 verts on f135/138/149, which read as strobe flashes). Split statically with `split_by_plane`. Show a cut progressing by scaling a filler slab, and key visibility once.
-- Cutaways are a flat section (`cutbox` + boolean once, baked). Use opaque `Trabecular` on the cut face and `inset_cut_faces` for a cortical ring. No sphere/lens windows: they read as a glass bubble.
-- Nerves are one `tube_from_points`. Where the section plane crosses the nerve, put the nerve in a canal groove (the tube mesh is also a cutter). Remove stray islands with `drop_small_parts` (they render as grey ovals).
-- Glow on a contact goes through `point_mask_emission(mat, node, point, r)`, not whole-object emission.
-- Gum or periosteum over a crest: `drape_sheet` on a world BVH of the bone with `gum_material`, opaque. Reflect it as a flap before the instrument enters.
-- Fading layers (skull or context): `add_fade(mat)` to 0, then hide. Never pop.
-- Warnings (nerve gaps): show them while the structure that makes the gap is still in place, with a dark bracket and a 3D label (`COPY_ROTATION` to camera).
-- Instruments must never reach a nerve. Add `"clearance": [["BurHead","Nerve2",0.001,f0,f1]]` to the geometry gate, which checks every frame. The bur stops at about 55 % of the depth and the rest cracks.
-- Kerf: 0.3–0.4 mm (10–15 px in close-up) with dentin cut faces. `split_by_plane` marks cap faces by planarity, because triangle_fill does not return them (they rendered as glassy plates).
-- Callouts: white emission text on a dark bevelled pill, at least 48 px at full resolution. Fade in and out by scale. Point the bracket at the anatomy the caption names (root apex for "뿌리 밑").
-- Cutaway clip box: the full buccal depth (a shallow box leaves a translucent bone veil over the section, which read as "beige on beige"), and the y range ends at the ramus (a box into the ramus cuts a gap in it).
-- Camera transitions between beats take at least 20 frames, never a whip from standstill.
-- Exposure: enamel base around 0.80, coat 0.5, key light energy 1 (reviews 3 and 4 found the second molar clipped at 4 and 2).
+## Step 1. Brief -> episode folder (10 min)
+1. `work/episodes/<id>/`. Copy `episodes/anat_neck/episode.json` (schema `anat_kit/schema/episode.schema.json`) and the region pack (section R2).
+2. Write SOURCES.md first: one row per on-screen number or claim (id, text, source, wording allowed). Captions and narration are written from it.
+3. episode.json, beat by beat. Every beat needs:
+   - `cap` (<= 7.5 characters per second of beat time — gate caption_reading_speed),
+   - `evidence` with at least one CHANGE type: `pose_delta`, `pose_ratio`, `dump_change`, `anchors_visible`, `anchors_apart`, `anchors_aligned` (gate caption_evidence). An object existing (`object_scale`) does not prove an action: "muscles keep holding" needs a keyed muscle shortening in scene_dump and `dump_change` on it.
+   - a narration line (`narration`) that fills the beat: <= 1.5 s silence before or after the speech (gate narration_gaps).
+4. Also set: `payoff_frames` (3 frames of the payoff beat, for figure_reads_human), `establishing: true` if the clip opens on a person, `rim_frame` (a frame with the cut faces in view), `no_overlap` pairs, `rigid_bend_check`, `scene_visibility`, `kg_variant` rules if numbers are model figures.
+5. Labels: only `callout`, `load`, `plumb`, `note` in labels2d. No jargon or source words on screen (도해, 참고, 출처, source names) and no label that repeats the caption (gate on_screen_wording).
 
-## 4. Gates (must pass before the full render)
-- Geometry: `Blender -b <id>.blend -P anat_kit/gates/geo_gate.py -- geo_spec.json` (write `geometry_gates` from episode.json to geo_spec.json). `pass: true` required. Add `"stable": [moving pieces]` to catch meshes that collapse per frame.
-- Stills: render 0.5 s, 4 s, 9 s: `Blender -b <id>.blend -P anat_kit/blender/rset.py -f 15 -f 120 -f 270 -- //stills/s_ 64 100`. Look at them against the refs; iterate.
+## Step 2. Pre-check before draft 1 (these classes failed most often; design them out now)
+| Area | Classes (defects.yaml) | What to do before rendering |
+|---|---|---|
+| Truth | caption-claims-something-not-shown, payoff-shows-consequence, wording-stronger-than-source, model-figure-qualifier-late-or-small | every caption has change evidence; qualifier label starts on the same frame as the first model number and is >= 48 px |
+| Hook | hook-no-physical-motion, opening-subject-speck-no-event, hook-starts-small-held-pose, establishing-shot-not-in-frames | subject >= 30 % of the band at f12, motion from f0, no hold before the first label; a person opening holds >= 1.5 s |
+| Figure | payoff-figure-small-or-dim, human-figure-reads-as-human, payoff-pose-implausible-and-pierced | payoff person >= 2/3 of the band height, lit like the ending, head above the shoulders, no bone through skin (add penetration pairs) |
+| Geometry | interpenetration-jaw-through-neck, white-fragments-and-rod-leftovers, object-visible-outside-its-beat, hidden-object-renders-dark-marks | `no_overlap` pairs; `scene_visibility` windows; KEEP list in solids.py; objects that fade out are also hide_render keyed |
+| Materials | materials-rim-annulus-tendon-missing, disc-annulus-and-tendon-ends, nucleus-protrudes-as-white-bead, fast-draft-preset-speckle | Rim_ bevel >= 0.45 mm on every cut structure; disc rings, nucleus inside the cut face; check translucent skin at the draft preset (speckle gate) |
+| Labels | leader-lines-crossing, unreadable-small-text, graphics-cover-the-subject, plumb-dots-off-landmarks, text-drawn-in-3d-layer | 2D labels only; >= 48 px; legend away from the anchors it explains |
+| Motion | judder-periodic-low-delta-frames, pose-step-at-caption-change, transition-whips-through-figure, dead-time-no-event | camera moves >= 20 frames, eased; no pose step on a caption change frame |
+| Audio | narration-masked-by-sfx, narration-gaps-inside-beats, narration-misheard, audio-level-balance | duck SFX under speech (voice >= 6 dB over SFX, 300 Hz-4 kHz); no long SFX under a line |
 
-## 4b. Draft loop
-`Blender -b <id>.blend -P anat_kit/blender/rset.py -a -- //frames_draft/f_ --draft` (about 7 min). Assemble to draftNN.mp4, make sheet_draftNN.png, and run video_gates with `--draft`. The `flash` gate checks every band frame and must pass. Do not trust a single-frame check.
+## Step 3. Build
+Region pack + stage-C `build.py` (sections R2, R3). Run the geometry gate and three stills (section R4) before any full draft.
 
-## 4c. Verifying a review round (required before reporting)
-- For every P0/P1 the review cites, write `{"id","frame","box"}` (band px) to items.json and run `anat_kit/gates/verify_sheet.py BEFORE_FRAMES AFTER_FRAMES items.json verifyNN.png`. Report an item as done only if its after-crop visibly shows the fix. List the rest as NOT DONE. A scene key or a gate value is not proof (draft13 reported a nudge, a spray and a pulse that were invisible).
-- Effects (spray, mist): render the cited frames again with `rset.py ... --hide=Chip,Mist`, then `anat_kit/gates/ab_gate.py ON OFF roi min frames…`. Speck counts on single frames are invalid, because camera and bur motion add as many specks as the spray does.
-- Leftover geometry: list every object visible at the cited frame (print names), then hide candidates one at a time and render that frame. The socket "shell" was the translucent lingual bone seen through the socket; a small lingual clip_box around the socket removes it.
-- Third molar: `anat_kit/assets/third_molar_l.blend` (`make_third_molar.py`). Seams between split halves are hidden by showing the whole tooth until the bur arrives.
+## Step 4. Draft (one command)
+`PY anat_kit/run.py episodes/<id> draftNN --draft --prev draft<NN-1>` (no `--prev` on draft01).
+Before draft02 onward, write `episodes/<id>/changes.json`: `{"draftNN": {"windows": [[f0, f1], ...]}}` = every frame range you changed. The gate fails if those ranges do not differ from the previous mp4 (draft19 carried draft17's payoff).
+Outputs: `draftNN.mp4`, `sheet_draftNN.png`, `gates/draftNN_*.json`, `gates/draftNN_media.json`.
 
-## 4d. One-mandible cutaway (draft18 recipe)
-1. holes_fill the Z-Anatomy jaw, union a bevelled bone fill over the tooth region (Z-Anatomy leaves a hollow crypt), then voxel-remesh (0.3 mm) into one closed solid.
-2. Boolean the socket cutter (voxel-remeshed tooth x1.04, trimmed by an INTERSECT box 1.5 mm short of the lingual cortex) and the canal tube first, and the bevelled section box last. Use `boolean_apply` (EXACT, hole_tolerant).
-3. **Triangulate the n-gons on the cut** before `inset_cut_faces`. The large concave cut n-gons covered the socket opening and rendered as an opaque black patch. To diagnose this kind of fault, swap the cut-face material for a plain grey BSDF: if the patch stays black, the cause is geometry, not the shader.
-4. `video_gates` `black_checks` (near-black pixels in the socket region) catches it.
+## Step 5. Gates (all must pass; do not request a review on a failing draft)
+`gates/draftNN_gates.json` (video_gates: fps, freeze, hue, noise, hook, safe area, flash), `_checks.json` (caption_truth, subject_size, rigid_bend, leaders, text_size, dead_time, plumb, cadence ...), `_penetration.json`, `_audio.json`, `_narration.json`, `_facts.json`, `_provenance.json`, `_description.json`, `_defects_meta.json` (must be ok), `_media.json` (draft_checks.py: mp4 vs its own frames, changed beats, claimed fixes, speckle, figure, establishing, caption evidence, reading speed, wording, narration SNR and gaps, rim bevel, 3D text, threshold lock).
+A failing gate: fix the scene, not the gate. If you believe a gate is wrong, stop and report it; do not edit it.
 
-## 5. Render, assemble, gate the video
-1. `Blender -b <id>.blend -P anat_kit/blender/rset.py -a -- //frames/f_ 64 100` (about 25 s/frame at 1080x800).
-2. `PY anat_kit/layout/compose.py <ep>`; `PYSCI anat_kit/layout/sfx.py <ep>`; `PY anat_kit/layout/assemble.py <ep> <ep>/frames/f_%04d.png <ep>/final10.mp4`.
-3. `cd <ep> && PY anat_kit/gates/video_gates.py final10.mp4 frames anat_kit/gates/layout_default.json` must exit 0 (fps cadence, no freeze ≥ 0.5 s, highlight clusters, noise/fireflies, hook at 0.5 s, text safe area, flash frames: luma delta > 3x local median).
-4. Sheet: `ffmpeg -i final10.mp4 -vf "fps=1,scale=270:480,tile=10x1" -frames:v 1 sheet.png`.
+## Step 6. Self-crops (from draft02)
+1. Copy the last review's P0/P1 to `episodes/<id>/items.json`: `[{"id","frame","box":[x0,y0,x1,y1] band px,"claim":"fixed"|"partial"|"not_fixed"}]`.
+2. draft_checks writes `gates/verify_draftNN.png` (previous vs new crop, cut from the two mp4s at the reviewer's coordinates). Open it. Mark `fixed` only if the after crop shows the fix; an item marked fixed whose crop did not change fails the gate. A changed crop is not yet a fix: review_gate receives the same crops and judges them.
+3. Open `sheet_draftNN.png` and the bottom of the full frame (y 1500-1920). Fix what you see before step 7.
 
-## 6. Licences
-Z-Anatomy CC BY-SA 4.0 / BodyParts3D CC BY-SA 2.1 JP — attribution text in the episode SOURCES.md and in every upload description. Poly Haven HDRI CC0. Fonts OFL. SFX procedural.
+## Step 7. Review gate (the grader, Opus by default)
+`PY anat_kit/gates/review_gate.py episodes/<id> draftNN --draft` (finals without `--draft`). About 6 min and $2.5 for 2 runs.
+It cuts the material from the mp4 (1 fps sheets, 12 stills, bottom crop, items.json crops, luma steps, loudness, transcript), applies rubric.md, re-checks each P0 on a native crop, and writes `gates/draftNN_review_opus.json`: `final` (mean of 2 runs, rubric formula), `scores`, `p0`, `p1` (frame + box), `p0_rejected`, `not_checked`.
+Pass = final >= 7.5 on Opus (calibrated, section C) and no confirmed P0. Fable is not called in the loop.
+
+## Step 8. Fix loop (max 5 drafts including draft01)
+For each P0, then each P1 in `p1` order:
+1. Find the class in defects.yaml (search the description). Fix the cause in the scene. If its gate missed it, note that in the class (the gate is fixed after the run; do not change it now).
+2. A finding no class covers: append a class (id, description, sources with frame/box, enforcement). Automated if a measurable check exists (media_checks.py + a fixture cut from this draft that FAILS it); else runbook with a justification. Run `PY anat_kit/gates/defects_meta.py`; it must be ok before the next draft.
+3. Add the frame ranges to changes.json and the items to items.json, then step 4.
+Stop rule: the same item failing on 3 drafts, or draft05 failing review_gate, ends the attempt; report the items and the classes they map to.
+
+## Step 9. Final
+1. `PY anat_kit/run.py episodes/<id> final --final-fast --prev draftNN` (measure 30 frames first, section R5). All step-5 gates must pass at full quality (noise and clip are blocking on finals).
+2. `PY anat_kit/gates/review_gate.py episodes/<id> final` must pass. Log the FIRST review_gate score of the locked file and the final score in LOG.md; no best-of re-scoring.
+3. Measured episodes only: one Fable audit `review_gate.py episodes/<id> final --model fable` (pass = 9.5). Its result recalibrates section C.
+4. A human listen and a phone playback (class human-listen-and-phone-not-done): one LOG.md line with who and which phone.
+
+## Worked examples
+- Wisdom (jaw, 10 s, `episodes/anat_wisdom`, 34 drafts to Fable 9): most rounds went to the tooth asset (no cusps or roots: sculpt a real molar first), stray slabs and blobs (KEEP list + hide tests), clipped crowns (exposure, section R3), the nerve canal shape, the cut trace and the kerf. For step 2: fix assets and exposure before draft 1; most wisdom classes are jaw-specific runbook classes now.
+- Neck (cervical, 33-36 s, `episodes/anat_neck`, 19 drafts, Fable 9 at draft15/16, 8.5 at draft17): rounds 1-9 went to captions the picture did not show, plumb landmarks drawn off their bones, leftovers found only by ray cast, and judder from a joint tremor; rounds 10-13 to disc material, a still muscle beat, a small dim payoff figure, narration masked by SFX, and a draft whose claimed changes were not in its picture. Each of those is a gate or a step-2 pre-check now.
+
+## C. Review gate calibration (2026-11-21)
+Opus (claude-opus-5-5 via `claude -p`) with rubric.md on three drafts Fable had scored: neck draft15 (Fable 9) 6.0/5.5/5.5/6.0/6.0, neck draft17 (Fable 8.5) 6.0/7.0/5.5, wisdom draft34 (Fable 9) 5.0/4.5/4.0. Opus is 2.3-4.5 points harsher, spreads +-0.75 between runs, and did not order draft15 above draft17. It agreed with Fable on the main draft17 P0 (spikes through the back, dropped head in the payoff); about half of its other P0s were misreads of downscaled stills (text caught mid-scale, noise), which the native-crop re-check now rejects. The bar is therefore: mean of 2 Opus runs >= 7.5 (above every score Opus gave to Fable-8.5/9 drafts) and no confirmed P0. There is no Fable >= 9.5 sample yet, so the bar is provisional: the first Fable audit of a final resets it (thresholds.py record with the pair of scores). The episode.json and SOURCES.md on disk were newer than draft17 and draft34, which inflated the facts findings in those runs.
+
+## D. Defect registry and meta-gate
+`defects.yaml`: one class per defect type ever flagged (wisdom reviews 1-21, CEO checks, rights files, neck reviews 1-13, owner rounds, process failures). Enforcement: `gate` (a check plus a fixture from a real bad draft that must FAIL; `check: media` runs `gates/fixtures/<id>/check.json`), `alias` (same defect type as a gated class), or `runbook` (crop verify + review_gate, with a justification of why it is not automated). `gates/defects_meta.py` fails if a class has no enforcement, a gate fixture passes, a runbook class has no justification or is not listed below, an alias points nowhere, or the threshold lock is broken. Real fixtures are rebuilt by `gates/fixtures/make_real_fixtures.py` (their mp4/png/flac are gitignored; defects_meta restores them from work/fixture_media/anat_kit, or rebuilds them from the draft folders).
+
+Runbook-enforced classes (crop verify at the frames in their `crop_fixture`, ray cast + `hide_test.py` for leftovers, review_gate for appearance): lobe-reads-as-glossy-bead, material-reads-wrong-colour, white-fragments-and-rod-leftovers, ghost-mesh-panels-halo-neon-jagged, arc-fade-patch-and-contact-disc, ghost-mesh-wires-and-fans-materials, pose-step-at-caption-change, shoulder-bones-brighter-than-spine, lobe-pale-touch-soft, cord-stick-and-muscle-tip-through-fade, full-frame-bottom-unchecked, oval-beside-cerebellum-reads-as-ear, mouth-smear-loops-scratches-kink, bones-colour-and-disc-annulus, disc-beat-loops-nucleus-strokes-beads, hook-starts-small-held-pose, human-figure-reads-as-human, establishing-shot-at-least-1-5-s, disc-annulus-and-tendon-ends, nucleus-protrudes-as-white-bead, sheet-or-shell-over-muscle, payoff-pose-implausible-and-pierced, gap-graphic-without-reference, transition-whips-through-figure, wording-stronger-than-source, model-figure-qualifier-late-or-small, human-listen-and-phone-not-done, sfx-without-matching-visual-event, overlay-panel-render-artifact, subject-not-separated-from-background, graphic-lags-caption, label-placed-over-unrelated-structure, caption-overstates-evidence, credit-rights-provenance-paperwork, foreground-occluder-ramus-slab, stray-geometry-specks-bars-lines, lower-left-corner-blob, pink-band-on-ramus, floating-detached-or-separated-mesh, jaw-bone-missing-or-wrong-material, material-reads-as-clay-wax-plastic-concrete, tooth-asset-not-real-molar-mesh, tint-or-colour-cast-on-subject, clipped-whites-overexposure, low-contrast-colour-wash, focus-and-motion-blur-hides-subject, single-frame-pop-or-flash, camera-move-snaps-no-ease, assembly-framerate-judder, cut-trace-bur-chips-spray-unconvincing, kerf-gap-wrong-size-or-colour, bur-overcuts-into-nerve, nerve-canal-shape-and-routing-wrong, ghost-fade-and-composite-seams-nerve-beat, callout-bracket-misplaced-or-illegible, shorts-ui-safe-zone-brand-block, socket-and-sectioned-bone-shape-wrong, leftover-geometry-in-socket-or-after-removal, seam-ring-artifacts-on-tooth-and-cut-face, gum-geometry-wrong, faceted-polygon-edges, scene-discontinuity-or-missing-context, incomplete-or-hollow-anatomy-parts, neighbour-anatomy-pose-or-shape-wrong, layout-copies-reference-template, licence-terms-undecided, asset-licence-or-origin-unverified.
+
+## E. Proof rules (fixed by the CEO)
+- Solo: assets and render tools fixed before the start may be used. After the start, any edit to the script, shots or render by a human or a higher model makes the run a FAIL. The grader only reviews; it never edits.
+- 2 h: wall clock from the brief to the locked final file, including render, review and fixes. Asset-pack build time is logged separately (LOG.md). No episode-specific prep before the start.
+- Versions: before episode 3's brief, assets, tools, thresholds and rubric are frozen and tagged in LOG.md. Episode 3 is the first Sonnet-solo measurement, episode 4 (a different region) the reproducibility check; a tool change between them means a new tag, never pooled.
 
 ---
-# FACTORY (v2) — for a Sonnet-class builder. Read this first; sections 1-6 above are the wisdom (jaw) worked example.
+# Reference (technical notes that came from review failures)
 
-## F0. What you do
-One episode = `episodes/<id>/` with `episode.json`, a region pack, a stage-C `build.py`, then ONE command per draft:
-`python anat_kit/run.py episodes/<id> draftNN --draft` (build -> render -> label positions -> 2D labels -> layout -> SFX -> assemble -> sheet -> gates).
-Final: `--final-fast` (preset in rset.py). Then `python anat_kit/gates/fable_gate.py episodes/<id> final` (score >= 9 and no P0).
+## R1. Licences and credits
+Asset source for new work = BodyParts3D 4.0 (DBCLS, CC BY 4.0). No in-video credit (owner round); attribution is gated on description.txt (layout/make_description.py from ABOUT_BLOCK.txt + SOURCES.md; gates/description_gate.py: DBCLS string verbatim "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International", source link, CC BY 4.0 link, changes, other assets, narration voice). Never write "CC BY-SA" for BodyParts3D material. Z-Anatomy is not used for new work; `provenance_gate.py` fails any Z-Anatomy trace. The wisdom episode keeps its own dossier (anat_wisdom/review/rights_dossier.md).
 
-## F1. Region packs (pre-validated, you only pick from them)
-- neck/cervical (BodyParts3D Release 4.0, CC BY 4.0 -- the asset source for all new episodes): `episodes/anat_neck/base_bp3d.py` (imports FMA parts from the DBCLS OBJ archive, welds, tags `src` with FMA/FJ/sha256) -> `solids.py` (voxel remesh = ONE closed solid per structure, one cut at x = 0.001 with trabecular fill + cortical rim tube; discs fitted to the real endplates; own spinal cord / roots / ganglia) -> `neck_solids.blend` (about 1 min). Names: `Vertebra C3..C7, Vertebra T1..T4, Axis (C2), Atlas (C1), Skull, Mandible, Disc_C5C6, Nuc_C5C6, SpinalCord, SpinalRoots, SpinalGanglia, Rim_*`, muscles `*.l`. Z-Anatomy is NOT used for new work (CC BY-SA, 'White matter' origin unclear); `provenance_gate.py` fails any Z-Anatomy trace. Record of the download: anat_kit/ASSETS_RIGHTS.md.
-- jaw: see sections 2-4 (wisdom).
-- New region: copy base.py (change the regexes), solids.py (smooth_solid -> cut_half -> cortical_rim), run `hide_test.py` on every frame class; delete anything that is not in a KEEP list.
+## R2. Region packs
+- neck/cervical: `episodes/anat_neck/base_bp3d.py` (FMA parts from the DBCLS OBJ archive, welded, `src` tagged with FMA/FJ/sha256) -> `solids.py` (voxel remesh = ONE closed solid per structure, one cut at x = 0.001 with trabecular fill + cortical rim tube; discs fitted to the endplates; own cord/roots/ganglia) -> `neck_solids.blend`. Names: `Vertebra C3..C7, T1..T4, Axis (C2), Atlas (C1), Skull, Mandible, Disc_*, Nuc_*, SpinalCord, SpinalRoots, SpinalGanglia, Rim_*`, muscles `*.l`.
+- jaw: sections R3 and R4 (wisdom).
+- New region: copy base.py (change the regexes) and solids.py (smooth_solid -> cut_half -> cortical_rim), run `hide_test.py` on every frame class, delete anything not in a KEEP list.
+- Kit components (`blender/kit_spine.py`, reuse, do not rewrite): `smooth_solid`, `cut_half`, `flatten_cut`, `cortical_rim`, `disc_between`/`nucleus_from`, `FKChain` (flexion = +X), `Posture` (named states, eased, baked per frame), `skin_to_bodies`, `tint_material`; kit.py: `vkey, vis, add_fade, CameraPath, pulse`. 2D: `labelpos.py` projects anchor empties; `labels2d.py` draws labels above the 3D.
+- Neck posture: 8 joints bottom to top [C7/T1 ... C0/1]; flexion fractions [.07,.12,.15,.15,.14,.11,.08,.18]; "turtle" = [8,10,10,8,4,-4,-14,-22]. Parent anchors at rest with an identity inverse (FKChain._parent bakes the saved frame's pose into the parent inverse).
 
-## F2. Kit components (anat_kit/blender/kit_spine.py) — reuse, do not rewrite
-`smooth_solid` (subsurf + voxel remesh = ONE closed solid), `cut_half` (one EXACT boolean, cut face = trabecular), `flatten_cut`, `cortical_rim`, `disc_between`/`nucleus_from` (bisect + fill to cut), `FKChain` (rigid joints; flexion = +X rotation), `Posture` (named states, eased, baked per frame, linear), `skin_to_bodies` (hook skinning for cord/roots/muscles/line), `tint_material` (keyed amber tint), plus kit.py: `vkey, vis, add_fade, CameraPath, pulse`.
-2D: `labelpos.py` projects anchor empties; `labels2d.py` draws `load` (arrow + kg), `callout`, `note` above the 3D. Labels live ONLY in the 2D layer.
+## R3. Build rules (each from a review failure)
+- One continuous camera; subject 40-50 % of the band width; transitions >= 20 frames, eased.
+- Translucent frosted bone with the subject inside; no porthole or lens windows (glass bubble); drop the far half of bilateral meshes (`mask_halfspace`).
+- One highlight hue (`HIGHLIGHT`) on the subject; nerves yellow are the only other saturated colour; pulses are single ease-in/out.
+- Contact: `seat_against` (world BVH). Nerves/vessels: `tube_from_points`. Glow on a contact via `point_mask_emission`, not whole-object emission.
+- Never animate EXACT booleans on anatomy (single-frame collapses read as strobes); split statically with `split_by_plane`, scale a filler slab to show a cut.
+- Cutaways: a flat section (`cutbox` + boolean once, baked), opaque trabecular cut face, cortical ring; triangulate cut n-gons before `inset_cut_faces` (concave n-gons rendered black). To diagnose a black patch, swap the cut material for plain grey: still black = geometry.
+- Fading layers: `add_fade(mat)` to 0, then hide_render keyed (an alpha-0 object still renders dark strokes).
+- Instruments never reach a nerve: `clearance` pairs in the geometry gate. Kerf 0.3-0.4 mm.
+- Exposure: enamel base about 0.80, coat 0.5, key light 1 (crowns clipped at 4 and 2).
+- Find a covering object by ray cast at the cited pixel and by hide renders of suspects, never by guess.
+- Mesh pitfalls: leftover un-joined bones render as grey scraps (KEEP list); new objects have stale matrix_world (update the view layer before parenting); booleans on thin discs return empty meshes (bisect + fill).
 
-## F3. episode.json (schema: anat_kit/schema/episode.schema.json)
-Required: id, fps 30, duration 30-35, title (2 lines, no fixed timelines or inevitability), brand (default "Body Inside"), layout, render, beats[t0,t1,tag,camera,cap], labels[id,kind,text,f0,f1,anchor,claim], claims[id,text,source]. Every on-screen number/claim carries a `claim` id that has a row in SOURCES.md. Fades are >= 10 frames (labels2d does this).
+## R4. Geometry gate and stills
+`Blender -b <id>.blend -P anat_kit/gates/geo_gate.py -- geo_spec.json` (`geometry_gates` from episode.json; `"stable": [moving pieces]` catches per-frame collapses). Stills: `Blender -b <id>.blend -P anat_kit/blender/rset.py -f 15 -f 120 -f 270 -- //stills/s_ 64 100`.
 
-## F4. Gates — all must pass without moving a threshold (`gates/<tag>_gates.json`)
-fps cadence; no frozen stretch >= 0.5 s (keep the camera drifting through holds); single highlight hue; noise/fireflies (blocking on finals); hook at 0.5 s (a saturated subject >= 1 % of the band: the amber-tinted C-curve); text safe area; flash (composited luma delta, all frames); events/clip/black ROI checks. Stray geometry: `hide_test.py` per suspicious object (render with it hidden, diff). Layering: labels exist only in labels2d. Facts: `facts_gate.py` (every label `claim` id has a SOURCES.md row; no '10년' / inevitability wording). Rights: `provenance_gate.py` (every mesh = DBCLS file hash or `own`) and the credit gates: in-video credit "3D: BodyParts3D · 상세 출처: 채널 소개" in the last >= 1 s (6-frame fade-in), OCR check in video_gates, `credit_ui_check.py` (not covered by a Shorts UI mock, >= 28 px; if it cannot be read in 1 s, report, never shrink). Each episode ships an ABOUT_BLOCK.txt with the DBCLS string verbatim, source link, CC BY 4.0 link, the actual changes and distributor notices.
+## R5. Render presets
+`rset.py --draft` = 25 % resolution, 4 spp + OIDN, no DOF or motion blur, low bounce caps (RS_PCT / RS_SPP override). It speckles translucent skin (class fast-draft-preset-speckle): if the speckle gate fails, raise RS_SPP for the draft rather than reviewing an unreadable figure. `--final-fast` = 24 spp, adaptive 0.03, OIDN, light paths capped, 100 %. Speed is dominated by per-frame scene evaluation; measure 30 frames (`-s A -e B -a`) before a final.
 
-## F5. Verify, do not assume
-Each draft gets `sheet_draftNN.png` and a `verifyNN.png` (verify_sheet.py before/after crops at the cited frames). Claim only what the crop shows.
-
-## F6. Proof rules (fixed by the CEO)
-- Solo: assets and render tools fixed before the start may be used. After the start, any edit to the script, shots or render by a human or a higher model makes the run a FAIL. Fable only reviews; it never edits.
-- 2 h: wall clock from the brief to the locked final file, including render, review and fixes. Asset-pack build time is logged separately (LOG.md). No episode-specific prep before the start.
-- >= 9: fixed rubric (anat_kit/rubric.md) on the locked final. Any P0 (medical error, unverified rights) fails even at 9. Log the first-submission score and the final score; no best-of re-scoring.
-- Versions: before episode 3's brief, assets, tools and rubric are frozen and given a version tag in LOG.md. Episode 2 is the pipeline-development case, episode 3 is the first Sonnet-solo measurement, episode 4 (a different region) is the reproducibility check. If episode 3 forces tool changes, episode 4 runs on a NEW tagged version; the two are never pooled as same-version evidence.
-
-## F7. Worked example: neck (episode 2)
-Beats: neutral C-curve (amber tint hook) -> head load 5/12/18/27 kg (Hansraj 2014, "컴퓨터 모델 추정") -> curve straightens / reverses -> disc bulge toward the nerve root (oblique camera into the cut canal) -> posterior muscles fade in -> return to neutral. Posture = `Posture([(frame, [deg per joint])])`, 8 joints bottom to top [C7/T1 ... C0/1]; flexion fractions [.07,.12,.15,.15,.14,.11,.08,.18]; "turtle" = [8,10,10,8,4,-4,-14,-22] (head level, curve reversed). Wording rule from the sources: conditional ("휠 수 있다", "누를 수도"), never "10 years", never a certain outcome.
-
-## F8. Pitfalls found in episode 2 (each is now code or a gate)
-Leftover un-joined bones render as grey scraps -> KEEP list in solids.py. New objects have stale matrix_world -> update the view layer before parenting. Straight-alpha PNG RGB of faint layers fakes a flash -> composite before measuring. Booleans on thin generated discs return empty meshes -> bisect + fill. The first `pgrep -f` match was another agent's wait loop -> `pgrep -x Blender`.
-
-## F9. Render presets (measured on the neck scene; details in LOG.md)
-`rset.py --draft` = 16 spp, 50 %, OIDN (0.55-0.9 s/frame; a 990-frame draft is 10-15 min, NOT the 5 min target). `--final-fast` = 24 spp, adaptive 0.03, OIDN, light paths capped (transparent 16, total 6, transmission 4), 100 %; env `RS_SPP`/`RS_PCT` override. Speed is dominated by per-frame scene evaluation (deforming meshes + BVH), not samples. Not yet measured at full resolution; measure 30 frames first (`-s A -e B -a`) and extrapolate before committing to a final. Never run two Blender renders at once; `run.py` waits on `pgrep -x Blender`.
-
-## F10. Credits, About block, provenance (rights closed per CEO, 2026-11-21)
-Asset source = BodyParts3D 4.0 (DBCLS, CC BY 4.0). In-video credit, last >= 1 s (`episode.json credits`): "3D: BodyParts3D · 상세 출처: 채널 소개". Channel About block per episode (ABOUT_BLOCK.txt): DBCLS string verbatim "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International", source link, CC BY 4.0 link https://creativecommons.org/licenses/by/4.0/, the changes actually made, distributor notices. Never write "CC BY-SA" or "이 영상 CC ..." for BodyParts3D material. The Z-Anatomy wisdom episode keeps its own dossier (anat_wisdom/review/rights_dossier.md).
-
-## F11. Defect registry (anat_kit/defects.yaml) -- a defect flagged once must never recur
-- Every defect class ever flagged (wisdom reviews 1-21, CEO checks, neck review 1 ...) is one entry: id, description, sources (review + frame), enforcement, regression fixture. Enforcement is (a) a gate (preferred), (b) a schema constraint in episode.schema.json, or (c) a mandatory runbook check with a crop-based verify step.
-- Automated checks live in `gates/checks.py` (caption_truth, subject_size, rigid_bend, leaders_cross, text_size, dead_time) and `gates/penetration_gate.py` (BVH overlap of named pairs). Episode declarations: each beat carries `evidence` (pose_delta / object_scale / anchors_visible), `rigid_bend_check`, `no_overlap`. build.py writes `pose_dump.json` and `scene_dump.json`; labelpos writes `label_pos.json`.
-- Meta-gate `gates/defects_meta.py` (run by run.py, and run it before editing the registry): fails if a class has no enforcement, if its fixture does not FAIL its check (fixtures: `gates/fixtures/`, regenerate with make_fixtures.py), or if a runbook-class is not mapped here.
-- PROCESS RULE: after every Fable review, before the next draft renders, each new P0/P1 either maps to an existing class (and that class's check is fixed, because it missed it) or creates a new class with its enforcement and fixture. Closing a finding without updating defects.yaml is not allowed.
-
-Runbook-enforced defect classes (crop verify at the cited frames, hide_test.py for leftovers): lobe-reads-as-glossy-bead, material-reads-wrong-colour, white-fragments-and-rod-leftovers. Their ids are listed here so the meta-gate can map them.
-
-Runbook-enforced (review 4): ghost-mesh-panels-halo-neon-jagged, audio-level-balance.
-
-Runbook-enforced (review 5): arc-fade-patch-and-contact-disc. Plumb ending is gated by projected pixels (plumb_projected), not by assertion.
-
-Runbook-enforced (review 6): ghost-mesh-wires-and-fans-materials. Landmarks are gated by what is DRAWN (`plumb_drawn`: plumb_draw.json from labels2d + label_pos `_plumb` from labelpos.py), not by anchors. Lessons that cost three rounds: (1) `FKChain._parent` bakes the pose of the frame the file was saved on into the parent-inverse, so every anchor parented after keyframing sits off the rig by that pose (A_Ear was 1 cm off the ghost's ear) -- parent anchors at rest with an identity inverse; (2) the plumb dots must be drawn at their true projected positions (the old layer put the shoulder dot at the ear's x); (3) find a covering object by ray cast at the cited pixel and by `hide` renders of the suspects, never by guess (the "pale disc" was a 14-triangle cap island of SpinalRoots).
-
-Runbook-enforced (review 7): pose-step-at-caption-change, shoulder-bones-brighter-than-spine, lobe-pale-touch-soft, materials-rim-annulus-tendon-missing, cord-stick-and-muscle-tip-through-fade, full-frame-bottom-unchecked. Ear position is gated (ear-not-over-jaw-joint, via plumb_drawn).
-
-Runbook-enforced (review 8): oval-beside-cerebellum-reads-as-ear, mouth-smear-loops-scratches-kink, bones-colour-and-disc-annulus, muscle-beat-held-pose.
-
-Runbook-enforced (review 9): disc-beat-loops-nucleus-strokes-beads, hook-starts-small-held-pose. Gate: judder-periodic-low-delta-frames (frame_cadence).
-
-Runbook-enforced (owner round): on-screen-jargon-and-duplicate-text. Gates: payoff-shows-consequence, narration-misheard, narration-out-of-sync-or-wrong-pace. Narration stage: layout/narration.py (Qwen3-TTS Sohee, ducked under SFX), gate gates/narration_gate.py.
-
-Owner round: no in-video credit. Attribution is gated on description.txt (layout/make_description.py from ABOUT_BLOCK.txt + SOURCES.md; gates/description_gate.py: DBCLS string verbatim, source link, CC BY 4.0 link, changes, other assets, narration voice). episode.json has no 'credits'; credit_ui_check skips.
-
-Runbook-enforced (owner round 2): human-figure-reads-as-human, establishing-shot-at-least-1-5-s. Fast draft preset (owner): rset.py --draft = 25 % resolution, 4 spp + OIDN, no DOF / motion blur, low bounce caps, persistent data; override with RS_PCT / RS_SPP; finals unchanged.
-
-Narration lexicon (layout/narration.py LEXICON): 'C자' is spoken as '씨짜' (owner), 'S자' as '에스짜'; captions keep the written form. Variant flag episode.json kg_variant: A = kg numbers plus a 컴퓨터 모델 예시 note; B = episode_variantB.json without on-screen kg numbers (CEO condition).
+## R6. Narration
+layout/narration.py: Qwen3-TTS Sohee, placed at beat.t0 + 0.15 s, ducked SFX (writes sfx_ducked.wav for the SNR gate), lexicon 'C자' -> '씨짜', 'S자' -> '에스짜'; captions keep the written form. Pace 6.2-6.6 syll/s, pauses <= 0.2 s (narration_gate.py also checks WER <= 8 % and sync).

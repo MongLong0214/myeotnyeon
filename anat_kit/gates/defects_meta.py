@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """META-GATE. usage: python defects_meta.py  -> exit 1 (the build fails) if any defect class in defects.yaml
- (1) lacks an enforcement, or (2) is enforced by a gate whose regression fixture does not FAIL that gate, or (3) is a runbook check without its id in RUNBOOK.md and a crop fixture name,
- or (4) is a schema constraint whose key is absent from anat_kit/schema/episode.schema.json.
+ (1) lacks an enforcement, or (2) is enforced by a gate whose regression fixture does not FAIL that gate, or (3) is a runbook check without its id in RUNBOOK.md, a crop fixture
+ name and a justification (>= 30 chars) of why it is not automated, or (4) is a schema constraint whose key is absent from anat_kit/schema/episode.schema.json, or (5) is an alias
+ of a class that does not exist; and (6) if the threshold lock (gates/thresholds.py) is broken.
+ Gate check 'media' runs the fixture's check.json (media_checks.py / thresholds.py; fixtures from real drafts via fixtures/make_real_fixtures.py).
 Rule (RUNBOOK 'Defect registry'): after every review each new P0/P1 maps to an existing class (and that class's check is fixed) or creates a new class with its enforcement BEFORE the next draft renders."""
-import sys, os, json, subprocess, yaml
+import sys, os, json, subprocess, yaml, shutil
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import checks
 K = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); F = K + '/gates/fixtures/'; B = '/Applications/Blender.app/Contents/MacOS/Blender'
@@ -39,11 +41,33 @@ FIX = {   # check name -> function(fixture_dir) -> ok (True = the check PASSED, 
  'audio_beat_balance': lambda d: checks.audio_beat_balance(d + '/sfx.wav', [(0, 3), (3, 6)])[0],
  'penetration_gate': lambda d: not any(json.load(open('/tmp/_pen.json'))['violations'] == [] for _ in [subprocess.run([B, '-b', d + '/scene.blend', '-P', K + '/gates/penetration_gate.py', '--', '/tmp/_pen.json', d + '/pairs.json'], capture_output=True)]),
 }
+def media(d):
+    """Fixture dirs from make_real_fixtures.py: check.json names a media_checks function (or threshold_lock) and its arguments."""
+    import media_checks, thresholds
+    j = J(d + '/check.json'); args = [os.path.join(d, a) if isinstance(a, str) and os.path.exists(os.path.join(d, a)) else a for a in j['args']]
+    if j['fn'] == 'threshold_lock': return not thresholds.lock_errors(*args)
+    if j['fn'] in ('rim_bevel', 'no_3d_text', 'caption_evidence', 'on_screen_wording', 'caption_reading_speed'): args = [J(args[0])]
+    if j['fn'] == 'narration_gaps': args = [args[0], J(args[1])]
+    return bool(getattr(media_checks, j['fn'])(*args, **j.get('kwargs', {}))[0])
+FIX['media'] = media
+if any(not os.path.exists(F + n) for n in ('mp4-from-stale-frames/clip.mp4', 'narration-masked/audio/sfx_only.flac', 'establishing-too-short/frames/f_0060.png')):
+    AR = '/Users/isaac/projects/verdict-kr/work/fixture_media/anat_kit/'   # mp4/png/flac are gitignored: restored from this archive
+    if os.path.isdir(AR): shutil.copytree(AR, F, dirs_exist_ok=True)
+    else: subprocess.run([sys.executable, F + 'make_real_fixtures.py'])   # rebuild from the real drafts (live audio may have moved on)
 if not os.path.isdir(F + 'subject-too-small/frames'): subprocess.run([sys.executable, F + 'make_fixtures.py'])   # synthetic image fixtures are generated, not committed
 defects = yaml.safe_load(open(K + '/defects.yaml')); rb = open(K + '/RUNBOOK.md').read(); sch = open(K + '/schema/episode.schema.json').read(); errs = []
+ids = {d['id']: d for d in defects}
+if len(ids) != len(defects): errs.append(('registry', 'duplicate class ids'))
+import thresholds as _th
+if _th.lock_errors(): errs.append(('thresholds', 'lock broken: ' + '; '.join(_th.lock_errors())))
 for d in defects:
     e = d.get('enforcement')
-    if not e or e.get('type') not in ('gate', 'schema', 'runbook'): errs.append((d['id'], 'no enforcement')); continue
+    if not e or e.get('type') not in ('gate', 'schema', 'runbook', 'alias'): errs.append((d['id'], 'no enforcement')); continue
+    if e['type'] == 'alias':   # same defect type as another class: that class's enforcement covers it
+        t = ids.get(e.get('of'))
+        if not t or t['enforcement'].get('type') == 'alias': errs.append((d['id'], 'alias target missing or itself an alias'))
+        continue
+    if e['type'] == 'runbook' and len(str(e.get('justification', ''))) < 30: errs.append((d['id'], 'runbook class without a justification for not automating it'))
     if e['type'] == 'gate':
         fx = e.get('fixture')
         if e.get('check') not in FIX and not e.get('existing_gate'): errs.append((d['id'], 'unknown check ' + str(e.get('check')))); continue
@@ -56,4 +80,6 @@ for d in defects:
         if e.get('key') not in sch: errs.append((d['id'], 'schema key absent'))
     else:
         if d['id'] not in rb or not e.get('crop_fixture'): errs.append((d['id'], 'runbook check not mapped / no crop fixture'))
-print(json.dumps({'classes': len(defects), 'errors': errs, 'ok': not errs}, ensure_ascii=False)); sys.exit(0 if not errs else 1)
+import collections
+kinds = collections.Counter(d['enforcement'].get('type') for d in defects if d.get('enforcement'))
+print(json.dumps({'classes': len(defects), 'by_enforcement': kinds, 'errors': errs, 'ok': not errs}, ensure_ascii=False)); sys.exit(0 if not errs else 1)
