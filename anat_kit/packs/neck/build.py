@@ -8,6 +8,11 @@ sc = bpy.context.scene; FPS = EP['fps']; NF = int(FPS * EP['duration']); sc.rend
 X_CUT = 0.001
 BODIES = ['Vertebra T1', 'Vertebra C7', 'Vertebra C6', 'Vertebra C5', 'Vertebra C4', 'Vertebra C3', 'Axis (C2)', 'Atlas (C1)', 'Skull']
 B = [D.objects[n] for n in BODIES]
+# landmarks (computed first: the ending pose aligns the ear over the shoulder)
+_mz0 = max(v.co.z for v in D.objects['Mandible'].data.vertices); _cd0 = [v.co for v in D.objects['Mandible'].data.vertices if v.co.z > _mz0 - 0.006 and v.co.x > 0.02]
+EAR_P = sum(_cd0, Vector()) / len(_cd0) + Vector((0, 0.010, 0.014))   # ear canal: just behind/above the jaw joint
+_sh = sorted([v.co for v in D.objects['Skin'].data.vertices if abs(v.co.y - EAR_P.y) < 0.006 and 1.30 < v.co.z < 1.46 and v.co.x > 0.04], key=lambda c: -c.z)[:30]; ACRO_P = sum(_sh, Vector()) / len(_sh)   # shoulder contour of the ghost body directly under the ear (one straight vertical)
+SL_END = max(-0.03, min(0.03, ACRO_P.y - EAR_P.y))
 # ---------------- materials
 for o in D.objects:
     if o.type == 'MESH':
@@ -45,13 +50,17 @@ for n in ('SpinalCord',): setmat(D.objects[n], mCord)
 for n in ('SpinalRoots', 'SpinalGanglia'): setmat(D.objects[n], mRoot)
 for _o in [o for o in D.objects if o.name.startswith(('Sternocleido', 'Longus colli'))]: D.objects.remove(_o)   # anterior strap muscles end as torn strips: removed (review 1 P1-10)
 MUS = [o for o in D.objects if o.type == 'MESH' and any(k in o.name for k in ('Splenius', 'Semispinalis', 'Levator', 'trapezius'))]
+_mt = mMus.node_tree; _mp = [n for n in _mt.nodes if n.type == 'BSDF_PRINCIPLED'][0]; _mc = _mt.nodes.new('ShaderNodeTexCoord'); _mm = _mt.nodes.new('ShaderNodeMapping'); _mm.inputs['Scale'].default_value = (500, 500, 40)
+_mn = _mt.nodes.new('ShaderNodeTexNoise'); _mn.inputs['Detail'].default_value = 8; _mt.links.new(_mc.outputs['Object'], _mm.inputs['Vector']); _mt.links.new(_mm.outputs['Vector'], _mn.inputs['Vector'])
+_mr = _mt.nodes.new('ShaderNodeValToRGB'); _mr.color_ramp.elements[0].color = (0.30, 0.05, 0.04, 1); _mr.color_ramp.elements[1].color = (0.62, 0.14, 0.10, 1); _mt.links.new(_mn.outputs['Fac'], _mr.inputs['Fac']); _mt.links.new(_mr.outputs['Color'], _mp.inputs['Base Color'])
+_mb = _mt.nodes.new('ShaderNodeBump'); _mb.inputs['Strength'].default_value = 0.8; _mb.inputs['Distance'].default_value = 0.0002; _mt.links.new(_mn.outputs['Fac'], _mb.inputs['Height']); _mt.links.new(_mb.outputs['Normal'], _mp.inputs['Normal'])
 fadeM = add_fade(mMus)
 for o in MUS: setmat(o, mMus); o.hide_render = False
 # hook: the cervical cut faces glow amber at the start (the C-curve is the subject), fading out by f110
 mTC, vTC = tint_material(D.materials['Trabecular'], name='TrabC')
 for n in ('Axis (C2)', 'Vertebra C3', 'Vertebra C4', 'Vertebra C5', 'Vertebra C6', 'Vertebra C7'):
     o = D.objects[n]; i = [m.name if m else '' for m in o.data.materials].index('Trabecular'); o.data.materials[i] = mTC
-for f, v in ((0, 0.9), (45, 0.9), (110, 0.0)): vkey(vTC, f, v)
+for f, v in ((0, 0.0), (6, 1.0), (45, 0.9), (110, 0.0)): vkey(vTC, f, v)
 # CC0 skin shell: translucent, dissolves in at the start and at the ending
 mSkin, nt_, out_, p_ = newmat('SkinGhost'); p_.inputs['Base Color'].default_value = (0.86, 0.60, 0.50, 1); p_.inputs['Roughness'].default_value = 0.5; p_.inputs['Subsurface Weight'].default_value = 0.3
 fadeS = nt_.nodes.new('ShaderNodeValue'); fadeS.name = 'Fade'; lw_ = nt_.nodes.new('ShaderNodeLayerWeight'); lw_.inputs['Blend'].default_value = 0.5
@@ -60,13 +69,16 @@ mu_ = nt_.nodes.new('ShaderNodeMath'); mu_.operation = 'MULTIPLY'; nt_.links.new
 geo_ = nt_.nodes.new('ShaderNodeNewGeometry'); sz_ = nt_.nodes.new('ShaderNodeSeparateXYZ'); nt_.links.new(geo_.outputs['Position'], sz_.inputs[0])
 mz_ = nt_.nodes.new('ShaderNodeMapRange'); mz_.interpolation_type = 'SMOOTHSTEP'; mz_.inputs['From Min'].default_value = 0.95; mz_.inputs['From Max'].default_value = 1.38; nt_.links.new(sz_.outputs['Z'], mz_.inputs['Value'])
 mu2_ = nt_.nodes.new('ShaderNodeMath'); mu2_.operation = 'MULTIPLY'; nt_.links.new(mu_.outputs[0], mu2_.inputs[0]); nt_.links.new(mz_.outputs['Result'], mu2_.inputs[1]); mu_ = mu2_   # fade out toward the bottom
+_gx = nt_.nodes.new('ShaderNodeSeparateXYZ'); nt_.links.new(geo_.outputs['Position'], _gx.inputs[0]); _mx2 = nt_.nodes.new('ShaderNodeMapRange'); _mx2.interpolation_type = 'SMOOTHSTEP'; _mx2.inputs['From Min'].default_value = 0.001; _mx2.inputs['From Max'].default_value = 0.020
+nt_.links.new(_gx.outputs['X'], _mx2.inputs['Value']); _mu3 = nt_.nodes.new('ShaderNodeMath'); _mu3.operation = 'MULTIPLY'; nt_.links.new(mu_.outputs[0], _mu3.inputs[0]); nt_.links.new(_mx2.outputs['Result'], _mu3.inputs[1]); mu_ = _mu3   # soft edge where the shell is cut (no jagged rim)
 tr_ = nt_.nodes.new('ShaderNodeBsdfTransparent'); ms_ = nt_.nodes.new('ShaderNodeMixShader'); nt_.links.new(mu_.outputs[0], ms_.inputs['Fac']); nt_.links.new(tr_.outputs[0], ms_.inputs[1]); nt_.links.new(p_.outputs[0], ms_.inputs[2]); nt_.links.new(ms_.outputs[0], out_.inputs['Surface'])
 setmat(D.objects['Skin'], mSkin)
 _mx = nt_.nodes.new('ShaderNodeMix'); _mx.data_type = 'RGBA'; _mx.inputs['A'].default_value = (0.86, 0.60, 0.50, 1); _mx.inputs['B'].default_value = (1.0, 0.45, 0.04, 1); tintS = nt_.nodes.new('ShaderNodeValue')
 nt_.links.new(tintS.outputs[0], _mx.inputs['Factor']); nt_.links.new(_mx.outputs['Result'], p_.inputs['Base Color']); nt_.links.new(_mx.outputs['Result'], p_.inputs['Emission Color']); _ts = nt_.nodes.new('ShaderNodeMath'); _ts.operation = 'MULTIPLY'; _ts.inputs[1].default_value = 2.2; nt_.links.new(tintS.outputs[0], _ts.inputs[0]); nt_.links.new(_ts.outputs[0], p_.inputs['Emission Strength'])
 for f, v in ((0, 1.0), (30, 1.0), (75, 0.0)): vkey(tintS, f, v)   # the establishing figure glows amber (hook subject), then settles to skin tone
-for f, v in ((0, 1.0), (50, 1.0), (100, 0.0), (850, 0.0), (900, 1.0), (NF, 1.0)): vkey(fadeS, f, v)
+for f, v in ((0, 1.0), (12, 1.0), (26, 0.0), (850, 0.0), (900, 1.0), (NF, 1.0)): vkey(fadeS, f, v)
 mShoulder = D.materials['BoneBase'].copy(); mShoulder.name = 'BoneShoulder'; fadeSh = add_fade(mShoulder)
+[setattr(n.inputs['Roughness'], 'default_value', 0.55) for n in mShoulder.node_tree.nodes if n.type == 'BSDF_PRINCIPLED']
 for _n in ('Clavicle.l', 'Scapula.l'): D.objects[_n].data.materials.clear(); setmat(D.objects[_n], mShoulder)
 for f, v in ((0, 0.0), (858, 0.0), (890, 1.0), (NF, 1.0)): vkey(fadeSh, f, v)
 # ---------------- rig
@@ -135,12 +147,18 @@ _Bs = [x for x in B if x.name != 'Atlas (C1)']; _zs = [z for x, z in zip(B, zc) 
 for o in MUS: skin_to_bodies(o, B, zc)
 # ---------------- posture: states = joint angles (deg, bottom->top [C7/T1 .. C0/1]) + head slide (m, -y = forward)
 fa = [.07, .12, .15, .15, .14, .11, .08, .18]; S = lambda d: [x * d for x in fa]
-P_C = [-4, -5, -6, -5, -4, -3, 10, 17]; P_STR = [0] * 8; P_REV = [12, 13, 13, 11, 8, 3, -26, -34]   # lordosis (exaggerated) / straight / reversed, head level
+P_C = [-4, -5, -6, -5, -4, -3, 10, 17]; P_STR = [0] * 8; P_REV = [15, 16, 16, 14, 10, 4, -33, -42]   # lordosis (exaggerated) / straight / reversed, head level
 add = lambda a, b: [x + y for x, y in zip(a, b)]; sc_ = lambda a, k: [x * k for x in a]
 ST = lambda v, s: v + [s]
+def _cm(degs):
+    from mathutils import Matrix as Mx
+    M = Mx.Identity(4)
+    for pv, a in zip(jp, degs): M = M @ (Mx.Translation(pv) @ Mx.Rotation(math.radians(a), 4, 'X') @ Mx.Translation(-pv))
+    return M
+SL_END = 0.0   # ear and shoulder landmark share y by construction
 P = Posture([(0, ST(P_C, 0)), (14, ST(P_REV, -0.025)), (44, ST(P_REV, -0.025)), (100, ST(P_C, 0)), (132, ST(add(P_C, S(15)), -0.004)), (170, ST(add(P_C, S(15)), -0.004)), (208, ST(add(P_C, S(30)), -0.009)), (238, ST(add(P_C, S(30)), -0.009)),
              (275, ST(add(P_C, S(60)), -0.020)), (300, ST(add(P_C, S(60)), -0.020)), (345, ST(P_C, 0)), (380, ST(P_C, 0)), (410, ST(P_STR, -0.010)), (440, ST(P_STR, -0.010)),
-             (470, ST(P_REV, -0.025)), (510, ST(P_REV, -0.025)), (750, ST(sc_(P_REV, 1.06), -0.028)), (855, ST(sc_(P_REV, 1.06), -0.028)), (930, ST(sc_(P_C, 0.3), 0)), (NF, ST(sc_(P_C, 0.3), 0))])
+             (470, ST(P_REV, -0.025)), (510, ST(P_REV, -0.025)), (750, ST(sc_(P_REV, 1.06), -0.028)), (855, ST(sc_(P_REV, 1.06), -0.028)), (930, ST(sc_(P_C, 0.3), SL_END)), (NF, ST(sc_(P_C, 0.3), SL_END))])
 _at = P.at
 def pose(f):
     v = _at(f); br = [1.8 * math.sin(2 * math.pi * f / 70) if i == 7 else 1.2 * math.sin(2 * math.pi * f / 96 + 1.0) if i == 1 else 0.0 for i in range(8)]   # breathing
@@ -187,7 +205,7 @@ for f, v in ((0, 1.0), (111, 1.0), (135, 0.0), (285, 0.0), (305, 1.0), (510, 1.0
 for f, v in ((0, 0.0), (752, 0.0), (790, 1.0), (860, 1.0), (888, 0.0)): vkey(fadeM, f, v)
 for o in MUS: vis(o, [(752, 890)])
 [setattr(n.inputs['Emission Color'], 'default_value', (1.0, 0.08, 0.04, 1)) for n in mMus.node_tree.nodes if n.type == 'BSDF_PRINCIPLED']
-for f, v in ((0, 0.0), (790, 0.0), (800, 0.25), (850, 0.9), (870, 0.9), (888, 0.0)): vkey(eMus, f, v)   # one slow swell: tightening, stays red
+for f, v in ((0, 0.0), (790, 0.0), (800, 0.12), (850, 0.4), (870, 0.4), (888, 0.0)): vkey(eMus, f, v)   # one slow swell: tightening, stays red
 # disc close-up: less bloom
 sc.view_settings.exposure = -0.6; sc.view_settings.keyframe_insert('exposure', frame=0); sc.view_settings.keyframe_insert('exposure', frame=500)
 sc.view_settings.exposure = -1.0; sc.view_settings.keyframe_insert('exposure', frame=550); sc.view_settings.keyframe_insert('exposure', frame=750)
@@ -197,18 +215,25 @@ import bmesh as _bm
 _b = _bm.new(); _bm.ops.create_uvsphere(_b, u_segments=32, v_segments=20, radius=0.0055); _me = D.meshes.new('Herniation'); _b.to_mesh(_me); _b.free()
 for _pg in _me.polygons: _pg.use_smooth = True
 HER = link(D.objects.new('Herniation', _me)); HER['src'] = 'own'
-mHer, eHer = tissue('HerniationMat', (0.85, 0.12, 0.01, 1), 0.2, 0.0); setmat(HER, mHer)
+mHer, eHer = tissue('HerniationMat', (0.80, 0.20, 0.06, 1), 0.7, 0.0); setmat(HER, mHer)
+[(setattr(n.inputs['Coat Weight'], 'default_value', 0.0), setattr(n.inputs['Specular IOR Level'], 'default_value', 0.1)) for n in mHer.node_tree.nodes if n.type == 'BSDF_PRINCIPLED']
 [setattr(n.inputs['Emission Color'], 'default_value', (1.0, 0.16, 0.02, 1)) for n in mHer.node_tree.nodes if n.type == 'BSDF_PRINCIPLED']
-_i = INFO['C5C6']; HER.location = (0.0055, _i['yc'] + _i['rb'][12] - 0.0010, _i['zm'] - 0.0006); HER.scale = (1, 1, 1)   # centred inside the annulus edge; stretched toward the root below
+_i = INFO['C5C6']; HER.location = (0.0055, _i['yc'] + _i['rb'][12] - 0.0030, _i['zm'] - 0.0006); HER.scale = (1, 1, 1)   # centred inside the annulus edge; stretched toward the root below
 FKChain._parent(HER, D.objects['Vertebra C6'])
-_dm = HER.modifiers.new('irr', 'DISPLACE'); _tx = D.textures.new('irr', 'CLOUDS'); _tx.noise_scale = 0.5; _dm.texture = _tx; _dm.strength = 0.0016; _dm.mid_level = 0.5   # irregular, not a bead
+_dm = HER.modifiers.new('irr', 'DISPLACE'); _tx = D.textures.new('irr', 'CLOUDS'); _tx.noise_scale = 0.5; _dm.texture = _tx; _dm.strength = 0.0026; _dm.mid_level = 0.5   # irregular, not a bead
 for f, v in ((0, 0.001), (580, 0.001), (600, 1.0), (750, 1.0), (766, 0.001), (NF, 0.001)):
     HER.scale = (v * 0.95, v * 1.55, v * 0.8); HER.keyframe_insert('scale', frame=f)   # stretched along +y: continuous with the disc, reaching the root
 vkey(eHer, 0, 0.35)
 # contact: the root turns red only where the lobe touches it (point-masked emission), pulsing with the lobe
 _rv = D.objects['SpinalRoots'].data.vertices; _hp = Vector(HER.location); _near = min(_rv, key=lambda v: (v.co - _hp).length).co.copy()
 nt_r = mRoot.node_tree; [setattr(n.inputs['Emission Color'], 'default_value', (1.0, 0.08, 0.02, 1)) for n in nt_r.nodes if n.type == 'BSDF_PRINCIPLED']
-point_mask_emission(mRoot, eRoot, chain_mats(*pose(640))[2] @ _near, 0.0045)   # contact point at the (held) pose of the beat
+_cp = chain_mats(*pose(640))[2] @ _near   # contact ring (thin), not a halo
+_nt2 = mRoot.node_tree; _pp2 = [n for n in _nt2.nodes if n.type == 'BSDF_PRINCIPLED'][0]
+for _l in list(_pp2.inputs['Emission Strength'].links): _nt2.links.remove(_l)
+_g2 = _nt2.nodes.new('ShaderNodeNewGeometry'); _d2 = _nt2.nodes.new('ShaderNodeVectorMath'); _d2.operation = 'DISTANCE'; _d2.inputs[1].default_value = _cp; _nt2.links.new(_g2.outputs['Position'], _d2.inputs[0])
+_s2 = _nt2.nodes.new('ShaderNodeMath'); _s2.operation = 'SUBTRACT'; _s2.inputs[1].default_value = 0.0032; _nt2.links.new(_d2.outputs['Value'], _s2.inputs[0]); _a2 = _nt2.nodes.new('ShaderNodeMath'); _a2.operation = 'ABSOLUTE'; _nt2.links.new(_s2.outputs[0], _a2.inputs[0])
+_m2 = _nt2.nodes.new('ShaderNodeMapRange'); _m2.interpolation_type = 'SMOOTHSTEP'; _m2.inputs['From Min'].default_value = 0.0; _m2.inputs['From Max'].default_value = 0.0007; _m2.inputs['To Min'].default_value = 1.0; _m2.inputs['To Max'].default_value = 0.0; _nt2.links.new(_a2.outputs[0], _m2.inputs['Value'])
+_x2 = _nt2.nodes.new('ShaderNodeMath'); _x2.operation = 'MULTIPLY'; _nt2.links.new(_m2.outputs['Result'], _x2.inputs[0]); _nt2.links.new(eRoot.outputs[0], _x2.inputs[1]); _nt2.links.new(_x2.outputs[0], _pp2.inputs['Emission Strength'])
 anchor_pt = _near
 HER.location = Vector((_near.x - 0.0004, _near.y - 0.0036, _near.z)); HER.location.x = max(0.003, HER.location.x)   # the stretched lobe ends on the root contact point
 
@@ -218,19 +243,20 @@ def _lin(f, kk):
     for a, c in zip(ks, ks[1:]):
         if a <= f <= c: return kk[a] + (kk[c] - kk[a]) * (f - a) / (c - a)
     return kk[ks[-1]]
-_kl = {0: 1.0, 111: 1.0, 135: 0.0, 285: 0.0, 305: 1.0, 510: 1.0, 540: 0.0, NF: 0.0}; _ks = {0: 0.0, 858: 0.0, 890: 1.0, NF: 1.0}; _km = {0: 0.0, 790: 0.0, 800: 0.25, 850: 0.9, 870: 0.9, 888: 0.0, NF: 0.0}
+_kl = {0: 1.0, 111: 1.0, 135: 0.0, 285: 0.0, 305: 1.0, 510: 1.0, 540: 0.0, NF: 0.0}; _ks = {0: 0.0, 858: 0.0, 890: 1.0, NF: 1.0}; _km = {0: 0.0, 790: 0.0, 800: 0.12, 850: 0.4, 870: 0.4, 888: 0.0, NF: 0.0}
 _ke = {0: 0.001, 870: 0.001, 895: 1.0, NF: 1.0}
-json.dump({'EarMarker': {str(f): _lin(f, _ke) for f in range(NF)}, 'AcromionMarker': {str(f): _lin(f, _ke) for f in range(NF)}, 'Herniation': {str(f): _lin(f, _kk) for f in range(NF)}, 'CurveLine': {str(f): _lin(f, _kl) for f in range(NF)}, 'Shoulder': {str(f): _lin(f, _ks) for f in range(NF)}, 'MuscleGlow': {str(f): _lin(f, _km) for f in range(NF)}}, open(HERE + '/scene_dump.json', 'w'))
+_kv = {0: 0.0, 6: 1.0, 45: 0.9, 110: 0.0, NF: 0.0}
+json.dump({'VertebraTint': {str(f): _lin(f, _kv) for f in range(NF)}, 'EarMarker': {str(f): _lin(f, _ke) for f in range(NF)}, 'AcromionMarker': {str(f): _lin(f, _ke) for f in range(NF)}, 'Herniation': {str(f): _lin(f, _kk) for f in range(NF)}, 'CurveLine': {str(f): _lin(f, _kl) for f in range(NF)}, 'Shoulder': {str(f): _lin(f, _ks) for f in range(NF)}, 'MuscleGlow': {str(f): _lin(f, _km) for f in range(NF)}}, open(HERE + '/scene_dump.json', 'w'))
 # ---------------- anchors for the 2D label layer
 def anchor(name, parent, p):
     e = D.objects.new(name, None); link(e); e.location = p; FKChain._parent(e, parent) if parent else None; return e
 anchor('A_Head', D.objects['Skull'], Vector((0, 0.002, 1.615))); anchor('A_C7', D.objects['Vertebra C7'], Vector((0, INFO['C6C7']['yc'], 1.446)))
-_mz = max(v.co.z for v in D.objects['Mandible'].data.vertices); _cd = [v.co for v in D.objects['Mandible'].data.vertices if v.co.z > _mz - 0.006 and v.co.x > 0.02]; _ep = sum(_cd, Vector()) / len(_cd) + Vector((0, 0.010, 0.014))   # ear canal: just behind/above the jaw joint
+_ep = EAR_P
 anchor('A_Ear', D.objects['Skull'], Vector((0.0, _ep.y, _ep.z)))
 _ek = D.meshes.new('EarMarker'); _eb = _bm.new(); _bm.ops.create_uvsphere(_eb, u_segments=20, v_segments=12, radius=0.0075); _eb.to_mesh(_ek); _eb.free(); EAR = link(D.objects.new('EarMarker', _ek)); EAR['src'] = 'own'; EAR.location = (0.0, _ep.y, _ep.z)
 mEar, _ee = tissue('EarMat', (1.0, 0.5, 0.05, 1), 0.3, 0.0); setmat(EAR, mEar); vkey(_ee, 0, 1.2); FKChain._parent(EAR, D.objects['Skull'])
 for f, v in ((0, 0.001), (870, 0.001), (895, 1.0), (NF, 1.0)): EAR.scale = (v, v, v); EAR.keyframe_insert('scale', frame=f)
-_sv = sorted([v.co for v in D.objects['Scapula.l'].data.vertices if v.co.x > 0.08], key=lambda c: -c.z)[:60]; _ac = sum(_sv, Vector()) / len(_sv); anchor('A_Acro', None, _ac)
+_sv = sorted([v.co for v in D.objects['Scapula.l'].data.vertices if v.co.x > 0.08], key=lambda c: -c.z)[:60]; _ac = ACRO_P; anchor('A_Acro', None, _ac)
 _mk = D.meshes.new('AcromionMarker'); _bb = _bm.new(); _bm.ops.create_uvsphere(_bb, u_segments=20, v_segments=12, radius=0.006); _bb.to_mesh(_mk); _bb.free(); ACM = link(D.objects.new('AcromionMarker', _mk)); ACM['src'] = 'own'; ACM.location = _ac
 mAcm, _e = tissue('AcromionMat', (1.0, 0.5, 0.05, 1), 0.3, 0.0); setmat(ACM, mAcm); vkey(_e, 0, 1.2)
 for f, v in ((0, 0.001), (870, 0.001), (895, 1.0), (NF, 1.0)): ACM.scale = (v, v, v); ACM.keyframe_insert('scale', frame=f)
@@ -243,10 +269,10 @@ cam = CameraPath(lens=70, fstop=11)
 for _f, _v in ((0, 35), (24, 70)): cam.cam.data.lens = _v; cam.cam.data.keyframe_insert('lens', frame=_f)   # establishing shot: wide full body, zoom into the neck over ~1.5 s
 for _f, _v in ((0, 11), (500, 11), (540, 64), (790, 64), (830, 11)): cam.cam.data.dof.aperture_fstop = _v; cam.cam.data.dof.keyframe_insert('aperture_fstop', frame=_f)
 def dirn(az, el=0.03): return Vector((-math.cos(math.radians(az)), math.sin(math.radians(az)), el))
-DC = Vector((0.004, INFO['C5C6']['yc'], INFO['C5C6']['zm']))
+DC0 = Vector((0.004, INFO['C5C6']['yc'], INFO['C5C6']['zm'])); DCa = chain_mats(*pose(570))[2] @ DC0; DCb = chain_mats(*pose(750))[2] @ DC0
 for f, tg, d, dist in ((0, Vector((0, 0.0, 1.22)), dirn(0, 0.0), 1.15), (24, Vector((0, 0.012, 1.495)), dirn(-4), 0.58), (60, Vector((0, 0.012, 1.50)), dirn(0), 0.66), (110, Vector((0, 0.008, 1.50)), dirn(2), 0.80), (210, Vector((-0.004, 0.0, 1.49)), dirn(4), 0.95),
                        (300, Vector((-0.012, -0.002, 1.49)), dirn(-3), 1.0), (360, Vector((-0.006, 0.005, 1.495)), dirn(4), 0.70), (440, Vector((-0.01, 0.004, 1.49)), dirn(-2), 0.72), (510, Vector((-0.014, 0.004, 1.49)), dirn(3), 0.74),
-                       (570, DC + Vector((0.0, 0.004, 0.0)), Vector((-1, 0.22, 0.10)), 0.20), (750, DC + Vector((0.004, 0.006, 0.0)), Vector((-1, 0.30, 0.12)), 0.15),
+                       (570, DCa + Vector((0.0, 0.004, 0.0)), Vector((-1, 0.22, 0.10)), 0.20), (750, DCb + Vector((0.004, 0.006, 0.0)), Vector((-1, 0.30, 0.12)), 0.15),
                        (800, Vector((0, 0.01, 1.49)), dirn(0), 0.66), (885, Vector((-0.01, 0.012, 1.49)), dirn(-4), 0.74), (930, Vector((0, 0.03, 1.47)), dirn(3), 0.86), (960, Vector((0.002, 0.026, 1.48)), dirn(-1), 0.78), (NF - 1, Vector((0.004, 0.02, 1.49)), dirn(-4), 0.68)):
     cam.key(f, tg, d, dist)
 N0 = Vector((0, 0.012, 1.52))

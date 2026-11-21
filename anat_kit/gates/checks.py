@@ -36,7 +36,7 @@ def dead_time(frames_dir, episode, fps=30, max_s=2.0, motion_min=0.9):
 
 # ---- text size: every overlay string at least min px (full-resolution font size)
 def text_size(episode, min_px=None):
-    min_px = min_px or {'load': 48, 'callout': 48, 'plumb': 48, 'note': 34, 'pill': 48}; bad = []
+    min_px = min_px or {'load': 48, 'callout': 48, 'plumb': 48, 'note': 44, 'pill': 48, 'legend': 48}; bad = []   # note 44 font px = ~32 px measured cap height
     for l in episode.get('labels', []):
         need = min_px.get(l['kind'], 48)
         if l.get('size', 54) < need: bad.append((l['id'], l.get('size', 54), need))
@@ -89,6 +89,13 @@ def caption_truth(episode, pose_dump, scene_dump, label_pos=None):
                 for f in ev['frames']:
                     pa, pb = label_pos[str(f)][ev['a']], label_pos[str(f)][ev['b']]
                     if abs(pa[1] - pb[1]) < ev['min_dy']: bad.append((bi, 'landmarks too close', ev['a'], f))
+            elif ev['type'] == 'anchors_aligned':   # plumb: the two landmarks share a screen x within max_dx of the band width (one straight vertical)
+                for f in ev['frames']:
+                    pa, pb = label_pos[str(f)][ev['a']], label_pos[str(f)][ev['b']]
+                    if abs(pa[0] - pb[0]) > ev['max_dx']: bad.append((bi, 'plumb has a jog', round(abs(pa[0] - pb[0]), 3), f))
+            elif ev['type'] == 'dump_change':   # a scene value changes by >= min between two frames (a hook event: arc lit / vertebrae pulse by f12)
+                d = abs(scene_dump[ev['key']][str(ev['f1'])] - scene_dump[ev['key']][str(ev['f0'])])
+                if d < ev['min']: bad.append((bi, 'no event in window', ev['key'], round(d, 2)))
             elif ev['type'] == 'anchors_visible':   # every named anchor projects inside the band on the listed frames (a caption about the ear/shoulder needs them in frame)
                 for f in ev['frames']:
                     for a_ in ev['anchors']:
@@ -137,6 +144,10 @@ def label_beat_alignment(episode, fps=30, slack=8):
 def audio_fit(report):
     bad = [k for k, v in report.items() if v['z'] < 2.0]; return not bad, {'poor_fit': bad}
 
+# ---- layout uses the frame height: the band reaches at least y_min (the empty bottom of the frame is used)
+def layout_uses_height(episode, y_min=1340):
+    l = episode['layout']; return l['band_y'] + l['band_h'] >= y_min, {'band_bottom': l['band_y'] + l['band_h'], 'need': y_min}
+
 # ---- opening: the subject is framed from f0 (alpha bbox area at frame `at` >= min_area) and a physical event happens by 0.5 s (motion between f0 and f14)
 def opening_event(frames_dir, at=12, min_area=0.30, min_motion=2.5):
     fs = sorted(glob.glob(os.path.join(frames_dir, 'f_*.png'))); a = np.asarray(Image.open(fs[at]).convert('RGBA'))[..., 3] > 40; ys, xs = np.nonzero(a)
@@ -181,6 +192,7 @@ def run_all(E, tag):
     if 'contact_color_check' in ep: cc = ep['contact_color_check']; res['red_contact'] = red_contact(frames, cc['f0'], cc['f1'], cc['min_px'])
     res['opening_event'] = opening_event(frames); res['labels_clear_of_anchors'] = labels_clear_of_anchors(ep, _load(lp), ['A_Contact', 'A_C56', 'A_Root']) if os.path.exists(lp) else (False, {'error': 'no label_pos'})
     if os.path.exists(E + '/audio/sfx.wav'): res['audio_balance'] = audio_balance(E + '/audio/sfx.wav')
+    res['layout_uses_height'] = layout_uses_height(ep)
     res['labels_anchored'] = labels_anchored(ep); res['label_beat_alignment'] = label_beat_alignment(ep)
     if os.path.exists(E + '/audio/sfx_report.json'): res['audio_fit'] = audio_fit(_load(E + '/audio/sfx_report.json'))
     res['caption_truth'] = caption_truth(ep, pd, sd, _load(lp) if os.path.exists(lp) else None)

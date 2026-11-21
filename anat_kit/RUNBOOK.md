@@ -112,3 +112,5 @@ Asset source = BodyParts3D 4.0 (DBCLS, CC BY 4.0). In-video credit, last >= 1 s 
 - PROCESS RULE: after every Fable review, before the next draft renders, each new P0/P1 either maps to an existing class (and that class's check is fixed, because it missed it) or creates a new class with its enforcement and fixture. Closing a finding without updating defects.yaml is not allowed.
 
 Runbook-enforced defect classes (crop verify at the cited frames, hide_test.py for leftovers): lobe-reads-as-glossy-bead, material-reads-wrong-colour, white-fragments-and-rod-leftovers. Their ids are listed here so the meta-gate can map them.
+
+Runbook-enforced (review 4): ghost-mesh-panels-halo-neon-jagged, audio-level-balance.

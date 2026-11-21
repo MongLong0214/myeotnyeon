@@ -96,3 +96,25 @@
   description: White fragments between lower spinous processes; clavicle rod in beats 3, 5, 6; cord skewer during the zoom.
   sources: ["anat_neck/review/fable_review3.md P1-8, P1-9 (f490, f940, f30-f42)", "fable_review2.md P1-8"]
   enforcement: {type: runbook, crop_fixture: "hide_test.py per suspect object; crops at f490 (420-520, 600-650) and f940", note: "RUNBOOK F5 hide test; defect id white-fragments-and-rod-leftovers; visibility_windows covers the shoulder girdle"}
+
+# ---- neck review 4 (draft08, score 7)
+- id: plumb-line-jog-and-wrong-shoulder
+  description: The shoulder dot sits on the spine at C7 and the plumb line needs a sideways jog to reach it; no shoulder tip drawn.
+  sources: ["anat_neck/review/fable_review4.md P0-1 (f891-f975)"]
+  enforcement: {type: gate, check: anchors_aligned, fixture: plumb-line-jog, note: "evidence anchors_aligned: ear and shoulder share a screen x (<= 0.04 band width); shoulder = acromion of the ghost body; head slide aligns the ear over it"}
+- id: hook-event-late
+  description: Nothing lights or pulses before the first label (f36); the hook needs an event by f12.
+  sources: ["anat_neck/review/fable_review4.md P1-3 (hook 6)"]
+  enforcement: {type: gate, check: dump_change, fixture: hook-event-late, note: "scene_dump VertebraTint changes >= 0.5 between f0 and f12"}
+- id: bottom-of-frame-unused
+  description: Empty bottom of the full frame; band too short.
+  sources: ["anat_neck/review/fable_review4.md P2-10", "fable_review3.md P2-14"]
+  enforcement: {type: gate, check: layout_uses_height, fixture: bottom-space-unused, note: "band_y + band_h >= 1340"}
+- id: ghost-mesh-panels-halo-neon-jagged
+  description: Flat angular panels on the ghost head; pink halo over the contact; neon muscle without fibre texture; jagged ghost neck edge; clavicle reads as a white knob.
+  sources: ["anat_neck/review/fable_review4.md P1-2, P1-4, P1-5, P1-7, P1-8"]
+  enforcement: {type: runbook, crop_fixture: "verify crops at f24 (ghost head), f630 (contact ring), f850 (muscle fibre), f900 (neck edge, clavicle)", note: "RUNBOOK F5 crop verify; defect id ghost-mesh-panels-halo-neon-jagged"}
+- id: audio-level-balance
+  description: One part 6 dB above the rest (groan); the load beat 10 dB quieter and lost on a phone.
+  sources: ["anat_neck/review/fable_review4.md Audio"]
+  enforcement: {type: runbook, crop_fixture: "audio_gate loudness + per-beat RMS table in gates/<tag>_audio.json", note: "RUNBOOK; defect id audio-level-balance; part gains set so no beat is > 6 dB from the median"}

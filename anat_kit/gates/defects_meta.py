@@ -27,6 +27,9 @@ FIX = {   # check name -> function(fixture_dir) -> ok (True = the check PASSED, 
  'labels_clear_of_anchors': lambda d: checks.labels_clear_of_anchors(J(d + '/episode.json'), J(d + '/label_pos.json'), ['A_Contact', 'A_C56', 'A_Root'])[0],
  'marker_present': lambda d: checks.caption_truth({'beats': [{'cap': [1], 'evidence': [{'type': 'object_scale', 'object': 'EarMarker', 'f': 950, 'radius_mm': 11, 'min_mm': 8}]}]}, {}, J(d + '/scene_dump.json'))[0],
  'audio_balance': lambda d: checks.audio_balance(d + '/sfx.wav')[0],
+ 'layout_uses_height': lambda d: checks.layout_uses_height(J(d + '/episode.json'))[0],
+ 'anchors_aligned': lambda d: checks.caption_truth(J(d + '/episode.json'), {}, {}, J(d + '/label_pos.json'))[0],
+ 'dump_change': lambda d: checks.caption_truth(J(d + '/episode.json'), {}, J(d + '/scene_dump.json'))[0],
  'penetration_gate': lambda d: not any(json.load(open('/tmp/_pen.json'))['violations'] == [] for _ in [subprocess.run([B, '-b', d + '/scene.blend', '-P', K + '/gates/penetration_gate.py', '--', '/tmp/_pen.json', d + '/pairs.json'], capture_output=True)]),
 }
 if not os.path.isdir(F + 'subject-too-small/frames'): subprocess.run([sys.executable, F + 'make_fixtures.py'])   # synthetic image fixtures are generated, not committed
