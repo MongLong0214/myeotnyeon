@@ -2,7 +2,7 @@
 import sys, os, json, subprocess, yaml, shutil
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import checks
-K = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); F = K + '/gates/fixtures/'; B = '/Applications/Blender.app/Contents/MacOS/Blender'
+K = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); F = K + '/gates/fixtures/'; B = K + '/blender/launch.py'
 J = lambda p: json.load(open(p))
 FIX = {   # check name -> function(fixture_dir) -> ok (True = the check PASSED, which is wrong for a fixture)
  'caption_truth': lambda d: checks.caption_truth(J(d + '/episode.json'), J(d + '/pose_dump.json'), J(d + '/scene_dump.json'), J(d + '/label_pos.json') if os.path.exists(d + '/label_pos.json') else None)[0],

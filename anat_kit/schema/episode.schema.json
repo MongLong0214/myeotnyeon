@@ -72,7 +72,8 @@
        "orbit",
        "orbit_push",
        "hold",
-       "follow"
+       "follow",
+       "hold_drift"
       ]
      },
      "posture": {
@@ -128,7 +129,8 @@
        "legend",
        "note",
        "inset",
-       "arrow_load"
+       "arrow_load",
+       "load"
       ]
      },
      "anchor": {
@@ -140,7 +142,10 @@
      },
      "context_surfaces": {
       "type": "object",
-      "additionalProperties": {"type": "string", "minLength": 1}
+      "additionalProperties": {
+       "type": "string",
+       "minLength": 1
+      }
      }
     }
    }
@@ -183,6 +188,32 @@
      "f1": {
       "type": "integer",
       "minimum": 1
+     }
+    }
+   }
+  },
+  "template": {
+   "enum": [
+    "neck_v3",
+    "wisdom"
+   ]
+  },
+  "narration": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "beat",
+     "text"
+    ],
+    "properties": {
+     "beat": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "text": {
+      "type": "string",
+      "minLength": 1
      }
     }
    }

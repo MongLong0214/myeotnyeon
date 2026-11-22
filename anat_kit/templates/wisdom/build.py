@@ -46,6 +46,7 @@ def material(name, color, roughness):
     mix = nodes.nodes.new("ShaderNodeMixShader")
     transparent = nodes.nodes.new("ShaderNodeBsdfTransparent")
     opacity = nodes.nodes.new("ShaderNodeValue")
+    opacity.name = "Dental opacity"
     for frame, value in [(0, 0), (60, 0), (88, 1)]:
         vkey(opacity, frame, value)
     nodes.links.new(opacity.outputs[0], mix.inputs[0])
@@ -116,6 +117,13 @@ for key, point in [("A_First", m1), ("A_Second", m2), ("A_Posterior", posterior)
     anchor = link(bpy.data.objects.new(key, None))
     anchor.location = point
 arch_parts = list(scene.objects)
+dental_collection = bpy.data.collections.new("Dental geometry")
+scene.collection.children.link(dental_collection)
+for obj in arch_parts:
+    if obj.type == "MESH":
+        for old_collection in list(obj.users_collection):
+            old_collection.objects.unlink(obj)
+        dental_collection.objects.link(obj)
 human = Astra(scene, link).load()
 # Use the fitted skull transform during the dissolve so teeth appear in the
 # mouth. After the person's final opening-action frame, the arch stays still.
@@ -123,14 +131,25 @@ arch = link(bpy.data.objects.new("Registered dental arch", None))
 for part in arch_parts:
     part.parent = arch
 arch.rotation_mode = "QUATERNION"
-for frame in range(59, 84):
+for frame in range(84):
     skull_map = SC @ Matrix(human.rec(frame)["bp3d_skull_to_world"])
     arch.location, arch.rotation_quaternion, arch.scale = skull_map.decompose()
     for prop in ("location", "rotation_quaternion", "scale"):
         arch.keyframe_insert(prop, frame=frame)
+arch_local_center = (m1 + m2) / 2
+first_local = m1.copy()
 m1, m2, posterior = [skull_map @ point for point in (m1, m2, posterior)]
 scene["spp_boost"] = json.dumps([[60, 89, 24], [78, 89, 48]])
 
+# Keep the dark hair readable under the studio key during the push-in.
+for obj in human.objs:
+    if obj.name.startswith("Hair") and obj.type in ("MESH", "CURVES", "CURVE"):
+        for mat in obj.data.materials:
+            if mat and mat.node_tree:
+                for node in mat.node_tree.nodes:
+                    if node.type == "BSDF_PRINCIPLED":
+                        node.inputs["Roughness"].default_value = 0.78
+                        node.inputs["Specular IOR Level"].default_value = 0.18
 human.retime()
 human.vis(vis, [(0, 89)])
 human.fades(vkey, [(0, 1), (60, 1), (88, 0)])
@@ -152,24 +171,41 @@ for node, keys in [
         vkey(node, frame, amount)
 camera = CameraPath(lens=46, fstop=11)
 jaw_center = (m1 + m2) / 2
+def mouth_target(f):
+    return SC @ Matrix(human.rec(f)["bp3d_skull_to_world"]) @ arch_local_center
 for frame, target, direction, distance in [
-    (0, (0, -0.04, 1.49), (1, -0.65, 0.10), 0.70),
-    (30, (0, -0.04, 1.54), (1, -0.62, 0.12), 0.63),
-    (59, (0, -0.04, 1.54), (1, -0.58, 0.12), 0.63),
+    (0, mouth_target(0), (1, -0.85, 0.10), 0.76),
+    (30, mouth_target(30), (1, -0.80, 0.12), 0.68),
+    (59, mouth_target(59), (1, -0.74, 0.12), 0.54),
     (84, jaw_center, (1, -0.58, 0.28), 0.20),
     (89, jaw_center, (1, -0.58, 0.32), 0.20),
     (150, m1, (-0.35, -0.65, 1.8), 0.19),
     (299, m1, (-0.55, -0.45, 1.8), 0.16),
     (380, jaw_center, (-0.70, -0.28, 1.9), 0.17),
-    (509, m2, (-0.65, -0.10, 2.0), 0.135),
-    (615, m2, (-0.55, -0.20, 1.9), 0.15),
-    (719, posterior, (-0.45, -0.40, 2.0), 0.105),
-    (835, posterior, (-0.55, -0.50, 2.0), 0.12),
-    (959, jaw_center, (-0.50, -0.40, 1.7), 0.19),
+    (509, m2, (-0.65, -0.10, 2.0), 0.171),
+    (615, m2, (-0.55, -0.20, 1.9), 0.184),
+    (700, posterior, (-0.45, -0.40, 2.0), 0.17),
+    (720, jaw_center, (-0.50, -0.40, 1.9), 0.19),
+    (835, jaw_center, (-0.50, -0.40, 1.9), 0.205),
+    (959, jaw_center, (-0.50, -0.40, 1.7), 0.214),
 ]:
     axis = skull_map.to_quaternion() @ Vector(direction) if frame >= 150 else direction
     camera.key(frame, target, axis, distance)
 light_rig(jaw_center, scale=0.7)
+# Locate the lower jaw on the cheek of the opaque person throughout the hook.
+cheek = link(bpy.data.objects.new("A_Cheek", None))
+for f in range(60):
+    scene.frame_set(f)
+    target = arch.matrix_world @ first_local
+    origin = camera.cam.matrix_world.translation
+    mesh = skin.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    inv = mesh.matrix_world.inverted()
+    ok, hit, _, _ = mesh.ray_cast(inv @ origin, inv.to_3x3() @ (target-origin))
+    if not ok:
+        raise ValueError(f"no cheek over the registered molar at f{f}")
+    cheek.location = mesh.matrix_world @ hit
+    cheek.keyframe_insert("location", frame=f)
+
 # Only sample what the gates actually consume. These are evaluated material
 # strengths and camera positions, including Blender's real interpolation.
 scene_dump = {
@@ -201,4 +237,26 @@ for name, data in [
         json.dumps(data, ensure_ascii=False, indent=1)
     )
 scene.frame_set(0)
-bpy.ops.wm.save_as_mainfile(filepath=str(episode_dir / episode["scene"]))
+bpy.ops.file.make_paths_absolute()
+bpy.context.preferences.filepaths.use_relative_paths = False
+bpy.ops.wm.save_as_mainfile(filepath=str(episode_dir / episode["scene"]), relative_remap=False)
+
+# Independent opaque plates avoid stacked transparent hair, shirt and skin
+# surfaces as the human fades out. Keep the original scene for measurements.
+def opaque_materials(materials, value_name):
+    for mat in materials:
+        node = mat.node_tree.nodes.get(value_name) if mat and mat.node_tree else None
+        if node:
+            for edge in list(node.outputs[0].links):
+                factor = edge.to_socket
+                mat.node_tree.links.remove(edge)
+                factor.default_value = 1.0
+
+opaque_materials({m for obj in human.objs if obj.type in ("MESH","CURVES","CURVE")
+                  for m in obj.data.materials}, "Fade")
+dental_collection.hide_render = True
+bpy.ops.wm.save_as_mainfile(filepath=str(episode_dir / "jaw_person.blend"), relative_remap=False)
+dental_collection.hide_render = False
+bpy.data.collections["Human | character"].hide_render = True
+opaque_materials([bone,gum,enamel,first,second], "Dental opacity")
+bpy.ops.wm.save_as_mainfile(filepath=str(episode_dir / "jaw_anatomy.blend"), relative_remap=False)

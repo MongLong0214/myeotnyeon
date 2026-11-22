@@ -47,7 +47,7 @@ class Astra:
             for t in list(ad.nla_tracks): ad.nla_tracks.remove(t)
             ad.action = None; tr = ad.nla_tracks.new(); tr.name = 'Episode shots'
             def strip(name, act, a0, a1, f0, f1):
-                s = tr.strips.new(name, int(f0), act); s.action_frame_start = a0; s.action_frame_end = a1; s.frame_start = f0; s.frame_end = f1; s.extrapolation = 'NOTHING'; s.blend_type = 'REPLACE'; return s
+                s = tr.strips.new(name, int(f0), act); s.action_frame_start = a0; s.action_frame_end = a1; s.frame_start = f0; s.scale = (f1 - f0) / float(a1 - a0); s.extrapolation = 'NOTHING'; s.blend_type = 'REPLACE'; return s
             s0 = strip('opening', op, 1, 84, 0, 83); s0.extrapolation = 'HOLD'
             strip('payoff-in', pa, 61, 85, 816, 840); strip('peak-hold', pa, 76, 86, 841, 968); strip('straighten', pa, 85, 126, 969, 1010).extrapolation = 'HOLD_FORWARD'
     def vis(self, vis, ranges):

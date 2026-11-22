@@ -1,6 +1,6 @@
 """Render settings applied at render time. usage: Blender -b X.blend -P rset.py -a -- //out/f_ [--draft|--final] [spp] [pct]
---draft : 25 % resolution, 4 spp + denoise, motion blur off (review renders; assemble upscales)
---final : 100 %, 64 spp (or given), keeps the scene's motion-blur setting"""
+--draft : 25 % resolution, 3 spp + denoise, motion blur off (review renders; assemble upscales)
+--final : 100 %, 63 spp (or given), keeps the scene's motion-blur setting"""
 import bpy, sys
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 p = bpy.context.preferences.addons['cycles'].preferences; p.compute_device_type = 'METAL'; p.get_devices()
@@ -16,9 +16,9 @@ if mode == 'draft':
     sc.render.use_motion_blur = False
     sc.render.use_simplify = True
     sc.render.simplify_subdivision_render = 0
-    # FAST DRAFT PRESET (owner, draft18+): same geometry and framing, far cheaper pixels. 25 % resolution (assemble upscales), 4 spp + OIDN denoise, no DOF, no motion blur,
+    # FAST DRAFT PRESET (owner, draft18+): same geometry and framing, far cheaper pixels. 25 % resolution (assemble upscales), 3 spp + OIDN denoise, no DOF, no motion blur,
     # low light-path caps, persistent data. env RS_PCT / RS_SPP override. Final renders (--final / --final-fast) are untouched.
-    cy.samples = int(os.environ.get('RS_SPP', 4)); sc.render.resolution_percentage = int(os.environ.get('RS_PCT', 25))
+    cy.samples = int(os.environ.get('RS_SPP', 3)); sc.render.resolution_percentage = int(os.environ.get('RS_PCT', 25))
     cy.adaptive_threshold = 0.1; cy.transparent_max_bounces = 8; cy.max_bounces = 4; cy.diffuse_bounces = 2; cy.glossy_bounces = 2; cy.transmission_bounces = 2; cy.volume_bounces = 0; cy.use_denoising = True
     sc.render.use_persistent_data = True
     if sc.camera and sc.camera.data: sc.camera.data.dof.use_dof = False

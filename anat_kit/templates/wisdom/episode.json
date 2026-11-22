@@ -140,7 +140,7 @@
       "t1": 32,
       "tag": "",
       "camera": "pull_back",
-      "action": "pull back to connect the marked site to the whole left tooth row",
+      "action": "widen to the lower arch, marking the first molar, second molar and the site in sequence",
       "cap": [
         [
           "치열 맨 뒤에서 확인해요",
@@ -201,27 +201,38 @@
     {
       "id": "C1",
       "text": "턱 안쪽을 들여다볼까요?",
-      "source": "C1"
+      "source": "C1",
+      "condition": "lower dental arch in the registered anatomical model"
     },
     {
       "id": "C2",
       "text": "큰어금니가 나란히 있어요",
-      "source": "C2"
+      "source": "C2",
+      "condition": "lower dental arch in the registered anatomical model"
     },
     {
       "id": "C3",
       "text": "두 번째 큰어금니를 찾아요",
-      "source": "C3"
+      "source": "C3",
+      "condition": "lower dental arch in the registered anatomical model"
     },
     {
       "id": "C4",
       "text": "그 뒤쪽이 사랑니 자리예요",
-      "source": "C4"
+      "source": "C4",
+      "condition": "lower dental arch in the registered anatomical model"
     },
     {
       "id": "C5",
       "text": "치열 맨 뒤에서 확인해요",
-      "source": "C5"
+      "source": "C5",
+      "condition": "lower dental arch in the registered anatomical model"
+    },
+    {
+      "id": "C0",
+      "source": "C0",
+      "text": "Location of the lower jaw on the illustrated head",
+      "condition": "registered jaw and visible cheek of the generic character"
     }
   ],
   "narration": [
@@ -299,6 +310,20 @@
   "base_blend": null,
   "labels": [
     {
+      "id": "jaw",
+      "kind": "callout",
+      "anchor": "A_Cheek",
+      "surface": "Skin",
+      "claim": "C0",
+      "text": "아래턱",
+      "dx": -130,
+      "dy": 145,
+      "size": 52,
+      "f0": 9,
+      "f1": 58,
+      "ramp": 6
+    },
+    {
       "id": "first",
       "kind": "callout",
       "anchor": "A_First",
@@ -307,9 +332,10 @@
       "dx": -190,
       "dy": -140,
       "size": 50,
-      "f0": 143,
-      "f1": 280,
-      "surface": "Left lower first secondary molar tooth"
+      "f0": 90,
+      "f1": 293,
+      "surface": "Left lower first secondary molar tooth",
+      "ramp": 7
     },
     {
       "id": "second",
@@ -320,25 +346,27 @@
       "dx": 185,
       "dy": -140,
       "size": 50,
-      "f0": 360,
-      "f1": 493,
-      "surface": "Left lower second secondary molar tooth"
+      "f0": 300,
+      "f1": 504,
+      "surface": "Left lower second secondary molar tooth",
+      "ramp": 7
     },
     {
       "id": "posterior",
       "kind": "callout",
       "anchor": "A_Posterior",
-      "text": "치열 뒤쪽",
+      "text": "둘째 뒤 잇몸",
       "claim": "C4",
       "dx": -180,
       "dy": -140,
       "size": 50,
-      "f0": 560,
-      "f1": 710,
+      "f0": 510,
+      "f1": 713,
       "surface": "Gingiva of lower jaw",
       "context_surfaces": {
         "A_Second": "Left lower second secondary molar tooth"
-      }
+      },
+      "ramp": 7
     },
     {
       "id": "site",
@@ -349,12 +377,47 @@
       "dx": -180,
       "dy": -140,
       "size": 50,
-      "f0": 766,
-      "f1": 932,
+      "f0": 844,
+      "f1": 959,
       "surface": "Gingiva of lower jaw",
       "context_surfaces": {
         "A_Second": "Left lower second secondary molar tooth"
-      }
+      },
+      "hold_to_end": true,
+      "ramp": 7
+    },
+    {
+      "id": "first_return",
+      "kind": "callout",
+      "anchor": "A_First",
+      "text": "첫째 큰어금니",
+      "claim": "C2",
+      "dx": -190,
+      "dy": -140,
+      "size": 50,
+      "f0": 720,
+      "f1": 781,
+      "surface": "Left lower first secondary molar tooth",
+      "ramp": 7
+    },
+    {
+      "id": "second_return",
+      "kind": "callout",
+      "anchor": "A_Second",
+      "text": "둘째 큰어금니",
+      "claim": "C3",
+      "dx": 185,
+      "dy": -140,
+      "size": 50,
+      "f0": 782,
+      "f1": 843,
+      "surface": "Left lower second secondary molar tooth",
+      "ramp": 7
     }
+  ],
+  "template": "wisdom",
+  "dental_dissolve": [
+    60,
+    89
   ]
 }

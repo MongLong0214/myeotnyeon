@@ -20,7 +20,7 @@ import media_checks
 import shot_checks
 import playback
 
-BLENDER = os.environ.get("BLENDER", "/Applications/Blender.app/Contents/MacOS/Blender")
+BLENDER = str(KIT / "blender/launch.py")
 PY = sys.executable
 TTS = os.environ.get(
     "ANAT_TTS_PY",
@@ -86,12 +86,20 @@ def main():
     gates = E / "gates"
     gates.mkdir(exist_ok=True)
     ep = read("episode.json")
+    from episode_template import prepare, validate, TEMPLATES
+    from render_ranges import render
+
+    template = validate(E, ep)
     frames = shot_checks.keyframes(ep)
     n = round(ep["duration"] * ep["fps"])
     pre = args.mode == "preflight"
     draft = args.mode == "draft"
     scene = E / ep.get("scene", "neck.blend")
-    script = E / ep.get("build", "build.py")
+    script = (
+        TEMPLATES
+        / template
+        / ("assets.lock.json" if template == "neck_v3" else "build.py")
+    )
     movie = E / (tag + ".mp4")
     raw = E / ("frames_" + tag + "_raw")
     labels = E / ("frames_" + tag)
@@ -166,7 +174,36 @@ def main():
         ]
         if (E / "bp3d_provenance.json").is_file():
             sources.append(E / "bp3d_provenance.json")
-        return stamp([*sources, script, scene, *settings])
+        sources.extend(
+            E / f
+            for f in (
+                "REFERENCES.txt",
+                "thresholds.json",
+                "neck_A.blend",
+                "neck_B.blend",
+                "jaw_person.blend",
+                "jaw_anatomy.blend",
+            )
+            if (E / f).is_file()
+        )
+        settings.extend(
+            [
+                KIT / "run.py",
+                KIT / "episode_template.py",
+                KIT / "render_ranges.py",
+                KIT / "schema/episode.schema.json",
+                KIT / "gates/anchors/examples.json",
+            ]
+        )
+        for folder in ("gates", "layout", "blender"):
+            settings.extend(sorted((KIT / folder).glob("*.py")))
+        settings.append(KIT / "gates/anchors/build.py")
+        return hashlib.sha256(
+            (
+                stamp([*sources, script, scene, *settings])
+                + repr((env.get("RS_PCT"), env.get("RS_SPP")))
+            ).encode()
+        ).hexdigest()
 
     if not draft and not pre:
         if not args.confirmed:
@@ -197,20 +234,14 @@ def main():
     if pre:
         # Invalidate previous approval even if the rebuild fails partway.
         save(prefile, {"pass": False})
-        base = ep.get("base_blend", "neck_solids.blend")
-        if base:
-            cmd = blender(base, script)
-        else:
-            cmd = [
-                BLENDER,
-                "-b",
-                "--factory-startup",
-                "--python-exit-code",
-                "1",
-                "-P",
-                script,
-            ]
-        run(cmd, E / f"build_{tag}.log")
+        prepare(E, ep)
+        if template == "wisdom":
+            from episode_template import prepare_jaw
+
+            cache = Path(
+                env.get("ANAT_FRAME_CACHE", KIT.parent / ".astra-work/frame-cache")
+            ).resolve()
+            save(gates / "template_scene.json", {"key": prepare_jaw(E, cache)})
         if not scene.is_file():
             raise ValueError(f"build did not produce {scene}")
     if draft:
@@ -244,31 +275,32 @@ def main():
     if pre or stage("render"):
         if raw.exists() and any(raw.iterdir()):
             parser.error(f"use a new tag, existing raw frames in {raw}")
-        raw.mkdir(exist_ok=True)
-        start = time.monotonic()
-        selection = ["-f", ",".join(map(str, frames))] if pre else ["-a"]
-        run(
-            blender(
+        from tempfile import TemporaryDirectory
+
+        with TemporaryDirectory(prefix="." + tag + "-", dir=E) as tmp:
+            rendered = Path(tmp) / "frames"
+            receipt = render(
+                ep,
                 scene,
-                KIT / "blender/rset.py",
-                "-o",
-                raw / "f_",
-                *selection,
-                "--",
-                "unused",
-                "--" + ("draft" if pre else args.mode),
-            ),
-            E / f"render_{tag}.log",
-        )
-        elapsed = time.monotonic() - start
+                frames if pre else range(n),
+                "draft" if pre else args.mode,
+                rendered,
+                Path(
+                    env.get("ANAT_FRAME_CACHE", KIT.parent / ".astra-work/frame-cache")
+                ).resolve(),
+                E / f"render_{tag}.log",
+            )
+            if raw.is_dir():  # Only a previous empty directory may be replaced.
+                raw.rmdir()
+            rendered.replace(raw)
         save(
             render_receipt,
-            {
-                "seconds": round(elapsed, 2),
-                "frames": len(frames) if pre else n,
-                "mode": args.mode,
-                "signature": input_signature,
-            },
+            dict(
+                receipt,
+                mode=args.mode,
+                signature=input_signature,
+                raw_sha256=stamp(sorted(raw.glob("f_*.png"))),
+            ),
         )
     if (
         not pre
@@ -279,6 +311,12 @@ def main():
     expected = frames if pre else range(n)
     if {p.name for p in raw.glob("f_*.png")} != {f"f_{f:04d}.png" for f in expected}:
         raise ValueError("raw frames differ from required frame set")
+    if (
+        not pre
+        and not stage("render")
+        and read(render_receipt).get("raw_sha256") != stamp(sorted(raw.glob("f_*.png")))
+    ):
+        parser.error("raw frames changed since render")
     if ep.get("procedure") == "molar_sectioning" and not ep.get(
         "geometry_gates", {}
     ).get("disjoint"):
@@ -464,7 +502,9 @@ def main():
             [PY, KIT / "gates/video_gates.py", movie, labels, layout]
             + (["--draft"] if draft else []),
         )
-        if ep.get("payoff_frames"):
+        if ep.get("payoff_frames") or any(
+            label["kind"] == "gap" for label in ep.get("labels", [])
+        ):
             run(
                 blender(
                     scene, KIT / "gates/human_gate.py", "--", gates / "human_dump.json"
@@ -474,7 +514,7 @@ def main():
         gate("checks", [PY, KIT / "gates/checks.py", "all", E, tag])
         gate("audio", [PY, KIT / "gates/audio_gate.py", E, movie])
         if ep.get("narration"):
-            gate("narration", [PY, KIT / "gates/narration_gate.py", E])
+            gate("narration", [PY, KIT / "gates/narration_gate.py", E, movie])
         gate(
             "credit_ui",
             [
@@ -495,15 +535,24 @@ def main():
         review(["--draft"] if draft else [])
         if signature() != input_signature:
             errors.append("scene or episode inputs changed during review")
-        save(
-            gates / f"{tag}_submission.json",
-            {
-                "pass": not errors,
-                "errors": errors,
-                "signature": input_signature,
-                "movie_sha256": stamp([movie]),
-            },
-        )
+        submission_path = gates / f"{tag}_submission.json"
+        submission = {
+            "pass": not errors and draft,
+            "opus_pass": not errors,
+            "errors": errors,
+            "signature": input_signature,
+            "movie_sha256": stamp([movie]),
+        }
+        save(submission_path, submission)
+        if not draft and not errors:
+            from final_audit import audit
+
+            outcome = audit(E, tag)
+            submission["fable"] = outcome
+            if not outcome.get("pass"):
+                errors.append("final Fable audit: " + outcome["status"])
+            submission["pass"] = not errors
+            save(submission_path, submission)
     print(
         json.dumps(
             {"tag": tag, "errors": errors, "pass": not errors}, ensure_ascii=False

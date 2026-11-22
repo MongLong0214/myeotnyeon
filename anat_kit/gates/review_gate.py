@@ -152,7 +152,7 @@ def claude(prompt, schema, cwd):
     if env.get('is_error'): raise RuntimeError(env.get('result',env.get('subtype')))
     body = env.get('structured_output') or env.get('result', '')
     if isinstance(body, str): body = json.loads(re.search(r'\{.*\}', body, re.S).group(0))
-    return dict(body), env.get('total_cost_usd') or 0
+    return dict(body, resolved_models=list(env.get('modelUsage', {}))), env.get('total_cost_usd') or 0
 
 CONFIRM = {"type": "object", "required": ["items"], "properties": {"items": {"type": "array", "items": {"type": "object",
            "required": ["n", "visible", "why"], "properties": {"n": {"type": "integer"}, "visible": {"type": "boolean"}, "why": {"type": "string"}}}}}}
@@ -197,6 +197,8 @@ Answer with JSON only: {{"items":[{{"n":0,"visible":true,"why":"..."}}]}}"""
     return res, cost
 
 def main():
+    if '--single-audit' in args and (FAMILY != 'fable' or STILLS or '--draft' in args or opt('--runs') != '1'):
+        raise ValueError('single audit is reserved for one Fable reading of a final movie')
     if STILLS:
         still_dir = Path(STILLS)
         files = [(str(p.resolve()), f"composited keyframe {p.stem}") for p in sorted(still_dir.glob('f_*.jpg'))]
@@ -243,6 +245,12 @@ def main():
         dst = Path(MAT) / Path(path).name
         if dst.resolve() != Path(path).resolve(): shutil.copyfile(path, dst)
         inputs.append(f'{dst.name} — {desc}')
+    if STILLS and FAMILY == "opus" and not HISTORICAL:
+        from anchors.build import write_sheet
+        anchors = Path(KIT) / "gates/anchors"
+        for row in json.loads((anchors/"examples.json").read_text()):
+            write_sheet(row,Path(MAT)/row["sheet"])
+            inputs.append(row["sheet"] + " — picture benchmark " + json.dumps(row["axes"],ensure_ascii=False) + row.get("scope",""))
     if not HISTORICAL:
         for path, name in [(Path(E)/'SOURCES.md','sources.md'),(Path(E)/'description.txt','description.txt'),(Path(E)/'assets.json','assets.json'),(Path(E)/'bp3d_provenance.json','anatomy_objects.json'),(Path(KIT)/'ASSETS_RIGHTS.md','rights.md'),(Path(KIT)/'astra_human/SOURCES.md','character_rights.md')]:
             if path.is_file():
@@ -316,9 +324,18 @@ def main():
 
     else:
         res['pass'] = False
-    if ok and 'error' not in res and not STILLS:
+    if ok and 'error' not in res and not STILLS and '--single-audit' not in args:
         from close_review import attach, cached_audit
         try:
+            if FAMILY == 'opus' and not HISTORICAL:
+                from anchored_review import score
+                picture = score(Path(MP4),Path(OUT)/('axes_'+h0),MODEL)
+                res['anchored_picture'] = picture
+                res['legacy_calibrated'] = res['final']
+                res['final'] = picture['final']
+                res['p0'].extend(dict(p,source='anchored picture') for p in picture['p0'])
+                res['_cost_usd'] += picture.get('cost_usd') or 0
+                res['pass'] = res['pass'] and res['final'] >= cfg['pass_final'] and not res['p0']
             close=cached_audit(Path(MP4),Path(OUT)/('close_'+h0),MODEL)
             attach(res,close)
             from severity import rank_review

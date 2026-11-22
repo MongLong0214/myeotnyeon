@@ -7,6 +7,10 @@ REQ = {'dbcls_string': 'BodyParts3D, © The Database Center for Life Science lic
 def check_description(path):
     if not os.path.exists(path): return False, {'error': 'no description.txt'}
     t = open(path, encoding='utf-8').read(); miss = [k for k, v in REQ.items() if v not in t]
+    # public text only: no markdown tables/bold, no internal paths, no build notes
+    miss += [f'internal_markup:{m}' for m in ('| ', '**', 'anat_kit/', 'draft', '.blend', 'Screen says') if m in t]
+    if any(line.lstrip().startswith('|') and line.count('|') > 1 for line in t.splitlines()):
+        miss.append('internal_markup:table row')
     return not miss, {'missing': miss, 'chars': len(t)}
 if __name__ == '__main__':
     ok, r = check_description(os.path.join(sys.argv[1], 'description.txt')); print(json.dumps({'ok': ok, **r}, ensure_ascii=False)); sys.exit(0 if ok else 1)
