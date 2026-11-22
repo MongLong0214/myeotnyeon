@@ -7,7 +7,7 @@ import numpy as np, soundfile as sf
 from mlx_audio.tts.utils import load_model
 E = sys.argv[1]; ep = json.load(open(E + '/episode.json')); A = E + '/audio'
 STYLE = "Warm, clear, brisk documentary narration. Natural Korean, steady, not dramatic."
-LEXICON = {'C자': '씨짜', 'S자': '에스짜', '하중': '하-중', '눌린': '눌-린'}
+LEXICON = {'C자': '씨짜', 'S자': '에스짜', '하중': '하-중', '눌린': '눌-린', '신경 쪽으로': '신경, 쪽으로', '휠 수도': '휠 쑤도'}
 def spoken(t):
     for a, b in LEXICON.items(): t = t.replace(a, b)
     return t

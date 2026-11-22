@@ -45,3 +45,16 @@ if __name__ == '__main__':
         e = lock_errors(); print(json.dumps({'ok': not e, 'errors': e})); sys.exit(1 if e else 0)
 else:
     T = load()
+
+
+def episode_gap(folder):
+    """An episode can use only its owner's recorded, episode-specific exception."""
+    from pathlib import Path
+    override = Path(folder) / 'thresholds.json'
+    if not override.exists():
+        return T['human']['payoff_ear_offset_m']
+    approved = Path(D).parent / 'templates/neck_v3/thresholds.json'
+    data = json.loads(override.read_text())
+    if Path(folder).name != 'anat_neck_v3' or data != json.loads(approved.read_text()):
+        raise ValueError('unregistered episode threshold override')
+    return data['human_reads_as_human']['gap']

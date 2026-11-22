@@ -12,7 +12,8 @@ FONT = '/Users/isaac/projects/verdict-kr/work/branding/_src/public/fonts/Pretend
 def sstep(t): t = max(0.0, min(1.0, t)); return t * t * (3 - 2 * t)
 def scale_at(l, f):
     r = l.get('ramp', 20 if l['kind'] == 'load' else 14)
-    remaining = 1 if l.get('hold_to_end') and l['f1'] == round(ep['duration']*ep['fps'])-1 else 1 - sstep((f - (l['f1'] - r)) / r)
+    ro = l.get('ramp_out', r)
+    remaining = 1 if l.get('hold_to_end') and l['f1'] == round(ep['duration']*ep['fps'])-1 else 1 - sstep((f - (l['f1'] - ro)) / ro)
     return sstep((f - l['f0']) / r) * remaining
 def pill(txt, sub, size, S):
     f1 = ImageFont.truetype(FONT, int(size * S)); f2 = ImageFont.truetype(FONT, int(size * 0.55 * S)); d0 = ImageDraw.Draw(Image.new('RGBA', (4, 4)))
@@ -36,8 +37,14 @@ for fn in sorted(os.listdir(raw)):
         for l in cos_:
             xs = sorted(pos[f][c['anchor']][0] for c in cos_); ys = sorted(pos[f][c['anchor']][1] for c in cos_)
             l['dx'] = -260 if pos[f][l['anchor']][0] <= xs[0] else 260; l['dy'] = -150 if pos[f][l['anchor']][1] <= ys[0] else 150
+    loads = [l for l in act if l['kind'] == 'load']
+    if len(loads) > 1:
+        old, new = loads[-2:]
+        amount = scale_at(new,f)
+        load = dict(new, kg=old['kg']*(1-amount) + new['kg']*amount, joined=True)
+        act = [l for l in act if l['kind'] != 'load'] + [load]
     for l in act:
-        k = scale_at(l, f); kind = l['kind']; size = l.get('size', 54)
+        k = 1.0 if l.get('joined') else scale_at(l, f); kind = l['kind']; size = l.get('size', 54)
         if kind == 'inset':   # picture-in-picture close-up of the contact: circular magnified crop of the same frame around the anchor, amber ring, leader line
             ax_, ay_ = pos[f][l['anchor']][0]*W, pos[f][l['anchor']][1]*H; hr = sc_(l.get('src_half', 70)); z = l.get('zoom', 2.6); R_ = int(hr * z); cx_, cy_ = sc_(l['dx']), sc_(l['dy'])
             crop = base.crop((int(ax_ - hr), int(ay_ - hr), int(ax_ + hr), int(ay_ + hr))).resize((2 * R_, 2 * R_), Image.LANCZOS)
@@ -63,7 +70,7 @@ for fn in sorted(os.listdir(raw)):
             ex, ey = ax + dx_ * k, ay + dy_ * k; bx, by = ex - ux * w * 1.8, ey - uy * w * 1.8
             dr.polygon([(ax + nx * w / 2, ay + ny * w / 2), (ax - nx * w / 2, ay - ny * w / 2), (bx - nx * w / 2, by - ny * w / 2), (bx + nx * w / 2, by + ny * w / 2)], fill=AMBER)
             dr.polygon([(bx + nx * w * 1.6, by + ny * w * 1.6), (bx - nx * w * 1.6, by - ny * w * 1.6), (ex, ey)], fill=AMBER)
-            if kind=='load': put(pl, pill(l['text'], l.get('sub'), size, S), min(ax, x1) - sc_(175), (ay + y1) / 2, k)
+            if kind=='load' and l['text']: put(pl, pill(l['text'], l.get('sub'), size, S), min(ax, x1) - sc_(175), (ay + y1) / 2, k)
         elif kind == 'plumb':   # landmarks drawn at their TRUE projected positions: the ear outline is the hull of the ghost's own ear vertices, the ear dot sits inside it,
             # the shoulder dot sits on the acromial end of the clavicle; the line joins the two dots (it is vertical only because the pose really stacks ear over shoulder). Pills hug their dots.
             pp = PLUMB[str(f)]; ex, ey = pp['ear'][0] * W, pp['ear'][1] * H; sx, sy = pp['shoulder'][0] * W, pp['shoulder'][1] * H; al = int(255 * k); r = sc_(13); wl = max(2, int(sc_(5)))

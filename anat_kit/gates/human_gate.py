@@ -15,5 +15,11 @@ def measure(f):
     gap = json.load(open(os.path.join(os.path.dirname(bpy.data.filepath), 'scene_dump.json')))['EarShoulderGapCm'][str(f)] / 100.0   # anchors.json ear-ahead-of-shoulder x scale, written by build.py
     return {'f': f, 'anchor_gap': round(acro.y - ear.y, 4), 'band_h': round(bot - top, 3), 'head_above_shoulder': bool(top < sh_y - 0.02), 'skull_min_z': round(min(zs), 4), 'shoulder_z': round(acro.z, 4), 'ear_fwd': round(gap, 4)}
 ep = json.load(open(os.path.join(os.path.dirname(bpy.data.filepath),'episode.json')))
-res = {'payoff':[measure(f) for f in ep.get('payoff_frames',range(872,969,8))], 'neutral':measure(ep.get('neutral_frame',1040))}
-json.dump(res, open(out, 'w'), indent=1); print('HUMANGATE', json.dumps(res)[:300])
+gap_label = next((label for label in ep.get('labels', []) if label['kind'] == 'gap'), None)
+payoff = ep.get('payoff_frames') or range(gap_label['f0'], gap_label['f1'] + 1, 8)
+neutral = ep.get('neutral_frame')
+if neutral is None:
+    fade = json.load(open(os.path.join(os.path.dirname(bpy.data.filepath), 'scene_dump.json')))['HumanFade']
+    neutral = max(int(f) for f, value in fade.items() if int(f) > max(payoff) and value >= .99)
+res = {'payoff': [measure(f) for f in payoff], 'neutral': measure(neutral)}
+json.dump(res, open(out, 'w'), indent=1)

@@ -107,11 +107,16 @@ def caption_truth(episode, pose_dump, scene_dump, label_pos=None):
     return not bad, {'unproven': bad}
 
 # ---- visibility windows: a named object's opacity/scale (scene_dump) is zero outside its declared windows (arc only in beats 1 and 3; shoulder girdle only at the end)
-def visibility_windows(scene_dump, windows, nf=990):
+def visibility_windows(scene_dump, windows, nf=None):
     bad = []
     for key, wins in windows.items():
-        for f in range(nf):
-            v = scene_dump[key][str(f)]
+        samples = scene_dump.get(key, {})
+        count = max((int(f) for f in samples), default=-1) + 1
+        if not samples or (nf is not None and nf != count) or set(samples) != {str(f) for f in range(count)}:
+            bad.append((key, 'missing or extra frame'))
+            continue
+        for f in range(count):
+            v = samples[str(f)]
             if v > 0.02 and not any(a <= f <= b for a, b in wins): bad.append((key, f)); break
     return not bad, {'visible_outside_window': bad}
 
@@ -363,7 +368,9 @@ def run_all(E, tag):
     if 'contact_color_check' in ep: cc = ep['contact_color_check']; res['red_contact'] = red_contact(frames, cc['f0'], cc['f1'], cc['min_px'])
     res['establishing_person'] = establishing_person(sd)
     if ep.get('payoff_frames') or ep.get('region','neck')=='neck' and any(l['kind']=='gap' for l in ep.get('labels',[])):
-        if os.path.exists(E + '/gates/human_dump.json'): res['human_reads_as_human'] = human_reads_as_human(_load(E + '/gates/human_dump.json'))
+        if os.path.exists(E + '/gates/human_dump.json'):
+            from thresholds import episode_gap
+            res['human_reads_as_human'] = human_reads_as_human(_load(E + '/gates/human_dump.json'), gap=episode_gap(E))
         else: res['human_reads_as_human'] = (False, {'error': 'no gates/human_dump.json (run human_gate.py)'})
     res['opening_event'] = opening_event(frames); res['labels_clear_of_anchors'] = labels_clear_of_anchors(ep, _load(lp), ['A_Contact', 'A_C56', 'A_Root']) if os.path.exists(lp) else (False, {'error': 'no label_pos'})
     if os.path.exists(E + '/audio/sfx.wav'): res['audio_balance'] = audio_balance(E + '/audio/sfx.wav')

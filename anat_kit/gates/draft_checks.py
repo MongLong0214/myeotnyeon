@@ -42,7 +42,7 @@ if blend:
     fx = f'{OUT}/{TAG}_scene_facts.json'
     os.makedirs(OUT, exist_ok=True)
     if os.path.exists(fx): os.unlink(fx)
-    result = subprocess.run([os.environ.get('BLENDER','/Applications/Blender.app/Contents/MacOS/Blender'), '-b', blend, '--python-exit-code','1','-P', os.path.dirname(os.path.abspath(__file__)) + '/scene_facts.py', '--', fx, str(ep.get('rim_frame', 1))], capture_output=True)
+    result = subprocess.run([os.path.join(os.path.dirname(__file__), '../blender/launch.py'), '-b', blend, '--python-exit-code','1','-P', os.path.dirname(os.path.abspath(__file__)) + '/scene_facts.py', '--', fx, str(ep.get('rim_frame', 1))], capture_output=True)
     if result.returncode == 0 and os.path.exists(fx): f = json.load(open(fx)); run('rim_bevel', m.rim_bevel, f); run('no_3d_text', m.no_3d_text, f)
     else: R['scene_facts'] = {'ok': False, 'error': 'scene_facts.py wrote nothing'}
 R['pass'] = all(v['ok'] for v in R.values() if isinstance(v, dict))

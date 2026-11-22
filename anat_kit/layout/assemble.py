@@ -12,10 +12,13 @@ if '--audio-from' in sys.argv:
     audio_source = sys.argv[sys.argv.index('--audio-from') + 1]
     audio_options = ['-c:a', 'copy']
 else:
-    lj = run(['ffmpeg', '-hide_banner', '-i', f'{E}/audio/sfx.wav', '-af', f"loudnorm=I={ep['lufs']}:TP=-1.5:LRA=11:print_format=json", '-f', 'null', '-']).stderr
+    limited = f'{E}/audio/sfx_pre.wav'
+    run(['ffmpeg', '-v', 'error', '-y', '-i', f'{E}/audio/sfx.wav', '-af',
+         'alimiter=limit=0.35:attack=3:release=60:level=false', limited])
+    lj = run(['ffmpeg', '-hide_banner', '-i', limited, '-af', f"loudnorm=I={ep['lufs']}:TP=-1.5:LRA=11:print_format=json", '-f', 'null', '-']).stderr
     m = json.loads(lj[lj.rindex('{'):lj.rindex('}') + 1])
     audio_source = f'{E}/audio/sfx_norm.wav'
-    run(['ffmpeg', '-v', 'error', '-y', '-i', f'{E}/audio/sfx.wav', '-af', f"loudnorm=I={ep['lufs']}:TP=-1.5:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:linear=true,aresample=48000", audio_source])
+    run(['ffmpeg', '-v', 'error', '-y', '-i', limited, '-af', f"loudnorm=I={ep['lufs']}:TP=-1.5:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:linear=true,aresample=48000", audio_source])
     audio_options = ['-af', 'alimiter=limit=0.78:level=false', '-c:a', 'aac', '-b:a', '192k']
 ins = ['-framerate', str(fps), '-loop', '1', '-i', f'{E}/comp/base.png', '-framerate', str(fps), '-loop', '1', '-i', f'{E}/comp/band_bg.png', '-framerate', str(fps), '-start_number', '0', '-i', FR]
 bw, bh = 1080, ep['layout']['band_h']

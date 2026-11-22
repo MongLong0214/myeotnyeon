@@ -2,6 +2,7 @@
 
 | ID | Allowed claim | Basis |
 |---|---|---|
+| C0 | The cheek marker locates the lower jaw on an illustrated adult. | The registered DBCLS molar-to-skin projection on the generic Astra character. The opening introduces this anatomical region. |
 | C1 | A wisdom tooth is at the back of the mouth. | NHS patient information, “Wisdom tooth removal”. |
 | C2 | The first and second lower molars sit next to each other. | DBCLS 4.0 left lower first and second secondary molars, FMA55704 and FMA55703. |
 | C3 | The second molar is behind the first. | Positions of those two meshes in the same unmodified arch. |

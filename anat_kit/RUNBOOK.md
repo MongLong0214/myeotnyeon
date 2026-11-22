@@ -1,45 +1,48 @@
 # Build a 30–36 second anatomy short
 
-One Sonnet builds. Opus grades. Start the wall clock with the topic. Count every distinct draft movie, including a movie that fails a machine check. Stop on a passing draft awaiting owner confirmation, after draft five, or at the two-hour deadline. Continue fixing and measuring until one of those conditions holds, even when only a still preflight can fit. At the deadline record the last completed step and any work in progress. The target is a locked final with an EBS-reference score of at least 9.5 and zero P0s.
+Start the episode clock at topic assignment. Sonnet authors the title, captions, narration and dental label positions in episode.json. The kit owns the shots, character, transitions, projected landmarks, medical evidence, audio production and review. Stop after a passing movie, five numbered movies, two hours, or an identified blocking defect that the available parameters cannot repair.
 
-1. **Initialize a new episode directory.** Set the absolute paths below. The neck example uses the prepared DBCLS solids listed in its episode.json. The wisdom example builds the lower dental arch directly from DBCLS, with an Astra opening and a dot on the gingiva behind the second molar. Its sectioning/ directory contains the extraction shot plan from the historical ten-second edit, retimed to 32 seconds. The DBCLS file list contains no third molar. Use the runnable eruption-site example until a rights-verified extraction asset and its measured contacts are available. Keep all new scripts, audio, frames, logs and movies inside the new episode directory.
+## Start a topic
 
-   ```sh
-   export PYTHONDONTWRITEBYTECODE=1
-   export ANAT_KIT="$(git rev-parse --show-toplevel)/anat_kit"
-   export PY=/Users/isaac/projects/verdict-kr/work/.venv/bin/python
-   export ANAT_EPISODE="$PWD/episode"
-   export TMPDIR="$ANAT_EPISODE/.tmp"
-   export TMP="$TMPDIR" TEMP="$TMPDIR" CLAUDE_CODE_TMPDIR="$TMPDIR"
-   mkdir -p "$TMPDIR"
-   # Set REGION=wisdom for a lower-jaw episode.
-   REGION=neck
-   cp "$ANAT_KIT"/templates/"$REGION"/*.{json,md,txt} "$ANAT_EPISODE/"
-   if [ "$REGION" = neck ]; then
-       cp "$ANAT_KIT/packs/neck/build.py" "$ANAT_EPISODE/build.py"
-   else
-       cp "$ANAT_KIT/templates/wisdom/build.py" "$ANAT_EPISODE/build.py"
-   fi
-   ```
+Use the production Python environment with its existing imaging, scientific and audio dependencies and the jsonschema package (4.18 or later). The Mac needs Blender with Cycles/Metal, ffmpeg, the authenticated Claude CLI, the installed DBCLS and Astra assets, and the local Sohee and Whisper models. ANAT_EPISODES points to the installed episode archive. The default is /Users/isaac/projects/verdict-kr/work/episodes. The neck_v3 geometry and measurements are pinned to the worked example by SHA-256. The wisdom template builds its lower arch from the registered DBCLS surfaces.
 
-2. **Write the source rows first.** Use the sample SOURCES.md format. Give each factual caption, label and spoken claim a row ID. Use conditional verbs in captions and narration. Omit blanket disclaimer sentences such as “모두에게 생기는 건 아니에요”. Use DBCLS BodyParts3D 4.0 (CC BY 4.0), the approved-source list, the asset hashes and the attribution in ABOUT_BLOCK.txt. The compositor emits attribution in description.txt only. Exclude Z-Anatomy. Use Sohee for all narration. Spell C자 on screen, pronounced 씨짜. Model-estimate qualifications belong in the spoken line. Omit kg numbers, 추정, 컴퓨터 모델 추정, 도해, extra tag chips, redundant labels and credit text from every picture.
+```sh
+export PY=/Users/isaac/projects/verdict-kr/work/.venv/bin/python
+# Install once in this worktree if the production environment lacks jsonschema.
+export PYTHONPATH="$PWD/.astra-work/kit-deps${PYTHONPATH:+:$PYTHONPATH}"
+"$PY" -c 'import jsonschema' || uv pip install --python "$PY" --target "$PWD/.astra-work/kit-deps" 'jsonschema>=4.18,<5'
+export ANAT_KIT="$(git rev-parse --show-toplevel)/anat_kit"
+export ANAT_FRAME_CACHE="$PWD/.astra-work/frame-cache"
+"$PY" "$ANAT_KIT/solo.py" neck_v3 "$PWD/.astra-work/ear-position" '문자 입력 중 귀와 어깨는 어디에 보일까?'
+```
 
-3. **Adapt the example to the topic.** Set episode.json duration, 30 fps, base_blend, scene, shot bounds, beat times, captions, narrated lines, SFX and claim IDs. Each shot owns a half-open frame range. Start with exactly 60 frames of an opaque person followed by a dissolve. Carry an identifiable subject through every dissolve. During each opaque-person shot key hide_render on the skull, mandible, teeth and their rims. For an ear-over-shoulder payoff, label the camera-side skin or shirt while the person is visible. When the skeleton takes over, use the registered temporal surface and scapular acromion in the neck pack. For each jaw callout, set surface to the exact mesh name. Add any neighbouring landmark needed for the claim to context_surfaces so the camera-ray check verifies both. Hold the camera during the straighten. Every beat supplies a measured change in pose, highlight, size or anchor position and a distinct visible action. Tie sound to that action. Match every evidence frame to its beat. Render every evidence frame named in the beats. Keep the aspect ratio and the phone-safe layout of the example. Use the neck pack for DBCLS anatomy, the Astra rig for the person and 2D labels over the rendered band. Set `payoff_frames` and `neutral_frame` for a posture demonstration. For a different mechanism use its own contacts and measured evidence. Save the built scene at `$ANAT_EPISODE/<scene>` and its pose and scene measurements next to it.
+Use a new episode directory each time. Choose wisdom for neighbouring molar-landmark topics. The two templates span posture comparison and orientation in the lower arch. A different mechanism needs its own supported claims and verified shots before it enters the catalog. The DBCLS archive has no third molar for an extraction simulation. The existing sectioning plan remains a development reference.
 
-4. **Run still preflight before making a movie.** The command builds the scene, projects labels, renders the shot endpoints, beat midpoints, hook and dissolve samples at draft resolution, composites text, runs machine checks and sends the stills to Opus. Inspect `gates/preflight.json`, the named failing check files and `gates/pf01_review_opus.json`. For each P0 then P1, implement the specified repair at its cited frame. Fix every failed check for that cut in the same revision. A still-screen score is diagnostic. All applicable visual classes and measured gates must clear, with zero P0s. The soundtrack and continuous-motion checks run on the finished movie. Use a fresh preflight tag for each attempt. Continue only when preflight passes for the current inputs.
+The solo command sends Sonnet the topic, frozen episode, source records and subsequent failures. It applies Sonnet's JSON response, runs the ordinary production commands and writes the resolved builder model, each preflight and submission result, wall time and stopping reason locally. A structural block belongs to the template maintainer. Every distinct movie counts towards the five-draft limit. A still score describes only the sampled pictures.
 
-   ```sh
-   "$PY" "$ANAT_KIT/run.py" "$ANAT_EPISODE" pf01 --preflight
-   ```
+## Run the same stages individually
 
-5. **Render and submit draft01.** The runner records the actual render seconds in `gates/draft01_render.json`, marks a submission over 300 seconds as failed, assembles at the source cadence, applies the media, scene, audio, narration, rights and registry checks and invokes the read-only Opus reviewer. Use the submission JSON as the result. Each movie gets a fresh tag. A crash before assembly can resume with `--from STAGE`. Keep the movie immutable during review.
+```sh
+"$PY" "$ANAT_KIT/episode_template.py" wisdom "$PWD/episode"
+# Edit episode/episode.json within the template's authored fields.
+"$PY" "$ANAT_KIT/run.py" "$PWD/episode" pf01 --preflight
+"$PY" "$ANAT_KIT/run.py" "$PWD/episode" draft01 --draft
+```
 
-   ```sh
-   "$PY" "$ANAT_KIT/run.py" "$ANAT_EPISODE" draft01 --draft
-   ```
+Preflight validates the schema, attribution, claim bindings and source conditions. Opus grades the actual title, captions, speech and labels against the source records. Its clinical result includes separate decisions for the cited outcome, study conditions, time or causality, spoken qualification and graphics. Keep estimate qualifications in narration. In the texting comparison, show only the positions studied. The title and all beats must stay within the evidence. Keep source credits, disclaimer tags and kg figures out of the picture. Sohee pronounces C자 as 씨짜. Final-mix pronunciation flags go to the human listener.
 
-6. **Fix the complete review.** Read `gates/draft01_review_opus.json`. The full-movie review combines two independent scores, close views, a crop-based severity pass on P1s and a frame-by-frame flash detector. Work through `findings` in order, resolve every recurrence in `class_failures`, then every failed machine check. Write `changes.json` as `{"draft02":{"windows":[[first_frame,last_frame]]}}`. Write `items.json` as an array of reviewed `id`, `frame`, `box` (1080-wide band coordinates), and `claim` (`fixed`, `partial`, or `not_fixed`). Run a fresh still preflight and then the next numbered draft with `--prev draft01`. Check the before/after crop sheet. Log actual elapsed time, draft scores, P0s and any unchecked evidence. If a new defect type escapes, record it for the kit maintainer before another submission. Freeze tools, thresholds and rubric for the entire measured episode. Threshold changes require a reason entry through `gates/thresholds.py record`.
+The runner measures the camera, visible geometry and projected labels, renders the evidence frames and grades the composited stills. Inspect gates/preflight.json, the failing check files and the Opus findings. Any blocking class or P0 prevents a movie. Use a new preflight tag after editing. Previous drafts and their receipts remain local evidence.
 
-7. **Lock only after owner confirmation.** A passing draft has a passing submission JSON, Opus overall ≥9.5 and zero P0s. Present that immutable draft to the owner. Save playback.json with the listener’s name in `listener`, the device in `phone`, `listened` set to true and the `movie_sha256` from the passing submission. After explicit confirmation run `"$PY" "$ANAT_KIT/run.py" "$ANAT_EPISODE" final --final-fast --confirmed draftNN`. The assembler copies the confirmed draft’s AAC track into the final. Run the same checks at full resolution. Fable may audit an occasional locked final. Keep the final and description local. No distribution is part of this procedure.
+Drafts use Cycles at 25% linear resolution with denoising and extra samples on translucent frames. The cache checks Blender and its build, the scene, external files, preset, sampling overrides, and individual PNG digests. It renders missing ranges per scene in serial batches, then rebuilds the split-view comparison and crossfades. Title, caption, label and narration edits reuse the same raw images. A changed scene conservatively invalidates its own ranges. Each receipt distinguishes reused and newly rendered frames and includes cache checks and compositing in the wall time. The cold cost belongs in shared template preparation only if actually paid before topic assignment. The 300-second draft limit still applies.
 
-For the stability measurement, record the kit revision and separate shared pack preparation from episode time in LOG.md. Repeat with a different region on the same revision. Keep results from different revisions separate.
+## Review and confirmation
+
+The movie passes only with a passing submission receipt, the required Opus score and zero P0s. Opus reads six independent Fable picture-axis examples before those scores are combined. Its two original movie judgements, diagnostic floor, close-crop inspection, severity check, frame-pop detector and all machine checks still apply. The public references come from REFERENCES.txt. Keep the final audio and every numbered movie immutable.
+
+After a failed movie, record its item boxes and claimed repairs in items.json and the revised frame windows in changes.json. Run fresh preflight, then draft02 --draft --prev draft01, continuing in sequence through draft05. Each movie gets a fresh tag. Run a matching --from stage only with verified render and assembly receipts.
+
+After a passing draft and explicit owner confirmation, save playback.json with listener, phone, listened=true and the confirmed movie_sha256. Run final --final-fast --confirmed draftNN. The assembler preserves the approved audio packets. Audit the locked final once with Fable. Keep every artifact local. Threshold changes require an entry and reason in the threshold lock. The signed-off 11 cm floor belongs only to anat_neck_v3.
+
+Use `episode_template.py wisdom NEW_FOLDER --prime` (or `neck_v3`) to prepare a shared template before topic assignment, using the same ANAT_FRAME_CACHE for production. The command records the preparation time, rendered ranges and noise result in prime.json. The final runner requests one independent Fable reading only after the confirmed full-resolution cut passes its other checks. gates/final_fable_audit.json binds the first outcome to the movie.
+
+For calibration, run gates/anchors/catalog.py ARCHIVE OUTPUT to index all 43 reports and recover their crops. gates/replay_anchors.py ARCHIVE OUTPUT grades the pre-existing held-out split, blinded to historical answers. Run gates/match_anchors.py OUTPUT BASE_EVIDENCE after the replay completes. BASE_EVIDENCE is the original digest-matched blind review directory from the earlier calibration. The post-score matcher checks the combined P0 list against each numbered historical finding.
