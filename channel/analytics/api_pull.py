@@ -1,4 +1,8 @@
 import json, subprocess, datetime, sys
+if '--anatomy-48h' in sys.argv:
+    from anatomy_48h import run
+    run()
+    sys.exit(0)
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 def kc(s): return subprocess.check_output(['security','find-generic-password','-s',s,'-w']).decode().strip()

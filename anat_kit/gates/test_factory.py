@@ -124,7 +124,7 @@ class AuditTest(unittest.TestCase):
                 )
                 return mock.Mock(returncode=1)
 
-            with mock.patch("final_audit.subprocess.run", side_effect=fake) as call:
+            with mock.patch("improvement_log.LOG", folder/"findings.jsonl"), mock.patch("final_audit.subprocess.run", side_effect=fake) as call:
                 first = audit(folder, "final")
                 self.assertEqual(first["score"], 9)
                 self.assertFalse(first["pass"])

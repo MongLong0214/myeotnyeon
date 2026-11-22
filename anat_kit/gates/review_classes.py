@@ -12,6 +12,7 @@ def checklist(registry=REGISTRY, historical=False):
         for row in yaml.safe_load(registry.read_text())
         if (
             row.get("enforcement") == {"type": "review", "check": "visual_review"}
+            or (not historical and row.get("recurrence", {}).get("preflight") == "visual_review")
             or row.get("enforcement", {}).get("check")
             in (
                 "skin_clear",

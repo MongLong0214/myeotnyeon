@@ -9,7 +9,7 @@ from pathlib import Path
 
 import cv2
 from PIL import Image, ImageDraw
-from anchors.build import write_sheet
+from anchors.build import examples as reference_examples, write_sheet
 
 HERE = Path(__file__).resolve().parent
 AXES = ["anatomy", "materials", "lighting", "camera_motion", "composition", "hook"]
@@ -109,15 +109,15 @@ def pages(movie, out):
 
 def score(movie, out, model="opus"):
     out.mkdir(parents=True, exist_ok=True)
-    examples = json.loads((HERE / "anchors/examples.json").read_text())
+    historical = json.loads((HERE / "anchors/examples.json").read_text())
     digest = hashlib.sha256(movie.read_bytes()).hexdigest()
-    if digest in {row["sha256"] for row in examples}:
+    if digest in {row["sha256"] for row in historical}:
         raise ValueError("this movie is a calibration anchor")
     with tempfile.TemporaryDirectory(dir=out) as name:
         packet = Path(name)
         pages(movie, packet)
         descriptions = []
-        for i, row in enumerate(examples):
+        for i, row in enumerate(reference_examples(exclude={digest})):
             sheet = f"example_{i + 1}.jpg"
             write_sheet(row, packet / sheet)
             descriptions.append([sheet, row["axes"], row.get("scope", "")])

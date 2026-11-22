@@ -9,6 +9,15 @@ import cv2
 from PIL import Image, ImageDraw
 
 
+def examples(exclude=()):
+    directory = Path(__file__).parent
+    rows = json.loads((directory / "examples.json").read_text())
+    finals = directory / "finals.json"
+    if finals.exists():
+        rows.extend(json.loads(finals.read_text()))
+    return [row for row in rows if row["sha256"] not in exclude]
+
+
 def write_sheet(example, dest):
     root = Path(
         os.environ.get(
@@ -39,7 +48,7 @@ def write_sheet(example, dest):
         draw.text((x + 4, y + 3), f"f{f}", fill="white")
     cap.release()
     sheet.save(dest, quality=90)
-    if hashlib.sha256(dest.read_bytes()).hexdigest() != example["crop_sha256"]:
+    if "crop_sha256" in example and hashlib.sha256(dest.read_bytes()).hexdigest() != example["crop_sha256"]:
         raise ValueError(
             f"generated benchmark pixels or JPEG encoder differ: {dest.name}"
         )
@@ -52,5 +61,5 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
-    for row in json.loads(Path(__file__).with_name("examples.json").read_text()):
+    for row in examples():
         write_sheet(row, args.output / row["sheet"])

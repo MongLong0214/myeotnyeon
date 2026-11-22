@@ -80,7 +80,13 @@ def audit(folder, tag):
             )
         else:
             record.update(status="error", error=f"reviewer exited {proc.returncode}")
+        import time
+        record["reviewed_at"] = time.time()
         save(record)
+        if record["status"] == "reviewed":
+            sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+            from improvement_log import capture_run
+            capture_run(folder, tag)
         return record
 
 
