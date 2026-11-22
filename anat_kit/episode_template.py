@@ -2,9 +2,12 @@
 
 import argparse
 import copy
+import fcntl
+import hashlib
 import json
 import os
 import shutil
+import subprocess
 import tempfile
 from pathlib import Path
 
@@ -46,26 +49,33 @@ def validate(folder, ep):
         raise ValueError("new episodes require a registered neck_v3 or wisdom template")
     master = TEMPLATES / name
     base = read(master / "episode.json")
+    if ep["id"] != folder.name:
+        raise ValueError("episode id must match its directory")
     if frozen_view(ep) != frozen_view(base):
         raise ValueError(
             "shot, study condition, geometry or evidence differs from the template"
         )
+    text_fields = [*ep["title"], *(row["text"] for row in ep["narration"])]
     for b in ep["beats"]:
-        if not b["cap"] or any(
-            not isinstance(s[0], str)
-            or not s[0].strip()
-            and len(b["cap"]) == 1
-            or not isinstance(s[1], list)
-            or len(s[1]) != 3
-            or any(type(c) != int or not 0 <= c <= 255 for c in s[1])
-            for s in b["cap"]
-        ):
-            raise ValueError("a caption needs text and RGB values")
+        segments = b["cap"]
+        if any(not isinstance(text, str) for text, _ in segments):
+            raise ValueError("caption segments must contain text")
+        text_fields.append("".join(text for text, _ in segments))
+        for _, rgb in segments:
+            if not isinstance(rgb, list) or len(rgb) != 3 or any(
+                type(c) != int or not 0 <= c <= 255 for c in rgb
+            ):
+                raise ValueError("a caption needs RGB values between 0 and 255")
     for label in ep["labels"]:
-        if label["kind"] == "callout" and any(
+        if label["kind"] != "callout":
+            continue
+        text_fields.append(label["text"])
+        if any(
             type(label[k]) != int or abs(label[k]) > 1080 for k in ("dx", "dy")
         ):
             raise ValueError("invalid label offset in band pixels")
+    if any(not isinstance(text, str) or not text.strip() for text in text_fields):
+        raise ValueError("titles, captions, narration and callouts need visible text")
     for f in SIDECARS:
         if (folder / f).read_bytes() != (master / f).read_bytes():
             raise ValueError(f"unreviewed template source or attribution: {f}")
@@ -84,19 +94,20 @@ def prepare(folder, ep):
             )
             / "anat_neck_v3"
         )
-        for filename, sha in read(master / "assets.lock.json").items():
-            dst = folder / filename
-            if dst.is_file() and digest(dst) == sha:
-                continue
-            with tempfile.NamedTemporaryFile(dir=folder, delete=False) as stream:
-                pending = Path(stream.name)
-            try:
-                shutil.copyfile(assets / filename, pending)
-                if digest(pending) != sha:
-                    raise ValueError(f"source pack differs from locked {filename}")
-                pending.replace(dst)
-            finally:
-                pending.unlink(missing_ok=True)
+        locked = read(master / "assets.lock.json")
+        if folder.name == "anat_neck_v3":
+            pose, hashes = assets, locked
+        else:
+            pose, hashes = prepare_neck_pose(master, assets)
+        for filename in ("pose_dump.json", "scene_dump.json"):
+            copy_pinned(pose / filename, folder / filename, hashes[filename])
+        scenes = {"neck.blend": (pose / "neck.blend", hashes["neck.blend"])}
+        for filename in ("neck_A.blend", "neck_B.blend"):
+            scenes[filename] = (assets / filename, locked[filename])
+        clipped, clips = prepare_cord(master, scenes)
+        for filename in ("neck_A.blend", "neck_B.blend"):
+            copy_pinned(clipped / filename, folder / filename, clips[filename])
+        prepare_markers(folder, master, clipped / "neck.blend", assets, locked)
     return name
 
 
@@ -118,12 +129,224 @@ def initialize(folder, name):
     validate(folder, ep)
 
 
+def copy_pinned(source, target, expected):
+    if target.is_file() and digest(target) == expected:
+        return
+    with tempfile.NamedTemporaryFile(dir=target.parent, delete=False) as stream:
+        pending = Path(stream.name)
+    try:
+        shutil.copyfile(source, pending)
+        if digest(pending) != expected:
+            raise ValueError(f"source differs from locked {source.name}")
+        pending.replace(target)
+    finally:
+        pending.unlink(missing_ok=True)
+
+
+def cache_root():
+    return Path(
+        os.environ.get("ANAT_FRAME_CACHE", KIT.parent / ".astra-work/frame-cache")
+    ).resolve()
+
+
+def build_pack(cache, inputs, outputs, build, settings=None):
+    fingerprint = hashlib.sha256("".join(digest(p) for p in inputs).encode())
+    if settings is not None:
+        fingerprint.update(json.dumps(settings, sort_keys=True).encode())
+    key = fingerprint.hexdigest()
+    pack = cache / "templates" / key
+    pack.mkdir(parents=True, exist_ok=True)
+    with (pack / "build.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        receipt = pack / "files.json"
+        hashes = read(receipt) if receipt.is_file() else {}
+        if not all(
+            (pack / f).is_file() and hashes.get(f) == digest(pack / f) for f in outputs
+        ):
+            with tempfile.TemporaryDirectory(dir=pack) as tmp:
+                dest = Path(tmp)
+                with (pack / "build.log").open("w") as log:
+                    build(dest, log)
+                hashes = {f: digest(dest / f) for f in outputs}
+                for f in outputs:
+                    (dest / f).replace(pack / f)
+                (dest / "files.json").write_text(json.dumps(hashes))
+                (dest / "files.json").replace(receipt)
+    return pack, hashes
+
+
+def install_build(folder, cache, inputs, outputs, build, settings=None):
+    pack, hashes = build_pack(cache, inputs, outputs, build, settings)
+    for name in outputs:
+        copy_pinned(pack / name, folder / name, hashes[name])
+    return pack.name
+
+
+def prepare_neck_pose(master, archive):
+    from asset_paths import asset
+
+    locked = read(master / "posture_inputs.json")
+    episode = read(master / "episode.json")
+    settings = {key: episode[key] for key in ("fps", "duration", "render")}
+    inputs = [
+        master / "posture.py",
+        master / "posture_inputs.json",
+        KIT / "asset_paths.py",
+        KIT / "blender/kit.py",
+        KIT / "blender/kit_spine.py",
+        KIT / "blender/kit_astra.py",
+    ]
+    inputs.extend(
+        Path(asset(name))
+        for name in (
+            "astra_human/anchors.json",
+            "astra_human/human_final.blend",
+            "assets/studio_small_09_2k.exr",
+            "assets/mocap/Texting While Standing.fbx",
+            "assets/mocap/Looking Down.fbx",
+        )
+    )
+
+    def build(dest, log):
+        for name, sha in locked.items():
+            copy_pinned(archive / name, dest / name, sha)
+        (dest / "episode.json").write_text(json.dumps(settings))
+        subprocess.run(
+            [
+                KIT / "blender/launch.py",
+                "-b",
+                dest / "neck_solids.blend",
+                "--python-exit-code",
+                "1",
+                "-P",
+                master / "posture.py",
+            ],
+            cwd=dest,
+            env=dict(
+                os.environ, ANAT_KIT=str(KIT), BUILD_OUT="neck.blend", BEAT_VARIANT=""
+            ),
+            stdout=log,
+            stderr=subprocess.STDOUT,
+            check=True,
+        )
+
+    return build_pack(
+        cache_root(), inputs, ["neck.blend", "pose_dump.json", "scene_dump.json"], build, settings
+    )
+
+
+def prepare_cord(master, scenes):
+    def clip(dest, log):
+        source = dest / "inputs"
+        source.mkdir()
+        for name, (path, sha) in scenes.items():
+            copy_pinned(path, source / name, sha)
+        subprocess.run(
+            [
+                KIT / "blender/launch.py",
+                "-b",
+                "--factory-startup",
+                "--python-exit-code",
+                "1",
+                "-P",
+                master / "cord.py",
+                "--",
+                source,
+                dest,
+            ],
+            cwd=dest,
+            stdout=log,
+            stderr=subprocess.STDOUT,
+            check=True,
+        )
+
+    clip_inputs = [
+        master / "cord.py",
+        master / "assets.lock.json",
+        *(path for path, _ in scenes.values()),
+    ]
+    return build_pack(cache_root(), clip_inputs, list(scenes), clip)
+
+
+def prepare_markers(folder, master, clipped, archive, hashes):
+    cast = KIT / "astra_human/make_human.py"
+    root = Path(
+        os.environ.get(
+            "BP3D_ROOT",
+            "/Users/isaac/projects/verdict-kr/work/research/anatomy3d/bodyparts3d_4.0",
+        )
+    )
+    obj_dir = root / "obj/isa_BP3D_4.0_obj_99"
+    parts = {
+        p["file"] + ".obj": p["sha256"] for p in read(master / "markers.json").values()
+    }
+    provenance = "bp3d_provenance.json"
+    episode = read(master / "episode.json")
+    settings = {
+        "closing": episode["shots"][-2],
+        "marker_start": min(l["f0"] for l in episode["labels"] if l["kind"] in ("gap", "plumb")),
+    }
+
+    def build_skin(dest, log):
+        subprocess.run(
+            [
+                KIT / "blender/launch.py",
+                "-b", "--factory-startup", "--python-exit-code", "1",
+                "-P", master / "skin.py", "--", cast, dest,
+            ],
+            stdout=log,
+            stderr=subprocess.STDOUT,
+            check=True,
+        )
+
+    skin, _ = build_pack(
+        cache_root(), [cast, master / "skin.py"], ["skin.blend", "skin_groups.json"], build_skin
+    )
+
+    def build(dest, log):
+        copy_pinned(archive / provenance, dest / provenance, hashes[provenance])
+        (dest / "marker_settings.json").write_text(json.dumps(settings))
+        for filename, sha in parts.items():
+            copy_pinned(obj_dir / filename, dest / filename, sha)
+        subprocess.run(
+            [
+                KIT / "blender/launch.py",
+                "-b",
+                clipped,
+                "--python-exit-code",
+                "1",
+                "-P",
+                master / "markers.py",
+                "--",
+                dest,
+                dest,
+                dest / "marker_settings.json",
+                skin,
+            ],
+            env=dict(os.environ, ANAT_KIT=str(KIT)),
+            stdout=log,
+            stderr=subprocess.STDOUT,
+            check=True,
+        )
+
+    inputs = [
+        clipped,
+        master / "markers.py",
+        skin / "skin.blend",
+        skin / "skin_groups.json",
+        master / "markers.json",
+        master / "assets.lock.json",
+        KIT / "blender/kit.py",
+        *(obj_dir / f for f in parts),
+    ]
+    return install_build(
+        folder, cache_root(), inputs, ["neck.blend", provenance], build, settings
+    )
+
+
 def prepare_jaw(folder, cache):
     """Build the shared rig from the immutable recipe and install verified local copies."""
     import csv
-    import fcntl
-    import hashlib
-    import subprocess
     from asset_paths import asset
 
     master = TEMPLATES / "wisdom"
@@ -154,9 +377,6 @@ def prepare_jaw(folder, cache):
                 and name.endswith("tooth")
             ):
                 inputs.append(db / "obj/isa_BP3D_4.0_obj_99" / (file_id + ".obj"))
-    key = hashlib.sha256("".join(digest(p) for p in inputs).encode()).hexdigest()
-    pack = cache / "templates" / key
-    pack.mkdir(parents=True, exist_ok=True)
     files = [
         "jaw.blend",
         "jaw_person.blend",
@@ -165,43 +385,27 @@ def prepare_jaw(folder, cache):
         "scene_dump.json",
         "bp3d_provenance.json",
     ]
-    with (pack / "build.lock").open("a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
-        receipt = pack / "files.json"
-        hashes = read(receipt) if receipt.is_file() else {}
-        if not all(
-            (pack / f).is_file() and hashes.get(f) == digest(pack / f) for f in files
-        ):
-            with tempfile.TemporaryDirectory(dir=pack) as tmp:
-                dest = Path(tmp)
-                shutil.copyfile(master / "episode.json", dest / "episode.json")
-                with (pack / "build.log").open("w") as log:
-                    subprocess.run(
-                        [
-                            KIT / "blender/launch.py",
-                            "-b",
-                            "--factory-startup",
-                            "--python-exit-code",
-                            "1",
-                            "-P",
-                            master / "build.py",
-                        ],
-                        cwd=dest,
-                        env=dict(os.environ, ANAT_EPISODE=str(dest), ANAT_KIT=str(KIT)),
-                        stdout=log,
-                        stderr=subprocess.STDOUT,
-                        check=True,
-                    )
-                hashes = {f: digest(dest / f) for f in files}
-                for f in files:
-                    (dest / f).replace(pack / f)
-                (dest / "files.json").write_text(json.dumps(hashes))
-                (dest / "files.json").replace(receipt)
-        for f in files:
-            target = folder / f
-            if not target.is_file() or digest(target) != hashes[f]:
-                shutil.copyfile(pack / f, target)
-    return key
+
+    def build(dest, log):
+        shutil.copyfile(master / "episode.json", dest / "episode.json")
+        subprocess.run(
+            [
+                KIT / "blender/launch.py",
+                "-b",
+                "--factory-startup",
+                "--python-exit-code",
+                "1",
+                "-P",
+                master / "build.py",
+            ],
+            cwd=dest,
+            env=dict(os.environ, ANAT_EPISODE=str(dest), ANAT_KIT=str(KIT)),
+            stdout=log,
+            stderr=subprocess.STDOUT,
+            check=True,
+        )
+
+    return install_build(folder, cache, inputs, files, build)
 
 
 if __name__ == "__main__":

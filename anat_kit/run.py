@@ -198,6 +198,19 @@ def main():
         for folder in ("gates", "layout", "blender"):
             settings.extend(sorted((KIT / folder).glob("*.py")))
         settings.append(KIT / "gates/anchors/build.py")
+        if template == "neck_v3":
+            settings.append(KIT / "astra_human/make_human.py")
+            settings.extend(
+                TEMPLATES / template / file
+                for file in (
+                    "posture_inputs.json",
+                    "posture.py",
+                    "cord.py",
+                    "markers.py",
+                    "skin.py",
+                    "markers.json",
+                )
+            )
         return hashlib.sha256(
             (
                 stamp([*sources, script, scene, *settings])

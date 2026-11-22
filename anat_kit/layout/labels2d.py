@@ -13,8 +13,10 @@ def sstep(t): t = max(0.0, min(1.0, t)); return t * t * (3 - 2 * t)
 def scale_at(l, f):
     r = l.get('ramp', 20 if l['kind'] == 'load' else 14)
     ro = l.get('ramp_out', r)
-    remaining = 1 if l.get('hold_to_end') and l['f1'] == round(ep['duration']*ep['fps'])-1 else 1 - sstep((f - (l['f1'] - ro)) / ro)
-    return sstep((f - l['f0']) / r) * remaining
+    held_end = l.get('hold_to_end') and l['f1'] == round(ep['duration']*ep['fps'])-1
+    remaining = 1 if ro == 0 or held_end else 1 - sstep((f - (l['f1'] - ro)) / ro)
+    entering = 1 if r == 0 else sstep((f - l['f0']) / r)
+    return entering * remaining
 def pill(txt, sub, size, S):
     f1 = ImageFont.truetype(FONT, int(size * S)); f2 = ImageFont.truetype(FONT, int(size * 0.55 * S)); d0 = ImageDraw.Draw(Image.new('RGBA', (4, 4)))
     w1 = d0.textlength(txt, font=f1); w2 = d0.textlength(sub, font=f2) if sub else 0; w = int(max(w1, w2) + 44 * S); h = int((size * 1.45 + (size * 0.7 if sub else 0)) * S)

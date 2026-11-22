@@ -4,7 +4,7 @@ Start the episode clock at topic assignment. Sonnet authors the title, captions,
 
 ## Start a topic
 
-Use the production Python environment with its existing imaging, scientific and audio dependencies and the jsonschema package (4.18 or later). The Mac needs Blender with Cycles/Metal, ffmpeg, the authenticated Claude CLI, the installed DBCLS and Astra assets, and the local Sohee and Whisper models. ANAT_EPISODES points to the installed episode archive. The default is /Users/isaac/projects/verdict-kr/work/episodes. The neck_v3 geometry and measurements are pinned to the worked example by SHA-256. The wisdom template builds its lower arch from the registered DBCLS surfaces.
+Use the production Python environment with its existing imaging, scientific and audio dependencies and the jsonschema package (4.18 or later). The Mac needs Blender with Cycles/Metal, ffmpeg, the authenticated Claude CLI, the installed DBCLS and Astra assets, MPFB with the original character assets, and the local Sohee and Whisper models. ANAT_EPISODES points to the installed episode archive. The default is /Users/isaac/projects/verdict-kr/work/episodes. The neck template pins the v3 source geometry and two comparison cameras by SHA-256. For neighbours it drives the skin, handset and anatomical landmarks from the same standing-phone capture in the opening and payoff. It trims the displayed cord at T1 in all three scenes. It reconstructs the same actor’s skin beneath the shirt for the closing shoulder projection and keeps the original armature and blink. The wisdom template builds its lower arch from the registered DBCLS surfaces.
 
 ```sh
 export PY=/Users/isaac/projects/verdict-kr/work/.venv/bin/python
@@ -13,6 +13,8 @@ export PYTHONPATH="$PWD/.astra-work/kit-deps${PYTHONPATH:+:$PYTHONPATH}"
 "$PY" -c 'import jsonschema' || uv pip install --python "$PY" --target "$PWD/.astra-work/kit-deps" 'jsonschema>=4.18,<5'
 export ANAT_KIT="$(git rev-parse --show-toplevel)/anat_kit"
 export ANAT_FRAME_CACHE="$PWD/.astra-work/frame-cache"
+# Prime the shared template once before assigning a topic.
+"$PY" "$ANAT_KIT/episode_template.py" neck_v3 "$PWD/.astra-work/neck-prime" --prime
 "$PY" "$ANAT_KIT/solo.py" neck_v3 "$PWD/.astra-work/ear-position" '문자 입력 중 귀와 어깨는 어디에 보일까?'
 ```
 

@@ -279,7 +279,7 @@ def main():
         cost = 0.0
         try:
             r1, c1 = claude(prompt, SCHEMA, MAT); cost += c1
-            if not STILLS and cfg.get('confirm_p0'): r1, c2 = confirm_p0(r1, run_id); cost += c2
+            if not STILLS and '--single-audit' not in args and cfg.get('confirm_p0'): r1, c2 = confirm_p0(r1, run_id); cost += c2
             r1['inspection'] = {state: [codes[v] for v in r1['inspection'][state]] for state in DISPOSITIONS}
             r1['class_failures'] = review_failures(classes, r1['inspection'])
             r1['area_floor'] = rubric_final(r1['scores'])
@@ -328,12 +328,13 @@ def main():
         from close_review import attach, cached_audit
         try:
             if FAMILY == 'opus' and not HISTORICAL:
-                from anchored_review import score
+                from anchored_review import score, band_box
                 picture = score(Path(MP4),Path(OUT)/('axes_'+h0),MODEL)
                 res['anchored_picture'] = picture
                 res['legacy_calibrated'] = res['final']
                 res['final'] = picture['final']
-                res['p0'].extend(dict(p,source='anchored picture') for p in picture['p0'])
+                layout = json.loads((Path(E)/'episode.json').read_text())['layout']
+                res['p0'].extend(dict(p,box=band_box(p['box'],layout['band_y'],layout['band_h']),source='anchored picture') for p in picture['p0'])
                 res['_cost_usd'] += picture.get('cost_usd') or 0
                 res['pass'] = res['pass'] and res['final'] >= cfg['pass_final'] and not res['p0']
             close=cached_audit(Path(MP4),Path(OUT)/('close_'+h0),MODEL)

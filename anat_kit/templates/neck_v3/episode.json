@@ -4,8 +4,8 @@
   "duration": 30.8,
   "lufs": -13.9,
   "title": [
-    "휴대폰으로 문자 입력할 때,",
-    "목뼈 각도는 어떻게 달라질까?"
+    "문자를 쓸 때, 어느",
+    "목뼈 마디 각도가 달랐을까?"
   ],
   "brand": "Body Inside",
   "layout": {
@@ -33,7 +33,7 @@
       "action": "the illustrated neck and cervical curve come into view",
       "cap": [
         [
-          "목뼈는 원래 ",
+          "그림 속 목뼈의 ",
           [
             255,
             255,
@@ -73,7 +73,7 @@
       "t1": 10,
       "tag": "머리 하중",
       "camera": "pull_back",
-      "action": "flexion 15/30/60 deg with load labels",
+      "action": "flexion in the model, with a fixed-width arrow from the head to C7",
       "cap": [
         [
           "고개 숙일수록 ",
@@ -167,7 +167,7 @@
       "action": "same two-posture comparison continues; the study compared postures and did not examine long-term change",
       "cap": [
         [
-          "문자 입력 중 비교",
+          "그림으로 본 ",
           [
             255,
             255,
@@ -175,7 +175,7 @@
           ]
         ],
         [
-          " · ",
+          "두 자세의 ",
           [
             255,
             255,
@@ -183,7 +183,7 @@
           ]
         ],
         [
-          "장기 변화는 확인 안 됨",
+          "목뼈 마디",
           [
             255,
             184,
@@ -245,7 +245,7 @@
       "action": "straighten to neutral; ear over shoulder question",
       "cap": [
         [
-          "지금 내 ",
+          "그림 속 ",
           [
             255,
             255,
@@ -392,59 +392,16 @@
   "geometry_gates": {},
   "labels": [
     {
-      "id": "kg0",
-      "kind": "load",
+      "id": "load_direction",
+      "kind": "arrow_load",
       "anchor": "A_Head",
       "anchor2": "A_C7",
       "f0": 84,
-      "f1": 118,
-      "kg": 5,
+      "f1": 299,
+      "width_px": 18,
       "text": "",
-      "sub": "머리 무게",
       "size": 58,
       "claim": "L"
-    },
-    {
-      "id": "kg15",
-      "kind": "load",
-      "anchor": "A_Head",
-      "anchor2": "A_C7",
-      "f0": 104,
-      "f1": 299,
-      "kg": 12,
-      "text": "",
-      "sub": "고개 15°",
-      "size": 58,
-      "claim": "L",
-      "ramp_out": 9
-    },
-    {
-      "id": "kg30",
-      "kind": "load",
-      "anchor": "A_Head",
-      "anchor2": "A_C7",
-      "f0": 200,
-      "f1": 299,
-      "kg": 18,
-      "text": "",
-      "sub": "고개 30°",
-      "size": 58,
-      "claim": "L",
-      "ramp_out": 9
-    },
-    {
-      "id": "kg60",
-      "kind": "load",
-      "anchor": "A_Head",
-      "anchor2": "A_C7",
-      "f0": 260,
-      "f1": 299,
-      "kg": 27,
-      "text": "",
-      "sub": "고개 60°",
-      "size": 58,
-      "claim": "L",
-      "ramp_out": 9
     },
     {
       "id": "plumb",
@@ -478,12 +435,12 @@
       "id": "lblA",
       "kind": "note",
       "f0": 332,
-      "f1": 554,
+      "f1": 545,
       "dx": 130,
       "dy": 30,
       "size": 56,
       "text": "중립 자세",
-      "ramp_out": 16,
+      "ramp_out": 0,
       "ramp": 4,
       "claim": "X"
     },
@@ -491,39 +448,39 @@
       "id": "lblB",
       "kind": "note",
       "f0": 332,
-      "f1": 554,
+      "f1": 545,
       "dx": 620,
       "dy": 30,
       "size": 56,
       "text": "문자 입력 자세",
-      "ramp_out": 16,
+      "ramp_out": 0,
       "ramp": 4,
       "claim": "X"
     },
     {
       "id": "lblA2",
       "kind": "note",
-      "f0": 538,
+      "f0": 546,
       "f1": 722,
       "dx": 130,
       "dy": 30,
       "size": 56,
       "text": "중립 자세",
       "ramp_out": 8,
-      "ramp": 16,
+      "ramp": 0,
       "claim": "X"
     },
     {
       "id": "lblB2",
       "kind": "note",
-      "f0": 538,
+      "f0": 546,
       "f1": 722,
       "dx": 620,
       "dy": 30,
       "size": 56,
       "text": "문자 입력 자세",
       "ramp_out": 8,
-      "ramp": 16,
+      "ramp": 0,
       "claim": "X"
     }
   ],
@@ -728,7 +685,7 @@
   "narration": [
     {
       "beat": 0,
-      "text": "목뼈는 원래 앞으로 살짝 휜 C자예요.",
+      "text": "모형의 목뼈는 앞으로 살짝 휜 C자예요.",
       "claim": "N"
     },
     {
@@ -738,12 +695,12 @@
     },
     {
       "beat": 2,
-      "text": "건강한 성인의 엑스레이에서, 서서 문자를 입력할 때 일부 목뼈 마디 각도가 평소 자세와 달랐어요.",
+      "text": "건강한 이삼십 대 성인이 서서 문자를 쓸 때, 표시된 목뼈 마디 각도가 중립 자세와 달랐어요.",
       "claim": "X"
     },
     {
       "beat": 3,
-      "text": "이 연구는 문자 입력 중의 자세를 비교했어요. 장기적인 변화는 확인하지 않았어요.",
+      "text": "이 그림은 서서 찍은 엑스레이 비교를 옮긴 거예요. 장기 변화는 살피지 않았어요.",
       "claim": "X"
     },
     {
@@ -753,7 +710,7 @@
     },
     {
       "beat": 5,
-      "text": "지금 내 귀는 어깨 위에 있나요?",
+      "text": "그림 속 귀는 어깨 위에 있나요?",
       "claim": "N"
     }
   ],

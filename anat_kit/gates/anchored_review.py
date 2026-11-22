@@ -49,13 +49,27 @@ SCHEMA = {
                         "type": "array",
                         "minItems": 4,
                         "maxItems": 4,
-                        "items": {"type": "number"},
+                        "description": "Normalized x0, y0, x1, y1 within the candidate sequence crop, measured from its top-left.",
+                        "items": {"type": "number", "minimum": 0, "maximum": 1},
                     },
                 },
             },
         },
     },
 }
+
+
+def band_box(box, band_y, band_h):
+    """Map a normalized sequence-crop box to the native before/after verification band."""
+    x0, y0, x1, y1 = box
+    if not (0 <= x0 < x1 <= 1 and 0 <= y0 < y1 <= 1):
+        raise ValueError(f"invalid sequence-crop box: {box}")
+    top, bottom = round(0.24 * 1920), round(0.72 * 1920)
+    left = math.floor(x0 * 1080)
+    right = math.ceil(x1 * 1080)
+    y0 = max(0, min(band_h - 1, math.floor(top + y0 * (bottom - top) - band_y)))
+    y1 = max(y0 + 1, min(band_h, math.ceil(top + y1 * (bottom - top) - band_y)))
+    return [left, y0, right, y1]
 
 
 def pages(movie, out):
