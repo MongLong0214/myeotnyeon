@@ -1,6 +1,7 @@
 """Time a template-only Sonnet build with the production preflight and movie gates."""
 
 import argparse
+import copy
 import json
 import os
 import signal
@@ -10,6 +11,9 @@ import time
 from pathlib import Path
 
 from episode_template import KIT, NAMES, initialize, read, validate
+
+sys.path.insert(0, str(KIT / "gates"))
+from media_checks import on_screen_wording
 
 STRING = {"type": "string", "minLength": 1}
 PATCH = {
@@ -35,8 +39,8 @@ PATCH = {
                 "properties": {
                     "label": STRING,
                     "text": STRING,
-                    "dx": {"type": "integer"},
-                    "dy": {"type": "integer"},
+                    "dx": {"type": "integer", "minimum": -1080, "maximum": 1080},
+                    "dy": {"type": "integer", "minimum": -1080, "maximum": 1080},
                 },
             },
         },
@@ -87,6 +91,22 @@ def feedback(folder, tag):
     return result
 
 
+def changed_windows(before, ep):
+    if before["title"] != ep["title"]:
+        return [[0, round(ep["duration"] * ep["fps"]) - 1]]
+    windows = [
+        [round(b["t0"] * ep["fps"]), round(b["t1"] * ep["fps"]) - 1]
+        for previous, b in zip(before["beats"], ep["beats"], strict=True)
+        if previous["cap"] != b["cap"]
+    ]
+    windows.extend(
+        [label["f0"], label["f1"]]
+        for old, label in zip(before["labels"], ep["labels"], strict=True)
+        if old != label
+    )
+    return sorted(map(list, {tuple(w) for w in windows}))
+
+
 def trial(folder, name, topic):
     start_unix = time.time()
     started = time.monotonic()
@@ -96,12 +116,13 @@ def trial(folder, name, topic):
     instructions = """You are the sole Korean anatomy episode author. Write the requested neighbouring topic on the supplied immutable shots.
 Write fresh Korean title, one short caption and one Sohee spoken line for each beat. Keep the subject of the frame and assigned source.
 Aim at 6.4 spoken syllables/sec, and match captions to visible evidence. You may change the wording or pixel offset of dental callouts while keeping their assigned claim and anatomical landmark.
+Use each caption to describe what the viewer sees. Read the callouts active during that beat and avoid repeating their text.
 For movie revisions, use repairs to classify each previous_items ID as fixed, partial, or not_fixed. Address all findings together. If a blocking defect requires changing frozen geometry or tools, explain exactly why and return blocked.
 Do not stop for a fix you can make with these fields. The controller performs the render, locked checks and Opus grading."""
     patch_schema = dict(
         PATCH,
         properties=dict(
-            PATCH["properties"],
+            copy.deepcopy(PATCH["properties"]),
             repairs={
                 "type": "array",
                 "items": {
@@ -114,6 +135,16 @@ Do not stop for a fix you can make with these fields. The controller performs th
                 },
             },
         ),
+    )
+    base = read(folder / "episode.json")
+    label_ids = [l["id"] for l in base["labels"] if l["kind"] == "callout"]
+    offsets = patch_schema["properties"]["offsets"]
+    if label_ids:
+        offsets["items"]["properties"]["label"] = {"enum": label_ids}
+    else:
+        offsets["maxItems"] = 0
+    patch_schema["properties"]["beats"].update(
+        minItems=len(base["beats"]), maxItems=len(base["beats"])
     )
     report = {
         "topic": topic,
@@ -241,6 +272,18 @@ Do not stop for a fix you can make with these fields. The controller performs th
                 label.update(dx=change["dx"], dy=change["dy"])
             validate(folder, ep)
             write(folder / "episode.json", ep)
+            ok, wording = on_screen_wording(ep)
+            if not ok:
+                previous["wording_to_revise_before_render"] = wording
+                history.append(
+                    dict(
+                        tag=f"copy{iteration:02}",
+                        wording=wording,
+                        elapsed_s=round(time.monotonic() - started, 1),
+                    )
+                )
+                save("revising wording")
+                continue
             pf = f"pf{iteration:02}"
             if not run(pf, ["--preflight"]):
                 previous = feedback(folder, pf)
@@ -250,13 +293,7 @@ Do not stop for a fix you can make with these fields. The controller performs th
             if number > 1:
                 prev = f"draft{number - 1:02}"
                 before = read(folder / (prev + "_episode.json"))
-                windows = [
-                    [int(b["t0"] * ep["fps"]), round(b["t1"] * ep["fps"]) - 1]
-                    for i, b in enumerate(ep["beats"])
-                    if ep["title"] != before["title"]
-                    or b != before["beats"][i]
-                    or ep["labels"] != before["labels"]
-                ]
+                windows = changed_windows(before, ep)
                 changes_file = folder / "changes.json"
                 changes = read(changes_file) if changes_file.is_file() else {}
                 changes[tag] = {"windows": windows}
