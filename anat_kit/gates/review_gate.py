@@ -130,6 +130,12 @@ SCHEMA = {"type": "object", "required": ["scores", "final", "p0", "p1", "not_che
     "final": {"type": "number"}, "p0": {"type": "array", "items": ITEM}, "p1": {"type": "array", "items": ITEM},
     "not_checked": {"type": "array", "items": {"type": "string"}}, "pass": {"type": "boolean"}}}
 
+FINAL_ANCHOR = FAMILY == "fable" and "--single-audit" in args
+if FINAL_ANCHOR:
+    from anchored_review import SCHEMA as PICTURE_SCHEMA
+    SCHEMA["required"].append("picture_axes")
+    SCHEMA["properties"]["picture_axes"] = PICTURE_SCHEMA["properties"]["axes"]
+
 def rubric_final(s):
     v = [float(s[k]) for k in AREAS]; return math.floor(((min(v) + sum(v) / len(v)) / 2) * 2) / 2
 
@@ -246,9 +252,8 @@ def main():
         if dst.resolve() != Path(path).resolve(): shutil.copyfile(path, dst)
         inputs.append(f'{dst.name} — {desc}')
     if STILLS and FAMILY == "opus" and not HISTORICAL:
-        from anchors.build import write_sheet
-        anchors = Path(KIT) / "gates/anchors"
-        for row in json.loads((anchors/"examples.json").read_text()):
+        from anchors.build import examples, write_sheet
+        for row in examples():
             write_sheet(row,Path(MAT)/row["sheet"])
             inputs.append(row["sheet"] + " — picture benchmark " + json.dumps(row["axes"],ensure_ascii=False) + row.get("scope",""))
     if not HISTORICAL:
@@ -258,6 +263,25 @@ def main():
     if ep:
         shutil.copyfile(ep,Path(MAT)/'shots.json'); inputs.append('shots.json')
     classes = checklist(historical=HISTORICAL)
+    if STILLS and not HISTORICAL:
+        import yaml
+        for row in yaml.safe_load((Path(KIT)/"defects.yaml").read_text()):
+            if row["id"] not in classes or not row.get("recurrence") or not row.get("evidence"):
+                continue
+            sample = Path(KIT)/"gates/fixtures"/row["evidence"]["file"]
+            if hashlib.sha256(sample.read_bytes()).hexdigest() != row["evidence"]["sha256"]:
+                raise ValueError("recurring defect fixture changed: " + str(sample))
+            name = "failure_" + row["id"] + ".png"
+            if sample.suffix in (".jpg", ".jpeg", ".png"):
+                with Image.open(sample) as im:
+                    im.save(Path(MAT)/name)
+            else:
+                preview = (["-lavfi", "showspectrumpic=s=640x320"] if sample.suffix == ".flac"
+                           else ["-vf", "thumbnail,scale=-2:480"])
+                subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", sample, *preview,
+                                "-frames:v", "1", Path(MAT)/name],check=True)
+            inputs.append(name + " — historical failure. Inspect today's stills for " + row["id"])
+            classes[row["id"]] += " Compare the cited failing example against the candidate before assigning a disposition."
     if not HISTORICAL:
         # Signed-off phone playback belongs to final confirmation. A still has
         # no sound, and an automated grader cannot perform a human listen.
@@ -273,6 +297,8 @@ def main():
     prompt = (Path(KIT)/'rubric.md').read_text() + '\n' + mode + '\nRead only these files in this directory:\n' + '\n'.join(inputs)
     prompt += '\nThe frame labels are source frame indices. Boxes are 1080-wide band pixels. Checklist (return the numeric IDs as strings):\n'
     prompt += '\n'.join(f"{code} {classes[key]}" for code,key in codes.items())
+    if FINAL_ANCHOR:
+        prompt += "\nFor future calibration, score the six additional picture_axes independently on the Fable scale with frame evidence."
     open(f'{MAT}/prompt.md', 'w').write(prompt)
     if DRY: print(prompt[:3000]); sys.exit(0)
     def grade_run(run_id):
@@ -299,6 +325,8 @@ def main():
     if h1 != h0: res['error'] = f'mp4 changed during review ({h0} -> {h1}); review is void'
     if ok and 'error' not in res:
         res['scores'] = {a: round(sum(r['scores'][a] for r in ok) / len(ok), 2) for a in AREAS}
+        if FINAL_ANCHOR:
+            res["picture_axes"] = ok[0]["picture_axes"]
         res['run_finals'] = [r['final'] for r in ok]
         res['raw_overall'] = sum(res['run_finals']) / len(ok)
         res['final'] = predict(res['raw_overall'], cfg.get('fable_scale',{}) if not STILLS else {},res['scores'])
@@ -350,6 +378,10 @@ def main():
     res['_seconds']=round(time.time()-t0)
     out = f'{OUT}/{TAG}_review_{FAMILY}.json'
     json.dump(res, open(out, 'w'), ensure_ascii=False, indent=1)
+    if not HISTORICAL and Path(OUT).resolve() == (Path(E)/'gates').resolve():
+        sys.path.insert(0, KIT)
+        from improvement_log import capture_run
+        capture_run(Path(E), TAG)
     print(json.dumps({k: res.get(k) for k in ['final', 'run_finals', 'threshold', 'pass', 'scores', 'error', '_cost_usd', '_seconds']}, ensure_ascii=False))
     print('p0:', len(res.get('p0', [])), 'p1:', len(res.get('p1', [])), '->', out)
     sys.exit(2 if 'error' in res else (0 if res['pass'] else 1))

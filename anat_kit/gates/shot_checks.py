@@ -38,6 +38,12 @@ def shots(ep):
     return rows
 
 
+def recurring_preflight():
+    from review_classes import REGISTRY
+    import yaml
+    return {r["id"] for r in yaml.safe_load(REGISTRY.read_text()) if r.get("recurrence")}
+
+
 def keyframes(ep):
     frames = {0, 3, 12, 15}
     for shot in shots(ep):

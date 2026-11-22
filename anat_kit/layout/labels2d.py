@@ -5,9 +5,11 @@ kinds: load    amber arrow from the anchor straight down, length ~ kg, pill "tex
        note    small pill at a fixed band position (dx,dy in band px from the top-left): source / disclaimer lines
 Scale in over 14 frames, out over 14 (no pops). Frames may be half resolution."""
 import sys, os, json, shutil
+sys.path.insert(0, os.path.dirname(__file__))
+from note_layers import note_layers
 from PIL import Image, ImageDraw, ImageFont
 E, raw, out = sys.argv[1:4]; os.makedirs(out, exist_ok=True)
-ep = json.load(open(E + '/episode.json')); L = ep.get('labels', []); _lp = json.load(open(E + '/label_pos.json')) if os.path.exists(E + '/label_pos.json') else {}; pos = {int(k): v for k, v in _lp.items() if not k.startswith('_')}; PLUMB = _lp.get('_plumb', {}); PDRAW = {}
+ep = json.load(open(E + '/episode.json')); L = note_layers(ep.get('labels', [])); _lp = json.load(open(E + '/label_pos.json')) if os.path.exists(E + '/label_pos.json') else {}; pos = {int(k): v for k, v in _lp.items() if not k.startswith('_')}; PLUMB = _lp.get('_plumb', {}); PDRAW = {}
 FONT = '/Users/isaac/projects/verdict-kr/work/branding/_src/public/fonts/Pretendard-Bold.otf'; AMBER = (255, 184, 28, 255)
 def sstep(t): t = max(0.0, min(1.0, t)); return t * t * (3 - 2 * t)
 def scale_at(l, f):
@@ -64,7 +66,11 @@ for fn in sorted(os.listdir(raw)):
             lay = bx.resize((max(1, int(bw * k)), max(1, int(bh * k))), Image.LANCZOS); pl.alpha_composite(lay, (int(sc_(l['dx'])), int(sc_(l['dy']) - lay.size[1] / 2 * 0 + (bh - lay.size[1]) / 2 - bh / 2)))
             continue
         if kind == 'note':
-            put(pl, pill(l['text'], l.get('sub'), l.get('size', 30), S), sc_(l['dx']) + 0, sc_(l['dy']), k); continue
+            layer = pill(l['text'], l.get('sub'), l.get('size', 30), S)
+            if l.get('fade_at_size'):
+                layer.putalpha(layer.getchannel('A').point(lambda a: round(a * k)))
+                k = 1
+            put(pl, layer, sc_(l['dx']), sc_(l['dy']), k); continue
         ax, ay = pos[f][l['anchor']][0] * W, pos[f][l['anchor']][1] * H
         if kind in ('load','arrow_load'):   # arrow from the skull centre of mass to the C7 anchor (the load path), thickness ~ kg; pill beside it
             import math as _m

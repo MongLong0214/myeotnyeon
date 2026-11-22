@@ -14,6 +14,7 @@ from pathlib import Path
 from jsonschema import Draft202012Validator
 
 from render_ranges import KIT, digest
+from label_style import versioned
 
 TEMPLATES = KIT / "templates"
 NAMES = ("neck_v3", "wisdom")
@@ -49,6 +50,8 @@ def validate(folder, ep):
         raise ValueError("new episodes require a registered neck_v3 or wisdom template")
     master = TEMPLATES / name
     base = read(master / "episode.json")
+    if "template_version" in ep:
+        versioned(base, ep["template_version"])
     if ep["id"] != folder.name:
         raise ValueError("episode id must match its directory")
     if frozen_view(ep) != frozen_view(base):
@@ -119,7 +122,7 @@ def initialize(folder, name):
     master = TEMPLATES / name
     for f in SIDECARS + ["episode.json"]:
         shutil.copyfile(master / f, folder / f)
-    ep = read(folder / "episode.json")
+    ep = versioned(read(folder / "episode.json"))
     ep["id"] = folder.name
     (folder / "episode.json").write_text(
         json.dumps(ep, ensure_ascii=False, indent=2) + "\n"

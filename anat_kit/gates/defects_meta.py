@@ -83,6 +83,9 @@ FIX['visibility_pop'] = flash_fixture
 FIX['cord_clipped'] = lambda d: shot_checks.cord_clipped(J(d+'/human_dump.json'))
 
 from pathlib import Path
+sys.path.insert(0, K + '/layout')
+from note_layers import stable_notes
+FIX['stable_notes'] = lambda d: stable_notes(J(d+'/episode.json'))[0]
 from tempfile import TemporaryDirectory
 from collections import Counter
 from review_classes import checklist, review_failures

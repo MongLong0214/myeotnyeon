@@ -198,6 +198,13 @@ def cmd_record(a):
     entry = dict(qid=stem, pkg=a.pkg, channel=a.channel, video_id=a.video, state=a.state,
                  date=at, publish_at=at, evidence=[a.evidence] if a.evidence else [],
                  recorded_at=dt.datetime.now(KST).isoformat(timespec='seconds'))
+    if a.channel == 'anatomy':
+        for folder in (ROOT / a.pkg, PKG / a.pkg):
+            spec = folder / 'episode.json'
+            if spec.is_file():
+                episode = load_json(spec, {})
+                entry.update({k: episode[k] for k in ('template','template_version','hook_type') if k in episode})
+                break
     exp = package_experiment(a.pkg)
     if exp:
         entry['experiment'] = exp

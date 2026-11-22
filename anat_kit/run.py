@@ -64,6 +64,12 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     for flag in ("preflight", "draft", "final", "final-fast"):
         mode.add_argument("--" + flag, dest="mode", action="store_const", const=flag)
+    mode.add_argument(
+        "--regression-from",
+        type=Path,
+        metavar="CERTIFIED_MOVIE",
+        help="recompose certified raw frames in a private episode and rerun final gates",
+    )
     parser.set_defaults(mode="draft")
     parser.add_argument("--from", dest="start", choices=STAGES, default="build")
     parser.add_argument("--prev")
@@ -72,6 +78,7 @@ def main():
         help="owner-confirmed passing draft tag for a high-resolution render",
     )
     args = parser.parse_args()
+    reference = args.regression_from.resolve() if args.regression_from else None
     E = args.episode.resolve()
     os.chdir(E)
     lock = (E / ".runner.lock").open("a")
@@ -85,6 +92,10 @@ def main():
         parser.error("invalid tag")
     gates = E / "gates"
     gates.mkdir(exist_ok=True)
+    from improvement_log import capture_run
+    import atexit
+
+    atexit.register(capture_run, E, tag)
     ep = read("episode.json")
     from episode_template import prepare, validate, TEMPLATES
     from render_ranges import render
@@ -93,7 +104,7 @@ def main():
     frames = shot_checks.keyframes(ep)
     n = round(ep["duration"] * ep["fps"])
     pre = args.mode == "preflight"
-    draft = args.mode == "draft"
+    draft = args.mode == "draft" and reference is None
     scene = E / ep.get("scene", "neck.blend")
     script = (
         TEMPLATES
@@ -218,7 +229,7 @@ def main():
             ).encode()
         ).hexdigest()
 
-    if not draft and not pre:
+    if not draft and not pre and reference is None:
         if not args.confirmed:
             parser.error("high resolution requires --confirmed PASSING_DRAFT_TAG")
         approved = read(gates / f"{args.confirmed}_submission.json")
@@ -285,7 +296,39 @@ def main():
             or assembly_data.get("movie_sha256") != stamp([movie])
         ):
             parser.error("the assembled movie or its inputs changed before review")
-    if pre or stage("render"):
+    if reference:
+        source = reference.parent
+        if source == E or args.start != "build":
+            parser.error(
+                "replay needs a fresh episode directory and the complete gate run"
+            )
+        certified = read(source / "gates" / (reference.stem + "_submission.json"))
+        audit = read(source / "gates/final_fable_audit.json")
+        renders = read(source / "gates" / (reference.stem + "_render.json"))
+        original = source / ("frames_" + reference.stem + "_raw")
+        if (
+            certified["pass"] is not True
+            or audit["pass"] is not True
+            or audit["tag"] != reference.stem
+            or renders["mode"] not in ("final", "final-fast")
+            or certified["signature"] != renders["signature"]
+            or not stamp([reference])
+            == certified["movie_sha256"]
+            == audit["movie_sha256"]
+            or stamp(sorted(original.glob("f_*.png"))) != renders["raw_sha256"]
+        ):
+            parser.error("certification or original render digest does not match")
+        raw.symlink_to(original)
+        save(
+            render_receipt,
+            dict(
+                mode="regression",
+                raw_sha256=renders["raw_sha256"],
+                signature=input_signature,
+                reference=certified["movie_sha256"],
+            ),
+        )
+    elif pre or stage("render"):
         if raw.exists() and any(raw.iterdir()):
             parser.error(f"use a new tag, existing raw frames in {raw}")
         from tempfile import TemporaryDirectory
@@ -419,6 +462,10 @@ def main():
                 media_checks.caption_reading_speed,
             )
         }
+        if "label-pops-at-handoff" in shot_checks.recurring_preflight():
+            from layout.note_layers import stable_notes
+
+            tests["stable_notes"] = stable_notes(ep)
         tests["opening_event"] = checks.opening_event(raw)
         tests["subject_size"] = checks.subject_size(
             raw, step=1, allow=ep.get("subject_size_allow", [])
@@ -476,7 +523,7 @@ def main():
                 + (
                     ["--draft"]
                     if draft
-                    else ["--audio-from", E / (args.confirmed + ".mp4")]
+                    else ["--audio-from", reference or E / (args.confirmed + ".mp4")]
                 )
             )
             save(
@@ -548,16 +595,18 @@ def main():
         review(["--draft"] if draft else [])
         if signature() != input_signature:
             errors.append("scene or episode inputs changed during review")
-        submission_path = gates / f"{tag}_submission.json"
+        submission_path = gates / (
+            tag + ("_regression.json" if reference else "_submission.json")
+        )
         submission = {
-            "pass": not errors and draft,
+            "pass": not errors and (draft or reference is not None),
             "opus_pass": not errors,
             "errors": errors,
             "signature": input_signature,
             "movie_sha256": stamp([movie]),
         }
         save(submission_path, submission)
-        if not draft and not errors:
+        if not draft and not reference and not errors:
             from final_audit import audit
 
             outcome = audit(E, tag)
@@ -566,6 +615,8 @@ def main():
                 errors.append("final Fable audit: " + outcome["status"])
             submission["pass"] = not errors
             save(submission_path, submission)
+    capture_run(E, tag)
+    atexit.unregister(capture_run)
     print(
         json.dumps(
             {"tag": tag, "errors": errors, "pass": not errors}, ensure_ascii=False

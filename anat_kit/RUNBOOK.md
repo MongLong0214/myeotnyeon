@@ -48,3 +48,16 @@ After a passing draft and explicit owner confirmation, save playback.json with l
 Use `episode_template.py wisdom NEW_FOLDER --prime` (or `neck_v3`) to prepare a shared template before topic assignment, using the same ANAT_FRAME_CACHE for production. The command records the preparation time, rendered ranges and noise result in prime.json. The final runner requests one independent Fable reading only after the confirmed full-resolution cut passes its other checks. gates/final_fable_audit.json binds the first outcome to the movie.
 
 For calibration, run gates/anchors/catalog.py ARCHIVE OUTPUT to index all 43 reports and recover their crops. gates/replay_anchors.py ARCHIVE OUTPUT grades the pre-existing held-out split, blinded to historical answers. Run gates/match_anchors.py OUTPUT BASE_EVIDENCE after the replay completes. BASE_EVIDENCE is the original digest-matched blind review directory from the earlier calibration. The post-score matcher checks the combined P0 list against each numbered historical finding.
+
+## Capture a finding and test a template fix
+
+The runner records review items and failed gates in `factory/findings.jsonl`. Paste an owner or CEO remark with `improve.py capture EPISODE SOURCE LOCATION SEVERITY "remark"`. Use a stable episode ID across drafts. Add `--media PATH` for the reviewed cut or still, `--audio` for a sound defect, and `--directive` for an instruction that must stay under human control.
+
+```sh
+"$PY" "$ANAT_KIT/improve.py" nightly
+"$PY" "$ANAT_KIT/promote.py" neck_v3 "$PWD/.astra-work/next-label-replay" --class-id label-pops-at-handoff
+```
+
+Use a new output directory for each promotion. Inspect its gates and the blind Opus vote in the promotion finding. A successful decision pins the new version on subsequent episodes. The two legacy masters use their original compositors. Wisdom draft 4 needs its frozen source bundle in `.astra-work/certified/081d063d4f03c28569d50d9b555e97db11be6301624ce3f4195bd2b03d1db0ef` or `ANAT_WISDOM_CERTIFIED_INPUTS`. It contains the original scripts, scenes, sidecars, audio and numbered band frames. Every later certified final uses its own submission, audit and render receipts.
+
+Run `"$PY" "$ANAT_KIT/improve.py" install` to install this worktree’s LaunchAgent. Nightly runs restore missing fixture media from the local factory archive or extract the checksum-matched cut identified in the findings log. The installed `kr.verdict.anatomy-improve` LaunchAgent runs at 02:15 local time and writes `factory/IMPROVE_LOG.md`. It joins the anatomy channel's first two Pacific reporting days with published template and hook metadata. The channel's Studio collector can supply exact `first_48h` swipe-through, average view percentage and net subscriber conversion. Each value retains its source. A threshold edit requires the same reason in `thresholds.json` and the reason log, plus `_change.human_approved = true` and the recorder's `--human-approved` flag.
