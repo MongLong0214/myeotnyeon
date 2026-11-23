@@ -39,6 +39,14 @@ ease=ctx['ease']
 V=Vector
 
 
+def vary_roughness(tree,shader,noise,minimum,maximum):
+    bounds=tree.nodes.new('ShaderNodeMapRange')
+    bounds.inputs['To Min'].default_value=minimum
+    bounds.inputs['To Max'].default_value=maximum
+    tree.links.new(noise.outputs['Fac'],bounds.inputs['Value'])
+    tree.links.new(bounds.outputs[0],shader.inputs['Roughness'])
+
+
 def shade_tooth_neck():
     # Face-centre material assignment made the cervical transition follow
     # triangle edges. Grade the original enamel continuously in tooth space.
@@ -50,6 +58,12 @@ def shade_tooth_neck():
     node,link=tree.nodes.new,tree.links.new
     shader=next(n for n in tree.nodes if n.type=='BSDF_PRINCIPLED')
     coordinate=node('ShaderNodeTexCoord')
+    if spec.get('tissue_surface'):
+        grain=node('ShaderNodeTexNoise')
+        grain.inputs['Scale'].default_value=3.2
+        grain.inputs['Detail'].default_value=3
+        link(coordinate.outputs['Object'],grain.inputs['Vector'])
+        vary_roughness(tree,shader,grain,.22,.39)
     xyz=node('ShaderNodeSeparateXYZ')
     link(coordinate.outputs['Object'],xyz.inputs[0])
     zone=node('ShaderNodeMapRange')
@@ -110,6 +124,9 @@ def gingival_shader():
         for link in list(bs.inputs[key].links):
             tree.links.remove(link)
         bs.inputs[key].default_value=value
+    if spec.get('tissue_surface'):
+        vary_roughness(tree,bs,grain,.35,.55)
+        bs.inputs['Coat Weight'].default_value=.12
     return mat
 
 
