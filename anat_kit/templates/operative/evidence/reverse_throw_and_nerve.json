@@ -236,5 +236,20 @@
     "errors": [],
     "pass_stills": true,
     "frames": 1030
+  },
+  "assembly": {
+    "sha256": "becc0fa9a2be00cfe45e12b3fd474a734c431b56eeae24e8c1403d822e74503b",
+    "frames": 1030,
+    "rendered": 591,
+    "picture_ranges": 24,
+    "decoded": {
+      "lufs": -14.03,
+      "true_peak_dbtp": -1.88,
+      "audio_seam": 0.00046231289161369205,
+      "local_delta_p98": 0.005974820349365473,
+      "seam_ok": true,
+      "continuous": true,
+      "peak_ok": true
+    }
   }
 }

@@ -222,6 +222,12 @@ def seam_master(audio):
     taper=(.5+.5*np.cos(np.linspace(0,np.pi,span)))[:,None]
     pcm[:span]-=pcm[0].copy()*taper
     pcm[-span:]-=pcm[-1].copy()*taper[::-1]
+    # AAC's first and last transform windows have different neighbours. Round
+    # the slope of the shared crossing to keep the decoded boundary quiet.
+    shoulder=round(.006*RATE)
+    rise=(.5-.5*np.cos(np.linspace(0,np.pi,shoulder)))[:,None]
+    pcm[:shoulder]*=rise
+    pcm[-shoulder:]*=rise[::-1]
     output=audio.with_name(audio.stem+'_seam.wav')
     sf.write(output,pcm,RATE,subtype='PCM_24')
     proc=subprocess.run(['ffmpeg','-hide_banner','-nostats','-i',output,'-af',
@@ -283,7 +289,12 @@ def assemble(folder,tag,plan,shots,settings,audio):
     if video['r_frame_rate']!='30/1' or int(video['nb_frames'])!=frames or abs(float(aac['duration'])-frames/FPS)>.035:
         raise ValueError('Encoded clock or coverage changed')
     temp.replace(movie)
-    if previous.get('sha256')==digest(movie):
-        receipt=previous['ranges']
+    prior=previous.get('ranges') or []
+    # A sound-only remux keeps the edition's original plate counts when all
+    # encoded picture ranges are byte-identical.
+    if len(prior)==len(receipt) and all(
+            (a.get('shot'),a.get('frames'),a.get('range_sha256'))==(b['shot'],b['frames'],b['range_sha256'])
+            for a,b in zip(prior,receipt)):
+        receipt=prior
     save(ledger,dict(signature=signature,sha256=digest(movie),frames=frames,ranges=receipt))
     return movie
