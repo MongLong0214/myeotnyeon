@@ -266,5 +266,15 @@
     "loop_mean_rgb_delta": 1.3968055555555556,
     "lufs_i": -14.01,
     "true_peak_dbtp": -2.38
+  },
+  "independent_review": {
+    "movie_sha256": "68a503f36d198b370c6e69a284515405b9260d655042ac651fa39a51b254a650",
+    "model": "gpt-6.2-astra",
+    "verdict": "rootcanal_draft3_astra.json",
+    "verdict_sha256": "1315f28f5963824f4de5414ea592abbaa2065f46727236bb4b8bbc983d3a45ee",
+    "score": 8.0,
+    "p0": 9,
+    "p1": 9,
+    "seconds": 539
   }
 }
