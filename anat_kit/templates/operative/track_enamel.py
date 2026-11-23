@@ -22,7 +22,8 @@ runpy.run_path(str(Path(__file__).with_name(spec['scene_base'])),run_name='__mai
 scene=bpy.context.scene
 objects=bpy.data.objects
 crown=objects['Retrieved crown' if spec['shot']=='specimen' else 'Crown']
-if spec['shot']=='section' and spec['scene_base']=='section_channel.py':
+matched=spec['scene_base'] in ('tooth_continuity.py','cusp_view.py')
+if spec['shot']=='section' and (matched or spec['scene_base']=='section_channel.py'):
     crown=objects['ThirdMolar']
 count=spec['count']
 hidden=['Mandible','RimOut','RimRam','M2Septum','GumLayer','CanalPlug']
@@ -60,7 +61,8 @@ def enamel_hit(view,x,y):
         if obj==crown:
             mesh=crown.evaluated_get(graph).data
             mat=mesh.materials[mesh.polygons[face].material_index]
-            if mat and 'enamel' in mat.name.lower() and 'sectioned' not in mat.name.lower():
+            wanted='cusp enamel' if matched else 'enamel'
+            if mat and wanted in mat.name.lower() and 'sectioned' not in mat.name.lower():
                 return point
         return None
     return None
@@ -83,11 +85,16 @@ def project(view,local):
 
 
 candidates=[]
+xs=(.43,.53,.33,.63,.73)
+ys=(.47,.54,.40,.61)
+if spec['scene_base']=='cusp_view.py':
+    xs=tuple(i/100 for i in range(15,77,3))
+    ys=tuple(i/100 for i in range(34,64,3))
 for f in (count//2,count//4,3*count//4):
     view=pose(f)
     inv=crown.matrix_world.inverted()
-    for y in (.47,.54,.40,.61):
-        for x in (.43,.53,.33,.63,.73):
+    for y in ys:
+        for x in xs:
             hit=enamel_hit(view,x,y)
             if hit is None:continue
             local=inv@hit
@@ -114,7 +121,13 @@ coordinate=None
 if best:
     length,start,track,point=best
     coordinate=list(point)
+    # Choose the lane once for this physically tracked patch. Near the outside
+    # of the image, a per-frame clearance decision can flip a label mid-shot.
+    lane='right' if min(m['x'] for m in track)<100 else 'left'
     for i,marker in enumerate(track):
+        if matched:
+            marker=dict(marker,side=lane,fixed_side=True)
         markers[start+i]=dict(marker,opacity=round(min(1,(i+1)/4,(length-i)/4),3))
 (out/'track.json').write_text(json.dumps(dict(shot=spec['shot'],markers=markers,object=crown.name,
-    local_coordinate=coordinate,clearance_pixels=6),ensure_ascii=False))
+    local_coordinate=coordinate,clearance_pixels=6,
+    required_material='Registered cusp enamel on retrieved crown' if matched else 'enamel'),ensure_ascii=False))
