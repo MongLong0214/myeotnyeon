@@ -19,14 +19,18 @@ for row in source[spec['start'] - 1:spec['start'] - 1 + spec['count']]:
     frame = row['source_frame']
     scene.frame_set(math.floor(frame), subframe=frame % 1)
     rot = cam.matrix_world.to_quaternion()
-    side = rot @ Vector((1, 0, 0))
-    orbit = Quaternion((0, 0, 1), math.radians(-45)) @ Quaternion(side, math.radians(-22))
+    orbit = Quaternion((0, 0, 1), math.radians(-130))
     rotation = orbit @ rot
     location = pivot + orbit @ (cam.matrix_world.translation - pivot) + rotation @ Vector((-.0014, 0, 0))
     keys.append((frame, location, rotation))
 for marker in scene.timeline_markers:
     marker.camera = None
 scene.camera = cam
+# The nerve and its fine longitudinal fibres are exposed only in the archive's
+# cutaway. In an oral-surface view they belong behind the mandibular cortex.
+for obj in scene.objects:
+    if obj.name == 'Nerve2' or obj.name.startswith('Longitudinal fibres on canal contents'):
+        obj.visible_camera = False
 cam.animation_data_clear()
 for frame, location, rotation in keys:
     cam.location = location
