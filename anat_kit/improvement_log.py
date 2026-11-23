@@ -139,7 +139,7 @@ def capture_run(folder, tag):
                 )
         elif name.startswith("review_") and not data.get("error"):
             source = name.removeprefix("review_")
-            if source not in ("opus", "fable"):
+            if source not in ("opus", "fable", "astra"):
                 continue
             base.pop("media", None)
             reviewed = Path(data.get("_mp4") or movie)
