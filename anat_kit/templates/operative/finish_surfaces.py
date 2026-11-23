@@ -10,6 +10,26 @@ import bpy
 args=json.loads(Path(sys.argv[sys.argv.index('--')+1]).read_text())
 shot=args.get('catalog_shot',args['shot'])
 scene=bpy.context.scene
+support=None
+if shot in ('fracture','reflect','drill','suction','section','separate','elevate',
+            'divide_roots','deliver_first_root','deliver_root','irrigate'):
+    sys.path.insert(0,str(Path(__file__).resolve().parent))
+    from alveolar_support import fit_ridge, audit_ridge
+    support=fit_ridge()
+
+if shot in ('drill','suction','section','divide_roots'):
+    # The head and its six flutes share a carbide finish. This preserves the
+    # measured cutting envelope and prevents the dark flutes reading as wires.
+    cutter=bpy.data.materials.new('Brushed carbide cutting head')
+    cutter.use_nodes=True
+    shader=cutter.node_tree.nodes.get('Principled BSDF')
+    shader.inputs['Base Color'].default_value=(.48,.47,.43,1)
+    shader.inputs['Metallic'].default_value=.82
+    shader.inputs['Roughness'].default_value=.34
+    for obj in scene.objects:
+        if obj.name=='Round cutting bur' or obj.name.startswith('Cutting flute'):
+            obj.data.materials.clear()
+            obj.data.materials.append(cutter)
 
 if shot=='suture':
     margins=[o for o in scene.objects if o.type=='MESH' and o.data.shape_keys and
@@ -46,12 +66,16 @@ if shot in ('fracture','section','separate','elevate','divide_roots','deliver_fi
                 for link in list(socket.links):tree.links.remove(link)
                 socket.default_value=value
 
-runpy.run_path(str(Path(__file__).with_name('archive_scene.py')),run_name='__main__')
+base='cortical_window.py' if shot in ('reflect','drill','suction') else 'archive_scene.py'
+runpy.run_path(str(Path(__file__).with_name(base)),run_name='__main__')
 if args['mode']=='audit':
     path=Path(args['out'])/'geometry.json'
     data=json.loads(path.read_text())
     for row in data['frames']:
         row['can_reuse']=False
+    if support:
+        audit_ridge(data['frames'],json.loads(Path(args['audit']).read_text()),support)
+        data['adjacent_molar_support']='Shape key on the original alveolar bed registered to the direct DBCLS second molar'
     if shot=='suture':
         pose=json.loads(Path(args['audit']).read_text())['frames']
         for row in data['frames']:

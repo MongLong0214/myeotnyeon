@@ -443,6 +443,10 @@
       "window_edit": {
         "source_start": 251,
         "frames": 104
+      },
+      "finish_edit": {
+        "frames": 91,
+        "sfx": [[728347, 0.01, 0.34, 3.0], [680616, 0.22, 4.3, 1.45]]
       }
     },
     "suction": {
@@ -473,6 +477,11 @@
         "source_start": 355,
         "frames": 17,
         "caption": "고인 피|흡입"
+      },
+      "finish_edit": {
+        "source_start": 342,
+        "frames": 30,
+        "sfx": [[707321, 0, 3.39, 1.0]]
       }
     },
     "section": {

@@ -100,6 +100,8 @@ def run(root,case,stop_after_render=False):
     rows_by_stage=rows
     segments=timeline(case,rows)
     manifest=assets(case)
+    from evidence_packet import preflight_recipe
+    preflight_recipe(folder,case,rows,manifest)
     write_evidence(folder,case,rows,segments,manifest)
     from description_gate import check_description
     ok,description=check_description(folder/'description.txt',narrated=False)
@@ -108,17 +110,26 @@ def run(root,case,stop_after_render=False):
     audio=folder/'mix.wav'
     save(folder/'audio.json',mix_audio(audio,segments,LIB['steps']))
     settings={}
+    previous_cut=None
     for number in range(1,6):
         tag=f'draft{number}'
         shots=Shots(root/'cache',case,settings)
         update('preflight '+tag)
-        plan,proof=preflight(folder,tag,segments,shots,settings)
+        try:
+            plan,proof=preflight(folder,tag,segments,shots,settings)
+        except ValueError as exc:
+            proof=dict(tag=tag,errors=[str(exc)],pass_stills=False)
+            save(gates/(tag+'_preflight.json'),proof)
         if proof['errors']:
             from improvement_log import append, finding
             append([finding(case,'gate',error,'blocking',tag,str(gates/(tag+'_preflight.json')),
                         kind='template_ticket',owner='Astra') for error in proof['errors']])
-            update('blocked in still preflight')
-            return report
+            report.setdefault('held_preflights',{})[tag]=proof['errors']
+            if previous_cut is None:
+                update('blocked in still preflight')
+                return report
+            number,tag,plan,proof,settings,entry,certified=previous_cut
+            break
         update('rendering '+tag)
         movie=assemble(folder,tag,plan,shots,settings,audio)
         if stop_after_render:
@@ -156,6 +167,7 @@ def run(root,case,stop_after_render=False):
         else:
             report['drafts'].append(entry)
         update('compared '+tag)
+        previous_cut=(number,tag,plan,proof,settings,entry,certified)
         if new_settings==settings or number==5:
             break
         settings=new_settings

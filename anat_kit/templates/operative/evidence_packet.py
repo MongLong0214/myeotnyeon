@@ -1,7 +1,37 @@
 """Summarize the evaluated geometry used by the cut for its independent reviewer."""
 from pathlib import Path
 
-from recipe import DB, LIB, RECORDINGS, WISDOM, digest, read, save
+from recipe import DB, LIB, RECORDINGS, WISDOM, digest, options, read, save
+
+
+def recording_licences(ids):
+    source=WISDOM/'LICENCE_AUDIT.md'
+    if digest(source)!=LIB['archive']['LICENCE_AUDIT.md']:
+        raise ValueError('Original recording audit changed')
+    recording_rows=[]
+    for ident in sorted(set(map(str,ids))):
+        item=LIB['audio'][ident]
+        lines=[line for line in source.read_text().splitlines() if line.startswith('|')
+               and item['source'] in line.split('|')[1] and 'CC0' in line.split('|')[2]]
+        if len(lines)!=1 or item['licence']!='CC0-1.0' or digest(RECORDINGS/(ident+'.mp3'))!=item['sha256']:
+            raise ValueError('Unverified edition recording '+ident)
+        recording_rows.append(lines[0])
+    return recording_rows
+
+
+def preflight_recipe(folder,case,rows,manifest):
+    choices=options(case)
+    if len(rows)!=len(choices) or any(row not in stage for row,stage in zip(rows,choices)):
+        raise ValueError('Unregistered step, caption, target, thumbnail or clinical source')
+    claims=[]
+    for row in rows:
+        source=LIB['sources'][row['pmid']]
+        if not source['claim'] or source['url']!=f'https://pubmed.ncbi.nlm.nih.gov/{row["pmid"]}/':
+            raise ValueError('Missing scope or primary source for '+row['step'])
+        claims.append({'step':row['step'],'caption':row['caption'],**source})
+    licences=recording_licences(cue[0] for row in rows for cue in LIB['steps'][row['step']]['sfx'])
+    save(folder/'gates/recipe_preflight.json',dict(claims=claims,recorded_licences=licences,
+         inputs=manifest,author_sha256=digest(folder/'author.json')))
 
 
 def edition_sources(folder,tag):
@@ -9,18 +39,19 @@ def edition_sources(folder,tag):
     episode=read(folder/'episode.json')
     mix=read(folder/'audio.json')
     source=WISDOM/'LICENCE_AUDIT.md'
-    if digest(source)!=LIB['archive']['LICENCE_AUDIT.md']:
-        raise ValueError('Original recording audit changed')
-    recording_rows=[]
-    for ident in sorted({str(row['recording']) for row in mix['cues']}):
-        item=LIB['audio'][ident]
-        lines=[line for line in source.read_text().splitlines() if line.startswith('|')
-               and item['source'] in line.split('|')[1] and 'CC0' in line.split('|')[2]]
-        if len(lines)!=1 or item['licence']!='CC0-1.0' or digest(RECORDINGS/(ident+'.mp3'))!=item['sha256']:
-            raise ValueError('Unverified edition recording '+ident)
-        recording_rows.append(lines[0])
+    recording_rows=recording_licences(row['recording'] for row in mix['cues'])
     credits=read(folder/'assets.json')
     used=credits.get('attribution') or credits['derivations']
+    if 'proof' in credits:
+        archived=WISDOM/'SOURCES.md'
+        if digest(archived)!='f9161e35afda1e962cca30d79d7a3c2069377ffb8974153c57414b9d0abd98d4':
+            raise ValueError('The source edition of the surgery material credits changed')
+        names=('Periosteal elevator and cheek retractor','Mucosal colour and stippling',
+               'Tissue and cut hard surfaces','Steel and reflections','Clot')
+        listed=archived.read_text().splitlines()
+        for name in names:
+            row,=[line for line in listed if line.startswith('| '+name+' |')]
+            used+='\n'+row
     (folder/'LICENCE_AUDIT.md').write_text(
         'Licences for this edition\n\n'+used+'\nContinuous original Earshot score. '
         'https://github.com/Leonxlnx/earshot#licence\nThe following recorded cues appear in this mix. '
@@ -36,6 +67,7 @@ def edition_sources(folder,tag):
         for shot,_,_,caption,_ in episode['steps']:
             spec=(LIB['surgery_ranges']|LIB['surgery_root_insertions'])[shot]
             claims.append(dict(shot=shot,caption=caption,target=spec['target'],pmid=spec['pmid'],
+                          url=f'https://pubmed.ncbi.nlm.nih.gov/{spec["pmid"]}/',
                           scope='One illustrated sectioned, impacted mandibular third molar.'))
         jaw_ids=('FJ1257','FJ1254','FJ1256','FJ1253')
         directory=DB/'obj/isa_BP3D_4.0_obj_99'
