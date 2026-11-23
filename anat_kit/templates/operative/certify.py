@@ -61,6 +61,8 @@ def review_regions(segments,rinse=False,closure=False,trim=False,matched=False,c
         points.setdefault('suture',[]).extend((f,'Curved needle entering and emerging from the gum',[60,480,1000,1260])
                                                for f in (11,12,16,24,31,32,33,35,36))
         points.setdefault('suction',[]).extend((f,'Wet gingival cuff, cortical rim and bevel',[0,500,1079,1600]) for f in (8,16))
+        points['deliver_first_root']=[(f,'First root clears and the remaining root stays visible',[0,500,1079,1510])
+                                      for f in (36,56,66,71)]
         points['deliver_root']=[(f,'Last root clears the recessed bed',[0,550,1079,1510]) for f in (41,49,52)]
         points['specimen']=[(f,'Three specimen outlines at and after release',[0,455,1079,1520]) for f in (24,39,54)]
     cursor=0

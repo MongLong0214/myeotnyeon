@@ -1,0 +1,254 @@
+{
+  "deliver_first_root": {
+    "native_geometry_sha256": "049b27de3f9674673136e48def9705f9ffcc2029b2f12b0629cc6b40210565b0",
+    "working_region": {
+      "x_percent": [
+        12,
+        88,
+        4
+      ],
+      "y_percent": [
+        32,
+        71,
+        3
+      ],
+      "rays_per_pose": 280
+    },
+    "sampled_poses": 72,
+    "moving_root": "Superior root segment",
+    "floor_contact_poses": 72,
+    "floor_contacts": [],
+    "maximum_rays_obscured_by_handle": 44,
+    "last_eight_poses": [
+      {
+        "pose": 64,
+        "visible_tissue_or_tool": {
+          "Superior root segment": 0,
+          "Inferior root segment": 25,
+          "Irregular posterior socket floor": 0,
+          "Alveolar bed, cortical rim and contiguous vestibule": 140,
+          "FLIP socket • 1": 2,
+          "Straight elevator stem and grip": 6
+        }
+      },
+      {
+        "pose": 65,
+        "visible_tissue_or_tool": {
+          "Superior root segment": 0,
+          "Inferior root segment": 26,
+          "Irregular posterior socket floor": 0,
+          "Alveolar bed, cortical rim and contiguous vestibule": 138,
+          "FLIP socket • 1": 1,
+          "Straight elevator stem and grip": 8
+        }
+      },
+      {
+        "pose": 66,
+        "visible_tissue_or_tool": {
+          "Superior root segment": 0,
+          "Inferior root segment": 25,
+          "Irregular posterior socket floor": 0,
+          "Alveolar bed, cortical rim and contiguous vestibule": 134,
+          "FLIP socket • 1": 4,
+          "Straight elevator stem and grip": 11
+        }
+      },
+      {
+        "pose": 67,
+        "visible_tissue_or_tool": {
+          "Superior root segment": 0,
+          "Inferior root segment": 26,
+          "Irregular posterior socket floor": 0,
+          "Alveolar bed, cortical rim and contiguous vestibule": 131,
+          "FLIP socket • 1": 4,
+          "Straight elevator stem and grip": 17
+        }
+      },
+      {
+        "pose": 68,
+        "visible_tissue_or_tool": {
+          "Superior root segment": 0,
+          "Inferior root segment": 24,
+          "Irregular posterior socket floor": 0,
+          "Alveolar bed, cortical rim and contiguous vestibule": 127,
+          "FLIP socket • 1": 5,
+          "Straight elevator stem and grip": 25
+        }
+      },
+      {
+        "pose": 69,
+        "visible_tissue_or_tool": {
+          "Superior root segment": 0,
+          "Inferior root segment": 27,
+          "Irregular posterior socket floor": 0,
+          "Alveolar bed, cortical rim and contiguous vestibule": 124,
+          "FLIP socket • 1": 2,
+          "Straight elevator stem and grip": 35
+        }
+      },
+      {
+        "pose": 70,
+        "visible_tissue_or_tool": {
+          "Superior root segment": 0,
+          "Inferior root segment": 26,
+          "Irregular posterior socket floor": 0,
+          "Alveolar bed, cortical rim and contiguous vestibule": 117,
+          "FLIP socket • 1": 0,
+          "Straight elevator stem and grip": 44
+        }
+      },
+      {
+        "pose": 71,
+        "visible_tissue_or_tool": {
+          "Superior root segment": 0,
+          "Inferior root segment": 30,
+          "Irregular posterior socket floor": 0,
+          "Alveolar bed, cortical rim and contiguous vestibule": 120,
+          "FLIP socket • 1": 0,
+          "Straight elevator stem and grip": 43
+        }
+      }
+    ]
+  },
+  "deliver_root": {
+    "native_geometry_sha256": "ec3e9a47852311155e40f53d93b0be4352d21fce840e6a9f7e61ccde8b483fe8",
+    "working_region": {
+      "x_percent": [
+        12,
+        88,
+        4
+      ],
+      "y_percent": [
+        32,
+        71,
+        3
+      ],
+      "rays_per_pose": 280
+    },
+    "sampled_poses": 53,
+    "moving_root": "Inferior root segment",
+    "floor_contact_poses": 53,
+    "floor_contacts": [],
+    "maximum_rays_obscured_by_handle": 61,
+    "last_eight_poses": [
+      {
+        "pose": 45,
+        "visible_tissue_or_tool": {
+          "Superior root segment": 0,
+          "Inferior root segment": 30,
+          "Irregular posterior socket floor": 1,
+          "Alveolar bed, cortical rim and contiguous vestibule": 122,
+          "FLIP socket • 1": 3,
+          "Straight elevator stem and grip": 0
+        }
+      },
+      {
+        "pose": 46,
+        "visible_tissue_or_tool": {
+          "Superior root segment": 0,
+          "Inferior root segment": 26,
+          "Irregular posterior socket floor": 2,
+          "Alveolar bed, cortical rim and contiguous vestibule": 126,
+          "FLIP socket • 1": 5,
+          "Straight elevator stem and grip": 0
+        }
+      },
+      {
+        "pose": 47,
+        "visible_tissue_or_tool": {
+          "Superior root segment": 0,
+          "Inferior root segment": 21,
+          "Irregular posterior socket floor": 4,
+          "Alveolar bed, cortical rim and contiguous vestibule": 129,
+          "FLIP socket • 1": 4,
+          "Straight elevator stem and grip": 0
+        }
+      },
+      {
+        "pose": 48,
+        "visible_tissue_or_tool": {
+          "Superior root segment": 0,
+          "Inferior root segment": 18,
+          "Irregular posterior socket floor": 4,
+          "Alveolar bed, cortical rim and contiguous vestibule": 141,
+          "FLIP socket • 1": 6,
+          "Straight elevator stem and grip": 0
+        }
+      },
+      {
+        "pose": 49,
+        "visible_tissue_or_tool": {
+          "Superior root segment": 0,
+          "Inferior root segment": 12,
+          "Irregular posterior socket floor": 4,
+          "Alveolar bed, cortical rim and contiguous vestibule": 147,
+          "FLIP socket • 1": 6,
+          "Straight elevator stem and grip": 0
+        }
+      },
+      {
+        "pose": 50,
+        "visible_tissue_or_tool": {
+          "Superior root segment": 0,
+          "Inferior root segment": 5,
+          "Irregular posterior socket floor": 4,
+          "Alveolar bed, cortical rim and contiguous vestibule": 154,
+          "FLIP socket • 1": 6,
+          "Straight elevator stem and grip": 0
+        }
+      },
+      {
+        "pose": 51,
+        "visible_tissue_or_tool": {
+          "Superior root segment": 0,
+          "Inferior root segment": 0,
+          "Irregular posterior socket floor": 5,
+          "Alveolar bed, cortical rim and contiguous vestibule": 160,
+          "FLIP socket • 1": 6,
+          "Straight elevator stem and grip": 0
+        }
+      },
+      {
+        "pose": 52,
+        "visible_tissue_or_tool": {
+          "Superior root segment": 0,
+          "Inferior root segment": 0,
+          "Irregular posterior socket floor": 5,
+          "Alveolar bed, cortical rim and contiguous vestibule": 160,
+          "FLIP socket • 1": 6,
+          "Straight elevator stem and grip": 0
+        }
+      }
+    ]
+  },
+  "suture": {
+    "native_geometry_sha256": "db7713b36d76301a341d6deb8bcb60361db7b1b0bca84d3b5792a971ff29271b",
+    "needle_poses": 36,
+    "tip_contacts": {
+      "lingual": {
+        "submerged_poses": [
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18
+        ],
+        "minimum_signed_distance_mm": -0.47596
+      },
+      "buccal": {
+        "submerged_poses": [
+          33
+        ],
+        "minimum_signed_distance_mm": -0.2299
+      }
+    },
+    "traction_poses": 37,
+    "maximum_attachment_error_mm": 0.0,
+    "wound_gap_mm": [
+      0.62005,
+      0.15589
+    ]
+  }
+}

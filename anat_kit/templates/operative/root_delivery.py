@@ -23,7 +23,7 @@ def light_socket(floor, bed, liquid):
     light.light_linking.receiver_collection = receivers
 
 
-def settle_blood(scene, liquid):
+def settle_blood(scene, liquid, levels):
     for obj in scene.objects:
         if obj.name in ('Rising blood conforming to the socket wall','Nerve2') or obj.name.startswith('Longitudinal fibres on canal contents'):
             obj.visible_camera = obj.visible_shadow = False
@@ -31,7 +31,13 @@ def settle_blood(scene, liquid):
     for direction in ('INPUT','OUTPUT'):
         group.interface.new_socket(name='Geometry',in_out=direction,socket_type='NodeSocketGeometry')
     move = group.nodes.new('GeometryNodeSetPosition')
-    move.inputs['Offset'].default_value = liquid.matrix_world.inverted().to_3x3() @ Vector((0,0,-.0042))
+    offset=move.inputs['Offset']
+    local=liquid.matrix_world.inverted().to_3x3()
+    offset.default_value=local @ Vector((0,0,-.0042))
+    for frame,rise in levels:
+        # Removing the remaining root displaces less blood in the socket.
+        offset.default_value=local @ Vector((0,0,-.0042-.0015*rise))
+        offset.keyframe_insert('default_value',frame=frame)
     group.links.new(group.nodes.new('NodeGroupInput').outputs[0],move.inputs['Geometry'])
     group.links.new(move.outputs[0],group.nodes.new('NodeGroupOutput').inputs[0])
     liquid.modifiers.new('Preserve the animated meniscus inside the socket','NODES').node_group = group
@@ -54,15 +60,31 @@ def set_clock(scene, frame):
     scene.frame_set(math.floor(frame),subframe=frame%1)
 
 
-def frame_socket(scene, camera, moving, clocks):
+def frame_socket(scene, camera, moving, clocks, last):
     pivot = Vector((.0305,-.0351,1.531))
     poses = []
+    levels=[]
+    set_clock(scene,clocks[0])
+    seated=moving.matrix_world.translation.copy()
+    set_clock(scene,clocks[-1])
+    travel=(moving.matrix_world.translation-seated).length
+    if last and travel<.003:
+        raise ValueError('The last root must clear the socket before the reveal')
     for frame in clocks:
         set_clock(scene,frame)
         original = camera.matrix_world.to_quaternion()
         side = original @ Vector((1,0,0))
-        turn = Quaternion((0,0,1),math.radians(-52)) @ Quaternion(side,math.radians(-12))
+        # The first elevator withdraws across the negative-yaw sightline. Keep
+        # the original lateral approach until the retained root is exposed.
+        turn = (Quaternion((0,0,1),math.radians(-52)) @ Quaternion(side,math.radians(-12))
+                if last else Quaternion())
         eye = pivot + turn @ (camera.matrix_world.translation-pivot)
+        if last:
+            progress=min(1.,(moving.matrix_world.translation-seated).length/travel)
+            rise=progress*progress*(3-2*progress)
+            view=eye-pivot
+            eye=pivot+view.length*view.normalized().lerp(Vector((0,0,1)),.65*rise).normalized()
+            levels.append((frame,rise))
         aim = pivot.lerp(moving.matrix_world.translation,.04)
         base = turn @ original
         forward = base @ Vector((0,0,-1))
@@ -79,6 +101,7 @@ def frame_socket(scene, camera, moving, clocks):
         camera.keyframe_insert('location',frame=frame)
         camera.keyframe_insert('rotation_quaternion',frame=frame)
         camera.data.keyframe_insert('lens',frame=frame)
+    return levels
 
 
 def visible_socket(scene, camera):
@@ -110,21 +133,51 @@ def main():
     first = spec['catalog_shot']=='deliver_first_root'
     root = objects['Superior root segment' if first else 'Inferior root segment']
     camera = objects[spec['camera']]
-    frame_socket(scene,camera,root,clocks)
-    settle_blood(scene,objects['FLIP socket • 1'])
+    levels=frame_socket(scene,camera,root,clocks,last=not first)
+    settle_blood(scene,objects['FLIP socket • 1'],levels)
     runpy.run_path(str(Path(__file__).with_name('wound_surface.py')),run_name='__main__')
     if spec['mode']=='audit':
         path = Path(spec['out'])/'geometry.json'
         result = json.loads(path.read_text())
+        sys.path.insert(0,str(Path(__file__).resolve().parent))
+        from contact import MeshCache, measure, use_render_modifiers
+        floor=objects['Irregular posterior socket floor']
+        archive=json.loads(Path(spec['audit']).read_text())
+        tools=[objects[name] for name in archive['tools']]
+        roots=[objects[name] for name in ('Root','Superior root segment','Inferior root segment')]
+        use_render_modifiers([floor,*tools,*roots])
+        cache=MeshCache()
+        floor_contacts=[]
+        for row in result['frames']:
+            i=row['f']
+            set_clock(scene,clocks[i])
+            graph=bpy.context.evaluated_depsgraph_get()
+            substrate=cache.get(floor,graph,clocks[i])
+            active=[tools[j] for j in source[row['original']-1]['tools']]
+            for obj in [*active,*roots]:
+                if obj.hide_render:
+                    continue
+                depth,crossings=measure(cache.get(obj,graph,clocks[i]),substrate,sheet=True)
+                if depth>.2:
+                    raise ValueError(('Instrument or root crosses the exposed socket floor',obj.name,i,depth))
+                if crossings or depth:
+                    floor_contacts.append([i,obj.name,round(depth,6),crossings])
+                if depth:
+                    row['depths'].append([obj.name,floor.name,round(depth,6)])
         samples = {}
-        for i in sorted({0,len(clocks)//2,*range(len(clocks)-8,len(clocks))}):
+        for i in range(len(clocks)):
             set_clock(scene,clocks[i])
             samples[i] = visible_socket(scene,camera)
+            if samples[i].get('Straight elevator stem and grip',0)>140:
+                raise ValueError(('Elevator handle obscures the operative field',i,samples[i]))
         last = samples[len(clocks)-1]
         required = 'Inferior root segment' if first else 'Irregular posterior socket floor'
         if not last.get(required) or not last.get('Alveolar bed, cortical rim and contiguous vestibule'):
             raise ValueError(('Missing retained root or visible socket tissue at payoff',required,last))
-        result['delivery_view'] = dict(moving_root=root.name,projected_hits=samples)
+        if first and any(not samples[i].get(required) for i in range(len(clocks)-8,len(clocks))):
+            raise ValueError('The retained root must stay visible as the first elevator withdraws')
+        result['delivery_view'] = dict(moving_root=root.name,projected_hits=samples,
+            floor_contact_poses=len(result['frames']),floor_contacts=floor_contacts)
         path.write_text(json.dumps(result,ensure_ascii=False))
 
 
