@@ -385,6 +385,26 @@ class ArchiveShots:
             return out,len(missing)
 
 
+def specimen_thumbnail(folder):
+    """Use the three-piece reveal after the forceps leaves the gauze."""
+    offset=0
+    for shot in read(folder/'gates/surgery_assembly.json')['ranges']:
+        offset+=shot['frames']
+        if shot['shot']=='specimen':
+            frame=offset-min(4,shot['frames'])
+            break
+    else:
+        raise ValueError('The surgery cut is missing its specimen reveal')
+    target=folder/'thumbnail.jpg'
+    with tempfile.TemporaryDirectory(dir=folder) as work:
+        image=Path(work)/target.name
+        subprocess.run(['ffmpeg','-v','error','-i',folder/'surgery.mp4','-vf',f'select=eq(n\\,{frame})',
+                        '-frames:v','1','-q:v','2',image],check=True)
+        with Image.open(image) as decoded:
+            decoded.verify()
+        image.replace(target)
+
+
 def build(root,edition,cortical_window=False,finish_surfaces=False,section_detail=False,stills_only=False,ct_jaw=False,socket_wash=False,tracked_closure=False,wound_surfaces=False,trim_stitch=False,blend_cortex=False,swept_section=False,delivery=False,secured_knot=False,wet_detail=False,intact_mucosa=False,matched_surfaces=False,visible_pull=False,fixed_cortex=False,clinical_detail=False):
     folder=root/edition
     gates=folder/'gates'
@@ -401,6 +421,8 @@ def build(root,edition,cortical_window=False,finish_surfaces=False,section_detai
                 raise ValueError('Use a separate edition for the 1080 × 1920 master of this measured cut')
         if stills_only:
             return read(gates/'preflight.json')
+        if not (folder/'thumbnail.jpg').is_file():
+            specimen_thumbnail(folder)
         verdict=gates/'surgery_review_astra.json'
         if read(receipt).get('status')!='measured' or not verdict.is_file():
             audit_once(folder,'surgery')
@@ -511,6 +533,7 @@ def build(root,edition,cortical_window=False,finish_surfaces=False,section_detai
             plates,_=shots.load(shot,count,'render',[])
             render_plan.append((shot,start,end,caption,stage,count,plates,rows))
     movie=assemble(folder,'surgery',render_plan,shots,settings,audio)
+    specimen_thumbnail(folder)
     coverage=sum(s[2]-s[1] for s in segments)
     decoded=playback(movie,coverage)
     save(gates/'surgery_audio.json',dict(**read(folder/'audio.json'),**decoded))
