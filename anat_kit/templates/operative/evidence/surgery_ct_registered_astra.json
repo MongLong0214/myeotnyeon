@@ -1,0 +1,485 @@
+{
+ "runs": [
+  {
+   "scores": {
+    "anatomy": 8,
+    "cutaway": 7.5,
+    "motion": 8,
+    "labels": 9,
+    "hook": 8.5,
+    "facts": 9,
+    "audio": 8
+   },
+   "final": 8,
+   "p0": [
+    {
+     "frame": 665,
+     "what": "Irrigation hides the extraction socket. A glossy, opaque pink surface spans the opening, with angular edges against the socket wall. The cannula and ripple are visible, but the viewer loses sight of what is being rinsed. Fit the fluid to the cavity, preserve depth through the diluted fluid and show it draining. At f665 the stream, near rim and recessed socket bed should be distinguishable together, and the bed should remain readable at f690. Registry 33, 54, 58.",
+     "box": [
+      0,
+      505,
+      1079,
+      1505
+     ]
+    }
+   ],
+   "p1": [
+    {
+     "frame": 420,
+     "what": "The bur works at one end of an already conspicuous ivory line. When it withdraws, a round ochre face dominates the contact point. The subsequent split reads, but it is hard to see how the bur made the groove that guides it. Show a narrow groove lengthening behind the working end and give it visible depth when the bur clears. Compare f385 with f420, then check that the elevator enters that same groove at f429. Registry 47, 48, 56.",
+     "box": [
+      400,
+      655,
+      855,
+      1025
+     ]
+    },
+    {
+     "frame": 750,
+     "what": "As the stitch tightens, several stiff blue ends bunch at the near corner. The tissue edges beside the knot move too little to show what the stitch has brought together. Give the thread a traceable path through both margins and draw the local tissue bites together under tension. At f750 the viewer should be able to follow the stitch across the approximated edges even if the rest of the socket stays open.",
+     "box": [
+      100,
+      565,
+      1060,
+      1030
+     ]
+    },
+    {
+     "frame": 525,
+     "what": "Broad orange-red and cream stripes run along the first root and remain conspicuous on the tray. The long polished highlight makes the fragment look lacquered and obscures the difference between its outer surface and cut dentin. Break up the stain, reduce the exterior gloss and give the cut face a finer texture. Verify the same fragment during delivery at f555 and on gauze at f805. Registry 38, 40.",
+     "box": [
+      175,
+      757,
+      968,
+      1320
+     ]
+    },
+    {
+     "frame": 245,
+     "what": "The cortical cover has a straight flank, a blunt end and nearly uniform stippling. It reads as a separate block beside the enamel. Carry the outer contour into the surrounding alveolar wall and expose a fresh cut surface along the bur sweep. At f245 the viewer should be able to trace the cover back into the jaw and at f315 identify the edge the bur has removed. Registry 37.",
+     "box": [
+      300,
+      800,
+      815,
+      1660
+     ]
+    },
+    {
+     "frame": 304,
+     "what": "The view jumps closer during the same drilling action. In the new view the blurred handpiece takes much of the left side and the small bur–bone contact is soft at f315. Match the contact position across the cut and move the focal plane to the working tip. Check f303–305 for continuity and f315 for a sharp cutting edge. Registry 43, 45.",
+     "box": [
+      0,
+      470,
+      770,
+      1230
+     ]
+    },
+    {
+     "frame": 455,
+     "what": "The lower reflected gum margin forms a smooth red tube with an abrupt change in thickness. It competes with the edge of the elevated crown. Taper the margin into the attached tissue and vary its thickness along the fold. At f455 it should read as the edge of the flap throughout the lower arc. Registry 57.",
+     "box": [
+      0,
+      1015,
+      1079,
+      1530
+     ]
+    },
+    {
+     "frame": 346,
+     "what": "The suction recording starts at f329 and its ledger duration carries it to about f366. The suction shot ends at f345, and the sectioning drill cue begins at f347. Shorten the suction tail or keep its tip visible while it withdraws. Check f346–366 against the revised mix so the change of instrument has a distinct sound. Registry 25.",
+     "box": [
+      0,
+      548,
+      795,
+      1130
+     ]
+    }
+   ],
+   "not_checked": [
+    "Clinical source verification is limited to the packet. The claim ledger maps all 17 edit entries to PMIDs 36508551 or 33854724 and scopes them to one illustrated impacted lower third molar. The description says “이 사례에서는”. The captions describe the depicted maneuvers in sequence and make no general outcome or inevitability claim. The papers themselves were outside the packet.",
+    "Picture playback was assessed from the native stills, the full-frame sheets, the eight-sample-per-second strips and the luma record. Individual one-to-three-frame flashes and exact duplicate-frame cadence remain unverified. The still labelled f35 already shows the mandible, while the shot ledger and luma step place that cut at f36. The f756 bottom crop was inspected.",
+    "Audio was inspected by decoding the complete 48 kHz stereo MP3, measuring its signal and matching the cue ledger to visible actions. Direct listening and the terminal human phone approval remain open. The decode measured −14.3 LUFS, 3.3 LU range and −2.3 dB true peak. The programme receipt reports −2.02 dBTP, continuous music and a passing loop seam. Speech recognition returned punctuation only, consistent with the silent-caption edition. The opening snap, drill, root deliveries, rinse and tray cues fall within their corresponding actions. The suction overrun is reported above.",
+    "The description and source records credit the direct DBCLS 4.0 dental assets, Abdi's CT mandible, the adapted 3D-COSI instruments, surface materials, fonts, recorded cues and score. The three movie-linked receipts agree with the manifest hash. The CT locator is recorded for 39 frames, with illustrative registration errors of 2.52 mm median and 4.41 mm at the 90th percentile. The supplied edition copies of LICENCE_AUDIT.md and SOURCES_AUDIO.md have different hashes from the archive inputs named in assets.json. The original archives, meshes, stems and movie were outside the packet, so their hashes could not be independently reproduced. The current records support the stated credits and show no production use of Z-Anatomy.",
+    "The geometry receipt reports a maximum engaged gap of 0.010682 mm for cortical drilling and tray forceps gaps below 0.029 mm. Several other contact fields, including the scalpel-to-gingiva gap, are null. Those contacts were judged visually from the working tip and tissue response."
+   ],
+   "pass": false,
+   "picture_axes": {
+    "anatomy": {
+     "score": 8,
+     "evidence": "The posterior mandibular marker stays on bone at f60. At f455–649 the crown and two root pieces leave in order, with the adjacent tooth still in place. The same three pieces are identifiable at f805. The fluid surface at f665 obscures the socket anatomy."
+    },
+    "materials": {
+     "score": 7,
+     "evidence": "At f175 the blade, wet incision and stippled mucosa have distinct surfaces. The uniform cortical block at f245, striped root at f525 and opaque pink rinse at f665 bring the material score back to the EBS anchor."
+    },
+    "lighting": {
+     "score": 8.5,
+     "evidence": "At f455 a narrow highlight defines the lifted enamel against the dark socket while preserving cusp detail. At f805 the crown, stained roots and gauze remain distinct. At f665 the broad reflection on the rinse flattens the cavity."
+    },
+    "camera_motion": {
+     "score": 8,
+     "evidence": "The incision opens behind the blade at f120–175, and the crown and roots can be followed out of the field at f455–649. The abrupt closer view at f304 interrupts the bur sweep. The specimen shot at f767–815 gives the viewer time to count the pieces before the loop resumes."
+    },
+    "composition": {
+     "score": 8.5,
+     "evidence": "At f455 and f805 the 치관 leader ends on enamel despite the change of view. The full-height framing gives the extraction more room than the EBS reference band. At f315 the foreground handpiece takes space the working tip needs. My separate Fable-scale picture estimate is 8/10."
+    },
+    "hook": {
+     "score": 8.5,
+     "evidence": "At f0 the tool, labelled crown and fracture line are already visible. By f30 the crown has separated under the tool, giving the opening caption a physical payoff before the jaw locator. The round brown contact face makes the exact point of leverage less clear."
+    }
+   },
+   "inspection": {
+    "clear": [
+     "full-frame-bottom-unchecked",
+     "overlay-panel-render-artifact",
+     "graphic-lags-caption",
+     "label-placed-over-unrelated-structure",
+     "caption-overstates-evidence",
+     "credit-rights-provenance-paperwork",
+     "foreground-occluder-ramus-slab",
+     "lower-left-corner-blob",
+     "floating-detached-or-separated-mesh",
+     "tooth-asset-not-real-molar-mesh",
+     "clipped-whites-overexposure",
+     "low-contrast-colour-wash",
+     "leftover-geometry-in-socket-or-after-removal",
+     "scene-discontinuity-or-missing-context",
+     "incomplete-or-hollow-anatomy-parts",
+     "neighbour-anatomy-pose-or-shape-wrong",
+     "layout-copies-reference-template",
+     "licence-terms-undecided",
+     "asset-licence-or-origin-unverified",
+     "landmark-wrong-after-view-change"
+    ],
+    "absent": [
+     "lobe-reads-as-glossy-bead",
+     "material-reads-wrong-colour",
+     "white-fragments-and-rod-leftovers",
+     "ghost-mesh-panels-halo-neon-jagged",
+     "arc-fade-patch-and-contact-disc",
+     "ghost-mesh-wires-and-fans-materials",
+     "pose-step-at-caption-change",
+     "shoulder-bones-brighter-than-spine",
+     "lobe-pale-touch-soft",
+     "cord-stick-and-muscle-tip-through-fade",
+     "oval-beside-cerebellum-reads-as-ear",
+     "mouth-smear-loops-scratches-kink",
+     "bones-colour-and-disc-annulus",
+     "disc-beat-loops-nucleus-strokes-beads",
+     "hook-starts-small-held-pose",
+     "disc-annulus-and-tendon-ends",
+     "nucleus-protrudes-as-white-bead",
+     "sheet-or-shell-over-muscle",
+     "payoff-pose-implausible-and-pierced",
+     "gap-graphic-without-reference",
+     "transition-whips-through-figure",
+     "wording-stronger-than-source",
+     "model-figure-qualifier-late-or-small",
+     "subject-not-separated-from-background",
+     "pink-band-on-ramus",
+     "bur-overcuts-into-nerve",
+     "nerve-canal-shape-and-routing-wrong",
+     "ghost-fade-and-composite-seams-nerve-beat",
+     "callout-bracket-misplaced-or-illegible",
+     "shorts-ui-safe-zone-brand-block",
+     "skull-through-skin",
+     "degenerate-payoff-transition",
+     "payoff-marker-short-or-missing",
+     "camera-masks-straightening",
+     "load-arrow-no-visible-growth",
+     "muscle-picture-ends-before-narration",
+     "cord-rod-below-last-vertebra"
+    ],
+    "unseen": [
+     "single-frame-pop-or-flash",
+     "assembly-framerate-judder"
+    ],
+    "defects": [
+     "sfx-without-matching-visual-event",
+     "stray-geometry-specks-bars-lines",
+     "jaw-bone-missing-or-wrong-material",
+     "material-reads-as-clay-wax-plastic-concrete",
+     "tint-or-colour-cast-on-subject",
+     "focus-and-motion-blur-hides-subject",
+     "camera-move-snaps-no-ease",
+     "cut-trace-bur-chips-spray-unconvincing",
+     "kerf-gap-wrong-size-or-colour",
+     "socket-and-sectioned-bone-shape-wrong",
+     "seam-ring-artifacts-on-tooth-and-cut-face",
+     "gum-geometry-wrong",
+     "faceted-polygon-edges"
+    ]
+   },
+   "resolved_models": [
+    "gpt-6.2-astra"
+   ],
+   "class_failures": {
+    "single-frame-pop-or-flash": "unseen",
+    "assembly-framerate-judder": "unseen",
+    "sfx-without-matching-visual-event": "defects",
+    "stray-geometry-specks-bars-lines": "defects",
+    "jaw-bone-missing-or-wrong-material": "defects",
+    "material-reads-as-clay-wax-plastic-concrete": "defects",
+    "tint-or-colour-cast-on-subject": "defects",
+    "focus-and-motion-blur-hides-subject": "defects",
+    "camera-move-snaps-no-ease": "defects",
+    "cut-trace-bur-chips-spray-unconvincing": "defects",
+    "kerf-gap-wrong-size-or-colour": "defects",
+    "socket-and-sectioned-bone-shape-wrong": "defects",
+    "seam-ring-artifacts-on-tooth-and-cut-face": "defects",
+    "gum-geometry-wrong": "defects",
+    "faceted-polygon-edges": "defects"
+   },
+   "area_floor": 7.5
+  }
+ ],
+ "_model": "gpt-6.2-astra",
+ "_mp4": "/Users/isaac/worktrees/verdict-kr/anat-kit-pipeline/.astra-work/operative/surgery_ct_registered/surgery.mp4",
+ "_md5": "133c93e9535390f843ca5fe8232aa919",
+ "_seconds": 408,
+ "_cost_usd": null,
+ "scores": {
+  "anatomy": 8.0,
+  "cutaway": 7.5,
+  "motion": 8.0,
+  "labels": 9.0,
+  "hook": 8.5,
+  "facts": 9.0,
+  "audio": 8.0
+ },
+ "picture_axes": {
+  "anatomy": {
+   "score": 8,
+   "evidence": "The posterior mandibular marker stays on bone at f60. At f455–649 the crown and two root pieces leave in order, with the adjacent tooth still in place. The same three pieces are identifiable at f805. The fluid surface at f665 obscures the socket anatomy."
+  },
+  "materials": {
+   "score": 7,
+   "evidence": "At f175 the blade, wet incision and stippled mucosa have distinct surfaces. The uniform cortical block at f245, striped root at f525 and opaque pink rinse at f665 bring the material score back to the EBS anchor."
+  },
+  "lighting": {
+   "score": 8.5,
+   "evidence": "At f455 a narrow highlight defines the lifted enamel against the dark socket while preserving cusp detail. At f805 the crown, stained roots and gauze remain distinct. At f665 the broad reflection on the rinse flattens the cavity."
+  },
+  "camera_motion": {
+   "score": 8,
+   "evidence": "The incision opens behind the blade at f120–175, and the crown and roots can be followed out of the field at f455–649. The abrupt closer view at f304 interrupts the bur sweep. The specimen shot at f767–815 gives the viewer time to count the pieces before the loop resumes."
+  },
+  "composition": {
+   "score": 8.5,
+   "evidence": "At f455 and f805 the 치관 leader ends on enamel despite the change of view. The full-height framing gives the extraction more room than the EBS reference band. At f315 the foreground handpiece takes space the working tip needs. My separate Fable-scale picture estimate is 8/10."
+  },
+  "hook": {
+   "score": 8.5,
+   "evidence": "At f0 the tool, labelled crown and fracture line are already visible. By f30 the crown has separated under the tool, giving the opening caption a physical payoff before the jaw locator. The round brown contact face makes the exact point of leverage less clear."
+  }
+ },
+ "run_finals": [
+  8
+ ],
+ "raw_overall": 8.0,
+ "final": 8.0,
+ "p0": [
+  {
+   "frame": 665,
+   "what": "Irrigation hides the extraction socket. A glossy, opaque pink surface spans the opening, with angular edges against the socket wall. The cannula and ripple are visible, but the viewer loses sight of what is being rinsed. Fit the fluid to the cavity, preserve depth through the diluted fluid and show it draining. At f665 the stream, near rim and recessed socket bed should be distinguishable together, and the bed should remain readable at f690. Registry 33, 54, 58.",
+   "box": [
+    0,
+    505,
+    1079,
+    1505
+   ]
+  }
+ ],
+ "p1": [
+  {
+   "frame": 420,
+   "what": "The bur works at one end of an already conspicuous ivory line. When it withdraws, a round ochre face dominates the contact point. The subsequent split reads, but it is hard to see how the bur made the groove that guides it. Show a narrow groove lengthening behind the working end and give it visible depth when the bur clears. Compare f385 with f420, then check that the elevator enters that same groove at f429. Registry 47, 48, 56.",
+   "box": [
+    400,
+    655,
+    855,
+    1025
+   ]
+  },
+  {
+   "frame": 750,
+   "what": "As the stitch tightens, several stiff blue ends bunch at the near corner. The tissue edges beside the knot move too little to show what the stitch has brought together. Give the thread a traceable path through both margins and draw the local tissue bites together under tension. At f750 the viewer should be able to follow the stitch across the approximated edges even if the rest of the socket stays open.",
+   "box": [
+    100,
+    565,
+    1060,
+    1030
+   ]
+  },
+  {
+   "frame": 525,
+   "what": "Broad orange-red and cream stripes run along the first root and remain conspicuous on the tray. The long polished highlight makes the fragment look lacquered and obscures the difference between its outer surface and cut dentin. Break up the stain, reduce the exterior gloss and give the cut face a finer texture. Verify the same fragment during delivery at f555 and on gauze at f805. Registry 38, 40.",
+   "box": [
+    175,
+    757,
+    968,
+    1320
+   ]
+  },
+  {
+   "frame": 245,
+   "what": "The cortical cover has a straight flank, a blunt end and nearly uniform stippling. It reads as a separate block beside the enamel. Carry the outer contour into the surrounding alveolar wall and expose a fresh cut surface along the bur sweep. At f245 the viewer should be able to trace the cover back into the jaw and at f315 identify the edge the bur has removed. Registry 37.",
+   "box": [
+    300,
+    800,
+    815,
+    1660
+   ]
+  },
+  {
+   "frame": 304,
+   "what": "The view jumps closer during the same drilling action. In the new view the blurred handpiece takes much of the left side and the small bur–bone contact is soft at f315. Match the contact position across the cut and move the focal plane to the working tip. Check f303–305 for continuity and f315 for a sharp cutting edge. Registry 43, 45.",
+   "box": [
+    0,
+    470,
+    770,
+    1230
+   ]
+  },
+  {
+   "frame": 455,
+   "what": "The lower reflected gum margin forms a smooth red tube with an abrupt change in thickness. It competes with the edge of the elevated crown. Taper the margin into the attached tissue and vary its thickness along the fold. At f455 it should read as the edge of the flap throughout the lower arc. Registry 57.",
+   "box": [
+    0,
+    1015,
+    1079,
+    1530
+   ]
+  },
+  {
+   "frame": 346,
+   "what": "The suction recording starts at f329 and its ledger duration carries it to about f366. The suction shot ends at f345, and the sectioning drill cue begins at f347. Shorten the suction tail or keep its tip visible while it withdraws. Check f346–366 against the revised mix so the change of instrument has a distinct sound. Registry 25.",
+   "box": [
+    0,
+    548,
+    795,
+    1130
+   ]
+  }
+ ],
+ "p0_rejected": [],
+ "threshold": 9.5,
+ "class_failures": {
+  "single-frame-pop-or-flash": "unseen",
+  "assembly-framerate-judder": "unseen",
+  "sfx-without-matching-visual-event": "defects",
+  "stray-geometry-specks-bars-lines": "defects",
+  "jaw-bone-missing-or-wrong-material": "defects",
+  "material-reads-as-clay-wax-plastic-concrete": "defects",
+  "tint-or-colour-cast-on-subject": "defects",
+  "focus-and-motion-blur-hides-subject": "defects",
+  "camera-move-snaps-no-ease": "defects",
+  "cut-trace-bur-chips-spray-unconvincing": "defects",
+  "kerf-gap-wrong-size-or-colour": "defects",
+  "socket-and-sectioned-bone-shape-wrong": "defects",
+  "seam-ring-artifacts-on-tooth-and-cut-face": "defects",
+  "gum-geometry-wrong": "defects",
+  "faceted-polygon-edges": "defects"
+ },
+ "findings": [
+  {
+   "priority": "p0",
+   "frame": 665,
+   "what": "Irrigation hides the extraction socket. A glossy, opaque pink surface spans the opening, with angular edges against the socket wall. The cannula and ripple are visible, but the viewer loses sight of what is being rinsed. Fit the fluid to the cavity, preserve depth through the diluted fluid and show it draining. At f665 the stream, near rim and recessed socket bed should be distinguishable together, and the bed should remain readable at f690. Registry 33, 54, 58.",
+   "box": [
+    0,
+    505,
+    1079,
+    1505
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 420,
+   "what": "The bur works at one end of an already conspicuous ivory line. When it withdraws, a round ochre face dominates the contact point. The subsequent split reads, but it is hard to see how the bur made the groove that guides it. Show a narrow groove lengthening behind the working end and give it visible depth when the bur clears. Compare f385 with f420, then check that the elevator enters that same groove at f429. Registry 47, 48, 56.",
+   "box": [
+    400,
+    655,
+    855,
+    1025
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 750,
+   "what": "As the stitch tightens, several stiff blue ends bunch at the near corner. The tissue edges beside the knot move too little to show what the stitch has brought together. Give the thread a traceable path through both margins and draw the local tissue bites together under tension. At f750 the viewer should be able to follow the stitch across the approximated edges even if the rest of the socket stays open.",
+   "box": [
+    100,
+    565,
+    1060,
+    1030
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 525,
+   "what": "Broad orange-red and cream stripes run along the first root and remain conspicuous on the tray. The long polished highlight makes the fragment look lacquered and obscures the difference between its outer surface and cut dentin. Break up the stain, reduce the exterior gloss and give the cut face a finer texture. Verify the same fragment during delivery at f555 and on gauze at f805. Registry 38, 40.",
+   "box": [
+    175,
+    757,
+    968,
+    1320
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 245,
+   "what": "The cortical cover has a straight flank, a blunt end and nearly uniform stippling. It reads as a separate block beside the enamel. Carry the outer contour into the surrounding alveolar wall and expose a fresh cut surface along the bur sweep. At f245 the viewer should be able to trace the cover back into the jaw and at f315 identify the edge the bur has removed. Registry 37.",
+   "box": [
+    300,
+    800,
+    815,
+    1660
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 304,
+   "what": "The view jumps closer during the same drilling action. In the new view the blurred handpiece takes much of the left side and the small bur–bone contact is soft at f315. Match the contact position across the cut and move the focal plane to the working tip. Check f303–305 for continuity and f315 for a sharp cutting edge. Registry 43, 45.",
+   "box": [
+    0,
+    470,
+    770,
+    1230
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 455,
+   "what": "The lower reflected gum margin forms a smooth red tube with an abrupt change in thickness. It competes with the edge of the elevated crown. Taper the margin into the attached tissue and vary its thickness along the fold. At f455 it should read as the edge of the flap throughout the lower arc. Registry 57.",
+   "box": [
+    0,
+    1015,
+    1079,
+    1530
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 346,
+   "what": "The suction recording starts at f329 and its ledger duration carries it to about f366. The suction shot ends at f345, and the sectioning drill cue begins at f347. Shorten the suction tail or keep its tip visible while it withdraws. Check f346–366 against the revised mix so the change of instrument has a distinct sound. Registry 25.",
+   "box": [
+    0,
+    548,
+    795,
+    1130
+   ]
+  }
+ ],
+ "not_checked": [
+  "Audio was inspected by decoding the complete 48 kHz stereo MP3, measuring its signal and matching the cue ledger to visible actions. Direct listening and the terminal human phone approval remain open. The decode measured −14.3 LUFS, 3.3 LU range and −2.3 dB true peak. The programme receipt reports −2.02 dBTP, continuous music and a passing loop seam. Speech recognition returned punctuation only, consistent with the silent-caption edition. The opening snap, drill, root deliveries, rinse and tray cues fall within their corresponding actions. The suction overrun is reported above.",
+  "Clinical source verification is limited to the packet. The claim ledger maps all 17 edit entries to PMIDs 36508551 or 33854724 and scopes them to one illustrated impacted lower third molar. The description says “이 사례에서는”. The captions describe the depicted maneuvers in sequence and make no general outcome or inevitability claim. The papers themselves were outside the packet.",
+  "Picture playback was assessed from the native stills, the full-frame sheets, the eight-sample-per-second strips and the luma record. Individual one-to-three-frame flashes and exact duplicate-frame cadence remain unverified. The still labelled f35 already shows the mandible, while the shot ledger and luma step place that cut at f36. The f756 bottom crop was inspected.",
+  "The description and source records credit the direct DBCLS 4.0 dental assets, Abdi's CT mandible, the adapted 3D-COSI instruments, surface materials, fonts, recorded cues and score. The three movie-linked receipts agree with the manifest hash. The CT locator is recorded for 39 frames, with illustrative registration errors of 2.52 mm median and 4.41 mm at the 90th percentile. The supplied edition copies of LICENCE_AUDIT.md and SOURCES_AUDIO.md have different hashes from the archive inputs named in assets.json. The original archives, meshes, stems and movie were outside the packet, so their hashes could not be independently reproduced. The current records support the stated credits and show no production use of Z-Anatomy.",
+  "The geometry receipt reports a maximum engaged gap of 0.010682 mm for cortical drilling and tray forceps gaps below 0.029 mm. Several other contact fields, including the scalpel-to-gingiva gap, are null. Those contacts were judged visually from the working tip and tissue response."
+ ],
+ "area_composite": 7.5,
+ "stage": "movie",
+ "pass": false
+}

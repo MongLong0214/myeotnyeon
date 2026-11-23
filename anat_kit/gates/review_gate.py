@@ -51,8 +51,12 @@ def probe(p):
                                    'stream=width,height,nb_read_packets,r_frame_rate', '-of', 'json', p], capture_output=True, text=True).stdout)['streams'][0]
     n, d = map(int, s['r_frame_rate'].split('/')); return s['width'], s['height'], int(s['nb_read_packets']), n / d
 
-def grab(t, out, vf=None):
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{t:.3f}', '-i', MP4, '-frames:v', '1'] + (['-vf', vf] if vf else []) + [out], check=True)
+def grab(frame, out, vf=None):
+    filters = [f"select='eq(n,{frame})'"]
+    if vf:
+        filters.append(vf)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', MP4, '-vf', ','.join(filters),
+                    '-fps_mode', 'vfr', '-frames:v', '1', out], check=True)
     return out
 
 def luma_profile():
@@ -94,15 +98,15 @@ def build_material():
         files.append((o, f'1 fps contact sheet, seconds {12*s}-{min(int(dur), 12*s+11)} (left to right, top row first; frame = second x {round(fps)})'))
     for i in range(12):
         t = (i + 0.5) * dur / 12; f = round(t * fps)
-        files.append((grab(t, f'{MAT}/still_f{f:04d}.png'), f'full frame {W}x{H}, frame {f}'))
+        files.append((grab(f, f'{MAT}/still_f{f:04d}.png'), f'full frame {W}x{H}, frame {f}'))
     yb = round(H * 1500 / 1920); f = round(dur * 0.9 * fps)
-    files.append((grab(dur * 0.9, f'{MAT}/bottom_f{f:04d}.png', f'crop={W}:{H - yb}:0:{yb}'), f'bottom of the full frame (y 1500-1920), frame {f}'))
+    files.append((grab(f, f'{MAT}/bottom_f{f:04d}.png', f'crop={W}:{H - yb}:0:{yb}'), f'bottom of the full frame (y 1500-1920), frame {f}'))
     it = f'{E}/items.json'   # reviewer-cited boxes from the previous round, cut from THIS mp4: claimed fixes are judged on these
     if not HISTORICAL and os.path.exists(it):
         by = (json.load(open(E + '/episode.json')).get('layout', {}) if os.path.exists(E + '/episode.json') else {}).get('band_y', 470); sx = W / 1080
         for k, item in enumerate(json.load(open(it))):
             x0, y0, x1, y1 = item['box']; f = item['frame']
-            o = grab(f / fps, f'{MAT}/item{k}_f{f:04d}.png', f'crop={int((x1-x0)*sx)}:{int((y1-y0)*sx)}:{int(x0*sx)}:{int((y0+by)*sx)},scale=iw*2:-1')
+            o = grab(f, f'{MAT}/item{k}_f{f:04d}.png', f'crop={int((x1-x0)*sx)}:{int((y1-y0)*sx)}:{int(x0*sx)}:{int((y0+by)*sx)},scale=iw*2:-1')
             files.append((o, f'reviewer crop "{item["id"]}" at frame {f}, band box {item["box"]}, enlarged 2x'))
     d = luma_profile(); runs, cur = [], []
     for i, v in enumerate(d):
@@ -116,6 +120,14 @@ def build_material():
             'near_still_runs_>=10_frames_(delta<0.25)': runs[:10],
             'per_second_mean_delta': [round(float(d[int(s*fps):int((s+1)*fps)].mean()), 2) for s in range(int(dur))],
             'loudness': loudness(), 'transcript_[start,end,text]': transcript()}
+    if '--operative' in args and MODEL == ASTRA and not HISTORICAL:
+        from checks import cadence_ok
+        from transients import scan
+        if len(d) != nf-1:
+            raise ValueError('Frame difference count does not match the movie')
+        ok, cadence = cadence_ok(d)
+        meas['per_frame_motion'] = dict(transitions=len(d), exact_luma_repeats=(np.flatnonzero(d==0)+1).tolist(),
+                                        cadence_pass=ok,cadence=cadence,localized_flashes=scan(MP4))
     json.dump(meas, open(f'{MAT}/measurements.json', 'w'), ensure_ascii=False, indent=1)
     ep = None
     if not HISTORICAL and os.path.exists(E + '/episode.json') and abs(json.load(open(E + '/episode.json')).get('duration', 0) - dur) < 0.2: ep = E + '/episode.json'
@@ -181,7 +193,7 @@ def confirm_p0(res, run_id):
         crops = []
         for g in ([f - 1, f, f + 1] if any(k in p['what'].lower() for k in ('pop', 'flash', 'strobe', 'single-frame', 'jump')) else [f]):
             g = max(0, min(nf - 1, g)); o = f'{MAT}/r{run_id}_p0_{n}_f{g:04d}.png'
-            crops.append(grab(g / fps, o, f'crop={x1-x0}:{y1-y0}:{x0}:{y0}'))
+            crops.append(grab(g, o, f'crop={x1-x0}:{y1-y0}:{x0}:{y0}'))
         items.append((n, p, crops))
     if not items: return res, 0
     txt = '\n'.join(f'{n}. frame {p["frame"]}: "{p["what"]}"\n   crops (native resolution, 1:1): {", ".join(c)}' for n, p, c in items)
@@ -320,10 +332,13 @@ def main():
                    'Check the clinically scoped captions and the visible instrument contact. '
                    'Report source, playback and provenance limits separately from the picture score.')
         if MODEL == ASTRA and not STILLS and '--calibrate-shipped' not in args:
+            shutil.copyfile(MP4, Path(MAT)/'programme.mp4')
             soundtrack = Path(MAT)/'soundtrack.mp3'
             subprocess.run(['ffmpeg','-v','error','-y','-i',MP4,'-map','0:a:0','-vn','-ac','2',
                             '-codec:a','libmp3lame','-q:a','2',str(soundtrack)],check=True)
-            prompt += ('\nThe complete stereo programme is in soundtrack.mp3. Inspect or listen '
+            prompt += ('\nThe complete audiovisual cut is programme.mp4. Extract exact consecutive frames '
+                       'by decoded index when checking flashes or contact. Measurements include an all-frame '
+                       'cadence and localized-flash scan. The complete stereo programme is in soundtrack.mp3. Inspect or listen '
                        'with available audio tools. Match recorded cues against the motion strips and '
                        'the cue frame ledger in audio_checks.json. Distinguish direct listening from '
                        'signal measurements. The terminal human phone check is a separate approval.')

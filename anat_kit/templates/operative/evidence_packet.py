@@ -116,7 +116,8 @@ def contact_receipt(folder,tag):
         paths=[Path(path) for path in read(gates/(draft+'_preflight.json'))['geometry']]
     shots=[]
     for path in dict.fromkeys(paths):
-        rows=read(path)['frames']
+        geometry=read(path)
+        rows=geometry['frames']
         audit=read(path.with_name('audit.json'))
         shot=audit.get('catalog_shot',audit['shot'])
         depths=[hit[-1] for row in rows for hit in row['depths']]
@@ -130,6 +131,12 @@ def contact_receipt(folder,tag):
                      maximum_forceps_tooth_gap_mm=max(jaws,default=None),
                      visible_enamel_leader_poses=sum(row['leader'] is not None for row in rows),
                      geometry_sha256=digest(path)))
+        if 'irrigation' in geometry:
+            rinse=geometry['irrigation']
+            shots[-1]['irrigation']=dict(liquid=rinse['liquid'],bed=rinse['bed'],
+                overlay_removed=rinse['overlay_removed'],
+                first_and_last_surface_elevation_mm=[rinse['surface_elevation_mm'][i] for i in (0,-1)],
+                exposed_bed_and_fluid_poses=sum(bool(r['bed'] and r['liquid']) for r in rinse['visible_samples']))
     ledger=read(gates/(tag+'_assembly.json'))
     if sum(s['poses'] for s in shots)!=ledger['frames'] or digest(folder/(tag+'.mp4'))!=ledger['sha256']:
         raise ValueError('Geometry evidence does not match the assembled cut')

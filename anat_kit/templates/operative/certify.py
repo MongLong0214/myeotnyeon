@@ -40,11 +40,12 @@ def audited_range(folder,count):
 class ArchiveShots:
     size=(360,640)
 
-    def __init__(self,root,cortical_window=False,finish_surfaces=False,section_detail=False,ct_jaw=False):
+    def __init__(self,root,cortical_window=False,finish_surfaces=False,section_detail=False,ct_jaw=False,socket_wash=False):
         self.root=root
         self.cortical_window=cortical_window
         self.finish_surfaces=finish_surfaces
         self.section_detail=section_detail
+        self.socket_wash=socket_wash
         self.cut=CUT.copy()
         if ct_jaw:
             from prepare_mandible import ensure_registered
@@ -117,6 +118,10 @@ class ArchiveShots:
         if shot=='locate_jaw':
             script=HERE/'ct_location.py'
             identity=[shot,self.cut[shot][:3],self.inputs,digest(script),LIB['ct_mandible']]
+        scene_base=script.name
+        if shot=='irrigate' and self.socket_wash:
+            script=HERE/'socket_irrigation.py'
+            identity.extend((scene_base,digest(script)))
         key=hashlib.sha256(json.dumps(identity,sort_keys=True).encode()).hexdigest()
         out=self.root/key
         out.mkdir(exist_ok=True)
@@ -148,6 +153,8 @@ class ArchiveShots:
                 source_shot='deliver_root' if shot in LIB['surgery_root_insertions'] else shot
                 spec=dict(shot=source_shot,catalog_shot=shot,start=start,out=str(out),audit=str(self.audit),
                           camera='Macro '+camera,frames=missing,mode=mode)
+                if script.name=='socket_irrigation.py':
+                    spec['scene_base']=scene_base
                 save(out/(mode+'.json'),spec)
                 with tempfile.TemporaryDirectory(dir=out) as temp:
                     destination=Path(temp) if mode=='audit' else out
@@ -180,14 +187,20 @@ class ArchiveShots:
             return out,len(missing)
 
 
-def build(root,edition,cortical_window=False,finish_surfaces=False,section_detail=False,stills_only=False,ct_jaw=False):
+def build(root,edition,cortical_window=False,finish_surfaces=False,section_detail=False,stills_only=False,ct_jaw=False,socket_wash=False):
     folder=root/edition
     gates=folder/'gates'
     gates.mkdir(parents=True,exist_ok=True)
     shots=ArchiveShots(root/'cache',cortical_window or finish_surfaces or section_detail or ct_jaw,
-                       finish_surfaces or section_detail,section_detail,ct_jaw)
+                       finish_surfaces or section_detail,section_detail,ct_jaw,socket_wash)
     assets('crown_lengthening')
     specs={k:dict(frames=v[1],sfx=v[-1]) for k,v in shots.cut.items()}
+    if socket_wash:
+        # The recording ends with its visible aspirator. Keep the original picture cache.
+        suction=specs['suction']
+        frames=suction['frames']
+        suction['sfx']=[[ident,phase,offset,min(duration,(frames-round(phase*(frames-1)))/30)]
+                        for ident,phase,offset,duration in suction['sfx']]
     for v in specs.values():
         for i,*_ in v['sfx']:
             if digest(RECORDINGS/f'{i}.mp3')!=LIB['audio'][str(i)]['sha256']:
@@ -271,7 +284,8 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--work',type=Path,default=Path('.astra-work/operative'))
     parser.add_argument('--edition',default='surgery_ct_registered')
-    parser.add_argument('--ct-jaw',action='store_true',help='Include the registered G21 mandibular cutaway')
+    parser.add_argument('--ct-jaw',action='store_true',help='Include the isolated G21 mandibular locator')
+    parser.add_argument('--socket-wash',action='store_true',help='Show the simulated irrigation inside the exposed socket')
     parser.add_argument('--cortical-window',action='store_true',
                         help='Use the socket-fitted, progressively milled cortex and reframed delivery')
     parser.add_argument('--finish-surfaces',action='store_true',
@@ -283,7 +297,7 @@ if __name__=='__main__':
     root=args.work.resolve()
     result=build(root,args.edition,args.cortical_window or args.finish_surfaces or args.section_detail,
                  args.finish_surfaces or args.section_detail,args.section_detail,args.stills_only,
-                 args.ct_jaw or args.edition=='surgery_ct_registered')
+                 args.ct_jaw or args.edition=='surgery_ct_registered',args.socket_wash)
     if args.stills_only:
         print(result)
         sys.exit(0)
