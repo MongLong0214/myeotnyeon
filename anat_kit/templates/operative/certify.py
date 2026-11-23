@@ -38,7 +38,7 @@ def audited_range(folder,count):
         return False
 
 
-def review_regions(segments,rinse=False,closure=False,trim=False,matched=False):
+def review_regions(segments,rinse=False,closure=False,trim=False,matched=False,clinical_detail=False):
     # Use local poses so a longer preceding take shifts the crop with the edit.
     points={}
     if rinse:
@@ -57,6 +57,12 @@ def review_regions(segments,rinse=False,closure=False,trim=False,matched=False):
         points['elevate']=[(f,'Crown leaving the retained roots',[0,416,1079,1340]) for f in (20,35)]
         points['suction']=[(f,'Suction inlet and retiring bur',[0,384,1079,1320]) for f in (0,1,11,18)]
         points['suture'].extend((f,'Needle placement and secured stitch',[0,460,1079,1200]) for f in (22,23,80))
+    if clinical_detail:
+        points.setdefault('suture',[]).extend((f,'Curved needle entering and emerging from the gum',[60,480,1000,1260])
+                                               for f in (11,12,16,24,31,32,33,35,36))
+        points.setdefault('suction',[]).extend((f,'Wet gingival cuff, cortical rim and bevel',[0,500,1079,1600]) for f in (8,16))
+        points['deliver_root']=[(f,'Last root clears the recessed bed',[0,550,1079,1510]) for f in (41,49,52)]
+        points['specimen']=[(f,'Three specimen outlines at and after release',[0,455,1079,1520]) for f in (24,39,54)]
     cursor=0
     result=[]
     for shot,start,end,*_ in segments:
@@ -69,7 +75,7 @@ def review_regions(segments,rinse=False,closure=False,trim=False,matched=False):
 class ArchiveShots:
     size=(360,640)
 
-    def __init__(self,root,cortical_window=False,finish_surfaces=False,section_detail=False,ct_jaw=False,socket_wash=False,tracked_closure=False,wound_surfaces=False,trim_stitch=False,blend_cortex=False,swept_section=False,wet_detail=False,intact_mucosa=False,matched_surfaces=False,visible_pull=False,fixed_cortex=False):
+    def __init__(self,root,cortical_window=False,finish_surfaces=False,section_detail=False,ct_jaw=False,socket_wash=False,tracked_closure=False,wound_surfaces=False,trim_stitch=False,blend_cortex=False,swept_section=False,wet_detail=False,intact_mucosa=False,matched_surfaces=False,visible_pull=False,fixed_cortex=False,clinical_detail=False):
         self.root=root
         self.cortical_window=cortical_window
         self.finish_surfaces=finish_surfaces
@@ -85,6 +91,9 @@ class ArchiveShots:
         self.matched_surfaces=matched_surfaces
         self.visible_pull=visible_pull
         self.fixed_cortex=fixed_cortex
+        self.clinical_detail=clinical_detail
+        if clinical_detail and not fixed_cortex:
+            raise ValueError('The finished operative field requires a stationary post-drill cortex')
         if fixed_cortex and not matched_surfaces:
             raise ValueError('Fixing the cortical pose requires the matched drill and suction ranges')
         if visible_pull and not matched_surfaces:
@@ -146,7 +155,7 @@ class ArchiveShots:
         pose_range=original if original and original[:3]==self.cut[shot][:3] else self.cut[shot]
         identity=[shot,pose_range,self.inputs,digest(script),digest(HERE/'contact.py')]
         if self.cortical_window and not base:
-            if shot in ('deliver_first_root','deliver_root'):
+            if shot in ('deliver_first_root','deliver_root') and not self.clinical_detail:
                 original,rendered=self.load(shot,count,mode,frames,base=True)
                 out=self.root/(original.name+'-root-crop-072')
                 out.mkdir(exist_ok=True)
@@ -259,6 +268,18 @@ class ArchiveShots:
         if self.fixed_cortex and shot=='suction':
             script=HERE/'stationary_cortex.py'
             identity.extend((digest(script),digest(HERE/'wound_fold.py'),digest(HERE/'wound_film.py')))
+        if self.clinical_detail and self.visible_pull and shot=='suture' and not base:
+            identity.append('continuous-needle-bites')
+        if self.clinical_detail and shot in CHANNEL_SHOTS:
+            identity.append(digest(HERE/'dentin_texture.py'))
+        if self.clinical_detail and shot=='suction':
+            identity.append(digest(HERE/'marginal_blood.py'))
+        if self.clinical_detail and shot=='drill':
+            script=HERE/'section_spray.py'
+            identity.extend(('osseous-coolant',digest(script)))
+        if self.clinical_detail and shot in ('deliver_first_root','deliver_root'):
+            script=HERE/'root_delivery.py'
+            identity.append(digest(script))
         key=hashlib.sha256(json.dumps(identity,sort_keys=True).encode()).hexdigest()
         out=self.root/key
         out.mkdir(exist_ok=True)
@@ -300,6 +321,14 @@ class ArchiveShots:
                     spec.update(milling_travel_mm=2.65,fresh_dentin=True)
                 if script.name in ('flap_view.py','section_spray.py'):
                     spec['count']=count
+                if self.clinical_detail and shot in CHANNEL_SHOTS:
+                    spec['clinical_detail']=True
+                if self.clinical_detail and shot=='suction':
+                    spec['wet_cuff']=True
+                if self.clinical_detail and shot=='drill':
+                    spec.update(spray_base='cortical_margin.py',count=count)
+                if self.clinical_detail and shot in ('deliver_first_root','deliver_root'):
+                    spec.update(exposed_socket=True,count=count)
                 if mucosa_base:
                     spec['mucosa_base']=mucosa_base
                 if aspiration_base:
@@ -309,6 +338,8 @@ class ArchiveShots:
                 if stitch_base:
                     spec['stitch_base']=stitch_base
                 if draw_base:
+                    if self.clinical_detail:
+                        spec['follow_bite']=True
                     spec['draw_base']=draw_base
                     spec['settled_geometry']=str(settled_geometry)
                 if wound_base:
@@ -352,7 +383,7 @@ class ArchiveShots:
             return out,len(missing)
 
 
-def build(root,edition,cortical_window=False,finish_surfaces=False,section_detail=False,stills_only=False,ct_jaw=False,socket_wash=False,tracked_closure=False,wound_surfaces=False,trim_stitch=False,blend_cortex=False,swept_section=False,delivery=False,secured_knot=False,wet_detail=False,intact_mucosa=False,matched_surfaces=False,visible_pull=False,fixed_cortex=False):
+def build(root,edition,cortical_window=False,finish_surfaces=False,section_detail=False,stills_only=False,ct_jaw=False,socket_wash=False,tracked_closure=False,wound_surfaces=False,trim_stitch=False,blend_cortex=False,swept_section=False,delivery=False,secured_knot=False,wet_detail=False,intact_mucosa=False,matched_surfaces=False,visible_pull=False,fixed_cortex=False,clinical_detail=False):
     folder=root/edition
     gates=folder/'gates'
     gates.mkdir(parents=True,exist_ok=True)
@@ -373,7 +404,7 @@ def build(root,edition,cortical_window=False,finish_surfaces=False,section_detai
             audit_once(folder,'surgery')
         return surgery_reference(movie,verdict)
     shots=ArchiveShots(root/'cache',cortical_window or finish_surfaces or section_detail or ct_jaw,
-                       finish_surfaces or section_detail,section_detail,ct_jaw,socket_wash,tracked_closure,wound_surfaces,trim_stitch,blend_cortex,swept_section,wet_detail,intact_mucosa,matched_surfaces,visible_pull,fixed_cortex)
+                       finish_surfaces or section_detail,section_detail,ct_jaw,socket_wash,tracked_closure,wound_surfaces,trim_stitch,blend_cortex,swept_section,wet_detail,intact_mucosa,matched_surfaces,visible_pull,fixed_cortex,clinical_detail)
     assets('crown_lengthening')
     specs={k:dict(frames=v[1],sfx=v[-1]) for k,v in shots.cut.items()}
     if tracked_closure:
@@ -404,17 +435,22 @@ def build(root,edition,cortical_window=False,finish_surfaces=False,section_detai
             if not trim_stitch:
                 raise ValueError('The secured knot insert requires the timed scissor bite')
             if visible_pull:
-                segments.extend([(k,0,24,'봉합 바늘을|댄다',badge),(k,36,73,'실을 당겨|잇몸을 모은다',badge),
+                bite_end,bite_caption=(36,'봉합 바늘이|잇몸을 통과한다') if clinical_detail else (24,'봉합 바늘을|댄다')
+                segments.extend([(k,0,bite_end,bite_caption,badge),(k,36,73,'실을 당겨|잇몸을 모은다',badge),
                                  (k,80,n,'묶은 실끝을|자른다',badge)])
             elif matched_surfaces:
                 segments.extend([(k,0,24,'봉합 바늘을|댄다',badge),(k,80,n,'봉합을 마치고|실끝을 자른다',badge)])
             else:
                 segments.extend([(k,0,49,'실을|통과시킨다',badge),(k,80,n,'묶은 실끝을|자른다',badge)])
+        elif clinical_detail and k=='specimen':
+            # Start on the recorded contact, then retain the full withdrawal and reveal.
+            tap=next(phase for ident,phase,*_ in specs[k]['sfx'] if ident==155913)
+            segments.append((k,round(tap*(n-1)),n,caption,badge))
         else:
             segments.append((k,24 if k=='fracture' else 0,n,caption,badge))
     segments.append(('fracture',0,24,CUT['fracture'][3],None))
     if socket_wash or tracked_closure:
-        save(folder/'items.json',review_regions(segments,socket_wash,tracked_closure,trim_stitch,matched_surfaces))
+        save(folder/'items.json',review_regions(segments,socket_wash,tracked_closure,trim_stitch,matched_surfaces,clinical_detail))
     plan=[]
     errors=[]
     settings={'_audio':{'phase_lock':True}}
@@ -523,6 +559,7 @@ if __name__=='__main__':
     parser.add_argument('--edition',default='surgery_ct_registered')
     parser.add_argument('--ct-jaw',action='store_true',help='Include the isolated G21 mandibular locator')
     parser.add_argument('--socket-wash',action='store_true',help='Show the simulated irrigation inside the exposed socket')
+    parser.add_argument('--clinical-detail',action='store_true',help='Show the machined dentin, dispersed cortical coolant and exposed root sockets')
     parser.add_argument('--fixed-cortex',action='store_true',help='Hold the last milled cortical surface through suction')
     parser.add_argument('--visible-pull',action='store_true',help='Show the connected suture drawing the two native gingival margins together')
     parser.add_argument('--matched-surfaces',action='store_true',help='Keep the tooth surface continuous through separation and track the retrieved cusp')
@@ -547,7 +584,7 @@ if __name__=='__main__':
     args.section_detail |= args.swept_section
     result=build(root,args.edition,args.cortical_window or args.finish_surfaces or args.section_detail,
                  args.finish_surfaces or args.section_detail,args.section_detail,args.stills_only,
-                 args.ct_jaw or args.edition=='surgery_ct_registered',args.socket_wash,args.tracked_closure,args.wound_surfaces,args.trim_stitch,args.blend_cortex,args.swept_section,args.delivery,args.secured_knot,args.wet_detail,args.intact_mucosa,args.matched_surfaces,args.visible_pull,args.fixed_cortex)
+                 args.ct_jaw or args.edition=='surgery_ct_registered',args.socket_wash,args.tracked_closure,args.wound_surfaces,args.trim_stitch,args.blend_cortex,args.swept_section,args.delivery,args.secured_knot,args.wet_detail,args.intact_mucosa,args.matched_surfaces,args.visible_pull,args.fixed_cortex,args.clinical_detail)
     if args.stills_only:
         print(result)
         sys.exit(0)

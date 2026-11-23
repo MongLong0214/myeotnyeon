@@ -60,6 +60,10 @@ def molar_relative_surface(frame):
 hold_shapes(track.data.shape_keys, last_drill)
 bpy.app.handlers.frame_change_post.append(hold_shelf)
 finish_fold()
+if spec.get('wet_cuff'):
+    from marginal_blood import coat_suction
+    clocks=[row['source_frame'] for row in poses[spec['start']-1:spec['start']-1+spec['count']]]
+    coat_suction(clocks)
 runpy.run_path(str(HERE/'aspirator_clearance.py'), run_name='__main__')
 if hold_shelf in bpy.app.handlers.frame_change_post:
     raise ValueError('Missing cortical bands at the suction cut')
@@ -80,4 +84,19 @@ if spec['mode'] == 'audit':
         last_drill_source_frame=last_drill, reference=neighbour.name, vertices=len(target),
         mesh_sha256=hashlib.sha256(np.round(target,5).tobytes()+faces.tobytes()).hexdigest(),
         maximum_vertex_displacement_mm=movement)
+    if spec.get('wet_cuff'):
+        fields={}
+        for name,attribute in [('Lingual gingiva • wound margin','Thin marginal blood on the lingual cuff'),
+                ('Attached buccal flap • deforming wound lip','Blood wetting the flap below the inlet')]:
+            samples=[]
+            for f in spec['frames']:
+                frame=clocks[f]
+                scene.frame_set(math.floor(frame),subframe=frame%1)
+                body=bpy.data.objects[name].evaluated_get(bpy.context.evaluated_depsgraph_get())
+                values=body.data.attributes[attribute].data
+                samples.append(sum(v.value for v in values))
+            if min(samples)<1:
+                raise ValueError(('No blood on the registered tissue',name,samples))
+            fields[name]=samples
+        result['surface_blood']=fields
     path.write_text(json.dumps(result, ensure_ascii=False))

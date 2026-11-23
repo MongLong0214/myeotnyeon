@@ -84,6 +84,9 @@ def dentin(operand):
     link(bump.outputs[0], shader.inputs['Normal'])
     shader.inputs['Roughness'].default_value = .55
     shader.inputs['Coat Weight'].default_value = .06
+    if config.get('clinical_detail'):
+        from dentin_texture import bur_finish
+        bur_finish(tree, coord.outputs['Object'], shader, shade.outputs[0], lateral, axis)
     operand.data.materials[0] = mat
 
 

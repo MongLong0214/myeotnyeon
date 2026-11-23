@@ -129,6 +129,25 @@ for f in range(first-1,stop+1):
     optics.append((frame,rotation,lens,focus))
 for _,curve,muted in edge_keys:
     curve.mute=muted
+if spec.get('follow_bite'):
+    # Keep both punctures in the same shot. The native point enters the
+    # lingual margin at pose 12 and emerges through the buccal margin at 33.
+    optics=[o for o in optics if o[0]>=clocks[first]]
+    for f in range(first):
+        at(clocks[f])
+        graph=bpy.context.evaluated_depsgraph_get()
+        _,a=tissue_at(near,graph)
+        _,b=tissue_at(far,graph)
+        point=needle.matrix_world@needle.data.splines[0].bezier_points[-1].co
+        u=f/(first-1)
+        progress=u*u*(3-2*u)
+        centre=(a+b)*.5
+        target=point.lerp(centre,.48+.52*progress)
+        rotation=camera.matrix_world.to_quaternion()
+        forward=rotation@Vector((0,0,-1))
+        toward=(target-camera.matrix_world.translation).normalized()
+        rotation=forward.rotation_difference(forward.lerp(toward,.74).normalized())@rotation
+        optics.append((clocks[f],rotation,camera.data.lens*(1.13+.14*progress),False))
 for fr,rotation,lens,focus in optics:
     camera.rotation_quaternion=rotation
     camera.keyframe_insert('rotation_quaternion',frame=fr)
@@ -159,5 +178,29 @@ if spec['mode']=='audit':
     if (samples[-1]['wound_gap_mm']>=samples[0]['wound_gap_mm']*.45
             or samples[-1]['swage_to_bite_mm']<=samples[0]['swage_to_bite_mm']+5):
         raise ValueError('The holder must draw the thread as the wound margins approach')
+    if spec.get('follow_bite'):
+        from bpy_extras.object_utils import world_to_camera_view
+        bites=[]
+        for f in range(first):
+            at(clocks[f])
+            graph=bpy.context.evaluated_depsgraph_get()
+            tip=needle.matrix_world@needle.data.splines[0].bezier_points[-1].co
+            distances=[]
+            for tissue in (near,far):
+                body=tissue.evaluated_get(graph)
+                hit,point,normal,_=body.closest_point_on_mesh(body.matrix_world.inverted()@tip)
+                if not hit:
+                    raise ValueError(('Missing tissue at the needle bite',f,tissue.name))
+                normal=body.matrix_world.to_quaternion()@normal
+                distances.append(round(1000*(tip-body.matrix_world@point).dot(normal),5))
+            uv=world_to_camera_view(scene,camera,tip)
+            if camera.data.dof.use_dof or not (.1<uv.x<.9 and .15<uv.y<.85):
+                raise ValueError(('Needle bite leaves the focal field',f))
+            bites.append(dict(pose=f,signed_tip_to_lingual_mm=distances[0],
+                              signed_tip_to_buccal_mm=distances[1],tip_uv=[round(uv.x,4),round(uv.y,4)]))
+        for prop in ('signed_tip_to_lingual_mm','signed_tip_to_buccal_mm'):
+            if not (bites[0][prop]>0 and min(b[prop] for b in bites)<-.05 and bites[-1][prop]>0):
+                raise ValueError(('Missing entry or emergence through the gum',prop))
+        data['needle_bites']=bites
     data['suture_traction']=dict(source_range=[first,stop],samples=samples)
     path.write_text(json.dumps(data,ensure_ascii=False))
