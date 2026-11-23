@@ -1,0 +1,375 @@
+{
+ "runs": [
+  {
+   "scores": {
+    "anatomy": 8.5,
+    "cutaway": 8.5,
+    "motion": 8.5,
+    "labels": 9,
+    "hook": 9,
+    "facts": 9,
+    "audio": 8.5
+   },
+   "final": 8,
+   "p0": [],
+   "p1": [
+    {
+     "frame": 338,
+     "what": "During suction, the red wound margin forms a thin scalloped sheet with sharp peaks beside the inlet and adjacent crown. It makes the boundary between pooled blood and reflected gum hard to read. Give the flap a rounded, continuous edge and let the liquid draw down against it. At f338–345 the inlet, receding blood and tissue edge should each have a distinct outline.",
+     "box": [
+      0,
+      690,
+      920,
+      1290
+     ]
+    },
+    {
+     "frame": 410,
+     "what": "As the bur clears the tooth, the groove has uniformly smooth walls and a rounded end. The same machined-looking recess dominates the returning close-up at f884. Retain the visible bur path and give the cut dentin some surface relief. At f410 and f884 the viewer should be able to distinguish the bur-cut surface from intact enamel before the fracture opens.",
+     "box": [
+      308,
+      715,
+      560,
+      1005
+     ]
+    },
+    {
+     "frame": 726,
+     "what": "The curved needle is soft against the near wound edge at f725. The next view already shows thread across the wound. The subsequent pull closes the margins clearly, but the edit skips the contact that explains how the thread got there. Keep the needle point and tissue bite in focus across f724–728 so the viewer can follow entry into traction.",
+     "box": [
+      0,
+      495,
+      1060,
+      1060
+     ]
+    },
+    {
+     "frame": 649,
+     "what": "Behind the departing root, the socket reads briefly as a flat dark-red surface with a nearly straight upper edge. The irrigation angle at f650 reveals its depth much better. Carry some wall texture and a light-to-shadow gradient into the extraction angle. At f648–649 the empty socket should read before the cut.",
+     "box": [
+      395,
+      895,
+      965,
+      1455
+     ]
+    },
+    {
+     "frame": 559,
+     "what": "The first root fragment has a broad, uniformly pale face and a thin triangular silhouette. Its separation from the retained root is clear, but it looks like a chalk chip as it lifts. Differentiate the newly cut dentin from the curved outer root surface. At f559 and on the gauze at f857, the same fragment should show both surfaces.",
+     "box": [
+      185,
+      850,
+      805,
+      1480
+     ]
+    }
+   ],
+   "not_checked": [
+    "Direct listening was unavailable. The audio score uses the decoded stereo signal, motion and 17 recorded cue entries. The drill gives way to suction at f327, irrigation starts at f651 and the trim cue coincides with the scissor bite at f784. Programme loudness measures −13.9 LUFS and −2.5 dBTP. The music and seam measurements support continuity through the loop.",
+    "Terminal human phone-speaker playback and approval remain open.",
+    "Clinical review used the supplied passages and claim records. They support separate crown and root retrieval in the illustrated case. The three-piece count is visible on gauze. Independent full-text verification was outside the packet.",
+    "The programme and all four edition and upstream rights-document hashes matched the supplied records. The description credits the Abdi CT mandible, direct DBCLS 4.0 anatomy and adapted 3D-COSI instruments. Independent rehashing of the underlying meshes and original recording files was outside the packet."
+   ],
+   "pass": false,
+   "picture_axes": {
+    "anatomy": {
+     "score": 8.5,
+     "evidence": "The posterior mandible is identifiable at f37–74. At f475–490 the marked crown rises while the roots remain seated. The two subsequent deliveries account for the three pieces at f857. The first root's flat profile at f559 weakens its form."
+    },
+    "materials": {
+     "score": 7.5,
+     "evidence": "At f261 the steel bur, granular cortex and glossy enamel are distinguishable at phone size. The folded red sheet at f338 and the smooth groove wall at f410 are the clearest departures from credible tissue and dentin."
+    },
+    "lighting": {
+     "score": 8.5,
+     "evidence": "At f378 the highlight on the bur separates it from the shadow inside the cut. At f857 the crown retains cusp relief against bright gauze. The socket loses depth in the red shadow at f649."
+    },
+    "camera_motion": {
+     "score": 8.5,
+     "evidence": "Consecutive frames show the bur withdrawing at f405–410, the fracture starting at f426–427 and the holder carrying the needle away at f732–736. The f725–726 edit makes the initial bite harder to follow. The flagged f649 region is the root moving continuously out of view before the f650 irrigation cut. The cadence scan found zero repeated luma frames."
+    },
+    "composition": {
+     "score": 8.5,
+     "evidence": "The jaw marker stays on posterior cortex through f37–74. The crown marker stays on enamel during sectioning at f354–405 and retrieval at f475–490. At f857 the withdrawn instrument leaves all three pieces countable below the caption. The bottom crop at f805 contains gauze."
+    },
+    "hook": {
+     "score": 9,
+     "evidence": "The procedure opens on an engaged elevator and a widening split at f0–35. The three pieces at f857 answer that opening image. The return at f870–893 brings the tool back to the groove for the loop. The six-axis mean rounds to 8.5. My separate Fable-scale picture estimate is 8.5, above the EBS 7 anchor for how clearly the instrument action explains the specimen."
+    }
+   },
+   "inspection": {
+    "clear": [
+     "pose-step-at-caption-change",
+     "full-frame-bottom-unchecked",
+     "sfx-without-matching-visual-event",
+     "overlay-panel-render-artifact",
+     "graphic-lags-caption",
+     "label-placed-over-unrelated-structure",
+     "caption-overstates-evidence",
+     "credit-rights-provenance-paperwork",
+     "foreground-occluder-ramus-slab",
+     "stray-geometry-specks-bars-lines",
+     "lower-left-corner-blob",
+     "floating-detached-or-separated-mesh",
+     "jaw-bone-missing-or-wrong-material",
+     "tooth-asset-not-real-molar-mesh",
+     "tint-or-colour-cast-on-subject",
+     "clipped-whites-overexposure",
+     "low-contrast-colour-wash",
+     "single-frame-pop-or-flash",
+     "assembly-framerate-judder",
+     "cut-trace-bur-chips-spray-unconvincing",
+     "leftover-geometry-in-socket-or-after-removal",
+     "seam-ring-artifacts-on-tooth-and-cut-face",
+     "scene-discontinuity-or-missing-context",
+     "incomplete-or-hollow-anatomy-parts",
+     "neighbour-anatomy-pose-or-shape-wrong",
+     "layout-copies-reference-template",
+     "licence-terms-undecided",
+     "asset-licence-or-origin-unverified",
+     "landmark-wrong-after-view-change"
+    ],
+    "absent": [
+     "lobe-reads-as-glossy-bead",
+     "material-reads-wrong-colour",
+     "white-fragments-and-rod-leftovers",
+     "ghost-mesh-panels-halo-neon-jagged",
+     "arc-fade-patch-and-contact-disc",
+     "ghost-mesh-wires-and-fans-materials",
+     "shoulder-bones-brighter-than-spine",
+     "lobe-pale-touch-soft",
+     "cord-stick-and-muscle-tip-through-fade",
+     "oval-beside-cerebellum-reads-as-ear",
+     "mouth-smear-loops-scratches-kink",
+     "bones-colour-and-disc-annulus",
+     "disc-beat-loops-nucleus-strokes-beads",
+     "hook-starts-small-held-pose",
+     "disc-annulus-and-tendon-ends",
+     "nucleus-protrudes-as-white-bead",
+     "sheet-or-shell-over-muscle",
+     "payoff-pose-implausible-and-pierced",
+     "gap-graphic-without-reference",
+     "transition-whips-through-figure",
+     "wording-stronger-than-source",
+     "model-figure-qualifier-late-or-small",
+     "subject-not-separated-from-background",
+     "pink-band-on-ramus",
+     "bur-overcuts-into-nerve",
+     "nerve-canal-shape-and-routing-wrong",
+     "ghost-fade-and-composite-seams-nerve-beat",
+     "callout-bracket-misplaced-or-illegible",
+     "shorts-ui-safe-zone-brand-block",
+     "skull-through-skin",
+     "degenerate-payoff-transition",
+     "payoff-marker-short-or-missing",
+     "camera-masks-straightening",
+     "load-arrow-no-visible-growth",
+     "muscle-picture-ends-before-narration",
+     "cord-rod-below-last-vertebra",
+     "comparison-positions-indistinguishable",
+     "claim-outside-topic",
+     "comparison-note-styling",
+     "comparison-markers-too-faint"
+    ],
+    "unseen": [],
+    "defects": [
+     "material-reads-as-clay-wax-plastic-concrete",
+     "focus-and-motion-blur-hides-subject",
+     "camera-move-snaps-no-ease",
+     "kerf-gap-wrong-size-or-colour",
+     "socket-and-sectioned-bone-shape-wrong",
+     "gum-geometry-wrong",
+     "faceted-polygon-edges"
+    ]
+   },
+   "resolved_models": [
+    "gpt-6.2-astra"
+   ],
+   "class_failures": {
+    "material-reads-as-clay-wax-plastic-concrete": "defects",
+    "focus-and-motion-blur-hides-subject": "defects",
+    "camera-move-snaps-no-ease": "defects",
+    "kerf-gap-wrong-size-or-colour": "defects",
+    "socket-and-sectioned-bone-shape-wrong": "defects",
+    "gum-geometry-wrong": "defects",
+    "faceted-polygon-edges": "defects"
+   },
+   "area_floor": 8.5
+  }
+ ],
+ "_model": "gpt-6.2-astra",
+ "_mp4": "/Users/isaac/worktrees/verdict-kr/anat-kit-pipeline/.astra-work/operative/surgery_ct_traction/surgery.mp4",
+ "_md5": "c425470bb198a5e846b7ef3d66454ee0",
+ "_seconds": 428,
+ "_cost_usd": null,
+ "scores": {
+  "anatomy": 8.5,
+  "cutaway": 8.5,
+  "motion": 8.5,
+  "labels": 9.0,
+  "hook": 9.0,
+  "facts": 9.0,
+  "audio": 8.5
+ },
+ "picture_axes": {
+  "anatomy": {
+   "score": 8.5,
+   "evidence": "The posterior mandible is identifiable at f37–74. At f475–490 the marked crown rises while the roots remain seated. The two subsequent deliveries account for the three pieces at f857. The first root's flat profile at f559 weakens its form."
+  },
+  "materials": {
+   "score": 7.5,
+   "evidence": "At f261 the steel bur, granular cortex and glossy enamel are distinguishable at phone size. The folded red sheet at f338 and the smooth groove wall at f410 are the clearest departures from credible tissue and dentin."
+  },
+  "lighting": {
+   "score": 8.5,
+   "evidence": "At f378 the highlight on the bur separates it from the shadow inside the cut. At f857 the crown retains cusp relief against bright gauze. The socket loses depth in the red shadow at f649."
+  },
+  "camera_motion": {
+   "score": 8.5,
+   "evidence": "Consecutive frames show the bur withdrawing at f405–410, the fracture starting at f426–427 and the holder carrying the needle away at f732–736. The f725–726 edit makes the initial bite harder to follow. The flagged f649 region is the root moving continuously out of view before the f650 irrigation cut. The cadence scan found zero repeated luma frames."
+  },
+  "composition": {
+   "score": 8.5,
+   "evidence": "The jaw marker stays on posterior cortex through f37–74. The crown marker stays on enamel during sectioning at f354–405 and retrieval at f475–490. At f857 the withdrawn instrument leaves all three pieces countable below the caption. The bottom crop at f805 contains gauze."
+  },
+  "hook": {
+   "score": 9,
+   "evidence": "The procedure opens on an engaged elevator and a widening split at f0–35. The three pieces at f857 answer that opening image. The return at f870–893 brings the tool back to the groove for the loop. The six-axis mean rounds to 8.5. My separate Fable-scale picture estimate is 8.5, above the EBS 7 anchor for how clearly the instrument action explains the specimen."
+  }
+ },
+ "run_finals": [
+  8
+ ],
+ "raw_overall": 8.0,
+ "final": 8.0,
+ "p0": [],
+ "p1": [
+  {
+   "frame": 338,
+   "what": "During suction, the red wound margin forms a thin scalloped sheet with sharp peaks beside the inlet and adjacent crown. It makes the boundary between pooled blood and reflected gum hard to read. Give the flap a rounded, continuous edge and let the liquid draw down against it. At f338–345 the inlet, receding blood and tissue edge should each have a distinct outline.",
+   "box": [
+    0,
+    690,
+    920,
+    1290
+   ]
+  },
+  {
+   "frame": 410,
+   "what": "As the bur clears the tooth, the groove has uniformly smooth walls and a rounded end. The same machined-looking recess dominates the returning close-up at f884. Retain the visible bur path and give the cut dentin some surface relief. At f410 and f884 the viewer should be able to distinguish the bur-cut surface from intact enamel before the fracture opens.",
+   "box": [
+    308,
+    715,
+    560,
+    1005
+   ]
+  },
+  {
+   "frame": 726,
+   "what": "The curved needle is soft against the near wound edge at f725. The next view already shows thread across the wound. The subsequent pull closes the margins clearly, but the edit skips the contact that explains how the thread got there. Keep the needle point and tissue bite in focus across f724–728 so the viewer can follow entry into traction.",
+   "box": [
+    0,
+    495,
+    1060,
+    1060
+   ]
+  },
+  {
+   "frame": 649,
+   "what": "Behind the departing root, the socket reads briefly as a flat dark-red surface with a nearly straight upper edge. The irrigation angle at f650 reveals its depth much better. Carry some wall texture and a light-to-shadow gradient into the extraction angle. At f648–649 the empty socket should read before the cut.",
+   "box": [
+    395,
+    895,
+    965,
+    1455
+   ]
+  },
+  {
+   "frame": 559,
+   "what": "The first root fragment has a broad, uniformly pale face and a thin triangular silhouette. Its separation from the retained root is clear, but it looks like a chalk chip as it lifts. Differentiate the newly cut dentin from the curved outer root surface. At f559 and on the gauze at f857, the same fragment should show both surfaces.",
+   "box": [
+    185,
+    850,
+    805,
+    1480
+   ]
+  }
+ ],
+ "p0_rejected": [],
+ "threshold": 9.5,
+ "class_failures": {
+  "material-reads-as-clay-wax-plastic-concrete": "defects",
+  "focus-and-motion-blur-hides-subject": "defects",
+  "camera-move-snaps-no-ease": "defects",
+  "kerf-gap-wrong-size-or-colour": "defects",
+  "socket-and-sectioned-bone-shape-wrong": "defects",
+  "gum-geometry-wrong": "defects",
+  "faceted-polygon-edges": "defects"
+ },
+ "findings": [
+  {
+   "priority": "p1",
+   "frame": 338,
+   "what": "During suction, the red wound margin forms a thin scalloped sheet with sharp peaks beside the inlet and adjacent crown. It makes the boundary between pooled blood and reflected gum hard to read. Give the flap a rounded, continuous edge and let the liquid draw down against it. At f338–345 the inlet, receding blood and tissue edge should each have a distinct outline.",
+   "box": [
+    0,
+    690,
+    920,
+    1290
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 410,
+   "what": "As the bur clears the tooth, the groove has uniformly smooth walls and a rounded end. The same machined-looking recess dominates the returning close-up at f884. Retain the visible bur path and give the cut dentin some surface relief. At f410 and f884 the viewer should be able to distinguish the bur-cut surface from intact enamel before the fracture opens.",
+   "box": [
+    308,
+    715,
+    560,
+    1005
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 726,
+   "what": "The curved needle is soft against the near wound edge at f725. The next view already shows thread across the wound. The subsequent pull closes the margins clearly, but the edit skips the contact that explains how the thread got there. Keep the needle point and tissue bite in focus across f724–728 so the viewer can follow entry into traction.",
+   "box": [
+    0,
+    495,
+    1060,
+    1060
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 649,
+   "what": "Behind the departing root, the socket reads briefly as a flat dark-red surface with a nearly straight upper edge. The irrigation angle at f650 reveals its depth much better. Carry some wall texture and a light-to-shadow gradient into the extraction angle. At f648–649 the empty socket should read before the cut.",
+   "box": [
+    395,
+    895,
+    965,
+    1455
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 559,
+   "what": "The first root fragment has a broad, uniformly pale face and a thin triangular silhouette. Its separation from the retained root is clear, but it looks like a chalk chip as it lifts. Differentiate the newly cut dentin from the curved outer root surface. At f559 and on the gauze at f857, the same fragment should show both surfaces.",
+   "box": [
+    185,
+    850,
+    805,
+    1480
+   ]
+  }
+ ],
+ "not_checked": [
+  "Clinical review used the supplied passages and claim records. They support separate crown and root retrieval in the illustrated case. The three-piece count is visible on gauze. Independent full-text verification was outside the packet.",
+  "Direct listening was unavailable. The audio score uses the decoded stereo signal, motion and 17 recorded cue entries. The drill gives way to suction at f327, irrigation starts at f651 and the trim cue coincides with the scissor bite at f784. Programme loudness measures −13.9 LUFS and −2.5 dBTP. The music and seam measurements support continuity through the loop.",
+  "Terminal human phone-speaker playback and approval remain open.",
+  "The programme and all four edition and upstream rights-document hashes matched the supplied records. The description credits the Abdi CT mandible, direct DBCLS 4.0 anatomy and adapted 3D-COSI instruments. Independent rehashing of the underlying meshes and original recording files was outside the packet."
+ ],
+ "area_composite": 8.5,
+ "stage": "movie",
+ "pass": false
+}
