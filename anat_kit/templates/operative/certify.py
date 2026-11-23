@@ -62,7 +62,7 @@ def review_regions(segments,rinse=False,closure=False,trim=False):
 class ArchiveShots:
     size=(360,640)
 
-    def __init__(self,root,cortical_window=False,finish_surfaces=False,section_detail=False,ct_jaw=False,socket_wash=False,tracked_closure=False,wound_surfaces=False,trim_stitch=False,blend_cortex=False,swept_section=False):
+    def __init__(self,root,cortical_window=False,finish_surfaces=False,section_detail=False,ct_jaw=False,socket_wash=False,tracked_closure=False,wound_surfaces=False,trim_stitch=False,blend_cortex=False,swept_section=False,wet_detail=False):
         self.root=root
         self.cortical_window=cortical_window
         self.finish_surfaces=finish_surfaces
@@ -73,6 +73,9 @@ class ArchiveShots:
         self.trim_stitch=trim_stitch
         self.blend_cortex=blend_cortex
         self.swept_section=swept_section
+        self.wet_detail=wet_detail
+        if wet_detail and not (socket_wash and wound_surfaces):
+            raise ValueError('Wet detail requires the verified FLIP rinse, wall and socket floor')
         self.cut=CUT.copy()
         if ct_jaw:
             from prepare_mandible import ensure_registered
@@ -183,11 +186,26 @@ class ArchiveShots:
                 scene_base='wound_surface.py'
             else:
                 script=HERE/'wound_surface.py'
+        optics_base=None
+        if self.wet_detail and shot=='irrigate':
+            optics_base=wound_base
+            wound_base='rinse_optics.py'
+            identity.extend((wound_base,digest(HERE/wound_base)))
+        fold_base=None
+        if self.wet_detail and shot in ('deliver_first_root','deliver_root'):
+            fold_base=wound_base
+            wound_base='wound_fold.py'
+            identity.extend((wound_base,digest(HERE/wound_base)))
         cortex_base=None
         if self.blend_cortex and shot in ('reflect','drill','suction'):
             cortex_base=script.name
             script=HERE/'cortical_margin.py'
             identity.extend((cortex_base,digest(script)))
+        aspiration_base=None
+        if self.wet_detail and shot=='suction':
+            aspiration_base=script.name
+            script=HERE/'aspiration_view.py'
+            identity.extend((aspiration_base,digest(script)))
         key=hashlib.sha256(json.dumps(identity,sort_keys=True).encode()).hexdigest()
         out=self.root/key
         out.mkdir(exist_ok=True)
@@ -225,12 +243,18 @@ class ArchiveShots:
                           camera='Macro '+camera,frames=missing,mode=mode)
                 if script.name in ('socket_irrigation.py','needle_withdrawal.py'):
                     spec['scene_base']=scene_base
+                if aspiration_base:
+                    spec.update(aspiration_base=aspiration_base,count=count)
                 if cortex_base:
                     spec['cortex_base']=cortex_base
                 if stitch_base:
                     spec['stitch_base']=stitch_base
                 if wound_base:
                     spec['wound_base']=wound_base
+                if fold_base:
+                    spec['fold_base']=fold_base
+                if optics_base:
+                    spec.update(optics_base=optics_base,measured_geometry=str(geometry))
                 if native:
                     spec.update(size=list(self.size),samples=16,entry=script.name)
                     script=HERE/'native_scene.py'
@@ -266,7 +290,7 @@ class ArchiveShots:
             return out,len(missing)
 
 
-def build(root,edition,cortical_window=False,finish_surfaces=False,section_detail=False,stills_only=False,ct_jaw=False,socket_wash=False,tracked_closure=False,wound_surfaces=False,trim_stitch=False,blend_cortex=False,swept_section=False,delivery=False,secured_knot=False):
+def build(root,edition,cortical_window=False,finish_surfaces=False,section_detail=False,stills_only=False,ct_jaw=False,socket_wash=False,tracked_closure=False,wound_surfaces=False,trim_stitch=False,blend_cortex=False,swept_section=False,delivery=False,secured_knot=False,wet_detail=False):
     folder=root/edition
     gates=folder/'gates'
     gates.mkdir(parents=True,exist_ok=True)
@@ -287,7 +311,7 @@ def build(root,edition,cortical_window=False,finish_surfaces=False,section_detai
             audit_once(folder,'surgery')
         return surgery_reference(movie,verdict)
     shots=ArchiveShots(root/'cache',cortical_window or finish_surfaces or section_detail or ct_jaw,
-                       finish_surfaces or section_detail,section_detail,ct_jaw,socket_wash,tracked_closure,wound_surfaces,trim_stitch,blend_cortex,swept_section)
+                       finish_surfaces or section_detail,section_detail,ct_jaw,socket_wash,tracked_closure,wound_surfaces,trim_stitch,blend_cortex,swept_section,wet_detail)
     assets('crown_lengthening')
     specs={k:dict(frames=v[1],sfx=v[-1]) for k,v in shots.cut.items()}
     if tracked_closure:
@@ -425,6 +449,7 @@ if __name__=='__main__':
     parser.add_argument('--edition',default='surgery_ct_registered')
     parser.add_argument('--ct-jaw',action='store_true',help='Include the isolated G21 mandibular locator')
     parser.add_argument('--socket-wash',action='store_true',help='Show the simulated irrigation inside the exposed socket')
+    parser.add_argument('--wet-detail',action='store_true',help='Show the Frazier inlet, reflected wound margin and draining meniscus')
     parser.add_argument('--secured-knot',action='store_true',help='Show needle withdrawal, then cut to the already secured knot and its visible trim')
     parser.add_argument('--delivery',action='store_true',help='Render the verification cut at 1080 × 1920 from the native 3-D scene')
     parser.add_argument('--swept-section',action='store_true',help='Follow the same swept bur channel from the intact tooth to the retrieved pieces')
@@ -444,7 +469,7 @@ if __name__=='__main__':
     args.section_detail |= args.swept_section
     result=build(root,args.edition,args.cortical_window or args.finish_surfaces or args.section_detail,
                  args.finish_surfaces or args.section_detail,args.section_detail,args.stills_only,
-                 args.ct_jaw or args.edition=='surgery_ct_registered',args.socket_wash,args.tracked_closure,args.wound_surfaces,args.trim_stitch,args.blend_cortex,args.swept_section,args.delivery,args.secured_knot)
+                 args.ct_jaw or args.edition=='surgery_ct_registered',args.socket_wash,args.tracked_closure,args.wound_surfaces,args.trim_stitch,args.blend_cortex,args.swept_section,args.delivery,args.secured_knot,args.wet_detail)
     if args.stills_only:
         print(result)
         sys.exit(0)
