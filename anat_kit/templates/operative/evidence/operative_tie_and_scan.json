@@ -1,0 +1,67 @@
+{
+  "edition": "surgery_ct_instrument_tie",
+  "stage": "Native camera, contact and soft-tissue geometry",
+  "suture": {
+    "native_range": "03f01790ee67ebaf8b35f3ec4c677c87cc274e44930c7ed5da684834fb1a5d28",
+    "geometry_sha256": "d8960006f451c2bb0eaefdc7456e6d0fe25797ebb0a26d3e9e2d860dcdfff48f",
+    "poses": 85,
+    "binding": "Buccal and lingual barycentric punctures of the preceding native swaged pass.",
+    "source_arm_lengths_mm": [
+      22.014027704010548,
+      7.8048376627828
+    ],
+    "maximum_arm_length_change_mm": 7.2e-05,
+    "held_poses": 34,
+    "maximum_held_jaw_to_strand_centre_mm": 0.05706,
+    "silk_radius_mm": 0.07,
+    "maximum_hard_overlap_mm": 0,
+    "trim_adjustment_mm": [
+      0.16039,
+      0.0
+    ],
+    "two_joined_ends_poses": 68,
+    "cut_source_frame": 827.4,
+    "post_cut_poses": 17,
+    "max_pre_cut_gap_mm": 0.0,
+    "last_offcut_gap_mm": [
+      12.68844,
+      12.68851
+    ],
+    "blade_surface_gaps_mm": [
+      [
+        0.03717,
+        0.06141
+      ],
+      [
+        0.05589,
+        0.05969
+      ]
+    ]
+  },
+  "scan": {
+    "native_range": "51d821f8c9f382ba6a5e1e2a49912b2b77ab78ca78889d2a04238a9bb0f4d0fe",
+    "geometry_sha256": "8e734632507a0994a718e800ad8b5ef2f2bdbbb014a52b6651a0d472d320dfcf",
+    "poses": 36,
+    "minimum_visible_label_pixels": {
+      "25": 11967,
+      "26": 8551,
+      "36": 6149
+    },
+    "derivative_sha256": "b3093aba22881661126724e5b67974e340c2efa6ea21e3600ddd56bc63a115a2",
+    "source": "10.6084/m9.figshare.31239889.v4",
+    "scope": "Separate clinical example. The canal is segmented, the nerve itself is not resolved.",
+    "minimum_marker_centre_to_mask_boundary_px": 10.0
+  },
+  "suction": {
+    "native_range": "bba2469082e044368ec4c76cd8003f2120e8de516848aba9a37324c77f814eb1",
+    "geometry_sha256": "9cd0802b9f4d84c278109daf8ab1fdc70eae6c510442d56d343849fd6d31b5b8",
+    "normalized_crop": [
+      0.08,
+      0.16,
+      0.82
+    ],
+    "poses": 19,
+    "measurement": "Number of pixels with all RGB channels below 9 in the first seven rows after the programme crop.",
+    "maximum_dark_pixels_in_top_seven_rows": 0
+  }
+}
