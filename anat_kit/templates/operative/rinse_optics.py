@@ -40,8 +40,10 @@ def wet_tissue(material, levels, mask=None):
     link(shader.inputs['Base Color'].links[0].from_socket, tint.inputs[1])
     tint.inputs[2].default_value = (.55, .68, .73, 1)
     link(tint.outputs[0], shader.inputs['Base Color'])
-    for key, dry_value, wet_value in (('Roughness', .49, .115), ('Coat Weight', .14, .78),
-                                      ('Coat Roughness', .33, .075)):
+    finishes = [('Roughness',.49,.115),('Coat Weight',.14,.78),('Coat Roughness',.33,.075)]
+    if spec.get('clinical_finish'):
+        finishes = [('Roughness',.49,.36),('Coat Weight',.14,.16),('Coat Roughness',.33,.25)]
+    for key, dry_value, wet_value in finishes:
         value = node('ShaderNodeMapRange')
         value.inputs['To Min'].default_value = dry_value
         value.inputs['To Max'].default_value = wet_value
@@ -79,6 +81,35 @@ def light_liquid(liquid, camera):
     bpy.context.scene.collection.objects.link(light)
     light.location = focus + reflected * .030
     light.rotation_euler = (focus-light.location).to_track_quat('-Z', 'Y').to_euler()
+    if spec.get('clinical_finish'):
+        # The folded pool produced several strong, superposed reflections.
+        # Preserve its measured surface and show the bed through the saline.
+        for source in bpy.data.lights:
+            if source.name.startswith(('Rinse strip reflection','Rinse reflected operating strip')):
+                source.energy *= .15
+        transmission = node('ShaderNodeBsdfRefraction')
+        transmission.inputs['Color'].default_value = (.97,.975,.98,1)
+        transmission.inputs['Roughness'].default_value = .075
+        transmission.inputs['IOR'].default_value = 1.333
+        clear = node('ShaderNodeMixShader')
+        clear.inputs[0].default_value = .27
+        link(node('ShaderNodeBsdfTransparent').outputs[0],clear.inputs[1])
+        link(transmission.outputs[0],clear.inputs[2])
+        glint = node('ShaderNodeBsdfGlossy')
+        glint.inputs['Roughness'].default_value = .07
+        glancing = node('ShaderNodeMath')
+        glancing.operation = 'MULTIPLY'
+        glancing.inputs[1].default_value = .36
+        link(fresnel.outputs[0],glancing.inputs[0])
+        dielectric = node('ShaderNodeMixShader')
+        link(glancing.outputs[0],dielectric.inputs[0])
+        link(clear.outputs[0],dielectric.inputs[1])
+        link(glint.outputs[0],dielectric.inputs[2])
+        pool = node('ShaderNodeMixShader')
+        pool.inputs[0].default_value = .22
+        link(dielectric.outputs[0],pool.inputs[1])
+        link(mix.outputs[0],pool.inputs[2])
+        link(pool.outputs[0],surface)
 
 
 spec = json.loads(Path(sys.argv[sys.argv.index('--')+1]).read_text())
