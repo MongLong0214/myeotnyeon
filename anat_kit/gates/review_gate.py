@@ -345,7 +345,7 @@ def main():
         if MODEL == ASTRA and not HISTORICAL:
             manifest = Path(E)/'gates'/f'{TAG}_provenance.json'
             if manifest.is_file():
-                if not STILLS:
+                if not STILLS and (Path(E)/'gates'/(TAG+'_assembly.json')).is_file():
                     from evidence_packet import copy_review_sources
                     copy_review_sources(Path(E),TAG,Path(MAT))
                     prompt += ('\nThe source_inputs folder contains the local original recordings and registered '
