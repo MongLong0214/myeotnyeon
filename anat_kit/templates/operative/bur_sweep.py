@@ -62,6 +62,34 @@ def boundary(points,profile):
     return np.concatenate(rings),nz,nt
 
 
+def finish_feed(rig,lateral,origin):
+    from mathutils import Vector
+    # The first pass carries the active head through the neck of the slot.
+    # The return descends through the existing cut, ready for the elevator.
+    path=[(19.69,0),(19.82,.26),(20.04,.72),(20.32,1.43),(20.65,2.12),(20.95,2.61),(21.24,1.91),(21.55,1.02),(21.78,.73),(22.04,1.47),(22.4,2.60),(22.46,2.65)]
+    times=np.array([a for a,b in path]);side=np.array([b for a,b in path])
+    action=rig.animation_data.action
+    channels=action.layers[0].strips[0].channelbag(rig.animation_data.action_slot).fcurves
+    curves=[[channels.find(prop,index=i) for i in range(3)] for prop in ('location','delta_location')]
+    frames=np.unique(np.r_[np.arange(374,469,.4),*[p.co.x for c in curves[1] for p in c.keyframe_points if 374<=p.co.x<=469]])
+    sampled=[]
+    for f in frames:
+        seconds=(f-1)/20
+        base,extra=[Vector([c.evaluate(f) for c in group]) for group in curves]
+        local=(base+extra-origin)*1000
+        if times[0]<=seconds<=times[-1]:
+            want=np.interp(seconds,times,side)
+            extra+=lateral*(.001*want-.001*local.dot(lateral))
+        if 19.2<=seconds<=23.25:
+            extra.y-=local.y*.001
+        sampled.append((float(f),extra))
+    for f,extra in sampled:
+        rig.delta_location=extra;rig.keyframe_insert('delta_location',frame=f)
+    for curve in curves[1]:
+        for key in curve.keyframe_points:
+            if 374<=key.co.x<=469:key.interpolation='LINEAR'
+
+
 def register_sweep(config,scene,objects,pieces,axis,lateral,origin):
     rig = objects['Surgical handpiece']
     # In a narrow slot the handpiece makes two shallow transverse strokes.
@@ -77,6 +105,8 @@ def register_sweep(config,scene,objects,pieces,axis,lateral,origin):
     for (seconds,offset),base in zip(anchors,original):
         rig.delta_location.y = base+offset*.001
         rig.keyframe_insert('delta_location',index=1,frame=1+20*seconds)
+    if config.get('clinical_finish'):
+        finish_feed(rig,lateral,origin)
     at(1+20*19.35)
     profile = cut_profile(rig)
     basis = np.stack((lateral,axis.cross(lateral),axis),axis=1)

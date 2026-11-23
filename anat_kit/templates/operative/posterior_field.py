@@ -129,9 +129,30 @@ def main():
     if shot!='specimen':
         removed = open_atlas()
         roll_wound_margin()
+    if spec.get('clinical_finish'):
+        from clinical_field import specimen_profiles,terminal_margin
+        if shot=='specimen':
+            specimen_profiles()
+        else:
+            terminal_margin()
+        if spec.get('root_density'):
+            from root_section_material import attach
+            attach(spec['root_density'])
     drape_ligament()
     bpy.app.handlers.frame_change_pre.append(wet_cementum)
     runpy.run_path(str(HERE/'surface_scene.py'),run_name='__main__')
+    if spec['mode']=='audit' and spec.get('root_density'):
+        path=Path(spec['out'])/'geometry.json'
+        data=json.loads(path.read_text())
+        faces={}
+        for name in ('Root','Superior root segment','Inferior root segment','Retrieved superior root segment','Retrieved inferior root segment'):
+            mesh=bpy.data.objects[name].data
+            slots={i for i,m in enumerate(mesh.materials) if m and m.get('patient_attenuation')}
+            faces[name]=sum(face.material_index in slots for face in mesh.polygons)
+        if min(faces.values())==0:
+            raise ValueError(('Patient attenuation missing on the native root sections',faces))
+        data['root_section_materials']=dict(registered_faces=faces)
+        path.write_text(json.dumps(data,ensure_ascii=False))
     if spec['mode']=='audit' and shot=='deliver_first_root':
         scene = bpy.context.scene
         camera = bpy.data.objects[spec['camera']]
