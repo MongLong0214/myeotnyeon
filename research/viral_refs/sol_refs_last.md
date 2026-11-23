@@ -1,0 +1,3 @@
+Completed [VIRAL_REFS.md](/Users/isaac/projects/verdict-kr/work/research/viral_refs/VIRAL_REFS.md) in 40 lines. It covers 24 verified YouTube Shorts, including 8 from Korean channels and 21 above 5M views. Opening hooks were checked against storyboard frames.
+
+**Recommended next topic: a root canal for a root-tip abscess.** The 31-second reference reached 238.3M views, and Body Inside can reuse its jaw, teeth, and surgery assets. The report ranks five topics and specifies the opening hook, visual beats, runtime, and original assets for each.

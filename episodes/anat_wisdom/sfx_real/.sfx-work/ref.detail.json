@@ -1,0 +1,5180 @@
+{
+ "file": ".sfx-work/ref.wav",
+ "video": "../../../anat_kit/refs/ref.webm",
+ "start": 0.0,
+ "end": 32.253,
+ "duration": 32.253,
+ "file_duration": 32.253,
+ "context": [
+  0.0,
+  32.253
+ ],
+ "has_audio": true,
+ "lossy": false,
+ "loudness": {
+  "integrated_lufs": -13.2,
+  "true_peak_dbtp": -1.3,
+  "digital_silence": false,
+  "max_momentary": {
+   "t": 18.7,
+   "lufs": -8.6
+  },
+  "momentary": {
+   "t0": 0.2,
+   "dt": 0.1,
+   "lufs": [
+    -31.4,
+    -28.4,
+    -26.0,
+    -23.2,
+    -21.8,
+    -20.7,
+    -19.6,
+    -19.0,
+    -18.4,
+    -18.5,
+    -19.0,
+    -16.1,
+    -12.6,
+    -11.1,
+    -10.0,
+    -10.2,
+    -10.8,
+    -11.2,
+    -11.7,
+    -10.7,
+    -11.3,
+    -11.3,
+    -11.7,
+    -12.5,
+    -11.8,
+    -11.8,
+    -12.5,
+    -13.9,
+    -16.8,
+    -23.2,
+    -22.1,
+    -14.7,
+    -13.4,
+    -11.9,
+    -11.4,
+    -12.6,
+    -11.2,
+    -11.9,
+    -11.0,
+    -10.2,
+    -11.3,
+    -11.2,
+    -11.5,
+    -10.9,
+    -10.4,
+    -10.2,
+    -10.7,
+    -12.8,
+    -13.3,
+    -14.9,
+    -16.8,
+    -17.8,
+    -21.0,
+    -13.5,
+    -10.9,
+    -9.5,
+    -9.3,
+    -9.8,
+    -11.7,
+    -13.1,
+    -13.7,
+    -15.2,
+    -13.6,
+    -12.9,
+    -13.1,
+    -12.3,
+    -12.5,
+    -13.5,
+    -12.8,
+    -14.8,
+    -16.5,
+    -14.9,
+    -13.0,
+    -11.7,
+    -10.9,
+    -11.6,
+    -13.0,
+    -13.8,
+    -13.9,
+    -13.0,
+    -13.4,
+    -14.2,
+    -16.3,
+    -19.0,
+    -20.9,
+    -22.1,
+    -22.3,
+    -28.5,
+    -28.7,
+    -29.0,
+    -27.5,
+    -27.6,
+    -27.1,
+    -26.4,
+    -22.0,
+    -16.2,
+    -13.0,
+    -11.7,
+    -9.5,
+    -9.1,
+    -10.0,
+    -10.3,
+    -11.1,
+    -11.8,
+    -11.2,
+    -11.3,
+    -12.1,
+    -13.3,
+    -13.7,
+    -14.3,
+    -16.1,
+    -14.3,
+    -13.9,
+    -14.3,
+    -12.4,
+    -10.6,
+    -10.5,
+    -9.5,
+    -10.0,
+    -11.3,
+    -11.8,
+    -13.5,
+    -14.5,
+    -17.0,
+    -18.4,
+    -15.9,
+    -16.9,
+    -17.5,
+    -17.6,
+    -24.3,
+    -23.6,
+    -23.2,
+    -23.2,
+    -23.4,
+    -24.2,
+    -24.6,
+    -23.8,
+    -23.4,
+    -22.6,
+    -20.7,
+    -20.2,
+    -20.2,
+    -20.6,
+    -22.6,
+    -24.6,
+    -25.4,
+    -25.8,
+    -22.4,
+    -14.5,
+    -11.9,
+    -11.1,
+    -11.0,
+    -12.4,
+    -12.7,
+    -11.7,
+    -11.5,
+    -10.5,
+    -11.4,
+    -12.0,
+    -12.0,
+    -14.3,
+    -15.3,
+    -17.0,
+    -14.3,
+    -12.0,
+    -11.9,
+    -10.8,
+    -12.1,
+    -12.8,
+    -11.1,
+    -11.3,
+    -10.3,
+    -9.8,
+    -10.5,
+    -10.9,
+    -12.3,
+    -14.8,
+    -16.3,
+    -19.2,
+    -21.3,
+    -21.3,
+    -14.7,
+    -11.8,
+    -9.8,
+    -8.6,
+    -8.6,
+    -9.0,
+    -9.3,
+    -10.4,
+    -12.1,
+    -13.8,
+    -19.0,
+    -21.0,
+    -23.4,
+    -25.3,
+    -26.5,
+    -39.2,
+    -38.8,
+    -35.9,
+    -32.5,
+    -29.2,
+    -26.9,
+    -25.0,
+    -23.6,
+    -22.0,
+    -20.9,
+    -20.4,
+    -19.5,
+    -19.5,
+    -19.4,
+    -19.2,
+    -19.1,
+    -18.8,
+    -18.8,
+    -18.3,
+    -17.7,
+    -17.4,
+    -17.6,
+    -18.3,
+    -19.5,
+    -20.6,
+    -21.3,
+    -21.6,
+    -22.3,
+    -22.3,
+    -21.4,
+    -20.8,
+    -20.6,
+    -20.2,
+    -20.5,
+    -21.0,
+    -21.1,
+    -22.2,
+    -16.9,
+    -15.2,
+    -12.9,
+    -12.2,
+    -13.4,
+    -14.5,
+    -12.9,
+    -13.6,
+    -11.9,
+    -10.8,
+    -12.1,
+    -11.1,
+    -11.0,
+    -11.1,
+    -11.5,
+    -12.3,
+    -12.7,
+    -12.7,
+    -13.2,
+    -11.9,
+    -11.9,
+    -11.6,
+    -10.4,
+    -10.2,
+    -10.7,
+    -10.5,
+    -10.7,
+    -11.9,
+    -12.2,
+    -13.0,
+    -13.0,
+    -11.8,
+    -11.2,
+    -11.7,
+    -12.5,
+    -14.5,
+    -16.7,
+    -17.9,
+    -21.3,
+    -21.4,
+    -23.9,
+    -23.9,
+    -23.8,
+    -24.1,
+    -17.6,
+    -13.9,
+    -12.4,
+    -11.7,
+    -11.3,
+    -12.2,
+    -11.9,
+    -11.0,
+    -11.7,
+    -11.2,
+    -12.1,
+    -13.7,
+    -13.8,
+    -14.3,
+    -15.6,
+    -16.5,
+    -18.0,
+    -17.2,
+    -13.5,
+    -12.8,
+    -11.1,
+    -11.0,
+    -12.4,
+    -10.8,
+    -11.8,
+    -11.6,
+    -10.4,
+    -11.5,
+    -11.7,
+    -13.1,
+    -15.3,
+    -17.2,
+    -16.8,
+    -17.0,
+    -18.1,
+    -18.8,
+    -22.9,
+    -24.9,
+    -31.7,
+    -32.8,
+    -34.5,
+    -36.3
+   ]
+  },
+  "max_short_term": {
+   "start": 24.0,
+   "end": 27.0,
+   "lufs": -11.8
+  },
+  "short_term": {
+   "t0": 1.5,
+   "dt": 0.5,
+   "lufs": [
+    -13.7,
+    -13.3,
+    -12.4,
+    -11.9,
+    -12.0,
+    -12.7,
+    -12.1,
+    -11.9,
+    -12.1,
+    -12.5,
+    -12.8,
+    -12.6,
+    -14.0,
+    -14.8,
+    -15.2,
+    -14.0,
+    -13.8,
+    -13.9,
+    -12.7,
+    -12.0,
+    -12.3,
+    -13.5,
+    -14.8,
+    -15.3,
+    -17.9,
+    -17.4,
+    -15.6,
+    -15.0,
+    -13.6,
+    -12.6,
+    -12.0,
+    -12.5,
+    -11.9,
+    -11.8,
+    -12.7,
+    -13.9,
+    -14.7,
+    -15.1,
+    -19.0,
+    -20.8,
+    -20.3,
+    -19.9,
+    -17.7,
+    -16.2,
+    -14.7,
+    -14.0,
+    -12.6,
+    -12.0,
+    -11.8,
+    -12.3,
+    -13.3,
+    -12.9,
+    -13.3,
+    -13.7,
+    -14.2,
+    -13.2,
+    -12.4,
+    -13.2,
+    -14.3
+   ]
+  },
+  "lra_lu": 5.6,
+  "silences": [
+   {
+    "start": 19.6,
+    "end": 20.15,
+    "dur": 0.55,
+    "kind": "drop",
+    "level_lufs": -38.8
+   },
+   {
+    "start": 31.75,
+    "end": 32.25,
+    "dur": 0.5,
+    "kind": "drop",
+    "level_lufs": -39.2,
+    "where": "tail"
+   }
+  ],
+  "clipping": {
+   "samples": 0,
+   "runs": 0,
+   "times": []
+  }
+ },
+ "music": {
+  "tempo": 109.8,
+  "tempo_alt": null,
+  "beats": [
+   0.16,
+   0.72,
+   1.26,
+   1.8,
+   2.36,
+   2.88,
+   3.39,
+   3.96,
+   4.54,
+   5.04,
+   5.57,
+   6.18,
+   6.77,
+   7.36,
+   8.0,
+   8.59,
+   9.17,
+   9.74,
+   10.27,
+   10.81,
+   11.34,
+   11.91,
+   12.47,
+   13.0,
+   13.51,
+   14.04,
+   14.55,
+   15.06,
+   15.59,
+   16.15,
+   16.72,
+   17.25,
+   17.81,
+   18.39,
+   18.95,
+   19.48,
+   20.08,
+   20.66,
+   21.25,
+   21.83,
+   22.4,
+   22.97,
+   23.5,
+   24.04,
+   24.57,
+   25.1,
+   25.67,
+   26.2,
+   26.69,
+   27.18,
+   27.69,
+   28.2,
+   28.71,
+   29.25,
+   29.73,
+   30.22,
+   30.81,
+   31.38,
+   31.9
+  ],
+  "downbeats": [
+   1.26,
+   3.39,
+   5.57,
+   8.0,
+   10.27,
+   12.47,
+   14.55,
+   16.72,
+   18.95,
+   21.25,
+   23.5,
+   25.67,
+   27.69,
+   29.73,
+   31.9
+  ],
+  "pulse_clarity": 0.045,
+  "beat_regularity": 0.062,
+  "confidence": "none",
+  "note": "beats at 10 ms resolution; downbeats are a guess (4/4 assumed); tempo may be half/double the felt tempo"
+ },
+ "events": [
+  {
+   "t": 0.029,
+   "shape": "hit",
+   "band": "full",
+   "contrast_db": 60.0,
+   "z": 0.0,
+   "length_ms": 2000,
+   "starts_file": true,
+   "prominence_db": 42.5,
+   "bed_db": -80.0,
+   "peak_dbfs": -20.7,
+   "local_lufs": -31.4,
+   "centroid_hz": 377,
+   "tags": [
+    {
+     "tag": "a reverse cymbal swell",
+     "kind": "RISER",
+     "z": 2.04
+    },
+    {
+     "tag": "a breath",
+     "kind": "VOICE",
+     "z": 1.9
+    },
+    {
+     "tag": "a notification ding",
+     "kind": "UI",
+     "z": 1.63
+    }
+   ],
+   "kind": "VOICE",
+   "label": "speech (AST 0.68)",
+   "exposed": true,
+   "ast": [
+    [
+     "Music",
+     0.711
+    ],
+    [
+     "Speech",
+     0.678
+    ],
+    [
+     "Television",
+     0.168
+    ]
+   ]
+  },
+  {
+   "t": 0.06,
+   "shape": "hit",
+   "band": "full",
+   "contrast_db": 48.8,
+   "z": 4.5,
+   "length_ms": 2000,
+   "prominence_db": 40.0,
+   "bed_db": -74.4,
+   "peak_dbfs": -20.7,
+   "local_lufs": -31.4,
+   "centroid_hz": 364,
+   "tags": [
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 2.35
+    },
+    {
+     "tag": "a notification ding",
+     "kind": "UI",
+     "z": 1.87
+    },
+    {
+     "tag": "a breath",
+     "kind": "VOICE",
+     "z": 1.4
+    }
+   ],
+   "kind": "UI",
+   "label": "chat message pop",
+   "exposed": true
+  },
+  {
+   "t": 0.653,
+   "shape": "hit",
+   "band": "full",
+   "contrast_db": 9.5,
+   "z": 5.2,
+   "length_ms": 2000,
+   "prominence_db": 6.7,
+   "bed_db": -24.1,
+   "peak_dbfs": -11.6,
+   "local_lufs": -21.3,
+   "centroid_hz": 308,
+   "tags": [
+    {
+     "tag": "a spoken word",
+     "kind": "VOICE",
+     "z": 3.09
+    },
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 2.98
+    },
+    {
+     "tag": "a notification ding",
+     "kind": "UI",
+     "z": 1.38
+    }
+   ],
+   "kind": "VOICE",
+   "label": "spoken word",
+   "exposed": false
+  },
+  {
+   "t": 1.13,
+   "shape": "swell",
+   "band": "full",
+   "contrast_db": 53.1,
+   "prominence_db": 53.1,
+   "bed_db": -74.5,
+   "z": 0.0,
+   "rise_ms": 1130,
+   "length_ms": 1000,
+   "peak_dbfs": -9.6,
+   "local_lufs": -18.6,
+   "centroid_hz": 294,
+   "tags": [
+    {
+     "tag": "an orchestral stab",
+     "kind": "NOTE",
+     "z": 3.22
+    },
+    {
+     "tag": "a reverse cymbal swell",
+     "kind": "RISER",
+     "z": 2.75
+    },
+    {
+     "tag": "a breath",
+     "kind": "VOICE",
+     "z": 1.56
+    }
+   ],
+   "kind": "NOTE",
+   "label": "orchestral stab",
+   "exposed": true,
+   "ast": [
+    [
+     "Music",
+     0.574
+    ],
+    [
+     "Television",
+     0.072
+    ]
+   ]
+  },
+  {
+   "t": 1.443,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 22.8,
+   "z": 10.4,
+   "length_ms": 1493,
+   "prominence_db": 12.7,
+   "bed_db": -19.2,
+   "peak_dbfs": -1.6,
+   "local_lufs": -12.0,
+   "centroid_hz": 357,
+   "tags": [
+    {
+     "tag": "a spoken word",
+     "kind": "VOICE",
+     "z": 3.27
+    },
+    {
+     "tag": "a sub bass drop",
+     "kind": "HIT",
+     "z": 2.01
+    },
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 1.78
+    }
+   ],
+   "kind": "VOICE",
+   "label": "spoken word",
+   "exposed": true
+  },
+  {
+   "t": 1.544,
+   "shape": "hit",
+   "band": "low",
+   "contrast_db": 17.1,
+   "z": 13.3,
+   "length_ms": 1372,
+   "prominence_db": 13.1,
+   "bed_db": -18.7,
+   "peak_dbfs": -1.6,
+   "local_lufs": -10.5,
+   "centroid_hz": 766,
+   "tags": [
+    {
+     "tag": "a spoken word",
+     "kind": "VOICE",
+     "z": 3.6
+    },
+    {
+     "tag": "a person talking",
+     "kind": "VOICE",
+     "z": 1.79
+    },
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 1.62
+    }
+   ],
+   "kind": "VOICE",
+   "label": "spoken word",
+   "exposed": true
+  },
+  {
+   "t": 1.708,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 8.3,
+   "z": 8.4,
+   "length_ms": 22,
+   "prominence_db": 2.8,
+   "bed_db": -9.5,
+   "peak_dbfs": -2.1,
+   "local_lufs": -10.3,
+   "centroid_hz": 734
+  },
+  {
+   "t": 1.839,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 13.5,
+   "z": 7.4,
+   "length_ms": 427,
+   "prominence_db": 0.0,
+   "bed_db": -9.4,
+   "peak_dbfs": -2.3,
+   "local_lufs": -10.7,
+   "centroid_hz": 7276
+  },
+  {
+   "t": 1.916,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 22.5,
+   "z": 3.1,
+   "length_ms": 557,
+   "prominence_db": 4.3,
+   "bed_db": -10.6,
+   "peak_dbfs": -2.2,
+   "local_lufs": -11.5,
+   "centroid_hz": 1525
+  },
+  {
+   "t": 2.01,
+   "shape": "swell",
+   "band": "full",
+   "contrast_db": 60.4,
+   "prominence_db": 60.4,
+   "bed_db": -73.7,
+   "z": 0.0,
+   "rise_ms": 2000,
+   "length_ms": 920,
+   "peak_dbfs": -2.2,
+   "local_lufs": -11.6,
+   "centroid_hz": 312,
+   "tags": [
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 2.22
+    },
+    {
+     "tag": "an orchestral stab",
+     "kind": "NOTE",
+     "z": 2.01
+    },
+    {
+     "tag": "a spoken word",
+     "kind": "VOICE",
+     "z": 1.88
+    }
+   ],
+   "kind": "VOICE",
+   "label": "speech (AST 0.80)",
+   "exposed": true,
+   "ast": [
+    [
+     "Music",
+     0.82
+    ],
+    [
+     "Speech",
+     0.798
+    ],
+    [
+     "Television",
+     0.202
+    ]
+   ]
+  },
+  {
+   "t": 2.11,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 12.6,
+   "z": 7.3,
+   "length_ms": 11,
+   "prominence_db": 3.9,
+   "bed_db": -11.4,
+   "peak_dbfs": -5.3,
+   "local_lufs": -10.7,
+   "centroid_hz": 5122,
+   "tags": [
+    {
+     "tag": "a spacebar press",
+     "kind": "KEY",
+     "z": 1.86
+    },
+    {
+     "tag": "a spoken word",
+     "kind": "VOICE",
+     "z": 1.82
+    },
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 1.58
+    }
+   ],
+   "kind": "KEY",
+   "label": "spacebar press",
+   "exposed": false
+  },
+  {
+   "t": 2.22,
+   "shape": "swell",
+   "band": "full",
+   "contrast_db": 23.7,
+   "prominence_db": 23.7,
+   "bed_db": -35.4,
+   "z": 0.0,
+   "rise_ms": 2000,
+   "length_ms": 700,
+   "peak_dbfs": -2.6,
+   "local_lufs": -11.4,
+   "centroid_hz": 373,
+   "tags": [
+    {
+     "tag": "a spoken word",
+     "kind": "VOICE",
+     "z": 2.85
+    },
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 2.41
+    },
+    {
+     "tag": "a toggle switch click",
+     "kind": "UI",
+     "z": 1.47
+    }
+   ],
+   "kind": "VOICE",
+   "label": "spoken word",
+   "exposed": true
+  },
+  {
+   "t": 2.38,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 22.1,
+   "z": 3.2,
+   "length_ms": 305,
+   "prominence_db": 1.0,
+   "bed_db": -11.0,
+   "peak_dbfs": -3.2,
+   "local_lufs": -11.4,
+   "centroid_hz": 1013
+  },
+  {
+   "t": 2.574,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 15.8,
+   "z": 4.8,
+   "length_ms": 104,
+   "prominence_db": 3.4,
+   "bed_db": -11.6,
+   "peak_dbfs": -3.2,
+   "local_lufs": -12.2,
+   "centroid_hz": 653
+  },
+  {
+   "t": 2.778,
+   "shape": "hit",
+   "band": "full",
+   "contrast_db": 9.4,
+   "z": 3.4,
+   "length_ms": 100,
+   "prominence_db": 5.1,
+   "bed_db": -12.1,
+   "peak_dbfs": -3.1,
+   "local_lufs": -12.4,
+   "centroid_hz": 231,
+   "tags": [
+    {
+     "tag": "a bubble pop",
+     "kind": "FOLEY",
+     "z": 1.97
+    },
+    {
+     "tag": "a short vocal sound",
+     "kind": "VOICE",
+     "z": 1.78
+    },
+    {
+     "tag": "a drum hit",
+     "kind": "DRUM",
+     "z": 1.72
+    }
+   ],
+   "kind": "FOLEY",
+   "label": "bubble pop",
+   "exposed": false
+  },
+  {
+   "t": 2.889,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 11.7,
+   "z": 4.1,
+   "length_ms": 3,
+   "prominence_db": 0.0,
+   "bed_db": -10.7,
+   "peak_dbfs": -9.9,
+   "local_lufs": -13.8,
+   "centroid_hz": 137,
+   "tags": [
+    {
+     "tag": "a water drop",
+     "kind": "FOLEY",
+     "z": 2.65
+    },
+    {
+     "tag": "a kick drum",
+     "kind": "DRUM",
+     "z": 1.42
+    },
+    {
+     "tag": "a spoken word",
+     "kind": "VOICE",
+     "z": 1.37
+    }
+   ],
+   "kind": "FOLEY",
+   "label": "water drop",
+   "exposed": false
+  },
+  {
+   "t": 2.992,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 26.9,
+   "z": 5.5,
+   "length_ms": 822,
+   "prominence_db": 0.0,
+   "bed_db": -12.9,
+   "peak_dbfs": -9.9,
+   "local_lufs": -16.5,
+   "centroid_hz": 3257
+  },
+  {
+   "t": 3.084,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 22.2,
+   "z": 3.4,
+   "length_ms": 733,
+   "prominence_db": 3.5,
+   "bed_db": -19.9,
+   "peak_dbfs": -9.9,
+   "local_lufs": -22.3,
+   "centroid_hz": 2679
+  },
+  {
+   "t": 3.148,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 23.2,
+   "z": 6.8,
+   "length_ms": 27,
+   "prominence_db": 6.5,
+   "bed_db": -23.7,
+   "peak_dbfs": -9.9,
+   "local_lufs": -23.8,
+   "centroid_hz": 1000,
+   "tags": [
+    {
+     "tag": "a short vocal sound",
+     "kind": "VOICE",
+     "z": 2.42
+    },
+    {
+     "tag": "a breath",
+     "kind": "VOICE",
+     "z": 2.12
+    },
+    {
+     "tag": "a spoken word",
+     "kind": "VOICE",
+     "z": 2.06
+    }
+   ],
+   "kind": "VOICE",
+   "label": "short vocal sound",
+   "exposed": false
+  },
+  {
+   "t": 3.389,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 21.6,
+   "z": 6.4,
+   "length_ms": 288,
+   "prominence_db": 16.5,
+   "bed_db": -23.3,
+   "peak_dbfs": -2.7,
+   "local_lufs": -13.5,
+   "centroid_hz": 824,
+   "tags": [
+    {
+     "tag": "a spoken word",
+     "kind": "VOICE",
+     "z": 2.73
+    },
+    {
+     "tag": "a whip pan whoosh transition",
+     "kind": "WHOOSH",
+     "z": 2.5
+    },
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 2.18
+    }
+   ],
+   "kind": "VOICE",
+   "label": "spoken word",
+   "exposed": true
+  },
+  {
+   "t": 3.465,
+   "shape": "hit",
+   "band": "low",
+   "contrast_db": 14.6,
+   "z": 4.4,
+   "length_ms": 89,
+   "prominence_db": 13.7,
+   "bed_db": -22.3,
+   "peak_dbfs": -2.9,
+   "local_lufs": -11.9,
+   "centroid_hz": 263,
+   "tags": [
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 2.26
+    },
+    {
+     "tag": "a bubble pop",
+     "kind": "FOLEY",
+     "z": 1.99
+    },
+    {
+     "tag": "a cork pop",
+     "kind": "FOLEY",
+     "z": 1.75
+    }
+   ],
+   "kind": "UI",
+   "label": "chat message pop",
+   "exposed": true
+  },
+  {
+   "t": 3.563,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 10.9,
+   "z": 3.2,
+   "length_ms": 30,
+   "prominence_db": 6.7,
+   "bed_db": -11.7,
+   "peak_dbfs": -5.3,
+   "local_lufs": -11.8,
+   "centroid_hz": 8523,
+   "tags": [
+    {
+     "tag": "a bubble pop",
+     "kind": "FOLEY",
+     "z": 1.94
+    },
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 1.76
+    },
+    {
+     "tag": "a cork pop",
+     "kind": "FOLEY",
+     "z": 1.67
+    }
+   ],
+   "kind": "FOLEY",
+   "label": "bubble pop",
+   "exposed": false
+  },
+  {
+   "t": 3.729,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 4.1,
+   "z": 3.7,
+   "length_ms": 3,
+   "prominence_db": 4.1,
+   "bed_db": -11.1,
+   "peak_dbfs": -4.9,
+   "local_lufs": -12.2,
+   "centroid_hz": 1428
+  },
+  {
+   "t": 3.763,
+   "shape": "hit",
+   "band": "low",
+   "contrast_db": 9.9,
+   "z": 8.2,
+   "length_ms": 64,
+   "prominence_db": 6.8,
+   "bed_db": -13.9,
+   "peak_dbfs": -3.2,
+   "local_lufs": -11.7,
+   "centroid_hz": 397,
+   "tags": [
+    {
+     "tag": "a short vocal sound",
+     "kind": "VOICE",
+     "z": 2.85
+    },
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 1.75
+    },
+    {
+     "tag": "a celesta note",
+     "kind": "NOTE",
+     "z": 1.55
+    }
+   ],
+   "kind": "VOICE",
+   "label": "short vocal sound",
+   "exposed": false
+  },
+  {
+   "t": 3.876,
+   "shape": "hit",
+   "band": "full",
+   "contrast_db": 12.0,
+   "z": 11.5,
+   "length_ms": 157,
+   "prominence_db": 12.6,
+   "bed_db": -19.0,
+   "peak_dbfs": -2.9,
+   "local_lufs": -11.9,
+   "centroid_hz": 779,
+   "tags": [
+    {
+     "tag": "a short vocal sound",
+     "kind": "VOICE",
+     "z": 2.32
+    },
+    {
+     "tag": "a celesta note",
+     "kind": "NOTE",
+     "z": 2.27
+    },
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 1.99
+    }
+   ],
+   "kind": "VOICE",
+   "label": "short vocal sound",
+   "exposed": true
+  },
+  {
+   "t": 3.97,
+   "shape": "swell",
+   "band": "high",
+   "contrast_db": 20.7,
+   "prominence_db": 20.7,
+   "bed_db": -48.9,
+   "z": 0.0,
+   "rise_ms": 1030,
+   "length_ms": 50,
+   "peak_dbfs": -2.9,
+   "local_lufs": -11.3,
+   "centroid_hz": 883,
+   "tags": [
+    {
+     "tag": "a spoken word",
+     "kind": "VOICE",
+     "z": 3.45
+    },
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 2.09
+    },
+    {
+     "tag": "a notification ding",
+     "kind": "UI",
+     "z": 2.03
+    }
+   ],
+   "kind": "VOICE",
+   "label": "spoken word",
+   "exposed": true,
+   "ast": [
+    [
+     "Speech",
+     0.648
+    ],
+    [
+     "Music",
+     0.617
+    ],
+    [
+     "Crunch",
+     0.097
+    ],
+    [
+     "Crumpling, crinkling",
+     0.082
+    ]
+   ]
+  },
+  {
+   "t": 4.153,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 15.0,
+   "z": 12.8,
+   "length_ms": 53,
+   "prominence_db": 2.7,
+   "bed_db": -9.5,
+   "peak_dbfs": -3.3,
+   "local_lufs": -10.9,
+   "centroid_hz": 799
+  },
+  {
+   "t": 4.335,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 20.1,
+   "z": 3.4,
+   "length_ms": 517,
+   "prominence_db": 1.3,
+   "bed_db": -10.4,
+   "peak_dbfs": -2.8,
+   "local_lufs": -11.6,
+   "centroid_hz": 3085
+  },
+  {
+   "t": 4.511,
+   "shape": "hit",
+   "band": "low",
+   "contrast_db": 4.6,
+   "z": 3.5,
+   "length_ms": 962,
+   "prominence_db": 7.6,
+   "bed_db": -12.2,
+   "peak_dbfs": -2.7,
+   "local_lufs": -10.8,
+   "centroid_hz": 465,
+   "tags": [
+    {
+     "tag": "a spoken word",
+     "kind": "VOICE",
+     "z": 2.58
+    },
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 2.56
+    },
+    {
+     "tag": "a short vocal sound",
+     "kind": "VOICE",
+     "z": 1.51
+    }
+   ],
+   "kind": "VOICE",
+   "label": "spoken word",
+   "exposed": false
+  },
+  {
+   "t": 4.554,
+   "shape": "hit",
+   "band": "low",
+   "contrast_db": 10.8,
+   "z": 9.0,
+   "length_ms": 711,
+   "prominence_db": 9.5,
+   "bed_db": -14.1,
+   "peak_dbfs": -2.7,
+   "local_lufs": -10.5,
+   "centroid_hz": 455,
+   "tags": [
+    {
+     "tag": "a spoken word",
+     "kind": "VOICE",
+     "z": 2.51
+    },
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 2.31
+    },
+    {
+     "tag": "a short vocal sound",
+     "kind": "VOICE",
+     "z": 2.05
+    }
+   ],
+   "kind": "VOICE",
+   "label": "spoken word",
+   "exposed": false
+  },
+  {
+   "t": 4.62,
+   "shape": "hit",
+   "band": "low",
+   "contrast_db": 12.9,
+   "z": 8.5,
+   "length_ms": 355,
+   "prominence_db": 9.8,
+   "bed_db": -15.3,
+   "peak_dbfs": -2.7,
+   "local_lufs": -10.4,
+   "centroid_hz": 437,
+   "tags": [
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 2.44
+    },
+    {
+     "tag": "a spoken word",
+     "kind": "VOICE",
+     "z": 1.86
+    },
+    {
+     "tag": "a bubble pop",
+     "kind": "FOLEY",
+     "z": 1.63
+    }
+   ],
+   "kind": "UI",
+   "label": "chat message pop",
+   "exposed": false
+  },
+  {
+   "t": 4.722,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 23.7,
+   "z": 5.8,
+   "length_ms": 130,
+   "prominence_db": 8.5,
+   "bed_db": -13.4,
+   "peak_dbfs": -3.0,
+   "local_lufs": -10.0,
+   "centroid_hz": 4319,
+   "tags": [
+    {
+     "tag": "a short vocal sound",
+     "kind": "VOICE",
+     "z": 2.0
+    },
+    {
+     "tag": "a spoken word",
+     "kind": "VOICE",
+     "z": 1.68
+    },
+    {
+     "tag": "a breath",
+     "kind": "VOICE",
+     "z": 1.56
+    }
+   ],
+   "kind": "VOICE",
+   "label": "short vocal sound",
+   "exposed": false
+  },
+  {
+   "t": 4.845,
+   "shape": "hit",
+   "band": "low",
+   "contrast_db": 15.1,
+   "z": 9.4,
+   "length_ms": 136,
+   "prominence_db": 0.0,
+   "bed_db": -9.1,
+   "peak_dbfs": -4.4,
+   "local_lufs": -11.4,
+   "centroid_hz": 175
+  },
+  {
+   "t": 5.094,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 17.9,
+   "z": 18.0,
+   "length_ms": 98,
+   "prominence_db": 4.6,
+   "bed_db": -12.6,
+   "peak_dbfs": -3.4,
+   "local_lufs": -14.8,
+   "centroid_hz": 631
+  },
+  {
+   "t": 5.347,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 18.4,
+   "z": 5.3,
+   "length_ms": 140,
+   "prominence_db": 0.0,
+   "bed_db": -21.6,
+   "peak_dbfs": -15.5,
+   "local_lufs": -21.8,
+   "centroid_hz": 553
+  },
+  {
+   "t": 5.581,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 30.3,
+   "z": 27.4,
+   "length_ms": 688,
+   "prominence_db": 17.2,
+   "bed_db": -23.9,
+   "peak_dbfs": -1.5,
+   "local_lufs": -11.4,
+   "centroid_hz": 271,
+   "tags": [
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 2.34
+    },
+    {
+     "tag": "a notification ding",
+     "kind": "UI",
+     "z": 1.98
+    },
+    {
+     "tag": "a short vocal sound",
+     "kind": "VOICE",
+     "z": 1.88
+    }
+   ],
+   "kind": "UI",
+   "label": "chat message pop",
+   "exposed": true
+  },
+  {
+   "t": 5.749,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 13.0,
+   "z": 6.6,
+   "length_ms": 98,
+   "prominence_db": 3.1,
+   "bed_db": -9.2,
+   "peak_dbfs": -1.5,
+   "local_lufs": -9.3,
+   "centroid_hz": 746
+  },
+  {
+   "t": 6.004,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 8.4,
+   "z": 8.4,
+   "length_ms": 107,
+   "prominence_db": 1.0,
+   "bed_db": -8.6,
+   "peak_dbfs": -2.7,
+   "local_lufs": -11.7,
+   "centroid_hz": 824
+  },
+  {
+   "t": 6.196,
+   "shape": "hit",
+   "band": "low",
+   "contrast_db": 11.8,
+   "z": 9.6,
+   "length_ms": 76,
+   "prominence_db": 4.9,
+   "bed_db": -13.9,
+   "peak_dbfs": -5.5,
+   "local_lufs": -13.7,
+   "centroid_hz": 262,
+   "tags": [
+    {
+     "tag": "a short vocal sound",
+     "kind": "VOICE",
+     "z": 2.52
+    },
+    {
+     "tag": "a punchy impact hit",
+     "kind": "HIT",
+     "z": 2.04
+    },
+    {
+     "tag": "a spoken word",
+     "kind": "VOICE",
+     "z": 1.87
+    }
+   ],
+   "kind": "VOICE",
+   "label": "short vocal sound",
+   "exposed": false
+  },
+  {
+   "t": 6.337,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 26.4,
+   "z": 20.4,
+   "length_ms": 102,
+   "prominence_db": 8.2,
+   "bed_db": -17.3,
+   "peak_dbfs": -5.6,
+   "local_lufs": -14.6,
+   "centroid_hz": 4287,
+   "tags": [
+    {
+     "tag": "a short vocal sound",
+     "kind": "VOICE",
+     "z": 2.46
+    },
+    {
+     "tag": "a punchy impact hit",
+     "kind": "HIT",
+     "z": 2.05
+    },
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 1.47
+    }
+   ],
+   "kind": "VOICE",
+   "label": "short vocal sound",
+   "exposed": false
+  },
+  {
+   "t": 6.552,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 26.6,
+   "z": 21.6,
+   "length_ms": 88,
+   "prominence_db": 7.4,
+   "bed_db": -14.6,
+   "peak_dbfs": -3.0,
+   "local_lufs": -13.0,
+   "centroid_hz": 595,
+   "tags": [
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 2.64
+    },
+    {
+     "tag": "a spoken word",
+     "kind": "VOICE",
+     "z": 1.67
+    },
+    {
+     "tag": "a notification ding",
+     "kind": "UI",
+     "z": 1.59
+    }
+   ],
+   "kind": "UI",
+   "label": "chat message pop",
+   "exposed": false
+  },
+  {
+   "t": 6.773,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 30.1,
+   "z": 26.4,
+   "length_ms": 433,
+   "prominence_db": 5.0,
+   "bed_db": -11.9,
+   "peak_dbfs": -3.3,
+   "local_lufs": -12.3,
+   "centroid_hz": 499
+  },
+  {
+   "t": 6.879,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 26.7,
+   "z": 9.4,
+   "length_ms": 327,
+   "prominence_db": 2.9,
+   "bed_db": -12.5,
+   "peak_dbfs": -2.8,
+   "local_lufs": -13.4,
+   "centroid_hz": 382
+  },
+  {
+   "t": 7.039,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 5.2,
+   "z": 11.8,
+   "length_ms": 11,
+   "prominence_db": 4.3,
+   "bed_db": -12.3,
+   "peak_dbfs": -7.5,
+   "local_lufs": -13.5,
+   "centroid_hz": 294
+  },
+  {
+   "t": 7.115,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 20.8,
+   "z": 13.4,
+   "length_ms": 45,
+   "prominence_db": 4.5,
+   "bed_db": -13.0,
+   "peak_dbfs": -2.8,
+   "local_lufs": -15.2,
+   "centroid_hz": 1094
+  },
+  {
+   "t": 7.37,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 36.1,
+   "z": 17.8,
+   "length_ms": 1081,
+   "prominence_db": 14.6,
+   "bed_db": -22.9,
+   "peak_dbfs": -2.0,
+   "local_lufs": -14.4,
+   "centroid_hz": 640,
+   "tags": [
+    {
+     "tag": "a spoken word",
+     "kind": "VOICE",
+     "z": 2.8
+    },
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 1.87
+    },
+    {
+     "tag": "a whip pan whoosh transition",
+     "kind": "WHOOSH",
+     "z": 1.48
+    }
+   ],
+   "kind": "VOICE",
+   "label": "spoken word",
+   "exposed": true
+  },
+  {
+   "t": 7.543,
+   "shape": "hit",
+   "band": "full",
+   "contrast_db": 9.9,
+   "z": 9.2,
+   "length_ms": 131,
+   "prominence_db": 12.7,
+   "bed_db": -17.9,
+   "peak_dbfs": -2.0,
+   "local_lufs": -11.6,
+   "centroid_hz": 759,
+   "tags": [
+    {
+     "tag": "a spoken word",
+     "kind": "VOICE",
+     "z": 2.43
+    },
+    {
+     "tag": "a celesta note",
+     "kind": "NOTE",
+     "z": 1.82
+    },
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 1.74
+    }
+   ],
+   "kind": "VOICE",
+   "label": "spoken word",
+   "exposed": true
+  },
+  {
+   "t": 7.758,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 11.8,
+   "z": 7.4,
+   "length_ms": 33,
+   "prominence_db": 4.1,
+   "bed_db": -11.0,
+   "peak_dbfs": -3.1,
+   "local_lufs": -11.6,
+   "centroid_hz": 997
+  },
+  {
+   "t": 7.868,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 10.1,
+   "z": 3.7,
+   "length_ms": 52,
+   "prominence_db": 4.0,
+   "bed_db": -11.1,
+   "peak_dbfs": -3.4,
+   "local_lufs": -13.9,
+   "centroid_hz": 3805
+  },
+  {
+   "t": 8.027,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 10.0,
+   "z": 7.8,
+   "length_ms": 213,
+   "prominence_db": 6.8,
+   "bed_db": -15.6,
+   "peak_dbfs": -2.7,
+   "local_lufs": -13.6,
+   "centroid_hz": 900,
+   "tags": [
+    {
+     "tag": "a breath",
+     "kind": "VOICE",
+     "z": 1.86
+    },
+    {
+     "tag": "an uplifter sweep",
+     "kind": "RISER",
+     "z": 1.41
+    },
+    {
+     "tag": "a sub bass drop",
+     "kind": "HIT",
+     "z": 1.35
+    }
+   ],
+   "kind": "VOICE",
+   "label": "breath",
+   "exposed": false
+  },
+  {
+   "t": 8.21,
+   "shape": "swell",
+   "band": "full",
+   "contrast_db": 15.3,
+   "prominence_db": 15.3,
+   "bed_db": -28.7,
+   "z": 0.0,
+   "rise_ms": 950,
+   "length_ms": 140,
+   "peak_dbfs": -4.4,
+   "local_lufs": -13.4,
+   "centroid_hz": 322,
+   "tags": [
+    {
+     "tag": "a punchy impact hit",
+     "kind": "HIT",
+     "z": 2.39
+    },
+    {
+     "tag": "a hi-hat",
+     "kind": "DRUM",
+     "z": 1.61
+    },
+    {
+     "tag": "a whip pan whoosh transition",
+     "kind": "WHOOSH",
+     "z": 1.51
+    }
+   ],
+   "kind": "HIT",
+   "label": "punchy impact hit",
+   "exposed": true
+  },
+  {
+   "t": 8.417,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 4.3,
+   "z": 4.3,
+   "length_ms": 22,
+   "prominence_db": 0.0,
+   "bed_db": -12.2,
+   "peak_dbfs": -10.7,
+   "local_lufs": -16.7,
+   "centroid_hz": 967
+  },
+  {
+   "t": 8.62,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 22.1,
+   "z": 15.4,
+   "length_ms": 74,
+   "prominence_db": 12.0,
+   "bed_db": -24.4,
+   "peak_dbfs": -4.7,
+   "local_lufs": -21.3,
+   "centroid_hz": 942,
+   "tags": [
+    {
+     "tag": "a short vocal sound",
+     "kind": "VOICE",
+     "z": 2.4
+    },
+    {
+     "tag": "a snare drum hit",
+     "kind": "DRUM",
+     "z": 1.62
+    },
+    {
+     "tag": "a plucked string note",
+     "kind": "NOTE",
+     "z": 1.61
+    }
+   ],
+   "kind": "VOICE",
+   "label": "short vocal sound",
+   "exposed": true
+  },
+  {
+   "t": 8.884,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 9.3,
+   "z": 4.9,
+   "length_ms": 53,
+   "prominence_db": 0.0,
+   "bed_db": -27.2,
+   "peak_dbfs": -21.9,
+   "local_lufs": -28.2,
+   "centroid_hz": 585,
+   "tags": [
+    {
+     "tag": "an orchestral stab",
+     "kind": "NOTE",
+     "z": 1.89
+    },
+    {
+     "tag": "a spoken word",
+     "kind": "VOICE",
+     "z": 1.85
+    },
+    {
+     "tag": "an uplifter sweep",
+     "kind": "RISER",
+     "z": 1.73
+    }
+   ],
+   "kind": "NOTE",
+   "label": "orchestral stab",
+   "exposed": false
+  },
+  {
+   "t": 9.75,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 37.7,
+   "z": 12.7,
+   "length_ms": 1245,
+   "prominence_db": 16.5,
+   "bed_db": -26.2,
+   "peak_dbfs": -1.9,
+   "local_lufs": -15.0,
+   "centroid_hz": 2790,
+   "tags": [
+    {
+     "tag": "a spoken word",
+     "kind": "VOICE",
+     "z": 3.08
+    },
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 2.73
+    },
+    {
+     "tag": "a short vocal sound",
+     "kind": "VOICE",
+     "z": 1.99
+    }
+   ],
+   "kind": "VOICE",
+   "label": "spoken word",
+   "exposed": true
+  },
+  {
+   "t": 9.831,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 35.5,
+   "z": 3.2,
+   "length_ms": 473,
+   "prominence_db": 17.6,
+   "bed_db": -25.0,
+   "peak_dbfs": -1.9,
+   "local_lufs": -12.6,
+   "centroid_hz": 5236,
+   "tags": [
+    {
+     "tag": "a spoken word",
+     "kind": "VOICE",
+     "z": 2.42
+    },
+    {
+     "tag": "a short vocal sound",
+     "kind": "VOICE",
+     "z": 2.11
+    },
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 2.01
+    }
+   ],
+   "kind": "VOICE",
+   "label": "spoken word",
+   "exposed": true
+  },
+  {
+   "t": 10.114,
+   "shape": "hit",
+   "band": "full",
+   "contrast_db": 8.0,
+   "z": 4.7,
+   "length_ms": 155,
+   "prominence_db": 5.1,
+   "bed_db": -10.9,
+   "peak_dbfs": -2.3,
+   "local_lufs": -9.2,
+   "centroid_hz": 543,
+   "tags": [
+    {
+     "tag": "a short vocal sound",
+     "kind": "VOICE",
+     "z": 2.64
+    },
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 1.76
+    },
+    {
+     "tag": "a bubble pop",
+     "kind": "FOLEY",
+     "z": 1.69
+    }
+   ],
+   "kind": "VOICE",
+   "label": "short vocal sound",
+   "exposed": false
+  },
+  {
+   "t": 10.21,
+   "shape": "swell",
+   "band": "high",
+   "contrast_db": 24.3,
+   "prominence_db": 24.3,
+   "bed_db": -53.7,
+   "z": 0.0,
+   "rise_ms": 530,
+   "length_ms": 60,
+   "peak_dbfs": -2.3,
+   "local_lufs": -10.0,
+   "centroid_hz": 673,
+   "tags": [
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 2.92
+    },
+    {
+     "tag": "a spoken word",
+     "kind": "VOICE",
+     "z": 2.48
+    },
+    {
+     "tag": "a short vocal sound",
+     "kind": "VOICE",
+     "z": 1.7
+    }
+   ],
+   "kind": "VOICE",
+   "label": "speech (AST 0.56)",
+   "exposed": true,
+   "ast": [
+    [
+     "Speech",
+     0.56
+    ],
+    [
+     "Music",
+     0.501
+    ]
+   ]
+  },
+  {
+   "t": 10.38,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 25.6,
+   "z": 11.3,
+   "length_ms": 96,
+   "prominence_db": 0.0,
+   "bed_db": -7.2,
+   "peak_dbfs": -4.2,
+   "local_lufs": -11.0,
+   "centroid_hz": 786
+  },
+  {
+   "t": 10.527,
+   "shape": "hit",
+   "band": "low",
+   "contrast_db": 12.2,
+   "z": 23.7,
+   "length_ms": 274,
+   "prominence_db": 11.1,
+   "bed_db": -16.5,
+   "peak_dbfs": -2.9,
+   "local_lufs": -11.4,
+   "centroid_hz": 809,
+   "tags": [
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 1.94
+    },
+    {
+     "tag": "a punchy impact hit",
+     "kind": "HIT",
+     "z": 1.91
+    },
+    {
+     "tag": "a spoken word",
+     "kind": "VOICE",
+     "z": 1.57
+    }
+   ],
+   "kind": "UI",
+   "label": "chat message pop",
+   "exposed": false
+  },
+  {
+   "t": 10.635,
+   "shape": "hit",
+   "band": "low",
+   "contrast_db": 8.1,
+   "z": 4.2,
+   "length_ms": 116,
+   "prominence_db": 3.1,
+   "bed_db": -11.5,
+   "peak_dbfs": -3.1,
+   "local_lufs": -11.3,
+   "centroid_hz": 331
+  },
+  {
+   "t": 10.817,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 12.5,
+   "z": 11.3,
+   "length_ms": 128,
+   "prominence_db": 2.4,
+   "bed_db": -10.2,
+   "peak_dbfs": -3.4,
+   "local_lufs": -12.3,
+   "centroid_hz": 453
+  },
+  {
+   "t": 10.892,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 14.8,
+   "z": 9.8,
+   "length_ms": 65,
+   "prominence_db": 5.3,
+   "bed_db": -11.7,
+   "peak_dbfs": -3.4,
+   "local_lufs": -13.2,
+   "centroid_hz": 500,
+   "tags": [
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 2.12
+    },
+    {
+     "tag": "a short vocal sound",
+     "kind": "VOICE",
+     "z": 2.02
+    },
+    {
+     "tag": "a spoken word",
+     "kind": "VOICE",
+     "z": 1.8
+    }
+   ],
+   "kind": "UI",
+   "label": "chat message pop",
+   "exposed": false
+  },
+  {
+   "t": 11.083,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 26.1,
+   "z": 19.6,
+   "length_ms": 474,
+   "prominence_db": 9.9,
+   "bed_db": -20.3,
+   "peak_dbfs": -3.2,
+   "local_lufs": -14.2,
+   "centroid_hz": 436,
+   "tags": [
+    {
+     "tag": "a spoken word",
+     "kind": "VOICE",
+     "z": 3.06
+    },
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 2.11
+    },
+    {
+     "tag": "a short vocal sound",
+     "kind": "VOICE",
+     "z": 1.74
+    }
+   ],
+   "kind": "VOICE",
+   "label": "spoken word",
+   "exposed": false
+  },
+  {
+   "t": 11.26,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 21.5,
+   "z": 4.3,
+   "length_ms": 140,
+   "prominence_db": 7.2,
+   "bed_db": -19.7,
+   "peak_dbfs": -7.7,
+   "local_lufs": -15.2,
+   "centroid_hz": 7338,
+   "tags": [
+    {
+     "tag": "a spoken word",
+     "kind": "VOICE",
+     "z": 2.38
+    },
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 2.1
+    },
+    {
+     "tag": "a short vocal sound",
+     "kind": "VOICE",
+     "z": 1.9
+    }
+   ],
+   "kind": "VOICE",
+   "label": "spoken word",
+   "exposed": false
+  },
+  {
+   "t": 11.415,
+   "shape": "hit",
+   "band": "low",
+   "contrast_db": 14.8,
+   "z": 5.7,
+   "length_ms": 527,
+   "prominence_db": 8.0,
+   "bed_db": -15.6,
+   "peak_dbfs": -2.8,
+   "local_lufs": -13.9,
+   "centroid_hz": 480,
+   "tags": [
+    {
+     "tag": "a short vocal sound",
+     "kind": "VOICE",
+     "z": 2.68
+    },
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 2.33
+    },
+    {
+     "tag": "a spoken word",
+     "kind": "VOICE",
+     "z": 2.23
+    }
+   ],
+   "kind": "VOICE",
+   "label": "short vocal sound",
+   "exposed": false
+  },
+  {
+   "t": 11.703,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 19.0,
+   "z": 8.5,
+   "length_ms": 723,
+   "prominence_db": 10.6,
+   "bed_db": -15.6,
+   "peak_dbfs": -2.8,
+   "local_lufs": -10.6,
+   "centroid_hz": 405,
+   "tags": [
+    {
+     "tag": "a spoken word",
+     "kind": "VOICE",
+     "z": 2.9
+    },
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 2.35
+    },
+    {
+     "tag": "a short vocal sound",
+     "kind": "VOICE",
+     "z": 2.04
+    }
+   ],
+   "kind": "VOICE",
+   "label": "spoken word",
+   "exposed": false
+  },
+  {
+   "t": 11.812,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 17.2,
+   "z": 9.2,
+   "length_ms": 561,
+   "prominence_db": 13.0,
+   "bed_db": -18.5,
+   "peak_dbfs": -2.2,
+   "local_lufs": -10.5,
+   "centroid_hz": 434,
+   "tags": [
+    {
+     "tag": "a spoken word",
+     "kind": "VOICE",
+     "z": 2.45
+    },
+    {
+     "tag": "a whip pan whoosh transition",
+     "kind": "WHOOSH",
+     "z": 2.08
+    },
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 1.9
+    }
+   ],
+   "kind": "VOICE",
+   "label": "spoken word",
+   "exposed": true
+  },
+  {
+   "t": 11.99,
+   "shape": "hit",
+   "band": "low",
+   "contrast_db": 12.1,
+   "z": 12.1,
+   "length_ms": 252,
+   "prominence_db": 0.7,
+   "bed_db": -7.9,
+   "peak_dbfs": -2.2,
+   "local_lufs": -10.0,
+   "centroid_hz": 281,
+   "tags": [
+    {
+     "tag": "a reverse cymbal swell",
+     "kind": "RISER",
+     "z": 2.3
+    },
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 1.85
+    },
+    {
+     "tag": "a breath",
+     "kind": "VOICE",
+     "z": 1.72
+    }
+   ],
+   "kind": "RISER",
+   "label": "reverse cymbal swell",
+   "exposed": false
+  },
+  {
+   "t": 12.07,
+   "shape": "swell",
+   "band": "full",
+   "contrast_db": 19.1,
+   "prominence_db": 19.1,
+   "bed_db": -31.3,
+   "z": 0.0,
+   "rise_ms": 1060,
+   "length_ms": 300,
+   "peak_dbfs": -2.2,
+   "local_lufs": -10.8,
+   "centroid_hz": 350,
+   "tags": [
+    {
+     "tag": "a spoken word",
+     "kind": "VOICE",
+     "z": 2.34
+    },
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 2.27
+    },
+    {
+     "tag": "a water drop",
+     "kind": "FOLEY",
+     "z": 1.8
+    }
+   ],
+   "kind": "VOICE",
+   "label": "spoken word",
+   "exposed": true,
+   "ast": [
+    [
+     "Speech",
+     0.585
+    ],
+    [
+     "Music",
+     0.552
+    ]
+   ]
+  },
+  {
+   "t": 12.152,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 19.9,
+   "z": 21.6,
+   "length_ms": 215,
+   "prominence_db": 3.2,
+   "bed_db": -11.5,
+   "peak_dbfs": -3.9,
+   "local_lufs": -11.9,
+   "centroid_hz": 342
+  },
+  {
+   "t": 12.267,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 25.5,
+   "z": 7.2,
+   "length_ms": 87,
+   "prominence_db": 7.5,
+   "bed_db": -12.5,
+   "peak_dbfs": -3.9,
+   "local_lufs": -12.7,
+   "centroid_hz": 3934,
+   "tags": [
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 2.0
+    },
+    {
+     "tag": "a spoken word",
+     "kind": "VOICE",
+     "z": 1.7
+    },
+    {
+     "tag": "a whip pan whoosh transition",
+     "kind": "WHOOSH",
+     "z": 1.59
+    }
+   ],
+   "kind": "UI",
+   "label": "chat message pop",
+   "exposed": false
+  },
+  {
+   "t": 12.476,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 29.0,
+   "z": 21.0,
+   "length_ms": 193,
+   "prominence_db": 4.1,
+   "bed_db": -14.5,
+   "peak_dbfs": -6.8,
+   "local_lufs": -16.2,
+   "centroid_hz": 2381,
+   "tags": [
+    {
+     "tag": "a short vocal sound",
+     "kind": "VOICE",
+     "z": 3.14
+    },
+    {
+     "tag": "a spoken word",
+     "kind": "VOICE",
+     "z": 2.3
+    },
+    {
+     "tag": "a plucked string note",
+     "kind": "NOTE",
+     "z": 2.07
+    }
+   ],
+   "kind": "VOICE",
+   "label": "short vocal sound",
+   "exposed": false
+  },
+  {
+   "t": 12.814,
+   "shape": "hit",
+   "band": "full",
+   "contrast_db": 16.6,
+   "z": 12.3,
+   "length_ms": 76,
+   "prominence_db": 12.1,
+   "bed_db": -19.4,
+   "peak_dbfs": -4.1,
+   "local_lufs": -17.0,
+   "centroid_hz": 400,
+   "tags": [
+    {
+     "tag": "a short vocal sound",
+     "kind": "VOICE",
+     "z": 2.57
+    },
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 2.08
+    },
+    {
+     "tag": "a cork pop",
+     "kind": "FOLEY",
+     "z": 1.76
+    }
+   ],
+   "kind": "VOICE",
+   "label": "short vocal sound",
+   "exposed": true
+  },
+  {
+   "t": 13.031,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 5.2,
+   "z": 4.3,
+   "length_ms": 2,
+   "prominence_db": 1.2,
+   "bed_db": -23.2,
+   "peak_dbfs": -17.0,
+   "local_lufs": -20.6,
+   "centroid_hz": 390,
+   "tags": [
+    {
+     "tag": "an orchestral stab",
+     "kind": "NOTE",
+     "z": 2.3
+    },
+    {
+     "tag": "a short vocal sound",
+     "kind": "VOICE",
+     "z": 2.13
+    },
+    {
+     "tag": "a plucked string note",
+     "kind": "NOTE",
+     "z": 2.05
+    }
+   ],
+   "kind": "NOTE",
+   "label": "orchestral stab",
+   "exposed": false
+  },
+  {
+   "t": 14.156,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 26.9,
+   "z": 3.9,
+   "length_ms": 490,
+   "prominence_db": 4.7,
+   "bed_db": -21.8,
+   "peak_dbfs": -9.4,
+   "local_lufs": -20.3,
+   "centroid_hz": 6620
+  },
+  {
+   "t": 14.27,
+   "shape": "swell",
+   "band": "high",
+   "contrast_db": 30.4,
+   "prominence_db": 30.4,
+   "bed_db": -56.4,
+   "z": 0.0,
+   "rise_ms": 840,
+   "length_ms": 180,
+   "peak_dbfs": -9.6,
+   "local_lufs": -20.1,
+   "centroid_hz": 5251,
+   "tags": [
+    {
+     "tag": "a reverse cymbal swell",
+     "kind": "RISER",
+     "z": 2.64
+    },
+    {
+     "tag": "an orchestral stab",
+     "kind": "NOTE",
+     "z": 2.4
+    },
+    {
+     "tag": "a whip pan whoosh transition",
+     "kind": "WHOOSH",
+     "z": 1.95
+    }
+   ],
+   "kind": "RISER",
+   "label": "reverse cymbal swell",
+   "exposed": true,
+   "ast": [
+    [
+     "Music",
+     0.549
+    ]
+   ]
+  },
+  {
+   "t": 15.074,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 40.7,
+   "z": 17.9,
+   "length_ms": 2000,
+   "prominence_db": 19.3,
+   "bed_db": -24.9,
+   "peak_dbfs": -2.7,
+   "local_lufs": -12.6,
+   "centroid_hz": 2033,
+   "tags": [
+    {
+     "tag": "a spoken word",
+     "kind": "VOICE",
+     "z": 2.71
+    },
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 2.47
+    },
+    {
+     "tag": "a toggle switch click",
+     "kind": "UI",
+     "z": 1.68
+    }
+   ],
+   "kind": "VOICE",
+   "label": "spoken word",
+   "exposed": true,
+   "ast": [
+    [
+     "Music",
+     0.611
+    ],
+    [
+     "Speech",
+     0.602
+    ],
+    [
+     "Animal",
+     0.072
+    ]
+   ]
+  },
+  {
+   "t": 15.25,
+   "shape": "hit",
+   "band": "low",
+   "contrast_db": 7.6,
+   "z": 5.7,
+   "length_ms": 96,
+   "prominence_db": 6.6,
+   "bed_db": -13.0,
+   "peak_dbfs": -2.7,
+   "local_lufs": -11.1,
+   "centroid_hz": 664,
+   "tags": [
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 1.86
+    },
+    {
+     "tag": "a bubble pop",
+     "kind": "FOLEY",
+     "z": 1.84
+    },
+    {
+     "tag": "a punchy impact hit",
+     "kind": "HIT",
+     "z": 1.5
+    }
+   ],
+   "kind": "UI",
+   "label": "chat message pop",
+   "exposed": false
+  },
+  {
+   "t": 15.372,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 6.1,
+   "z": 16.3,
+   "length_ms": 2,
+   "prominence_db": 0.0,
+   "bed_db": -9.0,
+   "peak_dbfs": -16.3,
+   "local_lufs": -11.8,
+   "centroid_hz": 80
+  },
+  {
+   "t": 15.455,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 31.9,
+   "z": 21.6,
+   "length_ms": 80,
+   "prominence_db": 0.8,
+   "bed_db": -9.4,
+   "peak_dbfs": -6.6,
+   "local_lufs": -12.4,
+   "centroid_hz": 3715
+  },
+  {
+   "t": 15.606,
+   "shape": "hit",
+   "band": "low",
+   "contrast_db": 14.8,
+   "z": 18.5,
+   "length_ms": 855,
+   "prominence_db": 13.5,
+   "bed_db": -18.9,
+   "peak_dbfs": -2.8,
+   "local_lufs": -11.7,
+   "centroid_hz": 389,
+   "tags": [
+    {
+     "tag": "a spoken word",
+     "kind": "VOICE",
+     "z": 2.68
+    },
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 1.98
+    },
+    {
+     "tag": "a short vocal sound",
+     "kind": "VOICE",
+     "z": 1.73
+    }
+   ],
+   "kind": "VOICE",
+   "label": "spoken word",
+   "exposed": true
+  },
+  {
+   "t": 15.73,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 21.6,
+   "z": 16.9,
+   "length_ms": 99,
+   "prominence_db": 7.1,
+   "bed_db": -14.0,
+   "peak_dbfs": -2.9,
+   "local_lufs": -11.2,
+   "centroid_hz": 858,
+   "tags": [
+    {
+     "tag": "a short vocal sound",
+     "kind": "VOICE",
+     "z": 2.24
+    },
+    {
+     "tag": "a whip pan whoosh transition",
+     "kind": "WHOOSH",
+     "z": 1.86
+    },
+    {
+     "tag": "a spoken word",
+     "kind": "VOICE",
+     "z": 1.83
+    }
+   ],
+   "kind": "VOICE",
+   "label": "short vocal sound",
+   "exposed": false
+  },
+  {
+   "t": 15.866,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 9.9,
+   "z": 3.7,
+   "length_ms": 77,
+   "prominence_db": 3.4,
+   "bed_db": -10.1,
+   "peak_dbfs": -3.3,
+   "local_lufs": -11.0,
+   "centroid_hz": 307
+  },
+  {
+   "t": 16.13,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 18.7,
+   "z": 14.6,
+   "length_ms": 139,
+   "prominence_db": 5.2,
+   "bed_db": -12.7,
+   "peak_dbfs": -2.6,
+   "local_lufs": -12.6,
+   "centroid_hz": 678
+  },
+  {
+   "t": 16.581,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 39.5,
+   "z": 26.3,
+   "length_ms": 2000,
+   "prominence_db": 16.9,
+   "bed_db": -23.6,
+   "peak_dbfs": -2.8,
+   "local_lufs": -12.3,
+   "centroid_hz": 233,
+   "tags": [
+    {
+     "tag": "a spoken word",
+     "kind": "VOICE",
+     "z": 3.1
+    },
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 2.28
+    },
+    {
+     "tag": "a short vocal sound",
+     "kind": "VOICE",
+     "z": 2.13
+    }
+   ],
+   "kind": "VOICE",
+   "label": "spoken word",
+   "exposed": true
+  },
+  {
+   "t": 16.746,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 19.6,
+   "z": 11.2,
+   "length_ms": 43,
+   "prominence_db": 3.1,
+   "bed_db": -11.0,
+   "peak_dbfs": -2.8,
+   "local_lufs": -10.9,
+   "centroid_hz": 575
+  },
+  {
+   "t": 16.917,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 11.7,
+   "z": 23.8,
+   "length_ms": 51,
+   "prominence_db": 2.3,
+   "bed_db": -9.3,
+   "peak_dbfs": -2.1,
+   "local_lufs": -12.4,
+   "centroid_hz": 689
+  },
+  {
+   "t": 17.032,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 20.5,
+   "z": 29.4,
+   "length_ms": 83,
+   "prominence_db": 2.8,
+   "bed_db": -13.6,
+   "peak_dbfs": -4.5,
+   "local_lufs": -12.1,
+   "centroid_hz": 5716
+  },
+  {
+   "t": 17.253,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 19.7,
+   "z": 8.8,
+   "length_ms": 317,
+   "prominence_db": 3.2,
+   "bed_db": -11.8,
+   "peak_dbfs": -1.3,
+   "local_lufs": -10.6,
+   "centroid_hz": 348
+  },
+  {
+   "t": 17.36,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 20.4,
+   "z": 18.7,
+   "length_ms": 210,
+   "prominence_db": 5.0,
+   "bed_db": -9.7,
+   "peak_dbfs": -1.3,
+   "local_lufs": -9.7,
+   "centroid_hz": 503,
+   "tags": [
+    {
+     "tag": "a spoken word",
+     "kind": "VOICE",
+     "z": 2.55
+    },
+    {
+     "tag": "a short vocal sound",
+     "kind": "VOICE",
+     "z": 1.69
+    },
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 1.61
+    }
+   ],
+   "kind": "VOICE",
+   "label": "spoken word",
+   "exposed": false
+  },
+  {
+   "t": 17.668,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 26.5,
+   "z": 25.5,
+   "length_ms": 223,
+   "prominence_db": 3.0,
+   "bed_db": -10.4,
+   "peak_dbfs": -3.5,
+   "local_lufs": -11.9,
+   "centroid_hz": 497
+  },
+  {
+   "t": 17.81,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 14.7,
+   "z": 7.2,
+   "length_ms": 81,
+   "prominence_db": 0.0,
+   "bed_db": -11.4,
+   "peak_dbfs": -7.6,
+   "local_lufs": -14.9,
+   "centroid_hz": 693
+  },
+  {
+   "t": 18.027,
+   "shape": "hit",
+   "band": "full",
+   "contrast_db": 7.5,
+   "z": 18.8,
+   "length_ms": 51,
+   "prominence_db": 3.9,
+   "bed_db": -17.8,
+   "peak_dbfs": -7.5,
+   "local_lufs": -20.0,
+   "centroid_hz": 429,
+   "tags": [
+    {
+     "tag": "a short vocal sound",
+     "kind": "VOICE",
+     "z": 3.15
+    },
+    {
+     "tag": "a spoken word",
+     "kind": "VOICE",
+     "z": 1.66
+    },
+    {
+     "tag": "a breath",
+     "kind": "VOICE",
+     "z": 1.61
+    }
+   ],
+   "kind": "VOICE",
+   "label": "short vocal sound",
+   "exposed": false
+  },
+  {
+   "t": 18.176,
+   "shape": "hit",
+   "band": "full",
+   "contrast_db": 5.2,
+   "z": 3.1,
+   "length_ms": 27,
+   "prominence_db": 1.8,
+   "bed_db": -22.2,
+   "peak_dbfs": -13.5,
+   "local_lufs": -21.3,
+   "centroid_hz": 300
+  },
+  {
+   "t": 18.296,
+   "shape": "hit",
+   "band": "low",
+   "contrast_db": 10.7,
+   "z": 4.6,
+   "length_ms": 588,
+   "prominence_db": 2.1,
+   "bed_db": -22.2,
+   "peak_dbfs": -2.3,
+   "local_lufs": -15.0,
+   "centroid_hz": 147,
+   "tags": [
+    {
+     "tag": "a short vocal sound",
+     "kind": "VOICE",
+     "z": 2.68
+    },
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 2.08
+    },
+    {
+     "tag": "a glockenspiel note",
+     "kind": "NOTE",
+     "z": 1.88
+    }
+   ],
+   "kind": "VOICE",
+   "label": "short vocal sound",
+   "exposed": false
+  },
+  {
+   "t": 18.415,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 40.9,
+   "z": 22.3,
+   "length_ms": 931,
+   "prominence_db": 16.1,
+   "bed_db": -23.0,
+   "peak_dbfs": -1.7,
+   "local_lufs": -11.4,
+   "centroid_hz": 245,
+   "tags": [
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 2.54
+    },
+    {
+     "tag": "a spoken word",
+     "kind": "VOICE",
+     "z": 2.45
+    },
+    {
+     "tag": "a short vocal sound",
+     "kind": "VOICE",
+     "z": 2.12
+    }
+   ],
+   "kind": "UI",
+   "label": "chat message pop",
+   "exposed": true
+  },
+  {
+   "t": 18.608,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 18.4,
+   "z": 12.8,
+   "length_ms": 90,
+   "prominence_db": 2.0,
+   "bed_db": -8.4,
+   "peak_dbfs": -1.7,
+   "local_lufs": -8.6,
+   "centroid_hz": 424
+  },
+  {
+   "t": 18.773,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 12.2,
+   "z": 9.3,
+   "length_ms": 113,
+   "prominence_db": 2.5,
+   "bed_db": -7.9,
+   "peak_dbfs": -1.9,
+   "local_lufs": -9.0,
+   "centroid_hz": 438
+  },
+  {
+   "t": 18.837,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 24.9,
+   "z": 3.1,
+   "length_ms": 49,
+   "prominence_db": 1.3,
+   "bed_db": -7.7,
+   "peak_dbfs": -2.7,
+   "local_lufs": -9.2,
+   "centroid_hz": 770
+  },
+  {
+   "t": 18.954,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 21.3,
+   "z": 33.4,
+   "length_ms": 117,
+   "prominence_db": 3.2,
+   "bed_db": -8.1,
+   "peak_dbfs": -2.7,
+   "local_lufs": -9.8,
+   "centroid_hz": 6066,
+   "tags": [
+    {
+     "tag": "a short vocal sound",
+     "kind": "VOICE",
+     "z": 2.19
+    },
+    {
+     "tag": "a spoken word",
+     "kind": "VOICE",
+     "z": 1.7
+    },
+    {
+     "tag": "a celesta note",
+     "kind": "NOTE",
+     "z": 1.5
+    }
+   ],
+   "kind": "VOICE",
+   "label": "short vocal sound",
+   "exposed": false
+  },
+  {
+   "t": 19.156,
+   "shape": "hit",
+   "band": "low",
+   "contrast_db": 19.5,
+   "z": 23.8,
+   "length_ms": 300,
+   "prominence_db": 2.3,
+   "bed_db": -12.1,
+   "peak_dbfs": -5.3,
+   "local_lufs": -12.3,
+   "centroid_hz": 283,
+   "tags": [
+    {
+     "tag": "a short vocal sound",
+     "kind": "VOICE",
+     "z": 2.64
+    },
+    {
+     "tag": "a spoken word",
+     "kind": "VOICE",
+     "z": 1.74
+    },
+    {
+     "tag": "a plucked string note",
+     "kind": "NOTE",
+     "z": 1.57
+    }
+   ],
+   "kind": "VOICE",
+   "label": "short vocal sound",
+   "exposed": false
+  },
+  {
+   "t": 19.293,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 7.6,
+   "z": 13.9,
+   "length_ms": 45,
+   "prominence_db": 0.0,
+   "bed_db": -14.8,
+   "peak_dbfs": -13.0,
+   "local_lufs": -18.5,
+   "centroid_hz": 506
+  },
+  {
+   "t": 19.491,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 32.7,
+   "z": 39.3,
+   "length_ms": 86,
+   "prominence_db": 5.1,
+   "bed_db": -21.0,
+   "peak_dbfs": -9.2,
+   "local_lufs": -23.2,
+   "centroid_hz": 1229,
+   "tags": [
+    {
+     "tag": "a short vocal sound",
+     "kind": "VOICE",
+     "z": 3.64
+    },
+    {
+     "tag": "a piano note",
+     "kind": "NOTE",
+     "z": 1.53
+    },
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 1.47
+    }
+   ],
+   "kind": "VOICE",
+   "label": "short vocal sound",
+   "exposed": false
+  },
+  {
+   "t": 20.078,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 19.7,
+   "z": 6.6,
+   "length_ms": 2000,
+   "prominence_db": 8.6,
+   "bed_db": -38.8,
+   "peak_dbfs": -18.7,
+   "local_lufs": -33.3,
+   "centroid_hz": 774,
+   "tags": [
+    {
+     "tag": "a reverse cymbal swell",
+     "kind": "RISER",
+     "z": 2.42
+    },
+    {
+     "tag": "an orchestral stab",
+     "kind": "NOTE",
+     "z": 2.08
+    },
+    {
+     "tag": "a swoosh passing by",
+     "kind": "WHOOSH",
+     "z": 1.87
+    }
+   ],
+   "kind": "RISER",
+   "label": "reverse cymbal swell",
+   "exposed": false
+  },
+  {
+   "t": 20.67,
+   "shape": "swell",
+   "band": "high",
+   "contrast_db": 24.8,
+   "prominence_db": 24.8,
+   "bed_db": -68.9,
+   "z": 0.0,
+   "rise_ms": 830,
+   "length_ms": 1000,
+   "peak_dbfs": -11.2,
+   "local_lufs": -21.3,
+   "centroid_hz": 605,
+   "tags": [
+    {
+     "tag": "a reverse cymbal swell",
+     "kind": "RISER",
+     "z": 2.62
+    },
+    {
+     "tag": "a swoosh passing by",
+     "kind": "WHOOSH",
+     "z": 2.45
+    },
+    {
+     "tag": "a short swish",
+     "kind": "WHOOSH",
+     "z": 2.11
+    }
+   ],
+   "kind": "RISER",
+   "label": "reverse cymbal swell",
+   "exposed": true,
+   "ast": [
+    [
+     "Music",
+     0.429
+    ],
+    [
+     "Sound effect",
+     0.078
+    ],
+    [
+     "Sigh",
+     0.051
+    ]
+   ]
+  },
+  {
+   "t": 21.27,
+   "shape": "swell",
+   "band": "full",
+   "contrast_db": 22.9,
+   "prominence_db": 22.9,
+   "bed_db": -45.3,
+   "z": 0.0,
+   "rise_ms": 1590,
+   "length_ms": 1000,
+   "peak_dbfs": -11.5,
+   "local_lufs": -19.1,
+   "centroid_hz": 269,
+   "tags": [
+    {
+     "tag": "a reverse cymbal swell",
+     "kind": "RISER",
+     "z": 3.02
+    },
+    {
+     "tag": "a swoosh passing by",
+     "kind": "WHOOSH",
+     "z": 2.03
+    },
+    {
+     "tag": "a rising riser building tension",
+     "kind": "RISER",
+     "z": 1.93
+    }
+   ],
+   "kind": "RISER",
+   "label": "reverse cymbal swell",
+   "exposed": true,
+   "ast": [
+    [
+     "Music",
+     0.464
+    ],
+    [
+     "Sound effect",
+     0.104
+    ],
+    [
+     "Violin, fiddle",
+     0.051
+    ]
+   ]
+  },
+  {
+   "t": 21.47,
+   "shape": "swell",
+   "band": "full",
+   "contrast_db": 23.3,
+   "prominence_db": 23.3,
+   "bed_db": -45.3,
+   "z": 0.0,
+   "rise_ms": 1790,
+   "length_ms": 1000,
+   "peak_dbfs": -11.5,
+   "local_lufs": -18.7,
+   "centroid_hz": 328,
+   "tags": [
+    {
+     "tag": "a reverse cymbal swell",
+     "kind": "RISER",
+     "z": 2.74
+    },
+    {
+     "tag": "an orchestral stab",
+     "kind": "NOTE",
+     "z": 2.37
+    },
+    {
+     "tag": "a rising riser building tension",
+     "kind": "RISER",
+     "z": 2.07
+    }
+   ],
+   "kind": "RISER",
+   "label": "reverse cymbal swell",
+   "exposed": true
+  },
+  {
+   "t": 21.87,
+   "shape": "swell",
+   "band": "full",
+   "contrast_db": 23.6,
+   "prominence_db": 23.6,
+   "bed_db": -44.5,
+   "z": 0.0,
+   "rise_ms": 1950,
+   "length_ms": 1000,
+   "peak_dbfs": -10.4,
+   "local_lufs": -17.5,
+   "centroid_hz": 311,
+   "tags": [
+    {
+     "tag": "a reverse cymbal swell",
+     "kind": "RISER",
+     "z": 2.84
+    },
+    {
+     "tag": "an orchestral stab",
+     "kind": "NOTE",
+     "z": 2.46
+    },
+    {
+     "tag": "a rising riser building tension",
+     "kind": "RISER",
+     "z": 1.81
+    }
+   ],
+   "kind": "RISER",
+   "label": "reverse cymbal swell",
+   "exposed": true,
+   "ast": [
+    [
+     "Music",
+     0.481
+    ],
+    [
+     "Sound effect",
+     0.116
+    ],
+    [
+     "Television",
+     0.102
+    ]
+   ]
+  },
+  {
+   "t": 23.016,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 21.1,
+   "z": 7.4,
+   "length_ms": 279,
+   "prominence_db": 0.0,
+   "bed_db": -19.5,
+   "peak_dbfs": -5.8,
+   "local_lufs": -20.2,
+   "centroid_hz": 999
+  },
+  {
+   "t": 23.095,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 21.7,
+   "z": 7.9,
+   "length_ms": 200,
+   "prominence_db": 8.0,
+   "bed_db": -19.7,
+   "peak_dbfs": -5.8,
+   "local_lufs": -20.5,
+   "centroid_hz": 1441,
+   "tags": [
+    {
+     "tag": "an orchestral stab",
+     "kind": "NOTE",
+     "z": 2.5
+    },
+    {
+     "tag": "a short swish",
+     "kind": "WHOOSH",
+     "z": 1.89
+    },
+    {
+     "tag": "a whip pan whoosh transition",
+     "kind": "WHOOSH",
+     "z": 1.63
+    }
+   ],
+   "kind": "NOTE",
+   "label": "orchestral stab",
+   "exposed": false
+  },
+  {
+   "t": 23.172,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 28.1,
+   "z": 9.7,
+   "length_ms": 107,
+   "prominence_db": 8.0,
+   "bed_db": -20.8,
+   "peak_dbfs": -5.8,
+   "local_lufs": -20.9,
+   "centroid_hz": 925,
+   "tags": [
+    {
+     "tag": "a water drop",
+     "kind": "FOLEY",
+     "z": 2.37
+    },
+    {
+     "tag": "an orchestral stab",
+     "kind": "NOTE",
+     "z": 2.11
+    },
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 1.75
+    }
+   ],
+   "kind": "FOLEY",
+   "label": "water drop",
+   "exposed": false
+  },
+  {
+   "t": 23.228,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 21.0,
+   "z": 5.4,
+   "length_ms": 67,
+   "prominence_db": 0.0,
+   "bed_db": -20.4,
+   "peak_dbfs": -13.4,
+   "local_lufs": -21.1,
+   "centroid_hz": 965
+  },
+  {
+   "t": 23.293,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 5.6,
+   "z": 4.6,
+   "length_ms": 2,
+   "prominence_db": 0.9,
+   "bed_db": -21.2,
+   "peak_dbfs": -16.1,
+   "local_lufs": -21.1,
+   "centroid_hz": 366
+  },
+  {
+   "t": 23.361,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 14.4,
+   "z": 8.3,
+   "length_ms": 50,
+   "prominence_db": 2.2,
+   "bed_db": -21.4,
+   "peak_dbfs": -14.0,
+   "local_lufs": -21.5,
+   "centroid_hz": 359
+  },
+  {
+   "t": 23.395,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 18.1,
+   "z": 8.1,
+   "length_ms": 138,
+   "prominence_db": 2.2,
+   "bed_db": -21.4,
+   "peak_dbfs": -14.3,
+   "local_lufs": -22.1,
+   "centroid_hz": 319
+  },
+  {
+   "t": 23.443,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 11.2,
+   "z": 4.0,
+   "length_ms": 90,
+   "prominence_db": 1.9,
+   "bed_db": -21.3,
+   "peak_dbfs": -14.3,
+   "local_lufs": -20.9,
+   "centroid_hz": 286
+  },
+  {
+   "t": 23.503,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 15.6,
+   "z": 3.4,
+   "length_ms": 34,
+   "prominence_db": 1.5,
+   "bed_db": -21.4,
+   "peak_dbfs": -14.3,
+   "local_lufs": -16.8,
+   "centroid_hz": 364
+  },
+  {
+   "t": 23.63,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 29.6,
+   "z": 11.8,
+   "length_ms": 433,
+   "prominence_db": 14.1,
+   "bed_db": -21.5,
+   "peak_dbfs": -2.0,
+   "local_lufs": -14.6,
+   "centroid_hz": 382,
+   "tags": [
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 1.94
+    },
+    {
+     "tag": "a short vocal sound",
+     "kind": "VOICE",
+     "z": 1.93
+    },
+    {
+     "tag": "a spoken word",
+     "kind": "VOICE",
+     "z": 1.85
+    }
+   ],
+   "kind": "UI",
+   "label": "chat message pop",
+   "exposed": true
+  },
+  {
+   "t": 23.727,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 27.1,
+   "z": 11.4,
+   "length_ms": 46,
+   "prominence_db": 13.5,
+   "bed_db": -21.2,
+   "peak_dbfs": -4.9,
+   "local_lufs": -12.6,
+   "centroid_hz": 6452,
+   "tags": [
+    {
+     "tag": "a sub bass drop",
+     "kind": "HIT",
+     "z": 2.28
+    },
+    {
+     "tag": "a punchy impact hit",
+     "kind": "HIT",
+     "z": 1.94
+    },
+    {
+     "tag": "a kick drum",
+     "kind": "DRUM",
+     "z": 1.66
+    }
+   ],
+   "kind": "HIT",
+   "label": "sub bass drop",
+   "exposed": true
+  },
+  {
+   "t": 23.873,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 12.4,
+   "z": 5.8,
+   "length_ms": 38,
+   "prominence_db": 4.5,
+   "bed_db": -13.0,
+   "peak_dbfs": -2.7,
+   "local_lufs": -12.8,
+   "centroid_hz": 658
+  },
+  {
+   "t": 24.223,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 30.7,
+   "z": 11.6,
+   "length_ms": 98,
+   "prominence_db": 16.8,
+   "bed_db": -22.0,
+   "peak_dbfs": -2.6,
+   "local_lufs": -13.6,
+   "centroid_hz": 551,
+   "tags": [
+    {
+     "tag": "a bubble pop",
+     "kind": "FOLEY",
+     "z": 2.21
+    },
+    {
+     "tag": "a short vocal sound",
+     "kind": "VOICE",
+     "z": 2.01
+    },
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 1.89
+    }
+   ],
+   "kind": "FOLEY",
+   "label": "bubble pop",
+   "exposed": true
+  },
+  {
+   "t": 24.444,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 32.8,
+   "z": 13.3,
+   "length_ms": 2000,
+   "prominence_db": 19.9,
+   "bed_db": -25.6,
+   "peak_dbfs": -3.0,
+   "local_lufs": -10.9,
+   "centroid_hz": 607,
+   "tags": [
+    {
+     "tag": "a spoken word",
+     "kind": "VOICE",
+     "z": 2.82
+    },
+    {
+     "tag": "a sub bass drop",
+     "kind": "HIT",
+     "z": 2.7
+    },
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 2.46
+    }
+   ],
+   "kind": "VOICE",
+   "label": "spoken word",
+   "exposed": true,
+   "ast": [
+    [
+     "Music",
+     0.616
+    ],
+    [
+     "Speech",
+     0.601
+    ],
+    [
+     "Cricket",
+     0.123
+    ],
+    [
+     "Insect",
+     0.119
+    ]
+   ]
+  },
+  {
+   "t": 24.61,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 16.5,
+   "z": 12.0,
+   "length_ms": 174,
+   "prominence_db": 8.1,
+   "bed_db": -15.7,
+   "peak_dbfs": -3.0,
+   "local_lufs": -11.0,
+   "centroid_hz": 669,
+   "tags": [
+    {
+     "tag": "a spoken word",
+     "kind": "VOICE",
+     "z": 3.0
+    },
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 2.59
+    },
+    {
+     "tag": "a notification ding",
+     "kind": "UI",
+     "z": 2.0
+    }
+   ],
+   "kind": "VOICE",
+   "label": "spoken word",
+   "exposed": false
+  },
+  {
+   "t": 24.693,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 20.3,
+   "z": 3.9,
+   "length_ms": 81,
+   "prominence_db": 5.8,
+   "bed_db": -11.5,
+   "peak_dbfs": -4.3,
+   "local_lufs": -10.9,
+   "centroid_hz": 5890,
+   "tags": [
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 2.41
+    },
+    {
+     "tag": "a spoken word",
+     "kind": "VOICE",
+     "z": 1.77
+    },
+    {
+     "tag": "a soft UI button tap",
+     "kind": "UI",
+     "z": 1.68
+    }
+   ],
+   "kind": "UI",
+   "label": "chat message pop",
+   "exposed": false
+  },
+  {
+   "t": 24.79,
+   "shape": "hit",
+   "band": "low",
+   "contrast_db": 15.3,
+   "z": 6.0,
+   "length_ms": 264,
+   "prominence_db": 3.9,
+   "bed_db": -11.6,
+   "peak_dbfs": -2.8,
+   "local_lufs": -11.1,
+   "centroid_hz": 481
+  },
+  {
+   "t": 24.87,
+   "shape": "swell",
+   "band": "full",
+   "contrast_db": 20.8,
+   "prominence_db": 20.8,
+   "bed_db": -32.9,
+   "z": 0.0,
+   "rise_ms": 750,
+   "length_ms": 170,
+   "peak_dbfs": -3.1,
+   "local_lufs": -11.4,
+   "centroid_hz": 222,
+   "tags": [
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 2.58
+    },
+    {
+     "tag": "a spoken word",
+     "kind": "VOICE",
+     "z": 1.93
+    },
+    {
+     "tag": "a water drop",
+     "kind": "FOLEY",
+     "z": 1.83
+    }
+   ],
+   "kind": "VOICE",
+   "label": "speech (AST 0.65)",
+   "exposed": true,
+   "ast": [
+    [
+     "Speech",
+     0.651
+    ],
+    [
+     "Music",
+     0.578
+    ]
+   ]
+  },
+  {
+   "t": 24.994,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 15.4,
+   "z": 11.6,
+   "length_ms": 31,
+   "prominence_db": 4.4,
+   "bed_db": -11.2,
+   "peak_dbfs": -3.5,
+   "local_lufs": -12.4,
+   "centroid_hz": 828,
+   "tags": [
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 2.33
+    },
+    {
+     "tag": "a spoken word",
+     "kind": "VOICE",
+     "z": 2.23
+    },
+    {
+     "tag": "a notification ding",
+     "kind": "UI",
+     "z": 1.63
+    }
+   ],
+   "kind": "UI",
+   "label": "chat message pop",
+   "exposed": false
+  },
+  {
+   "t": 25.103,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 18.6,
+   "z": 15.2,
+   "length_ms": 957,
+   "prominence_db": 0.0,
+   "bed_db": -10.8,
+   "peak_dbfs": -2.4,
+   "local_lufs": -12.7,
+   "centroid_hz": 411
+  },
+  {
+   "t": 25.22,
+   "shape": "hit",
+   "band": "low",
+   "contrast_db": 19.9,
+   "z": 7.8,
+   "length_ms": 1120,
+   "prominence_db": 10.0,
+   "bed_db": -16.5,
+   "peak_dbfs": -2.4,
+   "local_lufs": -12.9,
+   "centroid_hz": 505,
+   "tags": [
+    {
+     "tag": "a spoken word",
+     "kind": "VOICE",
+     "z": 2.64
+    },
+    {
+     "tag": "a sub bass drop",
+     "kind": "HIT",
+     "z": 1.94
+    },
+    {
+     "tag": "a notification ding",
+     "kind": "UI",
+     "z": 1.65
+    }
+   ],
+   "kind": "VOICE",
+   "label": "spoken word",
+   "exposed": false
+  },
+  {
+   "t": 25.508,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 19.8,
+   "z": 3.6,
+   "length_ms": 519,
+   "prominence_db": 4.4,
+   "bed_db": -12.3,
+   "peak_dbfs": -2.4,
+   "local_lufs": -11.8,
+   "centroid_hz": 6412
+  },
+  {
+   "t": 25.851,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 10.9,
+   "z": 3.4,
+   "length_ms": 143,
+   "prominence_db": 5.0,
+   "bed_db": -10.3,
+   "peak_dbfs": -2.7,
+   "local_lufs": -10.5,
+   "centroid_hz": 517,
+   "tags": [
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 1.71
+    },
+    {
+     "tag": "a short vocal sound",
+     "kind": "VOICE",
+     "z": 1.49
+    },
+    {
+     "tag": "a camera shutter click",
+     "kind": "UI",
+     "z": 1.35
+    }
+   ],
+   "kind": "UI",
+   "label": "chat message pop",
+   "exposed": false
+  },
+  {
+   "t": 26.036,
+   "shape": "hit",
+   "band": "low",
+   "contrast_db": 14.2,
+   "z": 5.2,
+   "length_ms": 305,
+   "prominence_db": 3.8,
+   "bed_db": -10.3,
+   "peak_dbfs": -2.6,
+   "local_lufs": -10.3,
+   "centroid_hz": 245,
+   "tags": [
+    {
+     "tag": "a short vocal sound",
+     "kind": "VOICE",
+     "z": 2.36
+    },
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 2.04
+    },
+    {
+     "tag": "a spoken word",
+     "kind": "VOICE",
+     "z": 1.72
+    }
+   ],
+   "kind": "VOICE",
+   "label": "short vocal sound",
+   "exposed": false
+  },
+  {
+   "t": 26.205,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 25.7,
+   "z": 27.8,
+   "length_ms": 39,
+   "prominence_db": 3.8,
+   "bed_db": -11.5,
+   "peak_dbfs": -4.0,
+   "local_lufs": -11.9,
+   "centroid_hz": 385
+  },
+  {
+   "t": 26.358,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 19.9,
+   "z": 3.1,
+   "length_ms": 195,
+   "prominence_db": 0.0,
+   "bed_db": -9.9,
+   "peak_dbfs": -5.5,
+   "local_lufs": -13.2,
+   "centroid_hz": 8775
+  },
+  {
+   "t": 26.415,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 16.3,
+   "z": 4.3,
+   "length_ms": 130,
+   "prominence_db": 2.0,
+   "bed_db": -13.3,
+   "peak_dbfs": -5.5,
+   "local_lufs": -12.9,
+   "centroid_hz": 5743
+  },
+  {
+   "t": 26.576,
+   "shape": "hit",
+   "band": "low",
+   "contrast_db": 13.2,
+   "z": 6.9,
+   "length_ms": 78,
+   "prominence_db": 7.0,
+   "bed_db": -14.9,
+   "peak_dbfs": -5.7,
+   "local_lufs": -12.3,
+   "centroid_hz": 269,
+   "tags": [
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 2.94
+    },
+    {
+     "tag": "a spoken word",
+     "kind": "VOICE",
+     "z": 1.81
+    },
+    {
+     "tag": "a celesta note",
+     "kind": "NOTE",
+     "z": 1.22
+    }
+   ],
+   "kind": "UI",
+   "label": "chat message pop",
+   "exposed": false
+  },
+  {
+   "t": 26.647,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 17.1,
+   "z": 7.3,
+   "length_ms": 179,
+   "prominence_db": 4.8,
+   "bed_db": -13.7,
+   "peak_dbfs": -2.7,
+   "local_lufs": -11.3,
+   "centroid_hz": 6684,
+   "tags": [
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 1.97
+    },
+    {
+     "tag": "a spoken word",
+     "kind": "VOICE",
+     "z": 1.79
+    },
+    {
+     "tag": "a short vocal sound",
+     "kind": "VOICE",
+     "z": 1.62
+    }
+   ],
+   "kind": "UI",
+   "label": "chat message pop",
+   "exposed": false
+  },
+  {
+   "t": 26.775,
+   "shape": "hit",
+   "band": "low",
+   "contrast_db": 16.3,
+   "z": 3.3,
+   "length_ms": 1556,
+   "prominence_db": 5.2,
+   "bed_db": -11.2,
+   "peak_dbfs": -2.7,
+   "local_lufs": -11.6,
+   "centroid_hz": 399
+  },
+  {
+   "t": 26.908,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 8.1,
+   "z": 3.7,
+   "length_ms": 101,
+   "prominence_db": 0.0,
+   "bed_db": -10.3,
+   "peak_dbfs": -5.8,
+   "local_lufs": -12.6,
+   "centroid_hz": 6617
+  },
+  {
+   "t": 26.979,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 12.6,
+   "z": 3.5,
+   "length_ms": 44,
+   "prominence_db": 0.2,
+   "bed_db": -11.7,
+   "peak_dbfs": -5.8,
+   "local_lufs": -13.8,
+   "centroid_hz": 1014
+  },
+  {
+   "t": 27.188,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 28.0,
+   "z": 23.9,
+   "length_ms": 145,
+   "prominence_db": 2.1,
+   "bed_db": -16.2,
+   "peak_dbfs": -9.6,
+   "local_lufs": -17.7,
+   "centroid_hz": 912,
+   "tags": [
+    {
+     "tag": "a short vocal sound",
+     "kind": "VOICE",
+     "z": 2.82
+    },
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 1.66
+    },
+    {
+     "tag": "a plucked string note",
+     "kind": "NOTE",
+     "z": 1.25
+    }
+   ],
+   "kind": "VOICE",
+   "label": "short vocal sound",
+   "exposed": false
+  },
+  {
+   "t": 28.054,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 39.3,
+   "z": 19.8,
+   "length_ms": 1393,
+   "prominence_db": 17.3,
+   "bed_db": -23.8,
+   "peak_dbfs": -3.1,
+   "local_lufs": -13.4,
+   "centroid_hz": 768,
+   "tags": [
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 2.86
+    },
+    {
+     "tag": "a spoken word",
+     "kind": "VOICE",
+     "z": 2.66
+    },
+    {
+     "tag": "a short vocal sound",
+     "kind": "VOICE",
+     "z": 1.63
+    }
+   ],
+   "kind": "VOICE",
+   "label": "speech (AST 0.64)",
+   "exposed": true,
+   "ast": [
+    [
+     "Music",
+     0.668
+    ],
+    [
+     "Speech",
+     0.635
+    ],
+    [
+     "Television",
+     0.069
+    ]
+   ]
+  },
+  {
+   "t": 28.208,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 11.1,
+   "z": 5.1,
+   "length_ms": 33,
+   "prominence_db": 11.1,
+   "bed_db": -19.3,
+   "peak_dbfs": -3.8,
+   "local_lufs": -11.5,
+   "centroid_hz": 8746,
+   "tags": [
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 2.57
+    },
+    {
+     "tag": "a spoken word",
+     "kind": "VOICE",
+     "z": 1.78
+    },
+    {
+     "tag": "a punchy impact hit",
+     "kind": "HIT",
+     "z": 1.61
+    }
+   ],
+   "kind": "UI",
+   "label": "chat message pop",
+   "exposed": false
+  },
+  {
+   "t": 28.324,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 10.6,
+   "z": 4.2,
+   "length_ms": 109,
+   "prominence_db": 3.2,
+   "bed_db": -9.6,
+   "peak_dbfs": -2.9,
+   "local_lufs": -11.5,
+   "centroid_hz": 565
+  },
+  {
+   "t": 28.357,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 11.0,
+   "z": 3.9,
+   "length_ms": 76,
+   "prominence_db": 3.2,
+   "bed_db": -9.6,
+   "peak_dbfs": -2.9,
+   "local_lufs": -11.8,
+   "centroid_hz": 475
+  },
+  {
+   "t": 28.496,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 14.7,
+   "z": 12.8,
+   "length_ms": 76,
+   "prominence_db": 1.2,
+   "bed_db": -11.5,
+   "peak_dbfs": -6.9,
+   "local_lufs": -11.8,
+   "centroid_hz": 5641
+  },
+  {
+   "t": 28.622,
+   "shape": "hit",
+   "band": "low",
+   "contrast_db": 15.3,
+   "z": 4.2,
+   "length_ms": 200,
+   "prominence_db": 6.1,
+   "bed_db": -12.6,
+   "peak_dbfs": -2.9,
+   "local_lufs": -11.3,
+   "centroid_hz": 351,
+   "tags": [
+    {
+     "tag": "a short vocal sound",
+     "kind": "VOICE",
+     "z": 2.06
+    },
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 1.9
+    },
+    {
+     "tag": "a spoken word",
+     "kind": "VOICE",
+     "z": 1.89
+    }
+   ],
+   "kind": "VOICE",
+   "label": "short vocal sound",
+   "exposed": false
+  },
+  {
+   "t": 28.753,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 14.9,
+   "z": 10.1,
+   "length_ms": 38,
+   "prominence_db": 6.2,
+   "bed_db": -13.0,
+   "peak_dbfs": -3.6,
+   "local_lufs": -11.6,
+   "centroid_hz": 742,
+   "tags": [
+    {
+     "tag": "a short vocal sound",
+     "kind": "VOICE",
+     "z": 2.83
+    },
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 1.85
+    },
+    {
+     "tag": "a punchy impact hit",
+     "kind": "HIT",
+     "z": 1.55
+    }
+   ],
+   "kind": "VOICE",
+   "label": "short vocal sound",
+   "exposed": false
+  },
+  {
+   "t": 28.833,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 21.6,
+   "z": 22.5,
+   "length_ms": 48,
+   "prominence_db": 4.5,
+   "bed_db": -12.5,
+   "peak_dbfs": -4.4,
+   "local_lufs": -11.7,
+   "centroid_hz": 6044
+  },
+  {
+   "t": 28.999,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 11.6,
+   "z": 9.3,
+   "length_ms": 81,
+   "prominence_db": 1.3,
+   "bed_db": -11.1,
+   "peak_dbfs": -4.6,
+   "local_lufs": -13.7,
+   "centroid_hz": 253
+  },
+  {
+   "t": 29.116,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 14.3,
+   "z": 20.3,
+   "length_ms": 68,
+   "prominence_db": 0.0,
+   "bed_db": -11.7,
+   "peak_dbfs": -7.1,
+   "local_lufs": -13.8,
+   "centroid_hz": 401
+  },
+  {
+   "t": 29.278,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 18.6,
+   "z": 7.7,
+   "length_ms": 141,
+   "prominence_db": 7.2,
+   "bed_db": -16.0,
+   "peak_dbfs": -3.2,
+   "local_lufs": -15.4,
+   "centroid_hz": 263,
+   "tags": [
+    {
+     "tag": "a short vocal sound",
+     "kind": "VOICE",
+     "z": 2.54
+    },
+    {
+     "tag": "an orchestral stab",
+     "kind": "NOTE",
+     "z": 2.25
+    },
+    {
+     "tag": "a punchy impact hit",
+     "kind": "HIT",
+     "z": 1.96
+    }
+   ],
+   "kind": "VOICE",
+   "label": "short vocal sound",
+   "exposed": false
+  },
+  {
+   "t": 29.467,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 6.1,
+   "z": 3.5,
+   "length_ms": 1,
+   "prominence_db": 0.0,
+   "bed_db": -16.9,
+   "peak_dbfs": -19.1,
+   "local_lufs": -17.1,
+   "centroid_hz": 1112
+  },
+  {
+   "t": 29.533,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 15.3,
+   "z": 3.9,
+   "length_ms": 663,
+   "prominence_db": 0.0,
+   "bed_db": -17.6,
+   "peak_dbfs": -3.1,
+   "local_lufs": -20.1,
+   "centroid_hz": 690
+  },
+  {
+   "t": 29.757,
+   "shape": "hit",
+   "band": "low",
+   "contrast_db": 24.2,
+   "z": 18.7,
+   "length_ms": 126,
+   "prominence_db": 17.7,
+   "bed_db": -23.9,
+   "peak_dbfs": -3.1,
+   "local_lufs": -13.3,
+   "centroid_hz": 268,
+   "tags": [
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 2.69
+    },
+    {
+     "tag": "a short vocal sound",
+     "kind": "VOICE",
+     "z": 2.42
+    },
+    {
+     "tag": "a notification ding",
+     "kind": "UI",
+     "z": 1.59
+    }
+   ],
+   "kind": "VOICE",
+   "label": "speech (AST 0.52)",
+   "exposed": true,
+   "ast": [
+    [
+     "Speech",
+     0.518
+    ],
+    [
+     "Music",
+     0.151
+    ],
+    [
+     "Male speech, man speaking",
+     0.061
+    ]
+   ]
+  },
+  {
+   "t": 29.917,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 19.5,
+   "z": 15.0,
+   "length_ms": 234,
+   "prominence_db": 8.1,
+   "bed_db": -17.9,
+   "peak_dbfs": -2.6,
+   "local_lufs": -10.9,
+   "centroid_hz": 312,
+   "tags": [
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 2.38
+    },
+    {
+     "tag": "a short vocal sound",
+     "kind": "VOICE",
+     "z": 1.89
+    },
+    {
+     "tag": "a notification ding",
+     "kind": "UI",
+     "z": 1.83
+    }
+   ],
+   "kind": "UI",
+   "label": "chat message pop",
+   "exposed": false
+  },
+  {
+   "t": 30.064,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 17.9,
+   "z": 5.0,
+   "length_ms": 78,
+   "prominence_db": 4.0,
+   "bed_db": -10.8,
+   "peak_dbfs": -2.6,
+   "local_lufs": -12.3,
+   "centroid_hz": 613
+  },
+  {
+   "t": 30.228,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 7.2,
+   "z": 24.2,
+   "length_ms": 17,
+   "prominence_db": 0.9,
+   "bed_db": -10.9,
+   "peak_dbfs": -8.4,
+   "local_lufs": -10.9,
+   "centroid_hz": 3486
+  },
+  {
+   "t": 30.332,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 32.4,
+   "z": 13.0,
+   "length_ms": 550,
+   "prominence_db": 6.9,
+   "bed_db": -12.1,
+   "peak_dbfs": -2.6,
+   "local_lufs": -11.8,
+   "centroid_hz": 811,
+   "tags": [
+    {
+     "tag": "a spoken word",
+     "kind": "VOICE",
+     "z": 2.38
+    },
+    {
+     "tag": "a short vocal sound",
+     "kind": "VOICE",
+     "z": 2.38
+    },
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 2.14
+    }
+   ],
+   "kind": "VOICE",
+   "label": "spoken word",
+   "exposed": false
+  },
+  {
+   "t": 30.484,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 7.4,
+   "z": 5.8,
+   "length_ms": 120,
+   "prominence_db": 6.4,
+   "bed_db": -14.3,
+   "peak_dbfs": -4.8,
+   "local_lufs": -10.7,
+   "centroid_hz": 5985,
+   "tags": [
+    {
+     "tag": "a short vocal sound",
+     "kind": "VOICE",
+     "z": 2.16
+    },
+    {
+     "tag": "a spoken word",
+     "kind": "VOICE",
+     "z": 1.69
+    },
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 1.45
+    }
+   ],
+   "kind": "VOICE",
+   "label": "short vocal sound",
+   "exposed": false
+  },
+  {
+   "t": 30.66,
+   "shape": "swell",
+   "band": "full",
+   "contrast_db": 21.4,
+   "prominence_db": 21.4,
+   "bed_db": -33.6,
+   "z": 0.0,
+   "rise_ms": 1180,
+   "length_ms": 220,
+   "peak_dbfs": -3.3,
+   "local_lufs": -11.7,
+   "centroid_hz": 332,
+   "tags": [
+    {
+     "tag": "a spoken word",
+     "kind": "VOICE",
+     "z": 3.07
+    },
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 2.78
+    },
+    {
+     "tag": "a short vocal sound",
+     "kind": "VOICE",
+     "z": 2.54
+    }
+   ],
+   "kind": "VOICE",
+   "label": "spoken word",
+   "exposed": true,
+   "ast": [
+    [
+     "Speech",
+     0.703
+    ],
+    [
+     "Music",
+     0.659
+    ]
+   ]
+  },
+  {
+   "t": 30.815,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 9.4,
+   "z": 4.3,
+   "length_ms": 56,
+   "prominence_db": 0.0,
+   "bed_db": -10.7,
+   "peak_dbfs": -8.0,
+   "local_lufs": -13.3,
+   "centroid_hz": 357
+  },
+  {
+   "t": 30.942,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 11.5,
+   "z": 12.6,
+   "length_ms": 50,
+   "prominence_db": 0.0,
+   "bed_db": -13.7,
+   "peak_dbfs": -9.3,
+   "local_lufs": -16.4,
+   "centroid_hz": 420
+  },
+  {
+   "t": 31.051,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 15.3,
+   "z": 19.2,
+   "length_ms": 51,
+   "prominence_db": 5.7,
+   "bed_db": -16.2,
+   "peak_dbfs": -4.6,
+   "local_lufs": -16.6,
+   "centroid_hz": 432,
+   "tags": [
+    {
+     "tag": "a short vocal sound",
+     "kind": "VOICE",
+     "z": 2.43
+    },
+    {
+     "tag": "a plucked string note",
+     "kind": "NOTE",
+     "z": 1.77
+    },
+    {
+     "tag": "a whip pan whoosh transition",
+     "kind": "WHOOSH",
+     "z": 1.76
+    }
+   ],
+   "kind": "VOICE",
+   "label": "short vocal sound",
+   "exposed": false
+  },
+  {
+   "t": 31.169,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 26.6,
+   "z": 42.2,
+   "length_ms": 85,
+   "prominence_db": 9.7,
+   "bed_db": -20.1,
+   "peak_dbfs": -7.1,
+   "local_lufs": -16.8,
+   "centroid_hz": 2440,
+   "tags": [
+    {
+     "tag": "a whip pan whoosh transition",
+     "kind": "WHOOSH",
+     "z": 1.91
+    },
+    {
+     "tag": "a short vocal sound",
+     "kind": "VOICE",
+     "z": 1.68
+    },
+    {
+     "tag": "a fast air whoosh",
+     "kind": "WHOOSH",
+     "z": 1.59
+    }
+   ],
+   "kind": "WHOOSH",
+   "label": "whip pan whoosh transition",
+   "exposed": false
+  },
+  {
+   "t": 31.297,
+   "shape": "hit",
+   "band": "low",
+   "contrast_db": 11.5,
+   "z": 3.9,
+   "length_ms": 43,
+   "prominence_db": 0.0,
+   "bed_db": -16.6,
+   "peak_dbfs": -12.1,
+   "local_lufs": -18.1,
+   "centroid_hz": 170,
+   "tags": [
+    {
+     "tag": "a short vocal sound",
+     "kind": "VOICE",
+     "z": 2.42
+    },
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 1.77
+    },
+    {
+     "tag": "a plucked string note",
+     "kind": "NOTE",
+     "z": 1.72
+    }
+   ],
+   "kind": "VOICE",
+   "label": "short vocal sound",
+   "exposed": false
+  },
+  {
+   "t": 31.385,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 28.6,
+   "z": 39.0,
+   "length_ms": 94,
+   "prominence_db": 3.7,
+   "bed_db": -18.3,
+   "peak_dbfs": -8.6,
+   "local_lufs": -18.6,
+   "centroid_hz": 1538
+  }
+ ],
+ "sections": [
+  {
+   "start": 0.0,
+   "end": 14.1,
+   "windows": 9,
+   "coherence": 0.913,
+   "music_genre": [
+    {
+     "tag": "inspirational corporate background music",
+     "cat": "music_genre",
+     "z": 3.1,
+     "cos": 0.202
+    },
+    {
+     "tag": "upbeat corporate pop music",
+     "cat": "music_genre",
+     "z": 2.11,
+     "cos": 0.117
+    }
+   ],
+   "music_mood": [
+    {
+     "tag": "confident and cool music",
+     "cat": "music_mood",
+     "z": 2.61,
+     "cos": 0.16
+    },
+    {
+     "tag": "aggressive music",
+     "cat": "music_mood",
+     "z": 2.02,
+     "cos": 0.11
+    }
+   ],
+   "instruments": [
+    {
+     "tag": "pizzicato strings",
+     "cat": "instruments",
+     "z": 1.7,
+     "cos": 0.083
+    },
+    {
+     "tag": "a vocal chop",
+     "cat": "instruments",
+     "z": 1.55,
+     "cos": 0.07
+    }
+   ],
+   "ambience": [
+    {
+     "tag": "a crackling fire",
+     "cat": "ambience",
+     "z": 0.18,
+     "cos": -0.047
+    },
+    {
+     "tag": "an office ambience",
+     "cat": "ambience",
+     "z": -0.02,
+     "cos": -0.063
+    }
+   ],
+   "voice": [
+    {
+     "tag": "a voice-over narration",
+     "cat": "voice",
+     "z": 2.27,
+     "cos": 0.131
+    },
+    {
+     "tag": "a man speaking",
+     "cat": "voice",
+     "z": 1.08,
+     "cos": 0.03
+    }
+   ],
+   "lufs": -12.8,
+   "digital_silence": false,
+   "ast": {
+    "Music": 0.816,
+    "Speech": 0.806,
+    "Silence": 0.001
+   },
+   "ast_top": [
+    [
+     "Music",
+     0.816
+    ],
+    [
+     "Speech",
+     0.806
+    ],
+    [
+     "Crumpling, crinkling",
+     0.104
+    ],
+    [
+     "Crack",
+     0.056
+    ],
+    [
+     "Crunch",
+     0.05
+    ]
+   ],
+   "label": "inspirational corporate background music, pizzicato strings, confident and cool | also: crumpling, crinkling (AST) | voice: voice-over narration"
+  },
+  {
+   "start": 14.1,
+   "end": 20.25,
+   "windows": 5,
+   "coherence": 0.853,
+   "music_genre": [
+    {
+     "tag": "tech house music",
+     "cat": "music_genre",
+     "z": 2.26,
+     "cos": 0.147
+    },
+    {
+     "tag": "techno music",
+     "cat": "music_genre",
+     "z": 2.25,
+     "cos": 0.146
+    }
+   ],
+   "music_mood": [
+    {
+     "tag": "confident and cool music",
+     "cat": "music_mood",
+     "z": 2.7,
+     "cos": 0.187
+    },
+    {
+     "tag": "aggressive music",
+     "cat": "music_mood",
+     "z": 2.5,
+     "cos": 0.169
+    }
+   ],
+   "instruments": [
+    {
+     "tag": "a vocal chop",
+     "cat": "instruments",
+     "z": 2.71,
+     "cos": 0.188
+    },
+    {
+     "tag": "orchestral percussion",
+     "cat": "instruments",
+     "z": 1.66,
+     "cos": 0.093
+    }
+   ],
+   "ambience": [
+    {
+     "tag": "a busy cafe",
+     "cat": "ambience",
+     "z": -0.36,
+     "cos": -0.089
+    },
+    {
+     "tag": "a crackling fire",
+     "cat": "ambience",
+     "z": -0.36,
+     "cos": -0.089
+    }
+   ],
+   "voice": [
+    {
+     "tag": "a voice-over narration",
+     "cat": "voice",
+     "z": 1.96,
+     "cos": 0.12
+    },
+    {
+     "tag": "a man speaking",
+     "cat": "voice",
+     "z": 0.78,
+     "cos": 0.013
+    }
+   ],
+   "lufs": -12.3,
+   "digital_silence": false,
+   "ast": {
+    "Music": 0.689,
+    "Speech": 0.732,
+    "Silence": 0.002
+   },
+   "ast_top": [
+    [
+     "Speech",
+     0.732
+    ],
+    [
+     "Music",
+     0.689
+    ],
+    [
+     "Animal",
+     0.064
+    ],
+    [
+     "Owl",
+     0.05
+    ]
+   ],
+   "label": "tech house music?, vocal chop, confident and cool | voice: voice-over narration"
+  },
+  {
+   "start": 20.25,
+   "end": 32.25,
+   "windows": 7,
+   "coherence": 0.926,
+   "music_genre": [
+    {
+     "tag": "inspirational corporate background music",
+     "cat": "music_genre",
+     "z": 2.84,
+     "cos": 0.177
+    },
+    {
+     "tag": "techno music",
+     "cat": "music_genre",
+     "z": 2.26,
+     "cos": 0.126
+    }
+   ],
+   "music_mood": [
+    {
+     "tag": "confident and cool music",
+     "cat": "music_mood",
+     "z": 2.59,
+     "cos": 0.155
+    },
+    {
+     "tag": "aggressive music",
+     "cat": "music_mood",
+     "z": 2.0,
+     "cos": 0.105
+    }
+   ],
+   "instruments": [
+    {
+     "tag": "a vocal chop",
+     "cat": "instruments",
+     "z": 1.86,
+     "cos": 0.093
+    },
+    {
+     "tag": "pizzicato strings",
+     "cat": "instruments",
+     "z": 1.69,
+     "cos": 0.078
+    }
+   ],
+   "ambience": [
+    {
+     "tag": "a busy cafe",
+     "cat": "ambience",
+     "z": 0.21,
+     "cos": -0.048
+    },
+    {
+     "tag": "an office ambience",
+     "cat": "ambience",
+     "z": 0.11,
+     "cos": -0.057
+    }
+   ],
+   "voice": [
+    {
+     "tag": "a voice-over narration",
+     "cat": "voice",
+     "z": 2.38,
+     "cos": 0.137
+    },
+    {
+     "tag": "a man speaking",
+     "cat": "voice",
+     "z": 1.27,
+     "cos": 0.042
+    }
+   ],
+   "lufs": -14.0,
+   "digital_silence": false,
+   "ast": {
+    "Music": 0.701,
+    "Speech": 0.757,
+    "Silence": 0.001
+   },
+   "ast_top": [
+    [
+     "Speech",
+     0.757
+    ],
+    [
+     "Music",
+     0.701
+    ]
+   ],
+   "label": "inspirational corporate background music, vocal chop, confident and cool | voice: voice-over narration"
+  }
+ ],
+ "sync": {},
+ "cuts": [],
+ "cut_method": "frame difference (earshot.video.cuts)",
+ "fps": 23.979,
+ "model_calls": {
+  "clap_event_windows": 96,
+  "ast_event_windows": 16,
+  "clap_section_windows": 21,
+  "ast_section_windows": 3
+ },
+ "timing_s": {
+  "decode_s": 0.0,
+  "loudness_s": 0.31,
+  "events_s": 0.2,
+  "beats_s": 0.09,
+  "cuts_s": 0.05,
+  "tag_events_s": 48.11,
+  "sections_s": 3.86,
+  "total_s": 52.61
+ },
+ "detail": "high",
+ "summary": "ref.wav: 0:00.00-0:32.25 (32.3 s). Loudness -13.2 LUFS integrated, true peak -1.3 dBTP, LRA 5.6 LU; loudest 0:24.00-0:27.00 (-11.8 LUFS short-term). 1 stop-down(s)/gap(s): 0:19.60 0.6 s drop. Quiet tail 0.5 s (drop). No steady beat grid (pulse clarity 0.04 < 0.15). 3 section(s): 0:00.00-0:14.10 inspirational corporate background music, pizzicato strings, confident and cool | also: crumpling, crinkling (AST) | voice: voice-over narration; 0:14.10-0:20.25 tech house music?, vocal chop, confident and cool | voice: voice-over narration; 0:20.25-0:32.25 inspirational corporate background music, vocal chop, confident and cool | voice: voice-over narration. 168 events (5.2/s); 96 tagged (58 voice, 18 ui, 7 riser, 5 foley, 4 note, 2 hit, 1 key, 1 whoosh; tags are hints). Strongest accents over a running bed: 0:14.27 +30 dB (reverse cymbal swell), 0:10.21 +24 dB (speech (AST 0.56)), 0:02.22 +24 dB (spoken word).",
+ "text": "ref.wav: 0:00.00-0:32.25 (32.3 s). Loudness -13.2 LUFS integrated, true peak -1.3 dBTP, LRA 5.6 LU; loudest 0:24.00-0:27.00 (-11.8 LUFS short-term). 1 stop-down(s)/gap(s): 0:19.60 0.6 s drop. Quiet tail 0.5 s (drop). No steady beat grid (pulse clarity 0.04 < 0.15). 3 section(s): 0:00.00-0:14.10 inspirational corporate background music, pizzicato strings, confident and cool | also: crumpling, crinkling (AST) | voice: voice-over narration; 0:14.10-0:20.25 tech house music?, vocal chop, confident and cool | voice: voice-over narration; 0:20.25-0:32.25 inspirational corporate background music, vocal chop, confident and cool | voice: voice-over narration. 168 events (5.2/s); 96 tagged (58 voice, 18 ui, 7 riser, 5 foley, 4 note, 2 hit, 1 key, 1 whoosh; tags are hints). Strongest accents over a running bed: 0:14.27 +30 dB (reverse cymbal swell), 0:10.21 +24 dB (speech (AST 0.56)), 0:02.22 +24 dB (spoken word).\n\nSECTIONS\n  0:00.00-0:14.10  inspirational corporate background music, pizzicato strings, confident and cool | also: crumpling, crinkling (AST) | voice: voice-over narration  -13 LUFS  [AST music 0.82, speech 0.81]\n  0:14.10-0:20.25  tech house music?, vocal chop, confident and cool | voice: voice-over narration  -12 LUFS  [AST music 0.69, speech 0.73]\n  0:20.25-0:32.25  inspirational corporate background music, vocal chop, confident and cool | voice: voice-over narration  -14 LUFS  [AST music 0.70, speech 0.76]\n\nTRANSCRIPT   time  kind   what (CLAP tag / runner-up)                     peak  over bed  length  centroid  | sync\n== 0:00.00-0:14.10  inspirational corporate background music, pizzicato strings, confident and cool | also: crumpling, crinkling (AST) | voice: voice-over narration  (+26 untagged onsets, 1.8/s)\n 0:00.03  VOICE  speech (AST 0.68) / reverse cymbal swell        -20.7 dBFS   silent  2000 ms   377 Hz  [AST Speech 0.68]\n 0:00.06  UI     chat message pop / breath                       -20.7 dBFS   silent  2000 ms   364 Hz\n 0:00.65  VOICE? spoken word / chat message pop                  -11.6 dBFS  +6.7 dB  2000 ms   308 Hz\n 0:01.13  NOTE   orchestral stab / reverse cymbal swell           -9.6 dBFS   silent  1000 ms   294 Hz  [AST Television 0.07]\n 0:01.44  VOICE  spoken word / sub bass drop                      -1.6 dBFS +12.7 dB  1493 ms   357 Hz\n 0:01.54  VOICE  spoken word / chat message pop                   -1.6 dBFS +13.1 dB  1372 ms   766 Hz\n 0:02.01  VOICE  speech (AST 0.80) / chat message pop             -2.2 dBFS   silent   920 ms   312 Hz  [AST Speech 0.80]\n 0:02.11  KEY?   spacebar press / spoken word                     -5.3 dBFS  +3.9 dB    11 ms  5.1 kHz\n 0:02.22  VOICE  spoken word / chat message pop                   -2.6 dBFS +23.7 dB   700 ms   373 Hz  | strong accent (summary)\n 0:02.78  FOLEY? bubble pop / short vocal sound                   -3.1 dBFS  +5.1 dB   100 ms   231 Hz\n 0:02.89  FOLEY? water drop / kick drum                           -9.9 dBFS  +0.0 dB     3 ms   137 Hz\n 0:03.15  VOICE? short vocal sound                                -9.9 dBFS  +6.5 dB    27 ms  1.0 kHz\n 0:03.39  VOICE  spoken word / whip pan whoosh transition         -2.7 dBFS +16.5 dB   288 ms   824 Hz\n 0:03.46  UI     chat message pop / bubble pop                    -2.9 dBFS +13.7 dB    89 ms   263 Hz\n 0:03.56  FOLEY? bubble pop / chat message pop                    -5.3 dBFS  +6.7 dB    30 ms  8.5 kHz\n 0:03.76  VOICE? short vocal sound / chat message pop             -3.2 dBFS  +6.8 dB    64 ms   397 Hz\n 0:03.88  VOICE  short vocal sound / celesta note                 -2.9 dBFS +12.6 dB   157 ms   779 Hz\n 0:03.97  VOICE  spoken word / chat message pop                   -2.9 dBFS +20.7 dB    50 ms   883 Hz  [AST Speech 0.65]\n 0:04.51  VOICE? spoken word / chat message pop                   -2.7 dBFS  +7.6 dB   962 ms   465 Hz\n 0:04.55  VOICE? spoken word / chat message pop                   -2.7 dBFS  +9.5 dB   711 ms   455 Hz\n 0:04.62  UI?    chat message pop / spoken word                   -2.7 dBFS  +9.8 dB   355 ms   437 Hz\n 0:04.72  VOICE? short vocal sound                                -3.0 dBFS  +8.5 dB   130 ms  4.3 kHz\n 0:05.58  UI     chat message pop / short vocal sound             -1.5 dBFS +17.2 dB   688 ms   271 Hz\n 0:06.20  VOICE? short vocal sound / punchy impact hit            -5.5 dBFS  +4.9 dB    76 ms   262 Hz\n 0:06.34  VOICE? short vocal sound / punchy impact hit            -5.6 dBFS  +8.2 dB   102 ms  4.3 kHz\n 0:06.55  UI?    chat message pop / spoken word                   -3.0 dBFS  +7.4 dB    88 ms   595 Hz\n 0:07.37  VOICE  spoken word / chat message pop                   -2.0 dBFS +14.6 dB  1081 ms   640 Hz\n 0:07.54  VOICE  spoken word / celesta note                       -2.0 dBFS +12.7 dB   131 ms   759 Hz\n 0:08.03  VOICE? breath / uplifter sweep                          -2.7 dBFS  +6.8 dB   213 ms   900 Hz\n 0:08.21  HIT    punchy impact hit / hi-hat                       -4.4 dBFS +15.3 dB   140 ms   322 Hz\n 0:08.62  VOICE  short vocal sound / snare drum hit               -4.7 dBFS +12.0 dB    74 ms   942 Hz\n 0:08.88  NOTE?  orchestral stab / spoken word                   -21.9 dBFS  +0.0 dB    53 ms   585 Hz\n 0:09.75  VOICE  spoken word / chat message pop                   -1.9 dBFS +16.5 dB  1245 ms  2.8 kHz\n 0:09.83  VOICE  spoken word / chat message pop                   -1.9 dBFS +17.6 dB   473 ms  5.2 kHz\n 0:10.11  VOICE? short vocal sound / chat message pop             -2.3 dBFS  +5.1 dB   155 ms   543 Hz\n 0:10.21  VOICE  speech (AST 0.56) / chat message pop             -2.3 dBFS +24.3 dB    60 ms   673 Hz  [AST Speech 0.56]  | strong accent (summary)\n 0:10.53  UI?    chat message pop / punchy impact hit             -2.9 dBFS +11.1 dB   274 ms   809 Hz\n 0:10.89  UI?    chat message pop / short vocal sound             -3.4 dBFS  +5.3 dB    65 ms   500 Hz\n 0:11.08  VOICE? spoken word / chat message pop                   -3.2 dBFS  +9.9 dB   474 ms   436 Hz\n 0:11.26  VOICE? spoken word / chat message pop                   -7.7 dBFS  +7.2 dB   140 ms  7.3 kHz\n 0:11.41  VOICE? short vocal sound / chat message pop             -2.8 dBFS  +8.0 dB   527 ms   480 Hz\n 0:11.70  VOICE? spoken word / chat message pop                   -2.8 dBFS +10.6 dB   723 ms   405 Hz\n 0:11.81  VOICE  spoken word / whip pan whoosh transition         -2.2 dBFS +13.0 dB   561 ms   434 Hz\n 0:11.99  RISER? reverse cymbal swell / chat message pop          -2.2 dBFS  +0.7 dB   252 ms   281 Hz\n 0:12.07  VOICE  spoken word / chat message pop                   -2.2 dBFS +19.1 dB   300 ms   350 Hz  [AST Speech 0.58]\n 0:12.27  UI?    chat message pop / spoken word                   -3.9 dBFS  +7.5 dB    87 ms  3.9 kHz\n 0:12.48  VOICE? short vocal sound / plucked string note          -6.8 dBFS  +4.1 dB   193 ms  2.4 kHz\n 0:12.81  VOICE  short vocal sound / chat message pop             -4.1 dBFS +12.1 dB    76 ms   400 Hz\n 0:13.03  NOTE?  orchestral stab / short vocal sound             -17.0 dBFS  +1.2 dB     2 ms   390 Hz\n== 0:14.10-0:20.25  tech house music?, vocal chop, confident and cool | voice: voice-over narration  (+16 untagged onsets, 2.6/s)\n 0:14.27  RISER  reverse cymbal swell / orchestral stab           -9.6 dBFS +30.4 dB   180 ms  5.3 kHz  [AST Music 0.55]  | strong accent (summary)\n 0:15.07  VOICE  spoken word / chat message pop                   -2.7 dBFS +19.3 dB  2000 ms  2.0 kHz  [AST Speech 0.60]\n 0:15.25  UI?    chat message pop / bubble pop                    -2.7 dBFS  +6.6 dB    96 ms   664 Hz\n 0:15.61  VOICE  spoken word / chat message pop                   -2.8 dBFS +13.5 dB   855 ms   389 Hz\n 0:15.73  VOICE? short vocal sound / whip pan whoosh transition   -2.9 dBFS  +7.1 dB    99 ms   858 Hz\n 0:16.58  VOICE  spoken word / chat message pop                   -2.8 dBFS +16.9 dB  2000 ms   233 Hz\n 0:17.36  VOICE? spoken word / chat message pop                   -1.3 dBFS  +5.0 dB   210 ms   503 Hz\n 0:18.03  VOICE? short vocal sound                                -7.5 dBFS  +3.9 dB    51 ms   429 Hz\n 0:18.30  VOICE? short vocal sound / chat message pop             -2.3 dBFS  +2.1 dB   588 ms   147 Hz\n 0:18.41  UI     chat message pop / spoken word                   -1.7 dBFS +16.1 dB   931 ms   245 Hz\n 0:18.95  VOICE? short vocal sound / celesta note                 -2.7 dBFS  +3.2 dB   117 ms  6.1 kHz\n 0:19.16  VOICE? short vocal sound / plucked string note          -5.3 dBFS  +2.3 dB   300 ms   283 Hz\n 0:19.49  VOICE? short vocal sound / piano note                   -9.2 dBFS  +5.1 dB    86 ms  1.2 kHz\n 0:19.60  GAP    drop 0.55 s (-39 LUFS)\n 0:20.08  RISER? reverse cymbal swell / orchestral stab          -18.7 dBFS  +8.6 dB  2000 ms   774 Hz\n== 0:20.25-0:32.25  inspirational corporate background music, vocal chop, confident and cool | voice: voice-over narration  (+30 untagged onsets, 2.5/s)\n 0:20.67  RISER  reverse cymbal swell / swoosh passing by        -11.2 dBFS   silent  1000 ms   605 Hz  [AST Sound effect 0.08]\n 0:21.27  RISER  reverse cymbal swell / swoosh passing by        -11.5 dBFS +22.9 dB  1000 ms   269 Hz  [AST Sound effect 0.10]\n 0:21.47  RISER  reverse cymbal swell / orchestral stab          -11.5 dBFS +23.3 dB  1000 ms   328 Hz\n 0:21.87  RISER  reverse cymbal swell / orchestral stab          -10.4 dBFS +23.6 dB  1000 ms   311 Hz  [AST Sound effect 0.12]\n 0:23.09  NOTE?  orchestral stab / short swish                    -5.8 dBFS  +8.0 dB   200 ms  1.4 kHz\n 0:23.17  FOLEY? water drop / orchestral stab                     -5.8 dBFS  +8.0 dB   107 ms   925 Hz\n 0:23.63  UI     chat message pop / short vocal sound             -2.0 dBFS +14.1 dB   433 ms   382 Hz\n 0:23.73  HIT    sub bass drop / kick drum                        -4.9 dBFS +13.5 dB    46 ms  6.5 kHz\n 0:24.22  FOLEY  bubble pop / short vocal sound                   -2.6 dBFS +16.8 dB    98 ms   551 Hz\n 0:24.44  VOICE  spoken word / sub bass drop                      -3.0 dBFS +19.9 dB  2000 ms   607 Hz  [AST Speech 0.60]\n 0:24.61  VOICE? spoken word / chat message pop                   -3.0 dBFS  +8.1 dB   174 ms   669 Hz\n 0:24.69  UI?    chat message pop / spoken word                   -4.3 dBFS  +5.8 dB    81 ms  5.9 kHz\n 0:24.87  VOICE  speech (AST 0.65) / chat message pop             -3.1 dBFS +20.8 dB   170 ms   222 Hz  [AST Speech 0.65]\n 0:24.99  UI?    chat message pop / spoken word                   -3.5 dBFS  +4.4 dB    31 ms   828 Hz\n 0:25.22  VOICE? spoken word / sub bass drop                      -2.4 dBFS +10.0 dB  1120 ms   505 Hz\n 0:25.85  UI?    chat message pop / short vocal sound             -2.7 dBFS  +5.0 dB   143 ms   517 Hz\n 0:26.04  VOICE? short vocal sound / chat message pop             -2.6 dBFS  +3.8 dB   305 ms   245 Hz\n 0:26.58  UI?    chat message pop / spoken word                   -5.7 dBFS  +7.0 dB    78 ms   269 Hz\n 0:26.65  UI?    chat message pop / spoken word                   -2.7 dBFS  +4.8 dB   179 ms  6.7 kHz\n 0:27.19  VOICE? short vocal sound / chat message pop             -9.6 dBFS  +2.1 dB   145 ms   912 Hz\n 0:28.05  VOICE  speech (AST 0.64) / chat message pop             -3.1 dBFS +17.3 dB  1393 ms   768 Hz  [AST Speech 0.64]\n 0:28.21  UI?    chat message pop / spoken word                   -3.8 dBFS +11.1 dB    33 ms  8.7 kHz\n 0:28.62  VOICE? short vocal sound / chat message pop             -2.9 dBFS  +6.1 dB   200 ms   351 Hz\n 0:28.75  VOICE? short vocal sound / chat message pop             -3.6 dBFS  +6.2 dB    38 ms   742 Hz\n 0:29.28  VOICE? short vocal sound / orchestral stab              -3.2 dBFS  +7.2 dB   141 ms   263 Hz\n 0:29.76  VOICE  speech (AST 0.52) / chat message pop             -3.1 dBFS +17.7 dB   126 ms   268 Hz  [AST Speech 0.52]\n 0:29.92  UI?    chat message pop / short vocal sound             -2.6 dBFS  +8.1 dB   234 ms   312 Hz\n 0:30.33  VOICE? spoken word / chat message pop                   -2.6 dBFS  +6.9 dB   550 ms   811 Hz\n 0:30.48  VOICE? short vocal sound / chat message pop             -4.8 dBFS  +6.4 dB   120 ms  6.0 kHz\n 0:30.66  VOICE  spoken word / chat message pop                   -3.3 dBFS +21.4 dB   220 ms   332 Hz  [AST Speech 0.70]\n 0:31.05  VOICE? short vocal sound / plucked string note          -4.6 dBFS  +5.7 dB    51 ms   432 Hz\n 0:31.17  WHOOSH? whip pan whoosh transition / short vocal sound   -7.1 dBFS  +9.7 dB    85 ms  2.4 kHz\n 0:31.30  VOICE? short vocal sound / chat message pop            -12.1 dBFS  +0.0 dB    43 ms   170 Hz\n 0:31.75  GAP    drop 0.50 s (-39 LUFS) = tail\n\nNOTES  times, levels, loudness and sync offsets are measurements. Event kinds / tags are CLAP guesses: '?' = the event is less than 12 dB over its bed, so its excerpt is mostly bed and the tag a weak hint (right kind about 1 in 4 on the tuning mixes, 1 in 2 for exposed events; often wrong on music and voice). Where AST ran, its speech overrides the kind with VOICE. Section genres marked ? are weak. 'over bed' = how far the event rises over the level just before it; 'silent' = that bed was below -60 (after a gap the rise means nothing). Full data: --json.",
+ "cached": false
+}

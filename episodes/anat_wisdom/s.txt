@@ -1,0 +1,26 @@
+OBJ Crown of tooth.i 8 x0.027..0.033 y-0.061..-0.061 z1.529..1.529
+OBJ Cusp of tooth.i 8 x0.018..0.018 y-0.062..-0.061 z1.531..1.534
+OBJ Distal surface of tooth.i 8 x0.022..0.023 y-0.052..-0.046 z1.530..1.530
+OBJ Lingual surface of tooth.i 8 x0.009..0.017 y-0.057..-0.056 z1.527..1.527
+OBJ Lower first molar tooth.l 2260 x0.017..0.029 y-0.065..-0.050 z1.513..1.533
+OBJ Lower first molar tooth.r 2260 x-0.029..-0.017 y-0.065..-0.050 z1.513..1.533
+OBJ Lower first premolar.l 613 x0.013..0.021 y-0.078..-0.064 z1.506..1.528
+OBJ Lower first premolar.r 613 x-0.021..-0.013 y-0.078..-0.064 z1.506..1.528
+OBJ Lower second molar tooth.l 840 x0.020..0.032 y-0.054..-0.038 z1.519..1.537
+OBJ Lower second molar tooth.r 840 x-0.032..-0.020 y-0.054..-0.038 z1.519..1.537
+OBJ Lower second premolar.l 592 x0.016..0.024 y-0.071..-0.058 z1.507..1.530
+OBJ Lower second premolar.r 592 x-0.024..-0.016 y-0.071..-0.058 z1.507..1.530
+OBJ Mandible 9388 x-0.052..0.052 y-0.084..-0.002 z1.496..1.579
+OBJ Mesial surface of tooth.i 8 x0.020..0.021 y-0.072..-0.063 z1.526..1.527
+OBJ Neck of tooth.i 8 x0.011..0.019 y-0.054..-0.048 z1.526..1.527
+OBJ Occlusal surface of tooth.i 8 x0.022..0.022 y-0.058..-0.058 z1.530..1.536
+OBJ Root of tooth.i 8 x0.024..0.024 y-0.051..-0.046 z1.519..1.520
+OBJ Upper first molar tooth.l 1090 x0.018..0.030 y-0.065..-0.054 z1.532..1.556
+OBJ Upper first molar tooth.r 1090 x-0.030..-0.018 y-0.065..-0.054 z1.532..1.556
+OBJ Upper first premolar.l 844 x0.015..0.025 y-0.078..-0.070 z1.529..1.556
+OBJ Upper first premolar.r 844 x-0.025..-0.015 y-0.078..-0.070 z1.529..1.556
+OBJ Upper second molar tooth.l 924 x0.018..0.030 y-0.055..-0.046 z1.535..1.557
+OBJ Upper second molar tooth.r 924 x-0.030..-0.018 y-0.055..-0.046 z1.535..1.557
+OBJ Upper second premolar.l 779 x0.019..0.028 y-0.072..-0.064 z1.530..1.555
+OBJ Upper second premolar.r 779 x-0.028..-0.019 y-0.072..-0.064 z1.530..1.555
+OBJ Vestibular surface of tooth.i 8 x0.027..0.036 y-0.062..-0.061 z1.526..1.527

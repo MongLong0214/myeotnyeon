@@ -2837,7 +2837,6 @@ research/longform_next/screened/
 episodes/*/raw/
 episodes/quiz/batch_1107/sources/
 episodes/quiz/batch_1107/previous_topics/
-branding/_src/public/fonts/
 research/topic_scores/*
 !research/topic_scores/PACKET*.md
 **/.write.lock
@@ -2876,3 +2875,11 @@ research/raw*/
 
 # Imported SFX audio is local-only; restore with python -m factory.lib.sfx_fetch
 factory/assets/sfx/*.ogg
+
+# Body Inside local render work and cold-start sessions.
+/.bodyinside/
+/.astra-work/
+/.bodyinside-venv/
+
+# Audio publisher snapshots and temporary download URLs remain local.
+/episodes/anat_wisdom/sfx_real/.sfx-work/recordings/*.html

@@ -1,0 +1,5 @@
+[Watch Astra surgery draft 5](/Users/isaac/projects/verdict-kr/work/episodes/anat_wisdom/astra_surgery_draft5.mp4) — 52.65 seconds, 540 × 960, 19.64 MB. All 1,053 frames decoded successfully, and the audio matches draft 4.
+
+**Every frame passed the 0.2 mm penetration gate.** The final audit corrected the preliminary draft 4 peak to 1.992 mm. Draft 5 peaked at **0.00856 mm**. The bur cuts a growing groove, the elevator bears against bone, and the forceps hold the root through placement. [Per-frame measurements and corrected frame ranges](/Users/isaac/projects/verdict-kr/work/episodes/anat_wisdom/penetration_report.json)
+
+The reusable caption style adds 18 timed Korean captions, seven numbered stages, and anatomical labels that track the moving structures. [Caption reference analysis](/Users/isaac/projects/verdict-kr/work/episodes/anat_wisdom/caption_ref_analysis.md) · [Reusable caption style](/Users/isaac/projects/verdict-kr/work/anat_kit/layout/operative_captions.py) · [Surgery report](/Users/isaac/projects/verdict-kr/work/episodes/anat_wisdom/ASTRA_SURGERY_REPORT.md)

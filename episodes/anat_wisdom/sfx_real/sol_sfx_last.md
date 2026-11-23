@@ -1,0 +1,5 @@
+[Download the rebuilt Draft 5 MP4](/Users/isaac/projects/verdict-kr/work/episodes/anat_wisdom/sfx_real/surgery_draft5_realsfx.mp4). It runs **52.65 s**, is **20.85 MB**, and measures **−14.0 LUFS-I** and **−2.3 dBTP**. The video stream and frame timing match Draft 5 exactly.
+
+The mix uses recorded dental tools, operating-room ambience, and Foley. Both crown cracks land on the visible split after brief pauses at **1.20 s** and **23.30 s**. I shaped the high-speed handpiece’s load changes in the edit. The slow-handpiece listing gives conflicting speed descriptions, and the score’s recording method remains unverified.
+
+[Six aligned WAV stems](/Users/isaac/projects/verdict-kr/work/episodes/anat_wisdom/sfx_real/stems/) · [Reference analysis](/Users/isaac/projects/verdict-kr/work/episodes/anat_wisdom/sfx_real/REF_AUDIO.md) · [Source licences and SHA-256 hashes](/Users/isaac/projects/verdict-kr/work/episodes/anat_wisdom/sfx_real/SOURCES_AUDIO.md)

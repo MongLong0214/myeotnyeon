@@ -29,6 +29,7 @@
    ],
    "uploads_per_day": 2,
    "status": "active",
+   "paused_note": "new production paused 2026-11-16 (channel focus); remove this flag to resume the empty-slot check",
    "package_prefix": "q",
    "package_glob": "q*_B",
    "former_name": "몇년나옴",
@@ -46,9 +47,11 @@
    ],
    "slot_note": "09:00 KST = 19:00 US Eastern (EST); 20:00 EDT in summer",
    "uploads_per_day": 1,
-   "status": "experiment",
+   "status": "closed",
    "package_prefix": "en",
-   "package_glob": "en*_B"
+   "package_glob": "en*_B",
+   "closed_note": "channel no longer exists on YouTube (API returns nothing) as of 2026-11-20; owner: focus on the remaining 2 channels",
+   "paused": true
   },
   {
    "key": "nannenderu",
@@ -62,9 +65,11 @@
    ],
    "slot_note": "JST = KST",
    "uploads_per_day": 1,
-   "status": "experiment",
+   "status": "closed",
    "package_prefix": "ja",
-   "package_glob": "ja*_B"
+   "package_glob": "ja*_B",
+   "closed_note": "channel no longer exists on YouTube (API returns nothing) as of 2026-11-20; owner: focus on the remaining 2 channels",
+   "paused": true
   },
   {
    "key": "beastclash",
@@ -81,6 +86,22 @@
    "status": "experiment",
    "package_prefix": "bc",
    "package_glob": "bc*_B"
+  },
+  {
+   "key": "anatomy",
+   "name": "Body Inside",
+   "channel_id": "UCla8gYyh62a2g8UYTxkSV1w",
+   "handle": "@bodyinside_kr",
+   "language": "ko",
+   "format": "3D medical-illustration anatomy Shorts",
+   "publish_slots_kst": [
+    "09:00"
+   ],
+   "slot_note": "first upload scheduled 19:00 KST by owner request; regular slot 09:00 KST",
+   "uploads_per_day": 1,
+   "status": "experiment",
+   "package_prefix": "anat",
+   "package_glob": "anat*_B"
   }
  ]
 }

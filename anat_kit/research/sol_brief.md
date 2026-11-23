@@ -1,0 +1,14 @@
+Task: a broad survey of PUBLIC 3D/visual assets usable in a commercial YouTube channel ("Body Inside") that makes hyper-real 3D medical/anatomy cutaway shorts (Blender, Cycles). We currently use BodyParts3D Release 4.0 from DBCLS (CC BY 4.0) for anatomy, and plan Blender's "Human Base Meshes" (CC0) for skin and body.
+
+Find MORE sources, prioritising CC0/public domain, then CC BY (attribution only). Exclude NonCommercial, NoDerivatives and ShareAlike unless you flag them clearly as excluded. Categories:
+1. Anatomy meshes: organs (liver, heart, lungs, stomach, intestines, kidney, brain), vessels, nerves, muscles, teeth and dental, skeleton, spine, eye, ear, skin layers, cells and molecular (antibodies, viruses, blood cells), pathology (tumours, plaques, hernias, fractures).
+   Candidates to verify: NIH 3D (3d.nih.gov, public domain entries), Smithsonian Open Access 3D (CC0), the Visible Human/Visible Korean derivatives, the Open Anatomy Project/OpenAnatomy atlases (licences vary), AnatomyTOOL, BlueLink, TurboSquid free, Sketchfab CC0/CC BY anatomy collections, RCSB PDB molecular structures (PDB data CC0) via Molecular Nodes for Blender, the Allen Brain Atlas meshes, the BrainGlobe atlases, the Human Reference Atlas (HuBMAP 3D organs, CC BY 4.0), the Zygote free tier, Polycam scans, Thingiverse medical.
+2. Human figures, faces and skin: Blender Human Base Meshes, MakeHuman/MPFB, CC0 scans (Three D Scans, Smithsonian), Rokoko or Mixamo terms for video use.
+3. Medical instruments and devices: surgical tools, syringes, IV drip, dental handpiece, implants, stents.
+4. Materials, HDRIs and textures: Poly Haven, ambientCG, the Blender asset bundles (CC0), BlenderKit free licence terms.
+5. Sound effects and music for commercial YouTube with no attribution, or attribution only: Pixabay, the YouTube Audio Library, freesound CC0, Sonniss GDC bundles.
+6. Tools: Blender add-ons that import medical data (Molecular Nodes, BlenderBIM is not relevant, 3D Slicer to Blender, InVesalius), CT/MRI open datasets with permissive licences that can produce meshes (e.g. TotalSegmentator outputs, MedShapeNet; check licences carefully).
+
+For each source, give: the name, the URL, what it contains (with examples relevant to anatomy shorts), the exact licence plus a quote of the licence text or page and the URL where it is stated, the attribution string if required, whether commercial video use is allowed, the format and quality for Blender, and a verdict: USE / USE-WITH-CREDIT / EXCLUDE (and why). Verify each licence on the source's own page; don't rely on aggregators. Mark anything you couldn't verify as UNVERIFIED.
+
+Write the result as a Markdown table plus notes to /Users/isaac/projects/verdict-kr/work/anat_kit/research/public_assets_survey.md. Don't download large files; only fetch pages. Don't change anything else.

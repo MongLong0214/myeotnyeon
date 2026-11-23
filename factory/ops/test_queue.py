@@ -106,6 +106,9 @@ class QueueTests(unittest.TestCase):
         self.assertNotIn(('b', '17 09:00'), got)
         # readback: a row whose video did not verify does not cover its slot
         self.assertIn(('a', '16 19:00'), [(k, t.strftime('%d %H:%M')) for k, t in self.q.find_gaps(self.q.registry(), led, now, 72, ok_ids=set())])
+        reg = self.q.registry()
+        reg['a']['paused'] = True  # paused channel is skipped
+        self.assertEqual({k for k, _ in self.q.find_gaps(reg, led, now, 72)}, {'b'})
         self.q.GAPS_FILE = self.tmp / 'GAPS.txt'
         self.q.GAPS_STATE = self.tmp / '.gaps_state.json'
         sent = []
