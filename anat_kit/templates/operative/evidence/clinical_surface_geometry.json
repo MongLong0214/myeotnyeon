@@ -1,0 +1,240 @@
+{
+  "edition": "surgery_ct_surface",
+  "frames": 883,
+  "stills_preflight": {
+    "tag": "surgery",
+    "errors": [],
+    "pass_stills": true,
+    "frames": 883
+  },
+  "nerve": {
+    "scope": "Original modelled inferior alveolar nerve in the operative scene. The reported interval bounds the closest triangle-surface separation, in millimetres, over the edited poses.",
+    "original_credit": "Nerve2, authored in wisdom_draft34.blend, follows the modelled canal. The G21 CT is separately used for the mandibular locator.",
+    "reference": "Nerve2",
+    "shots": {
+      "drill": {
+        "native_pose_range": "e17fb8de4748d05d8725fe278449db385d77d74be1c61f9637345fcbc5f8d11c",
+        "geometry_sha256": "7129760bc8a734f100fa853bc2e38686ad50e401f850a60902ec682596a849a1",
+        "measurement_file_sha256": "c894db0da08adb101c5c52f06cf4ac00a8f2071704a09cb76d942f248f98fc6a",
+        "poses": 102,
+        "tools": {
+          "poses": 102,
+          "closest_separation_mm": [
+            11.0191,
+            11.8303
+          ]
+        },
+        "cut_surfaces": {
+          "poses": 102,
+          "closest_separation_mm": [
+            0.6957,
+            0.7867
+          ]
+        }
+      },
+      "suction": {
+        "native_pose_range": "bba2469082e044368ec4c76cd8003f2120e8de516848aba9a37324c77f814eb1",
+        "geometry_sha256": "9cd0802b9f4d84c278109daf8ab1fdc70eae6c510442d56d343849fd6d31b5b8",
+        "measurement_file_sha256": "eb6659acaf558ba76653ff6f7829d2aac418f3def79f35af0c3b1c196dd62a34",
+        "poses": 19,
+        "tools": {
+          "poses": 19,
+          "closest_separation_mm": [
+            11.9819,
+            12.9246
+          ]
+        },
+        "cut_surfaces": {
+          "poses": 19,
+          "closest_separation_mm": [
+            0.6957,
+            1.7463
+          ]
+        }
+      },
+      "section": {
+        "native_pose_range": "dc659bcbbcb6a7b72748ccf37dbced29ccbb4eef9a1ea1d1c9aa7a2a199be2fd",
+        "geometry_sha256": "064145245013cb259a892cfc4c7121ec0cef668f264a71396f5995fff5656c6a",
+        "measurement_file_sha256": "256015ec95b88ba9a060802e3601412e191e5583eff18c602d6510f56206a304",
+        "poses": 65,
+        "tools": {
+          "poses": 65,
+          "closest_separation_mm": [
+            7.6178,
+            8.0052
+          ]
+        },
+        "cut_surfaces": {
+          "poses": 56,
+          "closest_separation_mm": [
+            5.7718,
+            6.6573
+          ]
+        }
+      },
+      "divide_roots": {
+        "native_pose_range": "9c01f13038216b7ad0639744b787bd0e853d507a3ab4a67a1d49a17c85f2906f",
+        "geometry_sha256": "1eafeaaccc5e54d34e30566fcc034d6f9708c2b8d2a2f0c422fd8840a9897998",
+        "measurement_file_sha256": "506045ec8d0e0ba81494819cfa335de9f933b9a12e2b3c8b74cc59ef82ce6662",
+        "poses": 26,
+        "tools": {
+          "poses": 17,
+          "closest_separation_mm": [
+            5.3499,
+            6.2285
+          ]
+        },
+        "cut_surfaces": {
+          "poses": 26,
+          "closest_separation_mm": [
+            1.6346,
+            3.247
+          ]
+        }
+      }
+    },
+    "parts": [
+      "Cutting flute",
+      "Cutting flute.001",
+      "Cutting flute.002",
+      "Cutting flute.003",
+      "Cutting flute.004",
+      "Cutting flute.005",
+      "Polished cutting land",
+      "Polished cutting land.001",
+      "Round cutting bur"
+    ],
+    "reference_triangles": 2896,
+    "original_blend_sha256": "08cf3cf756812cf5bc5a311dd9eeea4f21c43184909c96e7e81d430854c589b9",
+    "source_credit_sha256": "f9161e35afda1e962cca30d79d7a3c2069377ffb8974153c57414b9d0abd98d4",
+    "measurement_sha256": "851f6b005cf195280c9f14485ceb8948958bba602aa3ca310a619ab78c5e9e56"
+  },
+  "suction": {
+    "native_pose_range": "bba2469082e044368ec4c76cd8003f2120e8de516848aba9a37324c77f814eb1",
+    "geometry_sha256": "9cd0802b9f4d84c278109daf8ab1fdc70eae6c510442d56d343849fd6d31b5b8",
+    "poses": 19,
+    "hard_overlap_mm": 0,
+    "tip": "Suction bevel and annular steel wall",
+    "fluid": "FLIP suction • 1",
+    "radial_90th_percentile_mm_at_entry_and_exit": [
+      1.2529,
+      0.2636
+    ],
+    "maximum_liquid_to_inlet_mm": 0.0514,
+    "maximum_liquid_to_tissue_mm": 0.058
+  },
+  "first_root_cheek": {
+    "native_pose_range": "415fc4ff1ec014125db0d9044f9faf95a8d79ba0dff3106e4217c606dceddb1b",
+    "geometry_sha256": "468aa954f453e9cf86cc4154435ad3400bc9ebec7bafbb1ae6d69479a1a4833a",
+    "poses": 72,
+    "cheek_window": {
+      "pose": 56,
+      "pixel_samples": {
+        "Attached buccal flap • deforming wound lip": 196
+      }
+    }
+  },
+  "specimen": {
+    "native_pose_range": "a629e9367cf873f9188fcc940133b5f4597502aafe939f51b112e7f96af63197",
+    "geometry_sha256": "0564a23333fd2eea3935dd35d9aaa50d93680e362b754c3723b1f39fadfd23b9",
+    "poses": 68,
+    "tray_visibility": {
+      "23": {
+        "Retrieved crown": {
+          "visible": 104,
+          "behind_forceps": 25
+        },
+        "Retrieved superior root segment": {
+          "visible": 120,
+          "behind_forceps": 0
+        },
+        "Retrieved inferior root segment": {
+          "visible": 111,
+          "behind_forceps": 18
+        }
+      },
+      "32": {
+        "Retrieved crown": {
+          "visible": 129,
+          "behind_forceps": 0
+        },
+        "Retrieved superior root segment": {
+          "visible": 122,
+          "behind_forceps": 0
+        },
+        "Retrieved inferior root segment": {
+          "visible": 106,
+          "behind_forceps": 23
+        }
+      },
+      "39": {
+        "Retrieved crown": {
+          "visible": 128,
+          "behind_forceps": 0
+        },
+        "Retrieved superior root segment": {
+          "visible": 123,
+          "behind_forceps": 0
+        },
+        "Retrieved inferior root segment": {
+          "visible": 129,
+          "behind_forceps": 0
+        }
+      },
+      "54": {
+        "Retrieved crown": {
+          "visible": 129,
+          "behind_forceps": 0
+        },
+        "Retrieved superior root segment": {
+          "visible": 124,
+          "behind_forceps": 0
+        },
+        "Retrieved inferior root segment": {
+          "visible": 129,
+          "behind_forceps": 0
+        }
+      },
+      "64": {
+        "Retrieved crown": {
+          "visible": 128,
+          "behind_forceps": 0
+        },
+        "Retrieved superior root segment": {
+          "visible": 124,
+          "behind_forceps": 0
+        },
+        "Retrieved inferior root segment": {
+          "visible": 129,
+          "behind_forceps": 0
+        }
+      }
+    },
+    "maximum_hard_overlap_mm": 0
+  },
+  "section": {
+    "native_pose_range": "dc659bcbbcb6a7b72748ccf37dbced29ccbb4eef9a1ea1d1c9aa7a2a199be2fd",
+    "geometry_sha256": "064145245013cb259a892cfc4c7121ec0cef668f264a71396f5995fff5656c6a",
+    "track_sha256": "aacea139478207eb63f7cf8dbc6aada09e7dc1d01aa97084998644abfed943d6",
+    "poses": 65,
+    "cutting_head_and_cusp_poses": 65
+  },
+  "dentin_photograph": {
+    "title": "What is Inside Human Tooth (Macro-Anatomy).jpg",
+    "author": "Mohamed A.M. Ahmed",
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:What_is_Inside_Human_Tooth_(Macro-Anatomy).jpg",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/9/9e/What_is_Inside_Human_Tooth_%28Macro-Anatomy%29.jpg",
+    "original": "ahmed_tooth_section.jpg",
+    "sha256": "a60cd19cce01ba155d34562bbf34ab4c268e74e92c2ddba010dc82c2385d2407",
+    "crop_xyxy": [
+      595,
+      339,
+      682,
+      437
+    ],
+    "use": "Luminance and fine surface variation sampled from exposed dentin in the longitudinal section. The surgical tooth and its canal geometry are independently modeled."
+  },
+  "swaged_needle_proof_sha256": "75e9a4123e4aa3e09a082f62bf2c2062a64280df815a4431625b939e28ec802c"
+}
