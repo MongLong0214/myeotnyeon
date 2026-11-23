@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from wound_film import fit_film
 
 
-def socket_floor(bed):
+def socket_floor(bed, conform=False):
     # Meet the actual undulating wall between its second and third rings.
     points = bed.data.shape_keys.key_blocks['Continuous buccal wall under elevator purchase'].data
     edge = []
@@ -43,6 +43,18 @@ def socket_floor(bed):
     boundary = [(i, (i+1) % len(edge)) for i in range(len(edge))]
     xy, _, faces, indices, *_ = geometry.delaunay_2d_cdt(coords, boundary, [list(range(len(edge)))], 2, .00001)
     vertices = [(p.x/1000, p.y/1000, heights[ids[0]]/1000) for p, ids in zip(xy, indices)]
+    if conform:
+        # The simulated liquid and the lining share this actual bony bed.
+        # Fit the lining across the inner rings and bridge the centre opening
+        # at the height of its native circumference.
+        support=bed.evaluated_get(bpy.context.evaluated_depsgraph_get())
+        centre_z=sum(v.co.z for v in points[:128])/128
+        fitted=[]
+        for x,y,z in vertices:
+            hit,at,_,_=support.ray_cast(Vector((x,y,.080)),Vector((0,0,-1)))
+            lining=.000055+.000019*math.sin(1210*x+870*y)*math.cos(1110*y)
+            fitted.append((x,y,(at.z if hit else centre_z)+lining))
+        vertices=fitted
     mesh = bpy.data.meshes.new('Irregular posterior socket floor')
     mesh.from_pydata(vertices, [], faces)
     mesh.update()
@@ -73,6 +85,12 @@ def socket_floor(bed):
     link(bump.outputs[0], shader.inputs['Normal'])
     shader.inputs['Roughness'].default_value = .38
     shader.inputs['Coat Weight'].default_value = .12
+    if conform:
+        for stop,color in zip(tint.color_ramp.elements,((.038,.006,.004,1),(.115,.023,.015,1),(.225,.062,.035,1))):
+            stop.color=color
+        shader.inputs['Roughness'].default_value=.48
+        shader.inputs['Specular IOR Level'].default_value=.28
+        shader.inputs['Coat Weight'].default_value=.07
     mesh.materials.append(material)
     return floor
 
@@ -134,19 +152,28 @@ for film in scene.objects:
     if film.name.startswith('FLIP margin •'):
         lingual = int(film.name.split()[-1]) >= 6
         target = objects['Lingual gingiva • wound margin' if lingual else 'Attached buccal flap • deforming wound lip']
-        fit_film(film, target)
+        if spec.get('clinical_finish') and lingual:
+            fit_film(film,target,thickness=.055)
+        else:
+            fit_film(film,target)
         films.append((film, target))
 if len(films) != 9:
     raise ValueError('Expected nine registered wound-edge fluid caches')
 floor = None
 if spec['shot'] == 'irrigate' or spec.get('exposed_socket'):
     bed = objects['Alveolar bed, cortical rim and contiguous vestibule']
-    floor = socket_floor(bed)
+    if spec.get('clinical_finish'):
+        from retrieval_margin import shape_open_margin
+        shape_open_margin(bed)
+    floor = socket_floor(bed,conform=spec.get('clinical_finish',False))
     if spec['shot']=='irrigate':
         light_rinse(bed, objects['FLIP socket • 1'])
     else:
         from root_delivery import light_socket
         light_socket(floor, bed, objects['FLIP socket • 1'])
+        if spec.get('clinical_finish'):
+            from root_delivery import spread_socket_pool
+            spread_socket_pool(objects['FLIP socket • 1'],floor)
 runpy.run_path(str(Path(__file__).with_name(spec['wound_base'])), run_name='__main__')
 
 if spec['mode'] == 'audit':

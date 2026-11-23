@@ -18,7 +18,10 @@ source=json.loads(Path(spec['audit']).read_text())['frames']
 setup=out/'landmark_scene.json'
 setup.write_text(json.dumps(dict(spec,mode='render',frames=[])))
 sys.argv[sys.argv.index('--')+1]=str(setup)
-runpy.run_path(str(Path(__file__).with_name(spec['scene_base'])),run_name='__main__')
+scene_base=spec['scene_base']
+if spec['shot']=='specimen' and spec.get('clinical_finish') and scene_base=='posterior_field.py':
+    scene_base='specimen_pose.py'
+runpy.run_path(str(Path(__file__).with_name(scene_base)),run_name='__main__')
 scene=bpy.context.scene
 objects=bpy.data.objects
 crown=objects['Retrieved crown' if spec['shot']=='specimen' else 'Crown']
@@ -158,4 +161,4 @@ if best:
 (out/'track.json').write_text(json.dumps(dict(shot=spec['shot'],markers=markers,object=crown.name,
     local_coordinate=coordinate,clearance_pixels=6,
     required_material='Registered cusp enamel on retrieved crown' if matched else 'enamel',
-    visible_bur_samples=bur_samples),ensure_ascii=False))
+    visible_bur_samples=bur_samples,**({'specimen_scene':scene_base} if spec['shot']=='specimen' else {})),ensure_ascii=False))

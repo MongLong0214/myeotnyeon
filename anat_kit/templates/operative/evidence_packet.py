@@ -74,6 +74,9 @@ def edition_sources(folder,tag):
         claims=[]
         for shot,_,_,caption,_ in episode['steps']:
             spec=(LIB['surgery_ranges']|LIB['surgery_root_insertions']|LIB.get('surgery_inserts',{})|{'locate_jaw':LIB['surgery_jaw_location']})[shot]
+            purchase=spec.get('purchase')
+            if purchase and caption==purchase['caption']:
+                spec=spec|purchase
             claims.append(dict(shot=shot,caption=caption,target=spec['target'],pmid=spec['pmid'],
                           url=f'https://pubmed.ncbi.nlm.nih.gov/{spec["pmid"]}/',
                           scope=spec.get('scope','One illustrated sectioned, impacted mandibular third molar.')))
@@ -340,7 +343,7 @@ def contact_receipt(folder,tag):
             shots[-1]['root_delivery']=dict(moving_root=view['moving_root'],
                 floor_contact_poses=view['floor_contact_poses'],floor_contacts=view['floor_contacts'],
                 final_pose=indices[-1],final_visible_surfaces=view['projected_hits'][str(indices[-1])])
-        for field in ('cheek_window','tray_visibility','draining_inlet','exposed_socket_wall','carbide_sweep','clinical_cbct','nerve_section','root_section_materials','first_throw'):
+        for field in ('cheek_window','tray_visibility','draining_inlet','exposed_socket_wall','carbide_sweep','clinical_cbct','nerve_section','root_section_materials','milled_cortex','first_throw'):
             if field in geometry:
                 shots[-1][field]=geometry[field]
         if 'wound_margin' in geometry:

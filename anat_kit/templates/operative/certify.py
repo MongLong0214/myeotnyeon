@@ -193,6 +193,7 @@ class ArchiveShots:
             from canal_scan import load_range
             return load_range(self.root,mode,frames,self.size)
         start,expected,camera,*_=self.cut[shot]
+        delivery_range=shot in ('deliver_first_root','deliver_root') or (self.clinical_finish and shot=='divide_roots')
         if count!=expected:
             raise ValueError('Unexpected registered range')
         script=HERE/'archive_scene.py'
@@ -272,11 +273,13 @@ class ArchiveShots:
                     stitch_base='draw_suture.py'
                     identity.extend((digest(HERE/stitch_base),digest(settled_geometry)))
         wound_base=None
-        if self.wound_surfaces and shot in ('deliver_first_root','deliver_root','irrigate'):
+        if self.wound_surfaces and (delivery_range or shot=='irrigate'):
             if shot=='irrigate' and not self.socket_wash:
                 raise ValueError('Repairing the socket floor requires the registered simulated rinse')
             wound_base=scene_base
             identity.extend((wound_base,digest(HERE/'wound_surface.py'),digest(HERE/'wound_film.py')))
+            if self.clinical_finish:
+                identity.append(digest(HERE/'retrieval_margin.py'))
             if shot=='irrigate':
                 scene_base='wound_surface.py'
             else:
@@ -287,6 +290,7 @@ class ArchiveShots:
             wound_base='rinse_optics.py'
             identity.extend((wound_base,digest(HERE/wound_base)))
         fold_base=None
+        # The preparation range already folds the flap in tooth_continuity.py.
         if self.wet_detail and (shot in ('deliver_first_root','deliver_root') or self.intact_mucosa and shot=='irrigate'):
             fold_base=wound_base
             wound_base='wound_fold.py'
@@ -331,7 +335,11 @@ class ArchiveShots:
         if self.clinical_detail and shot=='drill':
             script=HERE/'section_spray.py'
             identity.extend(('osseous-coolant',digest(script)))
-        if self.clinical_detail and shot in ('deliver_first_root','deliver_root'):
+        cut_face=self.clinical_finish and shot in ('reflect','drill','suction')
+        if cut_face:
+            identity.extend((digest(HERE/'cortical_cut.py'),LIB['clinical_cbct']['sha256'],
+                             digest(HERE/'evidence/mandibular_section_fit.json')))
+        if self.clinical_detail and delivery_range:
             script=HERE/'root_delivery.py'
             identity.append(digest(script))
             if self.clinical_finish:
@@ -341,6 +349,8 @@ class ArchiveShots:
         root_density=None
         if self.clinical_finish and posterior:
             identity.append(digest(HERE/'clinical_field.py'))
+            if shot=='specimen':
+                identity.append(digest(HERE/'specimen_pose.py'))
             if shot in CHANNEL_SHOTS:
                 from radicular_signal import prepare
                 root_density=prepare(self.root)
@@ -356,7 +366,7 @@ class ArchiveShots:
                 identity.extend((digest(HERE/'surface_scene.py'),digest(HERE/'field_surfaces.py')))
             if shot in CHANNEL_SHOTS:
                 identity.extend((self.dentin,digest(HERE/'photographic_dentin.py')))
-            if shot in ('deliver_first_root','deliver_root','irrigate'):
+            if delivery_range or shot=='irrigate':
                 identity.append(digest(HERE/'marginal_blood.py'))
             if shot in ('specimen','deliver_first_root'):
                 identity.append(digest(HERE/'field_visibility.py'))
@@ -426,7 +436,7 @@ class ArchiveShots:
                     spec['wet_cuff']=True
                 if self.clinical_detail and shot=='drill':
                     spec.update(spray_base='cortical_margin.py',count=count)
-                if self.clinical_detail and shot in ('deliver_first_root','deliver_root'):
+                if self.clinical_detail and delivery_range:
                     spec.update(exposed_socket=True,count=count)
                 if mucosa_base:
                     spec['mucosa_base']=mucosa_base
@@ -458,6 +468,8 @@ class ArchiveShots:
                             if root_density:
                                 spec['root_density']=str(root_density)
                             script=HERE/'posterior_field.py'
+                            if self.clinical_finish and shot=='specimen':
+                                script=HERE/'specimen_pose.py'
                             if shot in CORONAL_ELEVATOR_SHOTS:
                                 spec['coronal_purchase']=True
                                 script=HERE/'elevator_purchase.py'
@@ -465,6 +477,9 @@ class ArchiveShots:
                         spec['dentin_image']=str(self.dentin_image.resolve())
                     if shot=='suction':
                         spec['visible_lumen']=True
+                if cut_face:
+                    spec['cut_face_base']=script.name
+                    script=HERE/'cortical_cut.py'
                 if native:
                     spec.update(size=list(self.size),samples=16,entry=script.name)
                     script=HERE/'native_scene.py'
@@ -566,6 +581,11 @@ def build(root,edition,cortical_window=False,finish_surfaces=False,section_detai
     if swaged_needle:
         specs['suture']['sfx']=[[ident,12/118 if ident==456772 else phase,offset,duration]
                                 for ident,phase,offset,duration in specs['suture']['sfx']]
+    if clinical_finish:
+        # Use sustained contacts from the same CC0 knife and pin recordings.
+        for shot,recording,source_in in [('incise_wisdom',593682,.08),('suture',456772,6.36)]:
+            specs[shot]['sfx']=[[ident,phase,source_in if ident==recording else offset,duration]
+                                for ident,phase,offset,duration in specs[shot]['sfx']]
     if socket_wash:
         # The recording ends with its visible aspirator. Keep the original picture cache.
         suction=specs['suction']
@@ -578,6 +598,8 @@ def build(root,edition,cortical_window=False,finish_surfaces=False,section_detai
                 raise ValueError('Unaudited recording')
     segments=[]
     for k,(_,n,_,caption,stage,_) in shots.cut.items():
+        if k=='divide_roots':
+            caption=LIB['surgery_root_insertions'][k]['purchase']['caption']
         badge=(stage,7,STAGES[stage-1]) if stage else None
         if k=='suture' and secured_knot:
             if not trim_stitch:
@@ -614,7 +636,7 @@ def build(root,edition,cortical_window=False,finish_surfaces=False,section_detai
     if posterior_field:
         settings['suction']={'camera_crop':[.08,.16,.82]}
     if clinical_finish:
-        for shot in ('deliver_first_root','deliver_root'):
+        for shot in ('divide_roots','deliver_first_root','deliver_root'):
             settings[shot]={'camera_crop':[.015,.075,.88]}
     if secured_knot:
         settings['suture']={'secured_knot':dict(start=80,crop=[.16,.12,.76])}
@@ -711,7 +733,8 @@ def build(root,edition,cortical_window=False,finish_surfaces=False,section_detai
     if clinical_finish:
         credits+=('The displayed operative nerve and teeth retain their original 3D coordinates. The longitudinal '
                   'bone section uses the DentVoxel case 0008 mandibular label and CT attenuation, registered '
-                  'to the illustrated molar and nerve. The source molar attenuation also modulates the fracture faces of '
+                  'to the illustrated molar and nerve. A 7.7 by 15.5 mm patch from the same posterior mandibular '
+                  'body supplies the texture inside the illustrated cortical trough. The source molar attenuation also modulates the fracture faces of '
                   'the moving and retrieved native fragments. https://pubmed.ncbi.nlm.nih.gov/36164406/\n')
     if clinical_surfaces:
         photo=shots.dentin
@@ -724,6 +747,8 @@ def build(root,edition,cortical_window=False,finish_surfaces=False,section_detai
                 'https://doi.org/10.5281/zenodo.10091715\nhttps://creativecommons.org/licenses/by/4.0/')
     clinical=('이 사례에서는 매복된 아래 사랑니를 분할해 발치합니다.\n'
               'https://pubmed.ncbi.nlm.nih.gov/36508551/\nhttps://pubmed.ncbi.nlm.nih.gov/33854724/\n')
+    if 'divide_roots' in shots.cut:
+        clinical+='https://pubmed.ncbi.nlm.nih.gov/23502599/\n'
     for name in ('description.txt','SOURCES.md'):
         (folder/name).write_text(clinical+credits+references+'\nhttps://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html\n')
     from description_gate import check_description
