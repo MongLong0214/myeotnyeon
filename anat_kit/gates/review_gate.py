@@ -23,6 +23,8 @@ def opt(name, default=None):
     return args[args.index(name) + 1] if name in args else default
 E = os.path.abspath(args[0]); TAG = args[1]
 MODEL = opt('--model', 'opus'); MP4 = os.path.abspath(opt('--mp4', f'{E}/{TAG}.mp4'))
+if '--operative' in args and 'fable' in MODEL.lower():
+    sys.exit('The operative owner retired Fable. Resume this measurement with GPT-6.2 Astra.')
 OUT = os.path.abspath(opt('--out', f'{E}/gates')); DRY = '--dry-run' in args
 MODE = ('a DRAFT render (reduced resolution and samples): judge noise and softness only where they make a structure or text unreadable'
         if '--draft' in args else 'the FINAL render: judge everything')
@@ -31,7 +33,12 @@ PYW = '/Users/isaac/projects/verdict-kr/work/.venv/bin/python'
 HISTORICAL = '--historical' in args
 STILLS = opt('--stills')
 FAMILY = 'fable' if 'fable' in MODEL else ('opus' if 'opus' in MODEL else MODEL)
-cfg = T['review_gate'].get(FAMILY) or T['review_gate']['opus']
+from astra_reviewer import MODEL as ASTRA, review_envelope
+if MODEL == ASTRA:
+    FAMILY = 'astra'
+cfg = T['review_gate'].get(FAMILY, T['review_gate']['opus'])
+if FAMILY == 'astra':
+    cfg = T['review_gate']['fable'] if '--single-audit' in args else dict(T['review_gate']['opus'], fable_scale={})
 
 def md5(p):
     h = hashlib.md5()
@@ -130,7 +137,7 @@ SCHEMA = {"type": "object", "required": ["scores", "final", "p0", "p1", "not_che
     "final": {"type": "number"}, "p0": {"type": "array", "items": ITEM}, "p1": {"type": "array", "items": ITEM},
     "not_checked": {"type": "array", "items": {"type": "string"}}, "pass": {"type": "boolean"}}}
 
-FINAL_ANCHOR = FAMILY == "fable" and "--single-audit" in args
+FINAL_ANCHOR = FAMILY in ("fable", "astra") and "--single-audit" in args
 if FINAL_ANCHOR:
     from anchored_review import SCHEMA as PICTURE_SCHEMA
     SCHEMA["required"].append("picture_axes")
@@ -147,15 +154,8 @@ SCHEMA['properties']['final'].update(minimum=1, maximum=10, multipleOf=0.5)
 for spec in SCHEMA['properties']['scores']['properties'].values():
     spec.update(minimum=1, maximum=10, multipleOf=0.5)
 
-def claude(prompt, schema, cwd):
-    cmd = ['claude', '-p', '--model', MODEL, '--output-format', 'json', '--no-session-persistence', '--strict-mcp-config',
-           '--tools', 'Read', '--allowedTools', 'Read', '--disable-slash-commands', '--json-schema', json.dumps(schema),
-           '--max-budget-usd', str(cfg.get('max_usd', 20))]
-    r = subprocess.run(cmd, input=prompt, capture_output=True, text=True, timeout=cfg.get('timeout_s', 2400), cwd=cwd)
-    if r.returncode:
-        raise RuntimeError((r.stderr or r.stdout)[-1000:])
-    env = json.loads(r.stdout)
-    if env.get('is_error'): raise RuntimeError(env.get('result',env.get('subtype')))
+def grade(prompt, schema, cwd):
+    env = review_envelope(MODEL, cwd, prompt, schema, cfg.get('timeout_s', 2400), cfg.get('max_usd', 20))
     body = env.get('structured_output') or env.get('result', '')
     if isinstance(body, str): body = json.loads(re.search(r'\{.*\}', body, re.S).group(0))
     return dict(body, resolved_models=list(env.get('modelUsage', {}))), env.get('total_cost_usd') or 0
@@ -193,7 +193,7 @@ Facts, wording, rights and narration findings: the crop only shows the wording; 
 measurements file {MAT}/measurements.json (transcript) and answer true if the finding holds there.
 {txt}
 Answer with JSON only: {{"items":[{{"n":0,"visible":true,"why":"..."}}]}}"""
-    try: ans, cost = claude(prompt, CONFIRM, MAT)
+    try: ans, cost = grade(prompt, CONFIRM, MAT)
     except Exception as ex: res['confirm_error'] = repr(ex); return res, 0
     v = {a['n']: a for a in ans.get('items', [])}
     keep, rej = [], []
@@ -203,8 +203,8 @@ Answer with JSON only: {{"items":[{{"n":0,"visible":true,"why":"..."}}]}}"""
     return res, cost
 
 def main():
-    if '--single-audit' in args and (FAMILY != 'fable' or STILLS or '--draft' in args or opt('--runs') != '1'):
-        raise ValueError('single audit is reserved for one Fable reading of a final movie')
+    if '--single-audit' in args and (FAMILY not in ('fable', 'astra') or STILLS or '--draft' in args or opt('--runs') != '1'):
+        raise ValueError('single audit is reserved for one independent reading of a final movie')
     if STILLS:
         still_dir = Path(STILLS)
         files = [(str(p.resolve()), f"composited keyframe {p.stem}") for p in sorted(still_dir.glob('f_*.jpg'))]
@@ -237,7 +237,20 @@ def main():
     else:
         fingerprint = lambda: md5(MP4)
         h0 = fingerprint()
-        files, meas, ep = build_material()
+        if '--calibrate-shipped' in args:
+            # Reuse the packet that the historical reviewer saw on these exact bytes.
+            pinned = json.loads((Path(KIT)/'templates/operative/evidence/surgery_v3_fable.json').read_text())
+            if not FINAL_ANCHOR or MODEL != ASTRA or pinned['_md5'] != h0:
+                raise ValueError('Calibration requires the shipped surgery v3 movie')
+            packet = Path(opt('--calibrate-shipped'))
+            meas = json.loads((packet/'measurements.json').read_text())
+            shutil.copyfile(packet/'measurements.json', Path(MAT)/'measurements.json')
+            files = [(str(packet/name), desc) for name, desc in
+                     (line.split(' — ', 1) for line in (packet/'prompt.md').read_text().splitlines()
+                      if re.match(r'^(?:sheet_|still_|bottom_|motion_)', line))]
+            ep = None
+        else:
+            files, meas, ep = build_material()
         mode = f"{MODE}. {meas['frames']} frames at {meas['fps']} fps. Read measurements.json for luma, loudness and speech recognition."
     if HISTORICAL and STILLS:
         mode = 'Partial archived native anatomy-band stills only. Score the visible anatomy and event. The original title, layout, later sequence and soundtrack are unavailable.'
@@ -320,7 +333,7 @@ def main():
     def grade_run(run_id):
         cost = 0.0
         try:
-            r1, c1 = claude(prompt, SCHEMA, MAT); cost += c1
+            r1, c1 = grade(prompt, SCHEMA, MAT); cost += c1
             if not STILLS and '--single-audit' not in args and cfg.get('confirm_p0'): r1, c2 = confirm_p0(r1, run_id); cost += c2
             r1['inspection'] = {state: [codes[v] for v in r1['inspection'][state]] for state in DISPOSITIONS}
             r1['class_failures'] = review_failures(classes, r1['inspection'])
@@ -371,7 +384,7 @@ def main():
     if ok and 'error' not in res and not STILLS and '--single-audit' not in args:
         from close_review import attach, cached_audit
         try:
-            if FAMILY == 'opus' and not HISTORICAL:
+            if FAMILY in ('opus','astra') and not HISTORICAL:
                 from anchored_review import score, band_box
                 picture = score(Path(MP4),Path(OUT)/('axes_'+h0),MODEL)
                 res['anchored_picture'] = picture
@@ -392,6 +405,8 @@ def main():
         except Exception as exc:
             res.update(error=f'visual review failed: {exc}', **{'pass':False})
     res['_seconds']=round(time.time()-t0)
+    if MODEL == ASTRA:
+        res['_cost_usd'] = None
     out = f'{OUT}/{TAG}_review_{FAMILY}.json'
     json.dump(res, open(out, 'w'), ensure_ascii=False, indent=1)
     if not HISTORICAL and Path(OUT).resolve() == (Path(E)/'gates').resolve():

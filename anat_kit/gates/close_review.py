@@ -4,12 +4,13 @@ The frame schedule is independent of episode names, Fable labels and prior findi
 A frame is labelled with its zero-based index and shows the central anatomy band.
 """
 
+from astra_reviewer import review_envelope
+
 import hashlib
 import fcntl
 import json
 import math
 from pathlib import Path
-import subprocess
 
 import cv2
 from PIL import Image, ImageDraw
@@ -93,37 +94,7 @@ For a dental film inspect in anatomical order: contact of impacted tooth with ne
 """
     prompt += "\n".join(p.name for p in pages)
     cfg = T["review_gate"].get(model, T["review_gate"]["opus"])
-    cmd = [
-        "claude",
-        "-p",
-        "--model",
-        model,
-        "--tools",
-        "Read",
-        "--allowedTools",
-        "Read",
-        "--strict-mcp-config",
-        "--disable-slash-commands",
-        "--no-session-persistence",
-        "--output-format",
-        "json",
-        "--max-budget-usd",
-        str(cfg["max_usd"]),
-        "--json-schema",
-        json.dumps(schema),
-    ]
-    r = subprocess.run(
-        cmd,
-        input=prompt,
-        text=True,
-        capture_output=True,
-        cwd=folder,
-        timeout=cfg["timeout_s"],
-        check=True,
-    )
-    env = json.loads(r.stdout)
-    if env.get("is_error"):
-        raise ValueError(env.get("result"))
+    env = review_envelope(model, folder, prompt, schema, cfg["timeout_s"], cfg["max_usd"])
     result = env.get("structured_output") or json.loads(env["result"])
     if sorted(result["pages_seen"]) != sorted(p.name for p in pages):
         raise ValueError("close review omitted evidence pages")

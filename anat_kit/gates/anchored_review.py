@@ -1,9 +1,10 @@
 """Blind picture scoring on the six axes in the historical Fable reports."""
 
+from astra_reviewer import review_envelope
+
 import hashlib
 import json
 import math
-import subprocess
 import tempfile
 from pathlib import Path
 
@@ -129,35 +130,7 @@ def score(movie, out, model="opus"):
         prompt += "\nCandidate sheets (use Read): " + ", ".join(
             p.name for p in sorted(packet.glob("candidate_*"))
         )
-        result = subprocess.run(
-            [
-                "claude",
-                "-p",
-                "--model",
-                model,
-                "--output-format",
-                "json",
-                "--strict-mcp-config",
-                "--tools",
-                "Read",
-                "--allowedTools",
-                "Read",
-                "--no-session-persistence",
-                "--disable-slash-commands",
-                "--json-schema",
-                json.dumps(SCHEMA),
-            ],
-            cwd=packet,
-            input=prompt,
-            text=True,
-            capture_output=True,
-            timeout=900,
-        )
-        if result.returncode:
-            raise RuntimeError((result.stdout or result.stderr)[-1500:])
-        envelope = json.loads(result.stdout)
-        if envelope.get("is_error"):
-            raise RuntimeError(envelope.get("result"))
+        envelope = review_envelope(model, packet, prompt, SCHEMA)
         r = envelope["structured_output"]
         scores = [r["axes"][key]["score"] for key in AXES]
         if any(v * 2 != int(v * 2) or not 1 <= v <= 10 for v in scores):

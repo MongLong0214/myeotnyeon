@@ -1,9 +1,10 @@
 """Recheck P1 findings against native-frame crops before ranking repairs."""
 
 import fcntl
+from astra_reviewer import review_envelope
+
 import hashlib
 import json
-import subprocess
 
 import cv2
 from PIL import Image, ImageDraw
@@ -114,37 +115,7 @@ def rank_review(movie, folder, result, band_y=470):
                 },
             }
             cfg = T["review_gate"].get(model, T["review_gate"]["opus"])
-            cmd = [
-                "claude",
-                "-p",
-                "--model",
-                model,
-                "--tools",
-                "Read",
-                "--allowedTools",
-                "Read",
-                "--strict-mcp-config",
-                "--disable-slash-commands",
-                "--no-session-persistence",
-                "--output-format",
-                "json",
-                "--max-budget-usd",
-                str(cfg["max_usd"]),
-                "--json-schema",
-                json.dumps(schema),
-            ]
-            run = subprocess.run(
-                cmd,
-                input=prompt,
-                capture_output=True,
-                text=True,
-                cwd=folder,
-                timeout=cfg["timeout_s"],
-                check=True,
-            )
-            response = json.loads(run.stdout)
-            if response.get("is_error"):
-                raise RuntimeError(response.get("result"))
+            response = review_envelope(model, folder, prompt, schema, cfg["timeout_s"], cfg["max_usd"])
             decisions = response.get("structured_output") or json.loads(
                 response["result"]
             )
