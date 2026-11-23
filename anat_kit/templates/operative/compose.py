@@ -83,6 +83,24 @@ def compose_frame(folder, f, count, caption, stage, marker, settings, before=Non
     return base.convert('RGB')
 
 
+def paint_frame(folder,f,count,caption,stage,marker,settings,before=None):
+    crop=settings.get('camera_crop')
+    if not crop:
+        return compose_frame(folder,f,count,caption,stage,marker,settings,before)
+    from tempfile import TemporaryDirectory
+    x,y,scale=crop
+    with TemporaryDirectory() as work:
+        plates=Path(work)
+        name=f'{f:04}.png'
+        with Image.open(folder/name) as source:
+            w,h=source.size
+            box=tuple(round(v) for v in (x*w,y*h,(x+scale)*w,(y+scale)*h))
+            source.convert('RGBA').crop(box).resize((w,h),Image.Resampling.LANCZOS).save(plates/name)
+        if marker:
+            marker=dict(marker,x=(marker['x']-540*x)/scale,y=(marker['y']-960*y)/scale)
+        return compose_frame(plates,f,count,caption,stage,marker,settings,before)
+
+
 def mix_audio(path, segments, steps):
     frames=sum(end-start for _,start,end,*_ in segments)
     length=frames*(RATE//FPS)
@@ -174,7 +192,7 @@ def preflight(folder,tag,segments,shots,settings):
         shots.load(shot,count,'render',samples)
         comparison=comparison_frames(shots,shot,count,samples,settings)
         for f in samples:
-            im=compose_frame(path,f,count,caption,stage,rows[f]['leader'],settings.get(shot,{}),comparison.get(f))
+            im=paint_frame(path,f,count,caption,stage,rows[f]['leader'],settings.get(shot,{}),comparison.get(f))
             im.save(stills/f'f_{cursor+f-start:04}.jpg',quality=95)
         plan.append((shot,start,end,caption,stage,count,path,rows))
         cursor+=end-start
@@ -187,6 +205,8 @@ def preflight(folder,tag,segments,shots,settings):
 def chunk_key(start,end,caption,stage,settings):
     # Audio fixes must preserve finished picture ranges.
     paint=inspect.getsource(compose_frame)+inspect.getsource(compare_surface)+inspect.getsource(comparison_frames)
+    if settings.get('camera_crop'):
+        paint+=inspect.getsource(paint_frame)
     values=[start,end,caption,stage,settings,paint,digest(KIT/'layout/operative_captions.py')]
     return hashlib.sha256(json.dumps(values,sort_keys=True).encode()).hexdigest()
 
@@ -238,7 +258,7 @@ def assemble(folder,tag,plan,shots,settings,audio):
                      '-pix_fmt','yuv420p','-threads','3',temp]
                 with subprocess.Popen(cmd,stdin=subprocess.PIPE) as enc:
                     for f in range(start,end):
-                        im=compose_frame(path,f,count,caption,stage,rows[f]['leader'],settings.get(shot,{}),comparison.get(f))
+                        im=paint_frame(path,f,count,caption,stage,rows[f]['leader'],settings.get(shot,{}),comparison.get(f))
                         enc.stdin.write(im.tobytes())
                     enc.stdin.close()
                     if enc.wait():

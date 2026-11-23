@@ -106,7 +106,7 @@ def inputs_for(geometry,shot):
     if config.get('catalog_shot')!=shot:
         raise ValueError('The nerve and contact receipts must use the same native shot')
     if config.get('surface_base'):
-        entry='surface_scene.py'
+        entry='posterior_field.py' if config.get('posterior_field') else 'surface_scene.py'
     elif config.get('visible_lumen'):
         entry='stationary_cortex.py'
     elif config.get('spray_base') and shot=='drill':
@@ -127,6 +127,18 @@ def receipt_for(geometry,shot):
     with path.with_suffix('.lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX)
         measured=read(path) if path.is_file() else {}
+        # The previous cut already measured the identical drill and aspirator
+        # poses. Its published file hash and numerical method must both match.
+        if measured and shot in ('drill','suction') and not config.get('posterior_field'):
+            import hashlib
+            import inspect
+            method='\n'.join(inspect.getsource(fn).rstrip() for fn in (interval,measure_scene))
+            evidence=read(Path(__file__).with_name('evidence')/'clinical_surface_geometry.json')['nerve']['shots'][shot]
+            recorded=measured.get('input_hashes',{})
+            if (digest(path)==evidence['measurement_file_sha256'] and
+                    hashlib.sha256(method.encode()).hexdigest()=='dcd5fb763ea3cd46c7bbec5d81d278b48d247eae1cda07019445a1ad660fee7b' and
+                    all(recorded.get(k)==v for k,v in hashes.items() if k!='measurement_sha256')):
+                return path,measured
         if measured.get('input_hashes')!=hashes:
             if digest(SCENE)!=hashes['scene']:
                 raise ValueError('Surgery scene differs from the registered nerve source')
