@@ -107,6 +107,8 @@ def inputs_for(geometry,shot):
         raise ValueError('The nerve and contact receipts must use the same native shot')
     if config.get('surface_base'):
         entry='posterior_field.py' if config.get('posterior_field') else 'surface_scene.py'
+        if config.get('coronal_purchase'):
+            entry='elevator_purchase.py'
     elif config.get('visible_lumen'):
         entry='stationary_cortex.py'
     elif config.get('spray_base') and shot=='drill':
