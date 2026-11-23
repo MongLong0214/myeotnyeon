@@ -152,5 +152,89 @@
     ],
     "clinical_source": "DentVoxel v4 case 0008. Label 2 and raw CBCT attenuation, adapted to the operative anatomy.",
     "dot_surface_probes_per_pose": 5
+  },
+  "field": {
+    "specimen": {
+      "poses": 68,
+      "geometry_sha256": "dd7d9f75c5a98491341a256ef399d92353359867d9c110536881d44b5ec41f44",
+      "maximum_hard_overlap_mm": 0,
+      "registered_root_faces": {
+        "Root": 405,
+        "Superior root segment": 976,
+        "Inferior root segment": 1033,
+        "Retrieved superior root segment": 1456,
+        "Retrieved inferior root segment": 1215
+      },
+      "clear_tray_at_54": {
+        "Retrieved crown": {
+          "visible": 128,
+          "behind_forceps": 0
+        },
+        "Retrieved superior root segment": {
+          "visible": 128,
+          "behind_forceps": 0
+        },
+        "Retrieved inferior root segment": {
+          "visible": 129,
+          "behind_forceps": 0
+        }
+      }
+    },
+    "irrigate": {
+      "poses": 52,
+      "geometry_sha256": "d837361ce4c1fc6745ae0c377bf8622b19e552f794a265ebe96c9892dfdc76bb",
+      "maximum_hard_overlap_mm": 0
+    },
+    "deliver_root": {
+      "poses": 53,
+      "geometry_sha256": "ebdccb4de10fa7e887b253074f06648f41b3737233b4aa75c9eb0920ed2a31c7",
+      "maximum_hard_overlap_mm": 0
+    },
+    "deliver_first_root": {
+      "poses": 72,
+      "geometry_sha256": "d6b65a974cf526e7fd24f44d0d2d09cd6bf7909509f8087cd216dc8b2be8074a",
+      "maximum_hard_overlap_mm": 0.008563
+    },
+    "divide_roots": {
+      "poses": 26,
+      "geometry_sha256": "9544197ee1433bd2ccf1390f99cb201920b3c46aae1565dd34f518519e4ac8b8",
+      "maximum_hard_overlap_mm": 0,
+      "engaged_poses": 0,
+      "maximum_engaged_blade_gap_mm": null
+    },
+    "elevate": {
+      "poses": 44,
+      "geometry_sha256": "ece455ee5813ec2e62ac158882835088f2e84e7c9730b702c2f1f7a0bfadc958",
+      "maximum_hard_overlap_mm": 0,
+      "engaged_poses": 44,
+      "maximum_engaged_blade_gap_mm": 0.009538
+    },
+    "separate": {
+      "poses": 44,
+      "geometry_sha256": "1470ef1d378342015d6acba0f0788c267e373f9df80eda4a530c67cdb243f8c7",
+      "maximum_hard_overlap_mm": 0,
+      "engaged_poses": 28,
+      "maximum_engaged_blade_gap_mm": 0.009484
+    },
+    "section": {
+      "poses": 65,
+      "geometry_sha256": "680a54f44d74dbe3418fb20d173f9bcd6eba127a28c8a9b6e254433686e2af1c",
+      "maximum_hard_overlap_mm": 0.034766,
+      "engaged_bur_poses": 45,
+      "maximum_engaged_bur_gap_mm": 0.0
+    },
+    "fracture": {
+      "poses": 60,
+      "geometry_sha256": "57f7b7191a60435ecc8043f6bba0e3a71a1af05597b1ee2f40f555e2f1383b41",
+      "maximum_hard_overlap_mm": 0,
+      "engaged_poses": 44,
+      "maximum_engaged_blade_gap_mm": 0.009506
+    }
+  },
+  "still_preflight": {
+    "tag": "surgery",
+    "errors": [],
+    "pass_stills": true,
+    "frames": 1030
   }
 }
