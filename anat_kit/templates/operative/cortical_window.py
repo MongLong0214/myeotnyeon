@@ -77,7 +77,9 @@ def cortical_shelf(scene,*unused):
     # sweep. Outer cortex stays continuous with the socket after the cut.
     timing=[(0,13.18),(.29,13.61),(.85,16.45),(1,17.32)]
     for band in range(8):
-        part=cap.shape_key_add(name=f'Milled cortical window {band+1}')
+        # Start every band at the original shelf. Copying the previous mixed
+        # pose would add earlier milling travel again on every subsequent band.
+        part=cap.shape_key_add(name=f'Milled cortical window {band+1}',from_mix=False)
         for k,(x,y,h) in enumerate(grid):
             lane=max(0.,min(7.,(y+45.6)*7/10.2))
             influence=max(0.,1-abs(lane-band))
