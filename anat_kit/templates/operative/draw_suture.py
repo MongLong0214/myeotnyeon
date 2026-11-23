@@ -50,7 +50,8 @@ curve.bevel_resolution=3
 curve.resolution_u=8
 curve.materials.append(trail.data.materials[0])
 spline=curve.splines.new('BEZIER')
-spline.bezier_points.add(9)
+lay_distances=[i*.3 for i in range(1,41)]
+spline.bezier_points.add(6+len(lay_distances))
 thread=objects.new('Thread drawing both wound margins together',curve)
 scene.collection.objects.link(thread)
 
@@ -99,10 +100,12 @@ for f in range(first-1,stop+1):
     tangent=Vector((.68,.72,-.12)).normalized()
     left=swage.lerp(a,.54)+Vector((0,-.00012,.00009))
     under=(near_edge+far_edge)*.5-Vector((0,0,.00047))
-    lay=[on_surface(far_surface,b+tangent*mm*.001) for mm in (1.2,3.5,6.2)]
+    lay=[on_surface(far_surface,b+tangent*mm*.001) for mm in lay_distances]
     points=[swage,swage.lerp(a,.19),left,a,under,b,*lay]
     taken=sum((q-p).length for p,q in zip(points,points[1:]))
-    points.append(lay[-1]+tangent*max(.0005,.056-taken))
+    if taken>=.066:
+        raise ValueError('Both bites and the visible tail exceed the thread length')
+    points.append(lay[-1]+tangent*(.066-taken))
     for i,(point,co) in enumerate(zip(spline.bezier_points,points,strict=True)):
         before=points[max(0,i-1)]
         after=points[min(i+1,len(points)-1)]

@@ -69,7 +69,7 @@ def review_regions(segments,rinse=False,closure=False,trim=False,matched=False):
 class ArchiveShots:
     size=(360,640)
 
-    def __init__(self,root,cortical_window=False,finish_surfaces=False,section_detail=False,ct_jaw=False,socket_wash=False,tracked_closure=False,wound_surfaces=False,trim_stitch=False,blend_cortex=False,swept_section=False,wet_detail=False,intact_mucosa=False,matched_surfaces=False,visible_pull=False):
+    def __init__(self,root,cortical_window=False,finish_surfaces=False,section_detail=False,ct_jaw=False,socket_wash=False,tracked_closure=False,wound_surfaces=False,trim_stitch=False,blend_cortex=False,swept_section=False,wet_detail=False,intact_mucosa=False,matched_surfaces=False,visible_pull=False,fixed_cortex=False):
         self.root=root
         self.cortical_window=cortical_window
         self.finish_surfaces=finish_surfaces
@@ -84,6 +84,9 @@ class ArchiveShots:
         self.intact_mucosa=intact_mucosa
         self.matched_surfaces=matched_surfaces
         self.visible_pull=visible_pull
+        self.fixed_cortex=fixed_cortex
+        if fixed_cortex and not matched_surfaces:
+            raise ValueError('Fixing the cortical pose requires the matched drill and suction ranges')
         if visible_pull and not matched_surfaces:
             raise ValueError('The traction insert requires the matched operative edit')
         if matched_surfaces and not (swept_section and wet_detail and trim_stitch):
@@ -253,6 +256,9 @@ class ArchiveShots:
             if self.matched_surfaces:
                 script=HERE/'aspirator_clearance.py'
                 identity.append(digest(script))
+        if self.fixed_cortex and shot=='suction':
+            script=HERE/'stationary_cortex.py'
+            identity.extend((digest(script),digest(HERE/'wound_fold.py'),digest(HERE/'wound_film.py')))
         key=hashlib.sha256(json.dumps(identity,sort_keys=True).encode()).hexdigest()
         out=self.root/key
         out.mkdir(exist_ok=True)
@@ -346,7 +352,7 @@ class ArchiveShots:
             return out,len(missing)
 
 
-def build(root,edition,cortical_window=False,finish_surfaces=False,section_detail=False,stills_only=False,ct_jaw=False,socket_wash=False,tracked_closure=False,wound_surfaces=False,trim_stitch=False,blend_cortex=False,swept_section=False,delivery=False,secured_knot=False,wet_detail=False,intact_mucosa=False,matched_surfaces=False,visible_pull=False):
+def build(root,edition,cortical_window=False,finish_surfaces=False,section_detail=False,stills_only=False,ct_jaw=False,socket_wash=False,tracked_closure=False,wound_surfaces=False,trim_stitch=False,blend_cortex=False,swept_section=False,delivery=False,secured_knot=False,wet_detail=False,intact_mucosa=False,matched_surfaces=False,visible_pull=False,fixed_cortex=False):
     folder=root/edition
     gates=folder/'gates'
     gates.mkdir(parents=True,exist_ok=True)
@@ -367,7 +373,7 @@ def build(root,edition,cortical_window=False,finish_surfaces=False,section_detai
             audit_once(folder,'surgery')
         return surgery_reference(movie,verdict)
     shots=ArchiveShots(root/'cache',cortical_window or finish_surfaces or section_detail or ct_jaw,
-                       finish_surfaces or section_detail,section_detail,ct_jaw,socket_wash,tracked_closure,wound_surfaces,trim_stitch,blend_cortex,swept_section,wet_detail,intact_mucosa,matched_surfaces,visible_pull)
+                       finish_surfaces or section_detail,section_detail,ct_jaw,socket_wash,tracked_closure,wound_surfaces,trim_stitch,blend_cortex,swept_section,wet_detail,intact_mucosa,matched_surfaces,visible_pull,fixed_cortex)
     assets('crown_lengthening')
     specs={k:dict(frames=v[1],sfx=v[-1]) for k,v in shots.cut.items()}
     if tracked_closure:
@@ -517,6 +523,7 @@ if __name__=='__main__':
     parser.add_argument('--edition',default='surgery_ct_registered')
     parser.add_argument('--ct-jaw',action='store_true',help='Include the isolated G21 mandibular locator')
     parser.add_argument('--socket-wash',action='store_true',help='Show the simulated irrigation inside the exposed socket')
+    parser.add_argument('--fixed-cortex',action='store_true',help='Hold the last milled cortical surface through suction')
     parser.add_argument('--visible-pull',action='store_true',help='Show the connected suture drawing the two native gingival margins together')
     parser.add_argument('--matched-surfaces',action='store_true',help='Keep the tooth surface continuous through separation and track the retrieved cusp')
     parser.add_argument('--intact-mucosa',action='store_true',help='Keep the injection field intact and open tissue only behind the blade')
@@ -540,7 +547,7 @@ if __name__=='__main__':
     args.section_detail |= args.swept_section
     result=build(root,args.edition,args.cortical_window or args.finish_surfaces or args.section_detail,
                  args.finish_surfaces or args.section_detail,args.section_detail,args.stills_only,
-                 args.ct_jaw or args.edition=='surgery_ct_registered',args.socket_wash,args.tracked_closure,args.wound_surfaces,args.trim_stitch,args.blend_cortex,args.swept_section,args.delivery,args.secured_knot,args.wet_detail,args.intact_mucosa,args.matched_surfaces,args.visible_pull)
+                 args.ct_jaw or args.edition=='surgery_ct_registered',args.socket_wash,args.tracked_closure,args.wound_surfaces,args.trim_stitch,args.blend_cortex,args.swept_section,args.delivery,args.secured_knot,args.wet_detail,args.intact_mucosa,args.matched_surfaces,args.visible_pull,args.fixed_cortex)
     if args.stills_only:
         print(result)
         sys.exit(0)
