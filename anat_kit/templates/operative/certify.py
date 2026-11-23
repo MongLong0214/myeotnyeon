@@ -21,6 +21,7 @@ from quality import playback, reference, surgery_reference
 CUT = {name:(item['source_start'],item['frames'],item['camera'],item['caption'],item['stage'],item['sfx'])
        for name,item in LIB['surgery_ranges'].items()}
 CHANNEL_SHOTS={'fracture','section','separate','elevate','divide_roots','deliver_first_root','deliver_root','specimen'}
+CORONAL_ELEVATOR_SHOTS={'fracture','separate','elevate','divide_roots'}
 STAGES=['마취','절개','골 삭제','분할','발치','세척','봉합']
 
 
@@ -322,6 +323,8 @@ class ArchiveShots:
         posterior=self.posterior_field and shot in CHANNEL_SHOTS|{'irrigate'}
         if posterior:
             identity.extend((digest(HERE/'posterior_field.py'),digest(HERE/'bur_sweep.py')))
+            if shot in CORONAL_ELEVATOR_SHOTS:
+                identity.extend((digest(HERE/'elevator_purchase.py'),digest(HERE/'evidence/coronal_elevator_path.json')))
         if surfaced:
             if shot!='suction':
                 identity.extend((digest(HERE/'surface_scene.py'),digest(HERE/'field_surfaces.py')))
@@ -413,6 +416,9 @@ class ArchiveShots:
                         if posterior:
                             spec['posterior_field']=True
                             script=HERE/'posterior_field.py'
+                            if shot in CORONAL_ELEVATOR_SHOTS:
+                                spec['coronal_purchase']=True
+                                script=HERE/'elevator_purchase.py'
                     if shot in CHANNEL_SHOTS:
                         spec['dentin_image']=str(self.dentin_image.resolve())
                     if shot=='suction':
@@ -581,6 +587,8 @@ def build(root,edition,cortical_window=False,finish_surfaces=False,section_detai
                 base='section_spray.py'
             if clinical_surfaces:
                 base='posterior_field.py' if posterior_field else 'surface_scene.py'
+                if posterior_field and shot in CORONAL_ELEVATOR_SHOTS:
+                    base='elevator_purchase.py'
             track,rows=project_range(path,shot,rows,base)
             if matched_surfaces and shot=='section' and sum(bool(r['leader']) for r in rows)<12:
                 raise ValueError('The visible section callout must identify the cusp of the retrieved crown')

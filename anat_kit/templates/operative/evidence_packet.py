@@ -275,6 +275,13 @@ def contact_receipt(folder,tag):
         visible_bur=[r['visible_bur_gap_mm'] for r in rows if 'visible_bur_gap_mm' in r]
         if visible_bur:
             shots[-1]['maximum_bur_gap_to_visible_cortex_mm']=max(visible_bur)
+        if 'elevator_purchase' in geometry:
+            purchase=geometry['elevator_purchase']
+            lo,hi=purchase['engaged_archive_frames']
+            clocks=read(Path(geometry['pose_report']))['frames']
+            engaged=[r['elevator_to_crown_mm'] for r in rows if lo<=clocks[r['original']-1]['source_frame']<=hi]
+            shots[-1]['elevator_purchase']=dict(purchase,engaged_poses=len(engaged),
+                                                maximum_engaged_surface_gap_mm=max(engaged,default=None))
         if 'molar_surfaces' in geometry:
             shots[-1]['molar_surfaces']=geometry['molar_surfaces']
         coolant=shot+'_coolant'

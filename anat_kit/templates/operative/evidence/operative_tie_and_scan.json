@@ -63,5 +63,44 @@
     "poses": 19,
     "measurement": "Number of pixels with all RGB channels below 9 in the first seven rows after the programme crop.",
     "maximum_dark_pixels_in_top_seven_rows": 0
+  },
+  "coronal_elevator": {
+    "first_preflight_rejected_poses": 129,
+    "source_rig": "Straight elevator spatula and stem. The original rotation and perpendicular approach remain registered to the crown.",
+    "authored_path_sha256": "c0b2722f24472a07e3b658229a63737eb4f7a45e29cf2b90b7aac989fda70c26",
+    "shots": {
+      "fracture": {
+        "native_range": "813aab08af10e9c20be258907146b2d22ff25ee534ced54c0ca2b438ce39d866",
+        "geometry_sha256": "c0f28fab6321d4c3b68be7fd858f16a3162e61dfad3cfb9d53173a2492b6407f",
+        "poses": 60,
+        "engaged_poses": 44,
+        "maximum_engaged_blade_gap_mm": 0.019042,
+        "maximum_hard_overlap_mm": 0
+      },
+      "divide_roots": {
+        "native_range": "7bfc07ecc0ddcf044781be76b768ecb751c8e88ef10a9f357bc42e9d387ac583",
+        "geometry_sha256": "70cb595cc3dceda875207742d3d1c9ae11afc345d8424fe54d9c22f097250c2e",
+        "poses": 26,
+        "engaged_poses": 0,
+        "maximum_engaged_blade_gap_mm": null,
+        "maximum_hard_overlap_mm": 0
+      },
+      "elevate": {
+        "native_range": "cebc4e56dc2592c168732b8002cec3f9c7e70f404f971e393c86e4d85c6bd36e",
+        "geometry_sha256": "f96aaf1a16810c166abde3656150e51b50dcab8e2ac2f0d27f49d7bd255304a3",
+        "poses": 44,
+        "engaged_poses": 44,
+        "maximum_engaged_blade_gap_mm": 0.021502,
+        "maximum_hard_overlap_mm": 0
+      },
+      "separate": {
+        "native_range": "102b93e74c0563ea28deec2c7e4c9f18167b14a33da2bbb09b284026dcc42ec8",
+        "geometry_sha256": "b504e2cd6ed1107bbc4395a30f1db5c76adf66f17a0d97320fb6efa59592ab73",
+        "poses": 44,
+        "engaged_poses": 28,
+        "maximum_engaged_blade_gap_mm": 0.02161,
+        "maximum_hard_overlap_mm": 0
+      }
+    }
   }
 }
