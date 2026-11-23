@@ -56,7 +56,7 @@ def install(scene, *unused):
     foil = bpy.data.objects['Ground bevel']
     for flag in ('camera','shadow','diffuse','glossy','transmission','volume_scatter'):
         setattr(foil,'visible_'+flag,False)
-    for mat,color,r in ((broad,(.34,.37,.39,1),.34),(ground,(.68,.71,.73,1),.15)):
+    for mat,color,r in ((broad,(.34,.37,.39,1),.21),(ground,(.68,.71,.73,1),.15)):
         shader = mat.node_tree.nodes['Principled BSDF']
         shader.inputs['Base Color'].default_value = color
         shader.inputs['Roughness'].default_value = r
@@ -86,6 +86,23 @@ def install(scene, *unused):
     pieces = bpy.data.collections.new('Machined steel edge')
     pieces.objects.link(blade)
     card.light_linking.receiver_collection = pieces
+    # A fixed black flag appears only in reflections. The moving broad face
+    # crosses its edge while the tool-mounted light continues to pick out the bevel.
+    centre = Vector((.039612,-.036763,1.545003))
+    along = Vector((-.156803,-.605308,.780394))*.012
+    across = Vector((.433066,-.752293,-.496496))*.0018
+    flag_mesh = bpy.data.meshes.new('Operatory reflection flag')
+    flag_mesh.from_pydata([centre+x*along+y*across for x,y in ((-1,-1),(1,-1),(1,1),(-1,1))],
+                          [],[(0,1,2,3)])
+    flag = bpy.data.objects.new(flag_mesh.name,flag_mesh)
+    scene.collection.objects.link(flag)
+    for ray in ('camera','diffuse','shadow','transmission','volume_scatter'):
+        setattr(flag,'visible_'+ray,False)
+    fabric = bpy.data.materials.new('Black flag for steel reflections')
+    fabric.use_nodes = True
+    fabric.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.006,.008,.009,1)
+    fabric.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = .99
+    flag_mesh.materials.append(fabric)
     bpy.app.handlers.frame_change_pre.remove(install)
 
 

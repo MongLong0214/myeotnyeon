@@ -52,7 +52,7 @@ def epineurium(mesh,world,material,shader):
     cx,cz = (np.interp(y,stations[:,0],stations[:,i]) for i in (1,2))
     relative = world[:,[0,2]]-np.column_stack((cx,cz))
     scale = np.maximum(np.linalg.norm(relative,axis=1),.01)
-    coordinates = np.column_stack((relative[:,0]/scale*2.,y*.38,relative[:,1]/scale*2.))
+    coordinates = np.column_stack((relative[:,0]/scale*3.2,y*.145,relative[:,1]/scale*3.2))
     field = mesh.attributes.new('Nerve sheath coordinates','FLOAT_VECTOR','POINT')
     field.data.foreach_set('vector',coordinates.astype('f4').ravel())
     node,link = material.node_tree.nodes.new,material.node_tree.links.new
@@ -63,16 +63,17 @@ def epineurium(mesh,world,material,shader):
     fibres.inputs['Detail'].default_value = 2.1
     link(uv.outputs['Vector'],fibres.inputs['Vector'])
     tint = node('ShaderNodeValToRGB')
-    tint.color_ramp.elements[0].color = (.38,.22,.10,1)
-    tint.color_ramp.elements[1].color = (.77,.59,.33,1)
+    tint.color_ramp.elements[0].position,tint.color_ramp.elements[0].color = .31,(.37,.193,.12,1)
+    tint.color_ramp.elements[1].position,tint.color_ramp.elements[1].color = .67,(.77,.62,.42,1)
     link(fibres.outputs['Fac'],tint.inputs[0])
     link(tint.outputs[0],shader.inputs['Base Color'])
     gloss = node('ShaderNodeMapRange')
-    gloss.inputs['To Min'].default_value,gloss.inputs['To Max'].default_value = .55,.81
+    gloss.inputs['From Min'].default_value,gloss.inputs['From Max'].default_value = .31,.67
+    gloss.inputs['To Min'].default_value,gloss.inputs['To Max'].default_value = .71,.34
     link(fibres.outputs['Fac'],gloss.inputs[0])
     link(gloss.outputs[0],shader.inputs['Roughness'])
     bump = node('ShaderNodeBump')
-    bump.inputs['Strength'].default_value,bump.inputs['Distance'].default_value = .28,.000055
+    bump.inputs['Strength'].default_value,bump.inputs['Distance'].default_value = .32,.000078
     link(fibres.outputs['Fac'],bump.inputs['Height'])
     link(bump.outputs[0],shader.inputs['Normal'])
     shader.inputs['Specular IOR Level'].default_value = .23
@@ -120,8 +121,17 @@ def bone_section(scene,section):
     m.update()
     scene.collection.objects.link(bpy.data.objects.new(m.name,m))
     shell,shader = material('Cortical and trabecular bone',(.44,.35,.24),.59,.035)
-    new_field(m,'CBCT attenuation',np.clip((section['signal']-300)/1700,0,1))
-    new_field(m,'Section surface',section['section'])
+    density = np.clip((section['signal']-300)/1700,0,1)
+    new_field(m,'CBCT attenuation',density)
+    stations = np.asarray(json.loads((HERE/'evidence/mandibular_section_fit.json').read_text())['native_canal_stations_mm'])
+    vertices = section['vertices']
+    centre = np.column_stack([np.interp(vertices[:,1],stations[:,0],stations[:,i]) for i in (1,2)])
+    distance = np.linalg.norm(vertices[:,[0,2]]-centre,axis=1)
+    canal = np.clip((3.5-distance)/1.7,0,1)
+    # Follow the CT values into the unroofed canal. Its irregular inner wall
+    # previously received the uniform outer cortical colour.
+    new_field(m,'Section surface',np.maximum(section['section'],canal))
+    new_field(m,'Canal wall mineral',canal*np.clip((density-.23)/.63,0,1))
     sig,ramp = field_color(shell,shader,'CBCT attenuation',[(0,(.10,.040,.029)),(.34,(.22,.125,.08)),
             (.57,(.38,.23,.128)),(.78,(.48,.365,.22)),(1,(.59,.50,.352))])
     tree = shell.node_tree
@@ -131,7 +141,13 @@ def bone_section(scene,section):
     mix.inputs[1].default_value = (.49,.40,.29,1)
     tree.links.new(cut.outputs['Fac'],mix.inputs[0])
     tree.links.new(ramp.outputs[0],mix.inputs[2])
-    tree.links.new(mix.outputs[0],shader.inputs['Base Color'])
+    wall = tree.nodes.new('ShaderNodeAttribute')
+    wall.attribute_name = 'Canal wall mineral'
+    chalk = tree.nodes.new('ShaderNodeMixRGB')
+    chalk.inputs[2].default_value = (.61,.46,.33,1)
+    tree.links.new(wall.outputs['Fac'],chalk.inputs[0])
+    tree.links.new(mix.outputs[0],chalk.inputs[1])
+    tree.links.new(chalk.outputs[0],shader.inputs['Base Color'])
     bump = tree.nodes.new('ShaderNodeBump')
     bump.inputs['Distance'].default_value = .00012
     bump.inputs['Strength'].default_value = .36
