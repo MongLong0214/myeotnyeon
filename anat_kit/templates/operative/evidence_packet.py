@@ -1,4 +1,5 @@
 """Summarize the evaluated geometry used by the cut for its independent reviewer."""
+import shutil
 from pathlib import Path
 
 from recipe import DB, HERE, LIB, RECORDINGS, WISDOM, digest, options, read, save
@@ -111,6 +112,39 @@ def edition_sources(folder,tag):
     provenance['rights_documents']={'edition':{name:digest(folder/name) for name in ('LICENCE_AUDIT.md','SOURCES_AUDIO.md')},
                                     'upstream':{name:LIB['archive'][name] for name in ('LICENCE_AUDIT.md','sfx_real/SOURCES_AUDIO.md')}}
     save(folder/'gates'/(tag+'_provenance.json'),dict(movie_sha256=sha,**provenance))
+
+
+def copy_review_sources(folder, tag, packet):
+    """Let the local reviewer rehash the registered anatomy and source recordings."""
+    provenance=read(folder/'gates'/(tag+'_provenance.json'))
+    credits=read(folder/'assets.json')
+    sources={}
+    for ident in sorted({str(row['recording']) for row in read(folder/'audio.json')['cues']}):
+        sources[RECORDINGS/(ident+'.mp3')]=LIB['audio'][ident]['sha256']
+    atlas=DB/'obj/isa_BP3D_4.0_obj_99'
+    for name,sha in provenance.get('registered_objects',{}).items():
+        sources[atlas/(name+'.obj')]=sha
+    for name,sha in credits.get('inputs',{}).items():
+        path=Path(name)
+        if path.parent==atlas and path.suffix=='.obj':
+            sources[path]=sha
+    if credits.get('ct_mandible'):
+        ct=credits['ct_mandible']
+        sources[HERE/ct['mesh']]=ct['mesh_sha256']
+        sources[atlas/'FJ3289.obj']=ct['registration_reference_sha256']
+        volume=folder.parent/'assets/g21-all.npy'
+        if volume.is_file():
+            sources[volume]=ct['source_sha256']
+    target=packet/'source_inputs'
+    target.mkdir(exist_ok=True)
+    manifest={}
+    for path,sha in sources.items():
+        dest=target/path.name
+        shutil.copyfile(path,dest)
+        if digest(dest)!=sha:
+            raise ValueError('Copied source differs from its registered edition: '+path.name)
+        manifest[dest.name]=sha
+    save(target/'sha256.json',manifest)
 
 
 def contact_receipt(folder,tag):
