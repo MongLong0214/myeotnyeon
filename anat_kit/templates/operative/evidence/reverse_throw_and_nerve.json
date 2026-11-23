@@ -1,0 +1,156 @@
+{
+  "locking_stitch": {
+    "poses": 118,
+    "source_arm_lengths_mm": [
+      22.014027704010548,
+      7.8048376627828
+    ],
+    "hard_findings": 0,
+    "cut": {
+      "two_joined_ends_poses": 101,
+      "cut_source_frame": 827.4,
+      "post_cut_poses": 17,
+      "max_pre_cut_gap_mm": 0.0,
+      "last_offcut_gap_mm": [
+        12.68844,
+        12.68851
+      ],
+      "blade_surface_gaps_mm": [
+        [
+          0.03717,
+          0.06141
+        ],
+        [
+          0.05589,
+          0.05969
+        ]
+      ]
+    },
+    "instrument_poses": {
+      "25": [
+        {
+          "grip_uv": [
+            0.31128,
+            0.68125
+          ],
+          "signed_grip_span_mm": -3.2351
+        },
+        {
+          "grip_uv": [
+            0.60285,
+            0.47029
+          ],
+          "signed_grip_span_mm": 2.1462
+        }
+      ],
+      "34": [
+        {
+          "grip_uv": [
+            0.29131,
+            0.71624
+          ],
+          "signed_grip_span_mm": -3.9885
+        },
+        {
+          "grip_uv": [
+            0.78268,
+            0.42295
+          ],
+          "signed_grip_span_mm": 3.7823
+        }
+      ],
+      "43": [
+        {
+          "grip_uv": [
+            0.46806,
+            0.75476
+          ],
+          "signed_grip_span_mm": -3.074
+        },
+        {
+          "grip_uv": [
+            0.58785,
+            0.3657
+          ],
+          "signed_grip_span_mm": 3.3053
+        }
+      ],
+      "50": [
+        {
+          "grip_uv": [
+            0.97781,
+            0.63803
+          ],
+          "signed_grip_span_mm": 2.6668
+        },
+        {
+          "grip_uv": [
+            0.33704,
+            0.62116
+          ],
+          "signed_grip_span_mm": -1.9376
+        }
+      ],
+      "55": [
+        {
+          "grip_uv": [
+            0.97121,
+            0.46087
+          ],
+          "signed_grip_span_mm": 4.7164
+        },
+        {
+          "grip_uv": [
+            0.44367,
+            0.68218
+          ],
+          "signed_grip_span_mm": -1.7939
+        }
+      ],
+      "62": [
+        {
+          "grip_uv": [
+            0.87615,
+            0.43789
+          ],
+          "signed_grip_span_mm": 4.3824
+        },
+        {
+          "grip_uv": [
+            0.37516,
+            0.68492
+          ],
+          "signed_grip_span_mm": -2.5256
+        }
+      ],
+      "68": [
+        {
+          "grip_uv": [
+            0.78344,
+            0.45574
+          ],
+          "signed_grip_span_mm": 3.5012
+        },
+        {
+          "grip_uv": [
+            0.39269,
+            0.66213
+          ],
+          "signed_grip_span_mm": -2.2227
+        }
+      ]
+    }
+  },
+  "nerve_section": {
+    "native_nerve_sha256": "4220f19dfd1c8ce764c27b7bfbd477272fb23b68f7f96cf06a422574c392e096",
+    "source_frame": 471,
+    "visible_native_nerve_poses": 32,
+    "section_asset_sha256": "f6529d77d4465fef2168e9574f66f05d79b255c3186073ffb2507beee63cf493",
+    "jacobian_range": [
+      0.5711612467621832,
+      1.7419121831192375
+    ],
+    "clinical_source": "DentVoxel v4 case 0008. Label 2 and raw CBCT attenuation, adapted to the operative anatomy.",
+    "dot_surface_probes_per_pose": 5
+  }
+}

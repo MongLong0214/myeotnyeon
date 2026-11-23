@@ -98,6 +98,12 @@ def edition_sources(folder,tag):
             if geom['clinical_cbct']['derivative_sha256']!=item['sha256'] or len(geom['frames'])!=36:
                 raise ValueError('Missing canal attachment in the clinical CT scan')
             provenance['clinical_cbct']=geom['clinical_cbct']
+            for proof in credits['proof']:
+                if proof['shot']=='nerve_section':
+                    section=read(Path(proof['geometry']))['nerve_section']
+                    if section['visible_native_nerve_poses']!=LIB['surgery_inserts']['nerve_section']['frames']:
+                        raise ValueError('The illustrative nerve was not visible through the entire cutaway')
+                    provenance['nerve_section']=section
         if credits.get('ct_mandible'):
             ct=LIB['ct_mandible']
             if credits['ct_mandible']!=ct or digest(HERE/ct['mesh'])!=ct['mesh_sha256']:
@@ -155,6 +161,12 @@ def copy_review_sources(folder, tag, packet):
         scan=provenance['clinical_cbct']
         for member in ('img0008.nii.gz','label0008.nii.gz'):
             sources[folder.parent/'dentvoxel'/member]=scan[member]
+    if 'nerve_section' in provenance:
+        proof,=[p for p in credits['proof'] if p['shot']=='nerve_section']
+        spec=read(Path(proof['geometry']).parent/'audit.json')
+        sources[Path(spec['section_asset'])]=provenance['nerve_section']['section_asset_sha256']
+        fit=HERE/'evidence/mandibular_section_fit.json'
+        sources[fit]=digest(fit)
     if credits.get('dentin_photograph'):
         photo,image=stage_dentin(folder.parent/'assets')
         sources[image]=photo['sha256']
@@ -304,7 +316,7 @@ def contact_receipt(folder,tag):
             shots[-1]['root_delivery']=dict(moving_root=view['moving_root'],
                 floor_contact_poses=view['floor_contact_poses'],floor_contacts=view['floor_contacts'],
                 final_pose=indices[-1],final_visible_surfaces=view['projected_hits'][str(indices[-1])])
-        for field in ('cheek_window','tray_visibility','draining_inlet','exposed_socket_wall','carbide_sweep','clinical_cbct','first_throw'):
+        for field in ('cheek_window','tray_visibility','draining_inlet','exposed_socket_wall','carbide_sweep','clinical_cbct','nerve_section','first_throw'):
             if field in geometry:
                 shots[-1][field]=geometry[field]
         if 'wound_margin' in geometry:
