@@ -285,6 +285,10 @@ def main():
     if not HISTORICAL:
         # Signed-off phone playback belongs to final confirmation. A still has
         # no sound, and an automated grader cannot perform a human listen.
+        if '--operative' in args and not STILLS and (Path(E)/'gates'/(TAG+'_assembly.json')).is_file():
+            sys.path.insert(0,str(Path(KIT)/'templates/operative'))
+            from evidence_packet import contact_receipt
+            contact_receipt(Path(E),TAG)
         for kind in ('provenance','facts','description','audio','narration','shots','geometry'):
             report=Path(E)/'gates'/f'{TAG}_{kind}.json'
             if report.is_file():

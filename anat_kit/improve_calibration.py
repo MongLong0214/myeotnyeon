@@ -15,6 +15,14 @@ def audited():
         path.parent.parent for path in ARCHIVE.glob("*/gates/final_fable_audit.json")
     }
     roots.update(Path(r["folder"]) for r in records() if r["source"] == "audit")
+    # Diagnostic terminal cuts contribute scored picture anchors without
+    # becoming approved production submissions or numerical Opus scores.
+    measurements = {Path(r["ref"]) for r in records() if r["source"] == "operative_measurement"}
+    for path in sorted(measurements):
+        audit = read(path)
+        if audit["status"] == "measured":
+            yield path.parent.parent, dict(audit, reviewed_at=path.stat().st_mtime,
+                                          scope="Operative terminal measurement")
     for folder in sorted(roots):
         path = folder / "gates/final_fable_audit.json"
         audit = read(path)
@@ -80,7 +88,7 @@ def update():
                 sheet="final_" + sha + ".jpg",
                 frames=frames,
                 axes=axes,
-                scope="Fable final; only the listed picture axes were scored",
+                scope=audit.get("scope","Fable final; only the listed picture axes were scored"),
                 opus=opus.get("final")
                 if opus.get("_md5") == md5 and not opus.get("error")
                 else None,

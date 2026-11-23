@@ -79,7 +79,8 @@ def assets(case):
     expected = {SCENE: LIB['archive'][str(SCENE.relative_to(WISDOM))], MUSIC: LIB['music_sha256']}
     expected.update({WISDOM/name: LIB['archive'][name] for name in ['LICENCE_AUDIT.md','sfx_real/SOURCES_AUDIO.md']})
     expected.update({FONTS/name: sha for name,sha in LIB['fonts'].items()})
-    expected.update({DB/'obj/isa_BP3D_4.0_obj_99'/(name+'.obj'): sha for name,sha in LIB['dbcls'].items()})
+    expected.update({DB/'obj/isa_BP3D_4.0_obj_99'/(name+'.obj'): sha for name,sha in LIB['dbcls'].items() if name not in ('FJ3269','FJ3375')})
+    expected.update({WORK/name: sha for name,sha in LIB['source_files'].items()})
     expected.update({RECORDINGS/(i+'.mp3'): LIB['audio'][i]['sha256'] for i in uses})
     for path, expected_sha in expected.items():
         if digest(path) != expected_sha:

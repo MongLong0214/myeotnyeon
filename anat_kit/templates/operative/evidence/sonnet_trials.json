@@ -1,0 +1,190 @@
+{
+  "crown_lengthening": {
+    "author": {
+      "steps": [
+        {
+          "step": "inspect_margin",
+          "tool": "macro camera",
+          "target": "facial gingival margin",
+          "pmid": "35083533",
+          "caption": "잇몸이 덮은|앞니",
+          "thumbnail": 48
+        },
+        {
+          "step": "incise",
+          "tool": "No. 15 scalpel",
+          "target": "facial gingival margin",
+          "pmid": "35083533",
+          "caption": "잇몸선을 따라|다듬는다",
+          "thumbnail": 12
+        },
+        {
+          "step": "expose_crown",
+          "tool": "macro camera",
+          "target": "exposed clinical crown",
+          "pmid": "35083533",
+          "caption": "바로 드러난|치아 표면",
+          "thumbnail": 46
+        },
+        {
+          "step": "margin_payoff",
+          "tool": "macro camera",
+          "target": "clinical crown",
+          "pmid": "35083533",
+          "caption": "같은 앞니가|더 드러났다",
+          "thumbnail": 54
+        }
+      ],
+      "submitted": {
+        "steps": [
+          {
+            "step": "inspect_margin",
+            "tool": "macro camera",
+            "target": "facial gingival margin",
+            "pmid": "35083533",
+            "caption": "잇몸이 덮은|앞니",
+            "thumbnail": 48
+          },
+          {
+            "step": "incise",
+            "tool": "No. 15 scalpel",
+            "target": "facial gingival margin",
+            "pmid": "35083533",
+            "caption": "잇몸선을 따라|다듬는다",
+            "thumbnail": 12
+          },
+          {
+            "step": "expose_crown",
+            "tool": "macro camera",
+            "target": "exposed clinical crown",
+            "pmid": "35083533",
+            "caption": "바로 드러난|치아 표면",
+            "thumbnail": 46
+          },
+          {
+            "step": "margin_payoff",
+            "tool": "macro camera",
+            "target": "clinical crown",
+            "pmid": "35083533",
+            "caption": "같은 앞니가|더 드러났다",
+            "thumbnail": 54
+          }
+        ]
+      },
+      "fallback": [],
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "cost_usd": 0.051022,
+      "started": 1795402235.949675,
+      "seconds": 10.64
+    },
+    "author_sha256": "a1088b3f7e8992e72f4c0e767e57dc3fb433e2a3a55af1557b27112962dc0df0",
+    "draft1_preflight": {
+      "frames": 457,
+      "errors": [],
+      "maximum_hard_penetration_mm": 0.104063
+    },
+    "trial": {
+      "case": "crown_lengthening",
+      "started": 1795402235.9494212,
+      "drafts": [],
+      "status": "preflight draft1",
+      "elapsed_seconds": 11.04
+    }
+  },
+  "simple_extraction": {
+    "author": {
+      "steps": [
+        {
+          "step": "grasp",
+          "tool": "conventional extraction forceps",
+          "target": "erupted central incisor",
+          "pmid": "26604469",
+          "caption": "앞니를|잡는다",
+          "thumbnail": 64
+        },
+        {
+          "step": "luxate",
+          "tool": "conventional extraction forceps",
+          "target": "erupted central incisor",
+          "pmid": "26604469",
+          "caption": "앞니가|조금씩 흔들린다",
+          "thumbnail": 53
+        },
+        {
+          "step": "deliver_whole",
+          "tool": "conventional extraction forceps",
+          "target": "intact incisor and root",
+          "pmid": "26604469",
+          "caption": "앞니가|통째로 나온다",
+          "thumbnail": 58
+        },
+        {
+          "step": "socket_payoff",
+          "tool": "macro camera",
+          "target": "extraction socket",
+          "pmid": "26604469",
+          "caption": "치아가 빠진|빈자리",
+          "thumbnail": 48
+        }
+      ],
+      "submitted": {
+        "steps": [
+          {
+            "step": "grasp",
+            "tool": "conventional extraction forceps",
+            "target": "erupted central incisor",
+            "pmid": "26604469",
+            "caption": "앞니를|잡는다",
+            "thumbnail": 64
+          },
+          {
+            "step": "luxate",
+            "tool": "conventional extraction forceps",
+            "target": "erupted central incisor",
+            "pmid": "26604469",
+            "caption": "앞니가|조금씩 흔들린다",
+            "thumbnail": 53
+          },
+          {
+            "step": "deliver_whole",
+            "tool": "conventional extraction forceps",
+            "target": "intact incisor and root",
+            "pmid": "26604469",
+            "caption": "앞니가|통째로 나온다",
+            "thumbnail": 58
+          },
+          {
+            "step": "socket_payoff",
+            "tool": "macro camera",
+            "target": "extraction socket",
+            "pmid": "26604469",
+            "caption": "치아가 빠진|빈자리",
+            "thumbnail": 48
+          }
+        ]
+      },
+      "fallback": [],
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "cost_usd": 0.0442693,
+      "started": 1795402242.632782,
+      "seconds": 14.52
+    },
+    "author_sha256": "856cfb852c7ff8099fc0b91c103e2d4e0b9e78d1153ad26a22e52945947afa0d",
+    "draft1_preflight": {
+      "frames": 469,
+      "errors": [],
+      "maximum_hard_penetration_mm": 0
+    },
+    "trial": {
+      "case": "simple_extraction",
+      "started": 1795402242.632535,
+      "drafts": [],
+      "status": "preflight draft1",
+      "elapsed_seconds": 15.26
+    }
+  }
+}

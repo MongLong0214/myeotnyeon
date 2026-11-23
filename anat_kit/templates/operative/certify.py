@@ -14,23 +14,11 @@ from recipe import HERE, KIT, LIB, RECORDINGS, SCENE, WISDOM, assets, digest, re
 from compose import assemble, compose_frame, mix_audio
 from render import intact
 from trial import audit_once
+from quality import reference, verified_reference
 
-# First source pose (draft 5, one-based), count, camera, caption, stage, source cue.
-CUT = {
-    'fracture':(1,60,'fracture','사랑니가|갈라진다',None,[(574752,.43,3.84,.3)]),
-    'inject':(73,45,'anaesthesia','먼저|국소 마취',1,[(456772,.30,1.39,.23)]),
-    'incise_wisdom':(129,60,'access','잇몸을|절개한다',2,[(593682,.24,5.74,.37)]),
-    'reflect':(200,45,'access','잇몸을|젖힌다',2,[(211605,.38,5.25,.30)]),
-    'drill':(253,68,'osteotomy','치아를 덮은|뼈를 간다',3,[(728347,.01,.34,2.15),(680616,.22,4.30,1.45)]),
-    'suction':(331,40,'aspiration','고인 피를|흡입한다',3,[(707321,.02,3.39,1.23)]),
-    'section':(376,65,'section','치아에|홈을 낸다',4,[(728347,.015,3.88,2.02)]),
-    'separate':(448,44,'section','홈을 따라|가른다',4,[(574752,.42,7.66,.35)]),
-    'elevate':(498,44,'delivery','치관부터|꺼낸다',5,[(211605,.36,2.20,.30)]),
-    'deliver_root':(640,53,'delivery','나눈 뿌리를|꺼낸다',5,[(211605,.43,6.38,.30)]),
-    'irrigate':(749,52,'socket','식염수로|씻는다',6,[(680616,.01,108.98,1.60)]),
-    'suture':(854,65,'closure','잇몸을|꿰맨다',7,[(456772,.32,6,.23),(155913,.73,2.89,.25)]),
-    'specimen':(986,49,'specimen','꺼낸 치아|조각들',None,[(155913,.34,5.57,.25)]),
-}
+# Native plate numbering starts at one; each selected pose occupies one output frame.
+CUT = {name:(item['source_start'],item['frames'],item['camera'],item['caption'],item['stage'],item['sfx'])
+       for name,item in LIB['surgery_ranges'].items()}
 STAGES=['마취','절개','골 삭제','분할','발치','세척','봉합']
 
 
@@ -59,6 +47,10 @@ class ArchiveShots:
         out=self.root/key
         out.mkdir(exist_ok=True)
         geometry=out/'geometry.json'
+        if mode=='audit' and geometry.is_file() and len(read(geometry)['frames'])==count:
+            return out,0
+        if mode=='render' and all(intact(out/f'{f:04}.png') for f in frames):
+            return out,0
         with (self.root/'blender.lock').open('a') as lock:
             fcntl.flock(lock,fcntl.LOCK_EX)
             if mode=='audit':
@@ -131,20 +123,26 @@ def build(root,edition):
              'and Coral Gravel (Poly Haven CC0), Metal 032 (ambientCG CC0), gingival texture by Mohamed Hamze '
              '(public domain), clot material by Paco Salas (Blendkit Royalty Free), Black Han Sans and Pretendard (OFL). '
              'Freesound CC0 recordings and Earshot score. Original 3D-COSI instrument adaptations as credited below.\n')
-    source=(WISDOM/'SOURCES.md').read_text()
-    references='\n'.join(line for line in source.splitlines() if 'Willinger' in line or 'Langenbeck' in line)[:1800]
-    clinical='Impacted mandibular third molar requiring sectioning in this case. PMID 36508551, PMID 33854724.\n'
+    references=('Instrument scans by Gijs Luijten and colleagues, 3D-COSI v1.1. '
+                'Changes made by us include simplifying the Willinger raspatory and small Langenbeck retractor, '
+                'registering the working ends, applying a steel finish, and animation. '
+                'https://doi.org/10.5281/zenodo.10091715\nhttps://creativecommons.org/licenses/by/4.0/')
+    clinical=('이 사례에서는 매복된 아래 사랑니를 분할해 발치합니다.\n'
+              'https://pubmed.ncbi.nlm.nih.gov/36508551/\nhttps://pubmed.ncbi.nlm.nih.gov/33854724/\n')
     for name in ('description.txt','SOURCES.md'):
-        (folder/name).write_text(clinical+credits+references+'\nhttps://pubmed.ncbi.nlm.nih.gov/33854724/\nhttps://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html\n')
+        (folder/name).write_text(clinical+credits+references+'\nhttps://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html\n')
+    from description_gate import check_description
+    ok,details=check_description(folder/'description.txt',narrated=False)
+    if not ok:
+        raise ValueError(details)
     shutil.copyfile(WISDOM/'LICENCE_AUDIT.md',folder/'LICENCE_AUDIT.md')
     (folder/'SOURCES_AUDIO.md').write_text('\n'.join(str(LIB['audio'][str(i)]) for i in sorted({
         i for step in specs.values() for i,*_ in step['sfx']}))+'\nContinuous Earshot D minor score.\n')
     save(folder/'assets.json',dict(source_digests=shots.inputs,derivations=credits,
          excluded_geometry=read(plan[0][-2]/'geometry.json')['excluded'],
          proof=[dict(shot=r[0],geometry=str(r[-2]/'geometry.json')) for r in plan]))
-    audit=audit_once(folder,'surgery')
-    return dict(movie=str(movie),audit=str(gates/'surgery_review_fable.json'),sha256=digest(movie),
-                score=audit['final'],passed=audit['pass'])
+    audit_once(folder,'surgery')
+    return verified_reference(movie,gates/'surgery_review_fable.json')
 
 
 if __name__=='__main__':
@@ -155,4 +153,6 @@ if __name__=='__main__':
     root=args.work.resolve()
     result=build(root,args.edition)
     save(root/args.edition/'reference.json',result)
+    if result['certified'] or result['score']>reference(root)['score']:
+        save(root/'comparison_reference.json',result)
     print(result)

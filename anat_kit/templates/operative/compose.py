@@ -20,9 +20,42 @@ STYLE = OperativeCaptions(FONTS/'Pretendard-Bold.otf',FONTS/'BlackHanSans-Regula
 RATE=48000
 
 
-def compose_frame(folder, f, count, caption, stage, marker, settings):
+def compare_surface(base, before, frame, count, marker):
+    ref_path,ref_marker=before
+    if marker is None or ref_marker is None:
+        raise ValueError('Registered comparison needs a visible common enamel landmark')
+    with Image.open(ref_path) as image:
+        old=image.convert('RGBA')
+    w,h=base.size
+    dx=(ref_marker['x']-marker['x'])*w/540
+    dy=(ref_marker['y']-marker['y'])*h/960
+    old=old.transform(base.size,Image.Transform.AFFINE,(1,0,dx,0,1,dy),Image.Resampling.BICUBIC)
+    u=frame/max(1,count-1)
+    fraction=max(0,min(1,(u-.14)/.64))
+    edge=round(w*(1-fraction*fraction*(3-2*fraction)))
+    if edge:
+        base.alpha_composite(old.crop((0,0,edge,h)))
+    if 0<edge<w:
+        ImageDraw.Draw(base).line((edge,0,edge,h),fill=(255,223,163,255),width=max(1,w//270))
+    return base
+
+
+def comparison_frames(shots,shot,count,frames,settings):
+    if not settings.get(shot,{}).get('compare_margin'):
+        return {}
+    ref_count=LIB['steps']['inspect_margin']['frames']
+    indices={f:round(f*(ref_count-1)/(count-1)) for f in frames}
+    path,_=shots.load('inspect_margin',ref_count,'audit',[])
+    rows=read(path/'geometry.json')['frames']
+    shots.load('inspect_margin',ref_count,'render',set(indices.values()))
+    return {f:(path/f'{r:04}.png',rows[r]['leader']) for f,r in indices.items()}
+
+
+def compose_frame(folder, f, count, caption, stage, marker, settings, before=None):
     with Image.open(folder/f'{f:04}.png') as im:
         base = im.convert('RGBA')
+    if before:
+        base=compare_surface(base,before,f,count,marker)
     lines = caption.split('|')
     # Hook phase continues from the last frame into the first across the loop.
     overlay = STYLE.overlay(lines, lines[-1], f/FPS, (count-f)/FPS, stage, None)
@@ -116,8 +149,9 @@ def preflight(folder,tag,segments,shots,settings):
             errors.append(f'{shot}: caption violates reading or wording limit')
         samples=sorted({start,(start+end)//2,end-1,max(start,min(end-1,spec.get('thumbnail',start)))})
         shots.load(shot,count,'render',samples)
+        comparison=comparison_frames(shots,shot,count,samples,settings)
         for f in samples:
-            im=compose_frame(path,f,count,caption,stage,rows[f]['leader'],settings.get(shot,{}))
+            im=compose_frame(path,f,count,caption,stage,rows[f]['leader'],settings.get(shot,{}),comparison.get(f))
             im.save(stills/f'f_{cursor+f-start:04}.jpg',quality=95)
         plan.append((shot,start,end,caption,stage,count,path,rows))
         cursor+=end-start
@@ -128,11 +162,21 @@ def preflight(folder,tag,segments,shots,settings):
 
 
 def assemble(folder,tag,plan,shots,settings,audio):
+    movie=folder/(tag+'.mp4')
+    ledger=folder/'gates'/(tag+'_assembly.json')
+    signature=hashlib.sha256(json.dumps({
+        'shots':[(shot,start,end,caption,stage,str(path)) for shot,start,end,caption,stage,_,path,_ in plan],
+        'settings':settings,'audio':digest(audio),'compositor':digest(Path(__file__)),
+        'layout':digest(KIT/'layout/operative_captions.py')},sort_keys=True).encode()).hexdigest()
+    previous=read(ledger) if ledger.is_file() else {}
+    if previous.get('signature')==signature and movie.is_file() and digest(movie)==previous['sha256']:
+        return movie
     chunks=[]
     receipt=[]
     for shot,start,end,caption,stage,count,path,rows in plan:
+        comparison=comparison_frames(shots,shot,count,range(start,end),settings)
         _,rendered=shots.load(shot,count,'render',range(start,end))
-        key=hashlib.sha256(json.dumps([start,end,caption,stage,settings.get(shot,{}).get('caption_scale'),
+        key=hashlib.sha256(json.dumps([start,end,caption,stage,settings.get(shot,{}),
                 digest(Path(__file__)),digest(KIT/'layout/operative_captions.py')]).encode()).hexdigest()
         chunk=path/(key+'.mp4')
         if not chunk.exists():
@@ -143,7 +187,7 @@ def assemble(folder,tag,plan,shots,settings,audio):
                  '-pix_fmt','yuv420p','-threads','3',temp]
             with subprocess.Popen(cmd,stdin=subprocess.PIPE) as enc:
                 for f in range(start,end):
-                    im=compose_frame(path,f,count,caption,stage,rows[f]['leader'],settings.get(shot,{}))
+                    im=compose_frame(path,f,count,caption,stage,rows[f]['leader'],settings.get(shot,{}),comparison.get(f))
                     enc.stdin.write(im.tobytes())
                 enc.stdin.close()
                 if enc.wait():
@@ -164,5 +208,7 @@ def assemble(folder,tag,plan,shots,settings,audio):
     frames=sum(r['frames'] for r in receipt)
     if video['r_frame_rate']!='30/1' or int(video['nb_frames'])!=frames or abs(float(aac['duration'])-frames/FPS)>.035:
         raise ValueError('Encoded clock or coverage changed')
-    save(folder/'gates'/(tag+'_assembly.json'),dict(sha256=digest(movie),frames=frames,ranges=receipt))
+    if previous.get('sha256')==digest(movie):
+        receipt=previous['ranges']
+    save(ledger,dict(signature=signature,sha256=digest(movie),frames=frames,ranges=receipt))
     return movie

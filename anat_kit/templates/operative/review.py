@@ -30,7 +30,11 @@ def model_call(model, prompt, schema, folder, pictures=False):
 def author(folder, case):
     path = folder / 'author.json'
     if path.exists():
-        return read(path)
+        existing=read(path)
+        rows, fallback=resolve(case,existing['submitted'])
+        if rows!=existing['steps'] or fallback!=existing['fallback']:
+            raise ValueError('Saved recipe no longer matches the closed step library')
+        return existing
     choices = options(case)
     fields = {k: {'type': 'integer' if k=='thumbnail' else 'string'} for k in choices[0][0]}
     schema = {'type':'object','additionalProperties':False,'required':['steps'],'properties':{'steps':{
@@ -67,11 +71,20 @@ def compare(folder, tag, reference, ref_audit, segments, evidence):
             raise ValueError('Pairwise review belongs to different bytes')
         return result
     seconds = sum(end-start for _,start,end,*_ in segments)/30
+    from fractions import Fraction
+    from quality import playback
     for source,name,duration in [(movie,'candidate',seconds),(reference,'reference',None)]:
         if duration is None:
-            duration = float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration',
-                              '-of','csv=p=0',source],text=True))
+            info=json.loads(subprocess.check_output(['ffprobe','-v','error','-select_streams','v:0',
+                       '-show_entries','stream=nb_frames,r_frame_rate','-of','json',source]))['streams'][0]
+            fps=float(Fraction(info['r_frame_rate']))
+            frames=int(info['nb_frames'])
+            duration=frames/fps
+            save(packet/'reference_audio.json',playback(source,frames,fps))
         sheet(source,packet/(name+'.jpg'),duration)
+        subprocess.run(['ffmpeg','-nostdin','-v','error','-y','-i',source,'-filter_complex',
+                        'aformat=channel_layouts=stereo,showwavespic=s=960x144:colors=orange:split_channels=1',
+                        '-frames:v','1',packet/(name+'_wave.png')],check=True)
     # Inspect the working region at native crop size and sample short transients
     # between the wide-sheet images. The previous Fable packet already contains
     # the original reference crops.
@@ -99,8 +112,11 @@ def compare(folder, tag, reference, ref_audit, segments, evidence):
         'candidate relative to the reference. Cite the candidate time and what is visible. Both are silent-caption '
         'operatives with recorded Foley and continuous music. Compare measurements for audio, distinguish the '
         'limits of listening. Each class should describe the actual problem. Use framing-too-tight, focus-soft, '
-        'caption-crowded or contact-hidden only when directly warranted. Name other defects specifically. '
-        'Report visible comparative strengths as well as defects. Do not infer unheard properties of audio.\n'+str(segments)+'\nFiles: '+
+        'caption-crowded, contact-hidden, socket-obscured (delivered tooth still blocks the socket payoff), '
+        'or before-after-unclear (the change in exposed crown cannot be compared) only when directly warranted. Name other defects specifically. '
+        'Report visible comparative strengths as well as defects. The two decoded waveforms, peak, '
+        'short-window RMS and seam measurements allow an objective audio comparison. Report limits for '
+        'properties that require listening.\n'+str(segments)+'\nFiles: '+
         ', '.join(p.name for p in packet.iterdir()))
     axes,models,cost = model_call('opus',prompt,schema,packet,True)
     if set(axes)!=set(AXES):
@@ -122,6 +138,10 @@ def repairs(folder,tag,result,settings,shots):
         setting={'framing-too-tight':('distance',1.25),'focus-soft':('fstop',75),
                  'caption-crowded':('caption_scale',.82),'contact-hidden':('azimuth',-12)}.get(key)
         affected=shots if item['shot']=='episode' else [item['shot']]
+        if key=='socket-obscured' and 'socket_payoff' in shots:
+            setting,affected=('empty_socket',True),['socket_payoff']
+        if key=='before-after-unclear' and 'margin_payoff' in shots:
+            setting,affected=('compare_margin',True),['margin_payoff']
         changes=[]
         if setting:
             for shot in affected:
@@ -140,10 +160,14 @@ def repairs(folder,tag,result,settings,shots):
 def flag_audit_tickets(audit):
     # capture_run already owns these exact findings. Assign them in place so
     # the nightly recurrence counter sees each observed defect only once.
-    prefix=str(audit.resolve())+'#'
+    source=str(audit.resolve())
     with locked():
         rows=records()
         for row in rows:
-            if row.get('source')=='fable' and row.get('ref','').startswith(prefix):
-                row.update(owner='Astra',template='operative',kind='template_ticket')
+            if row.get('source')=='fable' and row.get('ref','').split('#')[0]==source:
+                row.update(owner='Astra',template='operative')
+                if row['description'].startswith('review could not verify '):
+                    row['kind']='observation'
+                else:
+                    row.update(kind='template_ticket',template_ticket=True)
         store(rows)
