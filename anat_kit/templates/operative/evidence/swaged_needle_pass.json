@@ -1,0 +1,50 @@
+{
+  "native_geometry_sha256": "d3d6ac5ccc4b678f5e97430cc1a390d2790d4a2124e01f1d5f3ffe9ebee8e639",
+  "poses": 119,
+  "maximum_hard_overlap_mm": 0,
+  "crossings": {
+    "tip": {
+      "lingual": [
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "buccal": [
+        34
+      ]
+    },
+    "swage": {
+      "lingual": [
+        46,
+        47
+      ],
+      "buccal": [
+        52,
+        53
+      ]
+    }
+  },
+  "maximum_held_jaw_clearance_mm": 0.06693,
+  "open_regrasp_pose": 39,
+  "open_jaw_clearance_mm": [
+    4.67732,
+    4.56482
+  ],
+  "pull_poses": [
+    58,
+    72
+  ],
+  "wound_gap_mm": [
+    0.80675,
+    0.20109
+  ],
+  "swage_to_exit_mm": [
+    1.69274,
+    22.00874
+  ],
+  "max_attachment_error_mm": 0.0
+}

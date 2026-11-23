@@ -259,6 +259,12 @@ def contact_receipt(folder,tag):
             shots[-1]['needle_bites']={
                 side:[r['pose'] for r in bites if r[f'signed_tip_to_{side}_mm']<0]
                 for side in ('lingual','buccal')}
+        if 'swaged_pass' in geometry:
+            passed=geometry['swaged_pass']
+            shown=set(indices)
+            if any(f not in shown for surfaces in passed['crossings'].values() for poses in surfaces.values() for f in poses):
+                raise ValueError('The cut skips a measured needle or swage crossing')
+            shots[-1]['swaged_pass']=passed
         if 'suture_traction' in geometry:
             pull=geometry['suture_traction']
             samples=[r for r in pull['samples'] if r['pose'] in indices]
