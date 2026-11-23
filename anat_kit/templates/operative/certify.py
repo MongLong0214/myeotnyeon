@@ -334,6 +334,8 @@ class ArchiveShots:
         if self.clinical_detail and shot in ('deliver_first_root','deliver_root'):
             script=HERE/'root_delivery.py'
             identity.append(digest(script))
+            if self.clinical_finish:
+                identity.append(digest(HERE/'delivery_handoff.py'))
         surfaced=self.clinical_surfaces and shot in CHANNEL_SHOTS|{'irrigate','suction'}
         posterior=self.posterior_field and shot in CHANNEL_SHOTS|{'irrigate'}
         root_density=None
@@ -342,7 +344,7 @@ class ArchiveShots:
             if shot in CHANNEL_SHOTS:
                 from radicular_signal import prepare
                 root_density=prepare(self.root)
-                identity.extend((digest(root_density),digest(HERE/'root_section_material.py'),digest(HERE/'evidence/mandibular_section_fit.json')))
+                identity.extend((digest(root_density),digest(HERE/'root_section_material.py'),digest(HERE/'occlusal_enamel.py'),digest(HERE/'evidence/mandibular_section_fit.json')))
             if shot in CORONAL_ELEVATOR_SHOTS:
                 identity.append(digest(HERE/'evidence/finished_elevator_path.json'))
         if posterior:
