@@ -164,6 +164,8 @@ def contact_receipt(folder,tag):
         visible_bur=[r['visible_bur_gap_mm'] for r in rows if 'visible_bur_gap_mm' in r]
         if visible_bur:
             shots[-1]['maximum_bur_gap_to_visible_cortex_mm']=max(visible_bur)
+        if 'aspiration' in geometry:
+            shots[-1]['aspiration']=geometry['aspiration']
         if 'wound_margin' in geometry:
             shots[-1]['wound_margin']=geometry['wound_margin']
         if 'suture_trim' in geometry:

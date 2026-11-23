@@ -1,0 +1,59 @@
+{
+  "deliver_first_root": {
+    "cache_key": "199e54ff78e87b2e907b484712778a920748a4495603e599d7d90362c5c327d2",
+    "geometry_sha256": "ef4354d33d1dd90ee63a4981f430e30ad5918accb9ecabedabe15d1d4bad99d6",
+    "poses": 72,
+    "maximum_hard_overlap_mm": 0.008563,
+    "wound_margin": {
+      "sampled_vertices": 21384,
+      "maximum_distance_mm": 0.171458,
+      "films": 9,
+      "socket_floor": null
+    }
+  },
+  "deliver_root": {
+    "cache_key": "6458cfdc96af9bbfe6ef27996ec58c5c74acfa4d5695d8233f0e58c140bad637",
+    "geometry_sha256": "057f13660a7b336f1e9aa5ce735a8ba2683eb8d5605e835d9559c751a08bb225",
+    "poses": 53,
+    "maximum_hard_overlap_mm": 0,
+    "wound_margin": {
+      "sampled_vertices": 15741,
+      "maximum_distance_mm": 0.171453,
+      "films": 9,
+      "socket_floor": null
+    }
+  },
+  "suction": {
+    "cache_key": "d8a3e89c98d5028b11887a9c7bf5d75c9b2a8033c359978b454355c2f7a175ef",
+    "geometry_sha256": "eded210c38926ff6769f157d1a40df30fd931c6e2c4c6ac548966a39a63aceaf",
+    "poses": 30,
+    "maximum_hard_overlap_mm": 0,
+    "inlet": "Assistant suction • fenestrated Frazier tip",
+    "fluid": "FLIP suction • 1",
+    "tissue": "Attached buccal flap • deforming wound lip",
+    "max_inlet_gap_mm": 0.3148,
+    "max_tissue_gap_mm": 0.0027,
+    "first_hit_on_inlet_ray": {
+      "FLIP suction • 1": 26,
+      "Cutting flute.003": 1,
+      "FLIP bur • 1": 3
+    }
+  },
+  "irrigate": {
+    "cache_key": "3ff3f356ff6390f0b54a05a0e9ee17678b5d92a2887aef2e80d459d953b51bbf",
+    "geometry_sha256": "74f4d170ab301b1ec825845243c5091f4549bd9001bf3cdd9fcf694af3319fa4",
+    "poses": 52,
+    "maximum_hard_overlap_mm": 0,
+    "wound_margin": {
+      "sampled_vertices": 15444,
+      "maximum_distance_mm": 0.145654,
+      "films": 9,
+      "socket_floor": "Irregular posterior socket floor"
+    },
+    "drain_mm": 2.764,
+    "min_visible_samples": {
+      "liquid": 7,
+      "bed": 14
+    }
+  }
+}

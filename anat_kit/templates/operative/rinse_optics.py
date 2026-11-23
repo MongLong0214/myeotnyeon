@@ -1,0 +1,97 @@
+"""Light the registered FLIP surface and expose the wall as the saline drains."""
+import json
+import runpy
+import sys
+from pathlib import Path
+
+import bpy
+from mathutils import Vector
+
+
+def wet_tissue(material, levels, mask=None):
+    tree = material.node_tree
+    node, link = tree.nodes.new, tree.links.new
+    shader = next(n for n in tree.nodes if n.type == 'BSDF_PRINCIPLED')
+    height = node('ShaderNodeSeparateXYZ')
+    link(node('ShaderNodeNewGeometry').outputs['Position'], height.inputs[0])
+    distance = node('ShaderNodeMath')
+    distance.operation = 'SUBTRACT'
+    link(height.outputs['Z'], distance.inputs[0])
+    for frame, mm in levels:
+        distance.inputs[1].default_value = mm / 1000
+        distance.inputs[1].keyframe_insert('default_value', frame=frame)
+    wet = node('ShaderNodeMapRange')
+    wet.interpolation_type = 'SMOOTHSTEP'
+    wet.inputs['From Min'].default_value = -.00023
+    wet.inputs['From Max'].default_value = .0004
+    wet.inputs['To Min'].default_value = 1
+    wet.inputs['To Max'].default_value = 0
+    link(distance.outputs[0], wet.inputs[0])
+    amount = wet.outputs[0]
+    if mask is not None:
+        multiply = node('ShaderNodeMath')
+        multiply.operation = 'MULTIPLY'
+        link(amount, multiply.inputs[0])
+        link(mask, multiply.inputs[1])
+        amount = multiply.outputs[0]
+    tint = node('ShaderNodeMixRGB')
+    tint.blend_type = 'MULTIPLY'
+    link(amount, tint.inputs[0])
+    link(shader.inputs['Base Color'].links[0].from_socket, tint.inputs[1])
+    tint.inputs[2].default_value = (.55, .68, .73, 1)
+    link(tint.outputs[0], shader.inputs['Base Color'])
+    for key, dry_value, wet_value in (('Roughness', .49, .115), ('Coat Weight', .14, .78),
+                                      ('Coat Roughness', .33, .075)):
+        value = node('ShaderNodeMapRange')
+        value.inputs['To Min'].default_value = dry_value
+        value.inputs['To Max'].default_value = wet_value
+        link(amount, value.inputs[0])
+        link(value.outputs[0], shader.inputs[key])
+
+
+def light_liquid(liquid, camera):
+    tree = liquid.data.materials[0].node_tree
+    node, link = tree.nodes.new, tree.links.new
+    surface = tree.nodes['Material Output'].inputs['Surface']
+    original = surface.links[0].from_socket
+    fresnel = node('ShaderNodeFresnel')
+    fresnel.inputs['IOR'].default_value = 1.333
+    gain = node('ShaderNodeMapRange')
+    gain.inputs['To Min'].default_value = .14
+    gain.inputs['To Max'].default_value = .83
+    link(fresnel.outputs[0], gain.inputs[0])
+    glossy = node('ShaderNodeBsdfGlossy')
+    glossy.inputs['Color'].default_value = (.92, .966, 1, 1)
+    glossy.inputs['Roughness'].default_value = .055
+    mix = node('ShaderNodeMixShader')
+    link(gain.outputs[0], mix.inputs[0])
+    link(original, mix.inputs[1])
+    link(glossy.outputs[0], mix.inputs[2])
+    link(mix.outputs[0], surface)
+
+    focus = Vector((.030, -.035, 1.528))
+    view = (camera.matrix_world.translation-focus).normalized()
+    reflected = Vector((-view.x, -view.y, abs(view.z))).normalized()
+    lamp = bpy.data.lights.new('Rinse reflected operating strip', 'AREA')
+    lamp.shape, lamp.energy = 'RECTANGLE', .14
+    lamp.size, lamp.size_y, lamp.diffuse_factor = .0023, .018, .05
+    light = bpy.data.objects.new(lamp.name, lamp)
+    bpy.context.scene.collection.objects.link(light)
+    light.location = focus + reflected * .030
+    light.rotation_euler = (focus-light.location).to_track_quat('-Z', 'Y').to_euler()
+
+
+spec = json.loads(Path(sys.argv[sys.argv.index('--')+1]).read_text())
+if spec['mode'] == 'render':
+    # The outer irrigation gate measures this exact mesh at each source pose.
+    proof = json.loads(Path(spec['measured_geometry']).read_text())
+    source = json.loads(Path(spec['audit']).read_text())['frames']
+    frames = [source[row['original']-1]['source_frame'] for row in proof['frames']]
+    levels = list(zip(frames, proof['irrigation']['surface_elevation_mm'], strict=True))
+    objects = bpy.data.objects
+    wall = objects[proof['irrigation']['bed']].data.materials[0]
+    mask = next(n for n in wall.node_tree.nodes if n.type == 'ATTRIBUTE' and n.attribute_name == 'Irrigated inner socket')
+    wet_tissue(wall, levels, mask.outputs['Fac'])
+    wet_tissue(objects[proof['wound_margin']['socket_floor']].data.materials[0], levels)
+    light_liquid(objects[proof['irrigation']['liquid']], objects[spec['camera']])
+runpy.run_path(str(Path(__file__).with_name(spec['optics_base'])), run_name='__main__')

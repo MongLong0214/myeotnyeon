@@ -1,0 +1,42 @@
+{
+  "source_poses": [
+    54,
+    69
+  ],
+  "original_programme_frames": [
+    189,
+    204
+  ],
+  "clip_sha256": "f7f85f852dcf4466e1f44dd8a6c36dd2ad28805232a3d896c0ff8dd406515125",
+  "frames": 16,
+  "fps": 30,
+  "size": [
+    540,
+    960
+  ],
+  "maximum_engaged_blade_gap_mm": 0.0509,
+  "detected_transients": [],
+  "blade_region_xyxy": [
+    210,
+    345,
+    418,
+    483
+  ],
+  "consecutive_mean_absolute_rgb_changes": [
+    2.21566,
+    2.03655,
+    2.20213,
+    2.16119,
+    2.32962,
+    2.25046,
+    2.36012,
+    2.32901,
+    2.45305,
+    2.1939,
+    2.11831,
+    2.31276,
+    2.20053,
+    2.15397,
+    2.11947
+  ]
+}
