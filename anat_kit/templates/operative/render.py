@@ -40,10 +40,22 @@ class Shots:
         self.version += [LIB['archive'][str(SCENE.relative_to(SCENE.parents[2]))], LIB['dbcls']]
 
     def load(self, shot, count, mode, frames):
+        # A full macro range can monopolize the shared workstation for tens of
+        # minutes. Release both Blender locks between native-size batches.
+        if mode=='render' and self.size[0]>=1080 and len(frames)>12:
+            ordered=list(frames)
+            rendered=0
+            for start in range(0,len(ordered),12):
+                folder,added=self.load(shot,count,mode,ordered[start:start+12])
+                rendered+=added
+            return folder,rendered
         args = dict(shot=shot, count=count, case=self.case, size=self.size,
-                    **{k:v for k,v in self.settings.get(shot, {}).items() if k in ('distance','fstop','azimuth','empty_socket')})
+                    **{k:v for k,v in self.settings.get(shot, {}).items() if k in ('distance','fstop','azimuth','empty_socket','tissue_surface')})
         script=HERE/('socket_view.py' if args.get('empty_socket') else 'scene.py')
         version=self.version+[digest(script)] if args.get('empty_socket') else self.version
+        if args.get('tissue_surface'):
+            script=HERE/'tissue_surface.py'
+            version=version+[digest(script)]
         key = hashlib.sha256(json.dumps([version,args],sort_keys=True).encode()).hexdigest()
         folder = self.root / key
         folder.mkdir(exist_ok=True)

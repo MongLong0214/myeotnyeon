@@ -112,7 +112,8 @@ def compare(folder, tag, reference, ref_audit, segments, evidence):
         'candidate relative to the reference. Cite the candidate time and what is visible. Both are silent-caption '
         'operatives with recorded Foley and continuous music. Compare measurements for audio, distinguish the '
         'limits of listening. Each class should describe the actual problem. Use framing-too-tight, focus-soft, '
-        'caption-crowded, contact-hidden, socket-obscured (delivered tooth still blocks the socket payoff), '
+        'caption-crowded, contact-hidden, surface-waxy (enamel or gingiva has a uniformly synthetic sheen), '
+        'socket-obscured (delivered tooth still blocks the socket payoff), '
         'or before-after-unclear (the change in exposed crown cannot be compared) only when directly warranted. Name other defects specifically. '
         'Report visible comparative strengths as well as defects. The two decoded waveforms, peak, '
         'short-window RMS and seam measurements allow an objective audio comparison. Report limits for '
@@ -135,7 +136,8 @@ def repairs(folder,tag,result,settings,shots):
         if item['verdict'] not in ('worse','unverified'):
             continue
         key=item['class']
-        setting={'framing-too-tight':('distance',1.25),'focus-soft':('fstop',75),
+        setting={'framing-too-tight':('distance',1.25),'focus-soft':('fstop',75),'surface-waxy':('tissue_surface',True),
+                 'material-reads-as-clay-wax-plastic-concrete':('tissue_surface',True),
                  'caption-crowded':('caption_scale',.82),'contact-hidden':('azimuth',-12)}.get(key)
         affected=shots if item['shot']=='episode' else [item['shot']]
         if key=='socket-obscured' and 'socket_payoff' in shots:

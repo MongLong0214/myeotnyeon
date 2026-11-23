@@ -132,9 +132,21 @@ def run(root,case,stop_after_render=False):
         certified=ref['certified']
         audible=playback(movie,proof['frames'])
         save(gates/(tag+'_audio.json'),dict(**read(folder/'audio.json'),**audible))
+        from evidence_packet import contact_receipt, edition_sources
+        edition_sources(folder,tag)
         result=compare(folder,tag,reference_movie,ref_audit,segments,{
-            'audio.json':gates/(tag+'_audio.json'),'sources.md':folder/'SOURCES.md','assets.json':folder/'assets.json'})
+            'audio.json':gates/(tag+'_audio.json'),'contact.json':contact_receipt(folder,tag),
+            'facts.json':gates/(tag+'_facts.json'),'licences.md':folder/'LICENCE_AUDIT.md',
+            'sources.md':folder/'SOURCES.md','assets.json':folder/'assets.json'})
         new_settings,mapped,tickets=repairs(folder,tag,result,settings,list(dict.fromkeys(s[0] for s in segments)))
+        if not audible['seam_ok'] or not audible['peak_ok']:
+            from improvement_log import append, finding
+            already_fixed=settings.get('_audio',{}).get('phase_lock',False)
+            new_settings['_audio']={'phase_lock':True}
+            (tickets if already_fixed else mapped).append('encoded-audio-boundary')
+            append([finding(case,'gate','Encoded audio boundary or peak exceeds its measured limit','blocking',
+                            tag,str(gates/(tag+'_audio.json')),kind='template_ticket' if already_fixed else 'observation',
+                            template='operative',owner='Astra',repair='phase_lock')])
         entry=dict(number=number,tag=tag,sha256=digest(movie),reference=ref['sha256'],reference_certified=certified,
                    pair_pass=result['pass_pair'],axes={k:v['verdict'] for k,v in result['axes'].items()},
                    mapped=mapped,tickets=tickets,settings=settings)
@@ -166,8 +178,10 @@ def run(root,case,stop_after_render=False):
     thumb=selected['thumbnail']
     compose_frame(path,thumb,count,caption,stage,geometry[thumb]['leader'],settings.get(shot,{})).save(folder/'thumbnail.jpg',quality=94)
     audit=audit_once(folder,final_tag)
-    report.update(terminal_cut=final_tag,terminal_from=tag,terminal_sha256=digest(final_movie),fable=audit['final'],fable_pass=audit['pass'],
-                  p0=len(audit['p0']),p1=len(audit['p1']),drafts_to_pass=None)
+    report.update(terminal_cut=final_tag,terminal_from=tag,terminal_sha256=digest(final_movie),
+                  fable=audit['final'],fable_pass=audit['pass'],p0=len(audit['p0']),p1=len(audit['p1']),
+                  measured_at_draft=number,numerical_target_met=audit['final']>=T['review_gate']['fable']['pass_final'],
+                  drafts_to_pass=None)
     if entry['pair_pass'] and certified and audit['pass'] and all(final_audio[k] for k in ('continuous','seam_ok','peak_ok')):
         # Apply the existing full absolute Opus and registry gates in addition
         # to the relative comparison before storing a qualified default.

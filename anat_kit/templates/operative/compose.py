@@ -1,5 +1,7 @@
 """Compose the registered captions and contact recordings on a native 30 fps clock."""
+import fcntl
 import hashlib
+import inspect
 import json
 import math
 import subprocess
@@ -161,6 +163,33 @@ def preflight(folder,tag,segments,shots,settings):
     return plan,result
 
 
+def chunk_key(start,end,caption,stage,settings):
+    # Audio fixes must preserve finished picture ranges.
+    paint=inspect.getsource(compose_frame)+inspect.getsource(compare_surface)+inspect.getsource(comparison_frames)
+    values=[start,end,caption,stage,settings,paint,digest(KIT/'layout/operative_captions.py')]
+    return hashlib.sha256(json.dumps(values,sort_keys=True).encode()).hexdigest()
+
+
+def seam_master(audio):
+    """Retain the music across the wrap while removing the codec's edge step."""
+    pcm,rate=sf.read(audio,dtype='float32',always_2d=True)
+    if rate!=RATE:
+        raise ValueError('Unexpected source sample rate')
+    # Offset the local waveform to a shared zero crossing. This keeps the
+    # oscillation and synth bed audible on both sides of the splice.
+    span=round(.012*RATE)
+    taper=(.5+.5*np.cos(np.linspace(0,np.pi,span)))[:,None]
+    pcm[:span]-=pcm[0].copy()*taper
+    pcm[-span:]-=pcm[-1].copy()*taper[::-1]
+    output=audio.with_name(audio.stem+'_seam.wav')
+    sf.write(output,pcm,RATE,subtype='PCM_24')
+    proc=subprocess.run(['ffmpeg','-hide_banner','-nostats','-i',output,'-af',
+        'loudnorm=I=-14:TP=-1.8:LRA=9:print_format=json','-f','null','-'],capture_output=True,text=True,check=True)
+    measurements,_=json.JSONDecoder().raw_decode(proc.stderr[proc.stderr.rindex('{'):])
+    gain=min(-14-float(measurements['input_i']),-1.8-float(measurements['input_tp']))
+    return output,f'volume={gain:.4f}dB'
+
+
 def assemble(folder,tag,plan,shots,settings,audio):
     movie=folder/(tag+'.mp4')
     ledger=folder/'gates'/(tag+'_assembly.json')
@@ -176,38 +205,43 @@ def assemble(folder,tag,plan,shots,settings,audio):
     for shot,start,end,caption,stage,count,path,rows in plan:
         comparison=comparison_frames(shots,shot,count,range(start,end),settings)
         _,rendered=shots.load(shot,count,'render',range(start,end))
-        key=hashlib.sha256(json.dumps([start,end,caption,stage,settings.get(shot,{}),
-                digest(Path(__file__)),digest(KIT/'layout/operative_captions.py')]).encode()).hexdigest()
+        key=chunk_key(start,end,caption,stage,settings.get(shot,{}))
         chunk=path/(key+'.mp4')
-        if not chunk.exists():
-            temp=chunk.with_suffix('.partial.mp4')
-            w,h=shots.size
-            cmd=['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{w}x{h}',
-                 '-framerate','30','-i','pipe:0','-an','-c:v','libx264','-crf','16',
-                 '-pix_fmt','yuv420p','-threads','3',temp]
-            with subprocess.Popen(cmd,stdin=subprocess.PIPE) as enc:
-                for f in range(start,end):
-                    im=compose_frame(path,f,count,caption,stage,rows[f]['leader'],settings.get(shot,{}),comparison.get(f))
-                    enc.stdin.write(im.tobytes())
-                enc.stdin.close()
-                if enc.wait():
-                    raise RuntimeError('Shot encode failed')
-            temp.replace(chunk)
+        with chunk.with_suffix('.lock').open('a') as lock:
+            fcntl.flock(lock,fcntl.LOCK_EX)
+            if not chunk.exists():
+                temp=chunk.with_suffix('.partial.mp4')
+                w,h=shots.size
+                cmd=['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{w}x{h}',
+                     '-framerate','30','-i','pipe:0','-an','-c:v','libx264','-crf','16',
+                     '-pix_fmt','yuv420p','-threads','3',temp]
+                with subprocess.Popen(cmd,stdin=subprocess.PIPE) as enc:
+                    for f in range(start,end):
+                        im=compose_frame(path,f,count,caption,stage,rows[f]['leader'],settings.get(shot,{}),comparison.get(f))
+                        enc.stdin.write(im.tobytes())
+                    enc.stdin.close()
+                    if enc.wait():
+                        raise RuntimeError('Shot encode failed')
+                temp.replace(chunk)
         chunks.append(chunk.resolve())
         receipt.append(dict(shot=shot,frames=end-start,rendered=rendered,range_sha256=digest(chunk)))
     concat=folder/(tag+'.ffconcat')
     concat.write_text(''.join("file '"+str(p).replace("'","'\\''")+"'\n" for p in chunks))
     movie=folder/(tag+'.mp4')
     temp=movie.with_suffix('.partial.mp4')
-    subprocess.run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i',concat,'-i',audio,
-                    '-map','0:v','-map','1:a','-c:v','copy','-af','loudnorm=I=-14:TP=-1.8:LRA=9',
-                    '-ar',str(RATE),'-c:a','aac','-b:a','192k','-movflags','+faststart',temp],check=True)
-    temp.replace(movie)
-    info=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-of','json',movie]))
-    video,aac=info['streams']
     frames=sum(r['frames'] for r in receipt)
+    tone='loudnorm=I=-14:TP=-1.8:LRA=9'
+    if settings.get('_audio',{}).get('phase_lock'):
+        audio,tone=seam_master(audio)
+    audio_filter=f'{tone},aresample={RATE},atrim=end_sample={frames*(RATE//FPS)},asetpts=N/SR/TB'
+    subprocess.run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i',concat,'-i',audio,
+                    '-map','0:v','-map','1:a','-c:v','copy','-af',audio_filter,
+                    '-ar',str(RATE),'-c:a','aac','-b:a','192k','-movflags','+faststart',temp],check=True)
+    info=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-of','json',temp]))
+    video,aac=info['streams']
     if video['r_frame_rate']!='30/1' or int(video['nb_frames'])!=frames or abs(float(aac['duration'])-frames/FPS)>.035:
         raise ValueError('Encoded clock or coverage changed')
+    temp.replace(movie)
     if previous.get('sha256')==digest(movie):
         receipt=previous['ranges']
     save(ledger,dict(signature=signature,sha256=digest(movie),frames=frames,ranges=receipt))

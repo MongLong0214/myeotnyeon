@@ -256,6 +256,11 @@ def main():
         for row in examples():
             write_sheet(row,Path(MAT)/row["sheet"])
             inputs.append(row["sheet"] + " — picture benchmark " + json.dumps(row["axes"],ensure_ascii=False) + row.get("scope",""))
+    if not HISTORICAL and '--operative' in args and not STILLS and (Path(E)/'gates'/(TAG+'_assembly.json')).is_file():
+        sys.path.insert(0,str(Path(KIT)/'templates/operative'))
+        from evidence_packet import contact_receipt, edition_sources
+        contact_receipt(Path(E),TAG)
+        edition_sources(Path(E),TAG)
     if not HISTORICAL:
         for path, name in [(Path(E)/'SOURCES.md','sources.md'),(Path(E)/'description.txt','description.txt'),(Path(E)/'assets.json','assets.json'),(Path(E)/'bp3d_provenance.json','anatomy_objects.json'),(Path(KIT)/'ASSETS_RIGHTS.md','rights.md'),(Path(KIT)/'astra_human/SOURCES.md','character_rights.md')]:
             if path.is_file():
@@ -285,10 +290,6 @@ def main():
     if not HISTORICAL:
         # Signed-off phone playback belongs to final confirmation. A still has
         # no sound, and an automated grader cannot perform a human listen.
-        if '--operative' in args and not STILLS and (Path(E)/'gates'/(TAG+'_assembly.json')).is_file():
-            sys.path.insert(0,str(Path(KIT)/'templates/operative'))
-            from evidence_packet import contact_receipt
-            contact_receipt(Path(E),TAG)
         for kind in ('provenance','facts','description','audio','narration','shots','geometry'):
             report=Path(E)/'gates'/f'{TAG}_{kind}.json'
             if report.is_file():

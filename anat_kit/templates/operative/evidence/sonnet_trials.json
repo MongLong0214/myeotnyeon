@@ -89,8 +89,9 @@
       "case": "crown_lengthening",
       "started": 1795402235.9494212,
       "drafts": [],
-      "status": "preflight draft1",
-      "elapsed_seconds": 11.04
+      "status": "awaiting comparator draft1",
+      "elapsed_seconds": 3087.8,
+      "author_sha256": "a1088b3f7e8992e72f4c0e767e57dc3fb433e2a3a55af1557b27112962dc0df0"
     }
   },
   "simple_extraction": {
@@ -183,8 +184,9 @@
       "case": "simple_extraction",
       "started": 1795402242.632535,
       "drafts": [],
-      "status": "preflight draft1",
-      "elapsed_seconds": 15.26
+      "status": "awaiting comparator draft1",
+      "elapsed_seconds": 3081.08,
+      "author_sha256": "856cfb852c7ff8099fc0b91c103e2d4e0b9e78d1153ad26a22e52945947afa0d"
     }
   }
 }
