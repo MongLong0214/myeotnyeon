@@ -596,6 +596,8 @@ def build(root,edition,cortical_window=False,finish_surfaces=False,section_detai
         if shot in preflight_frames:
             shots.load(shot,count,'render',sorted(preflight_frames.pop(shot)))
         still='secured_knot' if secured_knot and shot=='suture' and start==80 else shot
+        if shot=='tie_stitch' and start>0:
+            still='trim_tied_suture'
         if visible_pull and shot=='suture' and start in (36,42):
             still='suture_traction'
         if still=='secured_knot' and any(max(r['posterior_opening_weights'])>.016 for r in rows[start:end]):
