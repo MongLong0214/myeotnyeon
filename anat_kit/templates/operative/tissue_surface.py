@@ -6,11 +6,8 @@ from pathlib import Path
 
 import bpy
 
-options=json.loads(Path(sys.argv[sys.argv.index('--')+1]).read_text())
 
-
-def texture(scene,*unused):
-    bpy.app.handlers.render_pre.remove(texture)
+def texture():
     profiles=[('Hydrated enamel',.30,.24,.018),('Attached mucosa • stipple and subepithelial vessels',.43,.16,.026)]
     for name,roughness,coat,relief in profiles:
         tree=bpy.data.materials[name].node_tree
@@ -39,7 +36,7 @@ def texture(scene,*unused):
     bpy.context.view_layer.update()
 
 
-if options['mode']=='render':
-    bpy.app.handlers.render_pre.append(texture)
-base='socket_view.py' if options.get('empty_socket') else 'scene.py'
-runpy.run_path(str(Path(__file__).with_name(base)),run_name='__main__')
+if __name__=='__main__':
+    options=json.loads(Path(sys.argv[sys.argv.index('--')+1]).read_text())
+    base='socket_view.py' if options.get('empty_socket') else 'scene.py'
+    runpy.run_path(str(Path(__file__).with_name(base)),run_name='__main__')

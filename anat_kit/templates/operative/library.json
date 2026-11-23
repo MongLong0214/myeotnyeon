@@ -40,7 +40,7 @@
       "title": "앞니 한 개의 단순 발치",
       "scope": "An erupted single upper incisor illustrated with conventional forceps in an adult simple extraction; visible movements only. No claim of a universally intact root, complication-free removal or a particular healing outcome.",
       "hook": "뿌리까지|한 번에",
-      "retest_edit": {"hook": "이 앞니는|뿌리째 나온다", "first_stage": "잡기"},
+      "retest_edit": {"hook": "이 앞니는|뿌리째 나온다", "first_stage": "잡기", "sfx": {"deliver_whole": [[211605, 0.43, 2.1, 0.34]]}},
       "hook_shot": "extraction_hook",
       "steps": [
         "grasp",
@@ -55,7 +55,21 @@
         "socket_payoff": {
           "empty_socket": true,
           "tissue_surface": true,
-          "socket_lining": true
+          "socket_lining": true,
+          "anterior_finish": true
+        },
+        "grasp": {
+          "anterior_finish": true
+        },
+        "luxate": {
+          "azimuth": 23,
+          "anterior_finish": true
+        },
+        "deliver_whole": {
+          "anterior_finish": true
+        },
+        "extraction_hook": {
+          "anterior_finish": true
         }
       }
     }
