@@ -191,6 +191,11 @@ def contact_receipt(folder,tag):
             shots[-1]['maximum_bur_gap_to_visible_cortex_mm']=max(visible_bur)
         if 'molar_surfaces' in geometry:
             shots[-1]['molar_surfaces']=geometry['molar_surfaces']
+        if 'section_coolant' in geometry:
+            spray=geometry['section_coolant']
+            shots[-1]['section_coolant']=dict(port=spray['port'],droplets=spray['droplets'],
+                largest_radius_mm=spray['largest_radius_mm'],diffuse_sheet_visible=spray['diffuse_sheet_visible'],
+                withdrawal_flow=spray['flow_per_pose'][-12:])
         if 'mucosal_continuity' in geometry:
             continuity=geometry['mucosal_continuity']['poses']
             shots[-1]['mucosal_continuity']=dict(surface=geometry['mucosal_continuity']['surface'],
@@ -202,6 +207,15 @@ def contact_receipt(folder,tag):
             shots[-1]['wound_margin']=geometry['wound_margin']
         if 'suture_trim' in geometry:
             shots[-1]['suture_trim']=geometry['suture_trim']
+        if 'suture_traction' in geometry:
+            pull=geometry['suture_traction']
+            samples=[r for r in pull['samples'] if r['pose'] in indices]
+            if len(samples)!=pull['source_range'][1]-pull['source_range'][0]:
+                raise ValueError('The continuous suture pull must be present in the edit')
+            shots[-1]['suture_traction']=dict(poses=len(samples),
+                maximum_attachment_error_mm=max(r['attachment_error_mm'] for r in samples),
+                wound_gap_mm=[r['wound_gap_mm'] for r in (samples[0],samples[-1])],
+                swage_to_bite_mm=[r['swage_to_bite_mm'] for r in (samples[0],samples[-1])])
         if 'withdrawal' in geometry:
             shots[-1]['needle_withdrawal']=geometry['withdrawal']
         if any('socket_surfaces' in row for row in rows):

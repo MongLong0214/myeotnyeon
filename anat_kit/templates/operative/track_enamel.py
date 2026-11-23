@@ -22,7 +22,8 @@ runpy.run_path(str(Path(__file__).with_name(spec['scene_base'])),run_name='__mai
 scene=bpy.context.scene
 objects=bpy.data.objects
 crown=objects['Retrieved crown' if spec['shot']=='specimen' else 'Crown']
-matched=spec['scene_base'] in ('tooth_continuity.py','cusp_view.py')
+section_view=spec['scene_base'] in ('cusp_view.py','section_spray.py')
+matched=spec['scene_base']=='tooth_continuity.py' or section_view
 if spec['shot']=='section' and (matched or spec['scene_base']=='section_channel.py'):
     crown=objects['ThirdMolar']
 count=spec['count']
@@ -108,7 +109,7 @@ def project(view,local):
 candidates=[]
 xs=(.43,.53,.33,.63,.73)
 ys=(.47,.54,.40,.61)
-if spec['scene_base']=='cusp_view.py':
+if section_view:
     xs=tuple(i/100 for i in range(15,77,3))
     ys=tuple(i/100 for i in range(34,64,3))
 for f in (count//2,count//4,3*count//4):
@@ -127,7 +128,7 @@ runs=[[] for _ in candidates]
 bur_samples=[]
 for f in range(count):
     view=pose(f)
-    if spec['scene_base']=='cusp_view.py':
+    if section_view:
         bur_samples.append(visible_bur(view))
     for i,local in enumerate(candidates):
         runs[i].append(project(view,local))
