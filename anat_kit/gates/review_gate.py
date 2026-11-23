@@ -319,6 +319,14 @@ def main():
                    'Apply these in place of the older requirements for a person opening and narration. '
                    'Check the clinically scoped captions and the visible instrument contact. '
                    'Report source, playback and provenance limits separately from the picture score.')
+        if MODEL == ASTRA and not STILLS and '--calibrate-shipped' not in args:
+            soundtrack = Path(MAT)/'soundtrack.mp3'
+            subprocess.run(['ffmpeg','-v','error','-y','-i',MP4,'-map','0:a:0','-vn','-ac','2',
+                            '-codec:a','libmp3lame','-q:a','2',str(soundtrack)],check=True)
+            prompt += ('\nThe complete stereo programme is in soundtrack.mp3. Inspect or listen '
+                       'with available audio tools. Match recorded cues against the motion strips and '
+                       'the cue frame ledger in audio_checks.json. Distinguish direct listening from '
+                       'signal measurements. The terminal human phone check is a separate approval.')
         for name in ('LICENCE_AUDIT.md', 'SOURCES_AUDIO.md'):
             src = Path(E) / name
             if src.is_file():
@@ -378,6 +386,8 @@ def main():
             res['stage']='movie'
             res['pass']=(res['final']>=cfg['pass_final'] and res['raw_overall']>=cfg['pass_final'] and not res['p0'] and not blocking
                          and res['area_composite']>=cfg.get('min_area_composite',1))
+            if MODEL == ASTRA:
+                res['pass'] = res['pass'] and all(r['pass'] for r in ok)
 
     else:
         res['pass'] = False

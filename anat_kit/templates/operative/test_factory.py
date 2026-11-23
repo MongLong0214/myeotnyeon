@@ -11,6 +11,20 @@ from quality import verified_reference
 
 
 class OperativeRegression(unittest.TestCase):
+    def test_interrupted_geometry_does_not_replace_a_completed_audit(self):
+        from certify import audited_range
+        with tempfile.TemporaryDirectory() as directory:
+            folder=Path(directory)
+            (folder/'geometry.json').write_text(json.dumps({'frames':[{'f':0},{'f':1}]}))
+            log=folder/'audit.log'
+            log.write_text('Read blend: archive.blend\n')
+            self.assertFalse(audited_range(folder,2))
+            log.write_text('Read blend: archive.blend\nBlender quit\n')
+            self.assertTrue(audited_range(folder,2))
+            self.assertFalse(audited_range(folder,3))
+            log.write_text('Read blend: archive.blend\nTraceback (most recent call last):\nBlender quit\n')
+            self.assertFalse(audited_range(folder,2))
+
     def test_mux_keeps_the_final_audio_sample_on_the_picture_clock(self):
         import subprocess
         from types import SimpleNamespace
@@ -75,6 +89,30 @@ class OperativeRegression(unittest.TestCase):
             movie.write_bytes(b'cut B')
             with self.assertRaises(ValueError):
                 verified_reference(movie,path)
+
+
+    def test_legacy_review_and_uncorroborated_ct_cannot_certify_surgery(self):
+        import hashlib
+        from astra_reviewer import MODEL
+        from recipe import save, digest
+        from quality import surgery_reference
+        with tempfile.TemporaryDirectory() as d:
+            folder=Path(d)
+            movie=folder/'surgery.mp4'
+            movie.write_bytes(b'qualified test cut')
+            verdict=dict(_model='fable',stage='movie',runs=[{}],final=9.5,p0=[],
+                         _md5=hashlib.md5(movie.read_bytes()).hexdigest(),**{'pass':True})
+            audit=folder/'audit.json'
+            save(audit,verdict)
+            self.assertFalse(verified_reference(movie,audit)['certified'])
+            save(audit,dict(verdict,_model=MODEL))
+            self.assertFalse(surgery_reference(movie,audit)['certified'])
+            proof=folder/'gates/surgery_provenance.json'
+            ct={'mesh_sha256':LIB['ct_mandible']['mesh_sha256'],'visible_frames':LIB['surgery_jaw_location']['frames']}
+            save(proof,dict(movie_sha256=digest(movie),ct_mandible=ct))
+            self.assertTrue(surgery_reference(movie,audit)['certified'])
+            save(proof,dict(movie_sha256='another cut',ct_mandible=ct))
+            self.assertFalse(surgery_reference(movie,audit)['certified'])
 
 
 if __name__=='__main__':

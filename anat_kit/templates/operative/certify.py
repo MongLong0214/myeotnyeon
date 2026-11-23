@@ -7,14 +7,15 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 from PIL import Image
-from recipe import HERE, KIT, LIB, RECORDINGS, SCENE, WISDOM, assets, digest, read, save
+from recipe import DB, HERE, KIT, LIB, RECORDINGS, SCENE, WISDOM, assets, digest, read, save
 from compose import assemble, compose_frame, mix_audio
 from render import intact
 from trial import audit_once
-from quality import playback, reference, verified_reference
+from quality import playback, reference, surgery_reference
 
 # Native plate numbering starts at one; each selected pose occupies one output frame.
 CUT = {name:(item['source_start'],item['frames'],item['camera'],item['caption'],item['stage'],item['sfx'])
@@ -22,17 +23,37 @@ CUT = {name:(item['source_start'],item['frames'],item['camera'],item['caption'],
 STAGES=['마취','절개','골 삭제','분할','발치','세척','봉합']
 
 
+def audited_range(folder,count):
+    try:
+        rows=read(folder/'geometry.json')['frames']
+        if [row['f'] for row in rows]!=list(range(count)):
+            return False
+        # Earlier cache editions wrote preliminary geometry before their last
+        # check. Their completed Blender log distinguishes a finished range.
+        log=(folder/'audit.log').read_text(errors='replace')
+        last=log.rsplit('Starting registered geometry audit',1)[-1].rsplit('Read blend:',1)[-1]
+        return last.rstrip().endswith('Blender quit') and 'Traceback' not in last
+    except (OSError,ValueError,KeyError,TypeError):
+        return False
+
+
 class ArchiveShots:
     size=(360,640)
 
-    def __init__(self,root,cortical_window=False,finish_surfaces=False):
+    def __init__(self,root,cortical_window=False,finish_surfaces=False,section_detail=False,ct_jaw=False):
         self.root=root
         self.cortical_window=cortical_window
         self.finish_surfaces=finish_surfaces
+        self.section_detail=section_detail
         self.cut=CUT.copy()
+        if ct_jaw:
+            from prepare_mandible import ensure_registered
+            ensure_registered(root.parent/'assets',DB/'obj/isa_BP3D_4.0_obj_99/FJ3289.obj')
         if cortical_window:
             ordered={}
             for shot,item in LIB['surgery_ranges'].items():
+                if ct_jaw and shot=='inject':
+                    ordered['locate_jaw']=LIB['surgery_jaw_location']
                 if shot=='deliver_root':
                     ordered.update(LIB['surgery_root_insertions'])
                 ordered[shot]=item|item.get('window_edit',{})
@@ -87,18 +108,29 @@ class ArchiveShots:
                                              'divide_roots','deliver_first_root','deliver_root','irrigate','specimen','suture'):
             script=HERE/'finish_surfaces.py'
             identity.extend((digest(script),digest(HERE/'alveolar_support.py')))
+        if self.section_detail:
+            script=HERE/'section_detail.py'
+            identity.extend((digest(script),digest(HERE/'gingival_collar.py')))
+            if shot in ('fracture','drill'):
+                script=HERE/'shot_camera.py'
+                identity.append(digest(script))
+        if shot=='locate_jaw':
+            script=HERE/'ct_location.py'
+            identity=[shot,self.cut[shot][:3],self.inputs,digest(script),LIB['ct_mandible']]
         key=hashlib.sha256(json.dumps(identity,sort_keys=True).encode()).hexdigest()
         out=self.root/key
         out.mkdir(exist_ok=True)
         geometry=out/'geometry.json'
-        if mode=='audit' and geometry.is_file() and len(read(geometry)['frames'])==count:
+        if mode=='audit' and audited_range(out,count):
             return out,0
         if mode=='render' and all(intact(out/f'{f:04}.png') for f in frames):
             return out,0
-        with (self.root/'blender.lock').open('a') as lock:
+        # The dedicated CT scene uses one CPU thread. Other ranges share Metal.
+        cache_lock=out/'range.lock' if shot=='locate_jaw' else self.root/'blender.lock'
+        with cache_lock.open('a') as lock:
             fcntl.flock(lock,fcntl.LOCK_EX)
             if mode=='audit':
-                missing=[] if geometry.exists() else list(range(count))
+                missing=[] if audited_range(out,count) else list(range(count))
             else:
                 missing=[]
                 rows=read(geometry)['frames']
@@ -113,22 +145,47 @@ class ArchiveShots:
                     else:
                         missing.append(f)
             if missing:
-                spec=out/(mode+'.json')
                 source_shot='deliver_root' if shot in LIB['surgery_root_insertions'] else shot
-                save(spec,dict(shot=source_shot,catalog_shot=shot,start=start,out=str(out),audit=str(self.audit),
-                               camera='Macro '+camera,frames=missing,mode=mode))
-                with (out/(mode+'.log')).open('a') as log:
-                    subprocess.run([KIT/'blender/launch.py',
-                    '-b','--factory-startup',SCENE,'-t','4','--python-exit-code','1','-P',script,'--',spec],
-                    stdout=log,stderr=subprocess.STDOUT,check=True)
+                spec=dict(shot=source_shot,catalog_shot=shot,start=start,out=str(out),audit=str(self.audit),
+                          camera='Macro '+camera,frames=missing,mode=mode)
+                save(out/(mode+'.json'),spec)
+                with tempfile.TemporaryDirectory(dir=out) as temp:
+                    destination=Path(temp) if mode=='audit' else out
+                    config=destination/(mode+'.json')
+                    if mode=='audit':
+                        save(config,dict(spec,out=str(destination)))
+                    with (out/(mode+'.log')).open('a') as log:
+                        if mode=='audit':
+                            print('Starting registered geometry audit',file=log,flush=True)
+                        launcher=[KIT/'blender/launch.py']
+                        threads='4'
+                        if shot=='locate_jaw':
+                            binary=os.environ.get('BLENDER','/Applications/Blender.app/Contents/MacOS/Blender')
+                            launcher=['/usr/bin/nice','-n','15',binary]
+                            threads='1'
+                        source_scene=[] if shot=='locate_jaw' else [SCENE]
+                        subprocess.run([*launcher,'-b','--factory-startup',*source_scene,'-t',threads,
+                                        '--python-exit-code','1','-P',script,'--',config],
+                                       stdout=log,stderr=subprocess.STDOUT,check=True)
+                    if mode=='audit':
+                        completed=destination/'geometry.json'
+                        if [r['f'] for r in read(completed)['frames']]!=list(range(count)):
+                            raise ValueError('Incomplete archived geometry for '+shot)
+                        if shot=='locate_jaw':
+                            preview=destination/'0019.png'
+                            if not intact(preview):
+                                raise ValueError('Missing CT preflight still')
+                            preview.replace(out/preview.name)
+                        completed.replace(geometry)
             return out,len(missing)
 
 
-def build(root,edition,cortical_window=False,finish_surfaces=False):
+def build(root,edition,cortical_window=False,finish_surfaces=False,section_detail=False,stills_only=False,ct_jaw=False):
     folder=root/edition
     gates=folder/'gates'
     gates.mkdir(parents=True,exist_ok=True)
-    shots=ArchiveShots(root/'cache',cortical_window or finish_surfaces,finish_surfaces)
+    shots=ArchiveShots(root/'cache',cortical_window or finish_surfaces or section_detail or ct_jaw,
+                       finish_surfaces or section_detail,section_detail,ct_jaw)
     assets('crown_lengthening')
     specs={k:dict(frames=v[1],sfx=v[-1]) for k,v in shots.cut.items()}
     for v in specs.values():
@@ -156,9 +213,13 @@ def build(root,edition,cortical_window=False,finish_surfaces=False):
         shots.load(shot,count,'render',[f])
         compose_frame(path,f,count,caption,stage,rows[f]['leader'],{}).save(gates/(shot+'.jpg'))
         plan.append((shot,start,end,caption,stage,count,path,rows))
-    save(gates/'preflight.json',dict(tag='surgery',errors=errors,pass_stills=not errors))
+    preflight=dict(tag='surgery',errors=errors,pass_stills=not errors,
+                   frames=sum(end-start for _,start,end,*_ in plan))
+    save(gates/'preflight.json',preflight)
     if errors:
         raise ValueError(f'{len(errors)} repaired poses failed penetration; see preflight')
+    if stills_only:
+        return preflight
     audio=folder/'mix.wav'
     save(folder/'audio.json',mix_audio(audio,segments,specs))
     movie=assemble(folder,'surgery',plan,shots,{'_audio':{'phase_lock':True}},audio)
@@ -175,6 +236,11 @@ def build(root,edition,cortical_window=False,finish_surfaces=False):
              'and Coral Gravel (Poly Haven CC0), Metal 032 (ambientCG CC0), gingival texture by Mohamed Hamze '
              '(public domain), clot material by Paco Salas (Blendkit Royalty Free), Black Han Sans and Pretendard (OFL). '
              'Freesound CC0 recordings and Earshot score. Original 3D-COSI instrument adaptations as credited below.\n')
+    if ct_jaw:
+        credits+=('Mandibles segmented from CT, Amir Abdi (2019), Mendeley Data v2, CC BY 4.0. '
+                  'https://doi.org/10.17632/vb9ggffgdp.2 . Smoothed and registered to the DBCLS atlas, '
+                  'shown in isolation with a marker on the posterior mandibular cortex. Direct DBCLS dental and authored operative tissues '
+                  'remain visible in the following soft-tissue shots.\n')
     references=('Instrument scans by Gijs Luijten and colleagues, 3D-COSI v1.1. '
                 'Changes made by us include simplifying the Willinger raspatory and small Langenbeck retractor, '
                 'registering the working ends, applying a steel finish, and animation. '
@@ -191,27 +257,36 @@ def build(root,edition,cortical_window=False,finish_surfaces=False):
     (folder/'SOURCES_AUDIO.md').write_text('\n'.join(str(LIB['audio'][str(i)]) for i in sorted({
         i for step in specs.values() for i,*_ in step['sfx']}))+'\nContinuous Earshot D minor score.\n')
     save(folder/'assets.json',dict(movie=movie.name,movie_sha256=digest(movie),
-         archive_inputs=shots.inputs,derivations=credits,
+         archive_inputs=shots.inputs,derivations=credits,ct_mandible=LIB['ct_mandible'] if ct_jaw else None,
          excluded_geometry=read(plan[0][-2]/'geometry.json')['excluded'],
          cortical_cover=('Original shell fitted continuously to the registered socket, removed in eight '
-                         'overlapping bands behind the audited bur sweep' if cortical_window else
+                         'overlapping bands behind the audited bur sweep' if cortical_window or ct_jaw else
                          'Original cortical underside extended to the registered socket'),
          proof=[dict(shot=r[0],geometry=str(r[-2]/'geometry.json')) for r in plan]))
     audit_once(folder,'surgery')
-    return verified_reference(movie,gates/'surgery_review_fable.json')
+    return surgery_reference(movie,gates/'surgery_review_astra.json')
 
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--work',type=Path,default=Path('.astra-work/operative'))
-    parser.add_argument('--edition',default='surgery_repair1')
+    parser.add_argument('--edition',default='surgery_ct_registered')
+    parser.add_argument('--ct-jaw',action='store_true',help='Include the registered G21 mandibular cutaway')
     parser.add_argument('--cortical-window',action='store_true',
                         help='Use the socket-fitted, progressively milled cortex and reframed delivery')
     parser.add_argument('--finish-surfaces',action='store_true',
                         help='Also match root materials, settle the tied wound and hold the clear specimen tray')
+    parser.add_argument('--section-detail',action='store_true',
+                        help='Also track the opening tools, separate cut-face shading and reseat the upper specimen')
+    parser.add_argument('--stills-only',action='store_true',help='Stop after every range passes its still and geometry checks')
     args=parser.parse_args()
     root=args.work.resolve()
-    result=build(root,args.edition,args.cortical_window or args.finish_surfaces,args.finish_surfaces)
+    result=build(root,args.edition,args.cortical_window or args.finish_surfaces or args.section_detail,
+                 args.finish_surfaces or args.section_detail,args.section_detail,args.stills_only,
+                 args.ct_jaw or args.edition=='surgery_ct_registered')
+    if args.stills_only:
+        print(result)
+        sys.exit(0)
     save(root/args.edition/'reference.json',result)
     current=reference(root)
     if (result['certified'],result['score'])>(current['certified'],current['score']):

@@ -1,12 +1,12 @@
 {
   "episode": "anat_rootcanal",
   "status": "candidate",
-  "movie": "rootcanal_draft1.mp4",
+  "movie": "rootcanal_final.mp4",
   "fps": 30,
   "frames": 930,
   "size": [
-    540,
-    960
+    1080,
+    1920
   ],
   "contact": {
     "frames": 930,
@@ -14,13 +14,13 @@
     "limit_mm": 0.2
   },
   "inputs": {
-    "rootcanal_draft1.mp4": "182506f0e792cc9726e0339dc18ad2219ef5e6f630adc3e231fabad6821e2e1a",
+    "rootcanal_final.mp4": "803572c08ec99158b21f0fe195a07dc5d98536b88fbe1b225297eddf5c5f1a1b",
     "episode.json": "3026d47f8190d2ccfa73245e56eb12ae721330b394fbdb9473d3f03e84e288a0",
     "rootcanal.blend": "acab9c25bb782f5a0932feffc705963dbc34a40c72ed7ce8651500b74cb52e09",
     "penetration_report.json": "f92380bc173bcbfb17d3427c53b68f69a6afc438e55dbf0823b00fba95657aff",
     "ASSETS.md": "06bf06422064ddd0bcd2e3b41094c663ff744f2fccaeec9b379193bee7df40ef",
     "SOURCES.md": "2ac574cfdef878121bf28d5ea92a49b39cdf050facd07e5ed914ee09e143ba98",
-    "audio.py": "f053f747b350f5665eb8849390a68642de7e890ab43d3a35e612d06d821fe5bb"
+    "audio.py": "f15db6c4840f6356e9bff31af9de98b4922d60d27fce5cb65942ddbf28521f2e"
   },
   "steps": {
     "access_canal": {
@@ -232,5 +232,13 @@
         }
       ]
     }
+  },
+  "playback": {
+    "unique_frames": 930,
+    "black_frames": [],
+    "freezes_500ms": 0,
+    "loop_mean_rgb_delta": 0.6512962962962963,
+    "lufs_i": -14.01,
+    "true_peak_dbtp": -2.38
   }
 }

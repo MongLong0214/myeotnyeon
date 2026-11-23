@@ -12,7 +12,15 @@
         "incise",
         "expose_crown",
         "margin_payoff"
-      ]
+      ],
+      "retest_defaults": {
+        "_audio": {
+          "phase_lock": true
+        },
+        "margin_payoff": {
+          "compare_margin": true
+        }
+      }
     },
     "simple_extraction": {
       "title": "앞니 한 개의 단순 발치",
@@ -24,7 +32,15 @@
         "luxate",
         "deliver_whole",
         "socket_payoff"
-      ]
+      ],
+      "retest_defaults": {
+        "_audio": {
+          "phase_lock": true
+        },
+        "socket_payoff": {
+          "empty_socket": true
+        }
+      }
     }
   },
   "steps": {
@@ -446,7 +462,20 @@
       },
       "finish_edit": {
         "frames": 91,
-        "sfx": [[728347, 0.01, 0.34, 3.0], [680616, 0.22, 4.3, 1.45]]
+        "sfx": [
+          [
+            728347,
+            0.01,
+            0.34,
+            3.0
+          ],
+          [
+            680616,
+            0.22,
+            4.3,
+            1.45
+          ]
+        ]
       }
     },
     "suction": {
@@ -481,7 +510,14 @@
       "finish_edit": {
         "source_start": 342,
         "frames": 30,
-        "sfx": [[707321, 0, 3.39, 1.0]]
+        "sfx": [
+          [
+            707321,
+            0,
+            3.39,
+            1.0
+          ]
+        ]
       }
     },
     "section": {
@@ -729,5 +765,32 @@
   "archive_instrument_contacts": {
     "path": "astra_surgery/draft5/contact_checks.json",
     "sha256": "07ffcab4622593f77133f85c93418e72249ca55ffb77208ae8412ee0011b90ae"
+  },
+  "ct_mandible": {
+    "catalog": "Round 2 G21, lower jaw companion to TOP20 G27 (dentition)",
+    "title": "Mandibles segmented from CT",
+    "author": "Amir Abdi",
+    "doi": "10.17632/vb9ggffgdp.2",
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "source_url": "https://data.mendeley.com/public-files/datasets/vb9ggffgdp/files/be78f0ce-d386-4660-a074-fa8d918455f3/file_downloaded",
+    "source_sha256": "2760a714b935a93790da4d1f53810a9c80b7b9c167d1e1881d6e0fa20105ee40",
+    "registration_reference": "DBCLS FMA52748 / FJ3289",
+    "registration_reference_sha256": "c38102c34660e2b767a7b95a341380bf4a52c754c6235fcd322be5c7b8cb1745",
+    "mesh": "evidence/ct_mandible.npz",
+    "mesh_sha256": "0736e025ec975797f4ac5ace2623833220e05150139216b3440f4acf5df0ac2a",
+    "derivation": "Smoothed binary CT segmentation, extracted isosurface, uniform scale fitted to atlas width and rigid surface registration. Scale is illustrative.",
+    "registration_median_mm": 2.52,
+    "registration_p90_mm": 4.41
+  },
+  "surgery_jaw_location": {
+    "source_start": 73,
+    "frames": 39,
+    "camera": "CT orientation",
+    "caption": "수술 부위는|아래턱 뒤쪽",
+    "stage": 0,
+    "sfx": [],
+    "target": "cortical surface of the posterior mandible in the illustrated operative region",
+    "pmid": "33854724"
   }
 }
