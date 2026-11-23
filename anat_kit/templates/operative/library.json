@@ -823,5 +823,41 @@
     "sfx": [],
     "target": "cortical surface of the posterior mandible in the illustrated operative region",
     "pmid": "33854724"
+  },
+  "surgery_inserts": {
+    "canal_scan": {
+      "source_start": 1,
+      "frames": 36,
+      "camera": "Oblique CBCT",
+      "caption": "CT로 보는|뿌리 아래 턱관",
+      "stage": 0,
+      "sfx": [],
+      "target": "The segmented left mandibular canal below the lower left molars on selected oblique slices of DentVoxel case 0008.",
+      "pmid": "40030587",
+      "scope": "Separate clinical CBCT example. The acquisition depicts a mandibular canal and the lower molars in one patient."
+    },
+    "tie_stitch": {
+      "source_start": 854,
+      "frames": 85,
+      "camera": "closure",
+      "caption": "두 실끝으로|매듭을 짓는다",
+      "stage": 7,
+      "sfx": [
+        [
+          155913,
+          0.7976190476190477,
+          2.89,
+          0.13
+        ]
+      ],
+      "target": "First throw tightening between the two registered punctures, followed by trimming of the two free silk ends.",
+      "pmid": "33854724"
+    }
+  },
+  "clinical_cbct": {
+    "file": "evidence/dentvoxel_0008_posterior.npz",
+    "sha256": "b3093aba22881661126724e5b67974e340c2efa6ea21e3600ddd56bc63a115a2",
+    "doi": "10.6084/m9.figshare.31239889.v4",
+    "licence": "CC BY 4.0"
   }
 }

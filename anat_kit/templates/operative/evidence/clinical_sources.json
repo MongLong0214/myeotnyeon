@@ -26,5 +26,12 @@
     "location": "Abstract, patients and methods and results",
     "excerpt": "in this group extraction was done using conventional forceps",
     "scope": "The study included 200 adults, with 100 assigned to conventional forceps. Fractures also occurred. The short shows one upper incisor recovered intact."
+  },
+  "40030587": {
+    "source": "Bolelli et al., IEEE Transactions on Medical Imaging, 2025",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/40030587/",
+    "location": "Abstract, mandibular canal segmentation in cone-beam computed tomography",
+    "excerpt": "voxel-level annotations of the IAC available for 153 of them",
+    "scope": "The publication documents identifying the inferior alveolar canal on CBCT. The displayed image and mask are separately attributed to DentVoxel v4, case 0008."
   }
 }
