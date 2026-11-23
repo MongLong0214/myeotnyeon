@@ -65,7 +65,8 @@ def ensure_registered(cache, reference):
     path = Path(__file__).parent/RECORD['mesh']
     cache.mkdir(parents=True, exist_ok=True)
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.with_suffix('.lock').open('a') as lock:
+    key=hashlib.sha256(str(path.resolve()).encode()).hexdigest()
+    with (Path(tempfile.gettempdir())/('operative-mandible-'+key+'.lock')).open('a') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         if path.exists():
             if hashlib.sha256(path.read_bytes()).hexdigest() != RECORD['mesh_sha256']:
@@ -75,12 +76,13 @@ def ensure_registered(cache, reference):
         with tempfile.TemporaryDirectory(dir=path.parent) as scratch:
             scratch = Path(scratch)
             if not source.exists():
-                download = scratch/'download.npy'
-                with urllib.request.urlopen(RECORD['source_url'], timeout=90) as response, download.open('wb') as dest:
-                    shutil.copyfileobj(response,dest)
-                if hashlib.sha256(download.read_bytes()).hexdigest() != RECORD['source_sha256']:
-                    raise ValueError('Publisher download differs from the registered G21 file')
-                shutil.copyfile(download,source)
+                with tempfile.TemporaryDirectory(dir=cache) as staging:
+                    download=Path(staging)/'download.npy'
+                    with urllib.request.urlopen(RECORD['source_url'], timeout=90) as response, download.open('wb') as dest:
+                        shutil.copyfileobj(response,dest)
+                    if hashlib.sha256(download.read_bytes()).hexdigest() != RECORD['source_sha256']:
+                        raise ValueError('Publisher download differs from the registered G21 file')
+                    download.replace(source)
             result = scratch/'ct_mandible.npz'
             try:
                 prepare(source,reference,result)
