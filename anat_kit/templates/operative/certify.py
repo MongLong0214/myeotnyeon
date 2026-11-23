@@ -83,10 +83,10 @@ class ArchiveShots:
             if shot in ('reflect','drill','suction'):
                 script=HERE/'cortical_window.py'
                 identity.append(digest(script))
-        if self.finish_surfaces and shot in ('fracture','section','separate','elevate','divide_roots',
-                                             'deliver_first_root','deliver_root','specimen','suture'):
+        if self.finish_surfaces and shot in ('fracture','reflect','drill','suction','section','separate','elevate',
+                                             'divide_roots','deliver_first_root','deliver_root','irrigate','specimen','suture'):
             script=HERE/'finish_surfaces.py'
-            identity.append(digest(script))
+            identity.extend((digest(script),digest(HERE/'alveolar_support.py')))
         key=hashlib.sha256(json.dumps(identity,sort_keys=True).encode()).hexdigest()
         out=self.root/key
         out.mkdir(exist_ok=True)
@@ -190,7 +190,8 @@ def build(root,edition,cortical_window=False,finish_surfaces=False):
     shutil.copyfile(WISDOM/'LICENCE_AUDIT.md',folder/'LICENCE_AUDIT.md')
     (folder/'SOURCES_AUDIO.md').write_text('\n'.join(str(LIB['audio'][str(i)]) for i in sorted({
         i for step in specs.values() for i,*_ in step['sfx']}))+'\nContinuous Earshot D minor score.\n')
-    save(folder/'assets.json',dict(source_digests=shots.inputs,derivations=credits,
+    save(folder/'assets.json',dict(movie=movie.name,movie_sha256=digest(movie),
+         archive_inputs=shots.inputs,derivations=credits,
          excluded_geometry=read(plan[0][-2]/'geometry.json')['excluded'],
          cortical_cover=('Original shell fitted continuously to the registered socket, removed in eight '
                          'overlapping bands behind the audited bur sweep' if cortical_window else
@@ -212,6 +213,7 @@ if __name__=='__main__':
     root=args.work.resolve()
     result=build(root,args.edition,args.cortical_window or args.finish_surfaces,args.finish_surfaces)
     save(root/args.edition/'reference.json',result)
-    if result['certified'] or result['score']>reference(root)['score']:
+    current=reference(root)
+    if (result['certified'],result['score'])>(current['certified'],current['score']):
         save(root/'comparison_reference.json',result)
     print(result)
