@@ -143,6 +143,12 @@ def copy_review_sources(folder, tag, packet):
     if credits.get('dentin_photograph'):
         photo,image=stage_dentin(folder.parent/'assets')
         sources[image]=photo['sha256']
+        receipts=read(folder/'gates'/(tag+'_geometry.json'))['shots']
+        native={p['shot']:Path(p['geometry']).parent for p in credits['proof']}
+        for shot in receipts:
+            if 'modelled_nerve' in shot:
+                measured=shot['modelled_nerve']
+                sources[native[shot['shot']]/measured['source_file']]=measured['sha256']
     target=packet/'source_inputs'
     target.mkdir(exist_ok=True)
     manifest={}
@@ -200,6 +206,26 @@ def contact_receipt(folder,tag):
                      maximum_forceps_tooth_gap_mm=max(jaws,default=None),
                      visible_enamel_leader_poses=sum(row['leader'] is not None for row in rows),
                      geometry_sha256=digest(path)))
+        if assets.get('dentin_photograph') and shot in ('drill','suction','section','divide_roots'):
+            from canal_clearance import receipt_for
+            proof,measured=receipt_for(path,shot)
+            archived=read(Path(audit['audit']))['frames']
+            if len(measured['rows'])!=len(all_rows):
+                raise ValueError('Incomplete nerve measurement in '+shot)
+            selected=[measured['rows'][i] for i in indices]
+            for i,r in zip(indices,selected,strict=True):
+                if r['pose']!=i or r['source_frame']!=archived[all_rows[i]['original']-1]['source_frame']:
+                    raise ValueError('Nerve measurement differs from the rendered pose')
+            summary=dict(scope='Illustrated anatomy in the native scene. The authored inferior alveolar nerve follows the modelled canal.',
+                reference=measured['nerve_object'],parts=measured['part_names'],poses=len(selected),
+                source_file=proof.name,sha256=digest(proof),
+                method='Bounds on the closest distance between evaluated triangle surfaces, in millimetres. The full file records each part and pose.')
+            for key in ('tools','cut_surfaces'):
+                bounds=[interval for row in selected for interval in row[key].values()]
+                if bounds:
+                    summary[key]=dict(poses=sum(bool(row[key]) for row in selected),
+                                      minimum_separation_mm=[min(b[j] for b in bounds) for j in (0,1)])
+            shots[-1]['modelled_nerve']=summary
         if path in keeps:
             shots[-1]['source_pose_ranges']=ranges
         if 'excised_tissue' in geometry:
