@@ -43,12 +43,47 @@ def new_field(mesh,name,values):
     field.data.foreach_set('value',np.ascontiguousarray(values,dtype='f4'))
 
 
+def epineurium(mesh,world,material,shader):
+    # Follow the native longitudinal axis. A smoothly varying circumferential
+    # texture breaks the uninterrupted stripe on the cylindrical source mesh.
+    fit = json.loads((HERE/'evidence/mandibular_section_fit.json').read_text())
+    stations = np.asarray(fit['native_canal_stations_mm'])
+    y = world[:,1]
+    cx,cz = (np.interp(y,stations[:,0],stations[:,i]) for i in (1,2))
+    relative = world[:,[0,2]]-np.column_stack((cx,cz))
+    scale = np.maximum(np.linalg.norm(relative,axis=1),.01)
+    coordinates = np.column_stack((relative[:,0]/scale*2.,y*.38,relative[:,1]/scale*2.))
+    field = mesh.attributes.new('Nerve sheath coordinates','FLOAT_VECTOR','POINT')
+    field.data.foreach_set('vector',coordinates.astype('f4').ravel())
+    node,link = material.node_tree.nodes.new,material.node_tree.links.new
+    uv = node('ShaderNodeAttribute')
+    uv.attribute_name = field.name
+    fibres = node('ShaderNodeTexNoise')
+    fibres.inputs['Scale'].default_value = 2.3
+    fibres.inputs['Detail'].default_value = 2.1
+    link(uv.outputs['Vector'],fibres.inputs['Vector'])
+    tint = node('ShaderNodeValToRGB')
+    tint.color_ramp.elements[0].color = (.38,.22,.10,1)
+    tint.color_ramp.elements[1].color = (.77,.59,.33,1)
+    link(fibres.outputs['Fac'],tint.inputs[0])
+    link(tint.outputs[0],shader.inputs['Base Color'])
+    gloss = node('ShaderNodeMapRange')
+    gloss.inputs['To Min'].default_value,gloss.inputs['To Max'].default_value = .55,.81
+    link(fibres.outputs['Fac'],gloss.inputs[0])
+    link(gloss.outputs[0],shader.inputs['Roughness'])
+    bump = node('ShaderNodeBump')
+    bump.inputs['Strength'].default_value,bump.inputs['Distance'].default_value = .28,.000055
+    link(fibres.outputs['Fac'],bump.inputs['Height'])
+    link(bump.outputs[0],shader.inputs['Normal'])
+    shader.inputs['Specular IOR Level'].default_value = .23
+
+
 def native_actors(scene,archive):
     graph = bpy.context.evaluated_depsgraph_get()
     enamel,shader = material('Enamel to cervical cementum',(.51,.46,.32),.32,.19)
     field_color(enamel,shader,'Distance from cervical margin',
                [(0,(.33,.22,.116)),(.42,(.45,.334,.20)),(.61,(.54,.48,.352)),(1,(.71,.70,.63))])
-    neural,shader = material('Inferior alveolar nerve',(.57,.292,.054),.45,.12)
+    neural,shader = material('Inferior alveolar nerve',(.57,.39,.19),.67,.035)
     shader.inputs['Subsurface Weight'].default_value = .08
     shader.inputs['Subsurface Scale'].default_value = .00028
     for name in ('ThirdMolar','Lower second molar tooth.l','Lower first molar tooth.l','Nerve2'):
@@ -63,6 +98,7 @@ def native_actors(scene,archive):
         world = 1000*(data.reshape(-1,3)@mx[:3,:3].T+mx[:3,3])
         m.materials.clear()
         if name=='Nerve2':
+            epineurium(m,world,neural,shader)
             m.materials.append(neural)
             nerve,vertices = ob,world
         else:
@@ -175,6 +211,7 @@ def main():
         receipt = dict(native_nerve_sha256=fingerprint,source_frame=471,visible_native_nerve_poses=len(rows),
                        section_asset_sha256=cfg['section_sha256'],jacobian_range=section['jacobian_range'].tolist(),
                        clinical_source='DentVoxel v4 case 0008. Label 2 and raw CBCT attenuation, adapted to the operative anatomy.',
+                       max_outline_adjustment_mm=float(section['max_outline_adjustment_mm']),
                        dot_surface_probes_per_pose=5)
         (output/'geometry.json').write_text(json.dumps(dict(frames=rows,excluded=EXCLUDED,nerve_section=receipt),ensure_ascii=False))
 

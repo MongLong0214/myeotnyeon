@@ -19,6 +19,8 @@ scene,objects=bpy.context.scene,bpy.data.objects
 source=json.loads(Path(spec['audit']).read_text())['frames']
 clocks=[r['source_frame'] for r in source[spec['start']-1:spec['start']-1+119]]
 end=73
+release_pose = 35
+receive_pose = 48 if spec.get('unhurried_regrasp') else 42
 camera=objects[spec['camera']]
 pivot=objects['Suture needle pivot']
 needle=objects['3/8-circle stainless suture needle']
@@ -127,12 +129,12 @@ def roll_and_regrasp(tensions):
             if f<36:
                 angle=start+(-9-start)*(f-27)/9
             else:
-                angle=-9+174*eased((f-42)/16)
+                angle=-9+174*eased((f-receive_pose)/(14 if spec.get('unhurried_regrasp') else 16))
             rotation=Quaternion((0,1,0),-math.radians(angle-start)) @ basis
             point=origin.lerp(centre,eased((f-27)/7))+tensions[f]*Vector((.011,.002,.017))
         rig_pose(pivot,point,rotation,frame)
         bpy.context.view_layer.update()
-        regrasp=eased((f-35)/7)
+        regrasp=eased((f-release_pose)/(receive_pose-release_pose))
         initial=needle.matrix_world @ tips[2].co
         emerged=needle.matrix_world @ tips[-3].co
         grip=initial.lerp(emerged,regrasp)+Vector((0,-.00012,.0052*math.sin(math.pi*regrasp)))
@@ -213,7 +215,7 @@ def audit_pass(strand,bindings,slots,originals):
             if tool in jaws:
                 _,cross=measure(surface,metal)
                 gaps.append(0. if cross else min(metal.tree.find_nearest(p)[3] for p in surface.points))
-        if (f<=35 or f>=42) and max(gaps)>.12:
+        if (f<=release_pose or f>=receive_pose) and max(gaps)>.12:
             raise ValueError(('Holder loses its purchase on the needle',f,gaps))
         clamp.append([round(g,5) for g in gaps])
         if f>=58:
@@ -237,10 +239,10 @@ def audit_pass(strand,bindings,slots,originals):
             raise ValueError(('Needle did not pass through both margins in order',part,hits))
     if max(crossings['tip']['buccal'])>=min(crossings['swage']['lingual']):
         raise ValueError('The swage must follow the point through the wound')
-    if (min(clamp[39])<1 or samples[-1]['wound_gap_mm']>=samples[0]['wound_gap_mm']*.45 or
+    if (min(clamp[round((release_pose+receive_pose)/2)])<1 or samples[-1]['wound_gap_mm']>=samples[0]['wound_gap_mm']*.45 or
             samples[-1]['swage_to_bite_mm']<samples[0]['swage_to_bite_mm']+5):
         raise ValueError('The visible regrasp and thread pull did not complete')
-    geometry.update(needle_bites=bites,swaged_pass=dict(crossings=crossings,jaw_gaps_mm=clamp),
+    geometry.update(needle_bites=bites,swaged_pass=dict(crossings=crossings,jaw_gaps_mm=clamp,release_pose=release_pose,receive_pose=receive_pose),
                     suture_traction=dict(source_range=[58,end],samples=samples))
     path.write_text(json.dumps(geometry,ensure_ascii=False))
 
