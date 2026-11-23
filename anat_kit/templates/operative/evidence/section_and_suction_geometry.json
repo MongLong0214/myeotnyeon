@@ -108,5 +108,92 @@
     "maximum_fluid_to_tissue_gap_mm": 0.0351,
     "maximum_penetration_mm": 0,
     "visible_bur_coolant": false
+  },
+  "exterior_change_across_split": {
+    "previous_movie_sha256": "0cbde293a2143c7d9b578462fb90f54d03473b9047d8f1e92563c17b8bb5124b",
+    "matched_movie_sha256": "86f94db6f1c6edf535d5dd9e7d9ad8940cbbc1aaea461897f46f86e0e22ca3b0",
+    "method": "Consecutive native render plates at identical source poses. The two boxes come from the previous independent Astra review. RGB changes are measured before captions and video encoding. A pixel is counted if any channel changes by more than 25 of 255 levels.",
+    "shots": {
+      "separate": {
+        "native_source_pair": [
+          15,
+          16
+        ],
+        "rubric_box_at_1080x1920": [
+          332,
+          540,
+          1078,
+          1210
+        ],
+        "mucosa": {
+          "plates": [
+            "c00aaf7079019ebdef874356af5e27e45806105d66a21f7f697e4ab687af0e43",
+            "147735a3eec03be709d88587aebf1d8b025c69a20a2e1828e552969da93c4e37"
+          ],
+          "roi_in_render": [
+            111,
+            180,
+            359,
+            403
+          ],
+          "mean_absolute_rgb8": 11.369,
+          "percent_pixels_change_above_25": 15.766
+        },
+        "matched": {
+          "plates": [
+            "854cbd1adf35fee861e85e5efa0c05ecdcba784587f336ed1a7638a172091204",
+            "6f8e8399e21240df2f63b6a6d14ea66a86abc5c2fba758d672bb33363047ddf4"
+          ],
+          "roi_in_render": [
+            111,
+            180,
+            359,
+            403
+          ],
+          "mean_absolute_rgb8": 3.82,
+          "percent_pixels_change_above_25": 2.564
+        }
+      },
+      "fracture": {
+        "native_source_pair": [
+          14,
+          15
+        ],
+        "rubric_box_at_1080x1920": [
+          200,
+          528,
+          1079,
+          1008
+        ],
+        "mucosa": {
+          "plates": [
+            "7427d5d53e9b62aa4d3e7c628dd6aef34e2d3fc74211b71797db6a6ea379f5c4",
+            "fe49ce4fa0288e823f75a9015adec8465cb72946b7f49c2fcb01fc90b06cdf4d"
+          ],
+          "roi_in_render": [
+            67,
+            176,
+            360,
+            336
+          ],
+          "mean_absolute_rgb8": 13.814,
+          "percent_pixels_change_above_25": 20.009
+        },
+        "matched": {
+          "plates": [
+            "2d8b3dea4ea00b6d48c6407397ee76a497e56ba9b7f5503846ee8b77efd1dccd",
+            "8d1dd629113b572697d3da38cc46060223785cfb9e23cf7c34bceb5d66c6a916"
+          ],
+          "roi_in_render": [
+            67,
+            176,
+            360,
+            336
+          ],
+          "mean_absolute_rgb8": 2.203,
+          "percent_pixels_change_above_25": 1.056
+        }
+      }
+    }
   }
 }
