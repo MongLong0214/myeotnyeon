@@ -64,10 +64,10 @@ Run `"$PY" "$ANAT_KIT/improve.py" install` to install this worktree’s LaunchAg
 
 ## Operative shorts
 
-Run from the repository root using the anatomy production Python environment (Pillow, NumPy, SciPy, PyYAML and SoundFile). The renderer uses the kit's nice-15 Blender launcher. FFmpeg, ffprobe and the authenticated Claude CLI must be on the path.
+Run from the repository root using the anatomy production Python environment (Pillow, NumPy, SciPy, PyYAML and SoundFile). The renderer uses the kit's nice-15 Blender launcher. FFmpeg, ffprobe and the authenticated Codex and Claude CLIs must be on the path.
 
 ```sh
-python anat_kit/templates/operative/certify.py --work .astra-work/operative --edition surgery_ct_registered --ct-jaw
+python anat_kit/templates/operative/certify.py --work .astra-work/operative --edition surgery_ct_detail --ct-jaw --socket-wash --tracked-closure --section-detail --wound-surfaces --trim-stitch --blend-cortex
 python anat_kit/templates/operative/trial.py crown_lengthening --work .astra-work/operative --retest
 python anat_kit/templates/operative/trial.py simple_extraction --work .astra-work/operative --retest
 ```

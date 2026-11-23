@@ -87,6 +87,7 @@ def compare(folder, tag, reference, ref_audit, segments, evidence):
             frames=int(info['nb_frames'])
             duration=frames/fps
             save(packet/'reference_audio.json',playback(source,frames,fps))
+        shutil.copyfile(source,packet/(name+'.mp4'))
         sheet(source,packet/(name+'.jpg'),duration)
         subprocess.run(['ffmpeg','-nostdin','-v','error','-y','-i',source,'-map','0:a:0','-vn',
                         '-codec:a','libmp3lame','-q:a','2',packet/(name+'_soundtrack.mp3')],check=True)
@@ -102,7 +103,7 @@ def compare(folder, tag, reference, ref_audit, segments, evidence):
     cursor=0
     for shot,start,end,*_ in segments[:-1]:
         f=cursor+(end-start)//2
-        subprocess.run(['ffmpeg','-v','error','-y','-ss',f'{f/30:.6f}','-i',movie,'-frames:v','1',
+        subprocess.run(['ffmpeg','-v','error','-y','-i',movie,'-vf',f"select='eq(n,{f})'",'-fps_mode','vfr','-frames:v','1',
                         packet/f'{shot}_f{f}.png'],check=True)
         cursor+=end-start
     for name,p in evidence.items():
@@ -125,7 +126,7 @@ def compare(folder, tag, reference, ref_audit, segments, evidence):
         'or before-after-unclear (the change in exposed crown cannot be compared) only when directly warranted. Name other defects specifically. '
         'Report visible comparative strengths as well as defects. The two decoded waveforms, peak, '
         'short-window RMS and seam measurements allow an objective audio comparison. Report limits for '
-        'properties that require listening. Both complete stereo soundtracks are supplied.\n'+str(segments)+'\nFiles: '+
+        'properties that require listening. Both complete programmes and stereo soundtracks are supplied. Inspect consecutive decoded frames for contact, cuts and loop continuity.\n'+str(segments)+'\nFiles: '+
         ', '.join(p.name for p in packet.iterdir()))
     axes = inspect_packet(packet,prompt,schema)
     models,cost = [ASTRA],None

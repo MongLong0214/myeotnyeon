@@ -1,0 +1,196 @@
+"""Fit simulated marginal bleeding to the flap, and close the exposed socket floor."""
+import json
+import math
+import random
+import runpy
+import sys
+from pathlib import Path
+
+import bpy
+from mathutils import Vector, geometry
+
+scene = bpy.context.scene
+objects = bpy.data.objects
+
+
+def fit_film(film, target):
+    group = bpy.data.node_groups.new(film.name + ' on mucosa', 'GeometryNodeTree')
+    for side in ('INPUT', 'OUTPUT'):
+        group.interface.new_socket(name='Geometry', in_out=side, socket_type='NodeSocketGeometry')
+    node = group.nodes.new
+    link = group.links.new
+    surface = node('GeometryNodeObjectInfo')
+    surface.transform_space = 'RELATIVE'
+    surface.inputs['Object'].default_value = target
+    closest = node('GeometryNodeProximity')
+    link(surface.outputs['Geometry'], closest.inputs['Geometry'])
+    # Keep eleven percent of the simulated thickness normal to the animated lip.
+    mix = node('ShaderNodeMix')
+    mix.data_type = 'VECTOR'
+    mix.inputs[0].default_value = .11
+    link(closest.outputs['Position'], mix.inputs[4])
+    link(node('GeometryNodeInputPosition').outputs[0], mix.inputs[5])
+    move = node('GeometryNodeSetPosition')
+    link(node('NodeGroupInput').outputs[0], move.inputs['Geometry'])
+    link(mix.outputs[1], move.inputs['Position'])
+    link(move.outputs[0], node('NodeGroupOutput').inputs[0])
+    film.modifiers.new('Adhere blood film to wound', 'NODES').node_group = group
+
+
+def socket_floor(bed):
+    # Meet the actual undulating wall between its second and third rings.
+    points = bed.data.shape_keys.key_blocks['Continuous buccal wall under elevator purchase'].data
+    edge = []
+    for i in range(0, 128, 2):
+        angle = i * math.tau / 128
+        fraction = .32 + .18*math.sin(3*angle+.5) + .12*math.cos(2*angle) + .08*math.sin(7*angle)
+        edge.append(points[128+i].co.lerp(points[256+i].co, fraction)*1000)
+    centre = sum(edge, Vector()) / len(edge)
+    coords = [Vector((p.x, p.y)) for p in edge]
+    heights = [p.z-.14 for p in edge]
+    rng = random.Random(308)
+    for _ in range(520):
+        x, y = rng.uniform(-1, 1), rng.uniform(-1, 1)
+        radius = math.hypot(x, y)
+        if radius >= .99:
+            continue
+        index = (math.atan2(y, x) % math.tau) * len(edge) / math.tau
+        rim = edge[int(index)].lerp(edge[(int(index)+1) % len(edge)], index % 1)
+        p = centre.lerp(rim, radius)
+        height = centre.z-1 + .25*math.sin(3*p.x+1.7*p.y) + .1*math.cos(5.9*p.y-1.5*p.x)
+        heights.append(height + (rim.z-.12-height)*radius**3)
+        coords.append(Vector((p.x, p.y)))
+    boundary = [(i, (i+1) % len(edge)) for i in range(len(edge))]
+    xy, _, faces, indices, *_ = geometry.delaunay_2d_cdt(coords, boundary, [list(range(len(edge)))], 2, .00001)
+    vertices = [(p.x/1000, p.y/1000, heights[ids[0]]/1000) for p, ids in zip(xy, indices)]
+    mesh = bpy.data.meshes.new('Irregular posterior socket floor')
+    mesh.from_pydata(vertices, [], faces)
+    mesh.update()
+    floor = objects.new(mesh.name, mesh)
+    scene.collection.objects.link(floor)
+    floor.matrix_world = bed.matrix_world.copy()
+    for face in mesh.polygons:
+        face.use_smooth = True
+    material = bpy.data.materials.new('Vascular lining deep in socket')
+    material.use_nodes = True
+    tree = material.node_tree
+    node, link = tree.nodes.new, tree.links.new
+    grain = node('ShaderNodeTexNoise')
+    link(node('ShaderNodeTexCoord').outputs['Object'], grain.inputs['Vector'])
+    grain.inputs['Scale'].default_value = 2550
+    grain.inputs['Detail'].default_value = 4
+    tint = node('ShaderNodeValToRGB')
+    for e, (pos, col) in zip(tint.color_ramp.elements, ((.18, (.038,.003,.002,1)), (.84, (.34,.092,.041,1)))):
+        e.position, e.color = pos, col
+    tint.color_ramp.elements.new(.52).color = (.181,.03,.014,1)
+    link(grain.outputs[0], tint.inputs[0])
+    shader = tree.nodes['Principled BSDF']
+    link(tint.outputs[0], shader.inputs['Base Color'])
+    bump = node('ShaderNodeBump')
+    bump.inputs['Distance'].default_value = .0001
+    bump.inputs['Strength'].default_value = .25
+    link(grain.outputs[0], bump.inputs['Height'])
+    link(bump.outputs[0], shader.inputs['Normal'])
+    shader.inputs['Roughness'].default_value = .38
+    shader.inputs['Coat Weight'].default_value = .12
+    mesh.materials.append(material)
+    return floor
+
+
+def light_rinse(bed, liquid):
+    tree = bed.data.materials[0].node_tree
+    node, link = tree.nodes.new, tree.links.new
+    shader = next(n for n in tree.nodes if n.type == 'BSDF_PRINCIPLED')
+    mix = shader.inputs['Base Color'].links[0].from_node
+    tint = mix.inputs[2].links[0].from_node
+    for e, color in zip(tint.color_ramp.elements, ((.082,.011,.012,1),(.255,.07,.054,1),(.48,.226,.167,1))):
+        e.color = color
+    grain = tint.inputs[0].links[0].from_node
+    grain.inputs['Scale'].default_value = 2300
+    bump = node('ShaderNodeBump')
+    bump.inputs['Strength'].default_value = .17
+    bump.inputs['Distance'].default_value = .000072
+    link(grain.outputs[0], bump.inputs['Height'])
+    normal = node('ShaderNodeMix')
+    normal.data_type = 'VECTOR'
+    link(mix.inputs[0].links[0].from_socket, normal.inputs[0])
+    link(shader.inputs['Normal'].links[0].from_socket, normal.inputs[4])
+    link(bump.outputs[0], normal.inputs[5])
+    for socket in ('Normal', 'Coat Normal'):
+        link(normal.outputs[1], shader.inputs[socket])
+    for pos, size, energy in (((.012,-.021,1.544),(.0018,.014),.055), ((.047,-.020,1.535),(.0015,.009),.022)):
+        lamp = bpy.data.lights.new('Rinse strip reflection', 'AREA')
+        lamp.energy, lamp.shape = energy, 'RECTANGLE'
+        lamp.size, lamp.size_y = size
+        lamp.diffuse_factor, lamp.spread = 0, 2.8
+        ob = objects.new(lamp.name, lamp)
+        scene.collection.objects.link(ob)
+        ob.location = pos
+        ob.rotation_euler = (Vector((.030,-.035,1.530))-ob.location).to_track_quat('-Z','Y').to_euler()
+    tree = liquid.data.materials[0].node_tree
+    link, node = tree.links.new, tree.nodes.new
+    surface = tree.nodes['Material Output'].inputs['Surface']
+    original = surface.links[0].from_socket
+    height = node('ShaderNodeSeparateXYZ')
+    link(node('ShaderNodeTexCoord').outputs['Object'], height.inputs[0])
+    jet = node('ShaderNodeMapRange')
+    link(height.outputs['Z'], jet.inputs['Value'])
+    jet.inputs['From Min'].default_value, jet.inputs['From Max'].default_value = -.38, -.10
+    jet.inputs['To Max'].default_value = .085
+    wet = node('ShaderNodeBsdfPrincipled')
+    for key, value in {'Base Color':(.68,.81,.86,1), 'Roughness':.055, 'Metallic':.15,
+                       'Transmission Weight':.44, 'IOR':1.333}.items():
+        wet.inputs[key].default_value = value
+    catch = node('ShaderNodeMixShader')
+    link(jet.outputs['Result'], catch.inputs[0])
+    link(original, catch.inputs[1])
+    link(wet.outputs[0], catch.inputs[2])
+    link(catch.outputs[0], surface)
+
+
+spec = json.loads(Path(sys.argv[sys.argv.index('--')+1]).read_text())
+films = []
+for film in scene.objects:
+    if film.name.startswith('FLIP margin •'):
+        lingual = int(film.name.split()[-1]) >= 6
+        target = objects['Lingual gingiva • wound margin' if lingual else 'Attached buccal flap • deforming wound lip']
+        fit_film(film, target)
+        films.append((film, target))
+if len(films) != 9:
+    raise ValueError('Expected nine registered wound-edge fluid caches')
+floor = None
+if spec['shot'] == 'irrigate':
+    bed = objects['Alveolar bed, cortical rim and contiguous vestibule']
+    floor = socket_floor(bed)
+    light_rinse(bed, objects['FLIP socket • 1'])
+runpy.run_path(str(Path(__file__).with_name(spec['wound_base'])), run_name='__main__')
+
+if spec['mode'] == 'audit':
+    path = Path(spec['out'])/'geometry.json'
+    data = json.loads(path.read_text())
+    source = json.loads(Path(spec['audit']).read_text())['frames']
+    max_gap = 0.
+    checked = 0
+    for row in data['frames']:
+        frame = source[row['original']-1]['source_frame']
+        scene.frame_set(math.floor(frame), subframe=frame%1)
+        graph = bpy.context.evaluated_depsgraph_get()
+        for film, target in films:
+            if film.hide_render:
+                continue
+            sim = film.evaluated_get(graph)
+            tissue = target.evaluated_get(graph)
+            verts = sim.data.vertices
+            for i in range(0, len(verts), max(1,len(verts)//32)):
+                point = sim.matrix_world @ verts[i].co
+                hit, near, _, _ = tissue.closest_point_on_mesh(tissue.matrix_world.inverted() @ point)
+                if not hit:
+                    raise ValueError('Missing simulated-blood contact surface')
+                max_gap = max(max_gap, (point-tissue.matrix_world@near).length*1000)
+                checked += 1
+        row['can_reuse'] = False
+    if not checked or max_gap > .35:
+        raise ValueError(('Marginal bleeding is detached from the tissue', checked, max_gap))
+    data['wound_margin'] = dict(sampled_vertices=checked, maximum_distance_mm=round(max_gap,6),
+                                films=len(films), socket_floor=floor.name if floor else None)
+    path.write_text(json.dumps(data, ensure_ascii=False))
