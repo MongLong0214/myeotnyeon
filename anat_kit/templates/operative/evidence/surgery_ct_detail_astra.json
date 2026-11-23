@@ -1,0 +1,439 @@
+{
+ "runs": [
+  {
+   "scores": {
+    "anatomy": 8,
+    "cutaway": 8.5,
+    "motion": 7.5,
+    "labels": 9,
+    "hook": 9,
+    "facts": 9.5,
+    "audio": 8.5
+   },
+   "final": 8,
+   "p0": [
+    {
+     "frame": 761,
+     "what": "The suture appears to tie itself. At f748 the holder and needle withdraw to the left. By f761 two purple ends have lengthened to the right of the knot, and the wound continues closing without a visible pull. Animate one continuous strand through placement and tightening. At f748–778 a viewer should be able to follow the strand that draws the margins together. The later scissor bite at f803–807 reads correctly.",
+     "box": [
+      345,
+      720,
+      910,
+      1040
+     ]
+    },
+    {
+     "frame": 114,
+     "what": "A long, straight dark split runs from just below the injection site to the lower edge of the gum before the scalpel arrives. It is already visible at f75 and makes the field look pre-incised. Close the surface seam and retain the local needle puncture. At f114 the blood bead should sit on continuous mucosa, with the incision first opening behind the blade in the next shot.",
+     "box": [
+      548,
+      1150,
+      1040,
+      1919
+     ]
+    }
+   ],
+   "p1": [
+    {
+     "frame": 631,
+     "what": "As the last root clears the socket, the elevator tip appears pressed against its broad cut face. The root follows the tool, but the edge bearing its weight is hard to see. Reveal the blade seated beneath an edge or in a visible purchase point. At f621–638 that contact should remain legible as daylight opens beneath the fragment.",
+     "box": [
+      165,
+      800,
+      805,
+      1495
+     ]
+    },
+    {
+     "frame": 346,
+     "what": "A thin, regular pale seam already outlines the eventual crown split well beyond the bur. At withdrawal the clearest new feature is a round pocket, so the viewer has to infer how the groove was made. Let the kerf develop behind the working tip. Comparing f346, f373 and f410 should show progressively more cut surface along its path.",
+     "box": [
+      440,
+      650,
+      835,
+      955
+     ]
+    },
+    {
+     "frame": 342,
+     "what": "During aspiration, a blunt pink shape clings to the cannula mouth while the adjacent enamel is sharper than the blood–inlet contact. The change in the pool is difficult to follow. Focus on the inlet and show the liquid narrowing and receding into it. At f342–345 the exposed surface and retreating fluid edge should both be visible.",
+     "box": [
+      90,
+      625,
+      535,
+      1000
+     ]
+    },
+    {
+     "frame": 690,
+     "what": "The lower reflected gum edge forms a thick red strip with an abrupt square step where it meets a much thinner fold. The junction remains conspicuous throughout the rinse. Blend the thickness into the attached flap and round the silhouette. At f690 the lower edge should read as one continuous tissue fold.",
+     "box": [
+      230,
+      1510,
+      990,
+      1800
+     ]
+    },
+    {
+     "frame": 665,
+     "what": "The saline leaves the angled cannula as a straight, nearly uniform grey strand. At phone size it resembles an extension of the instrument. Give the jet a narrower exit, changing highlights and a visible disturbance where it lands. At f665 and f690 the viewer should be able to distinguish steel, moving saline and socket floor.",
+     "box": [
+      425,
+      690,
+      785,
+      1320
+     ]
+    }
+   ],
+   "not_checked": [
+    "Direct listening and the terminal human phone check remain open. The audio score uses decoded signal measurements and the 17 recorded cue windows matched to picture. The MP3 and programme downmixes correlate at 0.99988. Programme loudness is −14.1 LUFS with a −1.8 dB true peak. The music continues across the loop. The empty speech-recognition result is consistent with the silent-caption edition.",
+    "Clinical verification was limited to the supplied passages for PMIDs 33854724 and 36508551. The captions describe this illustrated extraction, and the three-piece count is borne out on gauze. The full publications were outside the packet.",
+    "Provenance was checked against the delivered records. The programme and four rights-document hashes match, the CT identifiers and per-shot exclusions agree, and all eight recording IDs and hashes match the archive. The underlying meshes, recording masters and external deposits were outside the packet. The edition records identify direct DBCLS 4.0 anatomy and exclude the inherited jaw geometry."
+   ],
+   "pass": false,
+   "picture_axes": {
+    "anatomy": {
+     "score": 8,
+     "evidence": "The posterior mandibular marker at f38 establishes the site. At f495 the crown has cleared and root material remains seated. By f690 the socket has a visible floor, and at f875 all three pieces are accounted for. The pre-incision slit at f114 weakens that otherwise coherent anatomy."
+    },
+    "materials": {
+     "score": 7.5,
+     "evidence": "At f266 the porous cortex, enamel and metal bur are distinguishable. At f875 the gauze weave and crown fissures survive at phone size. The pink collar at the suction inlet and the squared flap edge at f690 are the least convincing surfaces."
+    },
+    "lighting": {
+     "score": 8.5,
+     "evidence": "At f266 the metal highlight locates the bur head against the lighter cortex. At f875 highlights describe individual cusps without blanking the crown. At f342 the bright enamel draws attention away from the softer suction contact."
+    },
+    "camera_motion": {
+     "score": 8,
+     "evidence": "The split opens visibly over f0–35. Exact frames show continuous bur withdrawal at f405–410 and a real scissor closure and separation at f803–807. The scan hit at f649 follows the pale root moving out to the left immediately before the rinse cut at f650. It does not reverse as a one-frame flash. The scan found no repeated luma frames across 912 transitions."
+    },
+    "composition": {
+     "score": 8.5,
+     "evidence": "The jaw leader terminates on posterior cortex through f36–74. The crown leader clears before the bur withdraws, and the new specimen view places its dot on enamel. At f875 the crown and two root pieces can be counted at a glance. The f822 bottom crop contains gauze and specimen detail. The full-height operative framing is distinct from the EBS layout."
+    },
+    "hook": {
+     "score": 9,
+     "evidence": "At f0 the elevator is already at the split, and by f30 the opening exposes a fracture face. The three-piece view at f875 answers the opening caption before the deliberate return at f889. The whole-cut overall is 8/10. The separate Fable-scale editorial estimate is also 8/10: the mechanism and payoff exceed the EBS 7 anchor, while closure and visible tool purchase still interrupt the physical story."
+    }
+   },
+   "inspection": {
+    "clear": [
+     "full-frame-bottom-unchecked",
+     "sfx-without-matching-visual-event",
+     "overlay-panel-render-artifact",
+     "graphic-lags-caption",
+     "label-placed-over-unrelated-structure",
+     "caption-overstates-evidence",
+     "credit-rights-provenance-paperwork",
+     "foreground-occluder-ramus-slab",
+     "lower-left-corner-blob",
+     "jaw-bone-missing-or-wrong-material",
+     "tooth-asset-not-real-molar-mesh",
+     "tint-or-colour-cast-on-subject",
+     "clipped-whites-overexposure",
+     "low-contrast-colour-wash",
+     "single-frame-pop-or-flash",
+     "camera-move-snaps-no-ease",
+     "assembly-framerate-judder",
+     "kerf-gap-wrong-size-or-colour",
+     "socket-and-sectioned-bone-shape-wrong",
+     "leftover-geometry-in-socket-or-after-removal",
+     "scene-discontinuity-or-missing-context",
+     "incomplete-or-hollow-anatomy-parts",
+     "neighbour-anatomy-pose-or-shape-wrong",
+     "layout-copies-reference-template",
+     "licence-terms-undecided",
+     "asset-licence-or-origin-unverified",
+     "landmark-wrong-after-view-change"
+    ],
+    "absent": [
+     "lobe-reads-as-glossy-bead",
+     "material-reads-wrong-colour",
+     "white-fragments-and-rod-leftovers",
+     "ghost-mesh-panels-halo-neon-jagged",
+     "arc-fade-patch-and-contact-disc",
+     "ghost-mesh-wires-and-fans-materials",
+     "pose-step-at-caption-change",
+     "shoulder-bones-brighter-than-spine",
+     "lobe-pale-touch-soft",
+     "cord-stick-and-muscle-tip-through-fade",
+     "oval-beside-cerebellum-reads-as-ear",
+     "mouth-smear-loops-scratches-kink",
+     "bones-colour-and-disc-annulus",
+     "disc-beat-loops-nucleus-strokes-beads",
+     "hook-starts-small-held-pose",
+     "disc-annulus-and-tendon-ends",
+     "nucleus-protrudes-as-white-bead",
+     "sheet-or-shell-over-muscle",
+     "payoff-pose-implausible-and-pierced",
+     "gap-graphic-without-reference",
+     "transition-whips-through-figure",
+     "wording-stronger-than-source",
+     "model-figure-qualifier-late-or-small",
+     "subject-not-separated-from-background",
+     "pink-band-on-ramus",
+     "bur-overcuts-into-nerve",
+     "nerve-canal-shape-and-routing-wrong",
+     "ghost-fade-and-composite-seams-nerve-beat",
+     "callout-bracket-misplaced-or-illegible",
+     "shorts-ui-safe-zone-brand-block",
+     "skull-through-skin",
+     "degenerate-payoff-transition",
+     "payoff-marker-short-or-missing",
+     "camera-masks-straightening",
+     "load-arrow-no-visible-growth",
+     "muscle-picture-ends-before-narration",
+     "cord-rod-below-last-vertebra",
+     "comparison-positions-indistinguishable",
+     "claim-outside-topic",
+     "comparison-note-styling",
+     "comparison-markers-too-faint"
+    ],
+    "unseen": [],
+    "defects": [
+     "stray-geometry-specks-bars-lines",
+     "floating-detached-or-separated-mesh",
+     "material-reads-as-clay-wax-plastic-concrete",
+     "focus-and-motion-blur-hides-subject",
+     "cut-trace-bur-chips-spray-unconvincing",
+     "seam-ring-artifacts-on-tooth-and-cut-face",
+     "gum-geometry-wrong",
+     "faceted-polygon-edges"
+    ]
+   },
+   "resolved_models": [
+    "gpt-6.2-astra"
+   ],
+   "class_failures": {
+    "stray-geometry-specks-bars-lines": "defects",
+    "floating-detached-or-separated-mesh": "defects",
+    "material-reads-as-clay-wax-plastic-concrete": "defects",
+    "focus-and-motion-blur-hides-subject": "defects",
+    "cut-trace-bur-chips-spray-unconvincing": "defects",
+    "seam-ring-artifacts-on-tooth-and-cut-face": "defects",
+    "gum-geometry-wrong": "defects",
+    "faceted-polygon-edges": "defects"
+   },
+   "area_floor": 8.0
+  }
+ ],
+ "_model": "gpt-6.2-astra",
+ "_mp4": "/Users/isaac/worktrees/verdict-kr/anat-kit-pipeline/.astra-work/operative/surgery_ct_detail/surgery.mp4",
+ "_md5": "a21b0b7b65aa52f387a26232e8c5494f",
+ "_seconds": 557,
+ "_cost_usd": null,
+ "scores": {
+  "anatomy": 8.0,
+  "cutaway": 8.5,
+  "motion": 7.5,
+  "labels": 9.0,
+  "hook": 9.0,
+  "facts": 9.5,
+  "audio": 8.5
+ },
+ "picture_axes": {
+  "anatomy": {
+   "score": 8,
+   "evidence": "The posterior mandibular marker at f38 establishes the site. At f495 the crown has cleared and root material remains seated. By f690 the socket has a visible floor, and at f875 all three pieces are accounted for. The pre-incision slit at f114 weakens that otherwise coherent anatomy."
+  },
+  "materials": {
+   "score": 7.5,
+   "evidence": "At f266 the porous cortex, enamel and metal bur are distinguishable. At f875 the gauze weave and crown fissures survive at phone size. The pink collar at the suction inlet and the squared flap edge at f690 are the least convincing surfaces."
+  },
+  "lighting": {
+   "score": 8.5,
+   "evidence": "At f266 the metal highlight locates the bur head against the lighter cortex. At f875 highlights describe individual cusps without blanking the crown. At f342 the bright enamel draws attention away from the softer suction contact."
+  },
+  "camera_motion": {
+   "score": 8,
+   "evidence": "The split opens visibly over f0–35. Exact frames show continuous bur withdrawal at f405–410 and a real scissor closure and separation at f803–807. The scan hit at f649 follows the pale root moving out to the left immediately before the rinse cut at f650. It does not reverse as a one-frame flash. The scan found no repeated luma frames across 912 transitions."
+  },
+  "composition": {
+   "score": 8.5,
+   "evidence": "The jaw leader terminates on posterior cortex through f36–74. The crown leader clears before the bur withdraws, and the new specimen view places its dot on enamel. At f875 the crown and two root pieces can be counted at a glance. The f822 bottom crop contains gauze and specimen detail. The full-height operative framing is distinct from the EBS layout."
+  },
+  "hook": {
+   "score": 9,
+   "evidence": "At f0 the elevator is already at the split, and by f30 the opening exposes a fracture face. The three-piece view at f875 answers the opening caption before the deliberate return at f889. The whole-cut overall is 8/10. The separate Fable-scale editorial estimate is also 8/10: the mechanism and payoff exceed the EBS 7 anchor, while closure and visible tool purchase still interrupt the physical story."
+  }
+ },
+ "run_finals": [
+  8
+ ],
+ "raw_overall": 8.0,
+ "final": 8.0,
+ "p0": [
+  {
+   "frame": 761,
+   "what": "The suture appears to tie itself. At f748 the holder and needle withdraw to the left. By f761 two purple ends have lengthened to the right of the knot, and the wound continues closing without a visible pull. Animate one continuous strand through placement and tightening. At f748–778 a viewer should be able to follow the strand that draws the margins together. The later scissor bite at f803–807 reads correctly.",
+   "box": [
+    345,
+    720,
+    910,
+    1040
+   ]
+  },
+  {
+   "frame": 114,
+   "what": "A long, straight dark split runs from just below the injection site to the lower edge of the gum before the scalpel arrives. It is already visible at f75 and makes the field look pre-incised. Close the surface seam and retain the local needle puncture. At f114 the blood bead should sit on continuous mucosa, with the incision first opening behind the blade in the next shot.",
+   "box": [
+    548,
+    1150,
+    1040,
+    1919
+   ]
+  }
+ ],
+ "p1": [
+  {
+   "frame": 631,
+   "what": "As the last root clears the socket, the elevator tip appears pressed against its broad cut face. The root follows the tool, but the edge bearing its weight is hard to see. Reveal the blade seated beneath an edge or in a visible purchase point. At f621–638 that contact should remain legible as daylight opens beneath the fragment.",
+   "box": [
+    165,
+    800,
+    805,
+    1495
+   ]
+  },
+  {
+   "frame": 346,
+   "what": "A thin, regular pale seam already outlines the eventual crown split well beyond the bur. At withdrawal the clearest new feature is a round pocket, so the viewer has to infer how the groove was made. Let the kerf develop behind the working tip. Comparing f346, f373 and f410 should show progressively more cut surface along its path.",
+   "box": [
+    440,
+    650,
+    835,
+    955
+   ]
+  },
+  {
+   "frame": 342,
+   "what": "During aspiration, a blunt pink shape clings to the cannula mouth while the adjacent enamel is sharper than the blood–inlet contact. The change in the pool is difficult to follow. Focus on the inlet and show the liquid narrowing and receding into it. At f342–345 the exposed surface and retreating fluid edge should both be visible.",
+   "box": [
+    90,
+    625,
+    535,
+    1000
+   ]
+  },
+  {
+   "frame": 690,
+   "what": "The lower reflected gum edge forms a thick red strip with an abrupt square step where it meets a much thinner fold. The junction remains conspicuous throughout the rinse. Blend the thickness into the attached flap and round the silhouette. At f690 the lower edge should read as one continuous tissue fold.",
+   "box": [
+    230,
+    1510,
+    990,
+    1800
+   ]
+  },
+  {
+   "frame": 665,
+   "what": "The saline leaves the angled cannula as a straight, nearly uniform grey strand. At phone size it resembles an extension of the instrument. Give the jet a narrower exit, changing highlights and a visible disturbance where it lands. At f665 and f690 the viewer should be able to distinguish steel, moving saline and socket floor.",
+   "box": [
+    425,
+    690,
+    785,
+    1320
+   ]
+  }
+ ],
+ "p0_rejected": [],
+ "threshold": 9.5,
+ "class_failures": {
+  "stray-geometry-specks-bars-lines": "defects",
+  "floating-detached-or-separated-mesh": "defects",
+  "material-reads-as-clay-wax-plastic-concrete": "defects",
+  "focus-and-motion-blur-hides-subject": "defects",
+  "cut-trace-bur-chips-spray-unconvincing": "defects",
+  "seam-ring-artifacts-on-tooth-and-cut-face": "defects",
+  "gum-geometry-wrong": "defects",
+  "faceted-polygon-edges": "defects"
+ },
+ "findings": [
+  {
+   "priority": "p0",
+   "frame": 761,
+   "what": "The suture appears to tie itself. At f748 the holder and needle withdraw to the left. By f761 two purple ends have lengthened to the right of the knot, and the wound continues closing without a visible pull. Animate one continuous strand through placement and tightening. At f748–778 a viewer should be able to follow the strand that draws the margins together. The later scissor bite at f803–807 reads correctly.",
+   "box": [
+    345,
+    720,
+    910,
+    1040
+   ]
+  },
+  {
+   "priority": "p0",
+   "frame": 114,
+   "what": "A long, straight dark split runs from just below the injection site to the lower edge of the gum before the scalpel arrives. It is already visible at f75 and makes the field look pre-incised. Close the surface seam and retain the local needle puncture. At f114 the blood bead should sit on continuous mucosa, with the incision first opening behind the blade in the next shot.",
+   "box": [
+    548,
+    1150,
+    1040,
+    1919
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 631,
+   "what": "As the last root clears the socket, the elevator tip appears pressed against its broad cut face. The root follows the tool, but the edge bearing its weight is hard to see. Reveal the blade seated beneath an edge or in a visible purchase point. At f621–638 that contact should remain legible as daylight opens beneath the fragment.",
+   "box": [
+    165,
+    800,
+    805,
+    1495
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 346,
+   "what": "A thin, regular pale seam already outlines the eventual crown split well beyond the bur. At withdrawal the clearest new feature is a round pocket, so the viewer has to infer how the groove was made. Let the kerf develop behind the working tip. Comparing f346, f373 and f410 should show progressively more cut surface along its path.",
+   "box": [
+    440,
+    650,
+    835,
+    955
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 342,
+   "what": "During aspiration, a blunt pink shape clings to the cannula mouth while the adjacent enamel is sharper than the blood–inlet contact. The change in the pool is difficult to follow. Focus on the inlet and show the liquid narrowing and receding into it. At f342–345 the exposed surface and retreating fluid edge should both be visible.",
+   "box": [
+    90,
+    625,
+    535,
+    1000
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 690,
+   "what": "The lower reflected gum edge forms a thick red strip with an abrupt square step where it meets a much thinner fold. The junction remains conspicuous throughout the rinse. Blend the thickness into the attached flap and round the silhouette. At f690 the lower edge should read as one continuous tissue fold.",
+   "box": [
+    230,
+    1510,
+    990,
+    1800
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 665,
+   "what": "The saline leaves the angled cannula as a straight, nearly uniform grey strand. At phone size it resembles an extension of the instrument. Give the jet a narrower exit, changing highlights and a visible disturbance where it lands. At f665 and f690 the viewer should be able to distinguish steel, moving saline and socket floor.",
+   "box": [
+    425,
+    690,
+    785,
+    1320
+   ]
+  }
+ ],
+ "not_checked": [
+  "Clinical verification was limited to the supplied passages for PMIDs 33854724 and 36508551. The captions describe this illustrated extraction, and the three-piece count is borne out on gauze. The full publications were outside the packet.",
+  "Direct listening and the terminal human phone check remain open. The audio score uses decoded signal measurements and the 17 recorded cue windows matched to picture. The MP3 and programme downmixes correlate at 0.99988. Programme loudness is −14.1 LUFS with a −1.8 dB true peak. The music continues across the loop. The empty speech-recognition result is consistent with the silent-caption edition.",
+  "Provenance was checked against the delivered records. The programme and four rights-document hashes match, the CT identifiers and per-shot exclusions agree, and all eight recording IDs and hashes match the archive. The underlying meshes, recording masters and external deposits were outside the packet. The edition records identify direct DBCLS 4.0 anatomy and exclude the inherited jaw geometry."
+ ],
+ "area_composite": 8.0,
+ "stage": "movie",
+ "pass": false
+}
