@@ -23,6 +23,56 @@ def light_socket(floor, bed, liquid):
     light.light_linking.receiver_collection = receivers
 
 
+def spread_socket_pool(liquid, floor):
+    """Let the moving FLIP surface settle in a shallow layer on the actual floor."""
+    group = bpy.data.node_groups.new('Clot conforming to the alveolar floor','GeometryNodeTree')
+    for direction in ('INPUT','OUTPUT'):
+        group.interface.new_socket(name='Geometry',in_out=direction,socket_type='NodeSocketGeometry')
+    node,link = group.nodes.new,group.links.new
+    surface = node('NodeGroupInput').outputs['Geometry']
+    point = node('GeometryNodeInputPosition').outputs[0]
+    def vector(operation,a,b):
+        n = node('ShaderNodeVectorMath')
+        n.operation = operation
+        link(a,n.inputs[0])
+        socket = n.inputs['Scale'] if operation=='SCALE' else n.inputs[1]
+        if isinstance(b,(float,int,Vector)):
+            socket.default_value = b
+        else:
+            link(b,socket)
+        return n.outputs['Vector']
+    bounds = node('GeometryNodeBoundBox')
+    link(surface,bounds.inputs['Geometry'])
+    centre = vector('SCALE',vector('ADD',bounds.outputs['Min'],bounds.outputs['Max']),.5)
+    lateral = vector('MULTIPLY',vector('SUBTRACT',point,centre),Vector((.30,.30,0)))
+    widened = vector('ADD',point,lateral)
+    lining = node('GeometryNodeJoinGeometry')
+    for body in (floor,bpy.data.objects['Alveolar bed, cortical rim and contiguous vestibule']):
+        tissue = node('GeometryNodeObjectInfo')
+        tissue.transform_space = 'RELATIVE'
+        tissue.inputs['Object'].default_value = body
+        link(tissue.outputs['Geometry'],lining.inputs['Geometry'])
+    down = liquid.matrix_world.inverted().to_3x3()@Vector((0,0,-.018))
+    cast = node('GeometryNodeRaycast')
+    link(lining.outputs[0],cast.inputs['Target Geometry'])
+    link(vector('ADD',widened,-down*.55),cast.inputs['Source Position'])
+    cast.inputs['Ray Direction'].default_value = down.normalized()
+    cast.inputs['Ray Length'].default_value = down.length
+    # Compress the source height without collapsing opposing faces onto one plane.
+    move = node('GeometryNodeSetPosition')
+    link(surface,move.inputs['Geometry'])
+    link(cast.outputs['Is Hit'],move.inputs['Selection'])
+    delta = vector('SUBTRACT',widened,cast.outputs['Hit Position'])
+    skin = vector('ADD',cast.outputs['Hit Position'],-down*(.00004/.018))
+    link(vector('ADD',skin,vector('SCALE',delta,.065)),move.inputs['Position'])
+    link(move.outputs[0],node('NodeGroupOutput').inputs[0])
+    liquid.modifiers.new('Spread the clot over the irregular floor','NODES').node_group = group
+    shader = liquid.data.materials[0].node_tree.nodes['Principled BSDF']
+    shader.inputs['Base Color'].default_value = (.085,.008,.005,1)
+    shader.inputs['Roughness'].default_value = .43
+    shader.inputs['Coat Weight'].default_value = .06
+
+
 def settle_blood(scene, liquid, levels):
     for obj in scene.objects:
         if obj.name in ('Rising blood conforming to the socket wall','Nerve2') or obj.name.startswith('Longitudinal fibres on canal contents'):
@@ -132,17 +182,23 @@ def main():
     source = json.loads(Path(spec['audit']).read_text())['frames']
     clocks = [row['source_frame'] for row in source[spec['start']-1:spec['start']-1+spec['count']]]
     scene,objects = bpy.context.scene,bpy.data.objects
-    first = spec['catalog_shot']=='deliver_first_root'
+    preparing = spec['catalog_shot']=='divide_roots'
+    first = spec['catalog_shot']!='deliver_root'
     root = objects['Superior root segment' if first else 'Inferior root segment']
     camera = objects[spec['camera']]
     levels=frame_socket(scene,camera,root,clocks,last=not first,match_entry=spec.get('clinical_finish',False))
     if spec.get('clinical_finish'):
         sys.path.insert(0,str(Path(__file__).resolve().parent))
-        from delivery_handoff import exclude_detached_fluids, present_first_root, returning_elevator
+        from delivery_handoff import exclude_detached_fluids, present_first_root, present_second_root, returning_elevator
         exclude_detached_fluids(scene)
-        if first:
+        if preparing:
+            from field_surfaces import coat_margins
+            coat_margins()
+        elif first:
             present_first_root(scene,camera,clocks)
             returning_elevator(scene,camera,clocks)
+        else:
+            present_second_root(scene,clocks)
     settle_blood(scene,objects['FLIP socket • 1'],levels)
     runpy.run_path(str(Path(__file__).with_name('wound_surface.py')),run_name='__main__')
     if spec['mode']=='audit':
@@ -173,9 +229,9 @@ def main():
                     floor_contacts.append([i,obj.name,round(depth,6),crossings])
                 if depth:
                     row['depths'].append([obj.name,floor.name,round(depth,6)])
-        if first and spec.get('clinical_finish'):
+        if not preparing and spec.get('clinical_finish'):
             from delivery_handoff import check_return
-            result['returning_elevator'] = check_return(scene,camera,clocks,archive,result)
+            result['returning_elevator' if first else 'second_root_roll'] = check_return(scene,camera,clocks,archive,result,first)
         samples = {}
         for i in range(len(clocks)):
             set_clock(scene,clocks[i])
@@ -183,7 +239,7 @@ def main():
             if samples[i].get('Straight elevator stem and grip',0)>140:
                 raise ValueError(('Elevator handle obscures the operative field',i,samples[i]))
         last = samples[len(clocks)-1]
-        required = 'Inferior root segment' if first else 'Irregular posterior socket floor'
+        required = 'Superior root segment' if preparing else ('Inferior root segment' if first else 'Irregular posterior socket floor')
         if not last.get(required) or not last.get('Alveolar bed, cortical rim and contiguous vestibule'):
             raise ValueError(('Missing retained root or visible socket tissue at payoff',required,last))
         if first and any(not samples[i].get(required) for i in range(len(clocks)-8,len(clocks))):

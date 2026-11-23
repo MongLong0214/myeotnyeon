@@ -780,6 +780,11 @@
       "target": "remaining root",
       "pmid": "33854724",
       "caption": "남은 뿌리를|나눈다",
+      "purchase": {
+        "caption": "남은 뿌리에|홈을 낸다",
+        "pmid": "23502599",
+        "scope": "In this illustrated extraction, the bur leaves a recess for the elevator on the remaining root."
+      },
       "thumbnail": 13,
       "sfx": [
         [

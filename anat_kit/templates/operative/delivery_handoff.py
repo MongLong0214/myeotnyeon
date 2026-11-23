@@ -120,7 +120,40 @@ def returning_elevator(scene, camera, clocks):
         constraint.keyframe_insert('influence', frame=clocks[f], group='Elevator return')
 
 
-def check_return(scene, camera, clocks, source, result):
+def present_second_root(scene, clocks):
+    from contact import MeshCache, use_render_modifiers
+    root = bpy.data.objects['Inferior root segment']
+    elevator = bpy.data.objects['Straight elevator']
+    blade = bpy.data.objects['Straight elevator spatula']
+    use_render_modifiers([blade,root])
+    cache = MeshCache()
+    piece,shaft = [],[]
+    for f in range(23,len(clocks)):
+        clock = clocks[f]
+        scene.frame_set(math.floor(clock),subframe=clock%1)
+        fragment,steel = root.matrix_world.copy(),elevator.matrix_world.copy()
+        u = min(1.,(f-23)/18)
+        weight = u*u*(3-2*u)
+        orientation = fragment.to_quaternion()
+        turn = (orientation @ Quaternion((0,1,0),math.radians(42)*weight) @
+                Quaternion((1,0,0),math.radians(14)*weight) @ orientation.inverted())
+        centre = steel.translation
+        piece.append((clock,centre+turn@(fragment.translation-centre),turn@orientation))
+        bearing = Vector((0,0,0))
+        if f>=44:
+            graph = bpy.context.evaluated_depsgraph_get()
+            metal,tissue = cache.get(blade,graph,clock),cache.get(root,graph,clock)
+            if metal and tissue and not metal.tree.overlap(tissue.tree):
+                gap,p,q = min(((hit[3],Vector(vertex),hit[0]) for vertex in metal.points
+                               for hit in [tissue.tree.find_nearest(vertex)]),key=lambda item:item[0])
+                if gap>.025:
+                    bearing = turn@((q-p)*((gap-.025)/gap*.001))
+        shaft.append((clock,centre+bearing,turn@steel.to_quaternion()))
+    for obj,poses in ((root,piece),(elevator,shaft)):
+        bind_delivery(obj,poses,clocks[22],clocks[-1]+1)
+
+
+def check_return(scene, camera, clocks, source, result, first=True):
     from contact import MeshCache, measure, use_render_modifiers
     objects = bpy.data.objects
     steel = [objects['Straight elevator '+suffix] for suffix in ('spatula','stem and grip')]
@@ -129,9 +162,9 @@ def check_return(scene, camera, clocks, source, result):
     use_render_modifiers([*steel, *(objects[n] for n in tissues)])
     cache = MeshCache()
     trace,engaged = [],[]
-    root = objects['Superior root segment']
+    root = objects['Superior root segment' if first else 'Inferior root segment']
     max_depth = 0.
-    for f in range(22, 68):
+    for f in (range(22,68) if first else range(23,len(clocks))):
         clock = clocks[f]
         scene.frame_set(math.floor(clock), subframe=clock % 1)
         graph = bpy.context.evaluated_depsgraph_get()
@@ -143,7 +176,7 @@ def check_return(scene, camera, clocks, source, result):
             tissue = objects[name]
             if tissue.hide_render:
                 continue
-            moving = [*steel,root] if f<=56 and tissue!=root else steel
+            moving = [*steel,root] if (not first or f<=56) and tissue!=root else steel
             names = {ob.name for ob in moving}
             row['depths'] = [pair for pair in row['depths'] if pair[0] not in names or pair[1]!=name]
             for tool in moving:
@@ -162,7 +195,7 @@ def check_return(scene, camera, clocks, source, result):
             if gap>.2:
                 raise ValueError(('Elevator loses the displayed root during the roll',f,gap))
             engaged.append([f,round(gap,6)])
-        if f<57:
+        if not first or f<57:
             continue
         tip = steel[0].evaluated_get(graph).matrix_world.translation
         uv = world_to_camera_view(scene, camera, tip)

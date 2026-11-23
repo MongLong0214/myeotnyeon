@@ -87,6 +87,9 @@ def apply(scene,*unused):
     for mod in cap.modifiers:
         if mod.type=='BOOLEAN' and mod.object:
             for i in range(len(mod.object.data.materials)):mod.object.data.materials[i]=mat
+    if spec.get('cut_face_base'):
+        from cortical_cut import install
+        install(cap,(bed.data.materials[0],mat))
 
 spec=json.loads(Path(sys.argv[sys.argv.index('--')+1]).read_text())
 bpy.app.handlers.frame_change_post.append(apply)
