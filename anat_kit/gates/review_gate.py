@@ -295,6 +295,17 @@ def main():
     # Encode checklist keys compactly; the result is expanded before being saved.
     codes = {str(i): k for i,k in enumerate(classes,1)}
     prompt = (Path(KIT)/'rubric.md').read_text() + '\n' + mode + '\nRead only these files in this directory:\n' + '\n'.join(inputs)
+    if '--operative' in args:
+        prompt += ('\nThis is the operative edition. Its owner requires a procedure cold-open, '
+                   'silent Korean captions, recorded SFX and a continuous music bed through the loop. '
+                   'Apply these in place of the older requirements for a person opening and narration. '
+                   'Check the clinically scoped captions and the visible instrument contact. '
+                   'Report source, playback and provenance limits separately from the picture score.')
+        for name in ('LICENCE_AUDIT.md', 'SOURCES_AUDIO.md'):
+            src = Path(E) / name
+            if src.is_file():
+                shutil.copyfile(src, Path(MAT) / name)
+                prompt += '\nRead ' + name
     prompt += '\nThe frame labels are source frame indices. Boxes are 1080-wide band pixels. Checklist (return the numeric IDs as strings):\n'
     prompt += '\n'.join(f"{code} {classes[key]}" for code,key in codes.items())
     if FINAL_ANCHOR:

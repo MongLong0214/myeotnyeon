@@ -1,0 +1,720 @@
+{
+ "runs": [
+  {
+   "scores": {
+    "anatomy": 6.5,
+    "cutaway": 7,
+    "motion": 7.5,
+    "labels": 6.5,
+    "hook": 8,
+    "facts": 6.5,
+    "audio": 7
+   },
+   "final": 7.5,
+   "p0": [
+    {
+     "frame": 258,
+     "what": "Bone-removal beat (f185-f292). The 피질골 is a loose rounded slab lying over the tooth with a black void under it. It reads as a white soap bar with stepped striations at f185, turns tongue-pink by f258 and bleaches white again at f280. The bur never visibly removes it: a hard cut at f293 shows the tooth exposed and the slab gone. Caption '잇몸 아래 치아가 숨어 있다' at f185 sits over this bone block, so the viewer takes it for the tooth. Repair: weld the cortex into the surrounding jaw with a cancellous edge, keep one bone colour, and animate a growing bur gutter with chips until the crown shows in the same shot. Proof: f258 and f290 show a continuous bone margin with a widening window and no void.",
+     "box": [
+      400,
+      480,
+      1080,
+      1100
+     ]
+    },
+    {
+     "frame": 554,
+     "what": "Root-delivery beat (about f500-f576). A glassy translucent blob sits on the lower mucosa and a yellow rod enters at the lower-right corner. Neither belongs to any structure or instrument that is introduced. Repair: delete or hide both objects (or frame a named instrument fully and deliberately). Proof: f554 lower third shows only mucosa.",
+     "box": [
+      490,
+      1480,
+      1010,
+      1920
+     ]
+    },
+    {
+     "frame": 10,
+     "what": "Cold-open (f0-f30) and loop reprise (f871-f885). The '치관' leader dot lands on the brown cut face/socket edge below the elevator tip, at roughly (486,1000), not on the white crown up and to the left. At f332 the same label's dot sits on the groove at the crown-root junction. Repair: move the anchor to the centre of the white enamel crown and keep it tracked. Proof: f10, f332 and f880 show the dot on enamel.",
+     "box": [
+      380,
+      900,
+      600,
+      1100
+     ]
+    },
+    {
+     "frame": 10,
+     "what": "Provenance, not a picture defect. sources.md and description.txt both state that the sectioned mandible, socket walls, rims and a gingival margin are Z-Anatomy-derived (CC BY-SA 4.0 over BodyParts3D CC BY-SA 2.1 JP), with the owner's rights review still open. This is a production appearance of Z-Anatomy with an unresolved ShareAlike question. Repair: rebuild the socket and cut rims from direct DBCLS BodyParts3D 4.0 mandible FJ3289 or own geometry, and re-run the provenance gate. Proof: f10 re-rendered with a manifest that has no Z-Anatomy trace.",
+     "box": [
+      0,
+      700,
+      1080,
+      1400
+     ]
+    }
+   ],
+   "p1": [
+    {
+     "frame": 554,
+     "what": "Root anatomy. At f332 the root is a single glossy red-striped cone larger than the crown. After '남은 뿌리를 나눈다' it becomes one red wedge and one flat tan cardboard-like wafer with sparse hairs (f554, gauze f849). Neither piece is a tapering root and the two do not add up to the cone. Repair: model two tapering roots with a furcation, cementum colour and a thin ligament film, and split along the furcation. Proof: f480, f554 and f849 show two root-shaped pieces that reassemble.",
+     "box": [
+      330,
+      620,
+      690,
+      1090
+     ]
+    },
+    {
+     "frame": 775,
+     "what": "Closure beat (f720-f820). One knot of stiff wire-like thread sits at the end of the incision while the socket stays gaping. The clot seen at f701 is replaced by a dark empty hole at f775 and a pale grainy fill by f820. Repair: draw the flap across with two or three soft interrupted sutures, and keep the red clot visible in any remaining gap. Proof: f775 and f820 show approximated edges with a consistent clot.",
+     "box": [
+      360,
+      680,
+      1080,
+      1040
+     ]
+    },
+    {
+     "frame": 380,
+     "what": "Caption '뿌리 아래엔 신경관이 있다' runs about a second with no canal or nerve on screen, and states a variable relationship as a rule (the cited CBCT study reports variable proximity). Repair: show the canal in a brief ghost cutaway under the roots and reword to '신경관이 가까이 있을 수 있다'. Proof: f380 shows the canal under the roots with the qualified caption.",
+     "box": [
+      150,
+      300,
+      930,
+      520
+     ]
+    },
+    {
+     "frame": 258,
+     "what": "Suction beat. The handpiece head and suction tip are out of focus and fill the left third while the caption is about suction; the action it names is soft. The irrigation cannula at f628 is similarly blurred. Repair: pull focus to the tip at contact, or move the instrument body out of the near foreground. Proof: f258 and f628 show a sharp tip.",
+     "box": [
+      0,
+      400,
+      660,
+      1060
+     ]
+    },
+    {
+     "frame": 332,
+     "what": "A thin pale ring/wire loop encircles the crown-root junction before any cut (also in the cold-open), with a hard material seam between white crown and red root. Repair: remove the loop or fade it in as a labelled section guide, and blend enamel into cementum at the neck. Proof: f300 shows no ring before the bur touches.",
+     "box": [
+      480,
+      680,
+      860,
+      1060
+     ]
+    },
+    {
+     "frame": 111,
+     "what": "The scalpel blade is a marbled white-grey surface that reads as plastic or stone, not steel. Repair: apply the Metal 032 steel finish used on the elevator, with a sharp bevel highlight. Proof: f111 shows a reflective bevelled blade.",
+     "box": [
+      0,
+      530,
+      620,
+      920
+     ]
+    },
+    {
+     "frame": 480,
+     "what": "The neighbouring tooth is a smooth blank-white fang shape with no cusps or surface form (also the f554 shard and the f701 left edge). Repair: use the BodyParts3D second molar crown with fissures and lower its exposure. Proof: f480 shows a recognisable molar distal surface.",
+     "box": [
+      40,
+      490,
+      300,
+      840
+     ]
+    },
+    {
+     "frame": 628,
+     "what": "The saline is an opaque strawberry-milk sheet filling the whole socket, and the stream is barely visible. Repair: make it a clear to lightly pink-tinted liquid with a visible jet and the socket wall showing through. Proof: f628 shows the socket floor through the fluid.",
+     "box": [
+      0,
+      520,
+      1080,
+      1480
+     ]
+    },
+    {
+     "frame": 480,
+     "what": "The incision edge is a thick rolled red tube ending in a tapered pink hose (also f406 right edge); it reads as a rubber band rather than a reflected flap margin. Repair: thin the edge to a cut mucoperiosteal lip with a bevel. Proof: f480 shows a flat flap edge.",
+     "box": [
+      0,
+      1100,
+      780,
+      1360
+     ]
+    },
+    {
+     "frame": 332,
+     "what": "The two-line caption overlaps the top of the crown during the grooving beat (also over the socket at f554). Repair: lower the camera target by about 150 px or raise the caption block. Proof: f332 shows the crown clear of text.",
+     "box": [
+      320,
+      300,
+      760,
+      520
+     ]
+    },
+    {
+     "frame": 380,
+     "what": "description.txt lists only two StatPearls entries under 의학 자료. The canal-proximity source (PMID 30448357), Xie et al. (33854724) and the clot-healing sources (5251474, 21142982) that sources.md relies on are missing, and the Sketchfab references are labelled CC BY 4.0 without a per-item check. SOURCES_AUDIO.md still lists three Pixabay cues and a 52.65 s duration that LICENCE_AUDIT.md says were replaced. Repair: add the missing PMIDs, verify or drop the blanket CC BY label, and regenerate SOURCES_AUDIO.md for the 44.3 s mix.",
+     "box": [
+      150,
+      300,
+      930,
+      520
+     ]
+    }
+   ],
+   "not_checked": [
+    "Audio was not heard: SFX-to-picture sync, cue overrun, the music bed and the loop seam are unassessed. Only measurements were read (-13.8 LUFS, LRA 11.8 LU, true peak -1.8 dBFS; speech recognition found no narration, only '!' at 30-32 s).",
+    "assets.json and per-mesh provenance hashes were not supplied, so the manifest was not checked against source records.",
+    "Frame-level pops between the 1 fps samples; motion strips 004, 008, 016, 020, 028 and 032 were not opened. The ten largest luma steps coincide with shot cuts where those were sampled.",
+    "Licence pages for the Sketchfab references, Blendkit and Freesound items were not opened; I relied on the supplied audit.",
+    "The Blender Human Base Meshes CC0 wording and the historical rights dossier do not apply to this episode's visible assets.",
+    "sources.md still describes Sohee narration and Earshot-only effects; the operative edition is caption-only with recorded SFX, so the claim table timings may be stale."
+   ],
+   "pass": false,
+   "picture_axes": {
+    "anatomy": {
+     "score": 6.5,
+     "evidence": "f258: the cortical bone is a detached pink slab over a void. f554 and f849: the roots are a flat wafer and a wedge. f480: the neighbouring tooth is a blank fang. The crown cusps at f332 and f849 are good."
+    },
+    "materials": {
+     "score": 7.5,
+     "evidence": "Wet mucosa, blood and steel elevator are convincing at f37, f111 and f406. Let down by the marbled plastic scalpel (f111), the soap/tongue bone (f185, f258), the cardboard root (f554) and the milk-like saline (f628)."
+    },
+    "lighting": {
+     "score": 8.5,
+     "evidence": "Warm operative key with strong speculars and depth separation throughout (f332, f406, f701). The white tooth is slightly hot at f480."
+    },
+    "camera_motion": {
+     "score": 8,
+     "evidence": "Macro push-ins and cuts follow the action, with no near-still runs. The foreground handpiece blur at f258 and the instrument sweep around f530 obscure the action briefly."
+    },
+    "composition": {
+     "score": 8,
+     "evidence": "Subject centred below a consistent caption block and step chip (f37, f406). The caption overlaps the crown at f332, and stray objects sit in the lower third at f554."
+    },
+    "hook": {
+     "score": 8,
+     "evidence": "f0-f30: procedure cold-open on the crown split with a readable title. The gauze payoff at f849 and the loop reprise at f871 work, though the '치관' dot is off the crown."
+    }
+   },
+   "inspection": {
+    "clear": [
+     "full-frame-bottom-unchecked",
+     "model-figure-qualifier-late-or-small",
+     "overlay-panel-render-artifact",
+     "lower-left-corner-blob",
+     "low-contrast-colour-wash",
+     "single-frame-pop-or-flash",
+     "camera-move-snaps-no-ease",
+     "assembly-framerate-judder",
+     "kerf-gap-wrong-size-or-colour",
+     "bur-overcuts-into-nerve",
+     "shorts-ui-safe-zone-brand-block",
+     "leftover-geometry-in-socket-or-after-removal",
+     "scene-discontinuity-or-missing-context",
+     "incomplete-or-hollow-anatomy-parts",
+     "layout-copies-reference-template"
+    ],
+    "absent": [
+     "lobe-reads-as-glossy-bead",
+     "material-reads-wrong-colour",
+     "white-fragments-and-rod-leftovers",
+     "ghost-mesh-panels-halo-neon-jagged",
+     "arc-fade-patch-and-contact-disc",
+     "ghost-mesh-wires-and-fans-materials",
+     "pose-step-at-caption-change",
+     "shoulder-bones-brighter-than-spine",
+     "lobe-pale-touch-soft",
+     "cord-stick-and-muscle-tip-through-fade",
+     "oval-beside-cerebellum-reads-as-ear",
+     "mouth-smear-loops-scratches-kink",
+     "bones-colour-and-disc-annulus",
+     "disc-beat-loops-nucleus-strokes-beads",
+     "hook-starts-small-held-pose",
+     "disc-annulus-and-tendon-ends",
+     "nucleus-protrudes-as-white-bead",
+     "sheet-or-shell-over-muscle",
+     "payoff-pose-implausible-and-pierced",
+     "gap-graphic-without-reference",
+     "transition-whips-through-figure",
+     "wording-stronger-than-source",
+     "subject-not-separated-from-background",
+     "pink-band-on-ramus",
+     "nerve-canal-shape-and-routing-wrong",
+     "callout-bracket-misplaced-or-illegible",
+     "skull-through-skin",
+     "degenerate-payoff-transition",
+     "landmark-wrong-after-view-change",
+     "payoff-marker-short-or-missing",
+     "camera-masks-straightening",
+     "load-arrow-no-visible-growth",
+     "muscle-picture-ends-before-narration",
+     "cord-rod-below-last-vertebra"
+    ],
+    "unseen": [
+     "sfx-without-matching-visual-event"
+    ],
+    "defects": [
+     "graphic-lags-caption",
+     "label-placed-over-unrelated-structure",
+     "caption-overstates-evidence",
+     "credit-rights-provenance-paperwork",
+     "foreground-occluder-ramus-slab",
+     "stray-geometry-specks-bars-lines",
+     "floating-detached-or-separated-mesh",
+     "jaw-bone-missing-or-wrong-material",
+     "material-reads-as-clay-wax-plastic-concrete",
+     "tooth-asset-not-real-molar-mesh",
+     "tint-or-colour-cast-on-subject",
+     "clipped-whites-overexposure",
+     "focus-and-motion-blur-hides-subject",
+     "cut-trace-bur-chips-spray-unconvincing",
+     "ghost-fade-and-composite-seams-nerve-beat",
+     "socket-and-sectioned-bone-shape-wrong",
+     "seam-ring-artifacts-on-tooth-and-cut-face",
+     "gum-geometry-wrong",
+     "faceted-polygon-edges",
+     "neighbour-anatomy-pose-or-shape-wrong",
+     "licence-terms-undecided",
+     "asset-licence-or-origin-unverified"
+    ]
+   },
+   "resolved_models": [
+    "claude-fable-5-2"
+   ],
+   "class_failures": {
+    "sfx-without-matching-visual-event": "unseen",
+    "graphic-lags-caption": "defects",
+    "label-placed-over-unrelated-structure": "defects",
+    "caption-overstates-evidence": "defects",
+    "credit-rights-provenance-paperwork": "defects",
+    "foreground-occluder-ramus-slab": "defects",
+    "stray-geometry-specks-bars-lines": "defects",
+    "floating-detached-or-separated-mesh": "defects",
+    "jaw-bone-missing-or-wrong-material": "defects",
+    "material-reads-as-clay-wax-plastic-concrete": "defects",
+    "tooth-asset-not-real-molar-mesh": "defects",
+    "tint-or-colour-cast-on-subject": "defects",
+    "clipped-whites-overexposure": "defects",
+    "focus-and-motion-blur-hides-subject": "defects",
+    "cut-trace-bur-chips-spray-unconvincing": "defects",
+    "ghost-fade-and-composite-seams-nerve-beat": "defects",
+    "socket-and-sectioned-bone-shape-wrong": "defects",
+    "seam-ring-artifacts-on-tooth-and-cut-face": "defects",
+    "gum-geometry-wrong": "defects",
+    "faceted-polygon-edges": "defects",
+    "neighbour-anatomy-pose-or-shape-wrong": "defects",
+    "licence-terms-undecided": "defects",
+    "asset-licence-or-origin-unverified": "defects"
+   },
+   "area_floor": 6.5
+  }
+ ],
+ "_model": "fable",
+ "_mp4": "/Users/isaac/projects/verdict-kr/work/episodes/anat_wisdom/final_surgery_v3.mp4",
+ "_md5": "0706e4db2febfa9f74c84a17c5380918",
+ "_seconds": 180,
+ "_cost_usd": 2.468,
+ "scores": {
+  "anatomy": 6.5,
+  "cutaway": 7.0,
+  "motion": 7.5,
+  "labels": 6.5,
+  "hook": 8.0,
+  "facts": 6.5,
+  "audio": 7.0
+ },
+ "picture_axes": {
+  "anatomy": {
+   "score": 6.5,
+   "evidence": "f258: the cortical bone is a detached pink slab over a void. f554 and f849: the roots are a flat wafer and a wedge. f480: the neighbouring tooth is a blank fang. The crown cusps at f332 and f849 are good."
+  },
+  "materials": {
+   "score": 7.5,
+   "evidence": "Wet mucosa, blood and steel elevator are convincing at f37, f111 and f406. Let down by the marbled plastic scalpel (f111), the soap/tongue bone (f185, f258), the cardboard root (f554) and the milk-like saline (f628)."
+  },
+  "lighting": {
+   "score": 8.5,
+   "evidence": "Warm operative key with strong speculars and depth separation throughout (f332, f406, f701). The white tooth is slightly hot at f480."
+  },
+  "camera_motion": {
+   "score": 8,
+   "evidence": "Macro push-ins and cuts follow the action, with no near-still runs. The foreground handpiece blur at f258 and the instrument sweep around f530 obscure the action briefly."
+  },
+  "composition": {
+   "score": 8,
+   "evidence": "Subject centred below a consistent caption block and step chip (f37, f406). The caption overlaps the crown at f332, and stray objects sit in the lower third at f554."
+  },
+  "hook": {
+   "score": 8,
+   "evidence": "f0-f30: procedure cold-open on the crown split with a readable title. The gauze payoff at f849 and the loop reprise at f871 work, though the '치관' dot is off the crown."
+  }
+ },
+ "run_finals": [
+  7.5
+ ],
+ "raw_overall": 7.5,
+ "final": 7.5,
+ "p0": [
+  {
+   "frame": 258,
+   "what": "Bone-removal beat (f185-f292). The 피질골 is a loose rounded slab lying over the tooth with a black void under it. It reads as a white soap bar with stepped striations at f185, turns tongue-pink by f258 and bleaches white again at f280. The bur never visibly removes it: a hard cut at f293 shows the tooth exposed and the slab gone. Caption '잇몸 아래 치아가 숨어 있다' at f185 sits over this bone block, so the viewer takes it for the tooth. Repair: weld the cortex into the surrounding jaw with a cancellous edge, keep one bone colour, and animate a growing bur gutter with chips until the crown shows in the same shot. Proof: f258 and f290 show a continuous bone margin with a widening window and no void.",
+   "box": [
+    400,
+    480,
+    1080,
+    1100
+   ]
+  },
+  {
+   "frame": 554,
+   "what": "Root-delivery beat (about f500-f576). A glassy translucent blob sits on the lower mucosa and a yellow rod enters at the lower-right corner. Neither belongs to any structure or instrument that is introduced. Repair: delete or hide both objects (or frame a named instrument fully and deliberately). Proof: f554 lower third shows only mucosa.",
+   "box": [
+    490,
+    1480,
+    1010,
+    1920
+   ]
+  },
+  {
+   "frame": 10,
+   "what": "Cold-open (f0-f30) and loop reprise (f871-f885). The '치관' leader dot lands on the brown cut face/socket edge below the elevator tip, at roughly (486,1000), not on the white crown up and to the left. At f332 the same label's dot sits on the groove at the crown-root junction. Repair: move the anchor to the centre of the white enamel crown and keep it tracked. Proof: f10, f332 and f880 show the dot on enamel.",
+   "box": [
+    380,
+    900,
+    600,
+    1100
+   ]
+  },
+  {
+   "frame": 10,
+   "what": "Provenance, not a picture defect. sources.md and description.txt both state that the sectioned mandible, socket walls, rims and a gingival margin are Z-Anatomy-derived (CC BY-SA 4.0 over BodyParts3D CC BY-SA 2.1 JP), with the owner's rights review still open. This is a production appearance of Z-Anatomy with an unresolved ShareAlike question. Repair: rebuild the socket and cut rims from direct DBCLS BodyParts3D 4.0 mandible FJ3289 or own geometry, and re-run the provenance gate. Proof: f10 re-rendered with a manifest that has no Z-Anatomy trace.",
+   "box": [
+    0,
+    700,
+    1080,
+    1400
+   ]
+  }
+ ],
+ "p1": [
+  {
+   "frame": 554,
+   "what": "Root anatomy. At f332 the root is a single glossy red-striped cone larger than the crown. After '남은 뿌리를 나눈다' it becomes one red wedge and one flat tan cardboard-like wafer with sparse hairs (f554, gauze f849). Neither piece is a tapering root and the two do not add up to the cone. Repair: model two tapering roots with a furcation, cementum colour and a thin ligament film, and split along the furcation. Proof: f480, f554 and f849 show two root-shaped pieces that reassemble.",
+   "box": [
+    330,
+    620,
+    690,
+    1090
+   ]
+  },
+  {
+   "frame": 775,
+   "what": "Closure beat (f720-f820). One knot of stiff wire-like thread sits at the end of the incision while the socket stays gaping. The clot seen at f701 is replaced by a dark empty hole at f775 and a pale grainy fill by f820. Repair: draw the flap across with two or three soft interrupted sutures, and keep the red clot visible in any remaining gap. Proof: f775 and f820 show approximated edges with a consistent clot.",
+   "box": [
+    360,
+    680,
+    1080,
+    1040
+   ]
+  },
+  {
+   "frame": 380,
+   "what": "Caption '뿌리 아래엔 신경관이 있다' runs about a second with no canal or nerve on screen, and states a variable relationship as a rule (the cited CBCT study reports variable proximity). Repair: show the canal in a brief ghost cutaway under the roots and reword to '신경관이 가까이 있을 수 있다'. Proof: f380 shows the canal under the roots with the qualified caption.",
+   "box": [
+    150,
+    300,
+    930,
+    520
+   ]
+  },
+  {
+   "frame": 258,
+   "what": "Suction beat. The handpiece head and suction tip are out of focus and fill the left third while the caption is about suction; the action it names is soft. The irrigation cannula at f628 is similarly blurred. Repair: pull focus to the tip at contact, or move the instrument body out of the near foreground. Proof: f258 and f628 show a sharp tip.",
+   "box": [
+    0,
+    400,
+    660,
+    1060
+   ]
+  },
+  {
+   "frame": 332,
+   "what": "A thin pale ring/wire loop encircles the crown-root junction before any cut (also in the cold-open), with a hard material seam between white crown and red root. Repair: remove the loop or fade it in as a labelled section guide, and blend enamel into cementum at the neck. Proof: f300 shows no ring before the bur touches.",
+   "box": [
+    480,
+    680,
+    860,
+    1060
+   ]
+  },
+  {
+   "frame": 111,
+   "what": "The scalpel blade is a marbled white-grey surface that reads as plastic or stone, not steel. Repair: apply the Metal 032 steel finish used on the elevator, with a sharp bevel highlight. Proof: f111 shows a reflective bevelled blade.",
+   "box": [
+    0,
+    530,
+    620,
+    920
+   ]
+  },
+  {
+   "frame": 480,
+   "what": "The neighbouring tooth is a smooth blank-white fang shape with no cusps or surface form (also the f554 shard and the f701 left edge). Repair: use the BodyParts3D second molar crown with fissures and lower its exposure. Proof: f480 shows a recognisable molar distal surface.",
+   "box": [
+    40,
+    490,
+    300,
+    840
+   ]
+  },
+  {
+   "frame": 628,
+   "what": "The saline is an opaque strawberry-milk sheet filling the whole socket, and the stream is barely visible. Repair: make it a clear to lightly pink-tinted liquid with a visible jet and the socket wall showing through. Proof: f628 shows the socket floor through the fluid.",
+   "box": [
+    0,
+    520,
+    1080,
+    1480
+   ]
+  },
+  {
+   "frame": 480,
+   "what": "The incision edge is a thick rolled red tube ending in a tapered pink hose (also f406 right edge); it reads as a rubber band rather than a reflected flap margin. Repair: thin the edge to a cut mucoperiosteal lip with a bevel. Proof: f480 shows a flat flap edge.",
+   "box": [
+    0,
+    1100,
+    780,
+    1360
+   ]
+  },
+  {
+   "frame": 332,
+   "what": "The two-line caption overlaps the top of the crown during the grooving beat (also over the socket at f554). Repair: lower the camera target by about 150 px or raise the caption block. Proof: f332 shows the crown clear of text.",
+   "box": [
+    320,
+    300,
+    760,
+    520
+   ]
+  },
+  {
+   "frame": 380,
+   "what": "description.txt lists only two StatPearls entries under 의학 자료. The canal-proximity source (PMID 30448357), Xie et al. (33854724) and the clot-healing sources (5251474, 21142982) that sources.md relies on are missing, and the Sketchfab references are labelled CC BY 4.0 without a per-item check. SOURCES_AUDIO.md still lists three Pixabay cues and a 52.65 s duration that LICENCE_AUDIT.md says were replaced. Repair: add the missing PMIDs, verify or drop the blanket CC BY label, and regenerate SOURCES_AUDIO.md for the 44.3 s mix.",
+   "box": [
+    150,
+    300,
+    930,
+    520
+   ]
+  }
+ ],
+ "p0_rejected": [],
+ "threshold": 9.5,
+ "class_failures": {
+  "sfx-without-matching-visual-event": "unseen",
+  "graphic-lags-caption": "defects",
+  "label-placed-over-unrelated-structure": "defects",
+  "caption-overstates-evidence": "defects",
+  "credit-rights-provenance-paperwork": "defects",
+  "foreground-occluder-ramus-slab": "defects",
+  "stray-geometry-specks-bars-lines": "defects",
+  "floating-detached-or-separated-mesh": "defects",
+  "jaw-bone-missing-or-wrong-material": "defects",
+  "material-reads-as-clay-wax-plastic-concrete": "defects",
+  "tooth-asset-not-real-molar-mesh": "defects",
+  "tint-or-colour-cast-on-subject": "defects",
+  "clipped-whites-overexposure": "defects",
+  "focus-and-motion-blur-hides-subject": "defects",
+  "cut-trace-bur-chips-spray-unconvincing": "defects",
+  "ghost-fade-and-composite-seams-nerve-beat": "defects",
+  "socket-and-sectioned-bone-shape-wrong": "defects",
+  "seam-ring-artifacts-on-tooth-and-cut-face": "defects",
+  "gum-geometry-wrong": "defects",
+  "faceted-polygon-edges": "defects",
+  "neighbour-anatomy-pose-or-shape-wrong": "defects",
+  "licence-terms-undecided": "defects",
+  "asset-licence-or-origin-unverified": "defects"
+ },
+ "findings": [
+  {
+   "priority": "p0",
+   "frame": 258,
+   "what": "Bone-removal beat (f185-f292). The 피질골 is a loose rounded slab lying over the tooth with a black void under it. It reads as a white soap bar with stepped striations at f185, turns tongue-pink by f258 and bleaches white again at f280. The bur never visibly removes it: a hard cut at f293 shows the tooth exposed and the slab gone. Caption '잇몸 아래 치아가 숨어 있다' at f185 sits over this bone block, so the viewer takes it for the tooth. Repair: weld the cortex into the surrounding jaw with a cancellous edge, keep one bone colour, and animate a growing bur gutter with chips until the crown shows in the same shot. Proof: f258 and f290 show a continuous bone margin with a widening window and no void.",
+   "box": [
+    400,
+    480,
+    1080,
+    1100
+   ]
+  },
+  {
+   "priority": "p0",
+   "frame": 554,
+   "what": "Root-delivery beat (about f500-f576). A glassy translucent blob sits on the lower mucosa and a yellow rod enters at the lower-right corner. Neither belongs to any structure or instrument that is introduced. Repair: delete or hide both objects (or frame a named instrument fully and deliberately). Proof: f554 lower third shows only mucosa.",
+   "box": [
+    490,
+    1480,
+    1010,
+    1920
+   ]
+  },
+  {
+   "priority": "p0",
+   "frame": 10,
+   "what": "Cold-open (f0-f30) and loop reprise (f871-f885). The '치관' leader dot lands on the brown cut face/socket edge below the elevator tip, at roughly (486,1000), not on the white crown up and to the left. At f332 the same label's dot sits on the groove at the crown-root junction. Repair: move the anchor to the centre of the white enamel crown and keep it tracked. Proof: f10, f332 and f880 show the dot on enamel.",
+   "box": [
+    380,
+    900,
+    600,
+    1100
+   ]
+  },
+  {
+   "priority": "p0",
+   "frame": 10,
+   "what": "Provenance, not a picture defect. sources.md and description.txt both state that the sectioned mandible, socket walls, rims and a gingival margin are Z-Anatomy-derived (CC BY-SA 4.0 over BodyParts3D CC BY-SA 2.1 JP), with the owner's rights review still open. This is a production appearance of Z-Anatomy with an unresolved ShareAlike question. Repair: rebuild the socket and cut rims from direct DBCLS BodyParts3D 4.0 mandible FJ3289 or own geometry, and re-run the provenance gate. Proof: f10 re-rendered with a manifest that has no Z-Anatomy trace.",
+   "box": [
+    0,
+    700,
+    1080,
+    1400
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 554,
+   "what": "Root anatomy. At f332 the root is a single glossy red-striped cone larger than the crown. After '남은 뿌리를 나눈다' it becomes one red wedge and one flat tan cardboard-like wafer with sparse hairs (f554, gauze f849). Neither piece is a tapering root and the two do not add up to the cone. Repair: model two tapering roots with a furcation, cementum colour and a thin ligament film, and split along the furcation. Proof: f480, f554 and f849 show two root-shaped pieces that reassemble.",
+   "box": [
+    330,
+    620,
+    690,
+    1090
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 775,
+   "what": "Closure beat (f720-f820). One knot of stiff wire-like thread sits at the end of the incision while the socket stays gaping. The clot seen at f701 is replaced by a dark empty hole at f775 and a pale grainy fill by f820. Repair: draw the flap across with two or three soft interrupted sutures, and keep the red clot visible in any remaining gap. Proof: f775 and f820 show approximated edges with a consistent clot.",
+   "box": [
+    360,
+    680,
+    1080,
+    1040
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 380,
+   "what": "Caption '뿌리 아래엔 신경관이 있다' runs about a second with no canal or nerve on screen, and states a variable relationship as a rule (the cited CBCT study reports variable proximity). Repair: show the canal in a brief ghost cutaway under the roots and reword to '신경관이 가까이 있을 수 있다'. Proof: f380 shows the canal under the roots with the qualified caption.",
+   "box": [
+    150,
+    300,
+    930,
+    520
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 258,
+   "what": "Suction beat. The handpiece head and suction tip are out of focus and fill the left third while the caption is about suction; the action it names is soft. The irrigation cannula at f628 is similarly blurred. Repair: pull focus to the tip at contact, or move the instrument body out of the near foreground. Proof: f258 and f628 show a sharp tip.",
+   "box": [
+    0,
+    400,
+    660,
+    1060
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 332,
+   "what": "A thin pale ring/wire loop encircles the crown-root junction before any cut (also in the cold-open), with a hard material seam between white crown and red root. Repair: remove the loop or fade it in as a labelled section guide, and blend enamel into cementum at the neck. Proof: f300 shows no ring before the bur touches.",
+   "box": [
+    480,
+    680,
+    860,
+    1060
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 111,
+   "what": "The scalpel blade is a marbled white-grey surface that reads as plastic or stone, not steel. Repair: apply the Metal 032 steel finish used on the elevator, with a sharp bevel highlight. Proof: f111 shows a reflective bevelled blade.",
+   "box": [
+    0,
+    530,
+    620,
+    920
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 480,
+   "what": "The neighbouring tooth is a smooth blank-white fang shape with no cusps or surface form (also the f554 shard and the f701 left edge). Repair: use the BodyParts3D second molar crown with fissures and lower its exposure. Proof: f480 shows a recognisable molar distal surface.",
+   "box": [
+    40,
+    490,
+    300,
+    840
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 628,
+   "what": "The saline is an opaque strawberry-milk sheet filling the whole socket, and the stream is barely visible. Repair: make it a clear to lightly pink-tinted liquid with a visible jet and the socket wall showing through. Proof: f628 shows the socket floor through the fluid.",
+   "box": [
+    0,
+    520,
+    1080,
+    1480
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 480,
+   "what": "The incision edge is a thick rolled red tube ending in a tapered pink hose (also f406 right edge); it reads as a rubber band rather than a reflected flap margin. Repair: thin the edge to a cut mucoperiosteal lip with a bevel. Proof: f480 shows a flat flap edge.",
+   "box": [
+    0,
+    1100,
+    780,
+    1360
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 332,
+   "what": "The two-line caption overlaps the top of the crown during the grooving beat (also over the socket at f554). Repair: lower the camera target by about 150 px or raise the caption block. Proof: f332 shows the crown clear of text.",
+   "box": [
+    320,
+    300,
+    760,
+    520
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 380,
+   "what": "description.txt lists only two StatPearls entries under 의학 자료. The canal-proximity source (PMID 30448357), Xie et al. (33854724) and the clot-healing sources (5251474, 21142982) that sources.md relies on are missing, and the Sketchfab references are labelled CC BY 4.0 without a per-item check. SOURCES_AUDIO.md still lists three Pixabay cues and a 52.65 s duration that LICENCE_AUDIT.md says were replaced. Repair: add the missing PMIDs, verify or drop the blanket CC BY label, and regenerate SOURCES_AUDIO.md for the 44.3 s mix.",
+   "box": [
+    150,
+    300,
+    930,
+    520
+   ]
+  }
+ ],
+ "not_checked": [
+  "Audio was not heard: SFX-to-picture sync, cue overrun, the music bed and the loop seam are unassessed. Only measurements were read (-13.8 LUFS, LRA 11.8 LU, true peak -1.8 dBFS; speech recognition found no narration, only '!' at 30-32 s).",
+  "Frame-level pops between the 1 fps samples; motion strips 004, 008, 016, 020, 028 and 032 were not opened. The ten largest luma steps coincide with shot cuts where those were sampled.",
+  "Licence pages for the Sketchfab references, Blendkit and Freesound items were not opened; I relied on the supplied audit.",
+  "The Blender Human Base Meshes CC0 wording and the historical rights dossier do not apply to this episode's visible assets.",
+  "assets.json and per-mesh provenance hashes were not supplied, so the manifest was not checked against source records.",
+  "sources.md still describes Sohee narration and Earshot-only effects; the operative edition is caption-only with recorded SFX, so the claim table timings may be stale."
+ ],
+ "area_composite": 6.5,
+ "stage": "movie",
+ "pass": false
+}
