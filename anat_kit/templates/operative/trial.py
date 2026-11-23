@@ -17,36 +17,36 @@ from review import author, compare, repairs, flag_audit_tickets
 
 sys.path.insert(0,str(KIT/'gates'))
 from thresholds import T
+from astra_reviewer import MODEL as ASTRA
 
 
 def audit_once(folder,tag):
     """The brief requests a terminal measurement even when the candidate is held."""
     gates=folder/'gates'
     movie=folder/(tag+'.mp4')
-    result=gates/(tag+'_review_fable.json')
-    receipt=gates/'measurement_fable.json'
+    result=gates/(tag+'_review_astra.json')
+    receipt=gates/'measurement_astra.json'
     sha=digest(movie)
     with (gates/'measurement.lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX)
-        if receipt.exists():
-            prev=read(receipt)
-            if prev['movie_sha256']!=sha:
-                raise ValueError('Terminal measurement already bound to another cut')
-            if not result.exists():
-                raise RuntimeError('Fable dispatch has no returned verdict; inspect the saved log')
-        else:
-            if result.exists():
-                raise ValueError('Unbound review exists')
-            save(receipt,dict(status='dispatched',movie_sha256=sha))
-            with (gates/(tag+'_fable.log')).open('w') as log:
+        if receipt.exists() and read(receipt)['movie_sha256']!=sha:
+            raise ValueError('Terminal measurement already bound to another cut')
+        verdict=read(result) if result.exists() else {}
+        if verdict and verdict.get('_md5')!=hashlib.md5(movie.read_bytes()).hexdigest():
+            raise ValueError('The existing verdict belongs to another cut')
+        if not verdict or verdict.get('error'):
+            save(receipt,dict(status='dispatched',movie_sha256=sha,model=ASTRA,tag=tag))
+            with (gates/(tag+'_astra.log')).open('a') as log:
                 proc=subprocess.run([sys.executable,KIT/'gates/review_gate.py',folder,tag,'--operative',
-                                     '--model','fable','--runs','1','--single-audit'],stdout=log,stderr=subprocess.STDOUT)
-            if proc.returncode not in (0,1) and not result.exists():
+                                     '--model',ASTRA,'--runs','1','--single-audit'],stdout=log,stderr=subprocess.STDOUT)
+            if proc.returncode not in (0,1) or not result.is_file():
                 raise RuntimeError('Audit failed; see '+str(log.name))
-        verdict=read(result)
-        if verdict.get('error') or hashlib.md5(movie.read_bytes()).hexdigest()!=verdict.get('_md5'):
-            raise ValueError('No valid terminal Fable verdict')
-        save(receipt,dict(status='measured',movie_sha256=sha,score=verdict['final'],passed=verdict['pass'],tag=tag))
+            verdict=read(result)
+        from quality import verified_reference
+        checked=verified_reference(movie,result)
+        if verdict.get('_model')!=ASTRA or checked['sha256']!=sha:
+            raise ValueError('No matching terminal Astra verdict')
+        save(receipt,dict(status='measured',movie_sha256=sha,model=ASTRA,score=verdict['final'],passed=verdict['pass'],tag=tag))
         flag_audit_tickets(result)
         from improvement_log import append, finding
         append([finding(folder.name,'operative_measurement',sha,'info','episode',str(receipt.resolve()),
@@ -82,7 +82,44 @@ def write_evidence(folder,case,rows,segments,manifest):
              layout=dict(band_y=0,band_h=1920),duration=sum(end-start for _,start,end,*_ in segments)/FPS))
 
 
-def run(root,case,stop_after_render=False):
+def measure_terminal(root,folder,report):
+    gates=folder/'gates'
+    entry=report['drafts'][-1]
+    tag,number=entry['tag'],entry['number']
+    ref=reference(root,folder)
+    if digest(folder/(tag+'.mp4'))!=entry['sha256'] or ref['sha256']!=entry['reference']:
+        raise ValueError('The frozen draft or comparison reference changed')
+    if digest(folder/'author.json')!=report['author_sha256']:
+        raise ValueError('The terminal recipe changed')
+    final_tag='terminal'
+    final_movie=folder/(final_tag+'.mp4')
+    from evidence_packet import contact_receipt
+    contact_receipt(folder,final_tag)
+    final_audio=playback(final_movie,read(gates/(tag+'_preflight.json'))['frames'])
+    save(gates/(final_tag+'_audio.json'),dict(**read(folder/'audio.json'),**final_audio))
+    audit=audit_once(folder,final_tag)
+    report.update(terminal_cut=final_tag,terminal_from=tag,terminal_sha256=digest(final_movie),
+                  astra=audit['final'],astra_pass=audit['pass'],p0=len(audit['p0']),p1=len(audit['p1']),
+                  measured_at_draft=number,numerical_target_met=audit['final']>=T['review_gate']['fable']['pass_final'],
+                  drafts_to_pass=None)
+    if entry['pair_pass'] and ref['certified'] and audit['pass'] and all(final_audio[k] for k in ('continuous','seam_ok','peak_ok')):
+        # Apply the full absolute review and registry gates in addition
+        # to the relative comparison before storing a qualified default.
+        full=subprocess.run([sys.executable,KIT/'gates/review_gate.py',folder,final_tag,'--model',ASTRA,'--operative','--out',gates/'qualification'])
+        meta=subprocess.run([sys.executable,KIT/'gates/defects_meta.py'],capture_output=True,text=True)
+        passed=full.returncode==0 and meta.returncode==0
+        save(gates/(final_tag+'_qualification.json'),dict(movie_sha256=digest(final_movie),
+             registry_sha256=digest(KIT/'defects.yaml'),astra=full.returncode,meta=meta.stdout,**{'pass':passed}))
+        if passed:
+            report['drafts_to_pass']=number
+    report.update(status='measured',elapsed_seconds=round(time.time()-report['started'],2))
+    save(folder/'trial.json',report)
+    return report
+
+
+
+def run(root,case,stop_after_render=False,cache=None,retest=False):
+    cache=cache or root/'cache'
     folder=root/case
     gates=folder/'gates'
     gates.mkdir(parents=True,exist_ok=True)
@@ -91,8 +128,12 @@ def run(root,case,stop_after_render=False):
     def update(status):
         report.update(status=status,elapsed_seconds=round(time.time()-report['started'],2))
         save(state,report)
-    if report.get('status')=='measured':
+    if report.get('status')=='measured' and 'astra' in report:
         return report
+    if (report.get('status') in ('rendering terminal measurement','measured') and
+            report.get('drafts') and (folder/'terminal.mp4').is_file() and
+            (gates/'terminal_assembly.json').is_file() and (folder/'thumbnail.jpg').is_file()):
+        return measure_terminal(root,folder,report)
     update('authoring')
     authored=author(folder,case)
     report['author_sha256']=digest(folder/'author.json')
@@ -109,11 +150,11 @@ def run(root,case,stop_after_render=False):
         raise ValueError(description)
     audio=folder/'mix.wav'
     save(folder/'audio.json',mix_audio(audio,segments,LIB['steps']))
-    settings={}
+    settings=LIB['cases'][case]['retest_defaults'] if retest else {}
     previous_cut=None
     for number in range(1,6):
         tag=f'draft{number}'
-        shots=Shots(root/'cache',case,settings)
+        shots=Shots(cache,case,settings)
         update('preflight '+tag)
         try:
             plan,proof=preflight(folder,tag,segments,shots,settings)
@@ -174,38 +215,20 @@ def run(root,case,stop_after_render=False):
     # Freeze the terminal recipe and render its measurement copy at native
     # delivery size. Its camera, poses and cue clock are identical to the draft.
     update('rendering terminal measurement')
-    master=Shots(root/'cache',case,settings,(1080,1920))
+    master=Shots(cache,case,settings,(1080,1920))
     final_plan=[]
     for shot,start,end,caption,stage,count,_,rows in plan:
         path,_=master.load(shot,count,'render',[])
         final_plan.append((shot,start,end,caption,stage,count,path,rows))
     final_tag='terminal'
-    final_movie=assemble(folder,final_tag,final_plan,master,settings,audio)
-    final_audio=playback(final_movie,proof['frames'])
-    save(gates/(final_tag+'_audio.json'),dict(**read(folder/'audio.json'),**final_audio))
+    assemble(folder,final_tag,final_plan,master,settings,audio)
     selected=next(i for i in rows_by_stage if i['step'] in ('expose_crown','deliver_whole'))
     frame0=next(r for r in final_plan if r[0]==selected['step'])
     shot,start,end,caption,stage,count,path,geometry=frame0
     from compose import compose_frame
     thumb=selected['thumbnail']
     compose_frame(path,thumb,count,caption,stage,geometry[thumb]['leader'],settings.get(shot,{})).save(folder/'thumbnail.jpg',quality=94)
-    audit=audit_once(folder,final_tag)
-    report.update(terminal_cut=final_tag,terminal_from=tag,terminal_sha256=digest(final_movie),
-                  fable=audit['final'],fable_pass=audit['pass'],p0=len(audit['p0']),p1=len(audit['p1']),
-                  measured_at_draft=number,numerical_target_met=audit['final']>=T['review_gate']['fable']['pass_final'],
-                  drafts_to_pass=None)
-    if entry['pair_pass'] and certified and audit['pass'] and all(final_audio[k] for k in ('continuous','seam_ok','peak_ok')):
-        # Apply the existing full absolute Opus and registry gates in addition
-        # to the relative comparison before storing a qualified default.
-        full=subprocess.run([sys.executable,KIT/'gates/review_gate.py',folder,final_tag,'--model','opus','--operative'])
-        meta=subprocess.run([sys.executable,KIT/'gates/defects_meta.py'],capture_output=True,text=True)
-        passed=full.returncode==0 and meta.returncode==0
-        save(gates/(final_tag+'_qualification.json'),dict(movie_sha256=digest(final_movie),
-             registry_sha256=digest(KIT/'defects.yaml'),opus=full.returncode,meta=meta.stdout,**{'pass':passed}))
-        if passed:
-            report['drafts_to_pass']=number
-    update('measured')
-    return report
+    return measure_terminal(root,folder,report)
 
 
 if __name__=='__main__':
@@ -213,9 +236,28 @@ if __name__=='__main__':
     parser.add_argument('case',choices=LIB['cases'])
     parser.add_argument('--work',type=Path,default=Path('.astra-work/operative'))
     parser.add_argument('--through-render',action='store_true')
+    parser.add_argument('--retest',action='store_true',
+                        help='Run a fresh Sonnet trial pinned to the certified operative reference')
     parser.add_argument('--recipe',type=Path,help='Production lookup for a data-only episode JSON')
     args=parser.parse_args()
     root=args.work.resolve()
+    cache=root/'cache'
+    if args.retest or args.recipe:
+        ref=reference(root)
+        qualified=root/'retests'/ref['sha256']
+        if args.retest:
+            if not ref['certified']:
+                parser.exit(1,'The operative reference has not passed Astra certification.\n')
+            qualified.mkdir(parents=True,exist_ok=True)
+            pin=qualified/'comparison_reference.json'
+            with (qualified/'reference.lock').open('a') as lock:
+                fcntl.flock(lock,fcntl.LOCK_EX)
+                if pin.exists() and read(pin)!=ref:
+                    raise ValueError('The retest reference receipt has changed')
+                if not pin.exists():
+                    save(pin,ref)
+        if args.retest or (ref['certified'] and (qualified/args.case/'trial.json').is_file()):
+            root=qualified
     if args.recipe:
         print(json.dumps(certified_movie(root,args.case,read(args.recipe)),ensure_ascii=False))
         sys.exit(0)
@@ -223,4 +265,4 @@ if __name__=='__main__':
     lock.parent.mkdir(exist_ok=True,parents=True)
     with lock.open('a') as stream:
         fcntl.flock(stream,fcntl.LOCK_EX)
-        print(json.dumps(run(root,args.case,args.through_render),ensure_ascii=False))
+        print(json.dumps(run(root,args.case,args.through_render,cache,args.retest),ensure_ascii=False))

@@ -42,11 +42,21 @@ def catalog(movie):
                          sfx=beat['sfx'])
     if len(steps)!=len(ENDODONTIC):
         raise ValueError('Missing source procedure step')
-    return dict(episode=data['id'],status='candidate',movie=movie.name,
+    result=dict(episode=data['id'],status='candidate',movie=movie.name,
                 fps=FPS,frames=frames,size=[picture['width'],picture['height']],
                 contact=dict(frames=frames,maximum_depth_mm=measured_max,limit_mm=gate['threshold_mm']),
                 inputs={p.name:digest(p) for p in [movie,ep/'episode.json',ep/'rootcanal.blend',
                     ep/'penetration_report.json',ep/'ASSETS.md',ep/'SOURCES.md',ep/'production/audio.py']},steps=steps)
+    edition={'rootcanal_final.mp4':'final','rootcanal_draft1.mp4':'draft'}.get(movie.name)
+    receipt=ep/'production/.cache'/f'{edition}-verification.json'
+    if edition and receipt.is_file():
+        verified=read(receipt)
+        if (verified['file']!=movie.name or verified['sha256']!=result['inputs'][movie.name]
+                or verified['frames']!=frames or [verified['width'],verified['height']]!=result['size']):
+            raise ValueError('Playback receipt belongs to another endodontic cut')
+        result['playback']={key:verified[key] for key in ('unique_frames','black_frames','freezes_500ms',
+                                                         'loop_mean_rgb_delta','lufs_i','true_peak_dbtp')}
+    return result
 
 
 def extract_step(movie,manifest,name,output):

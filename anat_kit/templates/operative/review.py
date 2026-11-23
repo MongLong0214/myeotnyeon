@@ -11,13 +11,16 @@ from recipe import HERE, KIT, LIB, WISDOM, digest, options, read, resolve, save
 sys.path.insert(0, str(KIT))
 from improvement_log import append, finding, locked, records, store
 
+sys.path.insert(0, str(KIT/'gates'))
+from astra_reviewer import MODEL as ASTRA, inspect_packet
+
 AXES = ('anatomy','materials','contact','framing','labels','motion','hook_loop','facts','audio')
 
 
-def model_call(model, prompt, schema, folder, pictures=False):
-    allowed = ['--tools','Read','--allowedTools','Read'] if pictures else ['--tools','']
+def sonnet_recipe(prompt, schema, folder):
+    model = 'sonnet'
     cmd = ['claude','-p','--model',model,'--output-format','json','--strict-mcp-config',
-           '--no-session-persistence','--disable-slash-commands',*allowed,'--json-schema',json.dumps(schema)]
+           '--no-session-persistence','--disable-slash-commands','--tools','','--json-schema',json.dumps(schema)]
     proc = subprocess.run(cmd, cwd=folder, input=prompt, capture_output=True, text=True, timeout=2400)
     if proc.returncode:
         raise RuntimeError((proc.stderr or proc.stdout)[-1200:])
@@ -44,7 +47,7 @@ def author(folder, case):
               'Select the caption that makes the visible change clearest on a phone. Use only supplied choices. '
               +json.dumps([LIB['cases'][case],choices],ensure_ascii=False))
     start = time.time()
-    episode, models, cost = model_call('sonnet',prompt,schema,folder)
+    episode, models, cost = sonnet_recipe(prompt,schema,folder)
     rows, fallback = resolve(case,episode)
     result = dict(steps=rows, submitted=episode, fallback=fallback, models=models,
                   cost_usd=cost, started=start, seconds=round(time.time()-start,2))
@@ -63,7 +66,10 @@ def compare(folder, tag, reference, ref_audit, segments, evidence):
     movie = folder/(tag+'.mp4')
     packet = folder/'gates'/('pair_'+tag)
     packet.mkdir(parents=True,exist_ok=True)
-    path = packet/'opus.json'
+    # Preserve a completed historical comparison when resuming its numbered draft.
+    path = packet/'astra.json'
+    if not path.exists() and (packet/'opus.json').exists():
+        path = packet/'opus.json'
     inputs = [digest(movie),digest(reference),digest(ref_audit)]
     if path.exists():
         result=read(path)
@@ -82,13 +88,15 @@ def compare(folder, tag, reference, ref_audit, segments, evidence):
             duration=frames/fps
             save(packet/'reference_audio.json',playback(source,frames,fps))
         sheet(source,packet/(name+'.jpg'),duration)
+        subprocess.run(['ffmpeg','-nostdin','-v','error','-y','-i',source,'-map','0:a:0','-vn',
+                        '-codec:a','libmp3lame','-q:a','2',packet/(name+'_soundtrack.mp3')],check=True)
         subprocess.run(['ffmpeg','-nostdin','-v','error','-y','-i',source,'-filter_complex',
                         'aformat=channel_layouts=stereo,showwavespic=s=960x144:colors=orange:split_channels=1',
                         '-frames:v','1',packet/(name+'_wave.png')],check=True)
     # Inspect the working region at native crop size and sample short transients
     # between the wide-sheet images. The previous Fable packet already contains
     # the original reference crops.
-    original_packet=ref_audit.parent/('review_'+ref_audit.name.removesuffix('_review_fable.json'))
+    original_packet=ref_audit.parent/('review_'+ref_audit.name.rsplit('_review_',1)[0])
     for pic in sorted(original_packet.glob('still_f*.png'))[::3]:
         shutil.copyfile(pic,packet/('ref_'+pic.name))
     cursor=0
@@ -99,7 +107,7 @@ def compare(folder, tag, reference, ref_audit, segments, evidence):
         cursor+=end-start
     for name,p in evidence.items():
         shutil.copyfile(p,packet/name)
-    old_measurements = ref_audit.parent/('review_'+ref_audit.name.removesuffix('_review_fable.json'))/'measurements.json'
+    old_measurements = ref_audit.parent/('review_'+ref_audit.name.rsplit('_review_',1)[0])/'measurements.json'
     if old_measurements.exists():
         shutil.copyfile(old_measurements,packet/'reference_playback.json')
     axis = {'type':'object','required':['verdict','shot','class','evidence'],'properties':{
@@ -117,9 +125,10 @@ def compare(folder, tag, reference, ref_audit, segments, evidence):
         'or before-after-unclear (the change in exposed crown cannot be compared) only when directly warranted. Name other defects specifically. '
         'Report visible comparative strengths as well as defects. The two decoded waveforms, peak, '
         'short-window RMS and seam measurements allow an objective audio comparison. Report limits for '
-        'properties that require listening.\n'+str(segments)+'\nFiles: '+
+        'properties that require listening. Both complete stereo soundtracks are supplied.\n'+str(segments)+'\nFiles: '+
         ', '.join(p.name for p in packet.iterdir()))
-    axes,models,cost = model_call('opus',prompt,schema,packet,True)
+    axes = inspect_packet(packet,prompt,schema)
+    models,cost = [ASTRA],None
     if set(axes)!=set(AXES):
         raise ValueError('Incomplete comparator')
     result=dict(sha256=inputs,models=models,cost_usd=cost,axes=axes,
@@ -152,8 +161,9 @@ def repairs(folder,tag,result,settings,shots):
                     params[setting[0]]=setting[1]
                     changes.append(shot)
         (mapped if changes else tickets).append(key)
-        append([finding(folder.name,'opus',item['evidence'],'blocking',item['shot'],
-                 str(folder/'gates'/('pair_'+tag)/'opus.json')+'#'+axis,
+        reviewer='astra' if result.get('models')==[ASTRA] else 'opus'
+        append([finding(folder.name,reviewer,item['evidence'],'blocking',item['shot'],
+                 str(folder/'gates'/('pair_'+tag)/(reviewer+'.json'))+'#'+axis,
                  edition=tag,media=str(folder/(tag+'.mp4')),kind='observation' if changes else 'template_ticket',
                  template='operative',repair=setting if changes else None,owner='Astra',finding_class=key)])
     return settings, mapped, tickets
@@ -166,7 +176,7 @@ def flag_audit_tickets(audit):
     with locked():
         rows=records()
         for row in rows:
-            if row.get('source')=='fable' and row.get('ref','').split('#')[0]==source:
+            if row.get('source')=='astra' and row.get('ref','').split('#')[0]==source:
                 row.update(owner='Astra',template='operative')
                 if row['description'].startswith('review could not verify '):
                     row['kind']='observation'

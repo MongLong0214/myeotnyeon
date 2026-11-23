@@ -11,6 +11,7 @@ from recipe import HERE, KIT, LIB, WISDOM, digest, read, save
 
 sys.path.insert(0,str(KIT/'gates'))
 from thresholds import T
+from astra_reviewer import MODEL as ASTRA
 
 
 def playback(movie, expected_frames,fps=30):
@@ -36,13 +37,26 @@ def playback(movie, expected_frames,fps=30):
 
 def verified_reference(movie,audit):
     result=read(audit)
-    if (result.get('_model')!='fable' or result.get('stage')!='movie' or result.get('error')
+    if (result.get('_model') not in ('fable',ASTRA) or result.get('stage')!='movie' or result.get('error')
             or len(result.get('runs',[]))!=1 or
             result.get('_md5')!=hashlib.md5(movie.read_bytes()).hexdigest()):
-        raise ValueError('Missing independent Fable audit of this reference')
-    return dict(movie=str(movie.resolve()),audit=str(audit.resolve()),sha256=digest(movie),
-            score=result['final'],certified=(result.get('pass') is True and not result['p0']
-            and result['final']>=T['review_gate']['fable']['pass_final']))
+        raise ValueError('Missing matching independent movie audit')
+    sha=digest(movie)
+    certified=(result.get('_model')==ASTRA and result.get('pass') is True and not result['p0']
+               and result['final']>=T['review_gate']['fable']['pass_final'])
+    return dict(movie=str(movie.resolve()),audit=str(audit.resolve()),sha256=sha,score=result['final'],certified=certified)
+
+
+def surgery_reference(movie,audit):
+    result=verified_reference(movie,audit)
+    if result['certified']:
+        path=movie.parent/'gates'/(movie.stem+'_provenance.json')
+        proof=read(path) if path.is_file() else {}
+        ct=proof.get('ct_mandible',{})
+        result['certified']=(proof.get('movie_sha256')==result['sha256']
+                             and ct.get('mesh_sha256')==LIB['ct_mandible']['mesh_sha256']
+                             and ct.get('visible_frames')==LIB['surgery_jaw_location']['frames'])
+    return result
 
 
 def reference(root,case_folder=None):
@@ -53,11 +67,13 @@ def reference(root,case_folder=None):
         pinned=frozen
     if pinned.exists():
         record=read(pinned)
-        result=verified_reference(Path(record['movie']),Path(record['audit']))
+        result=surgery_reference(Path(record['movie']),Path(record['audit']))
         if result['sha256']!=record['sha256']:
             raise ValueError('Reference changed')
     else:
-        result=verified_reference(WISDOM/'final_surgery_v3.mp4',HERE/'evidence/surgery_v3_fable.json')
+        result=surgery_reference(WISDOM/'final_surgery_v3.mp4',HERE/'evidence/surgery_v3_astra.json')
+    if not (frozen and frozen.exists()) and read(Path(result['audit'])).get('_model')!=ASTRA:
+        result=surgery_reference(WISDOM/'final_surgery_v3.mp4',HERE/'evidence/surgery_v3_astra.json')
     if frozen and not frozen.exists():
         save(frozen,result)
     return result
@@ -77,13 +93,13 @@ def certified_movie(root,case,authored):
     selected,repairs=resolve(case,authored)
     tag=state['terminal_cut']
     movie=folder/(tag+'.mp4')
-    audit=verified_reference(movie,folder/'gates'/(tag+'_review_fable.json'))
+    audit=verified_reference(movie,folder/'gates'/(tag+'_review_astra.json'))
     last=state['drafts'][-1]
-    pair=read(folder/'gates'/('pair_'+last['tag'])/'opus.json')
+    pair=read(folder/'gates'/('pair_'+last['tag'])/'astra.json')
     gate=read(folder/'gates'/(tag+'_qualification.json'))
     if (not audit['certified'] or audit['sha256']!=state['terminal_sha256'] or
-        pair['sha256'][:2]!=[last['sha256'],ref['sha256']] or not pair['pass_pair'] or
-        not gate['pass'] or gate['movie_sha256']!=audit['sha256'] or
+        pair.get('models')!=[ASTRA] or pair['sha256']!=[last['sha256'],ref['sha256'],digest(Path(ref['audit']))] or not pair['pass_pair'] or
+        gate.get('astra')!=0 or not gate['pass'] or gate['movie_sha256']!=audit['sha256'] or
         gate['registry_sha256']!=digest(KIT/'defects.yaml')):
         raise ValueError('Operative default certification is stale')
     # Only this exact recipe has been measured. A new caption or procedure

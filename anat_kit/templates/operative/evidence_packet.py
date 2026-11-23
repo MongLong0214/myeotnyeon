@@ -65,7 +65,7 @@ def edition_sources(folder,tag):
     else:
         claims=[]
         for shot,_,_,caption,_ in episode['steps']:
-            spec=(LIB['surgery_ranges']|LIB['surgery_root_insertions'])[shot]
+            spec=(LIB['surgery_ranges']|LIB['surgery_root_insertions']|{'locate_jaw':LIB['surgery_jaw_location']})[shot]
             claims.append(dict(shot=shot,caption=caption,target=spec['target'],pmid=spec['pmid'],
                           url=f'https://pubmed.ncbi.nlm.nih.gov/{spec["pmid"]}/',
                           scope='One illustrated sectioned, impacted mandibular third molar.'))
@@ -76,6 +76,28 @@ def edition_sources(folder,tag):
             registered_objects={name:digest(directory/(name+'.obj')) for name in jaw_ids},
             rendered_exclusions=credits['excluded_geometry'],derivations=used,
             geometry_evidence='Per-pose visibility mask and evaluated hard surfaces in the geometry receipt.')
+        if credits.get('ct_mandible'):
+            from recipe import HERE
+            ct=LIB['ct_mandible']
+            if credits['ct_mandible']!=ct or digest(HERE/ct['mesh'])!=ct['mesh_sha256']:
+                raise ValueError('CT provenance does not match the registered mesh')
+            proof,=[Path(r['geometry']) for r in credits['proof'] if r['shot']=='locate_jaw']
+            inspected=read(proof)
+            if (inspected.get('ct_mandible')!=ct['mesh_sha256'] or
+                len(inspected['frames'])!=LIB['surgery_jaw_location']['frames'] or
+                any(r['visible_samples'].get('Mandible • Abdi CT v2',0)<30 for r in inspected['frames'])):
+                raise ValueError('The registered CT jaw was not visible throughout the location shot')
+            banned={'Mandible','GumLayer','RimOut','RimRam','M2Septum','CanalPlug'}
+            exclusions={}
+            for item in credits['proof']:
+                geom=read(Path(item['geometry']))
+                if not banned.issubset(geom.get('excluded',())):
+                    raise ValueError('Incomplete inherited-jaw exclusion in '+item['shot'])
+                exclusions[item['shot']]=sorted(banned)
+            if banned.intersection(inspected['visible_meshes']):
+                raise ValueError('Inherited mesh present in the CT scene')
+            provenance['inherited_jaw_exclusions_by_shot']=exclusions
+            provenance['ct_mandible']=dict(ct,visible_frames=len(inspected['frames']),geometry_sha256=digest(proof))
     sha=read(folder/'gates'/(tag+'_assembly.json'))['sha256']
     save(folder/'gates'/(tag+'_facts.json'),dict(movie_sha256=sha,claims=claims))
     save(folder/'gates'/(tag+'_provenance.json'),dict(movie_sha256=sha,**provenance))
