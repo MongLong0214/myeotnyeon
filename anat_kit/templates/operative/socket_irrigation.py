@@ -16,6 +16,19 @@ scene=bpy.context.scene
 objects=bpy.data.objects
 bed=objects['Alveolar bed, cortical rim and contiguous vestibule']
 liquid=objects['FLIP socket • 1']
+if spec.get('surface_base')=='socket_irrigation.py':
+    # The registered intact tooth arch projects a small tetrahedral corner
+    # through the reflected flap at the mesial end of the operative window.
+    gum=objects['Lower gingiva BP3D']
+    matrix=gum.matrix_world.copy()
+    inverse=matrix.inverted()
+    for vertex in gum.data.vertices:
+        pt=matrix@vertex.co
+        x,y=pt.x*1000,pt.y*1000
+        distance=((x-35.5)/2.95)**4+((y+44.6)/3.0)**4
+        pt.z-=.0042*math.exp(-distance)
+        vertex.co=inverse@pt
+    gum.data.update()
 # The source contains both the moving liquid cache and a second filled disk.
 # Retain the simulated efflux. Remove its overlapping presentation surface.
 proxy='Rising blood conforming to the socket wall'

@@ -1,0 +1,17 @@
+{
+  "title": "What is Inside Human Tooth (Macro-Anatomy).jpg",
+  "author": "Mohamed A.M. Ahmed",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:What_is_Inside_Human_Tooth_(Macro-Anatomy).jpg",
+  "original_url": "https://upload.wikimedia.org/wikipedia/commons/9/9e/What_is_Inside_Human_Tooth_%28Macro-Anatomy%29.jpg",
+  "original": "ahmed_tooth_section.jpg",
+  "sha256": "a60cd19cce01ba155d34562bbf34ab4c268e74e92c2ddba010dc82c2385d2407",
+  "crop_xyxy": [
+    595,
+    339,
+    682,
+    437
+  ],
+  "use": "Luminance and fine surface variation sampled from exposed dentin in the longitudinal section. The surgical tooth and its canal geometry are independently modeled."
+}

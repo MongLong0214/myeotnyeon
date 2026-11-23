@@ -2,7 +2,7 @@
 import shutil
 from pathlib import Path
 
-from recipe import DB, HERE, LIB, RECORDINGS, WISDOM, digest, options, read, save
+from recipe import DB, HERE, LIB, RECORDINGS, WISDOM, digest, options, read, save, stage_dentin
 
 
 def recording_licences(ids):
@@ -84,6 +84,11 @@ def edition_sources(folder,tag):
             registered_objects={name:digest(directory/(name+'.obj')) for name in jaw_ids},
             rendered_exclusions=credits['excluded_geometry'],derivations=used,
             geometry_evidence='Per-pose visibility mask and evaluated hard surfaces in the geometry receipt.')
+        if credits.get('dentin_photograph'):
+            photo,_=stage_dentin(folder.parent/'assets')
+            if photo!=credits['dentin_photograph']:
+                raise ValueError('Dentin source does not match the rendered edition')
+            provenance['dentin_photograph']=photo
         if credits.get('ct_mandible'):
             ct=LIB['ct_mandible']
             if credits['ct_mandible']!=ct or digest(HERE/ct['mesh'])!=ct['mesh_sha256']:
@@ -135,6 +140,9 @@ def copy_review_sources(folder, tag, packet):
         volume=folder.parent/'assets/g21-all.npy'
         if volume.is_file():
             sources[volume]=ct['source_sha256']
+    if credits.get('dentin_photograph'):
+        photo,image=stage_dentin(folder.parent/'assets')
+        sources[image]=photo['sha256']
     target=packet/'source_inputs'
     target.mkdir(exist_ok=True)
     manifest={}
@@ -248,6 +256,9 @@ def contact_receipt(folder,tag):
             shots[-1]['root_delivery']=dict(moving_root=view['moving_root'],
                 floor_contact_poses=view['floor_contact_poses'],floor_contacts=view['floor_contacts'],
                 final_pose=indices[-1],final_visible_surfaces=view['projected_hits'][str(indices[-1])])
+        for field in ('cheek_window','tray_visibility','draining_inlet'):
+            if field in geometry:
+                shots[-1][field]=geometry[field]
         if 'wound_margin' in geometry:
             shots[-1]['wound_margin']=geometry['wound_margin']
         if 'suture_trim' in geometry:

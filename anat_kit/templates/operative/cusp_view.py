@@ -22,6 +22,12 @@ for row in source[spec['start'] - 1:spec['start'] - 1 + spec['count']]:
     orbit = Quaternion((0, 0, 1), math.radians(-130))
     rotation = orbit @ rot
     location = pivot + orbit @ (cam.matrix_world.translation - pivot) + rotation @ Vector((-.0014, 0, 0))
+    if spec.get('dentin_image'):
+        relative = location-pivot
+        axis = Vector((.72,0,.694)).normalized()
+        view = relative.normalized().lerp(axis,.34).normalized()
+        rotation = relative.rotation_difference(view) @ rotation
+        location = pivot+relative.length*view
     keys.append((frame, location, rotation))
 for marker in scene.timeline_markers:
     marker.camera = None

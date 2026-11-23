@@ -2,6 +2,8 @@
 import hashlib
 import json
 import os
+import shutil
+import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -33,6 +35,26 @@ def save(path, value):
     tmp = path.with_suffix('.tmp')
     tmp.write_text(json.dumps(value, ensure_ascii=False, indent=2) + '\n')
     tmp.replace(path)
+
+
+def stage_dentin(directory):
+    manifest=HERE/'evidence/ahmed_tooth_section.json'
+    photo=read(manifest)
+    original=WORK/'episodes/anat_rootcanal/lookdev/references/section.jpg'
+    if digest(original)!=photo['sha256']:
+        raise ValueError('The registered Ahmed dentin photograph has changed')
+    directory.mkdir(parents=True,exist_ok=True)
+    image=directory/photo['original']
+    for src,dst,sha in ((original,image,photo['sha256']),(manifest,image.with_suffix('.json'),digest(manifest))):
+        if dst.is_file() and digest(dst)==sha:
+            continue
+        with tempfile.TemporaryDirectory(dir=directory) as temp:
+            copy=Path(temp)/dst.name
+            shutil.copyfile(src,copy)
+            if digest(copy)!=sha:
+                raise ValueError('Dentin input changed during staging')
+            copy.replace(dst)
+    return photo,image
 
 
 def options(case):

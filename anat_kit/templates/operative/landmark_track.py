@@ -2,11 +2,10 @@
 import fcntl
 import hashlib
 import json
-import os
 import subprocess
 import tempfile
 from pathlib import Path
-from recipe import HERE,SCENE,read,save,digest
+from recipe import HERE,KIT,SCENE,read,save,digest
 
 
 def project_range(path,shot,rows,base):
@@ -27,9 +26,8 @@ def project_range(path,shot,rows,base):
                     out=Path(scratch)
                     spec=out/'spec.json'
                     save(spec,dict(cfg,shot=shot,count=count,out=str(out),scene_base=base))
-                    binary=os.environ.get('BLENDER','/Applications/Blender.app/Contents/MacOS/Blender')
                     with target.with_suffix('.log').open('w') as log:
-                        subprocess.run(['/usr/bin/nice','-n','15',binary,'-b','--factory-startup',SCENE,'-t','1',
+                        subprocess.run([KIT/'blender/launch.py','-b','--factory-startup',SCENE,'-t','1',
                                 '--python-exit-code','1','-P',HERE/'track_enamel.py','--',spec],
                                 stdout=log,stderr=subprocess.STDOUT,check=True)
                     track=read(out/'track.json')
