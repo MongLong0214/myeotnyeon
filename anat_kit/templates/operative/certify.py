@@ -306,6 +306,9 @@ class ArchiveShots:
             mucosa_base=script.name
             script=HERE/'intact_mucosa.py'
             identity.extend((mucosa_base,digest(script)))
+            if shot=='incise_wisdom':
+                script=HERE/'blade_grind.py'
+                identity.append(digest(script))
         aspiration_base=None
         if self.wet_detail and shot=='suction':
             aspiration_base=script.name
