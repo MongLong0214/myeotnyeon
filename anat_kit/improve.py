@@ -199,6 +199,7 @@ def classify(rows, classes):
             "ceo",
             "opus",
             "fable",
+            "astra",
             "gate",
         ):
             continue
@@ -231,7 +232,7 @@ def classify(rows, classes):
 def escalate(groups, classes):
     for key, entry in classes.items():
         rows = groups.get(key, [])
-        episodes = list(dict.fromkeys(r["episode"] for r in rows))
+        episodes = list(dict.fromkeys(r.get("source_episode",r["episode"]) for r in rows))
         if len(episodes) < 2:
             entry.pop("recurrence", None)
         if (

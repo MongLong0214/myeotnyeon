@@ -58,8 +58,15 @@ def edition_sources(folder,tag):
         'CC0 1.0. https://creativecommons.org/publicdomain/zero/1.0/\n'
         'Publisher audit SHA-256 '+digest(source)+'\n\n'+ '\n'.join(recording_rows)+'\n')
     if episode['id'] in LIB['cases']:
+        from recipe import timeline
+        cut=episode.get('timeline') or timeline(episode['id'],episode['steps'])
+        topic=LIB['cases'][episode['id']]
         claims=[dict(caption=row['caption'],shot=row['step'],target=row['target'],pmid=row['pmid'],
                      scope=LIB['sources'][row['pmid']]['claim']) for row in episode['steps']]
+        if (cut[0][0],cut[0][3])!=(cut[-1][0],cut[-1][3]) or cut[0][0]!=topic['hook_shot']:
+            raise ValueError('The looped hook differs between the opening and closing shot')
+        claims.insert(0,dict(shot=cut[0][0],caption=cut[0][3],target=episode['steps'][0]['target'],
+                             pmid=episode['steps'][0]['pmid'],scope=topic['scope']))
         provenance=dict(anatomy=credits['anatomy_source'],instrument_source=credits['instruments'],
                         inputs=credits['inputs'],scene_import=credits['scene_import'])
     else:
@@ -131,12 +138,28 @@ def contact_receipt(folder,tag):
                      maximum_forceps_tooth_gap_mm=max(jaws,default=None),
                      visible_enamel_leader_poses=sum(row['leader'] is not None for row in rows),
                      geometry_sha256=digest(path)))
+        if 'proof' in assets:
+            track=next((p.get('leader_track') for p in assets['proof'] if p['geometry']==str(path)),None)
+            if track:
+                verified=read(Path(track))
+                if verified['geometry']!=digest(path) or len(verified['markers'])!=len(rows):
+                    raise ValueError('The crown track does not match the evaluated poses')
+                shots[-1].update(visible_enamel_leader_poses=sum(m is not None for m in verified['markers']),
+                                 dot_clearance_pixels=verified['clearance_pixels'],enamel_track_sha256=digest(Path(track)))
         if 'irrigation' in geometry:
             rinse=geometry['irrigation']
             shots[-1]['irrigation']=dict(liquid=rinse['liquid'],bed=rinse['bed'],
                 overlay_removed=rinse['overlay_removed'],
                 first_and_last_surface_elevation_mm=[rinse['surface_elevation_mm'][i] for i in (0,-1)],
                 exposed_bed_and_fluid_poses=sum(bool(r['bed'] and r['liquid']) for r in rinse['visible_samples']))
+        if 'withdrawal' in geometry:
+            shots[-1]['needle_withdrawal']=geometry['withdrawal']
+        if any('socket_surfaces' in row for row in rows):
+            if geometry['inputs'].get('FJ3269')!=LIB['dbcls']['FJ3269'] or any(
+                    min(row['socket_surfaces'].values())<=0 for row in rows):
+                raise ValueError('The cavity, bone and blood must share the extraction payoff')
+            shots[-1]['extraction_socket']=dict(maxilla=geometry['inputs']['FJ3269'],visible_poses=len(rows),
+                minimum_first_hits={k:min(row['socket_surfaces'][k] for row in rows) for k in rows[0]['socket_surfaces']})
     ledger=read(gates/(tag+'_assembly.json'))
     if sum(s['poses'] for s in shots)!=ledger['frames'] or digest(folder/(tag+'.mp4'))!=ledger['sha256']:
         raise ValueError('Geometry evidence does not match the assembled cut')

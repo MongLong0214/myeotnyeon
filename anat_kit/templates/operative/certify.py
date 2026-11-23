@@ -37,15 +37,26 @@ def audited_range(folder,count):
         return False
 
 
+def rinse_review_regions(segments):
+    cursor=0
+    for shot,start,end,*_ in segments:
+        if shot=='irrigate':
+            return [dict(id=name,frame=cursor+pose-start,box=[0,505,1079,1505])
+                    for pose,name in ((15,'Cannula and socket rim'),(40,'Socket bed after drainage'))]
+        cursor+=end-start
+    raise ValueError('Missing registered socket rinse')
+
+
 class ArchiveShots:
     size=(360,640)
 
-    def __init__(self,root,cortical_window=False,finish_surfaces=False,section_detail=False,ct_jaw=False,socket_wash=False):
+    def __init__(self,root,cortical_window=False,finish_surfaces=False,section_detail=False,ct_jaw=False,socket_wash=False,tracked_closure=False):
         self.root=root
         self.cortical_window=cortical_window
         self.finish_surfaces=finish_surfaces
         self.section_detail=section_detail
         self.socket_wash=socket_wash
+        self.tracked_closure=tracked_closure
         self.cut=CUT.copy()
         if ct_jaw:
             from prepare_mandible import ensure_registered
@@ -58,7 +69,7 @@ class ArchiveShots:
                 if shot=='deliver_root':
                     ordered.update(LIB['surgery_root_insertions'])
                 ordered[shot]=item|item.get('window_edit',{})
-                if finish_surfaces:
+                if finish_surfaces or (tracked_closure and shot=='suture'):
                     ordered[shot].update(item.get('finish_edit',{}))
             self.cut={shot:(item['source_start'],item['frames'],item['camera'],item['caption'],item['stage'],item['sfx'])
                       for shot,item in ordered.items()}
@@ -122,6 +133,11 @@ class ArchiveShots:
         if shot=='irrigate' and self.socket_wash:
             script=HERE/'socket_irrigation.py'
             identity.extend((scene_base,digest(script)))
+        if shot=='suture' and self.tracked_closure:
+            if scene_base=='archive_scene.py':
+                scene_base='finish_surfaces.py'
+            script=HERE/'needle_withdrawal.py'
+            identity.extend((scene_base,digest(HERE/scene_base),digest(script)))
         key=hashlib.sha256(json.dumps(identity,sort_keys=True).encode()).hexdigest()
         out=self.root/key
         out.mkdir(exist_ok=True)
@@ -153,7 +169,7 @@ class ArchiveShots:
                 source_shot='deliver_root' if shot in LIB['surgery_root_insertions'] else shot
                 spec=dict(shot=source_shot,catalog_shot=shot,start=start,out=str(out),audit=str(self.audit),
                           camera='Macro '+camera,frames=missing,mode=mode)
-                if script.name=='socket_irrigation.py':
+                if script.name in ('socket_irrigation.py','needle_withdrawal.py'):
                     spec['scene_base']=scene_base
                 save(out/(mode+'.json'),spec)
                 with tempfile.TemporaryDirectory(dir=out) as temp:
@@ -187,14 +203,18 @@ class ArchiveShots:
             return out,len(missing)
 
 
-def build(root,edition,cortical_window=False,finish_surfaces=False,section_detail=False,stills_only=False,ct_jaw=False,socket_wash=False):
+def build(root,edition,cortical_window=False,finish_surfaces=False,section_detail=False,stills_only=False,ct_jaw=False,socket_wash=False,tracked_closure=False):
     folder=root/edition
     gates=folder/'gates'
     gates.mkdir(parents=True,exist_ok=True)
     shots=ArchiveShots(root/'cache',cortical_window or finish_surfaces or section_detail or ct_jaw,
-                       finish_surfaces or section_detail,section_detail,ct_jaw,socket_wash)
+                       finish_surfaces or section_detail,section_detail,ct_jaw,socket_wash,tracked_closure)
     assets('crown_lengthening')
     specs={k:dict(frames=v[1],sfx=v[-1]) for k,v in shots.cut.items()}
+    if tracked_closure:
+        # Keep the pull-through recording. The second metallic transient has
+        # no corresponding metal contact after the holder withdraws.
+        specs['suture']['sfx']=[cue for cue in specs['suture']['sfx'] if cue[0]!=155913]
     if socket_wash:
         # The recording ends with its visible aspirator. Keep the original picture cache.
         suction=specs['suction']
@@ -210,12 +230,22 @@ def build(root,edition,cortical_window=False,finish_surfaces=False,section_detai
         segments.append((k,24 if k=='fracture' else 0,n,caption,
                          (stage,7,STAGES[stage-1]) if stage else None))
     segments.append(('fracture',0,24,CUT['fracture'][3],None))
+    if socket_wash:
+        save(folder/'items.json',rinse_review_regions(segments))
     plan=[]
     errors=[]
+    settings={'_audio':{'phase_lock':True}}
+    tracks={}
     for shot,start,end,caption,stage in segments:
         count=specs[shot]['frames']
         path,_=shots.load(shot,count,'audit',[])
         rows=read(path/'geometry.json')['frames']
+        if tracked_closure and shot in ('fracture','section','elevate','specimen'):
+            from landmark_track import project_range
+            base='section_detail.py' if section_detail else ('finish_surfaces.py' if finish_surfaces else 'archive_scene.py')
+            track,rows=project_range(path,shot,rows,base)
+            tracks[shot]=str(track)
+            settings[shot]={'enamel_track':digest(track)}
         if len(rows)!=count:
             raise ValueError('Incomplete repaired geometry')
         errors.extend([dict(shot=shot,frame=r['original'],hits=r['depths']) for r in rows[start:end]
@@ -229,13 +259,15 @@ def build(root,edition,cortical_window=False,finish_surfaces=False,section_detai
     preflight=dict(tag='surgery',errors=errors,pass_stills=not errors,
                    frames=sum(end-start for _,start,end,*_ in plan))
     save(gates/'preflight.json',preflight)
+    if tracked_closure and not any(any(row['leader'] for row in step[-1]) for step in plan if step[0] in ('elevate','specimen')):
+        raise ValueError('No verified enamel landmark during crown delivery or on the tray')
     if errors:
         raise ValueError(f'{len(errors)} repaired poses failed penetration; see preflight')
     if stills_only:
         return preflight
     audio=folder/'mix.wav'
     save(folder/'audio.json',mix_audio(audio,segments,specs))
-    movie=assemble(folder,'surgery',plan,shots,{'_audio':{'phase_lock':True}},audio)
+    movie=assemble(folder,'surgery',plan,shots,settings,audio)
     coverage=sum(s[2]-s[1] for s in segments)
     decoded=playback(movie,coverage)
     save(gates/'surgery_audio.json',dict(**read(folder/'audio.json'),**decoded))
@@ -275,7 +307,7 @@ def build(root,edition,cortical_window=False,finish_surfaces=False,section_detai
          cortical_cover=('Original shell fitted continuously to the registered socket, removed in eight '
                          'overlapping bands behind the audited bur sweep' if cortical_window or ct_jaw else
                          'Original cortical underside extended to the registered socket'),
-         proof=[dict(shot=r[0],geometry=str(r[-2]/'geometry.json')) for r in plan]))
+         proof=[dict(shot=r[0],geometry=str(r[-2]/'geometry.json'),leader_track=tracks.get(r[0])) for r in plan]))
     audit_once(folder,'surgery')
     return surgery_reference(movie,gates/'surgery_review_astra.json')
 
@@ -286,6 +318,7 @@ if __name__=='__main__':
     parser.add_argument('--edition',default='surgery_ct_registered')
     parser.add_argument('--ct-jaw',action='store_true',help='Include the isolated G21 mandibular locator')
     parser.add_argument('--socket-wash',action='store_true',help='Show the simulated irrigation inside the exposed socket')
+    parser.add_argument('--tracked-closure',action='store_true',help='Use a stable visible enamel patch throughout each crown callout and show the holder withdrawal')
     parser.add_argument('--cortical-window',action='store_true',
                         help='Use the socket-fitted, progressively milled cortex and reframed delivery')
     parser.add_argument('--finish-surfaces',action='store_true',
@@ -297,12 +330,14 @@ if __name__=='__main__':
     root=args.work.resolve()
     result=build(root,args.edition,args.cortical_window or args.finish_surfaces or args.section_detail,
                  args.finish_surfaces or args.section_detail,args.section_detail,args.stills_only,
-                 args.ct_jaw or args.edition=='surgery_ct_registered',args.socket_wash)
+                 args.ct_jaw or args.edition=='surgery_ct_registered',args.socket_wash,args.tracked_closure)
     if args.stills_only:
         print(result)
         sys.exit(0)
     save(root/args.edition/'reference.json',result)
-    current=reference(root)
-    if (result['certified'],result['score'])>(current['certified'],current['score']):
-        save(root/'comparison_reference.json',result)
+    with (root/'reference.lock').open('a') as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX)
+        current=reference(root)
+        if (result['certified'],result['score'])>(current['certified'],current['score']):
+            save(root/'comparison_reference.json',result)
     print(result)

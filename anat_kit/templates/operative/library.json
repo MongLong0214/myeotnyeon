@@ -6,6 +6,7 @@
       "title": "잇몸 깎아 이 드러내기 (crown lengthening)",
       "scope": "One illustration of the soft-tissue sculpting phase of esthetic crown lengthening for altered passive eruption, conventional arm; immediate change in visible crown only. No claim that bone surgery is unnecessary or that this margin is permanent.",
       "hook": "잇몸 아래|숨은 앞니",
+      "retest_edit": {"hook": "더 드러난|앞니", "first_stage": "성형 전"},
       "hook_shot": "crown_hook",
       "steps": [
         "inspect_margin",
@@ -26,6 +27,7 @@
       "title": "앞니 한 개의 단순 발치",
       "scope": "An erupted single upper incisor illustrated with conventional forceps in an adult simple extraction; visible movements only. No claim of a universally intact root, complication-free removal or a particular healing outcome.",
       "hook": "뿌리까지|한 번에",
+      "retest_edit": {"hook": "이 앞니는|뿌리째 나온다", "first_stage": "잡기"},
       "hook_shot": "extraction_hook",
       "steps": [
         "grasp",
@@ -38,7 +40,9 @@
           "phase_lock": true
         },
         "socket_payoff": {
-          "empty_socket": true
+          "empty_socket": true,
+          "tissue_surface": true,
+          "socket_lining": true
         }
       }
     }
