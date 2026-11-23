@@ -111,9 +111,8 @@ def mix_audio(path, segments, steps):
     out=bed[:length].copy()
     weight=(.5-.5*np.cos(np.linspace(0,np.pi,width)))[:,None]
     out[:width]=bed[length:length+width]*(1-weight)+out[:width]*weight
-    power=[float(np.sqrt(np.mean(a*a))) for a in np.array_split(out,math.ceil(frames/3))]
-    if min(power)<1e-5:
-        raise ValueError('Missing music bed')
+    score=out.copy()
+    envelope=np.ones(length,dtype='f4')
     cues=[]
     index=0
     for shot,start,end,*_ in segments:
@@ -133,8 +132,23 @@ def mix_audio(path, segments, steps):
             pcm[:fade]*=np.linspace(0,1,fade)[:,None]
             pcm[-fade:]*=np.linspace(1,0,fade)[:,None]
             out[pos:pos+len(pcm)] += pcm * (.24/max(.02,float(np.max(abs(pcm)))))
-            cues.append(dict(recording=ident,frame=index+local-start,source_in=offset,duration=duration))
+            cue=dict(recording=ident,frame=index+local-start,source_in=offset,duration=duration)
+            duck=steps[shot].get('release_duck_db',{}).get(ident)
+            if duck:
+                start_sample=max(0,pos-round(.046*RATE))
+                end_sample=min(length,pos+len(pcm)+round(.1*RATE))
+                gain=10**(-duck/20)
+                phase=np.interp(np.arange(start_sample,end_sample),
+                    [start_sample,pos,pos+len(pcm),end_sample],[0.,1.,1.,0.])
+                level=1-(1-gain)*phase**2*(3-2*phase)
+                envelope[start_sample:end_sample]=np.minimum(envelope[start_sample:end_sample],level)
+                cue['score_duck_db']=duck
+            cues.append(cue)
         index+=end-start
+    out+=score*(envelope[:,None]-1)
+    power=[float(np.sqrt(np.mean(a*a))) for a in np.array_split(score*envelope[:,None],math.ceil(frames/3))]
+    if min(power)<1e-5:
+        raise ValueError('Missing music bed')
     sf.write(path,out,RATE,subtype='PCM_24')
     return dict(cues=cues,minimum_music_rms=min(power),narration=False,samples=length,
                 music_sha256=digest(MUSIC))
