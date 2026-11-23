@@ -331,6 +331,15 @@ class ArchiveShots:
             identity.append(digest(script))
         surfaced=self.clinical_surfaces and shot in CHANNEL_SHOTS|{'irrigate','suction'}
         posterior=self.posterior_field and shot in CHANNEL_SHOTS|{'irrigate'}
+        root_density=None
+        if self.clinical_finish and posterior:
+            identity.append(digest(HERE/'clinical_field.py'))
+            if shot in CHANNEL_SHOTS:
+                from radicular_signal import prepare
+                root_density=prepare(self.root)
+                identity.extend((digest(root_density),digest(HERE/'root_section_material.py'),digest(HERE/'evidence/mandibular_section_fit.json')))
+            if shot in CORONAL_ELEVATOR_SHOTS:
+                identity.append(digest(HERE/'evidence/finished_elevator_path.json'))
         if posterior:
             identity.extend((digest(HERE/'posterior_field.py'),digest(HERE/'bur_sweep.py')))
             if shot in CORONAL_ELEVATOR_SHOTS:
@@ -436,6 +445,9 @@ class ArchiveShots:
                         script=HERE/'surface_scene.py'
                         if posterior:
                             spec['posterior_field']=True
+                            spec['clinical_finish']=self.clinical_finish
+                            if root_density:
+                                spec['root_density']=str(root_density)
                             script=HERE/'posterior_field.py'
                             if shot in CORONAL_ELEVATOR_SHOTS:
                                 spec['coronal_purchase']=True
@@ -592,6 +604,9 @@ def build(root,edition,cortical_window=False,finish_surfaces=False,section_detai
     settings={'_audio':{'phase_lock':True}}
     if posterior_field:
         settings['suction']={'camera_crop':[.08,.16,.82]}
+    if clinical_finish:
+        for shot in ('deliver_first_root','deliver_root'):
+            settings[shot]={'camera_crop':[.015,.075,.88]}
     if secured_knot:
         settings['suture']={'secured_knot':dict(start=80,crop=[.16,.12,.76])}
     tracks={}
@@ -687,7 +702,8 @@ def build(root,edition,cortical_window=False,finish_surfaces=False,section_detai
     if clinical_finish:
         credits+=('The displayed operative nerve and teeth retain their original 3D coordinates. The longitudinal '
                   'bone section uses the DentVoxel case 0008 mandibular label and CT attenuation, registered '
-                  'to the illustrated molar and nerve. https://pubmed.ncbi.nlm.nih.gov/36164406/\n')
+                  'to the illustrated molar and nerve. The source molar attenuation also modulates the fracture faces of '
+                  'the moving and retrieved native fragments. https://pubmed.ncbi.nlm.nih.gov/36164406/\n')
     if clinical_surfaces:
         photo=shots.dentin
         credits+=(f"{photo['title']} by {photo['author']}, {photo['licence']}. "

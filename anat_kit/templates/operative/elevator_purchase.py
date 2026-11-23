@@ -77,7 +77,8 @@ def verify(spec):
 
 if __name__=='__main__':
     config = json.loads(Path(sys.argv[sys.argv.index('--')+1]).read_text())
-    place(json.loads(PATH.read_text())['world_offsets_mm'])
+    path=PATH.with_name('finished_elevator_path.json') if config.get('clinical_finish') else PATH
+    place(json.loads(path.read_text())['world_offsets_mm'])
     runpy.run_path(str(HERE/'posterior_field.py'),run_name='__main__')
     if config['mode']=='audit':
         verify(config)

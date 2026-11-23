@@ -60,7 +60,7 @@ def set_clock(scene, frame):
     scene.frame_set(math.floor(frame),subframe=frame%1)
 
 
-def frame_socket(scene, camera, moving, clocks, last):
+def frame_socket(scene, camera, moving, clocks, last, match_entry=False):
     pivot = Vector((.0305,-.0351,1.531))
     poses = []
     levels=[]
@@ -70,13 +70,15 @@ def frame_socket(scene, camera, moving, clocks, last):
     travel=(moving.matrix_world.translation-seated).length
     if last and travel<.003:
         raise ValueError('The last root must clear the socket before the reveal')
-    for frame in clocks:
+    for index,frame in enumerate(clocks):
         set_clock(scene,frame)
         original = camera.matrix_world.to_quaternion()
         side = original @ Vector((1,0,0))
         # The first elevator withdraws across the negative-yaw sightline. Keep
         # the original lateral approach until the retained root is exposed.
-        turn = (Quaternion((0,0,1),math.radians(-52)) @ Quaternion(side,math.radians(-12))
+        fraction=min(1.,index/29) if match_entry else 1.
+        yaw=fraction*fraction*(3-2*fraction)
+        turn = (Quaternion((0,0,1),math.radians(-52*yaw)) @ Quaternion(side,math.radians(-12*yaw))
                 if last else Quaternion())
         eye = pivot + turn @ (camera.matrix_world.translation-pivot)
         if last:
@@ -133,7 +135,7 @@ def main():
     first = spec['catalog_shot']=='deliver_first_root'
     root = objects['Superior root segment' if first else 'Inferior root segment']
     camera = objects[spec['camera']]
-    levels=frame_socket(scene,camera,root,clocks,last=not first)
+    levels=frame_socket(scene,camera,root,clocks,last=not first,match_entry=spec.get('clinical_finish',False))
     settle_blood(scene,objects['FLIP socket • 1'],levels)
     runpy.run_path(str(Path(__file__).with_name('wound_surface.py')),run_name='__main__')
     if spec['mode']=='audit':

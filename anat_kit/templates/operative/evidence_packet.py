@@ -104,6 +104,17 @@ def edition_sources(folder,tag):
                     if section['visible_native_nerve_poses']!=LIB['surgery_inserts']['nerve_section']['frames']:
                         raise ValueError('The illustrative nerve was not visible through the entire cutaway')
                     provenance['nerve_section']=section
+            patient_roots={}
+            for item in credits['proof']:
+                spec=read(Path(item['geometry']).parent/'audit.json')
+                if spec.get('root_density'):
+                    patient_roots[item['shot']]=digest(Path(spec['root_density']))
+            if patient_roots:
+                if len(set(patient_roots.values()))!=1:
+                    raise ValueError('The retrieved and seated molars have different attenuation fields')
+                provenance['root_sections']=dict(source_case='DentVoxel v4 case 0008, FDI 38',
+                    derivative_sha256=next(iter(patient_roots.values())),shots=sorted(patient_roots),
+                    render='Registered CT attenuation and low-attenuation interior on the original fragment surfaces.')
         if credits.get('ct_mandible'):
             ct=LIB['ct_mandible']
             if credits['ct_mandible']!=ct or digest(HERE/ct['mesh'])!=ct['mesh_sha256']:
@@ -161,6 +172,10 @@ def copy_review_sources(folder, tag, packet):
         scan=provenance['clinical_cbct']
         for member in ('img0008.nii.gz','label0008.nii.gz'):
             sources[folder.parent/'dentvoxel'/member]=scan[member]
+    if 'root_sections' in provenance:
+        specimen=next(p for p in credits['proof'] if p['shot']=='specimen')
+        spec=read(Path(specimen['geometry']).parent/'audit.json')
+        sources[Path(spec['root_density'])]=provenance['root_sections']['derivative_sha256']
     if 'nerve_section' in provenance:
         proof,=[p for p in credits['proof'] if p['shot']=='nerve_section']
         spec=read(Path(proof['geometry']).parent/'audit.json')
@@ -316,7 +331,7 @@ def contact_receipt(folder,tag):
             shots[-1]['root_delivery']=dict(moving_root=view['moving_root'],
                 floor_contact_poses=view['floor_contact_poses'],floor_contacts=view['floor_contacts'],
                 final_pose=indices[-1],final_visible_surfaces=view['projected_hits'][str(indices[-1])])
-        for field in ('cheek_window','tray_visibility','draining_inlet','exposed_socket_wall','carbide_sweep','clinical_cbct','nerve_section','first_throw'):
+        for field in ('cheek_window','tray_visibility','draining_inlet','exposed_socket_wall','carbide_sweep','clinical_cbct','nerve_section','root_section_materials','first_throw'):
             if field in geometry:
                 shots[-1][field]=geometry[field]
         if 'wound_margin' in geometry:
