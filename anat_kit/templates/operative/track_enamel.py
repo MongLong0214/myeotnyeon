@@ -48,7 +48,7 @@ def pose(f):
     return cam,bpy.context.evaluated_depsgraph_get(),(min(xs),max(xs),min(ys),max(ys),corners[0].z)
 
 
-def enamel_hit(view,x,y):
+def front_surface(view,x,y):
     cam,graph,(left,right,bottom,top,z)=view
     ray=cam.matrix_world.to_quaternion()@Vector((left+x*(right-left),top-y*(top-bottom),z)).normalized()
     origin=cam.matrix_world.translation.copy()
@@ -58,14 +58,35 @@ def enamel_hit(view,x,y):
         if obj.hide_render or not obj.visible_camera:
             origin=point+ray*.000008
             continue
-        if obj==crown:
-            mesh=crown.evaluated_get(graph).data
-            mat=mesh.materials[mesh.polygons[face].material_index]
-            wanted='cusp enamel' if matched else 'enamel'
-            if mat and wanted in mat.name.lower() and 'sectioned' not in mat.name.lower():
-                return point
-        return None
+        return obj,face,point
     return None
+
+
+def enamel_hit(view,x,y):
+    hit=front_surface(view,x,y)
+    if hit and hit[0]==crown:
+        mesh=crown.evaluated_get(view[1]).data
+        mat=mesh.materials[mesh.polygons[hit[1]].material_index]
+        wanted='cusp enamel' if matched else 'enamel'
+        if mat and wanted in mat.name.lower() and 'sectioned' not in mat.name.lower():
+            return hit[2]
+    return None
+
+
+def visible_bur(view):
+    bur=objects['Round cutting bur'].evaluated_get(view[1])
+    box=[world_to_camera_view(scene,view[0],bur.matrix_world@Vector(corner)) for corner in bur.bound_box]
+    xs,ys=zip(*[(p.x,1-p.y) for p in box])
+    visible=0
+    for i in range(7):
+        x=min(xs)+(max(xs)-min(xs))*(i+.5)/7
+        for j in range(7):
+            y=min(ys)+(max(ys)-min(ys))*(j+.5)/7
+            if 0<x<1 and 0<y<1:
+                hit=front_surface(view,x,y)
+                if hit and hit[0].name.startswith(('Round cutting bur','Cutting flute','Polished cutting land')):
+                    visible+=1
+    return visible
 
 
 def project(view,local):
@@ -103,8 +124,11 @@ for f in (count//2,count//4,3*count//4):
     if len(candidates)>=14:break
 candidates=candidates[:18]
 runs=[[] for _ in candidates]
+bur_samples=[]
 for f in range(count):
     view=pose(f)
+    if spec['scene_base']=='cusp_view.py':
+        bur_samples.append(visible_bur(view))
     for i,local in enumerate(candidates):
         runs[i].append(project(view,local))
 
@@ -130,4 +154,5 @@ if best:
         markers[start+i]=dict(marker,opacity=round(min(1,(i+1)/4,(length-i)/4),3))
 (out/'track.json').write_text(json.dumps(dict(shot=spec['shot'],markers=markers,object=crown.name,
     local_coordinate=coordinate,clearance_pixels=6,
-    required_material='Registered cusp enamel on retrieved crown' if matched else 'enamel'),ensure_ascii=False))
+    required_material='Registered cusp enamel on retrieved crown' if matched else 'enamel',
+    visible_bur_samples=bur_samples),ensure_ascii=False))

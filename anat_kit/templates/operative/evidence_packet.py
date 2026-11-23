@@ -171,6 +171,15 @@ def contact_receipt(folder,tag):
                     raise ValueError('The crown track does not match the evaluated poses')
                 shots[-1].update(visible_enamel_leader_poses=sum(verified['markers'][i] is not None for i in indices),
                                  dot_clearance_pixels=verified['clearance_pixels'],enamel_track_sha256=digest(Path(track)))
+                working_end=verified.get('visible_bur_samples')
+                if working_end:
+                    if len(working_end)!=len(all_rows):
+                        raise ValueError('Incomplete cutting-head visibility evidence')
+                    together=sum(bool(verified['markers'][i] and working_end[i]) for i in indices)
+                    if together<12:
+                        raise ValueError('The cutting head and marked cusp must be visible together during sectioning')
+                    shots[-1].update(visible_working_end_poses=sum(working_end[i]>0 for i in indices),
+                                     working_end_and_cusp_poses=together,marked_material=verified['required_material'])
         if 'irrigation' in geometry:
             rinse=geometry['irrigation']
             shots[-1]['irrigation']=dict(liquid=rinse['liquid'],bed=rinse['bed'],
