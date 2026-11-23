@@ -13,7 +13,7 @@ def frame_set(scene, clock):
     scene.frame_set(math.floor(clock), subframe=clock%1)
 
 
-def frame_inlet(scene, camera, rig, clocks):
+def frame_inlet(scene, camera, rig, clocks, elevation=0.):
     orbit = Quaternion((0, 0, 1), math.radians(55))
     poses = []
     for clock in clocks:
@@ -22,6 +22,8 @@ def frame_inlet(scene, camera, rig, clocks):
         shaft = rig.matrix_world.to_quaternion() @ Vector((0, 0, 1))
         previous_view = (camera.matrix_world.translation-inlet).normalized()
         view = orbit @ (.77*previous_view-.23*shaft).normalized()
+        if elevation:
+            view = view.lerp(Vector((0,0,1)),elevation).normalized()
         side = camera.rotation_quaternion @ Vector((1, 0, 0))
         aim = inlet+.0016*side+Vector((0, 0, -.0005))
         eye = aim+.025*view
@@ -133,7 +135,7 @@ camera = objects[spec['camera']]
 rig = objects['Assistant suction • fenestrated Frazier tip']
 flap = objects['Attached buccal flap • deforming wound lip']
 liquid = objects['FLIP suction • 1']
-frame_inlet(scene, camera, rig, clocks)
+frame_inlet(scene, camera, rig, clocks,.44 if spec.get('wet_cuff') else 0.)
 attach_pool(liquid, rig, flap)
 dilute_film(liquid.data.materials[0])
 runpy.run_path(str(Path(__file__).with_name(spec['aspiration_base'])), run_name='__main__')

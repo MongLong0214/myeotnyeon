@@ -139,10 +139,14 @@ for film in scene.objects:
 if len(films) != 9:
     raise ValueError('Expected nine registered wound-edge fluid caches')
 floor = None
-if spec['shot'] == 'irrigate':
+if spec['shot'] == 'irrigate' or spec.get('exposed_socket'):
     bed = objects['Alveolar bed, cortical rim and contiguous vestibule']
     floor = socket_floor(bed)
-    light_rinse(bed, objects['FLIP socket • 1'])
+    if spec['shot']=='irrigate':
+        light_rinse(bed, objects['FLIP socket • 1'])
+    else:
+        from root_delivery import light_socket
+        light_socket(floor, bed, objects['FLIP socket • 1'])
 runpy.run_path(str(Path(__file__).with_name(spec['wound_base'])), run_name='__main__')
 
 if spec['mode'] == 'audit':

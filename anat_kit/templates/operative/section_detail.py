@@ -55,6 +55,14 @@ def section_material(mat):
         for link in list(socket.links):
             tree.links.remove(link)
         socket.default_value=value
+    if spec.get('clinical_detail'):
+        tint.color_ramp.elements[0].color=(.36,.24,.13,1)
+        tint.color_ramp.elements[1].color=(.74,.60,.39,1)
+        tree.links.new(bump.outputs[0],shader.inputs['Coat Normal'])
+        shader.inputs['Subsurface Scale'].default_value=.00046
+        if mat.name.startswith('Longitudinal dentin'):
+            from dentin_texture import bur_finish
+            bur_finish(tree,coords.outputs['Object'],shader,color,Vector((0,1,0)),Vector((0,0,1)))
 
 
 if shot in ('inject','incise_wisdom'):

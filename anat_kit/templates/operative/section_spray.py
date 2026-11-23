@@ -17,7 +17,8 @@ objects['FLIP bur • 1'].visible_camera = False
 source = json.loads(Path(spec['audit']).read_text())['frames']
 poses = source[spec['start']-1:spec['start']-1+spec['count']]
 
-water = bpy.data.materials.new('Individual saline droplets at the coronal bur')
+source_name = 'Osseous' if spec['shot']=='drill' else 'Coronal'
+water = bpy.data.materials.new(source_name+' bur saline droplets')
 water.use_nodes = True
 shader = water.node_tree.nodes.get('Principled BSDF')
 for key, value in [('Base Color', (.92,.97,.98,1)), ('Roughness', .09),
@@ -25,13 +26,13 @@ for key, value in [('Base Color', (.92,.97,.98,1)), ('Roughness', .09),
     shader.inputs[key].default_value = value
 bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=1)
 seed = bpy.context.object
-seed.name = 'Coronal saline droplet'
+seed.name = source_name+' saline droplet'
 seed.data.materials.append(water)
 for face in seed.data.polygons:
     face.use_smooth = True
 drops = [seed]
 for index in range(1, 16):
-    drop = objects.new(f'Coronal saline droplet {index}', seed.data)
+    drop = objects.new(f'{source_name} saline droplet {index}', seed.data)
     scene.collection.objects.link(drop)
     drops.append(drop)
 for drop in drops:
@@ -70,11 +71,11 @@ for f, pose in enumerate(poses):
         drop.scale = (radius,radius,radius*(1.27 if rebounds else 1.78))
         for prop in ('location','rotation_quaternion','scale'):
             drop.keyframe_insert(prop,frame=frame)
-runpy.run_path(str(Path(__file__).with_name('cusp_view.py')),run_name='__main__')
+runpy.run_path(str(Path(__file__).with_name(spec.get('spray_base','cusp_view.py'))),run_name='__main__')
 if spec['mode']=='audit':
     path = Path(spec['out'])/'geometry.json'
     report = json.loads(path.read_text())
-    report['section_coolant'] = dict(port=port.name,droplets=len(drops),largest_radius_mm=.091,
+    report[spec['shot']+'_coolant'] = dict(port=port.name,droplets=len(drops),largest_radius_mm=.091,
                                      diffuse_sheet_visible=objects['FLIP bur • 1'].visible_camera,
                                      flow_per_pose=amounts)
     path.write_text(json.dumps(report,ensure_ascii=False))
