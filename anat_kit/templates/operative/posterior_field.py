@@ -126,6 +126,9 @@ def exposed_wall(scene,camera):
 def main():
     spec = json.loads(Path(sys.argv[sys.argv.index('--')+1]).read_text())
     shot = spec['catalog_shot']
+    if spec.get('apical_profile'):
+        from apical_profile import install
+        install()
     if shot!='specimen':
         removed = open_atlas()
         roll_wound_margin()

@@ -22,7 +22,7 @@ if spec.get('dentin_image'):
 if shot!='specimen':
     lay_reflected_flap()
     shape_retromolar_fold()
-if shot in ('deliver_first_root','deliver_root','irrigate'):
+if shot in ('deliver_first_root','deliver_root','irrigate') or (spec.get('apical_profile') and shot in ('fracture','separate','elevate')):
     coat_margins()
 if shot=='specimen':
     clear_specimen()

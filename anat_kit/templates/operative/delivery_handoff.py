@@ -45,6 +45,16 @@ def bind_delivery(obj, poses, start, end):
         lock.keyframe_insert('influence',frame=frame,group='Present the delivered root')
 
 
+def align_bearing(cache,blade,root,clock):
+    graph = bpy.context.evaluated_depsgraph_get()
+    metal,tissue = cache.get(blade,graph,clock),cache.get(root,graph,clock)
+    if not metal or not tissue or metal.tree.overlap(tissue.tree):
+        return Vector()
+    gap,contact,nearest = min(((hit[3],Vector(p),hit[0]) for p in metal.points
+                               for hit in [tissue.tree.find_nearest(p)]),key=lambda row:row[0])
+    return (nearest-contact)*(.001*max(0.,gap-.025)/max(gap,.000001))
+
+
 def present_first_root(scene, camera, clocks):
     root = bpy.data.objects['Superior root segment']
     poses = []
@@ -73,7 +83,29 @@ def present_first_root(scene, camera, clocks):
     steel = json.loads(raw)['native_clock_world_poses']
     if [p[0] for p in steel]!=clocks[22:58]:
         raise ValueError('The measured elevator path does not match these source poses')
-    bind_delivery(bpy.data.objects['Straight elevator'],steel,clocks[21],clocks[58])
+    elevator = bpy.data.objects['Straight elevator']
+    bind_delivery(elevator,steel,clocks[21],clocks[58])
+    from contact import MeshCache,use_render_modifiers
+    blade = bpy.data.objects['Straight elevator spatula']
+    use_render_modifiers([root,blade])
+    cache = MeshCache()
+    piece,shaft = [],[]
+    for f in range(22,58):
+        clock = clocks[f]
+        scene.frame_set(math.floor(clock),subframe=clock%1)
+        matrix,handle = root.matrix_world.copy(),elevator.matrix_world.copy()
+        def ease(t):
+            t=max(0.,min(1.,t))
+            return t*t*(3-2*t)
+        w = ease((f-33)/15)*(1-ease((f-52)/5))
+        q = matrix.to_quaternion()
+        turn = q@Quaternion((0,1,0),math.radians(36)*w)@Quaternion((1,0,0),math.radians(12)*w)@q.inverted()
+        pivot = handle.translation
+        shift = camera.matrix_world.to_quaternion()@Vector((.00125*w,0,0))
+        piece.append((clock,pivot+turn@(matrix.translation-pivot)+shift,turn@q))
+        shaft.append((clock,pivot+shift+turn@align_bearing(cache,blade,root,clock),turn@handle.to_quaternion()))
+    for actor,series in ((root,piece),(elevator,shaft)):
+        bind_delivery(actor,series,clocks[21],clocks[58])
 
 
 def returning_elevator(scene, camera, clocks):
@@ -139,15 +171,7 @@ def present_second_root(scene, clocks):
                 Quaternion((1,0,0),math.radians(14)*weight) @ orientation.inverted())
         centre = steel.translation
         piece.append((clock,centre+turn@(fragment.translation-centre),turn@orientation))
-        bearing = Vector((0,0,0))
-        if f>=44:
-            graph = bpy.context.evaluated_depsgraph_get()
-            metal,tissue = cache.get(blade,graph,clock),cache.get(root,graph,clock)
-            if metal and tissue and not metal.tree.overlap(tissue.tree):
-                gap,p,q = min(((hit[3],Vector(vertex),hit[0]) for vertex in metal.points
-                               for hit in [tissue.tree.find_nearest(vertex)]),key=lambda item:item[0])
-                if gap>.025:
-                    bearing = turn@((q-p)*((gap-.025)/gap*.001))
+        bearing = turn@align_bearing(cache,blade,root,clock)
         shaft.append((clock,centre+bearing,turn@steel.to_quaternion()))
     for obj,poses in ((root,piece),(elevator,shaft)):
         bind_delivery(obj,poses,clocks[22],clocks[-1]+1)

@@ -377,6 +377,10 @@ class ArchiveShots:
             section_asset=prepared(self.root)
             script=HERE/'nerve_section_scene.py'
             identity=[shot,self.cut[shot],self.inputs,digest(section_asset),digest(script),digest(HERE/'evidence/mandibular_section_fit.json')]
+        profile = self.clinical_finish and (shot in CHANNEL_SHOTS or shot=='nerve_section')
+        if profile:
+            from prepare_apices import prepared as prepared_apices
+            identity.extend((digest(HERE/'apical_profile.py'),digest(prepared_apices(self.root))))
         if shot in ('tie_stitch','locking_stitch'):
             base_path,_=self.load('suture',119,'audit',[])
             script=HERE/'first_throw.py'
@@ -418,6 +422,8 @@ class ArchiveShots:
                 source_shot='deliver_root' if shot in LIB['surgery_root_insertions'] else shot
                 spec=dict(shot=source_shot,catalog_shot=shot,start=start,out=str(out),audit=str(self.audit),
                           camera='Macro '+camera,frames=missing,mode=mode)
+                if profile:
+                    spec['apical_profile']=True
                 if shot=='nerve_section':
                     spec.update(count=count,section_asset=str(section_asset),section_sha256=digest(section_asset))
                 if shot=='locking_stitch':
@@ -583,9 +589,12 @@ def build(root,edition,cortical_window=False,finish_surfaces=False,section_detai
                                 for ident,phase,offset,duration in specs['suture']['sfx']]
     if clinical_finish:
         # Use sustained contacts from the same CC0 knife and pin recordings.
-        for shot,recording,source_in in [('incise_wisdom',593682,.08),('suture',456772,6.36)]:
+        for shot,recording,source_in in [('incise_wisdom',593682,.08),('suture',456772,6.36),
+                                       ('elevate',211605,4.52),('deliver_first_root',211605,1.18)]:
             specs[shot]['sfx']=[[ident,phase,source_in if ident==recording else offset,duration]
                                 for ident,phase,offset,duration in specs[shot]['sfx']]
+        for shot in ('elevate','deliver_first_root'):
+            specs[shot]['release_duck_db']={211605:4.5}
     if socket_wash:
         # The recording ends with its visible aspirator. Keep the original picture cache.
         suction=specs['suction']
@@ -731,7 +740,7 @@ def build(root,edition,cortical_window=False,finish_surfaces=False,section_detai
                   'Cropped and reformatted in physical coordinates with the original canal segmentation. '
                   'This separate case shows the canal on imaging. The nerve in the surgical scene is illustrative.\n')
     if clinical_finish:
-        credits+=('The displayed operative nerve and teeth retain their original 3D coordinates. The longitudinal '
+        credits+=('The illustrated nerve follows the original registered centreline with up to 0.12 mm of external sheath relief. The two root outlines follow the registered DentVoxel case 0008 third molar label. The longitudinal '
                   'bone section uses the DentVoxel case 0008 mandibular label and CT attenuation, registered '
                   'to the illustrated molar and nerve. A 7.7 by 15.5 mm patch from the same posterior mandibular '
                   'body supplies the texture inside the illustrated cortical trough. The source molar attenuation also modulates the fracture faces of '

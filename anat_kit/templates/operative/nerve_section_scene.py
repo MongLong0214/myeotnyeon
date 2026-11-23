@@ -52,7 +52,8 @@ def epineurium(mesh,world,material,shader):
     cx,cz = (np.interp(y,stations[:,0],stations[:,i]) for i in (1,2))
     relative = world[:,[0,2]]-np.column_stack((cx,cz))
     scale = np.maximum(np.linalg.norm(relative,axis=1),.01)
-    coordinates = np.column_stack((relative[:,0]/scale*3.2,y*.145,relative[:,1]/scale*3.2))
+    angle=np.arctan2(relative[:,1],relative[:,0])+.21*np.sin(y*.61)+.11*np.sin(y*.26)
+    coordinates = np.column_stack((np.cos(angle)*2.5,y*.085,np.sin(angle)*2.5))
     field = mesh.attributes.new('Nerve sheath coordinates','FLOAT_VECTOR','POINT')
     field.data.foreach_set('vector',coordinates.astype('f4').ravel())
     node,link = material.node_tree.nodes.new,material.node_tree.links.new
@@ -63,20 +64,25 @@ def epineurium(mesh,world,material,shader):
     fibres.inputs['Detail'].default_value = 2.1
     link(uv.outputs['Vector'],fibres.inputs['Vector'])
     tint = node('ShaderNodeValToRGB')
-    tint.color_ramp.elements[0].position,tint.color_ramp.elements[0].color = .31,(.37,.193,.12,1)
-    tint.color_ramp.elements[1].position,tint.color_ramp.elements[1].color = .67,(.77,.62,.42,1)
+    tint.color_ramp.elements[0].position,tint.color_ramp.elements[0].color = .34,(.31,.132,.073,1)
+    tint.color_ramp.elements[1].position,tint.color_ramp.elements[1].color = .63,(.68,.49,.31,1)
     link(fibres.outputs['Fac'],tint.inputs[0])
     link(tint.outputs[0],shader.inputs['Base Color'])
     gloss = node('ShaderNodeMapRange')
     gloss.inputs['From Min'].default_value,gloss.inputs['From Max'].default_value = .31,.67
-    gloss.inputs['To Min'].default_value,gloss.inputs['To Max'].default_value = .71,.34
+    gloss.inputs['To Min'].default_value,gloss.inputs['To Max'].default_value = .81,.54
     link(fibres.outputs['Fac'],gloss.inputs[0])
     link(gloss.outputs[0],shader.inputs['Roughness'])
     bump = node('ShaderNodeBump')
     bump.inputs['Strength'].default_value,bump.inputs['Distance'].default_value = .32,.000078
     link(fibres.outputs['Fac'],bump.inputs['Height'])
     link(bump.outputs[0],shader.inputs['Normal'])
-    shader.inputs['Specular IOR Level'].default_value = .23
+    shader.inputs['Specular IOR Level'].default_value = .14
+    shader.inputs['Coat Weight'].default_value = .012
+    # The native mesh remains the registration reference. The illustrated
+    # epineurial surface varies inward by at most 0.12 mm around its centreline.
+    radius=.026+.094*(.5+.5*np.sin(.47*y+.36*np.sin(1.1*y)))*(.66+.34*np.cos(2*angle+.28*y))
+    return -(relative/scale[:,None])*radius[:,None]
 
 
 def native_actors(scene,archive):
@@ -99,7 +105,14 @@ def native_actors(scene,archive):
         world = 1000*(data.reshape(-1,3)@mx[:3,:3].T+mx[:3,3])
         m.materials.clear()
         if name=='Nerve2':
-            epineurium(m,world,neural,shader)
+            change=epineurium(m,world,neural,shader)
+            ob.shape_key_add(name='Native registered nerve')
+            sheath=ob.shape_key_add(name='External sheath contour',from_mix=False)
+            delta=np.zeros_like(world)
+            delta[:,[0,2]]=change
+            local_offset=(delta*.001)@np.linalg.inv(mx[:3,:3]).T
+            sheath.data.foreach_set('co',np.ascontiguousarray(data.reshape(-1,3)+local_offset,dtype='f4').ravel())
+            sheath.value=1.
             m.materials.append(neural)
             nerve,vertices = ob,world
         else:
@@ -163,6 +176,10 @@ def main():
     output = Path(cfg['out'])
     archive = bpy.context.scene
     archive.frame_set(471)
+    if cfg.get('apical_profile'):
+        sys.path.insert(0,str(HERE))
+        from apical_profile import install
+        install()
     section = np.load(cfg['section_asset'],allow_pickle=False)
     fit = json.loads((HERE/'evidence/mandibular_section_fit.json').read_text())
     scene = bpy.data.scenes.new('Operative molar and inferior alveolar nerve')
@@ -228,7 +245,7 @@ def main():
                        section_asset_sha256=cfg['section_sha256'],jacobian_range=section['jacobian_range'].tolist(),
                        clinical_source='DentVoxel v4 case 0008. Label 2 and raw CBCT attenuation, adapted to the operative anatomy.',
                        max_outline_adjustment_mm=float(section['max_outline_adjustment_mm']),
-                       dot_surface_probes_per_pose=5)
+                       external_sheath_relief_bound_mm=.12,dot_surface_probes_per_pose=5)
         (output/'geometry.json').write_text(json.dumps(dict(frames=rows,excluded=EXCLUDED,nerve_section=receipt),ensure_ascii=False))
 
 

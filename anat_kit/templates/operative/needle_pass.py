@@ -112,6 +112,19 @@ def roll_and_regrasp(tensions):
         for frame in clocks[:end]:
             key(tool,'hide_render',False,frame)
             key(tool,'hide_viewport',False,frame)
+    if spec.get('unhurried_regrasp'):
+        # A narrow reflection travels around the actual metal arc as the point emerges.
+        at(clocks[receive_pose])
+        target=needle.matrix_world@tips[-1].co
+        lamp=bpy.data.lights.new('Raking reflection on the emerging suture needle','AREA')
+        lamp.energy,lamp.shape,lamp.size,lamp.size_y=.045,'RECTANGLE',.004,.019
+        light=objects.new(lamp.name,lamp)
+        scene.collection.objects.link(light)
+        light.location=target+camera.matrix_world.to_quaternion()@Vector((-.014,.010,.018))
+        light.rotation_euler=(target-light.location).to_track_quat('-Z','Y').to_euler()
+        polished=bpy.data.collections.new('Curved needle steel')
+        polished.objects.link(needle)
+        light.light_linking.receiver_collection=polished
     at(clocks[20])
     centre=pivot.matrix_world.translation.copy()
     at(clocks[27])
@@ -123,22 +136,23 @@ def roll_and_regrasp(tensions):
     for frame in clocks[:end]:
         at(frame)
         original.append((pivot.matrix_world.to_quaternion(),pivot.matrix_world.translation.copy()))
+    exit_angle = 5 if spec.get('unhurried_regrasp') else -9
     for f,(frame,(rotation,point)) in enumerate(zip(clocks,original)):
         at(frame)
         if f>=27:
             if f<36:
-                angle=start+(-9-start)*(f-27)/9
+                angle=start+(exit_angle-start)*(f-27)/9
             else:
-                angle=-9+174*eased((f-receive_pose)/(14 if spec.get('unhurried_regrasp') else 16))
+                angle=exit_angle+(165-exit_angle)*eased((f-receive_pose)/(14 if spec.get('unhurried_regrasp') else 16))
             rotation=Quaternion((0,1,0),-math.radians(angle-start)) @ basis
             point=origin.lerp(centre,eased((f-27)/7))+tensions[f]*Vector((.011,.002,.017))
         rig_pose(pivot,point,rotation,frame)
         bpy.context.view_layer.update()
         regrasp=eased((f-release_pose)/(receive_pose-release_pose))
         initial=needle.matrix_world @ tips[2].co
-        emerged=needle.matrix_world @ tips[-3].co
+        emerged=needle.matrix_world @ tips[-6 if spec.get('unhurried_regrasp') else -3].co
         grip=initial.lerp(emerged,regrasp)+Vector((0,-.00012,.0052*math.sin(math.pi*regrasp)))
-        theta=math.radians(137-89*regrasp)
+        theta=math.radians(137-(109 if spec.get('unhurried_regrasp') else 89)*regrasp)
         shaft=camera.matrix_world.to_quaternion() @ Vector((math.cos(theta),math.sin(theta),.23)).normalized()
         aim=Vector((0,0,1)).rotation_difference(shaft) @ Quaternion((0,0,1),math.radians(-15))
         rig_pose(holder,grip,aim,frame)
