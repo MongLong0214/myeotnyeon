@@ -1,0 +1,440 @@
+{
+ "runs": [
+  {
+   "scores": {
+    "anatomy": 8.5,
+    "cutaway": 8.5,
+    "motion": 8,
+    "labels": 8.5,
+    "hook": 9,
+    "facts": 8.5,
+    "audio": 9
+   },
+   "final": 8,
+   "p0": [
+    {
+     "frame": 878,
+     "what": "The continuous closure shot presents the first throw as a finished knot. One crossing tightens at f829–836. The instruments then gather both tails to the right and the scissors cut them. The blade contact is visible, but no securing throw can be traced before it. Show the securing throw seating, or cut explicitly to a completed knot. At f857 the viewer should be able to identify the secured crossing and see it remain in place after both offcuts separate at f881.",
+     "box": [
+      330,
+      690,
+      900,
+      1140
+     ]
+    }
+   ],
+   "p1": [
+    {
+     "frame": 844,
+     "what": "The blue suture bends at sharp corners and holds its shape like wire as the instruments change direction. This makes the free tail difficult to distinguish from the loop being tightened. Give the slack silk a continuous curve and straighten only the span under tension. At f844 both paths should be traceable from the tissue bites to the jaws.",
+     "box": [
+      375,
+      625,
+      755,
+      1130
+     ]
+    },
+    {
+     "frame": 780,
+     "what": "“실을 당겨 잇몸을 모은다” appears while the holder is still retrieving the needle. The wound stays visibly open through f797, so the caption leads its clearest evidence by over half a second. Keep the needle-pass caption through retrieval and bring in the traction caption as the margins begin to converge around f801–804.",
+     "box": [
+      210,
+      295,
+      1078,
+      1140
+     ]
+    },
+    {
+     "frame": 627,
+     "what": "The reflected flap ends in a straight, square-edged pink tab above the remaining root. Its flat face and angular corner make it read as a rigid strip during both root deliveries. Taper the free edge and carry the tissue fold through the corner. Check the silhouette at f627 and again at f674 with the final root clear of the bed.",
+     "box": [
+      685,
+      615,
+      1078,
+      1285
+     ]
+    },
+    {
+     "frame": 444,
+     "what": "As the bur withdraws, the groove resolves into two round bores joined at a narrow waist. The abrupt scallop remains conspicuous when the elevator arrives. Refine the bur sweep so the two ends blend into a continuous trough. At f446 its path should read with the bur clear, and at f462 the elevator should visibly engage that same trough.",
+     "box": [
+      335,
+      713,
+      568,
+      945
+     ]
+    },
+    {
+     "frame": 633,
+     "what": "The cut reverses the elevator’s screen direction just as its tip reaches the second root. The incoming handle briefly covers the purchase point established at f632. Match the cut on the visible tip or shift the incoming view sideways. At f633 the viewer should still be able to point to the same spot on the remaining root.",
+     "box": [
+      430,
+      680,
+      1078,
+      1410
+     ]
+    },
+    {
+     "frame": 925,
+     "what": "The count of three is clear, but the two root fragments have broad, chalk-like faces that nearly match the gauze in value. Preserve the fractured dentin texture and light one edge plane on each fragment. At f925 the thickness of both pieces should read as clearly as the cusps of the crown.",
+     "box": [
+      95,
+      1035,
+      844,
+      1610
+     ]
+    }
+   ],
+   "not_checked": [
+    "Direct listening and the terminal human phone approval remain open. Signal inspection matched all 17 recorded cues to their ledger frames, including suction at f363, needle contact at f750 and the trim at f878. The stereo programme measured −15.6 LUFS and −1.8 dBTP, with a continuous music bed through the loop. The tonal signal at 30–32 seconds does not corroborate the ASR subscription phrase.",
+    "Source review used the three supplied clinical passages and all 21 caption records. The description scopes the extraction to one illustrated case and identifies the CBCT as a separate clinical example. Full publications were outside the packet.",
+    "All 23 source-input hashes, the programme hash and both pairs of rights-document hashes matched. Attribution and the per-shot exclusions support the edition-specific rights record. Original instrument scans and material libraries were assessable through those records only.",
+    "The operative nerve stays buried. The hashed clearance records support separation from the cutting tools and surfaces. Its rendered contour cannot be graded independently of the surrounding bone."
+   ],
+   "pass": false,
+   "picture_axes": {
+    "anatomy": {
+     "score": 8.5,
+     "evidence": "At f75–110 the outlined canal stays below the molars and its leader stays inside the contour. At f523 the crown leaves the roots in place. At f627 one root remains, and at f685 the recessed bed is visible with the neighbouring molar intact. The square flap edge weakens this otherwise clear progression."
+    },
+    "materials": {
+     "score": 7.5,
+     "evidence": "At f281 the specular enamel, granular cortex and steel bur are easy to distinguish. The rigid flap at f627, wire-like silk at f844 and chalky root faces at f925 keep the materials below the strongest picture anchor."
+    },
+    "lighting": {
+     "score": 8.5,
+     "evidence": "At f362 the bur head separates from the cortex, and at f526 light catches both the cusp and the exposed dentin as the crown tilts away. The wet reflections at f701 and f726 make the falling fluid level visible. The flatter light on the specimen roots loses some of that depth."
+    },
+    "camera_motion": {
+     "score": 8,
+     "evidence": "The camera holds the groove through bur withdrawal at f441–446 and keeps the retained root visible as the first passes the lens at f617. The f632–633 cut briefly loses tool purchase. Consecutive decoding found 965 frames with no exact repeats, and the supplied localized-flash scan was clear."
+    },
+    "composition": {
+     "score": 9,
+     "evidence": "At f92, f523 and f925 the viewer can locate the canal, follow the labelled crown and count the specimens without losing the operative subject behind text. The three-piece view holds after the forceps clear at f912. The whole-viewing score is 8.0. The separate Fable-scale picture estimate is 8.5, above the EBS 7 anchor for the visible extraction mechanism and sustained payoff."
+    },
+    "hook": {
+     "score": 9,
+     "evidence": "The procedure cold-open makes its point within the first second. At f0–24 the elevator bears on the grooved tooth, the crack widens and dentin appears between the halves. On the return, f955–956 shows the crack starting under the tip, and f964 joins f0 in the same action."
+    }
+   },
+   "inspection": {
+    "clear": [
+     "pose-step-at-caption-change",
+     "full-frame-bottom-unchecked",
+     "model-figure-qualifier-late-or-small",
+     "sfx-without-matching-visual-event",
+     "overlay-panel-render-artifact",
+     "label-placed-over-unrelated-structure",
+     "caption-overstates-evidence",
+     "credit-rights-provenance-paperwork",
+     "foreground-occluder-ramus-slab",
+     "stray-geometry-specks-bars-lines",
+     "lower-left-corner-blob",
+     "floating-detached-or-separated-mesh",
+     "jaw-bone-missing-or-wrong-material",
+     "tooth-asset-not-real-molar-mesh",
+     "tint-or-colour-cast-on-subject",
+     "clipped-whites-overexposure",
+     "low-contrast-colour-wash",
+     "focus-and-motion-blur-hides-subject",
+     "single-frame-pop-or-flash",
+     "assembly-framerate-judder",
+     "cut-trace-bur-chips-spray-unconvincing",
+     "bur-overcuts-into-nerve",
+     "socket-and-sectioned-bone-shape-wrong",
+     "leftover-geometry-in-socket-or-after-removal",
+     "seam-ring-artifacts-on-tooth-and-cut-face",
+     "scene-discontinuity-or-missing-context",
+     "incomplete-or-hollow-anatomy-parts",
+     "neighbour-anatomy-pose-or-shape-wrong",
+     "layout-copies-reference-template",
+     "licence-terms-undecided",
+     "asset-licence-or-origin-unverified",
+     "landmark-wrong-after-view-change"
+    ],
+    "absent": [
+     "lobe-reads-as-glossy-bead",
+     "material-reads-wrong-colour",
+     "white-fragments-and-rod-leftovers",
+     "ghost-mesh-panels-halo-neon-jagged",
+     "arc-fade-patch-and-contact-disc",
+     "ghost-mesh-wires-and-fans-materials",
+     "shoulder-bones-brighter-than-spine",
+     "lobe-pale-touch-soft",
+     "cord-stick-and-muscle-tip-through-fade",
+     "oval-beside-cerebellum-reads-as-ear",
+     "mouth-smear-loops-scratches-kink",
+     "bones-colour-and-disc-annulus",
+     "disc-beat-loops-nucleus-strokes-beads",
+     "hook-starts-small-held-pose",
+     "disc-annulus-and-tendon-ends",
+     "nucleus-protrudes-as-white-bead",
+     "sheet-or-shell-over-muscle",
+     "payoff-pose-implausible-and-pierced",
+     "gap-graphic-without-reference",
+     "transition-whips-through-figure",
+     "wording-stronger-than-source",
+     "subject-not-separated-from-background",
+     "pink-band-on-ramus",
+     "ghost-fade-and-composite-seams-nerve-beat",
+     "callout-bracket-misplaced-or-illegible",
+     "shorts-ui-safe-zone-brand-block",
+     "skull-through-skin",
+     "degenerate-payoff-transition",
+     "payoff-marker-short-or-missing",
+     "camera-masks-straightening",
+     "load-arrow-no-visible-growth",
+     "muscle-picture-ends-before-narration",
+     "cord-rod-below-last-vertebra",
+     "comparison-positions-indistinguishable",
+     "claim-outside-topic",
+     "comparison-note-styling",
+     "comparison-markers-too-faint"
+    ],
+    "unseen": [
+     "nerve-canal-shape-and-routing-wrong"
+    ],
+    "defects": [
+     "graphic-lags-caption",
+     "material-reads-as-clay-wax-plastic-concrete",
+     "camera-move-snaps-no-ease",
+     "kerf-gap-wrong-size-or-colour",
+     "gum-geometry-wrong",
+     "faceted-polygon-edges"
+    ]
+   },
+   "resolved_models": [
+    "gpt-6.2-astra"
+   ],
+   "class_failures": {
+    "nerve-canal-shape-and-routing-wrong": "unseen",
+    "graphic-lags-caption": "defects",
+    "material-reads-as-clay-wax-plastic-concrete": "defects",
+    "camera-move-snaps-no-ease": "defects",
+    "kerf-gap-wrong-size-or-colour": "defects",
+    "gum-geometry-wrong": "defects",
+    "faceted-polygon-edges": "defects"
+   },
+   "area_floor": 8.0
+  }
+ ],
+ "_model": "gpt-6.2-astra",
+ "_mp4": "/Users/isaac/worktrees/verdict-kr/anat-kit-pipeline/.astra-work/operative/surgery_ct_instrument_tie/surgery.mp4",
+ "_md5": "188456124508dccc890f3527d4c98e98",
+ "_seconds": 713,
+ "_cost_usd": null,
+ "scores": {
+  "anatomy": 8.5,
+  "cutaway": 8.5,
+  "motion": 8.0,
+  "labels": 8.5,
+  "hook": 9.0,
+  "facts": 8.5,
+  "audio": 9.0
+ },
+ "picture_axes": {
+  "anatomy": {
+   "score": 8.5,
+   "evidence": "At f75–110 the outlined canal stays below the molars and its leader stays inside the contour. At f523 the crown leaves the roots in place. At f627 one root remains, and at f685 the recessed bed is visible with the neighbouring molar intact. The square flap edge weakens this otherwise clear progression."
+  },
+  "materials": {
+   "score": 7.5,
+   "evidence": "At f281 the specular enamel, granular cortex and steel bur are easy to distinguish. The rigid flap at f627, wire-like silk at f844 and chalky root faces at f925 keep the materials below the strongest picture anchor."
+  },
+  "lighting": {
+   "score": 8.5,
+   "evidence": "At f362 the bur head separates from the cortex, and at f526 light catches both the cusp and the exposed dentin as the crown tilts away. The wet reflections at f701 and f726 make the falling fluid level visible. The flatter light on the specimen roots loses some of that depth."
+  },
+  "camera_motion": {
+   "score": 8,
+   "evidence": "The camera holds the groove through bur withdrawal at f441–446 and keeps the retained root visible as the first passes the lens at f617. The f632–633 cut briefly loses tool purchase. Consecutive decoding found 965 frames with no exact repeats, and the supplied localized-flash scan was clear."
+  },
+  "composition": {
+   "score": 9,
+   "evidence": "At f92, f523 and f925 the viewer can locate the canal, follow the labelled crown and count the specimens without losing the operative subject behind text. The three-piece view holds after the forceps clear at f912. The whole-viewing score is 8.0. The separate Fable-scale picture estimate is 8.5, above the EBS 7 anchor for the visible extraction mechanism and sustained payoff."
+  },
+  "hook": {
+   "score": 9,
+   "evidence": "The procedure cold-open makes its point within the first second. At f0–24 the elevator bears on the grooved tooth, the crack widens and dentin appears between the halves. On the return, f955–956 shows the crack starting under the tip, and f964 joins f0 in the same action."
+  }
+ },
+ "run_finals": [
+  8
+ ],
+ "raw_overall": 8.0,
+ "final": 8.0,
+ "p0": [
+  {
+   "frame": 878,
+   "what": "The continuous closure shot presents the first throw as a finished knot. One crossing tightens at f829–836. The instruments then gather both tails to the right and the scissors cut them. The blade contact is visible, but no securing throw can be traced before it. Show the securing throw seating, or cut explicitly to a completed knot. At f857 the viewer should be able to identify the secured crossing and see it remain in place after both offcuts separate at f881.",
+   "box": [
+    330,
+    690,
+    900,
+    1140
+   ]
+  }
+ ],
+ "p1": [
+  {
+   "frame": 844,
+   "what": "The blue suture bends at sharp corners and holds its shape like wire as the instruments change direction. This makes the free tail difficult to distinguish from the loop being tightened. Give the slack silk a continuous curve and straighten only the span under tension. At f844 both paths should be traceable from the tissue bites to the jaws.",
+   "box": [
+    375,
+    625,
+    755,
+    1130
+   ]
+  },
+  {
+   "frame": 780,
+   "what": "“실을 당겨 잇몸을 모은다” appears while the holder is still retrieving the needle. The wound stays visibly open through f797, so the caption leads its clearest evidence by over half a second. Keep the needle-pass caption through retrieval and bring in the traction caption as the margins begin to converge around f801–804.",
+   "box": [
+    210,
+    295,
+    1078,
+    1140
+   ]
+  },
+  {
+   "frame": 627,
+   "what": "The reflected flap ends in a straight, square-edged pink tab above the remaining root. Its flat face and angular corner make it read as a rigid strip during both root deliveries. Taper the free edge and carry the tissue fold through the corner. Check the silhouette at f627 and again at f674 with the final root clear of the bed.",
+   "box": [
+    685,
+    615,
+    1078,
+    1285
+   ]
+  },
+  {
+   "frame": 444,
+   "what": "As the bur withdraws, the groove resolves into two round bores joined at a narrow waist. The abrupt scallop remains conspicuous when the elevator arrives. Refine the bur sweep so the two ends blend into a continuous trough. At f446 its path should read with the bur clear, and at f462 the elevator should visibly engage that same trough.",
+   "box": [
+    335,
+    713,
+    568,
+    945
+   ]
+  },
+  {
+   "frame": 633,
+   "what": "The cut reverses the elevator’s screen direction just as its tip reaches the second root. The incoming handle briefly covers the purchase point established at f632. Match the cut on the visible tip or shift the incoming view sideways. At f633 the viewer should still be able to point to the same spot on the remaining root.",
+   "box": [
+    430,
+    680,
+    1078,
+    1410
+   ]
+  },
+  {
+   "frame": 925,
+   "what": "The count of three is clear, but the two root fragments have broad, chalk-like faces that nearly match the gauze in value. Preserve the fractured dentin texture and light one edge plane on each fragment. At f925 the thickness of both pieces should read as clearly as the cusps of the crown.",
+   "box": [
+    95,
+    1035,
+    844,
+    1610
+   ]
+  }
+ ],
+ "p0_rejected": [],
+ "threshold": 9.5,
+ "class_failures": {
+  "nerve-canal-shape-and-routing-wrong": "unseen",
+  "graphic-lags-caption": "defects",
+  "material-reads-as-clay-wax-plastic-concrete": "defects",
+  "camera-move-snaps-no-ease": "defects",
+  "kerf-gap-wrong-size-or-colour": "defects",
+  "gum-geometry-wrong": "defects",
+  "faceted-polygon-edges": "defects"
+ },
+ "findings": [
+  {
+   "priority": "p0",
+   "frame": 878,
+   "what": "The continuous closure shot presents the first throw as a finished knot. One crossing tightens at f829–836. The instruments then gather both tails to the right and the scissors cut them. The blade contact is visible, but no securing throw can be traced before it. Show the securing throw seating, or cut explicitly to a completed knot. At f857 the viewer should be able to identify the secured crossing and see it remain in place after both offcuts separate at f881.",
+   "box": [
+    330,
+    690,
+    900,
+    1140
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 844,
+   "what": "The blue suture bends at sharp corners and holds its shape like wire as the instruments change direction. This makes the free tail difficult to distinguish from the loop being tightened. Give the slack silk a continuous curve and straighten only the span under tension. At f844 both paths should be traceable from the tissue bites to the jaws.",
+   "box": [
+    375,
+    625,
+    755,
+    1130
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 780,
+   "what": "“실을 당겨 잇몸을 모은다” appears while the holder is still retrieving the needle. The wound stays visibly open through f797, so the caption leads its clearest evidence by over half a second. Keep the needle-pass caption through retrieval and bring in the traction caption as the margins begin to converge around f801–804.",
+   "box": [
+    210,
+    295,
+    1078,
+    1140
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 627,
+   "what": "The reflected flap ends in a straight, square-edged pink tab above the remaining root. Its flat face and angular corner make it read as a rigid strip during both root deliveries. Taper the free edge and carry the tissue fold through the corner. Check the silhouette at f627 and again at f674 with the final root clear of the bed.",
+   "box": [
+    685,
+    615,
+    1078,
+    1285
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 444,
+   "what": "As the bur withdraws, the groove resolves into two round bores joined at a narrow waist. The abrupt scallop remains conspicuous when the elevator arrives. Refine the bur sweep so the two ends blend into a continuous trough. At f446 its path should read with the bur clear, and at f462 the elevator should visibly engage that same trough.",
+   "box": [
+    335,
+    713,
+    568,
+    945
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 633,
+   "what": "The cut reverses the elevator’s screen direction just as its tip reaches the second root. The incoming handle briefly covers the purchase point established at f632. Match the cut on the visible tip or shift the incoming view sideways. At f633 the viewer should still be able to point to the same spot on the remaining root.",
+   "box": [
+    430,
+    680,
+    1078,
+    1410
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 925,
+   "what": "The count of three is clear, but the two root fragments have broad, chalk-like faces that nearly match the gauze in value. Preserve the fractured dentin texture and light one edge plane on each fragment. At f925 the thickness of both pieces should read as clearly as the cusps of the crown.",
+   "box": [
+    95,
+    1035,
+    844,
+    1610
+   ]
+  }
+ ],
+ "not_checked": [
+  "All 23 source-input hashes, the programme hash and both pairs of rights-document hashes matched. Attribution and the per-shot exclusions support the edition-specific rights record. Original instrument scans and material libraries were assessable through those records only.",
+  "Direct listening and the terminal human phone approval remain open. Signal inspection matched all 17 recorded cues to their ledger frames, including suction at f363, needle contact at f750 and the trim at f878. The stereo programme measured −15.6 LUFS and −1.8 dBTP, with a continuous music bed through the loop. The tonal signal at 30–32 seconds does not corroborate the ASR subscription phrase.",
+  "Source review used the three supplied clinical passages and all 21 caption records. The description scopes the extraction to one illustrated case and identifies the CBCT as a separate clinical example. Full publications were outside the packet.",
+  "The operative nerve stays buried. The hashed clearance records support separation from the cutting tools and surfaces. Its rendered contour cannot be graded independently of the surrounding bone."
+ ],
+ "area_composite": 8.0,
+ "stage": "movie",
+ "pass": false
+}
