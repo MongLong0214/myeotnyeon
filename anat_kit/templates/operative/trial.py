@@ -151,7 +151,11 @@ def run(root,case,stop_after_render=False,cache=None,retest=False):
     if not ok:
         raise ValueError(description)
     audio=folder/'mix.wav'
-    save(folder/'audio.json',mix_audio(audio,segments,LIB['steps']))
+    sound=LIB['steps'].copy()
+    if retest:
+        for shot,cues in LIB['cases'][case]['retest_edit'].get('sfx',{}).items():
+            sound[shot]=dict(sound[shot],sfx=cues)
+    save(folder/'audio.json',mix_audio(audio,segments,sound))
     settings=LIB['cases'][case]['retest_defaults'] if retest else {}
     previous_cut=None
     for number in range(1,6):

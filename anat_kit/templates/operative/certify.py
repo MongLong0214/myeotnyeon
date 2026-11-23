@@ -105,6 +105,13 @@ class ArchiveShots:
             raise ValueError('Source contact gate failed')
 
     def load(self,shot,count,mode,frames,base=False):
+        if mode=='render' and self.size==(1080,1920) and len(frames)>12:
+            ordered=list(frames)
+            rendered=0
+            for i in range(0,len(ordered),12):
+                path,added=self.load(shot,count,mode,ordered[i:i+12],base)
+                rendered+=added
+            return path,rendered
         start,expected,camera,*_=self.cut[shot]
         if count!=expected:
             raise ValueError('Unexpected registered range')
@@ -127,7 +134,7 @@ class ArchiveShots:
                 else:
                     for f in frames:
                         path=out/f'{f:04}.png'
-                        if not intact(path):
+                        if not intact(path,self.size):
                             with Image.open(original/path.name) as im:
                                 w,h=im.size
                                 bounds=tuple(round(x) for x in (.14*w,.015*h,.86*w,.735*h))
@@ -185,9 +192,13 @@ class ArchiveShots:
         out=self.root/key
         out.mkdir(exist_ok=True)
         geometry=out/'geometry.json'
+        native=mode=='render' and self.size!=(360,640)
+        if native:
+            out=self.root/(key+'-1080p-'+digest(HERE/'native_scene.py')[:16])
+            out.mkdir(exist_ok=True)
         if mode=='audit' and audited_range(out,count):
             return out,0
-        if mode=='render' and all(intact(out/f'{f:04}.png') for f in frames):
+        if mode=='render' and all(intact(out/f'{f:04}.png',self.size) for f in frames):
             return out,0
         # The dedicated CT scene uses one CPU thread. Other ranges share Metal.
         cache_lock=out/'range.lock' if shot=='locate_jaw' else self.root/'blender.lock'
@@ -200,9 +211,9 @@ class ArchiveShots:
                 rows=read(geometry)['frames']
                 for f in frames:
                     path=out/f'{f:04}.png'
-                    if intact(path):
+                    if intact(path,self.size):
                         continue
-                    if rows[f]['can_reuse']:
+                    if rows[f]['can_reuse'] and not native:
                         original=SCENE.parent/'renders'/f'f_{start+f:04}.png'
                         with Image.open(original) as image:
                             image.convert('RGB').resize(self.size,Image.Resampling.LANCZOS).save(path)
@@ -220,6 +231,9 @@ class ArchiveShots:
                     spec['stitch_base']=stitch_base
                 if wound_base:
                     spec['wound_base']=wound_base
+                if native:
+                    spec.update(size=list(self.size),samples=16,entry=script.name)
+                    script=HERE/'native_scene.py'
                 save(out/(mode+'.json'),spec)
                 with tempfile.TemporaryDirectory(dir=out) as temp:
                     destination=Path(temp) if mode=='audit' else out
@@ -252,10 +266,26 @@ class ArchiveShots:
             return out,len(missing)
 
 
-def build(root,edition,cortical_window=False,finish_surfaces=False,section_detail=False,stills_only=False,ct_jaw=False,socket_wash=False,tracked_closure=False,wound_surfaces=False,trim_stitch=False,blend_cortex=False,swept_section=False):
+def build(root,edition,cortical_window=False,finish_surfaces=False,section_detail=False,stills_only=False,ct_jaw=False,socket_wash=False,tracked_closure=False,wound_surfaces=False,trim_stitch=False,blend_cortex=False,swept_section=False,delivery=False,secured_knot=False):
     folder=root/edition
     gates=folder/'gates'
     gates.mkdir(parents=True,exist_ok=True)
+    receipt=gates/'measurement_astra.json'
+    if receipt.is_file():
+        movie=folder/'surgery.mp4'
+        if not movie.is_file() or digest(movie)!=read(receipt)['movie_sha256']:
+            raise ValueError('The previously submitted operative movie has changed')
+        if delivery:
+            size=subprocess.check_output(['ffprobe','-v','error','-select_streams','v:0','-show_entries',
+                 'stream=width,height','-of','csv=p=0:s=x',movie],text=True).strip()
+            if size!='1080x1920':
+                raise ValueError('Use a separate edition for the 1080 × 1920 master of this measured cut')
+        if stills_only:
+            return read(gates/'preflight.json')
+        verdict=gates/'surgery_review_astra.json'
+        if read(receipt).get('status')!='measured' or not verdict.is_file():
+            audit_once(folder,'surgery')
+        return surgery_reference(movie,verdict)
     shots=ArchiveShots(root/'cache',cortical_window or finish_surfaces or section_detail or ct_jaw,
                        finish_surfaces or section_detail,section_detail,ct_jaw,socket_wash,tracked_closure,wound_surfaces,trim_stitch,blend_cortex,swept_section)
     assets('crown_lengthening')
@@ -283,14 +313,21 @@ def build(root,edition,cortical_window=False,finish_surfaces=False,section_detai
                 raise ValueError('Unaudited recording')
     segments=[]
     for k,(_,n,_,caption,stage,_) in shots.cut.items():
-        segments.append((k,24 if k=='fracture' else 0,n,caption,
-                         (stage,7,STAGES[stage-1]) if stage else None))
+        badge=(stage,7,STAGES[stage-1]) if stage else None
+        if k=='suture' and secured_knot:
+            if not trim_stitch:
+                raise ValueError('The secured knot insert requires the timed scissor bite')
+            segments.extend([(k,0,49,'실을|통과시킨다',badge),(k,80,n,'묶은 실끝을|자른다',badge)])
+        else:
+            segments.append((k,24 if k=='fracture' else 0,n,caption,badge))
     segments.append(('fracture',0,24,CUT['fracture'][3],None))
     if socket_wash or tracked_closure:
         save(folder/'items.json',review_regions(segments,socket_wash,tracked_closure,trim_stitch))
     plan=[]
     errors=[]
     settings={'_audio':{'phase_lock':True}}
+    if secured_knot:
+        settings['suture']={'secured_knot':dict(start=80,crop=[.16,.12,.76])}
     tracks={}
     for shot,start,end,caption,stage in segments:
         count=specs[shot]['frames']
@@ -312,7 +349,10 @@ def build(root,edition,cortical_window=False,finish_surfaces=False,section_detai
                        for r in rows[start:end] if r.get('bur_gap_mm',0)>.2])
         f=(start+end)//2
         shots.load(shot,count,'render',[f])
-        compose_frame(path,f,count,caption,stage,rows[f]['leader'],{}).save(gates/(shot+'.jpg'))
+        still='secured_knot' if secured_knot and shot=='suture' and start==80 else shot
+        if still=='secured_knot' and any(max(r['posterior_opening_weights'])>.016 for r in rows[start:end]):
+            raise ValueError('The knot insert begins before the wound edges have settled')
+        compose_frame(path,f,count,caption,stage,rows[f]['leader'],settings.get(shot,{})).save(gates/(still+'.jpg'))
         plan.append((shot,start,end,caption,stage,count,path,rows))
     preflight=dict(tag='surgery',errors=errors,pass_stills=not errors,
                    frames=sum(end-start for _,start,end,*_ in plan))
@@ -325,7 +365,16 @@ def build(root,edition,cortical_window=False,finish_surfaces=False,section_detai
         return preflight
     audio=folder/'mix.wav'
     save(folder/'audio.json',mix_audio(audio,segments,specs))
-    movie=assemble(folder,'surgery',plan,shots,settings,audio)
+    render_plan=plan
+    if delivery:
+        # Reuse the verified physical poses and normalized landmarks. Rebuild
+        # every master plate from the native scene, including archived plates.
+        shots.size=(1080,1920)
+        render_plan=[]
+        for shot,start,end,caption,stage,count,_,rows in plan:
+            plates,_=shots.load(shot,count,'render',[])
+            render_plan.append((shot,start,end,caption,stage,count,plates,rows))
+    movie=assemble(folder,'surgery',render_plan,shots,settings,audio)
     coverage=sum(s[2]-s[1] for s in segments)
     decoded=playback(movie,coverage)
     save(gates/'surgery_audio.json',dict(**read(folder/'audio.json'),**decoded))
@@ -376,6 +425,8 @@ if __name__=='__main__':
     parser.add_argument('--edition',default='surgery_ct_registered')
     parser.add_argument('--ct-jaw',action='store_true',help='Include the isolated G21 mandibular locator')
     parser.add_argument('--socket-wash',action='store_true',help='Show the simulated irrigation inside the exposed socket')
+    parser.add_argument('--secured-knot',action='store_true',help='Show needle withdrawal, then cut to the already secured knot and its visible trim')
+    parser.add_argument('--delivery',action='store_true',help='Render the verification cut at 1080 × 1920 from the native 3-D scene')
     parser.add_argument('--swept-section',action='store_true',help='Follow the same swept bur channel from the intact tooth to the retrieved pieces')
     parser.add_argument('--blend-cortex',action='store_true',help='Continue the original alveolar tissue field across the fitted cortical shoulder')
     parser.add_argument('--trim-stitch',action='store_true',help='Keep two continuous suture ends through visible scissor closure')
@@ -393,7 +444,7 @@ if __name__=='__main__':
     args.section_detail |= args.swept_section
     result=build(root,args.edition,args.cortical_window or args.finish_surfaces or args.section_detail,
                  args.finish_surfaces or args.section_detail,args.section_detail,args.stills_only,
-                 args.ct_jaw or args.edition=='surgery_ct_registered',args.socket_wash,args.tracked_closure,args.wound_surfaces,args.trim_stitch,args.blend_cortex,args.swept_section)
+                 args.ct_jaw or args.edition=='surgery_ct_registered',args.socket_wash,args.tracked_closure,args.wound_surfaces,args.trim_stitch,args.blend_cortex,args.swept_section,args.delivery,args.secured_knot)
     if args.stills_only:
         print(result)
         sys.exit(0)

@@ -56,6 +56,12 @@ def comparison_frames(shots,shot,count,frames,settings):
 def compose_frame(folder, f, count, caption, stage, marker, settings, before=None):
     with Image.open(folder/f'{f:04}.png') as im:
         base = im.convert('RGBA')
+    insert=settings.get('secured_knot')
+    if insert and f>=insert['start']:
+        w,h=base.size
+        x,y,scale=insert['crop']
+        box=tuple(round(v) for v in (x*w,y*h,(x+scale)*w,(y+scale)*h))
+        base=base.crop(box).resize((w,h),Image.Resampling.LANCZOS)
     if before:
         base=compare_surface(base,before,f,count,marker)
     lines = caption.split('|')

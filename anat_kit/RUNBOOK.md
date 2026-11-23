@@ -67,10 +67,12 @@ Run `"$PY" "$ANAT_KIT/improve.py" install` to install this worktree’s LaunchAg
 Run from the repository root using the anatomy production Python environment (Pillow, NumPy, SciPy, PyYAML and SoundFile). The renderer uses the kit's nice-15 Blender launcher. FFmpeg, ffprobe and the authenticated Codex and Claude CLIs must be on the path.
 
 ```sh
-python anat_kit/templates/operative/certify.py --work .astra-work/operative --edition surgery_ct_channel --ct-jaw --socket-wash --tracked-closure --swept-section --wound-surfaces --trim-stitch --blend-cortex
+python anat_kit/templates/operative/certify.py --work .astra-work/operative --edition surgery_ct_channel --ct-jaw --socket-wash --tracked-closure --swept-section --wound-surfaces --trim-stitch --blend-cortex --secured-knot
 python anat_kit/templates/operative/trial.py crown_lengthening --work .astra-work/operative --retest
 python anat_kit/templates/operative/trial.py simple_extraction --work .astra-work/operative --retest
 ```
+
+A delivery-size surgery reference uses the same certification command with a new edition name and `--delivery`. Blender renders the underlying 3-D scenes at 1080 × 1920. Reopening a submitted edition verifies and uses its original movie and verdict.
 
 Use the same work directory after an interruption. Each topic has its own recipe, geometry evidence, composited stills, numbered movies, comparator receipts and terminal GPT-6.2 Astra measurement. The operative reviewer runs through the authenticated Codex CLI in a read-only evidence directory. Sonnet authors the bounded JSON. Existing historical comparisons and audits retain their original reviewer. The cache is shared across both cases. `ANAT_SHARED_WORK` locates the source project. `ANAT_OPERATIVE_MUSIC` can point to the SHA-256-pinned surgery score. The workstation copy is in `.astra-work/operative/assets/music.wav`.
 

@@ -11,9 +11,11 @@ from PIL import Image
 from recipe import DB, HERE, LIB, SCENE, digest, read, save
 
 
-def intact(path):
+def intact(path,size=None):
     try:
         with Image.open(path) as image:
+            if size and image.size!=tuple(size):
+                return False
             image.verify()
         return True
     except (OSError, SyntaxError):
@@ -50,7 +52,7 @@ class Shots:
                 rendered+=added
             return folder,rendered
         args = dict(shot=shot, count=count, case=self.case, size=self.size,
-                    **{k:v for k,v in self.settings.get(shot, {}).items() if k in ('distance','fstop','azimuth','empty_socket','tissue_surface','socket_lining','gingival_excision')})
+                    **{k:v for k,v in self.settings.get(shot, {}).items() if k in ('distance','fstop','azimuth','empty_socket','tissue_surface','socket_lining','gingival_excision','anterior_finish')})
         script=HERE/('socket_view.py' if args.get('empty_socket') else 'scene.py')
         version=self.version+[digest(script)] if args.get('empty_socket') else self.version
         if args.get('tissue_surface'):
@@ -62,6 +64,8 @@ class Shots:
         if args.get('gingival_excision'):
             script=HERE/'gingival_excision.py'
             version=version+[digest(script)]
+        if args.get('anterior_finish') or args.get('gingival_excision'):
+            version=version+[digest(HERE/'anterior_surface.py')]
         key = hashlib.sha256(json.dumps([version,args],sort_keys=True).encode()).hexdigest()
         folder = self.root / key
         folder.mkdir(exist_ok=True)

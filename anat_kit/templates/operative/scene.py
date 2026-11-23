@@ -278,6 +278,7 @@ def setup(shot, u):
     socket.show_render = socket.show_viewport = not crown
     for obj in [*beaks, blade]:
         obj.hide_render = True
+    target.hide_render = False
     target.location = (0,0,0)
     target.rotation_euler = (0,0,0)
     margin.value = 0
@@ -315,6 +316,11 @@ def setup(shot, u):
         tilt = (3.5*math.sin(2*math.pi*u) if shot=='luxate' else 0)
         target.rotation_euler.x = math.radians(tilt)
         target.location = (0,-.36*lift,-lift)
+        if args.get('anterior_finish') and shot=='luxate':
+            # Turn about the seated root. The incisal edge and both engaged
+            # beaks then move together against the stationary adjacent teeth.
+            pivot=V((0,1.5,6.5))
+            target.location+=pivot-target.rotation_euler.to_matrix()@pivot
         for arm,side in zip(beaks,(-1,1)):
             arm.hide_render = False
             arm.rotation_euler = target.rotation_euler
@@ -323,6 +329,9 @@ def setup(shot, u):
         focal = V((0,1.4,-2.2-.43*lift))
         eye = V((23,-75,-20))
         if shot == 'socket_payoff':
+            if args.get('empty_socket'):
+                for ob in (target,*beaks):
+                    ob.hide_render=True
             focal = V((0,2,-.6))
             eye = V((7,-24,-49))
     eye.x += (u-.5)*4
@@ -358,6 +367,21 @@ def leader():
     if first == target and 54<x<472 and 289<y<712:
         return dict(x=round(x,2),y=round(y,2),side='right',label='치관')
     return None
+
+# Install the socket and optical materials before Cycles constructs its first
+# render graph. All batches execute the same setup for their very first pose.
+socket_tissues=None
+if args.get('socket_lining'):
+    from socket_lining import fit_socket
+    socket_tissues=fit_socket(args)
+if args.get('tissue_surface') and args['mode']=='render':
+    from tissue_surface import texture
+    texture()
+if args.get('anterior_finish'):
+    from anterior_surface import gingival_shader, seat_papilla, shade_tooth_neck
+    seat_papilla(gum)
+    gingival_shader(gum,args.get('tissue_surface',False))
+    shade_tooth_neck(target,args.get('tissue_surface',False),exposed_root=True)
 
 cache = MeshCache()
 shot = args['shot']

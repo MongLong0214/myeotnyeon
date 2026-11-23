@@ -175,25 +175,20 @@ if __name__=='__main__':
     if (spec['case'],spec['shot'],spec.get('empty_socket'))!=('simple_extraction','socket_payoff',True):
         raise ValueError('The bony socket requires a completed simple extraction')
     if spec['mode']=='render':
-        def install(scene,*unused):
-            bpy.app.handlers.render_pre.remove(install)
-            fit_socket(spec)
-            bpy.context.view_layer.update()
-        bpy.app.handlers.render_pre.append(install)
         base='tissue_surface.py' if spec.get('tissue_surface') else 'socket_view.py'
         runpy.run_path(str(Path(__file__).with_name(base)),run_name='__main__')
     else:
         context=runpy.run_path(str(Path(__file__).with_name('scene.py')),run_name='__main__')
         scene=bpy.context.scene
-        bone,blood=fit_socket(spec)
+        bone,blood=context['socket_tissues']
         path=Path(spec['out'])/'geometry.json'
         audit=json.loads(path.read_text())
         # The original pass measures the withdrawn tooth and both jaws. The
         # production payoff hides all three and uses no enamel leader.
         for row in audit['frames']:
             context['setup'](spec['shot'],row['f']/(spec['count']-1))
-            for obj in [context['target'],*context['beaks']]:
-                obj.hide_render=True
+            if not all(obj.hide_render for obj in (context['target'],*context['beaks'])):
+                raise ValueError('Tooth or forceps visible in the rendered socket pose')
             bpy.context.view_layer.update()
             counts=visible_surfaces(scene,scene.camera,{bone:'alveolar_wall',blood:'blood',context['gum']:'gingival_cuff'})
             if min(counts.values())==0:

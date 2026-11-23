@@ -1,0 +1,658 @@
+{
+ "runs": [
+  {
+   "scores": {
+    "anatomy": 8.5,
+    "cutaway": 7.5,
+    "motion": 7,
+    "labels": 9,
+    "hook": 9,
+    "facts": 9.5,
+    "audio": 8.5
+   },
+   "final": 7.5,
+   "p0": [
+    {
+     "frame": 357,
+     "what": "On the first socket frame, the extracted tooth and forceps fill the foreground under ‘치아가 빠진 빈자리’. Both disappear at f358 and flash back every 12 frames. Keep both objects hidden throughout f357–444. At f357 the socket should already be as unobstructed as at f358.",
+     "box": [
+      0,
+      710,
+      902,
+      1920
+     ]
+    },
+    {
+     "frame": 369,
+     "what": "The specimen and forceps flash across the empty socket for one frame. Remove their visibility key at f369 and verify an uninterrupted reveal across f368–370.",
+     "box": [
+      0,
+      730,
+      882,
+      1920
+     ]
+    },
+    {
+     "frame": 381,
+     "what": "The crown and steel beak reappear over the socket. Keep them hidden at f381 and verify the socket rim remains visible across f380–382.",
+     "box": [
+      0,
+      744,
+      862,
+      1920
+     ]
+    },
+    {
+     "frame": 393,
+     "what": "The extracted tooth again covers the lower socket for one frame. Remove the foreground objects at f393 and verify continuity across f392–394.",
+     "box": [
+      0,
+      756,
+      842,
+      1920
+     ]
+    },
+    {
+     "frame": 405,
+     "what": "The tooth and forceps flash back from the lower left. Keep both hidden at f405 and verify the cavity stays open across f404–406.",
+     "box": [
+      0,
+      774,
+      822,
+      1920
+     ]
+    },
+    {
+     "frame": 417,
+     "what": "A one-frame return of the specimen covers the socket mouth. Remove it and the forceps at f417 and verify against f416 and f418.",
+     "box": [
+      0,
+      786,
+      802,
+      1920
+     ]
+    },
+    {
+     "frame": 429,
+     "what": "The foreground crown and beak interrupt the socket hold again. Keep them hidden at f429 and verify the lower rim across f428–430.",
+     "box": [
+      0,
+      806,
+      784,
+      1920
+     ]
+    },
+    {
+     "frame": 441,
+     "what": "The last specimen flash interrupts the payoff just before the loop edit. Keep the socket shot clear at f441–444 and restore the extraction view on the intended f445 cut.",
+     "box": [
+      0,
+      816,
+      764,
+      1920
+     ]
+    },
+    {
+     "frame": 20,
+     "what": "A flat white tab projects into the gap between the left neighbouring tooth and the gingival papilla. Its straight underside is visible again at f293, f332 and f449. Refit or mask the exposed edge. At f20 and f332 the papilla should meet the neighbouring tooth without a white bridge.",
+     "box": [
+      283,
+      512,
+      368,
+      572
+     ]
+    }
+   ],
+   "p1": [
+    {
+     "frame": 176,
+     "what": "During ‘조금씩 흔들린다’, the change in the incisal edge relative to the neighbouring teeth is small enough to miss at viewing size. Stage the view slightly obliquely or shorten the hold around the clearest reversal. Comparing f169 and f210 should show the tooth rocking with the engaged beaks.",
+     "box": [
+      280,
+      815,
+      765,
+      1270
+     ]
+    },
+    {
+     "frame": 410,
+     "what": "Even on a clear payoff frame, the socket has a smooth, dark, cup-like wall and small angular steps along its lower rim. Smooth the rim silhouette and give the inner wall enough tonal variation to show its taper. Check the lower edge and depth at f410.",
+     "box": [
+      188,
+      727,
+      844,
+      1202
+     ]
+    },
+    {
+     "frame": 332,
+     "what": "The mottled root meets the glossy crown along a conspicuous sawtooth material boundary. Blend the enamel-to-root transition along a smooth cervical contour. At f332 the two tissues should remain distinguishable without polygon-shaped teeth in the boundary.",
+     "box": [
+      254,
+      1036,
+      661,
+      1129
+     ]
+    },
+    {
+     "frame": 59,
+     "what": "The gingiva has a coarse, dry leather grain across the broad highlight above the forceps. Reduce the scale and strength of the surface relief and soften the highlight. Verify the gum still has fine texture at f59 and f371.",
+     "box": [
+      0,
+      432,
+      820,
+      867
+     ]
+    },
+    {
+     "frame": 325,
+     "what": "The ledger places a second metal-on-tooth cue during steady withdrawal. Across decoded f324–326 the beaks already hold the same point on the crown, with no fresh closure to motivate the accent. Remove this cue or move it to a visible contact change. At f325 the existing grip should continue without a new contact transient.",
+     "box": [
+      269,
+      1065,
+      600,
+      1690
+     ]
+    }
+   ],
+   "not_checked": [
+    "Direct listening and terminal human phone approval remain open. The audio score uses decoded stereo signal, cue timing and visible action. The f122 cue falls at the end of grasp, f169 and f210 during rocking, and f290 during withdrawal. All five cue windows contain measurable transients. The programme measures −13.7 LUFS integrated and −2.7 dB true peak. The music continues through the loop, and the speech-recognition result is empty as expected for the caption-only edition.",
+    "Clinical source review was limited to the packet’s PMID 26604469 passage and scope record. The captions describe one illustrated adult extraction, including this tooth’s intact delivery. They make no healing prediction or universal intact-root claim.",
+    "Asset verification was limited to packet evidence. All 34 manifest inputs match the measured provenance list, including 15 direct DBCLS Release 4.0 OBJ files. The programme and all four supplied rights-document hashes match their records. The description carries the asset credits, licence links and changes. Independent rehashing of the upstream meshes and recordings and inspection of the source scene were outside the packet."
+   ],
+   "pass": false,
+   "picture_axes": {
+    "anatomy": {
+     "score": 8.5,
+     "evidence": "At f98 the beaks engage a single erupted incisor between identifiable neighbours. At f293 the crown and root travel together, and by f356 the apex clears the gingiva while the forceps still support the tooth. The geometry record reports zero hard-tissue penetration and a maximum forceps-tooth gap of 0.0714 mm. The white tab beside the papilla weakens the close-up."
+    },
+    "materials": {
+     "score": 7.5,
+     "evidence": "Brushed steel, glossy enamel and the duller root separate immediately at f20 and f332. The coarse gingival grain at f59 and the angular enamel boundary at f332 are visible at the scale chosen for the shot."
+    },
+    "lighting": {
+     "score": 8.5,
+     "evidence": "At f98 a narrow reflection describes the curved beak while broad highlights preserve the form of both neighbouring crowns. At f410 the socket lip is well separated, but the interior falls dark enough to lose much of its wall shape."
+    },
+    "camera_motion": {
+     "score": 7,
+     "evidence": "The stable view makes withdrawal easy to follow from f254 through f356. Rocking is harder to see at f169–210. The 468-transition scan finds no repeated-frame cadence, but consecutive decoded frames confirm eight single-frame foreground intrusions during the socket hold."
+    },
+    "composition": {
+     "score": 8.5,
+     "evidence": "At f98 and f293 the caption clears the working area, both neighbours provide scale, and the 치관 dot stays on exposed enamel as the crown moves. The socket is centred at f371. The f422 bottom crop shows continuous tissue and shadow. The full-height layout gives the procedure more screen space than the EBS reference."
+    },
+    "hook": {
+     "score": 9,
+     "evidence": "At f0–20 the forceps, crown and emerging root make ‘뿌리까지 한 번에’ readable on mute. The f36 cut resets to the seated tooth so the viewer can follow how it came out. The independent Fable-scale picture estimate is 8/10. The repeated interruption of the final reveal brings the whole viewing experience to 7.5/10."
+    }
+   },
+   "inspection": {
+    "clear": [
+     "full-frame-bottom-unchecked",
+     "wording-stronger-than-source",
+     "overlay-panel-render-artifact",
+     "graphic-lags-caption",
+     "label-placed-over-unrelated-structure",
+     "caption-overstates-evidence",
+     "credit-rights-provenance-paperwork",
+     "lower-left-corner-blob",
+     "floating-detached-or-separated-mesh",
+     "tint-or-colour-cast-on-subject",
+     "clipped-whites-overexposure",
+     "low-contrast-colour-wash",
+     "focus-and-motion-blur-hides-subject",
+     "camera-move-snaps-no-ease",
+     "assembly-framerate-judder",
+     "cut-trace-bur-chips-spray-unconvincing",
+     "scene-discontinuity-or-missing-context",
+     "incomplete-or-hollow-anatomy-parts",
+     "neighbour-anatomy-pose-or-shape-wrong",
+     "layout-copies-reference-template",
+     "licence-terms-undecided",
+     "asset-licence-or-origin-unverified",
+     "landmark-wrong-after-view-change"
+    ],
+    "absent": [
+     "lobe-reads-as-glossy-bead",
+     "material-reads-wrong-colour",
+     "white-fragments-and-rod-leftovers",
+     "ghost-mesh-panels-halo-neon-jagged",
+     "arc-fade-patch-and-contact-disc",
+     "ghost-mesh-wires-and-fans-materials",
+     "pose-step-at-caption-change",
+     "shoulder-bones-brighter-than-spine",
+     "lobe-pale-touch-soft",
+     "cord-stick-and-muscle-tip-through-fade",
+     "oval-beside-cerebellum-reads-as-ear",
+     "mouth-smear-loops-scratches-kink",
+     "bones-colour-and-disc-annulus",
+     "disc-beat-loops-nucleus-strokes-beads",
+     "hook-starts-small-held-pose",
+     "disc-annulus-and-tendon-ends",
+     "nucleus-protrudes-as-white-bead",
+     "sheet-or-shell-over-muscle",
+     "payoff-pose-implausible-and-pierced",
+     "gap-graphic-without-reference",
+     "transition-whips-through-figure",
+     "model-figure-qualifier-late-or-small",
+     "subject-not-separated-from-background",
+     "foreground-occluder-ramus-slab",
+     "pink-band-on-ramus",
+     "jaw-bone-missing-or-wrong-material",
+     "tooth-asset-not-real-molar-mesh",
+     "kerf-gap-wrong-size-or-colour",
+     "bur-overcuts-into-nerve",
+     "nerve-canal-shape-and-routing-wrong",
+     "ghost-fade-and-composite-seams-nerve-beat",
+     "callout-bracket-misplaced-or-illegible",
+     "shorts-ui-safe-zone-brand-block",
+     "skull-through-skin",
+     "degenerate-payoff-transition",
+     "payoff-marker-short-or-missing",
+     "camera-masks-straightening",
+     "load-arrow-no-visible-growth",
+     "muscle-picture-ends-before-narration",
+     "cord-rod-below-last-vertebra",
+     "comparison-positions-indistinguishable",
+     "claim-outside-topic",
+     "comparison-note-styling",
+     "comparison-markers-too-faint"
+    ],
+    "unseen": [],
+    "defects": [
+     "sfx-without-matching-visual-event",
+     "stray-geometry-specks-bars-lines",
+     "material-reads-as-clay-wax-plastic-concrete",
+     "single-frame-pop-or-flash",
+     "socket-and-sectioned-bone-shape-wrong",
+     "leftover-geometry-in-socket-or-after-removal",
+     "seam-ring-artifacts-on-tooth-and-cut-face",
+     "gum-geometry-wrong",
+     "faceted-polygon-edges"
+    ]
+   },
+   "resolved_models": [
+    "gpt-6.2-astra"
+   ],
+   "class_failures": {
+    "sfx-without-matching-visual-event": "defects",
+    "stray-geometry-specks-bars-lines": "defects",
+    "material-reads-as-clay-wax-plastic-concrete": "defects",
+    "single-frame-pop-or-flash": "defects",
+    "socket-and-sectioned-bone-shape-wrong": "defects",
+    "leftover-geometry-in-socket-or-after-removal": "defects",
+    "seam-ring-artifacts-on-tooth-and-cut-face": "defects",
+    "gum-geometry-wrong": "defects",
+    "faceted-polygon-edges": "defects"
+   },
+   "area_floor": 7.5
+  }
+ ],
+ "_model": "gpt-6.2-astra",
+ "_mp4": "/Users/isaac/worktrees/verdict-kr/anat-kit-pipeline/.astra-work/operative/simple_extraction/terminal.mp4",
+ "_md5": "b66ce2f0f190a1b9ded0a0cdefe5bcfc",
+ "_seconds": 365,
+ "_cost_usd": null,
+ "scores": {
+  "anatomy": 8.5,
+  "cutaway": 7.5,
+  "motion": 7.0,
+  "labels": 9.0,
+  "hook": 9.0,
+  "facts": 9.5,
+  "audio": 8.5
+ },
+ "picture_axes": {
+  "anatomy": {
+   "score": 8.5,
+   "evidence": "At f98 the beaks engage a single erupted incisor between identifiable neighbours. At f293 the crown and root travel together, and by f356 the apex clears the gingiva while the forceps still support the tooth. The geometry record reports zero hard-tissue penetration and a maximum forceps-tooth gap of 0.0714 mm. The white tab beside the papilla weakens the close-up."
+  },
+  "materials": {
+   "score": 7.5,
+   "evidence": "Brushed steel, glossy enamel and the duller root separate immediately at f20 and f332. The coarse gingival grain at f59 and the angular enamel boundary at f332 are visible at the scale chosen for the shot."
+  },
+  "lighting": {
+   "score": 8.5,
+   "evidence": "At f98 a narrow reflection describes the curved beak while broad highlights preserve the form of both neighbouring crowns. At f410 the socket lip is well separated, but the interior falls dark enough to lose much of its wall shape."
+  },
+  "camera_motion": {
+   "score": 7,
+   "evidence": "The stable view makes withdrawal easy to follow from f254 through f356. Rocking is harder to see at f169–210. The 468-transition scan finds no repeated-frame cadence, but consecutive decoded frames confirm eight single-frame foreground intrusions during the socket hold."
+  },
+  "composition": {
+   "score": 8.5,
+   "evidence": "At f98 and f293 the caption clears the working area, both neighbours provide scale, and the 치관 dot stays on exposed enamel as the crown moves. The socket is centred at f371. The f422 bottom crop shows continuous tissue and shadow. The full-height layout gives the procedure more screen space than the EBS reference."
+  },
+  "hook": {
+   "score": 9,
+   "evidence": "At f0–20 the forceps, crown and emerging root make ‘뿌리까지 한 번에’ readable on mute. The f36 cut resets to the seated tooth so the viewer can follow how it came out. The independent Fable-scale picture estimate is 8/10. The repeated interruption of the final reveal brings the whole viewing experience to 7.5/10."
+  }
+ },
+ "run_finals": [
+  7.5
+ ],
+ "raw_overall": 7.5,
+ "final": 7.5,
+ "p0": [
+  {
+   "frame": 357,
+   "what": "On the first socket frame, the extracted tooth and forceps fill the foreground under ‘치아가 빠진 빈자리’. Both disappear at f358 and flash back every 12 frames. Keep both objects hidden throughout f357–444. At f357 the socket should already be as unobstructed as at f358.",
+   "box": [
+    0,
+    710,
+    902,
+    1920
+   ]
+  },
+  {
+   "frame": 369,
+   "what": "The specimen and forceps flash across the empty socket for one frame. Remove their visibility key at f369 and verify an uninterrupted reveal across f368–370.",
+   "box": [
+    0,
+    730,
+    882,
+    1920
+   ]
+  },
+  {
+   "frame": 381,
+   "what": "The crown and steel beak reappear over the socket. Keep them hidden at f381 and verify the socket rim remains visible across f380–382.",
+   "box": [
+    0,
+    744,
+    862,
+    1920
+   ]
+  },
+  {
+   "frame": 393,
+   "what": "The extracted tooth again covers the lower socket for one frame. Remove the foreground objects at f393 and verify continuity across f392–394.",
+   "box": [
+    0,
+    756,
+    842,
+    1920
+   ]
+  },
+  {
+   "frame": 405,
+   "what": "The tooth and forceps flash back from the lower left. Keep both hidden at f405 and verify the cavity stays open across f404–406.",
+   "box": [
+    0,
+    774,
+    822,
+    1920
+   ]
+  },
+  {
+   "frame": 417,
+   "what": "A one-frame return of the specimen covers the socket mouth. Remove it and the forceps at f417 and verify against f416 and f418.",
+   "box": [
+    0,
+    786,
+    802,
+    1920
+   ]
+  },
+  {
+   "frame": 429,
+   "what": "The foreground crown and beak interrupt the socket hold again. Keep them hidden at f429 and verify the lower rim across f428–430.",
+   "box": [
+    0,
+    806,
+    784,
+    1920
+   ]
+  },
+  {
+   "frame": 441,
+   "what": "The last specimen flash interrupts the payoff just before the loop edit. Keep the socket shot clear at f441–444 and restore the extraction view on the intended f445 cut.",
+   "box": [
+    0,
+    816,
+    764,
+    1920
+   ]
+  },
+  {
+   "frame": 20,
+   "what": "A flat white tab projects into the gap between the left neighbouring tooth and the gingival papilla. Its straight underside is visible again at f293, f332 and f449. Refit or mask the exposed edge. At f20 and f332 the papilla should meet the neighbouring tooth without a white bridge.",
+   "box": [
+    283,
+    512,
+    368,
+    572
+   ]
+  }
+ ],
+ "p1": [
+  {
+   "frame": 176,
+   "what": "During ‘조금씩 흔들린다’, the change in the incisal edge relative to the neighbouring teeth is small enough to miss at viewing size. Stage the view slightly obliquely or shorten the hold around the clearest reversal. Comparing f169 and f210 should show the tooth rocking with the engaged beaks.",
+   "box": [
+    280,
+    815,
+    765,
+    1270
+   ]
+  },
+  {
+   "frame": 410,
+   "what": "Even on a clear payoff frame, the socket has a smooth, dark, cup-like wall and small angular steps along its lower rim. Smooth the rim silhouette and give the inner wall enough tonal variation to show its taper. Check the lower edge and depth at f410.",
+   "box": [
+    188,
+    727,
+    844,
+    1202
+   ]
+  },
+  {
+   "frame": 332,
+   "what": "The mottled root meets the glossy crown along a conspicuous sawtooth material boundary. Blend the enamel-to-root transition along a smooth cervical contour. At f332 the two tissues should remain distinguishable without polygon-shaped teeth in the boundary.",
+   "box": [
+    254,
+    1036,
+    661,
+    1129
+   ]
+  },
+  {
+   "frame": 59,
+   "what": "The gingiva has a coarse, dry leather grain across the broad highlight above the forceps. Reduce the scale and strength of the surface relief and soften the highlight. Verify the gum still has fine texture at f59 and f371.",
+   "box": [
+    0,
+    432,
+    820,
+    867
+   ]
+  },
+  {
+   "frame": 325,
+   "what": "The ledger places a second metal-on-tooth cue during steady withdrawal. Across decoded f324–326 the beaks already hold the same point on the crown, with no fresh closure to motivate the accent. Remove this cue or move it to a visible contact change. At f325 the existing grip should continue without a new contact transient.",
+   "box": [
+    269,
+    1065,
+    600,
+    1690
+   ]
+  }
+ ],
+ "p0_rejected": [],
+ "threshold": 9.5,
+ "class_failures": {
+  "sfx-without-matching-visual-event": "defects",
+  "stray-geometry-specks-bars-lines": "defects",
+  "material-reads-as-clay-wax-plastic-concrete": "defects",
+  "single-frame-pop-or-flash": "defects",
+  "socket-and-sectioned-bone-shape-wrong": "defects",
+  "leftover-geometry-in-socket-or-after-removal": "defects",
+  "seam-ring-artifacts-on-tooth-and-cut-face": "defects",
+  "gum-geometry-wrong": "defects",
+  "faceted-polygon-edges": "defects"
+ },
+ "findings": [
+  {
+   "priority": "p0",
+   "frame": 357,
+   "what": "On the first socket frame, the extracted tooth and forceps fill the foreground under ‘치아가 빠진 빈자리’. Both disappear at f358 and flash back every 12 frames. Keep both objects hidden throughout f357–444. At f357 the socket should already be as unobstructed as at f358.",
+   "box": [
+    0,
+    710,
+    902,
+    1920
+   ]
+  },
+  {
+   "priority": "p0",
+   "frame": 369,
+   "what": "The specimen and forceps flash across the empty socket for one frame. Remove their visibility key at f369 and verify an uninterrupted reveal across f368–370.",
+   "box": [
+    0,
+    730,
+    882,
+    1920
+   ]
+  },
+  {
+   "priority": "p0",
+   "frame": 381,
+   "what": "The crown and steel beak reappear over the socket. Keep them hidden at f381 and verify the socket rim remains visible across f380–382.",
+   "box": [
+    0,
+    744,
+    862,
+    1920
+   ]
+  },
+  {
+   "priority": "p0",
+   "frame": 393,
+   "what": "The extracted tooth again covers the lower socket for one frame. Remove the foreground objects at f393 and verify continuity across f392–394.",
+   "box": [
+    0,
+    756,
+    842,
+    1920
+   ]
+  },
+  {
+   "priority": "p0",
+   "frame": 405,
+   "what": "The tooth and forceps flash back from the lower left. Keep both hidden at f405 and verify the cavity stays open across f404–406.",
+   "box": [
+    0,
+    774,
+    822,
+    1920
+   ]
+  },
+  {
+   "priority": "p0",
+   "frame": 417,
+   "what": "A one-frame return of the specimen covers the socket mouth. Remove it and the forceps at f417 and verify against f416 and f418.",
+   "box": [
+    0,
+    786,
+    802,
+    1920
+   ]
+  },
+  {
+   "priority": "p0",
+   "frame": 429,
+   "what": "The foreground crown and beak interrupt the socket hold again. Keep them hidden at f429 and verify the lower rim across f428–430.",
+   "box": [
+    0,
+    806,
+    784,
+    1920
+   ]
+  },
+  {
+   "priority": "p0",
+   "frame": 441,
+   "what": "The last specimen flash interrupts the payoff just before the loop edit. Keep the socket shot clear at f441–444 and restore the extraction view on the intended f445 cut.",
+   "box": [
+    0,
+    816,
+    764,
+    1920
+   ]
+  },
+  {
+   "priority": "p0",
+   "frame": 20,
+   "what": "A flat white tab projects into the gap between the left neighbouring tooth and the gingival papilla. Its straight underside is visible again at f293, f332 and f449. Refit or mask the exposed edge. At f20 and f332 the papilla should meet the neighbouring tooth without a white bridge.",
+   "box": [
+    283,
+    512,
+    368,
+    572
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 176,
+   "what": "During ‘조금씩 흔들린다’, the change in the incisal edge relative to the neighbouring teeth is small enough to miss at viewing size. Stage the view slightly obliquely or shorten the hold around the clearest reversal. Comparing f169 and f210 should show the tooth rocking with the engaged beaks.",
+   "box": [
+    280,
+    815,
+    765,
+    1270
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 410,
+   "what": "Even on a clear payoff frame, the socket has a smooth, dark, cup-like wall and small angular steps along its lower rim. Smooth the rim silhouette and give the inner wall enough tonal variation to show its taper. Check the lower edge and depth at f410.",
+   "box": [
+    188,
+    727,
+    844,
+    1202
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 332,
+   "what": "The mottled root meets the glossy crown along a conspicuous sawtooth material boundary. Blend the enamel-to-root transition along a smooth cervical contour. At f332 the two tissues should remain distinguishable without polygon-shaped teeth in the boundary.",
+   "box": [
+    254,
+    1036,
+    661,
+    1129
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 59,
+   "what": "The gingiva has a coarse, dry leather grain across the broad highlight above the forceps. Reduce the scale and strength of the surface relief and soften the highlight. Verify the gum still has fine texture at f59 and f371.",
+   "box": [
+    0,
+    432,
+    820,
+    867
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 325,
+   "what": "The ledger places a second metal-on-tooth cue during steady withdrawal. Across decoded f324–326 the beaks already hold the same point on the crown, with no fresh closure to motivate the accent. Remove this cue or move it to a visible contact change. At f325 the existing grip should continue without a new contact transient.",
+   "box": [
+    269,
+    1065,
+    600,
+    1690
+   ]
+  }
+ ],
+ "not_checked": [
+  "Asset verification was limited to packet evidence. All 34 manifest inputs match the measured provenance list, including 15 direct DBCLS Release 4.0 OBJ files. The programme and all four supplied rights-document hashes match their records. The description carries the asset credits, licence links and changes. Independent rehashing of the upstream meshes and recordings and inspection of the source scene were outside the packet.",
+  "Clinical source review was limited to the packet’s PMID 26604469 passage and scope record. The captions describe one illustrated adult extraction, including this tooth’s intact delivery. They make no healing prediction or universal intact-root claim.",
+  "Direct listening and terminal human phone approval remain open. The audio score uses decoded stereo signal, cue timing and visible action. The f122 cue falls at the end of grasp, f169 and f210 during rocking, and f290 during withdrawal. All five cue windows contain measurable transients. The programme measures −13.7 LUFS integrated and −2.7 dB true peak. The music continues through the loop, and the speech-recognition result is empty as expected for the caption-only edition."
+ ],
+ "area_composite": 7.5,
+ "stage": "movie",
+ "pass": false
+}
