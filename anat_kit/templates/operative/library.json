@@ -439,7 +439,11 @@
           1.45
         ]
       ],
-      "fluid": "bur"
+      "fluid": "bur",
+      "window_edit": {
+        "source_start": 251,
+        "frames": 104
+      }
     },
     "suction": {
       "source_seconds": [
@@ -464,7 +468,12 @@
           1.23
         ]
       ],
-      "fluid": "suction"
+      "fluid": "suction",
+      "window_edit": {
+        "source_start": 355,
+        "frames": 17,
+        "caption": "고인 피|흡입"
+      }
     },
     "section": {
       "source_seconds": [
@@ -556,7 +565,12 @@
           0.3
         ]
       ],
-      "fluid": "root2"
+      "fluid": "root2",
+      "window_edit": {
+        "source_start": 640,
+        "frames": 53,
+        "caption": "다음 뿌리를|꺼낸다"
+      }
     },
     "irrigate": {
       "source_seconds": [
@@ -612,7 +626,12 @@
           0.25
         ]
       ],
-      "fluid": null
+      "fluid": null,
+      "finish_edit": {
+        "source_start": 854,
+        "frames": 90,
+        "caption": "절개선을|꿰맨다"
+      }
     },
     "specimen": {
       "scene": "astra_surgery/draft5/surgery_draft5.blend",
@@ -633,7 +652,12 @@
           0.25
         ]
       ],
-      "fluid": null
+      "fluid": null,
+      "finish_edit": {
+        "source_start": 986,
+        "frames": 68,
+        "caption": "꺼낸 치아|세 조각"
+      }
     }
   },
   "source_files": {
@@ -648,5 +672,53 @@
     "research/anatomy3d/bodyparts3d_4.0/lic.html": "3769e8473417021089670c7a98dcfd5668480378215436f7e9aea79c8e4b029d",
     "branding/_src/public/fonts/OFL_BlackHanSans.txt": "c324192c8b3a988bae45a9a7e4ac1258b684739003bda114e0523423440457c9",
     "branding/_src/public/fonts/OFL_Pretendard.txt": "b04538c9abec39a3db75108cf0af0fd9c77032fe8aa2cf38345b4d250e98e38e"
+  },
+  "surgery_root_insertions": {
+    "divide_roots": {
+      "scene": "astra_surgery/draft5/surgery_draft5.blend",
+      "stage": 5,
+      "camera": "delivery",
+      "source_start": 542,
+      "frames": 26,
+      "tool": "rotary sectioning bur",
+      "target": "remaining root",
+      "pmid": "33854724",
+      "caption": "남은 뿌리를|나눈다",
+      "thumbnail": 13,
+      "sfx": [
+        [
+          728347,
+          0.04,
+          3.88,
+          0.64
+        ]
+      ],
+      "fluid": "bur"
+    },
+    "deliver_first_root": {
+      "scene": "astra_surgery/draft5/surgery_draft5.blend",
+      "stage": 5,
+      "camera": "delivery",
+      "source_start": 568,
+      "frames": 72,
+      "tool": "straight elevator",
+      "target": "superior root segment",
+      "pmid": "33854724",
+      "caption": "첫 뿌리를|꺼낸다",
+      "thumbnail": 43,
+      "sfx": [
+        [
+          211605,
+          0.38,
+          2.2,
+          0.3
+        ]
+      ],
+      "fluid": "root1"
+    }
+  },
+  "archive_instrument_contacts": {
+    "path": "astra_surgery/draft5/contact_checks.json",
+    "sha256": "07ffcab4622593f77133f85c93418e72249ca55ffb77208ae8412ee0011b90ae"
   }
 }

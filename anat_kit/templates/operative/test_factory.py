@@ -6,11 +6,35 @@ from pathlib import Path
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from recipe import LIB, options, resolve, timeline
-from compose import geometry_errors
+from compose import assemble, geometry_errors
 from quality import verified_reference
 
 
 class OperativeRegression(unittest.TestCase):
+    def test_mux_keeps_the_final_audio_sample_on_the_picture_clock(self):
+        import subprocess
+        from types import SimpleNamespace
+        import numpy as np
+        import soundfile as sf
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as directory:
+            folder=Path(directory)
+            plates=folder/'plates'
+            plates.mkdir()
+            count=37
+            for f in range(count):
+                Image.new('RGB',(72,128),(72+f,45,31)).save(plates/f'{f:04}.png')
+            sound=folder/'mix.wav'
+            t=np.arange(count*1600)/48000
+            sf.write(sound,.1*np.sin(2*np.pi*220*t),48000)
+            shots=SimpleNamespace(size=(72,128),load=lambda *unused:(plates,0))
+            plan=[('range',0,count,'잇몸',None,count,plates,[{'leader':None}]*count)]
+            movie=assemble(folder,'cut',plan,shots,{},sound)
+            probe=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_entries',
+                             'stream=duration,nb_frames','-of','json',movie]))['streams']
+            self.assertEqual(int(probe[0]['nb_frames']),count)
+            self.assertLess(abs(float(probe[1]['duration'])-count/30),.001)
+
     def test_only_permitted_tuple_at_each_stage(self):
         for case in LIB['cases']:
             choices=options(case)
