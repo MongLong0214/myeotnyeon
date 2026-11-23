@@ -1,0 +1,20 @@
+[
+  {
+    "shot": "inject",
+    "poses": 45,
+    "geometry_sha256": "f13bb00d9e49942a5725a099e446ad794fa9441c7ba5a23fc8be9f08fe843128",
+    "minimum_uncut_samples": 89,
+    "maximum_uncut_gap_mm": 0.0,
+    "maximum_released_gap_mm": 0.0,
+    "maximum_hard_overlap_mm": 0
+  },
+  {
+    "shot": "incise_wisdom",
+    "poses": 60,
+    "geometry_sha256": "5d403b921feeba1fd3712710efb4c280403516aa2955fb43baf6acaa2c07b1a4",
+    "minimum_uncut_samples": 36,
+    "maximum_uncut_gap_mm": 0.0,
+    "maximum_released_gap_mm": 1.56366,
+    "maximum_hard_overlap_mm": 0
+  }
+]
