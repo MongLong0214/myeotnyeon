@@ -154,6 +154,10 @@ def repairs(folder,tag,result,settings,shots):
             setting,affected=('empty_socket',True),['socket_payoff']
         if key=='before-after-unclear' and 'margin_payoff' in shots:
             setting,affected=('compare_margin',True),['margin_payoff']
+        registered={'inspect_margin','expose_crown','margin_payoff'}
+        if (setting and setting[0] in ('distance','azimuth') and registered.intersection(affected)
+                and settings.get('margin_payoff',{}).get('gingival_excision')):
+            affected=sorted(set(affected)|registered)
         changes=[]
         if setting:
             for shot in affected:

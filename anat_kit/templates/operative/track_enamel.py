@@ -22,6 +22,8 @@ runpy.run_path(str(Path(__file__).with_name(spec['scene_base'])),run_name='__mai
 scene=bpy.context.scene
 objects=bpy.data.objects
 crown=objects['Retrieved crown' if spec['shot']=='specimen' else 'Crown']
+if spec['shot']=='section' and spec['scene_base']=='section_channel.py':
+    crown=objects['ThirdMolar']
 count=spec['count']
 hidden=['Mandible','RimOut','RimRam','M2Septum','GumLayer','CanalPlug']
 if spec['shot']=='elevate':

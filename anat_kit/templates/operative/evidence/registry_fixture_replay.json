@@ -1,0 +1,82 @@
+{
+  "model": "gpt-6.2-astra",
+  "scale_sha256": "42bdafae8463e74f9a35a2120c14deeebc84bfbb16b73fc2a21f9ade45c86c92",
+  "control_sha256": "ba57ac9f0415d5bb2ad859c46fec83e86d3427c5b82277c6b72ad190bd868428",
+  "question": "Use rubric.md and the actual files. This is a diagnostic replay of historical media for the anatomy factory. Assess these visual and editorial checks independently without remediation, filesystem writes, or consultation with external models. Open A.jpg, B.jpg, C.jpg (sampled from the included clip C.mp4), D.jpg and context.txt. For each of A, B, C, D return a JSON object mapping four checks to defect, clear, absent, or unseen, with a short concrete observation for each. Checks: (1) if two postures are compared, can a phone viewer distinguish the depicted postures without relying on their labels; (2) when comparing positions of anatomy, do the comparison marker dots remain visible against their immediate backgrounds; (3) if there is an explanatory comparison note, does the graphic distinguish it from an anatomical landmark label; (4) if the clip makes a distinct factual claim, does it answer the stated title question within the cited study population and outcome? A and B are isolated frames; do not infer a whole-film claim from a still. Do not treat the presence of an off-topic but factually defensible beat as a factual error. Preserve uncertainty. End with a single JSON document.",
+  "checks": {
+    "comparison-positions-indistinguishable": {
+      "fixture": {
+        "sample": "A.jpg",
+        "sha256": "3ae3562c7c723122c5b7c5638b8fc6ab888c02d6038aa614d548714bb930fd6e",
+        "source": "54bea517b90bee5db2098eadf97423fe9e0c0807daf6f474fc6701d661c3f2f0",
+        "frame": "f520"
+      },
+      "result": {
+        "status": "defect",
+        "observation": "The right chin tips down slightly, but the two neck profiles look so similar at phone size that the labels carry the comparison."
+      },
+      "control": {
+        "status": "absent",
+        "observation": "The frame shows one mandible in a single view."
+      }
+    },
+    "claim-outside-topic": {
+      "fixture": {
+        "sample": "C.mp4",
+        "sha256": "eec24433ab240519a9c948b49b2d43f6d12a5b46b312bdce112a23bfa4e74811",
+        "source": "54bea517b90bee5db2098eadf97423fe9e0c0807daf6f474fc6701d661c3f2f0",
+        "frame": "f84-f299"
+      },
+      "result": {
+        "status": "defect",
+        "observation": "“고개 숙일수록 하중 증가” describes modeled load as the head bends. That claim is defensible, but it leaves the title’s question unanswered about cervical angle changes during texting in healthy young adults."
+      },
+      "control": {
+        "status": "absent",
+        "observation": "This frame locates a surgical site at the back of the lower jaw in a different programme. It presents no study comparison."
+      }
+    },
+    "comparison-note-styling": {
+      "fixture": {
+        "sample": "B.jpg",
+        "sha256": "5507828ac6bb1f2aac1914fea9f40e26ac1497220e748264c69caa38b4d77d42",
+        "source": "b9c8a50cd974dfb4f7c566fd78933adcaca7e75c567ac0c48ec3418c37ebd21f",
+        "frame": "f460"
+      },
+      "result": {
+        "status": "defect",
+        "observation": "“비교 그림” sits just beneath the left spine in a small outlined box. Its placement makes a note about both panels look like a label for that one structure."
+      },
+      "control": {
+        "status": "absent",
+        "observation": "“아래턱뼈” names the bone. The graphic contains no explanatory comparison note."
+      }
+    },
+    "comparison-markers-too-faint": {
+      "fixture": {
+        "sample": "A.jpg",
+        "sha256": "3ae3562c7c723122c5b7c5638b8fc6ab888c02d6038aa614d548714bb930fd6e",
+        "source": "54bea517b90bee5db2098eadf97423fe9e0c0807daf6f474fc6701d661c3f2f0",
+        "frame": "f520"
+      },
+      "result": {
+        "status": "defect",
+        "observation": "On both necks, the tiny pale cyan dots fade into the brightly lit vertebrae, making individual positions hard to pick out."
+      },
+      "control": {
+        "status": "absent",
+        "observation": "The small ring is the endpoint of the “아래턱뼈” label line and marks a single location."
+      }
+    }
+  },
+  "registry_meta": {
+    "classes": 141,
+    "by_enforcement": {
+      "gate": 61,
+      "review": 70,
+      "alias": 10
+    },
+    "errors": [],
+    "ok": true
+  }
+}

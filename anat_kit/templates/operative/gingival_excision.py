@@ -39,6 +39,40 @@ ease=ctx['ease']
 V=Vector
 
 
+def shade_tooth_neck():
+    # Face-centre material assignment made the cervical transition follow
+    # triangle edges. Grade the original enamel continuously in tooth space.
+    enamel=tooth.data.materials[0].copy()
+    enamel.name='Graded enamel at the clinical crown'
+    tooth.data.materials[0]=enamel
+    tooth.data.materials[1]=enamel
+    tree=enamel.node_tree
+    node,link=tree.nodes.new,tree.links.new
+    shader=next(n for n in tree.nodes if n.type=='BSDF_PRINCIPLED')
+    coordinate=node('ShaderNodeTexCoord')
+    xyz=node('ShaderNodeSeparateXYZ')
+    link(coordinate.outputs['Object'],xyz.inputs[0])
+    zone=node('ShaderNodeMapRange')
+    zone.interpolation_type='SMOOTHSTEP'
+    zone.inputs['From Min'].default_value=1.65
+    zone.inputs['From Max'].default_value=3.05
+    link(xyz.outputs['Z'],zone.inputs[0])
+    for name,value in [('Base Color',(.58,.405,.24,1)),('Roughness',(.48,.48,.48,1))]:
+        original=shader.inputs[name]
+        mix=node('ShaderNodeMixRGB')
+        if original.is_linked:
+            link(original.links[0].from_socket,mix.inputs[1])
+        elif name=='Base Color':
+            mix.inputs[1].default_value=original.default_value
+        else:
+            v=original.default_value
+            mix.inputs[1].default_value=(v,v,v,1)
+        mix.inputs[2].default_value=value
+        link(zone.outputs[0],mix.inputs[0])
+        link(mix.outputs[0],original)
+
+
+shade_tooth_neck()
 def front(obj,x,z):
     hit,point,_,_=obj.ray_cast(V((x,-50,z)),V((0,1,0)))
     return point.y if hit else 99.
@@ -146,6 +180,19 @@ for side in (-1,1):
 
 def pose(shot,u):
     setup(shot,u)
+    if shot in ('inspect_margin','margin_payoff','expose_crown'):
+        # Return from the close exposure view to the exact comparison camera.
+        # Before and after follow the same small arc around the incisal edge.
+        cam=ctx['cam']
+        pivot=V((-.2,0,1.3))
+        eye=V((10+4*ease(u),-65,-8))
+        if shot=='expose_crown':
+            eye=V((16,-50,-8)).lerp(V((10,-65,-8)),ease(u))
+        angle=math.radians(spec.get('azimuth',0))
+        eye.x,eye.y=eye.x*math.cos(angle)-eye.y*math.sin(angle),eye.x*math.sin(angle)+eye.y*math.cos(angle)
+        cam.location=pivot+eye*spec.get('distance',1.)
+        cam.rotation_euler=(pivot-cam.location).to_track_quat('-Z','Y').to_euler()
+        cam.data.dof.focus_distance=(cam.location-pivot).length
     # The separate collar begins under the uncut margin. One end is lifted as
     # the scalpel advances, then the forceps take the completely released strip.
     time={'inspect_margin':0.,'incise':u,'expose_crown':1.,'margin_payoff':1.}.get(shot,.40+.59*u)
@@ -223,7 +270,14 @@ for f in spec['frames']:
     visible=sum(0<=xy.x<=1 and 0<=xy.y<=1 and xy.z>0
                 for i in range(0,len(strip.data.vertices),width)
                 for xy in [world_to_camera_view(scene,ctx['cam'],strip.matrix_world@strip.data.vertices[i].co)])
-    rows.append(dict(f=f,depths=hits,gaps=[],tissue_gap=gap,leader=marker,visible_collar_sections=visible,
+    incisal=[]
+    for x in (-2.,0.,2.):
+        hit,p,_,_=tooth.ray_cast(V((x,2,-30)),V((0,0,1)))
+        if not hit:
+            raise ValueError('Missing incisal registration landmark')
+        xy=world_to_camera_view(scene,ctx['cam'],tooth.matrix_world@p)
+        incisal.append([round(xy.x,7),round(xy.y,7)])
+    rows.append(dict(f=f,depths=hits,gaps=[],tissue_gap=gap,leader=marker,incisal_edge=incisal,visible_collar_sections=visible,
                      excision_progress=round(progress,5),retrieval=round(retrieval,5),
                      blade_engaged=blade in tools))
 if spec['mode']=='audit':

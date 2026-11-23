@@ -1116,7 +1116,8 @@
   sources:
   - anat_neck_v3/review/fable_review_draft3.md#L9
   enforcement:
-    type: unenforced
+    type: review
+    check: visual_review
   evidence:
     file: comparison-positions-indistinguishable/bad.jpg
     finding: e71f483b7cf4768fd172750f
@@ -1128,7 +1129,8 @@
   sources:
   - anat_neck_v3/review/fable_review_draft3.md#L34
   enforcement:
-    type: unenforced
+    type: review
+    check: visual_review
   evidence:
     file: claim-outside-topic/bad.mp4
     finding: 4a667bd2c22031b365098325
@@ -1140,7 +1142,8 @@
   sources:
   - anat_neck_v3/review/fable_review_draft4b.md#L37
   enforcement:
-    type: unenforced
+    type: review
+    check: visual_review
   evidence:
     file: comparison-note-styling/bad.jpg
     finding: a6d09c36ab00e2d7a3643f09
@@ -1152,7 +1155,8 @@
   sources:
   - anat_neck_v3/review/fable_review_draft3.md#L32
   enforcement:
-    type: unenforced
+    type: review
+    check: visual_review
   evidence:
     file: comparison-markers-too-faint/bad.jpg
     finding: 0bcf03550d59e20090afcaf3

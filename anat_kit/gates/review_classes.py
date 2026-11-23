@@ -55,4 +55,5 @@ MOVIE_ONLY = {
     "camera-move-snaps-no-ease",
     "assembly-framerate-judder",
     "muscle-picture-ends-before-narration",
+    "claim-outside-topic",
 }
