@@ -752,6 +752,10 @@
       }
     }
   },
+  "surgery_instrument_inputs": {
+    "Willinger.npz": "86ace01d2320c23245660769c0d8f32671333fe9194583fd1ac0e9a5b2f8c322",
+    "Langenbeck.npz": "a9f90ca180dad37b9c9f6fec1503381fb6e84dd3e8922808dd5f2a41aa9b4d5e"
+  },
   "source_files": {
     "episodes/anat_wisdom/astra_surgery/assets/Metal032_1K-JPG_Roughness.jpg": "55d3eee2b69008ad3701b18977495531d0e3515105102e56f40a4d1098d10bce",
     "episodes/anat_wisdom/astra_surgery/assets/clinical_attached.png": "55c94852bba19a3f43e7ff9edf242037feb2ccc5e9e38831d73ace5be42c3841",

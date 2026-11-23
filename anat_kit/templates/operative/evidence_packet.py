@@ -2,7 +2,7 @@
 import shutil
 from pathlib import Path
 
-from recipe import DB, HERE, LIB, RECORDINGS, WISDOM, digest, options, read, save, stage_dentin
+from recipe import DB, HERE, LIB, MUSIC, RECORDINGS, WISDOM, WORK, digest, options, read, save, stage_dentin
 
 
 def recording_licences(ids):
@@ -83,6 +83,7 @@ def edition_sources(folder,tag):
             archive_source_sha256=digest(WISDOM/'SOURCES.md'),
             registered_objects={name:digest(directory/(name+'.obj')) for name in jaw_ids},
             rendered_exclusions=credits['excluded_geometry'],derivations=used,
+            adapted_instrument_meshes=LIB['surgery_instrument_inputs'],
             geometry_evidence='Per-pose visibility mask and evaluated hard surfaces in the geometry receipt.')
         if credits.get('dentin_photograph'):
             photo,_=stage_dentin(folder.parent/'assets')
@@ -146,12 +147,20 @@ def edition_sources(folder,tag):
 
 
 def copy_review_sources(folder, tag, packet):
-    """Let the local reviewer rehash the registered anatomy and source recordings."""
+    """Expose the registered source files used to make the picture and mix."""
     provenance=read(folder/'gates'/(tag+'_provenance.json'))
     credits=read(folder/'assets.json')
-    sources={}
-    for ident in sorted({str(row['recording']) for row in read(folder/'audio.json')['cues']}):
+    mix=read(folder/'audio.json')
+    if mix['music_sha256']!=LIB['music_sha256']:
+        raise ValueError('The programme used a different music stem')
+    sources={MUSIC:mix['music_sha256']}
+    for ident in sorted({str(row['recording']) for row in mix['cues']}):
         sources[RECORDINGS/(ident+'.mp3')]=LIB['audio'][ident]['sha256']
+    for name,sha in LIB['source_files'].items():
+        if Path(name).suffix in ('.jpg','.png'):
+            sources[WORK/name]=sha
+    for name,sha in provenance.get('adapted_instrument_meshes',{}).items():
+        sources[WISDOM/'astra_surgery/assets'/name]=sha
     atlas=DB/'obj/isa_BP3D_4.0_obj_99'
     for name,sha in provenance.get('registered_objects',{}).items():
         sources[atlas/(name+'.obj')]=sha
