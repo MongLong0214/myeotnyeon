@@ -1,0 +1,408 @@
+{
+ "runs": [
+  {
+   "scores": {
+    "anatomy": 8,
+    "cutaway": 6.5,
+    "motion": 6,
+    "labels": 9,
+    "hook": 7.5,
+    "facts": 9,
+    "audio": 7.5
+   },
+   "final": 7,
+   "p0": [
+    {
+     "frame": 198,
+     "what": "The scalpel appears to pierce intact gum. A triangle of steel emerges at the gum–enamel boundary while a strip of pink tissue still crosses the blade. By f209 the visible blade end is above and left of the gingival fold, which continues travelling across the tooth. The split blade recurs in the loop preview at f438 around [510,870,560,905]. Animate the opening and tissue release along the cutting edge. At f198 and f438 the viewer should be able to trace one blade into one incision, and at f219 the last moving tissue should release at that incision.",
+     "box": [
+      390,
+      665,
+      850,
+      1140
+     ]
+    },
+    {
+     "frame": 195,
+     "what": "On consecutive decoded frames, the visible blade end jumps roughly 75 px left at f195, returns at f196, retreats at f197 and advances at f198. The adjacent gum moves continuously, making the tip flicker at the point the viewer needs to follow. Stabilize the blade path and its intersection with the gum. Scrubbing f194–199 should show a continuous cutting edge through each successive pose.",
+     "box": [
+      410,
+      680,
+      595,
+      905
+     ]
+    }
+   ],
+   "p1": [
+    {
+     "frame": 219,
+     "what": "The first recorded slicing cue at f170 coincides with visible blade contact. The second starts at f219 with the visible blade well above and left of the moving margin. By f224 the margin has settled, yet ‘잇몸선을 따라 다듬는다’ continues through f254. Place the second cue on the last visible cutting stroke and change the caption when the tissue settles. At f219 the cue should have a visible contact point, and by f230 the caption should describe the exposed crown.",
+     "box": [
+      375,
+      630,
+      860,
+      1135
+     ]
+    },
+    {
+     "frame": 345,
+     "what": "The cut from f344 to the comparison at f345 makes the tooth abruptly smaller and shifts its incisal edge upward. The viewer has to distinguish the change in magnification from the change in exposed crown height. Register the before and after views to the same incisal edge and scale. At f345 the gumline should be the feature that changes position.",
+     "box": [
+      180,
+      840,
+      925,
+      1730
+     ]
+    },
+    {
+     "frame": 171,
+     "what": "The deep, closely spaced creases and broad dry highlight make the attached gum look leathery beside the blade. Reduce the depth of the coarse creases and vary the finer stippling. At f171 the small indentation at the blade should remain visible against the surrounding tissue.",
+     "box": [
+      35,
+      525,
+      815,
+      1095
+     ]
+    },
+    {
+     "frame": 286,
+     "what": "A flat, angular tan patch interrupts the newly exposed enamel directly below the highest point of the gumline. A similar patch remains in the comparison at f400. Smooth the shading transition at the tooth neck. At f286 and f400 the enamel tone should follow the curved tooth surface without a polygon-shaped edge.",
+     "box": [
+      505,
+      851,
+      595,
+      916
+     ]
+    }
+   ],
+   "not_checked": [
+    "Clinical source verification ends at the supplied passage for PMID 35083533. All five captions fit one illustrated soft-tissue procedure for altered passive eruption. The paper records crown gain at follow-up, while the captions describe the immediate visible contour. They make no claim about permanence or the need for bone surgery.",
+    "Provenance verification covers the packet. All 33 input records agree between the manifest and provenance check. The programme and four supplied edition/archive rights documents match their recorded hashes. The description carries the DBCLS 4.0 credit, licence link and changes notice. The recorded cue hash matches Freesound 593682. The original meshes, textures and stems were outside the packet for independent rehashing. The legacy scene contributed named materials and world settings only according to the edition record.",
+    "Audio was assessed from decoded stereo signals and cue timing. Direct listening was unavailable. The MP3 and programme audio align at zero offset with correlation above 0.99999 in both channels. The programme measures −13.7 LUFS and −2.6 dBTP. The ledger records a continuous music bed and passing loop seam. The recognizer's ‘구독과 좋아요 부탁드려요!’ conflicts with the narration-free ledger and remains unconfirmed by ear.",
+    "Terminal human phone playback and speaker approval remain open."
+   ],
+   "pass": false,
+   "picture_axes": {
+    "anatomy": {
+     "score": 8,
+     "evidence": "At f95 the low facial gingival margin covers the central incisor. At f400 more of that same crown is visible, with the adjacent teeth still in place. The pointed travelling fold at f209 is the least credible anatomical shape."
+    },
+    "materials": {
+     "score": 7,
+     "evidence": "At f171 brushed steel, pink gingiva and ivory enamel separate immediately. The coarse gum creases dominate the close-up, and f286 exposes an angular patch at the tooth neck."
+    },
+    "lighting": {
+     "score": 8.5,
+     "evidence": "At f171 a narrow highlight defines the metal edge and a shadow locates its contact with the gum. At f324 the broad enamel highlight retains tone across the crown. The f411 bottom crop preserves the incisal silhouettes against the darker mouth."
+    },
+    "camera_motion": {
+     "score": 6,
+     "evidence": "The framing stays steady enough to follow initial contact at f169–171. The local tip jumps at f194–198 interrupt the stroke, and the scale change at f345 weakens the comparison. The all-frame scan found no repeated luma frames or localized luminance flashes."
+    },
+    "composition": {
+     "score": 8,
+     "evidence": "At f57, f171, f286 and f400 the Korean headline clears the surgical field and the 치관 dot stays on the central crown through each view change. The vertical macro gives the margin more screen space than the EBS sheet. The separate Fable picture estimate is 7.5/10. The whole-viewing score is 7/10 because the blade discontinuity affects the decisive action."
+    },
+    "hook": {
+     "score": 7.5,
+     "evidence": "The opening frame supplies the instrument, front tooth and a short Korean premise at phone-readable size. By f19 the viewer has already seen much of the exposed crown. The excess coverage becomes clearest when the baseline view arrives at f36."
+    }
+   },
+   "inspection": {
+    "clear": [
+     "full-frame-bottom-unchecked",
+     "wording-stronger-than-source",
+     "model-figure-qualifier-late-or-small",
+     "overlay-panel-render-artifact",
+     "label-placed-over-unrelated-structure",
+     "caption-overstates-evidence",
+     "credit-rights-provenance-paperwork",
+     "foreground-occluder-ramus-slab",
+     "lower-left-corner-blob",
+     "floating-detached-or-separated-mesh",
+     "tint-or-colour-cast-on-subject",
+     "low-contrast-colour-wash",
+     "focus-and-motion-blur-hides-subject",
+     "assembly-framerate-judder",
+     "kerf-gap-wrong-size-or-colour",
+     "scene-discontinuity-or-missing-context",
+     "incomplete-or-hollow-anatomy-parts",
+     "neighbour-anatomy-pose-or-shape-wrong",
+     "layout-copies-reference-template",
+     "licence-terms-undecided",
+     "asset-licence-or-origin-unverified",
+     "landmark-wrong-after-view-change"
+    ],
+    "absent": [
+     "lobe-reads-as-glossy-bead",
+     "material-reads-wrong-colour",
+     "white-fragments-and-rod-leftovers",
+     "ghost-mesh-panels-halo-neon-jagged",
+     "arc-fade-patch-and-contact-disc",
+     "ghost-mesh-wires-and-fans-materials",
+     "pose-step-at-caption-change",
+     "shoulder-bones-brighter-than-spine",
+     "lobe-pale-touch-soft",
+     "cord-stick-and-muscle-tip-through-fade",
+     "oval-beside-cerebellum-reads-as-ear",
+     "mouth-smear-loops-scratches-kink",
+     "bones-colour-and-disc-annulus",
+     "disc-beat-loops-nucleus-strokes-beads",
+     "hook-starts-small-held-pose",
+     "disc-annulus-and-tendon-ends",
+     "nucleus-protrudes-as-white-bead",
+     "sheet-or-shell-over-muscle",
+     "payoff-pose-implausible-and-pierced",
+     "gap-graphic-without-reference",
+     "transition-whips-through-figure",
+     "subject-not-separated-from-background",
+     "pink-band-on-ramus",
+     "jaw-bone-missing-or-wrong-material",
+     "tooth-asset-not-real-molar-mesh",
+     "clipped-whites-overexposure",
+     "bur-overcuts-into-nerve",
+     "nerve-canal-shape-and-routing-wrong",
+     "ghost-fade-and-composite-seams-nerve-beat",
+     "callout-bracket-misplaced-or-illegible",
+     "shorts-ui-safe-zone-brand-block",
+     "socket-and-sectioned-bone-shape-wrong",
+     "leftover-geometry-in-socket-or-after-removal",
+     "seam-ring-artifacts-on-tooth-and-cut-face",
+     "skull-through-skin",
+     "degenerate-payoff-transition",
+     "payoff-marker-short-or-missing",
+     "camera-masks-straightening",
+     "load-arrow-no-visible-growth",
+     "muscle-picture-ends-before-narration",
+     "cord-rod-below-last-vertebra"
+    ],
+    "unseen": [],
+    "defects": [
+     "sfx-without-matching-visual-event",
+     "graphic-lags-caption",
+     "stray-geometry-specks-bars-lines",
+     "material-reads-as-clay-wax-plastic-concrete",
+     "single-frame-pop-or-flash",
+     "camera-move-snaps-no-ease",
+     "cut-trace-bur-chips-spray-unconvincing",
+     "gum-geometry-wrong",
+     "faceted-polygon-edges"
+    ]
+   },
+   "resolved_models": [
+    "gpt-6.2-astra"
+   ],
+   "class_failures": {
+    "sfx-without-matching-visual-event": "defects",
+    "graphic-lags-caption": "defects",
+    "stray-geometry-specks-bars-lines": "defects",
+    "material-reads-as-clay-wax-plastic-concrete": "defects",
+    "single-frame-pop-or-flash": "defects",
+    "camera-move-snaps-no-ease": "defects",
+    "cut-trace-bur-chips-spray-unconvincing": "defects",
+    "gum-geometry-wrong": "defects",
+    "faceted-polygon-edges": "defects"
+   },
+   "area_floor": 6.5
+  }
+ ],
+ "_model": "gpt-6.2-astra",
+ "_mp4": "/Users/isaac/worktrees/verdict-kr/anat-kit-pipeline/.astra-work/operative/crown_lengthening/terminal.mp4",
+ "_md5": "37da51806c3c682f48a3e101be1f2e07",
+ "_seconds": 427,
+ "_cost_usd": null,
+ "scores": {
+  "anatomy": 8.0,
+  "cutaway": 6.5,
+  "motion": 6.0,
+  "labels": 9.0,
+  "hook": 7.5,
+  "facts": 9.0,
+  "audio": 7.5
+ },
+ "picture_axes": {
+  "anatomy": {
+   "score": 8,
+   "evidence": "At f95 the low facial gingival margin covers the central incisor. At f400 more of that same crown is visible, with the adjacent teeth still in place. The pointed travelling fold at f209 is the least credible anatomical shape."
+  },
+  "materials": {
+   "score": 7,
+   "evidence": "At f171 brushed steel, pink gingiva and ivory enamel separate immediately. The coarse gum creases dominate the close-up, and f286 exposes an angular patch at the tooth neck."
+  },
+  "lighting": {
+   "score": 8.5,
+   "evidence": "At f171 a narrow highlight defines the metal edge and a shadow locates its contact with the gum. At f324 the broad enamel highlight retains tone across the crown. The f411 bottom crop preserves the incisal silhouettes against the darker mouth."
+  },
+  "camera_motion": {
+   "score": 6,
+   "evidence": "The framing stays steady enough to follow initial contact at f169–171. The local tip jumps at f194–198 interrupt the stroke, and the scale change at f345 weakens the comparison. The all-frame scan found no repeated luma frames or localized luminance flashes."
+  },
+  "composition": {
+   "score": 8,
+   "evidence": "At f57, f171, f286 and f400 the Korean headline clears the surgical field and the 치관 dot stays on the central crown through each view change. The vertical macro gives the margin more screen space than the EBS sheet. The separate Fable picture estimate is 7.5/10. The whole-viewing score is 7/10 because the blade discontinuity affects the decisive action."
+  },
+  "hook": {
+   "score": 7.5,
+   "evidence": "The opening frame supplies the instrument, front tooth and a short Korean premise at phone-readable size. By f19 the viewer has already seen much of the exposed crown. The excess coverage becomes clearest when the baseline view arrives at f36."
+  }
+ },
+ "run_finals": [
+  7
+ ],
+ "raw_overall": 7.0,
+ "final": 7.0,
+ "p0": [
+  {
+   "frame": 198,
+   "what": "The scalpel appears to pierce intact gum. A triangle of steel emerges at the gum–enamel boundary while a strip of pink tissue still crosses the blade. By f209 the visible blade end is above and left of the gingival fold, which continues travelling across the tooth. The split blade recurs in the loop preview at f438 around [510,870,560,905]. Animate the opening and tissue release along the cutting edge. At f198 and f438 the viewer should be able to trace one blade into one incision, and at f219 the last moving tissue should release at that incision.",
+   "box": [
+    390,
+    665,
+    850,
+    1140
+   ]
+  },
+  {
+   "frame": 195,
+   "what": "On consecutive decoded frames, the visible blade end jumps roughly 75 px left at f195, returns at f196, retreats at f197 and advances at f198. The adjacent gum moves continuously, making the tip flicker at the point the viewer needs to follow. Stabilize the blade path and its intersection with the gum. Scrubbing f194–199 should show a continuous cutting edge through each successive pose.",
+   "box": [
+    410,
+    680,
+    595,
+    905
+   ]
+  }
+ ],
+ "p1": [
+  {
+   "frame": 219,
+   "what": "The first recorded slicing cue at f170 coincides with visible blade contact. The second starts at f219 with the visible blade well above and left of the moving margin. By f224 the margin has settled, yet ‘잇몸선을 따라 다듬는다’ continues through f254. Place the second cue on the last visible cutting stroke and change the caption when the tissue settles. At f219 the cue should have a visible contact point, and by f230 the caption should describe the exposed crown.",
+   "box": [
+    375,
+    630,
+    860,
+    1135
+   ]
+  },
+  {
+   "frame": 345,
+   "what": "The cut from f344 to the comparison at f345 makes the tooth abruptly smaller and shifts its incisal edge upward. The viewer has to distinguish the change in magnification from the change in exposed crown height. Register the before and after views to the same incisal edge and scale. At f345 the gumline should be the feature that changes position.",
+   "box": [
+    180,
+    840,
+    925,
+    1730
+   ]
+  },
+  {
+   "frame": 171,
+   "what": "The deep, closely spaced creases and broad dry highlight make the attached gum look leathery beside the blade. Reduce the depth of the coarse creases and vary the finer stippling. At f171 the small indentation at the blade should remain visible against the surrounding tissue.",
+   "box": [
+    35,
+    525,
+    815,
+    1095
+   ]
+  },
+  {
+   "frame": 286,
+   "what": "A flat, angular tan patch interrupts the newly exposed enamel directly below the highest point of the gumline. A similar patch remains in the comparison at f400. Smooth the shading transition at the tooth neck. At f286 and f400 the enamel tone should follow the curved tooth surface without a polygon-shaped edge.",
+   "box": [
+    505,
+    851,
+    595,
+    916
+   ]
+  }
+ ],
+ "p0_rejected": [],
+ "threshold": 9.5,
+ "class_failures": {
+  "sfx-without-matching-visual-event": "defects",
+  "graphic-lags-caption": "defects",
+  "stray-geometry-specks-bars-lines": "defects",
+  "material-reads-as-clay-wax-plastic-concrete": "defects",
+  "single-frame-pop-or-flash": "defects",
+  "camera-move-snaps-no-ease": "defects",
+  "cut-trace-bur-chips-spray-unconvincing": "defects",
+  "gum-geometry-wrong": "defects",
+  "faceted-polygon-edges": "defects"
+ },
+ "findings": [
+  {
+   "priority": "p0",
+   "frame": 198,
+   "what": "The scalpel appears to pierce intact gum. A triangle of steel emerges at the gum–enamel boundary while a strip of pink tissue still crosses the blade. By f209 the visible blade end is above and left of the gingival fold, which continues travelling across the tooth. The split blade recurs in the loop preview at f438 around [510,870,560,905]. Animate the opening and tissue release along the cutting edge. At f198 and f438 the viewer should be able to trace one blade into one incision, and at f219 the last moving tissue should release at that incision.",
+   "box": [
+    390,
+    665,
+    850,
+    1140
+   ]
+  },
+  {
+   "priority": "p0",
+   "frame": 195,
+   "what": "On consecutive decoded frames, the visible blade end jumps roughly 75 px left at f195, returns at f196, retreats at f197 and advances at f198. The adjacent gum moves continuously, making the tip flicker at the point the viewer needs to follow. Stabilize the blade path and its intersection with the gum. Scrubbing f194–199 should show a continuous cutting edge through each successive pose.",
+   "box": [
+    410,
+    680,
+    595,
+    905
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 219,
+   "what": "The first recorded slicing cue at f170 coincides with visible blade contact. The second starts at f219 with the visible blade well above and left of the moving margin. By f224 the margin has settled, yet ‘잇몸선을 따라 다듬는다’ continues through f254. Place the second cue on the last visible cutting stroke and change the caption when the tissue settles. At f219 the cue should have a visible contact point, and by f230 the caption should describe the exposed crown.",
+   "box": [
+    375,
+    630,
+    860,
+    1135
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 345,
+   "what": "The cut from f344 to the comparison at f345 makes the tooth abruptly smaller and shifts its incisal edge upward. The viewer has to distinguish the change in magnification from the change in exposed crown height. Register the before and after views to the same incisal edge and scale. At f345 the gumline should be the feature that changes position.",
+   "box": [
+    180,
+    840,
+    925,
+    1730
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 171,
+   "what": "The deep, closely spaced creases and broad dry highlight make the attached gum look leathery beside the blade. Reduce the depth of the coarse creases and vary the finer stippling. At f171 the small indentation at the blade should remain visible against the surrounding tissue.",
+   "box": [
+    35,
+    525,
+    815,
+    1095
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 286,
+   "what": "A flat, angular tan patch interrupts the newly exposed enamel directly below the highest point of the gumline. A similar patch remains in the comparison at f400. Smooth the shading transition at the tooth neck. At f286 and f400 the enamel tone should follow the curved tooth surface without a polygon-shaped edge.",
+   "box": [
+    505,
+    851,
+    595,
+    916
+   ]
+  }
+ ],
+ "not_checked": [
+  "Audio was assessed from decoded stereo signals and cue timing. Direct listening was unavailable. The MP3 and programme audio align at zero offset with correlation above 0.99999 in both channels. The programme measures −13.7 LUFS and −2.6 dBTP. The ledger records a continuous music bed and passing loop seam. The recognizer's ‘구독과 좋아요 부탁드려요!’ conflicts with the narration-free ledger and remains unconfirmed by ear.",
+  "Clinical source verification ends at the supplied passage for PMID 35083533. All five captions fit one illustrated soft-tissue procedure for altered passive eruption. The paper records crown gain at follow-up, while the captions describe the immediate visible contour. They make no claim about permanence or the need for bone surgery.",
+  "Provenance verification covers the packet. All 33 input records agree between the manifest and provenance check. The programme and four supplied edition/archive rights documents match their recorded hashes. The description carries the DBCLS 4.0 credit, licence link and changes notice. The recorded cue hash matches Freesound 593682. The original meshes, textures and stems were outside the packet for independent rehashing. The legacy scene contributed named materials and world settings only according to the edition record.",
+  "Terminal human phone playback and speaker approval remain open."
+ ],
+ "area_composite": 6.5,
+ "stage": "movie",
+ "pass": false
+}

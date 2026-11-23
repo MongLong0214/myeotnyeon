@@ -20,6 +20,7 @@ from quality import playback, reference, surgery_reference
 # Native plate numbering starts at one; each selected pose occupies one output frame.
 CUT = {name:(item['source_start'],item['frames'],item['camera'],item['caption'],item['stage'],item['sfx'])
        for name,item in LIB['surgery_ranges'].items()}
+CHANNEL_SHOTS={'fracture','section','separate','elevate','divide_roots','deliver_first_root','deliver_root','specimen'}
 STAGES=['마취','절개','골 삭제','분할','발치','세척','봉합']
 
 
@@ -61,7 +62,7 @@ def review_regions(segments,rinse=False,closure=False,trim=False):
 class ArchiveShots:
     size=(360,640)
 
-    def __init__(self,root,cortical_window=False,finish_surfaces=False,section_detail=False,ct_jaw=False,socket_wash=False,tracked_closure=False,wound_surfaces=False,trim_stitch=False,blend_cortex=False):
+    def __init__(self,root,cortical_window=False,finish_surfaces=False,section_detail=False,ct_jaw=False,socket_wash=False,tracked_closure=False,wound_surfaces=False,trim_stitch=False,blend_cortex=False,swept_section=False):
         self.root=root
         self.cortical_window=cortical_window
         self.finish_surfaces=finish_surfaces
@@ -71,6 +72,7 @@ class ArchiveShots:
         self.wound_surfaces=wound_surfaces
         self.trim_stitch=trim_stitch
         self.blend_cortex=blend_cortex
+        self.swept_section=swept_section
         self.cut=CUT.copy()
         if ct_jaw:
             from prepare_mandible import ensure_registered
@@ -144,6 +146,9 @@ class ArchiveShots:
             if shot in ('fracture','drill'):
                 script=HERE/'shot_camera.py'
                 identity.append(digest(script))
+        if self.swept_section and shot in CHANNEL_SHOTS:
+            script=HERE/'section_channel.py'
+            identity.extend((digest(script),digest(HERE/'root_surface.py')))
         if shot=='locate_jaw':
             script=HERE/'ct_location.py'
             identity=[shot,self.cut[shot][:3],self.inputs,digest(script),LIB['ct_mandible']]
@@ -247,12 +252,12 @@ class ArchiveShots:
             return out,len(missing)
 
 
-def build(root,edition,cortical_window=False,finish_surfaces=False,section_detail=False,stills_only=False,ct_jaw=False,socket_wash=False,tracked_closure=False,wound_surfaces=False,trim_stitch=False,blend_cortex=False):
+def build(root,edition,cortical_window=False,finish_surfaces=False,section_detail=False,stills_only=False,ct_jaw=False,socket_wash=False,tracked_closure=False,wound_surfaces=False,trim_stitch=False,blend_cortex=False,swept_section=False):
     folder=root/edition
     gates=folder/'gates'
     gates.mkdir(parents=True,exist_ok=True)
     shots=ArchiveShots(root/'cache',cortical_window or finish_surfaces or section_detail or ct_jaw,
-                       finish_surfaces or section_detail,section_detail,ct_jaw,socket_wash,tracked_closure,wound_surfaces,trim_stitch,blend_cortex)
+                       finish_surfaces or section_detail,section_detail,ct_jaw,socket_wash,tracked_closure,wound_surfaces,trim_stitch,blend_cortex,swept_section)
     assets('crown_lengthening')
     specs={k:dict(frames=v[1],sfx=v[-1]) for k,v in shots.cut.items()}
     if tracked_closure:
@@ -294,6 +299,8 @@ def build(root,edition,cortical_window=False,finish_surfaces=False,section_detai
         if tracked_closure and shot in ('fracture','section','elevate','specimen'):
             from landmark_track import project_range
             base='section_detail.py' if section_detail else ('finish_surfaces.py' if finish_surfaces else 'archive_scene.py')
+            if swept_section and shot in CHANNEL_SHOTS:
+                base="section_channel.py"
             track,rows=project_range(path,shot,rows,base)
             tracks[shot]=str(track)
             settings[shot]={'enamel_track':digest(track)}
@@ -369,6 +376,7 @@ if __name__=='__main__':
     parser.add_argument('--edition',default='surgery_ct_registered')
     parser.add_argument('--ct-jaw',action='store_true',help='Include the isolated G21 mandibular locator')
     parser.add_argument('--socket-wash',action='store_true',help='Show the simulated irrigation inside the exposed socket')
+    parser.add_argument('--swept-section',action='store_true',help='Follow the same swept bur channel from the intact tooth to the retrieved pieces')
     parser.add_argument('--blend-cortex',action='store_true',help='Continue the original alveolar tissue field across the fitted cortical shoulder')
     parser.add_argument('--trim-stitch',action='store_true',help='Keep two continuous suture ends through visible scissor closure')
     parser.add_argument('--wound-surfaces',action='store_true',help='Conform simulated marginal bleeding to the flap and expose an irregular vascular socket floor')
@@ -382,9 +390,10 @@ if __name__=='__main__':
     parser.add_argument('--stills-only',action='store_true',help='Stop after every range passes its still and geometry checks')
     args=parser.parse_args()
     root=args.work.resolve()
+    args.section_detail |= args.swept_section
     result=build(root,args.edition,args.cortical_window or args.finish_surfaces or args.section_detail,
                  args.finish_surfaces or args.section_detail,args.section_detail,args.stills_only,
-                 args.ct_jaw or args.edition=='surgery_ct_registered',args.socket_wash,args.tracked_closure,args.wound_surfaces,args.trim_stitch,args.blend_cortex)
+                 args.ct_jaw or args.edition=='surgery_ct_registered',args.socket_wash,args.tracked_closure,args.wound_surfaces,args.trim_stitch,args.blend_cortex,args.swept_section)
     if args.stills_only:
         print(result)
         sys.exit(0)

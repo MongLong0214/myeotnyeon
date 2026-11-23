@@ -154,9 +154,19 @@
           }
         }
       ],
-      "status": "rendering terminal measurement",
-      "elapsed_seconds": 5577.38,
-      "author_sha256": "a1088b3f7e8992e72f4c0e767e57dc3fb433e2a3a55af1557b27112962dc0df0"
+      "status": "measured",
+      "elapsed_seconds": 16785.97,
+      "author_sha256": "a1088b3f7e8992e72f4c0e767e57dc3fb433e2a3a55af1557b27112962dc0df0",
+      "terminal_cut": "terminal",
+      "terminal_from": "draft2",
+      "terminal_sha256": "ccc33d9ee27b8b7b9a3110264349254cdfb78d66876b622f403f33ebd38a0462",
+      "astra": 7.0,
+      "astra_pass": false,
+      "p0": 2,
+      "p1": 4,
+      "measured_at_draft": 2,
+      "numerical_target_met": false,
+      "drafts_to_pass": null
     },
     "comparators": {
       "pair_draft1": {

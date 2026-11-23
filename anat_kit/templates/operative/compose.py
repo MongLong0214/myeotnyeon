@@ -145,6 +145,21 @@ def preflight(folder,tag,segments,shots,settings):
         path,_=shots.load(shot,count,'audit',[])
         rows=read(path/'geometry.json')['frames']
         errors.extend(geometry_errors(shot,rows[start:end]))
+        if shot=='margin_payoff' and settings.get(shot,{}).get('gingival_excision'):
+            # Each side of the wipe follows the same camera arc. Rounding to the
+            # nearest before-frame must preserve three non-collinear incisal points.
+            previous={item[0]:item[-1] for item in plan}
+            before=previous['inspect_margin']
+            pairs=[(row,before[round(i*(len(before)-1)/(len(rows)-1))]) for i,row in enumerate(rows)]
+            pairs.append((rows[0],previous['expose_crown'][-1]))
+            for after,old in pairs:
+                anchors=after.get('incisal_edge',[])
+                old_anchors=old.get('incisal_edge',[])
+                if len(anchors)!=3 or len(old_anchors)!=3 or any(
+                    math.hypot((u-x)*shots.size[0],(v-y)*shots.size[1])>1
+                    for (u,v),(x,y) in zip(anchors,old_anchors)):
+                    errors.append('The three incisal landmarks do not register across the comparison')
+                    break
         cps=len(caption.replace('|','').replace(' ',''))/(count/FPS)
         wording=T['media_checks']['on_screen_wording']['banned']
         if cps>T['media_checks']['caption_reading_speed']['max_cps'] or any(w in caption for w in wording):
