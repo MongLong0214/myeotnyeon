@@ -55,12 +55,35 @@ def molar_relative_surface(frame):
     return points*1000, face_indices
 
 
+def curl_reflected_surface():
+    from mathutils import Quaternion
+    flap = bpy.data.objects['Attached buccal flap • deforming wound lip']
+    key = flap.data.shape_keys.key_blocks['Buccal reflection, attached at base']
+    thickness = flap.vertex_groups[flap.modifiers['Full mucoperiosteal thickness'].vertex_group]
+    rest = [v.co.copy() for v in key.data]
+    for j in range(1,88):
+        # The cheekward hinge stays attached. The exposed return bends
+        # between its attachment beside the inlet and the distal reflection.
+        span = math.exp(-((j-43)/8.0)**2)-.72*math.exp(-((j-57)/7.3)**2)
+        anchor = rest[21*89+j]
+        tangent = (rest[21*89+j+1]-rest[21*89+j-1]).normalized()
+        for i in range(21):
+            index = i*89+j
+            free = 1-i/21
+            roll = Quaternion(tangent,math.radians(30)*span*free**1.2)
+            key.data[index].co = anchor + roll@(rest[index]-anchor)
+            old = thickness.weight(index)
+            taper = .72+.24*math.cos((j-36)/6.7)
+            thickness.add([index],old*(1-free*(1-taper)),'REPLACE')
+
+
 # The Boolean operand and the eight fitted cortical bands both have their own
 # animation. The drill camera shows the last fractional pose of that sweep.
 hold_shapes(track.data.shape_keys, last_drill)
 bpy.app.handlers.frame_change_post.append(hold_shelf)
 finish_fold()
 if spec.get('wet_cuff'):
+    curl_reflected_surface()
     from marginal_blood import coat_suction
     clocks=[row['source_frame'] for row in poses[spec['start']-1:spec['start']-1+spec['count']]]
     coat_suction(clocks)
