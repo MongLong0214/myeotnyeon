@@ -20,6 +20,15 @@ def intact(path):
         return False
 
 
+def complete_geometry(path,count):
+    try:
+        result=read(path)
+        return ([row['f'] for row in result['frames']]==list(range(count)) and result['inputs']
+                and all(LIB['dbcls'].get(k)==v for k,v in result['inputs'].items()))
+    except (OSError,ValueError,KeyError,TypeError):
+        return False
+
+
 class Shots:
     def __init__(self, cache, case, settings, size=(270,480)):
         self.root = cache
@@ -32,21 +41,22 @@ class Shots:
 
     def load(self, shot, count, mode, frames):
         args = dict(shot=shot, count=count, case=self.case, size=self.size,
-                    **{k:v for k,v in self.settings.get(shot, {}).items() if k != 'caption_scale'})
-        key = hashlib.sha256(json.dumps([self.version,args],sort_keys=True).encode()).hexdigest()
+                    **{k:v for k,v in self.settings.get(shot, {}).items() if k in ('distance','fstop','azimuth','empty_socket')})
+        script=HERE/('socket_view.py' if args.get('empty_socket') else 'scene.py')
+        version=self.version+[digest(script)] if args.get('empty_socket') else self.version
+        key = hashlib.sha256(json.dumps([version,args],sort_keys=True).encode()).hexdigest()
         folder = self.root / key
         folder.mkdir(exist_ok=True)
+        if mode=='render' and all(intact(folder/f'{f:04}.png') for f in frames):
+            return folder,0
+        if mode=='audit' and complete_geometry(folder/'geometry.json',count):
+            return folder,0
         # Serialise both the cache update and renderer across concurrent topics.
         with (self.root / 'blender.lock').open('a') as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
             geometry = folder / 'geometry.json'
             if mode == 'audit':
-                try:
-                    cached = read(geometry)
-                    complete = [row['f'] for row in cached['frames']] == list(range(count))
-                except (OSError, ValueError, KeyError, TypeError):
-                    complete = False
-                needed = [] if complete else list(range(count))
+                needed = [] if complete_geometry(geometry,count) else list(range(count))
             else:
                 needed = [f for f in frames if not intact(folder / f'{f:04}.png')]
             if needed:
@@ -57,7 +67,7 @@ class Shots:
                 launcher = HERE.parents[1]/'blender/launch.py'
                 with (folder/(mode+'.log')).open('a') as log:
                     subprocess.run([launcher,'-b','--factory-startup','-t','4',
-                                    '--python-exit-code','1','-P',HERE/'scene.py','--',config],
+                                    '--python-exit-code','1','-P',script,'--',config],
                                    stdout=log, stderr=subprocess.STDOUT, check=True)
             if mode == 'audit':
                 result = read(geometry)

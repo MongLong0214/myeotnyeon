@@ -13,20 +13,21 @@ sys.path.insert(0,str(KIT/'gates'))
 from thresholds import T
 
 
-def playback(movie, expected_frames):
+def playback(movie, expected_frames,fps=30):
     pcm=subprocess.check_output(['ffmpeg','-v','error','-i',movie,'-map','0:a:0','-ar','48000','-ac','2',
                                 '-f','f32le','pipe:1'])
-    audio=np.frombuffer(pcm,dtype='<f4').reshape(-1,2)[:expected_frames*1600]
-    if len(audio)!=expected_frames*1600:
+    sample_count=round(expected_frames*48000/fps)
+    audio=np.frombuffer(pcm,dtype='<f4').reshape(-1,2)[:sample_count]
+    if len(audio)!=sample_count:
         raise ValueError('Decoded audio does not cover picture')
     analysis=subprocess.run(['ffmpeg','-hide_banner','-nostats','-i',movie,'-vn','-af',
                  'loudnorm=I=-14:TP=-1.5:LRA=9:print_format=json','-f','null','-'],capture_output=True,check=True)
     log=analysis.stderr.decode()
-    loudness=json.loads(log[log.rindex('{'):])
+    loudness,_=json.JSONDecoder().raw_decode(log[log.rindex('{'):])
     seam=float(np.max(abs(audio[0]-audio[-1])))
     near=np.concatenate((audio[-512:],audio[:512]))
     local=float(np.percentile(np.max(abs(np.diff(near,axis=0)),axis=1),98))
-    rms=[float(np.sqrt(np.mean(block*block))) for block in np.array_split(audio,(expected_frames+2)//3)]
+    rms=[float(np.sqrt(np.mean(block*block))) for block in np.array_split(audio,(sample_count+4799)//4800)]
     return dict(lufs=float(loudness['input_i']),true_peak_dbtp=float(loudness['input_tp']),
                 min_window_rms=min(rms),audio_seam=seam,local_delta_p98=local,frames=expected_frames,
                 seam_ok=seam<=local,peak_ok=float(loudness['input_tp'])<=-1.5,
@@ -44,16 +45,22 @@ def verified_reference(movie,audit):
             and result['final']>=T['review_gate']['fable']['pass_final']))
 
 
-def reference(root):
+def reference(root,case_folder=None):
     # A development reference can be compared even while the numerical gate is red.
     pinned=root/'comparison_reference.json'
+    frozen=case_folder/'comparison_reference.json' if case_folder else None
+    if frozen and frozen.exists():
+        pinned=frozen
     if pinned.exists():
         record=read(pinned)
         result=verified_reference(Path(record['movie']),Path(record['audit']))
         if result['sha256']!=record['sha256']:
             raise ValueError('Reference changed')
-        return result
-    return verified_reference(WISDOM/'final_surgery_v3.mp4',HERE/'evidence/surgery_v3_fable.json')
+    else:
+        result=verified_reference(WISDOM/'final_surgery_v3.mp4',HERE/'evidence/surgery_v3_fable.json')
+    if frozen and not frozen.exists():
+        save(frozen,result)
+    return result
 
 
 def certified_movie(root,case,authored):
@@ -61,9 +68,11 @@ def certified_movie(root,case,authored):
     from recipe import resolve
     folder=root/case
     state=read(folder/'trial.json')
-    ref=reference(root)
+    ref=reference(root,folder)
     if not ref['certified'] or not state.get('drafts_to_pass'):
         raise ValueError('No certified operative default for '+case)
+    if digest(folder/'author.json')!=state['author_sha256']:
+        raise ValueError('Certified recipe changed')
     frozen=read(folder/'author.json')['steps']
     selected,repairs=resolve(case,authored)
     tag=state['terminal_cut']

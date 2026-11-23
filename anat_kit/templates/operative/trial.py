@@ -48,6 +48,9 @@ def audit_once(folder,tag):
             raise ValueError('No valid terminal Fable verdict')
         save(receipt,dict(status='measured',movie_sha256=sha,score=verdict['final'],passed=verdict['pass'],tag=tag))
         flag_audit_tickets(result)
+        from improvement_log import append, finding
+        append([finding(folder.name,'operative_measurement',sha,'info','episode',str(receipt.resolve()),
+                        folder=str(folder.resolve()),kind='observation')])
         return verdict
 
 
@@ -92,6 +95,7 @@ def run(root,case,stop_after_render=False):
         return report
     update('authoring')
     authored=author(folder,case)
+    report['author_sha256']=digest(folder/'author.json')
     rows=authored['steps']
     rows_by_stage=rows
     segments=timeline(case,rows)
@@ -115,16 +119,17 @@ def run(root,case,stop_after_render=False):
                         kind='template_ticket',owner='Astra') for error in proof['errors']])
             update('blocked in still preflight')
             return report
+        update('rendering '+tag)
         movie=assemble(folder,tag,plan,shots,settings,audio)
         if stop_after_render:
             update('awaiting comparator '+tag)
             return report
-        ref=reference(root)
+        ref=reference(root,folder)
         reference_movie=Path(ref['movie'])
         ref_audit=Path(ref['audit'])
         if digest(reference_movie)!=ref['sha256']:
             raise ValueError('Reference changed since its audit')
-        certified=(read(ref_audit)['pass'] and read(ref_audit)['final']>=T['review_gate']['fable']['pass_final'])
+        certified=ref['certified']
         audible=playback(movie,proof['frames'])
         save(gates/(tag+'_audio.json'),dict(**read(folder/'audio.json'),**audible))
         result=compare(folder,tag,reference_movie,ref_audit,segments,{

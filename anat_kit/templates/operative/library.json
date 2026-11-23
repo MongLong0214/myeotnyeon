@@ -314,95 +314,339 @@
     }
   },
   "surgery_ranges": {
+    "fracture": {
+      "scene": "astra_surgery/draft5/surgery_draft5.blend",
+      "stage": null,
+      "camera": "fracture",
+      "source_start": 1,
+      "frames": 60,
+      "tool": "straight elevator",
+      "target": "crown at the section",
+      "pmid": "33854724",
+      "caption": "사랑니가|갈라진다",
+      "thumbnail": 30,
+      "sfx": [
+        [
+          574752,
+          0.43,
+          3.84,
+          0.3
+        ]
+      ],
+      "fluid": null
+    },
     "inject": {
-      "source": "astra_surgery/draft5/surgery_draft5.blend",
-      "camera": "Macro anaesthesia",
       "source_seconds": [
         3.78,
         6.59
       ],
-      "fluid": "puncture",
-      "pmid": "36508551"
+      "scene": "astra_surgery/draft5/surgery_draft5.blend",
+      "stage": 1,
+      "camera": "anaesthesia",
+      "source_start": 73,
+      "frames": 45,
+      "tool": "dental syringe",
+      "target": "injection field",
+      "pmid": "36508551",
+      "caption": "먼저|국소 마취",
+      "thumbnail": 22,
+      "sfx": [
+        [
+          456772,
+          0.3,
+          1.39,
+          0.23
+        ]
+      ],
+      "fluid": "puncture"
     },
     "incise_wisdom": {
-      "source": "astra_surgery/draft5/surgery_draft5.blend",
-      "camera": "Macro access",
       "source_seconds": [
         7.22,
         9.64
       ],
-      "fluid": "margin",
-      "pmid": "36508551"
+      "scene": "astra_surgery/draft5/surgery_draft5.blend",
+      "stage": 2,
+      "camera": "access",
+      "source_start": 129,
+      "frames": 60,
+      "tool": "No. 15 scalpel",
+      "target": "buccal gingival margin",
+      "pmid": "36508551",
+      "caption": "잇몸을|절개한다",
+      "thumbnail": 30,
+      "sfx": [
+        [
+          593682,
+          0.24,
+          5.74,
+          0.37
+        ]
+      ],
+      "fluid": "margin"
     },
     "reflect": {
-      "source": "astra_surgery/draft5/surgery_draft5.blend",
-      "camera": "Macro access",
       "source_seconds": [
         9.64,
         12.8
       ],
-      "fluid": "margin",
-      "pmid": "36508551"
+      "scene": "astra_surgery/draft5/surgery_draft5.blend",
+      "stage": 2,
+      "camera": "access",
+      "source_start": 200,
+      "frames": 45,
+      "tool": "periosteal elevator",
+      "target": "mucoperiosteal flap",
+      "pmid": "36508551",
+      "caption": "잇몸을|젖힌다",
+      "thumbnail": 22,
+      "sfx": [
+        [
+          211605,
+          0.38,
+          5.25,
+          0.3
+        ]
+      ],
+      "fluid": "margin"
     },
     "drill": {
-      "source": "astra_surgery/draft5/surgery_draft5.blend",
-      "camera": "Macro osteotomy",
       "source_seconds": [
         13.47,
         16.46
       ],
-      "fluid": "bur",
-      "pmid": "36508551"
+      "scene": "astra_surgery/draft5/surgery_draft5.blend",
+      "stage": 3,
+      "camera": "osteotomy",
+      "source_start": 253,
+      "frames": 68,
+      "tool": "round surgical bur",
+      "target": "buccal cortex",
+      "pmid": "36508551",
+      "caption": "치아를 덮은|뼈를 간다",
+      "thumbnail": 34,
+      "sfx": [
+        [
+          728347,
+          0.01,
+          0.34,
+          2.15
+        ],
+        [
+          680616,
+          0.22,
+          4.3,
+          1.45
+        ]
+      ],
+      "fluid": "bur"
     },
     "suction": {
-      "source": "astra_surgery/draft5/surgery_draft5.blend",
-      "camera": "Macro aspiration",
       "source_seconds": [
         16.46,
         18.06
       ],
-      "fluid": "suction",
-      "pmid": "36508551"
+      "scene": "astra_surgery/draft5/surgery_draft5.blend",
+      "stage": 3,
+      "camera": "aspiration",
+      "source_start": 331,
+      "frames": 40,
+      "tool": "Frazier suction tip",
+      "target": "operative field",
+      "pmid": "36508551",
+      "caption": "고인 피를|흡입한다",
+      "thumbnail": 20,
+      "sfx": [
+        [
+          707321,
+          0.02,
+          3.39,
+          1.23
+        ]
+      ],
+      "fluid": "suction"
     },
     "section": {
-      "source": "astra_surgery/draft5/surgery_draft5.blend",
-      "camera": "Macro section",
       "source_seconds": [
         19.2,
         24.89
       ],
-      "fluid": "bur",
-      "pmid": "36508551"
+      "scene": "astra_surgery/draft5/surgery_draft5.blend",
+      "stage": 4,
+      "camera": "section",
+      "source_start": 376,
+      "frames": 65,
+      "tool": "rotary bur",
+      "target": "impacted third molar",
+      "pmid": "33854724",
+      "caption": "치아에|홈을 낸다",
+      "thumbnail": 32,
+      "sfx": [
+        [
+          728347,
+          0.015,
+          3.88,
+          2.02
+        ]
+      ],
+      "fluid": "bur"
+    },
+    "separate": {
+      "scene": "astra_surgery/draft5/surgery_draft5.blend",
+      "stage": 4,
+      "camera": "section",
+      "source_start": 448,
+      "frames": 44,
+      "tool": "straight elevator",
+      "target": "grooved crown",
+      "pmid": "33854724",
+      "caption": "홈을 따라|가른다",
+      "thumbnail": 22,
+      "sfx": [
+        [
+          574752,
+          0.42,
+          7.66,
+          0.35
+        ]
+      ],
+      "fluid": "crown"
     },
     "elevate": {
-      "source": "astra_surgery/draft5/surgery_draft5.blend",
-      "camera": "Macro delivery",
       "source_seconds": [
         24.89,
         32.84
       ],
-      "fluid": "root1",
-      "pmid": "36508551"
+      "scene": "astra_surgery/draft5/surgery_draft5.blend",
+      "stage": 5,
+      "camera": "delivery",
+      "source_start": 498,
+      "frames": 44,
+      "tool": "straight elevator",
+      "target": "sectioned crown",
+      "pmid": "33854724",
+      "caption": "치관부터|꺼낸다",
+      "thumbnail": 22,
+      "sfx": [
+        [
+          211605,
+          0.36,
+          2.2,
+          0.3
+        ]
+      ],
+      "fluid": "crown"
+    },
+    "deliver_root": {
+      "scene": "astra_surgery/draft5/surgery_draft5.blend",
+      "stage": 5,
+      "camera": "delivery",
+      "source_start": 640,
+      "frames": 53,
+      "tool": "straight elevator",
+      "target": "sectioned root",
+      "pmid": "33854724",
+      "caption": "나눈 뿌리를|꺼낸다",
+      "thumbnail": 26,
+      "sfx": [
+        [
+          211605,
+          0.43,
+          6.38,
+          0.3
+        ]
+      ],
+      "fluid": "root2"
     },
     "irrigate": {
-      "source": "astra_surgery/draft5/surgery_draft5.blend",
-      "camera": "Macro socket",
       "source_seconds": [
         33.91,
         36.17
       ],
-      "fluid": "socket",
-      "pmid": "36508551"
+      "scene": "astra_surgery/draft5/surgery_draft5.blend",
+      "stage": 6,
+      "camera": "socket",
+      "source_start": 749,
+      "frames": 52,
+      "tool": "blunt irrigation cannula",
+      "target": "extraction socket",
+      "pmid": "36508551",
+      "caption": "식염수로|씻는다",
+      "thumbnail": 26,
+      "sfx": [
+        [
+          680616,
+          0.01,
+          108.98,
+          1.6
+        ]
+      ],
+      "fluid": "socket"
     },
     "suture": {
-      "source": "astra_surgery/draft5/surgery_draft5.blend",
-      "camera": "Macro closure",
       "source_seconds": [
         37.59,
         42.04
       ],
-      "fluid": null,
-      "pmid": "36508551"
+      "scene": "astra_surgery/draft5/surgery_draft5.blend",
+      "stage": 7,
+      "camera": "closure",
+      "source_start": 854,
+      "frames": 65,
+      "tool": "needle holder and curved needle",
+      "target": "gingival flap",
+      "pmid": "36508551",
+      "caption": "잇몸을|꿰맨다",
+      "thumbnail": 32,
+      "sfx": [
+        [
+          456772,
+          0.32,
+          6,
+          0.23
+        ],
+        [
+          155913,
+          0.73,
+          2.89,
+          0.25
+        ]
+      ],
+      "fluid": null
+    },
+    "specimen": {
+      "scene": "astra_surgery/draft5/surgery_draft5.blend",
+      "stage": null,
+      "camera": "specimen",
+      "source_start": 986,
+      "frames": 49,
+      "tool": "specimen forceps",
+      "target": "retrieved tooth pieces",
+      "pmid": "33854724",
+      "caption": "꺼낸 치아|조각들",
+      "thumbnail": 24,
+      "sfx": [
+        [
+          155913,
+          0.34,
+          5.57,
+          0.25
+        ]
+      ],
+      "fluid": null
     }
+  },
+  "source_files": {
+    "episodes/anat_wisdom/astra_surgery/assets/Metal032_1K-JPG_Roughness.jpg": "55d3eee2b69008ad3701b18977495531d0e3515105102e56f40a4d1098d10bce",
+    "episodes/anat_wisdom/astra_surgery/assets/clinical_attached.png": "55c94852bba19a3f43e7ff9edf242037feb2ccc5e9e38831d73ace5be42c3841",
+    "episodes/anat_wisdom/astra_surgery/assets/clinical_lining.png": "df38b07c5ef29de500aa86e663bcea34fcbd7eec4fb4b8c3cf378c70b04279e9",
+    "episodes/anat_wisdom/astra_surgery/assets/leather_red_02_disp_1k.jpg": "523b9c432c152c49565a21d631fabf851a5d79cb170b69162ad0c922429fb2a8",
+    "episodes/anat_wisdom/astra_surgery/assets/leather_red_02_rough_1k.jpg": "dd3b860a9510a44fd857c04e0c8cc63ea1f944c25abe9bdcbf844cc4a22c88d8",
+    "episodes/anat_wisdom/astra_surgery/assets/coral_gravel_disp_1k.jpg": "b5f8692c7192e81690a560d1e7314d2ef6900e6c64762bb93b55a06ac33d127d",
+    "episodes/anat_wisdom/astra_surgery/draft3/mucosal_microstructure.png": "ffa17fff19acdfd352bbe1f9adc3a754114b9571486f9ebf69cd69cf64f38b0f",
+    "research/anatomy3d/bodyparts3d_4.0/isa_element_parts.txt": "a3de74423f943b0d724ae8f59b3a817f87c423a544f8db98113b1980817cbeaf",
+    "research/anatomy3d/bodyparts3d_4.0/lic.html": "3769e8473417021089670c7a98dcfd5668480378215436f7e9aea79c8e4b029d",
+    "branding/_src/public/fonts/OFL_BlackHanSans.txt": "c324192c8b3a988bae45a9a7e4ac1258b684739003bda114e0523423440457c9",
+    "branding/_src/public/fonts/OFL_Pretendard.txt": "b04538c9abec39a3db75108cf0af0fd9c77032fe8aa2cf38345b4d250e98e38e"
   }
 }
