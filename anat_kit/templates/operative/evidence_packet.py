@@ -73,10 +73,10 @@ def edition_sources(folder,tag):
     else:
         claims=[]
         for shot,_,_,caption,_ in episode['steps']:
-            spec=(LIB['surgery_ranges']|LIB['surgery_root_insertions']|{'locate_jaw':LIB['surgery_jaw_location']})[shot]
+            spec=(LIB['surgery_ranges']|LIB['surgery_root_insertions']|LIB.get('surgery_inserts',{})|{'locate_jaw':LIB['surgery_jaw_location']})[shot]
             claims.append(dict(shot=shot,caption=caption,target=spec['target'],pmid=spec['pmid'],
                           url=f'https://pubmed.ncbi.nlm.nih.gov/{spec["pmid"]}/',
-                          scope='One illustrated sectioned, impacted mandibular third molar.'))
+                          scope=spec.get('scope','One illustrated sectioned, impacted mandibular third molar.')))
         jaw_ids=('FJ1257','FJ1254','FJ1256','FJ1253')
         directory=DB/'obj/isa_BP3D_4.0_obj_99'
         provenance=dict(anatomy='Adjacent lower teeth and gingiva traced to the DBCLS 4.0 source records.',
@@ -89,6 +89,15 @@ def edition_sources(folder,tag):
             if photo!=credits['dentin_photograph']:
                 raise ValueError('Dentin source does not match the rendered edition')
             provenance['dentin_photograph']=photo
+        if credits.get('clinical_cbct'):
+            item=credits['clinical_cbct']
+            if item!=LIB['clinical_cbct'] or digest(HERE/item['file'])!=item['sha256']:
+                raise ValueError('Clinical CBCT differs from the verified patient crop')
+            entry,=[p for p in credits['proof'] if p['shot']=='canal_scan']
+            geom=read(Path(entry['geometry']))
+            if geom['clinical_cbct']['derivative_sha256']!=item['sha256'] or len(geom['frames'])!=36:
+                raise ValueError('Missing canal attachment in the clinical CT scan')
+            provenance['clinical_cbct']=geom['clinical_cbct']
         if credits.get('ct_mandible'):
             ct=LIB['ct_mandible']
             if credits['ct_mandible']!=ct or digest(HERE/ct['mesh'])!=ct['mesh_sha256']:
@@ -140,6 +149,12 @@ def copy_review_sources(folder, tag, packet):
         volume=folder.parent/'assets/g21-all.npy'
         if volume.is_file():
             sources[volume]=ct['source_sha256']
+    if credits.get('clinical_cbct'):
+        item=credits['clinical_cbct']
+        sources[HERE/item['file']]=item['sha256']
+        scan=provenance['clinical_cbct']
+        for member in ('img0008.nii.gz','label0008.nii.gz'):
+            sources[folder.parent/'dentvoxel'/member]=scan[member]
     if credits.get('dentin_photograph'):
         photo,image=stage_dentin(folder.parent/'assets')
         sources[image]=photo['sha256']
@@ -282,13 +297,20 @@ def contact_receipt(folder,tag):
             shots[-1]['root_delivery']=dict(moving_root=view['moving_root'],
                 floor_contact_poses=view['floor_contact_poses'],floor_contacts=view['floor_contacts'],
                 final_pose=indices[-1],final_visible_surfaces=view['projected_hits'][str(indices[-1])])
-        for field in ('cheek_window','tray_visibility','draining_inlet'):
+        for field in ('cheek_window','tray_visibility','draining_inlet','exposed_socket_wall','carbide_sweep','clinical_cbct','first_throw'):
             if field in geometry:
                 shots[-1][field]=geometry[field]
         if 'wound_margin' in geometry:
             shots[-1]['wound_margin']=geometry['wound_margin']
         if 'suture_trim' in geometry:
-            shots[-1]['suture_trim']=geometry['suture_trim']
+            trim=geometry['suture_trim']
+            if 'first_throw' in geometry:
+                clocks=[geometry['first_throw']['samples'][i]['source_frame'] for i in indices]
+            else:
+                archive=read(Path(geometry['pose_report']))['frames']
+                clocks=[archive[r['original']-1]['source_frame'] for r in rows]
+            if min(clocks)<=trim['cut_source_frame']<max(clocks):
+                shots[-1]['suture_trim']=trim
         if 'needle_bites' in geometry:
             bites=[row for row in geometry['needle_bites'] if row['pose'] in indices]
             if len(bites)!=len(geometry['needle_bites']):
