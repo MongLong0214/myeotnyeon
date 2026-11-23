@@ -482,6 +482,12 @@ def build(root,edition,cortical_window=False,finish_surfaces=False,section_detai
                       for i,phase,offset,duration in drill['sfx']]
         # The recorded metal contact is synchronized with the visible scissor bite.
         specs['suture']['sfx'].append([155913,101/118,2.89,.13])
+    if clinical_surfaces:
+        # A sustained contact-mic syringe take stays audible beneath the
+        # motor, from the first developed spray to its final two falling beads.
+        drill=specs['drill']
+        drill['sfx']=[[ident,4/(drill['frames']-1),220.60,(drill['frames']-6)/30] if ident==680616
+                      else [ident,phase,offset,duration] for ident,phase,offset,duration in drill['sfx']]
     if swaged_needle:
         specs['suture']['sfx']=[[ident,12/118 if ident==456772 else phase,offset,duration]
                                 for ident,phase,offset,duration in specs['suture']['sfx']]

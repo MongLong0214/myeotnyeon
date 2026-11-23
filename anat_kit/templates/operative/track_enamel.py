@@ -22,9 +22,11 @@ runpy.run_path(str(Path(__file__).with_name(spec['scene_base'])),run_name='__mai
 scene=bpy.context.scene
 objects=bpy.data.objects
 crown=objects['Retrieved crown' if spec['shot']=='specimen' else 'Crown']
-section_view=spec['scene_base'] in ('cusp_view.py','section_spray.py')
-matched=spec['scene_base']=='tooth_continuity.py' or section_view
-if spec['shot']=='section' and (matched or spec['scene_base']=='section_channel.py'):
+# A field-finish wrapper retains the native shot's intact/cut tooth identity.
+anatomy_entry=spec.get('surface_base',spec['scene_base'])
+section_view=anatomy_entry in ('cusp_view.py','section_spray.py')
+matched=anatomy_entry=='tooth_continuity.py' or section_view
+if spec['shot']=='section' and (matched or anatomy_entry=='section_channel.py'):
     crown=objects['ThirdMolar']
 count=spec['count']
 hidden=['Mandible','RimOut','RimRam','M2Septum','GumLayer','CanalPlug']
