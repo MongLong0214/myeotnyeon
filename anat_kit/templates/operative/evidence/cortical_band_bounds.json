@@ -1,0 +1,93 @@
+{
+  "last_drilling_pose": {
+    "previous_bounds_mm": [
+      [
+        31.19999885559082,
+        -46.79999923706055,
+        1223.9979248046875
+      ],
+      [
+        38.89999771118164,
+        -31.30000114440918,
+        1536.1519775390625
+      ]
+    ],
+    "corrected_bounds_mm": [
+      [
+        31.19999885559082,
+        -46.79999923706055,
+        1519.900390625
+      ],
+      [
+        38.89999771118164,
+        -31.30000114440918,
+        1536.1519775390625
+      ]
+    ],
+    "corrected_mesh_sha256": "326b1ab5d87f9682ac9cc2d62b69e1f653105da6a2acb9bd6e5cfc42471a4187",
+    "reference": "Lower second molar tooth.l",
+    "source_frame": 346.961905
+  },
+  "sampled_drilling_poses": [
+    {
+      "archive_pose": 251,
+      "visible_bur_clearance_mm": 0.129361,
+      "maximum_hard_overlap_mm": 0
+    },
+    {
+      "archive_pose": 261,
+      "visible_bur_clearance_mm": 0.080498,
+      "maximum_hard_overlap_mm": 0
+    },
+    {
+      "archive_pose": 271,
+      "visible_bur_clearance_mm": 0.096682,
+      "maximum_hard_overlap_mm": 0
+    },
+    {
+      "archive_pose": 281,
+      "visible_bur_clearance_mm": 0.16529,
+      "maximum_hard_overlap_mm": 0
+    },
+    {
+      "archive_pose": 291,
+      "visible_bur_clearance_mm": 0.073403,
+      "maximum_hard_overlap_mm": 0
+    },
+    {
+      "archive_pose": 301,
+      "visible_bur_clearance_mm": 0.108,
+      "maximum_hard_overlap_mm": 0
+    },
+    {
+      "archive_pose": 311,
+      "visible_bur_clearance_mm": 0.078307,
+      "maximum_hard_overlap_mm": 0
+    },
+    {
+      "archive_pose": 321,
+      "visible_bur_clearance_mm": 0.076594,
+      "maximum_hard_overlap_mm": 0
+    },
+    {
+      "archive_pose": 331,
+      "visible_bur_clearance_mm": 0.032891,
+      "maximum_hard_overlap_mm": 0
+    },
+    {
+      "archive_pose": 341,
+      "visible_bur_clearance_mm": 0.084976,
+      "maximum_hard_overlap_mm": 0
+    },
+    {
+      "archive_pose": 351,
+      "visible_bur_clearance_mm": 0.09103,
+      "maximum_hard_overlap_mm": 0
+    },
+    {
+      "archive_pose": 352,
+      "visible_bur_clearance_mm": 0.097313,
+      "maximum_hard_overlap_mm": 0
+    }
+  ]
+}
