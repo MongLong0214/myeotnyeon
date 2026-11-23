@@ -1,0 +1,475 @@
+{
+ "runs": [
+  {
+   "scores": {
+    "anatomy": 8,
+    "cutaway": 8.5,
+    "motion": 8,
+    "labels": 9,
+    "hook": 9,
+    "facts": 9.5,
+    "audio": 8
+   },
+   "final": 8,
+   "p0": [],
+   "p1": [
+    {
+     "frame": 644,
+     "what": "77. The first root clears the socket while the second remains visible, but its broad fracture face fills the view and its apex is hard to identify. On gauze both fragments again present broad faces. Rotate one fragment during delivery and place the two in complementary oblique views. At f644 and f987 a viewer should be able to match each taper to the paired roots shown at f126.",
+     "box": [
+      90,
+      535,
+      525,
+      1230
+     ]
+    },
+    {
+     "frame": 717,
+     "what": "54, 58. Once the last root clears, several flat brown faces converge on a pale nub in the middle of the socket. This makes the exposed floor look pinched. Smooth that junction and preserve the depth and irregularity of the surrounding wall. At f714–717 the eye should be able to follow the wall into a continuous recessed bed.",
+     "box": [
+      406,
+      750,
+      759,
+      1080
+     ]
+    },
+    {
+     "frame": 411,
+     "what": "37, 79. The bur makes a trough and the suction inlet clears, but the remaining cortical cover has a squared end and a uniformly pale side that reads as a separate block. Carry a thin cortical edge around the cut and expose more porous bone beneath it. At f386 and f411 the viewer should see where the bur removed material from the jaw.",
+     "box": [
+      358,
+      822,
+      823,
+      1482
+     ]
+    },
+    {
+     "frame": 494,
+     "what": "38, 57. At the upper right of the split, thin red points project over the tooth from the wound margin. Their sharp silhouettes make the wet tissue look like strips of film. Thicken and round the attached margin and keep the blood close to its surface. At f494–495 the margin should retain volume as the crack opens.",
+     "box": [
+      753,
+      530,
+      1078,
+      832
+     ]
+    },
+    {
+     "frame": 816,
+     "what": "The receiving holder reaches the opposite puncture, but the emerging needle tip is a low-contrast fleck beside the jaws. The regrasp becomes clear only as the curved shaft comes out. Turn the working end slightly toward the camera and light the emerging bevel. At f816–823 the viewer should see the jaws take the tip before they lift it.",
+     "box": [
+      568,
+      838,
+      824,
+      1135
+     ]
+    },
+    {
+     "frame": 126,
+     "what": "50. The nerve follows the canal under the roots and the dot stays on it. Its constant-width cream profile and parallel highlights give it a cable-like finish. Vary the longitudinal surface detail and soften the continuous rim highlight. At f126–142 the nerve should remain distinct from the canal wall at phone size.",
+     "box": [
+      5,
+      826,
+      877,
+      1436
+     ]
+    },
+    {
+     "frame": 733,
+     "what": "The saline stream visibly strikes the bed, but the large white reflection covers much of the fluid surface where the impact occurs. Broaden the light source or increase fluid roughness slightly. At f733 the impact ripple and the socket floor should both remain legible, with the falling fluid level still evident at f758.",
+     "box": [
+      343,
+      894,
+      850,
+      1337
+     ]
+    },
+    {
+     "frame": 620,
+     "what": "81. The current mix has recorded cues throughout. The remaining imbalance is local: during the 0.30-second first-root cue, the measured mono signal left after subtracting the matched score is about 22.5 dB below the bed. The crown-release cue at f538 is similarly recessed. Duck the bed briefly under those releases. Verify the improved cue-to-bed level over f620–629 and confirm audibility on the phone.",
+     "box": [
+      225,
+      660,
+      875,
+      1240
+     ]
+    }
+   ],
+   "not_checked": [
+    "Playback and audio. Direct listening and terminal human phone approval remain open. Signal inspection matched all 17 cue windows to the supplied recordings, including the fracture at f1, drill at f294, suction at f395, trim at f943 and specimen release at f961. The programme measures −14.2 LUFS, 4.3 LU loudness range and −1.9 dBTP. The mix receipt reports a continuous bed and a 0.00185 loop seam. The ASR phrase at 30.0–34.3 s lacks corroboration: outside the two logged contact cues, the tail closely matches the supplied instrumental score.",
+    "Provenance. All 36 listed source inputs, the programme and the four edition/upstream rights documents matched their SHA-256 records. The edition credits cover the direct DBCLS 4.0 assets, CT sources, dentin photograph and adapted instruments in the description. Independent re-rendering from the upstream Blender and Alembic files was outside the packet.",
+    "Clinical sources. The check used the supplied passages and case conditions. The CT shows a segmented canal in DentVoxel case 0008. The subsequent nerve is illustrative. The captions describe this extraction and its three pieces. Independent publisher-page verification and patient-specific validation were outside the packet."
+   ],
+   "pass": false,
+   "picture_axes": {
+    "anatomy": {
+     "score": 8,
+     "evidence": "At f558 the crown clears while the roots stay seated. At f649 one root remains, and by f717 the socket is empty. The count is easy to follow. The broad faces at f644 and f987 make the individual root shapes harder to recognize."
+    },
+    "materials": {
+     "score": 7.5,
+     "evidence": "The bevel on the scalpel catches a narrow steel highlight at f215, and the crown on gauze has visible cusps and fissures at f987. The squared cortical remnant at f411 and thin red wound edges at f494 are the least convincing surfaces."
+    },
+    "lighting": {
+     "score": 8,
+     "evidence": "At f386 the bur head, pale bone and adjacent enamel separate clearly. At f733 the saline highlight is bright enough to obscure some relief at the bottom of the socket."
+    },
+    "camera_motion": {
+     "score": 8,
+     "evidence": "Decoded f645–650 show the first root traveling out through the left edge while the second stays seated. At f942–948 the scissors close before the offcuts separate. All ten largest measured luma steps coincide with edits. The 1,029-transition scan found no exact luma repeats or localized flashes."
+    },
+    "composition": {
+     "score": 8.5,
+     "evidence": "The posterior-jaw locator at f43 leads into the outlined canal at f92 and the labelled nerve at f129. At f472 both cusp marker and bur tip are visible. At f987 all three pieces fit on the gauze. The six-axis mean is 8.17. My separate Fable-scale editorial overall is 8/10."
+    },
+    "hook": {
+     "score": 9,
+     "evidence": "At f0 the elevator is already bearing on the grooved tooth. By f30 the widening split exposes its interior. The three pieces at f987 answer the opening image, and the renewed approach at f1006–1029 carries the action across the loop."
+    }
+   },
+   "inspection": {
+    "clear": [
+     "full-frame-bottom-unchecked",
+     "sfx-without-matching-visual-event",
+     "overlay-panel-render-artifact",
+     "graphic-lags-caption",
+     "label-placed-over-unrelated-structure",
+     "caption-overstates-evidence",
+     "credit-rights-provenance-paperwork",
+     "foreground-occluder-ramus-slab",
+     "stray-geometry-specks-bars-lines",
+     "lower-left-corner-blob",
+     "floating-detached-or-separated-mesh",
+     "tooth-asset-not-real-molar-mesh",
+     "tint-or-colour-cast-on-subject",
+     "clipped-whites-overexposure",
+     "low-contrast-colour-wash",
+     "focus-and-motion-blur-hides-subject",
+     "single-frame-pop-or-flash",
+     "camera-move-snaps-no-ease",
+     "assembly-framerate-judder",
+     "cut-trace-bur-chips-spray-unconvincing",
+     "kerf-gap-wrong-size-or-colour",
+     "bur-overcuts-into-nerve",
+     "ghost-fade-and-composite-seams-nerve-beat",
+     "leftover-geometry-in-socket-or-after-removal",
+     "seam-ring-artifacts-on-tooth-and-cut-face",
+     "scene-discontinuity-or-missing-context",
+     "incomplete-or-hollow-anatomy-parts",
+     "neighbour-anatomy-pose-or-shape-wrong",
+     "layout-copies-reference-template",
+     "licence-terms-undecided",
+     "asset-licence-or-origin-unverified",
+     "landmark-wrong-after-view-change",
+     "the-scalpel-blade-is-a-marbled-white-d2b90f",
+     "root-surface-is-a-glossy-red-and-8641fd"
+    ],
+    "absent": [
+     "lobe-reads-as-glossy-bead",
+     "material-reads-wrong-colour",
+     "white-fragments-and-rod-leftovers",
+     "ghost-mesh-panels-halo-neon-jagged",
+     "arc-fade-patch-and-contact-disc",
+     "ghost-mesh-wires-and-fans-materials",
+     "pose-step-at-caption-change",
+     "shoulder-bones-brighter-than-spine",
+     "lobe-pale-touch-soft",
+     "cord-stick-and-muscle-tip-through-fade",
+     "oval-beside-cerebellum-reads-as-ear",
+     "mouth-smear-loops-scratches-kink",
+     "bones-colour-and-disc-annulus",
+     "disc-beat-loops-nucleus-strokes-beads",
+     "hook-starts-small-held-pose",
+     "disc-annulus-and-tendon-ends",
+     "nucleus-protrudes-as-white-bead",
+     "sheet-or-shell-over-muscle",
+     "payoff-pose-implausible-and-pierced",
+     "gap-graphic-without-reference",
+     "transition-whips-through-figure",
+     "wording-stronger-than-source",
+     "model-figure-qualifier-late-or-small",
+     "subject-not-separated-from-background",
+     "pink-band-on-ramus",
+     "callout-bracket-misplaced-or-illegible",
+     "shorts-ui-safe-zone-brand-block",
+     "skull-through-skin",
+     "degenerate-payoff-transition",
+     "payoff-marker-short-or-missing",
+     "camera-masks-straightening",
+     "load-arrow-no-visible-growth",
+     "muscle-picture-ends-before-narration",
+     "cord-rod-below-last-vertebra",
+     "comparison-positions-indistinguishable",
+     "claim-outside-topic",
+     "comparison-note-styling",
+     "comparison-markers-too-faint"
+    ],
+    "unseen": [],
+    "defects": [
+     "jaw-bone-missing-or-wrong-material",
+     "material-reads-as-clay-wax-plastic-concrete",
+     "nerve-canal-shape-and-routing-wrong",
+     "socket-and-sectioned-bone-shape-wrong",
+     "gum-geometry-wrong",
+     "faceted-polygon-edges",
+     "root-anatomy-at-f332-the-root-is-b7b9f0",
+     "the-bone-covering-the-tooth-is-a-f4d561",
+     "measured-candidate-14-01-lufs-true-peak-79ad1a"
+    ]
+   },
+   "resolved_models": [
+    "gpt-6.2-astra"
+   ],
+   "class_failures": {
+    "jaw-bone-missing-or-wrong-material": "defects",
+    "material-reads-as-clay-wax-plastic-concrete": "defects",
+    "nerve-canal-shape-and-routing-wrong": "defects",
+    "socket-and-sectioned-bone-shape-wrong": "defects",
+    "gum-geometry-wrong": "defects",
+    "faceted-polygon-edges": "defects",
+    "root-anatomy-at-f332-the-root-is-b7b9f0": "defects",
+    "the-bone-covering-the-tooth-is-a-f4d561": "defects",
+    "measured-candidate-14-01-lufs-true-peak-79ad1a": "defects"
+   },
+   "area_floor": 8.0
+  }
+ ],
+ "_model": "gpt-6.2-astra",
+ "_mp4": "/Users/isaac/worktrees/verdict-kr/anat-kit-pipeline/.astra-work/operative/surgery_ct_root_bearing/surgery.mp4",
+ "_md5": "44c59b691f304850a74a3af293e87d02",
+ "_seconds": 558,
+ "_cost_usd": null,
+ "scores": {
+  "anatomy": 8.0,
+  "cutaway": 8.5,
+  "motion": 8.0,
+  "labels": 9.0,
+  "hook": 9.0,
+  "facts": 9.5,
+  "audio": 8.0
+ },
+ "picture_axes": {
+  "anatomy": {
+   "score": 8,
+   "evidence": "At f558 the crown clears while the roots stay seated. At f649 one root remains, and by f717 the socket is empty. The count is easy to follow. The broad faces at f644 and f987 make the individual root shapes harder to recognize."
+  },
+  "materials": {
+   "score": 7.5,
+   "evidence": "The bevel on the scalpel catches a narrow steel highlight at f215, and the crown on gauze has visible cusps and fissures at f987. The squared cortical remnant at f411 and thin red wound edges at f494 are the least convincing surfaces."
+  },
+  "lighting": {
+   "score": 8,
+   "evidence": "At f386 the bur head, pale bone and adjacent enamel separate clearly. At f733 the saline highlight is bright enough to obscure some relief at the bottom of the socket."
+  },
+  "camera_motion": {
+   "score": 8,
+   "evidence": "Decoded f645–650 show the first root traveling out through the left edge while the second stays seated. At f942–948 the scissors close before the offcuts separate. All ten largest measured luma steps coincide with edits. The 1,029-transition scan found no exact luma repeats or localized flashes."
+  },
+  "composition": {
+   "score": 8.5,
+   "evidence": "The posterior-jaw locator at f43 leads into the outlined canal at f92 and the labelled nerve at f129. At f472 both cusp marker and bur tip are visible. At f987 all three pieces fit on the gauze. The six-axis mean is 8.17. My separate Fable-scale editorial overall is 8/10."
+  },
+  "hook": {
+   "score": 9,
+   "evidence": "At f0 the elevator is already bearing on the grooved tooth. By f30 the widening split exposes its interior. The three pieces at f987 answer the opening image, and the renewed approach at f1006–1029 carries the action across the loop."
+  }
+ },
+ "run_finals": [
+  8
+ ],
+ "raw_overall": 8.0,
+ "final": 8.0,
+ "p0": [],
+ "p1": [
+  {
+   "frame": 644,
+   "what": "77. The first root clears the socket while the second remains visible, but its broad fracture face fills the view and its apex is hard to identify. On gauze both fragments again present broad faces. Rotate one fragment during delivery and place the two in complementary oblique views. At f644 and f987 a viewer should be able to match each taper to the paired roots shown at f126.",
+   "box": [
+    90,
+    535,
+    525,
+    1230
+   ]
+  },
+  {
+   "frame": 717,
+   "what": "54, 58. Once the last root clears, several flat brown faces converge on a pale nub in the middle of the socket. This makes the exposed floor look pinched. Smooth that junction and preserve the depth and irregularity of the surrounding wall. At f714–717 the eye should be able to follow the wall into a continuous recessed bed.",
+   "box": [
+    406,
+    750,
+    759,
+    1080
+   ]
+  },
+  {
+   "frame": 411,
+   "what": "37, 79. The bur makes a trough and the suction inlet clears, but the remaining cortical cover has a squared end and a uniformly pale side that reads as a separate block. Carry a thin cortical edge around the cut and expose more porous bone beneath it. At f386 and f411 the viewer should see where the bur removed material from the jaw.",
+   "box": [
+    358,
+    822,
+    823,
+    1482
+   ]
+  },
+  {
+   "frame": 494,
+   "what": "38, 57. At the upper right of the split, thin red points project over the tooth from the wound margin. Their sharp silhouettes make the wet tissue look like strips of film. Thicken and round the attached margin and keep the blood close to its surface. At f494–495 the margin should retain volume as the crack opens.",
+   "box": [
+    753,
+    530,
+    1078,
+    832
+   ]
+  },
+  {
+   "frame": 816,
+   "what": "The receiving holder reaches the opposite puncture, but the emerging needle tip is a low-contrast fleck beside the jaws. The regrasp becomes clear only as the curved shaft comes out. Turn the working end slightly toward the camera and light the emerging bevel. At f816–823 the viewer should see the jaws take the tip before they lift it.",
+   "box": [
+    568,
+    838,
+    824,
+    1135
+   ]
+  },
+  {
+   "frame": 126,
+   "what": "50. The nerve follows the canal under the roots and the dot stays on it. Its constant-width cream profile and parallel highlights give it a cable-like finish. Vary the longitudinal surface detail and soften the continuous rim highlight. At f126–142 the nerve should remain distinct from the canal wall at phone size.",
+   "box": [
+    5,
+    826,
+    877,
+    1436
+   ]
+  },
+  {
+   "frame": 733,
+   "what": "The saline stream visibly strikes the bed, but the large white reflection covers much of the fluid surface where the impact occurs. Broaden the light source or increase fluid roughness slightly. At f733 the impact ripple and the socket floor should both remain legible, with the falling fluid level still evident at f758.",
+   "box": [
+    343,
+    894,
+    850,
+    1337
+   ]
+  },
+  {
+   "frame": 620,
+   "what": "81. The current mix has recorded cues throughout. The remaining imbalance is local: during the 0.30-second first-root cue, the measured mono signal left after subtracting the matched score is about 22.5 dB below the bed. The crown-release cue at f538 is similarly recessed. Duck the bed briefly under those releases. Verify the improved cue-to-bed level over f620–629 and confirm audibility on the phone.",
+   "box": [
+    225,
+    660,
+    875,
+    1240
+   ]
+  }
+ ],
+ "p0_rejected": [],
+ "threshold": 9.5,
+ "class_failures": {
+  "jaw-bone-missing-or-wrong-material": "defects",
+  "material-reads-as-clay-wax-plastic-concrete": "defects",
+  "nerve-canal-shape-and-routing-wrong": "defects",
+  "socket-and-sectioned-bone-shape-wrong": "defects",
+  "gum-geometry-wrong": "defects",
+  "faceted-polygon-edges": "defects",
+  "root-anatomy-at-f332-the-root-is-b7b9f0": "defects",
+  "the-bone-covering-the-tooth-is-a-f4d561": "defects",
+  "measured-candidate-14-01-lufs-true-peak-79ad1a": "defects"
+ },
+ "findings": [
+  {
+   "priority": "p1",
+   "frame": 644,
+   "what": "77. The first root clears the socket while the second remains visible, but its broad fracture face fills the view and its apex is hard to identify. On gauze both fragments again present broad faces. Rotate one fragment during delivery and place the two in complementary oblique views. At f644 and f987 a viewer should be able to match each taper to the paired roots shown at f126.",
+   "box": [
+    90,
+    535,
+    525,
+    1230
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 717,
+   "what": "54, 58. Once the last root clears, several flat brown faces converge on a pale nub in the middle of the socket. This makes the exposed floor look pinched. Smooth that junction and preserve the depth and irregularity of the surrounding wall. At f714–717 the eye should be able to follow the wall into a continuous recessed bed.",
+   "box": [
+    406,
+    750,
+    759,
+    1080
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 411,
+   "what": "37, 79. The bur makes a trough and the suction inlet clears, but the remaining cortical cover has a squared end and a uniformly pale side that reads as a separate block. Carry a thin cortical edge around the cut and expose more porous bone beneath it. At f386 and f411 the viewer should see where the bur removed material from the jaw.",
+   "box": [
+    358,
+    822,
+    823,
+    1482
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 494,
+   "what": "38, 57. At the upper right of the split, thin red points project over the tooth from the wound margin. Their sharp silhouettes make the wet tissue look like strips of film. Thicken and round the attached margin and keep the blood close to its surface. At f494–495 the margin should retain volume as the crack opens.",
+   "box": [
+    753,
+    530,
+    1078,
+    832
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 816,
+   "what": "The receiving holder reaches the opposite puncture, but the emerging needle tip is a low-contrast fleck beside the jaws. The regrasp becomes clear only as the curved shaft comes out. Turn the working end slightly toward the camera and light the emerging bevel. At f816–823 the viewer should see the jaws take the tip before they lift it.",
+   "box": [
+    568,
+    838,
+    824,
+    1135
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 126,
+   "what": "50. The nerve follows the canal under the roots and the dot stays on it. Its constant-width cream profile and parallel highlights give it a cable-like finish. Vary the longitudinal surface detail and soften the continuous rim highlight. At f126–142 the nerve should remain distinct from the canal wall at phone size.",
+   "box": [
+    5,
+    826,
+    877,
+    1436
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 733,
+   "what": "The saline stream visibly strikes the bed, but the large white reflection covers much of the fluid surface where the impact occurs. Broaden the light source or increase fluid roughness slightly. At f733 the impact ripple and the socket floor should both remain legible, with the falling fluid level still evident at f758.",
+   "box": [
+    343,
+    894,
+    850,
+    1337
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 620,
+   "what": "81. The current mix has recorded cues throughout. The remaining imbalance is local: during the 0.30-second first-root cue, the measured mono signal left after subtracting the matched score is about 22.5 dB below the bed. The crown-release cue at f538 is similarly recessed. Duck the bed briefly under those releases. Verify the improved cue-to-bed level over f620–629 and confirm audibility on the phone.",
+   "box": [
+    225,
+    660,
+    875,
+    1240
+   ]
+  }
+ ],
+ "not_checked": [
+  "Clinical sources. The check used the supplied passages and case conditions. The CT shows a segmented canal in DentVoxel case 0008. The subsequent nerve is illustrative. The captions describe this extraction and its three pieces. Independent publisher-page verification and patient-specific validation were outside the packet.",
+  "Playback and audio. Direct listening and terminal human phone approval remain open. Signal inspection matched all 17 cue windows to the supplied recordings, including the fracture at f1, drill at f294, suction at f395, trim at f943 and specimen release at f961. The programme measures −14.2 LUFS, 4.3 LU loudness range and −1.9 dBTP. The mix receipt reports a continuous bed and a 0.00185 loop seam. The ASR phrase at 30.0–34.3 s lacks corroboration: outside the two logged contact cues, the tail closely matches the supplied instrumental score.",
+  "Provenance. All 36 listed source inputs, the programme and the four edition/upstream rights documents matched their SHA-256 records. The edition credits cover the direct DBCLS 4.0 assets, CT sources, dentin photograph and adapted instruments in the description. Independent re-rendering from the upstream Blender and Alembic files was outside the packet."
+ ],
+ "area_composite": 8.0,
+ "stage": "movie",
+ "pass": false
+}
