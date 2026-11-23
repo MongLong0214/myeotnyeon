@@ -168,6 +168,7 @@ def contact_receipt(folder,tag):
         draft=state['drafts'][-1]['tag'] if tag=='terminal' else tag
         paths=[Path(path) for path in read(gates/(draft+'_preflight.json'))['geometry']]
     shots=[]
+    specimen_frames=set()
     for path in dict.fromkeys(paths):
         geometry=read(path)
         all_rows=geometry['frames']
@@ -178,6 +179,8 @@ def contact_receipt(folder,tag):
         rows=[all_rows[i] for i in indices]
         audit=read(path.with_name('audit.json'))
         shot=audit.get('catalog_shot',audit['shot'])
+        if shot=='specimen':
+            specimen_frames.update(row['original'] for row in rows)
         depths=[hit[-1] for row in rows for hit in row['depths']]
         gaps=[row['tissue_gap'] for row in rows if row['tissue_gap'] is not None]
         sampled=rows[-1:] if shot=='grasp' else rows
@@ -225,11 +228,12 @@ def contact_receipt(folder,tag):
             shots[-1]['maximum_bur_gap_to_visible_cortex_mm']=max(visible_bur)
         if 'molar_surfaces' in geometry:
             shots[-1]['molar_surfaces']=geometry['molar_surfaces']
-        if 'section_coolant' in geometry:
-            spray=geometry['section_coolant']
-            shots[-1]['section_coolant']=dict(port=spray['port'],droplets=spray['droplets'],
+        coolant=shot+'_coolant'
+        if coolant in geometry:
+            spray=geometry[coolant]
+            shots[-1][coolant]=dict(port=spray['port'],droplets=spray['droplets'],
                 largest_radius_mm=spray['largest_radius_mm'],diffuse_sheet_visible=spray['diffuse_sheet_visible'],
-                withdrawal_flow=spray['flow_per_pose'][-12:])
+                withdrawal_flow=[spray['flow_per_pose'][i] for i in indices[-12:]])
         if 'mucosal_continuity' in geometry:
             continuity=geometry['mucosal_continuity']['poses']
             shots[-1]['mucosal_continuity']=dict(surface=geometry['mucosal_continuity']['surface'],
@@ -237,10 +241,24 @@ def contact_receipt(folder,tag):
                 maximum_released_gap_mm=max(continuity[i]['maximum_released_gap_mm'] for i in indices))
         if 'aspiration' in geometry:
             shots[-1]['aspiration']=geometry['aspiration']
+        if 'stationary_cortex' in geometry:
+            shots[-1]['stationary_cortex']=geometry['stationary_cortex']
+        if 'delivery_view' in geometry:
+            view=geometry['delivery_view']
+            shots[-1]['root_delivery']=dict(moving_root=view['moving_root'],
+                floor_contact_poses=view['floor_contact_poses'],floor_contacts=view['floor_contacts'],
+                final_pose=indices[-1],final_visible_surfaces=view['projected_hits'][str(indices[-1])])
         if 'wound_margin' in geometry:
             shots[-1]['wound_margin']=geometry['wound_margin']
         if 'suture_trim' in geometry:
             shots[-1]['suture_trim']=geometry['suture_trim']
+        if 'needle_bites' in geometry:
+            bites=[row for row in geometry['needle_bites'] if row['pose'] in indices]
+            if len(bites)!=len(geometry['needle_bites']):
+                raise ValueError('Both needle bites must be shown before the suture pull')
+            shots[-1]['needle_bites']={
+                side:[r['pose'] for r in bites if r[f'signed_tip_to_{side}_mm']<0]
+                for side in ('lingual','buccal')}
         if 'suture_traction' in geometry:
             pull=geometry['suture_traction']
             samples=[r for r in pull['samples'] if r['pose'] in indices]
@@ -269,9 +287,7 @@ def contact_receipt(folder,tag):
             raise ValueError('Archived instrument contact data changed')
         forceps=read(contact)['forceps']
         lo,hi=forceps['held_frames']
-        shown={row['original'] for entry in assets['proof'] if entry['shot']=='specimen'
-               for row in read(Path(entry['geometry']))['frames']}
-        held=[v for v in forceps['samples'] if lo<=v[0]<=hi and v[0] in shown]
+        held=[v for v in forceps['samples'] if lo<=v[0]<=hi and v[0] in specimen_frames]
         if held:
             result['tray_forceps']=dict(registered_source_sha256=registered['sha256'],
                 original_frames=[held[0][0],held[-1][0]],poses=len(held),
