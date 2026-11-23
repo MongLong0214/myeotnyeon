@@ -1,0 +1,412 @@
+{
+  "prior_movie_sha256": "becc0fa9a2be00cfe45e12b3fd474a734c431b56eeae24e8c1403d822e74503b",
+  "movie_sha256": "af61526a9728f4c6b2c17bf845ef6061f2dc0181b1576a17db97d207de0830f7",
+  "socket_continuity": {
+    "previous_review_frames": [
+      712,
+      713
+    ],
+    "review_box_1080x1920": [
+      666,
+      876,
+      909,
+      1062
+    ],
+    "method": "Cycles object-ID emission pass at draft size using the programme crop. Counts exclude blended edges.",
+    "before": [
+      {
+        "native_pose": 47,
+        "id_image_sha256": "3a1019324a893083fd3d8d38b6604628bee9e640f7b32117dc026a807aee8581",
+        "unambiguous_pixels": {
+          "FLIP root2 • 1": 2184,
+          "Alveolar bed, cortical rim and contiguous vestibule": 1153,
+          "FLIP socket • 1": 560
+        }
+      },
+      {
+        "native_pose": 48,
+        "id_image_sha256": "2cd31bc84de163c96b6ff5e2d15338c07c82dce74f6b5c6ba19377bfccce87e3",
+        "unambiguous_pixels": {
+          "FLIP root2 • 1": 0,
+          "Alveolar bed, cortical rim and contiguous vestibule": 2768,
+          "FLIP socket • 1": 1127
+        }
+      }
+    ],
+    "after": [
+      {
+        "native_pose": 47,
+        "id_image_sha256": "60691f5e2f500325a4445520aab51f07f24d0936a3c6e8727ca8b0c76f44b4a5",
+        "unambiguous_pixels": {
+          "FLIP root2 • 1": 0,
+          "Alveolar bed, cortical rim and contiguous vestibule": 2777,
+          "FLIP socket • 1": 1120
+        }
+      },
+      {
+        "native_pose": 48,
+        "id_image_sha256": "bf00a7715f506bb8d8289b33d565a0078b93ca46c7553e84036b45ef31a9a899",
+        "unambiguous_pixels": {
+          "FLIP root2 • 1": 0,
+          "Alveolar bed, cortical rim and contiguous vestibule": 2768,
+          "FLIP socket • 1": 1127
+        }
+      }
+    ]
+  },
+  "elevator": {
+    "return_trace": [
+      [
+        57,
+        -0.377098,
+        0.555262,
+        46.28607,
+        -37.44908,
+        1547.54782
+      ],
+      [
+        58,
+        -0.489994,
+        1.019998,
+        40.0828,
+        -45.25871,
+        1554.25489
+      ],
+      [
+        59,
+        -0.18,
+        0.970004,
+        37.2999,
+        -42.13724,
+        1552.54018
+      ],
+      [
+        60,
+        0.018002,
+        0.909999,
+        35.44006,
+        -40.41029,
+        1550.39012
+      ],
+      [
+        61,
+        0.115999,
+        0.838999,
+        34.66208,
+        -39.65621,
+        1547.80567
+      ],
+      [
+        62,
+        0.202005,
+        0.772997,
+        33.8675,
+        -38.99782,
+        1545.08197
+      ],
+      [
+        63,
+        0.279002,
+        0.711999,
+        33.09996,
+        -38.28305,
+        1542.33646
+      ],
+      [
+        64,
+        0.346001,
+        0.658,
+        32.40471,
+        -37.50268,
+        1539.75534
+      ],
+      [
+        65,
+        0.398998,
+        0.608,
+        31.9628,
+        -36.61681,
+        1537.44078
+      ],
+      [
+        66,
+        0.437999,
+        0.567002,
+        31.73977,
+        -35.7295,
+        1535.67016
+      ],
+      [
+        67,
+        0.46857,
+        0.536927,
+        31.65,
+        -34.82104,
+        1534.65402
+      ]
+    ],
+    "rolling_purchase_mm": [
+      [
+        22,
+        0.023419
+      ],
+      [
+        23,
+        0.019691
+      ],
+      [
+        24,
+        0.022615
+      ],
+      [
+        25,
+        0.021673
+      ],
+      [
+        26,
+        0.022452
+      ],
+      [
+        27,
+        0.022361
+      ],
+      [
+        28,
+        0.023403
+      ],
+      [
+        29,
+        0.0
+      ],
+      [
+        30,
+        0.0
+      ],
+      [
+        31,
+        0.020356
+      ],
+      [
+        32,
+        0.015044
+      ],
+      [
+        33,
+        0.002327
+      ],
+      [
+        34,
+        0.0
+      ],
+      [
+        35,
+        0.0
+      ],
+      [
+        36,
+        0.0
+      ],
+      [
+        37,
+        0.0
+      ],
+      [
+        38,
+        0.0
+      ],
+      [
+        39,
+        0.0
+      ],
+      [
+        40,
+        0.0
+      ],
+      [
+        41,
+        0.0
+      ],
+      [
+        42,
+        0.0
+      ],
+      [
+        43,
+        0.0
+      ],
+      [
+        44,
+        0.0
+      ],
+      [
+        45,
+        0.0
+      ],
+      [
+        46,
+        0.0
+      ],
+      [
+        47,
+        0.0
+      ],
+      [
+        48,
+        0.0
+      ],
+      [
+        49,
+        0.0
+      ],
+      [
+        50,
+        0.0
+      ],
+      [
+        51,
+        0.0
+      ],
+      [
+        52,
+        0.0
+      ]
+    ],
+    "maximum_penetration_mm": 0.070932
+  },
+  "blade": {
+    "hard_contact_poses": 60,
+    "maximum_depth_mm": 0.0,
+    "ground_faces": 19
+  },
+  "needle": {
+    "release_pose": 35,
+    "receive_pose": 48,
+    "crossings": {
+      "tip": {
+        "lingual": [
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18
+        ],
+        "buccal": [
+          34
+        ]
+      },
+      "swage": {
+        "lingual": [
+          51,
+          52
+        ],
+        "buccal": [
+          57
+        ]
+      }
+    }
+  },
+  "tie": {
+    "poses": 118,
+    "source_arm_lengths_mm": [
+      22.012258038964408,
+      7.775415468505427
+    ]
+  },
+  "nerve_section": {
+    "native_nerve_sha256": "4220f19dfd1c8ce764c27b7bfbd477272fb23b68f7f96cf06a422574c392e096",
+    "source_frame": 471,
+    "visible_native_nerve_poses": 32,
+    "section_asset_sha256": "cc059282739c073598a8454911876526b36e1ad8a4a52464ac9c5b80fbb95399",
+    "jacobian_range": [
+      0.5711612467621832,
+      1.7419121831192375
+    ],
+    "clinical_source": "DentVoxel v4 case 0008. Label 2 and raw CBCT attenuation, adapted to the operative anatomy.",
+    "max_outline_adjustment_mm": 0.1900000000001062,
+    "dot_surface_probes_per_pose": 5
+  },
+  "specimen": {
+    "23": {
+      "Retrieved crown": {
+        "visible": 111,
+        "behind_forceps": 18
+      },
+      "Retrieved superior root segment": {
+        "visible": 129,
+        "behind_forceps": 0
+      },
+      "Retrieved inferior root segment": {
+        "visible": 104,
+        "behind_forceps": 25
+      }
+    },
+    "32": {
+      "Retrieved crown": {
+        "visible": 129,
+        "behind_forceps": 0
+      },
+      "Retrieved superior root segment": {
+        "visible": 129,
+        "behind_forceps": 0
+      },
+      "Retrieved inferior root segment": {
+        "visible": 105,
+        "behind_forceps": 24
+      }
+    },
+    "39": {
+      "Retrieved crown": {
+        "visible": 129,
+        "behind_forceps": 0
+      },
+      "Retrieved superior root segment": {
+        "visible": 129,
+        "behind_forceps": 0
+      },
+      "Retrieved inferior root segment": {
+        "visible": 129,
+        "behind_forceps": 0
+      }
+    },
+    "54": {
+      "Retrieved crown": {
+        "visible": 128,
+        "behind_forceps": 0
+      },
+      "Retrieved superior root segment": {
+        "visible": 129,
+        "behind_forceps": 0
+      },
+      "Retrieved inferior root segment": {
+        "visible": 129,
+        "behind_forceps": 0
+      }
+    },
+    "64": {
+      "Retrieved crown": {
+        "visible": 129,
+        "behind_forceps": 0
+      },
+      "Retrieved superior root segment": {
+        "visible": 129,
+        "behind_forceps": 0
+      },
+      "Retrieved inferior root segment": {
+        "visible": 129,
+        "behind_forceps": 0
+      }
+    }
+  },
+  "hard_geometry_sha256": {
+    "incise_wisdom": "d934e6085093ef8316526c9a661043047db06e5bdc5ea34833225ffc92f3d4a0",
+    "suction": "7a2c9d691ed324cc827f6bdf1f92a1c6bee027e3ee2fc00962b1cf9ffcea9121",
+    "deliver_first_root": "2fd0ea108e6c942d76b498a653b6b271961f7601ac83fbe4d1c51c57e18b2213",
+    "deliver_root": "b62523d39a3f98ff266373a204f357d24923957c40bf94b1b97b1779b455dbbd",
+    "suture": "08e9ac0a55b00811f908c8339c9defe04c55a53170c826674450faec5ada9a1e",
+    "locking_stitch": "1c75904e3dac0868d81c0daf988861f0a6206d28771b3f176df94c2abd1df7ed",
+    "nerve_section": "d2328541ffb60798de0393358df43c4bafd624bd623682745df5ed117fbf7374",
+    "specimen": "8c9a1a4e7cde2cc991e1a39675c27a4c6bf2e90c6222b2f54ed42b68526b0ff5"
+  }
+}
