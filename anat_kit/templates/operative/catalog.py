@@ -19,7 +19,16 @@ ENDODONTIC = {
 def catalog(movie):
     ep=movie.resolve().parent
     data=read(ep/'episode.json')
-    gate=read(ep/'penetration_report.json')
+    editions={'rootcanal_final.mp4':'final','rootcanal_draft1.mp4':'draft',
+              'rootcanal_draft2.mp4':'draft2','rootcanal_draft3.mp4':'draft3'}
+    edition=editions.get(movie.name)
+    if edition is None:
+        raise ValueError('No registered scene and contact report for '+movie.name)
+    production=ep/'production'
+    revised=edition in ('draft2','draft3')
+    scene=(production/('rootcanal_'+edition+'.blend')) if revised else ep/'rootcanal.blend'
+    contact=(production/('penetration_'+edition+'.json')) if revised else ep/'penetration_report.json'
+    gate=read(contact)
     probe=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-of','json',movie]))
     picture=next(s for s in probe['streams'] if s['codec_type']=='video')
     frames=int(picture['nb_frames'])
@@ -40,14 +49,16 @@ def catalog(movie):
         steps[name]=dict(tool=tool,target=target,source_pmids=([pmid,'2257832'] if beat['id']=='S07' else [pmid]),caption=''.join(s[0] for s in beat['cap']),
                          claims=beat['claims'],thumbnail=(lo+hi)//2,range_0based_half_open=[lo,hi],
                          sfx=beat['sfx'])
+        if beat.get('caption_cues'):
+            steps[name]['caption_cues']=[dict(frame=round(c['t0']*FPS),lines=c['lines'],stage=c['stage'])
+                                         for c in beat['caption_cues']]
     if len(steps)!=len(ENDODONTIC):
         raise ValueError('Missing source procedure step')
     result=dict(episode=data['id'],status='candidate',movie=movie.name,
                 fps=FPS,frames=frames,size=[picture['width'],picture['height']],
                 contact=dict(frames=frames,maximum_depth_mm=measured_max,limit_mm=gate['threshold_mm']),
-                inputs={p.name:digest(p) for p in [movie,ep/'episode.json',ep/'rootcanal.blend',
-                    ep/'penetration_report.json',ep/'ASSETS.md',ep/'SOURCES.md',ep/'production/audio.py']},steps=steps)
-    edition={'rootcanal_final.mp4':'final','rootcanal_draft1.mp4':'draft'}.get(movie.name)
+                inputs={p.name:digest(p) for p in [movie,ep/'episode.json',scene,
+                    contact,ep/'ASSETS.md',ep/'SOURCES.md',production/'audio.py']},steps=steps)
     receipt=ep/'production/.cache'/f'{edition}-verification.json'
     if edition and receipt.is_file():
         verified=read(receipt)
