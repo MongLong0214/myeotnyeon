@@ -1,0 +1,48 @@
+{
+  "prior_edition": "surgery_ct_surface",
+  "scope": "Native mesh and camera samples from the revised field. Independent movie scoring is separate.",
+  "first_root": {
+    "source_geometry_sha256": "4bd154ae16637fd3d77d75abdd8acbfc52141d69c6e004b82349e85e7b285a4b",
+    "poses": 72,
+    "maximum_hard_overlap_mm": 0.008563,
+    "removed_atlas_faces": 39,
+    "visible_surfaces": {
+      "27": {
+        "Alveolar bed, cortical rim and contiguous vestibule": 607,
+        "Lingual gingiva • wound margin": 17,
+        "Lower second molar tooth.l": 84,
+        "Attached buccal flap • deforming wound lip": 108
+      },
+      "56": {
+        "Superior root segment": 802,
+        "Periodontal tuft Superior root segment.010": 2,
+        "Alveolar bed, cortical rim and contiguous vestibule": 3,
+        "Lower second molar tooth.l": 4,
+        "Periodontal tuft Superior root segment.021": 5
+      },
+      "65": {
+        "Attached buccal flap • deforming wound lip": 222,
+        "Alveolar bed, cortical rim and contiguous vestibule": 567,
+        "Straight elevator stem and grip": 26,
+        "Lower second molar tooth.l": 1
+      },
+      "68": {
+        "Straight elevator stem and grip": 390,
+        "Attached buccal flap • deforming wound lip": 95,
+        "Alveolar bed, cortical rim and contiguous vestibule": 331
+      }
+    }
+  },
+  "section": {
+    "source_geometry_sha256": "a5933742ef2fce66a4e0ec6ded00f47a9f43cb867af10bc6d23a608f2ca19039",
+    "poses": 65,
+    "engaged_samples": 45,
+    "maximum_engaged_gap_mm": 0.0,
+    "maximum_hard_overlap_mm": 0.034839,
+    "cutting_parts": 9,
+    "rotating_profile_sections": 110,
+    "integration_samples": 420,
+    "swept_poses": 66,
+    "maximum_radius_mm": 0.94732
+  }
+}
