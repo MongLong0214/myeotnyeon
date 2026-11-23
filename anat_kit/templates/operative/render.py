@@ -50,12 +50,15 @@ class Shots:
                 rendered+=added
             return folder,rendered
         args = dict(shot=shot, count=count, case=self.case, size=self.size,
-                    **{k:v for k,v in self.settings.get(shot, {}).items() if k in ('distance','fstop','azimuth','empty_socket','tissue_surface')})
+                    **{k:v for k,v in self.settings.get(shot, {}).items() if k in ('distance','fstop','azimuth','empty_socket','tissue_surface','socket_lining')})
         script=HERE/('socket_view.py' if args.get('empty_socket') else 'scene.py')
         version=self.version+[digest(script)] if args.get('empty_socket') else self.version
         if args.get('tissue_surface'):
             script=HERE/'tissue_surface.py'
             version=version+[digest(script)]
+        if args.get('socket_lining'):
+            script=HERE/'socket_lining.py'
+            version=version+[digest(script),LIB['dbcls']['FJ3269']]
         key = hashlib.sha256(json.dumps([version,args],sort_keys=True).encode()).hexdigest()
         folder = self.root / key
         folder.mkdir(exist_ok=True)

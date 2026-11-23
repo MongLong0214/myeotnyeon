@@ -1,0 +1,539 @@
+{
+ "runs": [
+  {
+   "scores": {
+    "anatomy": 8,
+    "cutaway": 8,
+    "motion": 7.5,
+    "labels": 8,
+    "hook": 9,
+    "facts": 9,
+    "audio": 8.5
+   },
+   "final": 8,
+   "p0": [
+    {
+     "frame": 745,
+     "what": "The needle holder is still across the wound at f744 and disappears at f745 while the camera and wound stay in place. The thread changes from a loose strand to several taut ends across f742–745, skipping the pull-through that would explain the knot. Animate the withdrawal and tightening continuously. At f745 the viewer should be able to follow the same strand from the preceding frame to the stitch.",
+     "box": [
+      0,
+      565,
+      1030,
+      1020
+     ]
+    },
+    {
+     "frame": 816,
+     "what": "On the cut from the specimen back to the mouth, the 치관 leader runs along the elevator and ends exactly at its tip. At f817 the dot jumps up onto exposed enamel. Use the unobstructed enamel anchor from the first frame of the returning shot. At f816 there should be visible enamel around the entire dot.",
+     "box": [
+      52,
+      580,
+      510,
+      875
+     ]
+    },
+    {
+     "frame": 406,
+     "what": "The 치관 tag, leader and dot disappear together at f406–407, return at a different position for f408–410, then disappear on the intended shot change at f411. This produces a two-frame blink during bur withdrawal. Hold a stable enamel anchor or fade the label out once. Verify continuous visibility or a single uninterrupted fade across f405–411.",
+     "box": [
+      45,
+      567,
+      519,
+      883
+     ]
+    }
+   ],
+   "p1": [
+    {
+     "frame": 690,
+     "what": "Irrigation is the weakest material change. At f665 the stream has little contrast against the brown wall. By f690 the wall texture converges on a dark, star-shaped point, making the drained socket look like a textured funnel. Break up the radial texture at the floor and give the moving saline a narrow wet highlight. F665 should show where the jet lands, and f690 should retain an irregular, readable bed after drainage.",
+     "box": [
+      22,
+      555,
+      1038,
+      1380
+     ]
+    },
+    {
+     "frame": 408,
+     "what": "When the bur clears the tooth, the groove ends in a flat brown oval. It reads as a plug on the surface just before the elevator arrives. Give the groove a visible near edge, recessed dentin and a shadow continuous with the section line. F408–420 should show a recess the elevator can enter.",
+     "box": [
+      396,
+      688,
+      690,
+      1009
+     ]
+    },
+    {
+     "frame": 304,
+     "what": "The cortical drilling view punches in between f303 and f304 during the same bur stroke. The enlarged handpiece becomes soft and the tip is harder to distinguish from the pink spray through f315. Match the contact point across the edit and keep the tip and receding bone edge in focus. F303–305 should preserve the stroke direction, with the cutting edge readable at f315.",
+     "box": [
+      0,
+      555,
+      930,
+      1390
+     ]
+    },
+    {
+     "frame": 749,
+     "what": "The ledger places the TweezerTooth cue at f749. Its transient is present in the decoded signal after the holder has vanished, while the frame shows thread settling. Align the cue with visible metal contact or remove it from the knot hold. At f749–756 each contact transient should have a visible action.",
+     "box": [
+      220,
+      600,
+      1000,
+      1030
+     ]
+    },
+    {
+     "frame": 378,
+     "what": "The crown dot crowds the upper edge of the bur shaft at f375–377, then both the tag and endpoint jump at f378 while the crown barely moves. A smaller anchor switch is visible at f6 in the hook. Track one exposed enamel patch through each shot. At f5–6 and f377–378 the dot should move with the tooth.",
+     "box": [
+      45,
+      568,
+      525,
+      885
+     ]
+    },
+    {
+     "frame": 595,
+     "what": "Several projections along the reflected gum margin have straight sides and pointed, flat red ends. They are most visible against the pale neighbouring tooth and root. Give the flap a continuous edge with varied thickness. At f595 the margin should still read as one piece of wet tissue.",
+     "box": [
+      282,
+      447,
+      960,
+      1080
+     ]
+    },
+    {
+     "frame": 805,
+     "what": "The right-hand root fragment on gauze retains the broad red-and-cream streaks and hard gloss seen during delivery. The pattern competes with the distinction between the outer root and its cut face. Reduce the broad specular streak and confine blood to irregular surface deposits. At f805 both fragment surfaces should be distinguishable without the caption.",
+     "box": [
+      492,
+      732,
+      847,
+      1190
+     ]
+    }
+   ],
+   "not_checked": [
+    "Clinical review was limited to the packet. The 17 shot entries identify a target, one illustrated impacted mandibular third molar and one of two PMIDs. The captions describe the depicted actions in sequence, and the description scopes them to this case. The underlying paper text was unavailable for independent verification.",
+    "Audio was assessed by decoding both stereo files, measuring their signals and matching the recorded-cue ledger to picture. Direct listening and the terminal human phone approval remain open. The programme measured −13.9 LUFS and −2.1 dBTP. Its decoded signal correlated 0.99985 with the MP3. The supplied bed and loop measurements support continuous music. The recognition output contains punctuation only, consistent with the silent-caption edition.",
+    "The programme SHA-256 matches the current manifest and the anatomy, geometry and clinical receipts. The description credits direct DBCLS 4.0, the Abdi CT mandible and the modified 3D-COSI instruments. Independent rehashing of upstream meshes, recordings and publisher archive documents was outside the packet. The supplied licence and audio-source summaries have different file hashes from the archived inputs listed in the manifest. The omitted historical rights dossier concerns assets outside this edition.",
+    "The pre-section views partly conceal the crown–root junction. The first full lateral view already has the bur engaged, limiting assessment of a seam before cutting. The canal and nerve are outside the depicted field."
+   ],
+   "pass": false,
+   "picture_axes": {
+    "anatomy": {
+     "score": 8,
+     "evidence": "F60 establishes the posterior mandible. At f455 the crown separates while the roots remain seated. Successive deliveries leave an open socket at f650, and f805 accounts for the crown and two root pieces. The radially pinched socket floor at f690 weakens the final anatomical view."
+    },
+    "materials": {
+     "score": 7.5,
+     "evidence": "At f175 a wet incision opens behind the blade, and at f245 porous bone is distinct from enamel and steel. The brown socket floor at f690 and streaked root exterior at f805 are less convincing at the same viewing size."
+    },
+    "lighting": {
+     "score": 8.5,
+     "evidence": "At f245 the steel highlight outlines the working end without erasing the bone edge. At f805 cusp relief survives against bright gauze. The jet at f665 has too little reflected light to stand out consistently from the cavity wall."
+    },
+    "camera_motion": {
+     "score": 7.5,
+     "evidence": "F455–490 follows the crown out while keeping the remaining root visible. F303–304 jumps closer during an uninterrupted drill stroke, and f744–745 loses the holder in place. The cadence scan found no duplicate luma frames across 839 transitions. Exact-frame inspection localizes the discontinuities to those actions."
+    },
+    "composition": {
+     "score": 8.5,
+     "evidence": "The portrait frame keeps the instruction above the working field at f175 and f455. At f805 the three pieces can be counted at a glance. The f315 handpiece crowds the contact point. Across the six axes, my independent Fable-scale picture estimate is 8/10. The whole-programme editorial score is also 8/10."
+    },
+    "hook": {
+     "score": 9,
+     "evidence": "F0 opens on the elevator already engaged. By f35 the crown has visibly moved away from the root along the split. The procedure reads before the location shot, and f805 gives the opening fracture a concrete payoff on the gauze."
+    }
+   },
+   "inspection": {
+    "clear": [
+     "full-frame-bottom-unchecked",
+     "model-figure-qualifier-late-or-small",
+     "overlay-panel-render-artifact",
+     "graphic-lags-caption",
+     "caption-overstates-evidence",
+     "credit-rights-provenance-paperwork",
+     "foreground-occluder-ramus-slab",
+     "stray-geometry-specks-bars-lines",
+     "lower-left-corner-blob",
+     "floating-detached-or-separated-mesh",
+     "jaw-bone-missing-or-wrong-material",
+     "tooth-asset-not-real-molar-mesh",
+     "tint-or-colour-cast-on-subject",
+     "clipped-whites-overexposure",
+     "low-contrast-colour-wash",
+     "assembly-framerate-judder",
+     "cut-trace-bur-chips-spray-unconvincing",
+     "leftover-geometry-in-socket-or-after-removal",
+     "scene-discontinuity-or-missing-context",
+     "incomplete-or-hollow-anatomy-parts",
+     "neighbour-anatomy-pose-or-shape-wrong",
+     "layout-copies-reference-template",
+     "licence-terms-undecided",
+     "asset-licence-or-origin-unverified"
+    ],
+    "absent": [
+     "lobe-reads-as-glossy-bead",
+     "material-reads-wrong-colour",
+     "white-fragments-and-rod-leftovers",
+     "ghost-mesh-panels-halo-neon-jagged",
+     "arc-fade-patch-and-contact-disc",
+     "ghost-mesh-wires-and-fans-materials",
+     "pose-step-at-caption-change",
+     "shoulder-bones-brighter-than-spine",
+     "lobe-pale-touch-soft",
+     "cord-stick-and-muscle-tip-through-fade",
+     "oval-beside-cerebellum-reads-as-ear",
+     "mouth-smear-loops-scratches-kink",
+     "bones-colour-and-disc-annulus",
+     "disc-beat-loops-nucleus-strokes-beads",
+     "hook-starts-small-held-pose",
+     "disc-annulus-and-tendon-ends",
+     "nucleus-protrudes-as-white-bead",
+     "sheet-or-shell-over-muscle",
+     "payoff-pose-implausible-and-pierced",
+     "gap-graphic-without-reference",
+     "transition-whips-through-figure",
+     "wording-stronger-than-source",
+     "subject-not-separated-from-background",
+     "pink-band-on-ramus",
+     "bur-overcuts-into-nerve",
+     "nerve-canal-shape-and-routing-wrong",
+     "ghost-fade-and-composite-seams-nerve-beat",
+     "callout-bracket-misplaced-or-illegible",
+     "shorts-ui-safe-zone-brand-block",
+     "skull-through-skin",
+     "degenerate-payoff-transition",
+     "payoff-marker-short-or-missing",
+     "camera-masks-straightening",
+     "load-arrow-no-visible-growth",
+     "muscle-picture-ends-before-narration",
+     "cord-rod-below-last-vertebra"
+    ],
+    "unseen": [
+     "seam-ring-artifacts-on-tooth-and-cut-face"
+    ],
+    "defects": [
+     "sfx-without-matching-visual-event",
+     "label-placed-over-unrelated-structure",
+     "material-reads-as-clay-wax-plastic-concrete",
+     "focus-and-motion-blur-hides-subject",
+     "single-frame-pop-or-flash",
+     "camera-move-snaps-no-ease",
+     "kerf-gap-wrong-size-or-colour",
+     "socket-and-sectioned-bone-shape-wrong",
+     "gum-geometry-wrong",
+     "faceted-polygon-edges",
+     "landmark-wrong-after-view-change"
+    ]
+   },
+   "resolved_models": [
+    "gpt-6.2-astra"
+   ],
+   "class_failures": {
+    "seam-ring-artifacts-on-tooth-and-cut-face": "unseen",
+    "sfx-without-matching-visual-event": "defects",
+    "label-placed-over-unrelated-structure": "defects",
+    "material-reads-as-clay-wax-plastic-concrete": "defects",
+    "focus-and-motion-blur-hides-subject": "defects",
+    "single-frame-pop-or-flash": "defects",
+    "camera-move-snaps-no-ease": "defects",
+    "kerf-gap-wrong-size-or-colour": "defects",
+    "socket-and-sectioned-bone-shape-wrong": "defects",
+    "gum-geometry-wrong": "defects",
+    "faceted-polygon-edges": "defects",
+    "landmark-wrong-after-view-change": "defects"
+   },
+   "area_floor": 7.5
+  }
+ ],
+ "_model": "gpt-6.2-astra",
+ "_mp4": "/Users/isaac/worktrees/verdict-kr/anat-kit-pipeline/.astra-work/operative/surgery_ct_wash/surgery.mp4",
+ "_md5": "23d28153a562f5d39089b64bc77b9f8b",
+ "_seconds": 527,
+ "_cost_usd": null,
+ "scores": {
+  "anatomy": 8.0,
+  "cutaway": 8.0,
+  "motion": 7.5,
+  "labels": 8.0,
+  "hook": 9.0,
+  "facts": 9.0,
+  "audio": 8.5
+ },
+ "picture_axes": {
+  "anatomy": {
+   "score": 8,
+   "evidence": "F60 establishes the posterior mandible. At f455 the crown separates while the roots remain seated. Successive deliveries leave an open socket at f650, and f805 accounts for the crown and two root pieces. The radially pinched socket floor at f690 weakens the final anatomical view."
+  },
+  "materials": {
+   "score": 7.5,
+   "evidence": "At f175 a wet incision opens behind the blade, and at f245 porous bone is distinct from enamel and steel. The brown socket floor at f690 and streaked root exterior at f805 are less convincing at the same viewing size."
+  },
+  "lighting": {
+   "score": 8.5,
+   "evidence": "At f245 the steel highlight outlines the working end without erasing the bone edge. At f805 cusp relief survives against bright gauze. The jet at f665 has too little reflected light to stand out consistently from the cavity wall."
+  },
+  "camera_motion": {
+   "score": 7.5,
+   "evidence": "F455–490 follows the crown out while keeping the remaining root visible. F303–304 jumps closer during an uninterrupted drill stroke, and f744–745 loses the holder in place. The cadence scan found no duplicate luma frames across 839 transitions. Exact-frame inspection localizes the discontinuities to those actions."
+  },
+  "composition": {
+   "score": 8.5,
+   "evidence": "The portrait frame keeps the instruction above the working field at f175 and f455. At f805 the three pieces can be counted at a glance. The f315 handpiece crowds the contact point. Across the six axes, my independent Fable-scale picture estimate is 8/10. The whole-programme editorial score is also 8/10."
+  },
+  "hook": {
+   "score": 9,
+   "evidence": "F0 opens on the elevator already engaged. By f35 the crown has visibly moved away from the root along the split. The procedure reads before the location shot, and f805 gives the opening fracture a concrete payoff on the gauze."
+  }
+ },
+ "run_finals": [
+  8
+ ],
+ "raw_overall": 8.0,
+ "final": 8.0,
+ "p0": [
+  {
+   "frame": 745,
+   "what": "The needle holder is still across the wound at f744 and disappears at f745 while the camera and wound stay in place. The thread changes from a loose strand to several taut ends across f742–745, skipping the pull-through that would explain the knot. Animate the withdrawal and tightening continuously. At f745 the viewer should be able to follow the same strand from the preceding frame to the stitch.",
+   "box": [
+    0,
+    565,
+    1030,
+    1020
+   ]
+  },
+  {
+   "frame": 816,
+   "what": "On the cut from the specimen back to the mouth, the 치관 leader runs along the elevator and ends exactly at its tip. At f817 the dot jumps up onto exposed enamel. Use the unobstructed enamel anchor from the first frame of the returning shot. At f816 there should be visible enamel around the entire dot.",
+   "box": [
+    52,
+    580,
+    510,
+    875
+   ]
+  },
+  {
+   "frame": 406,
+   "what": "The 치관 tag, leader and dot disappear together at f406–407, return at a different position for f408–410, then disappear on the intended shot change at f411. This produces a two-frame blink during bur withdrawal. Hold a stable enamel anchor or fade the label out once. Verify continuous visibility or a single uninterrupted fade across f405–411.",
+   "box": [
+    45,
+    567,
+    519,
+    883
+   ]
+  }
+ ],
+ "p1": [
+  {
+   "frame": 690,
+   "what": "Irrigation is the weakest material change. At f665 the stream has little contrast against the brown wall. By f690 the wall texture converges on a dark, star-shaped point, making the drained socket look like a textured funnel. Break up the radial texture at the floor and give the moving saline a narrow wet highlight. F665 should show where the jet lands, and f690 should retain an irregular, readable bed after drainage.",
+   "box": [
+    22,
+    555,
+    1038,
+    1380
+   ]
+  },
+  {
+   "frame": 408,
+   "what": "When the bur clears the tooth, the groove ends in a flat brown oval. It reads as a plug on the surface just before the elevator arrives. Give the groove a visible near edge, recessed dentin and a shadow continuous with the section line. F408–420 should show a recess the elevator can enter.",
+   "box": [
+    396,
+    688,
+    690,
+    1009
+   ]
+  },
+  {
+   "frame": 304,
+   "what": "The cortical drilling view punches in between f303 and f304 during the same bur stroke. The enlarged handpiece becomes soft and the tip is harder to distinguish from the pink spray through f315. Match the contact point across the edit and keep the tip and receding bone edge in focus. F303–305 should preserve the stroke direction, with the cutting edge readable at f315.",
+   "box": [
+    0,
+    555,
+    930,
+    1390
+   ]
+  },
+  {
+   "frame": 749,
+   "what": "The ledger places the TweezerTooth cue at f749. Its transient is present in the decoded signal after the holder has vanished, while the frame shows thread settling. Align the cue with visible metal contact or remove it from the knot hold. At f749–756 each contact transient should have a visible action.",
+   "box": [
+    220,
+    600,
+    1000,
+    1030
+   ]
+  },
+  {
+   "frame": 378,
+   "what": "The crown dot crowds the upper edge of the bur shaft at f375–377, then both the tag and endpoint jump at f378 while the crown barely moves. A smaller anchor switch is visible at f6 in the hook. Track one exposed enamel patch through each shot. At f5–6 and f377–378 the dot should move with the tooth.",
+   "box": [
+    45,
+    568,
+    525,
+    885
+   ]
+  },
+  {
+   "frame": 595,
+   "what": "Several projections along the reflected gum margin have straight sides and pointed, flat red ends. They are most visible against the pale neighbouring tooth and root. Give the flap a continuous edge with varied thickness. At f595 the margin should still read as one piece of wet tissue.",
+   "box": [
+    282,
+    447,
+    960,
+    1080
+   ]
+  },
+  {
+   "frame": 805,
+   "what": "The right-hand root fragment on gauze retains the broad red-and-cream streaks and hard gloss seen during delivery. The pattern competes with the distinction between the outer root and its cut face. Reduce the broad specular streak and confine blood to irregular surface deposits. At f805 both fragment surfaces should be distinguishable without the caption.",
+   "box": [
+    492,
+    732,
+    847,
+    1190
+   ]
+  }
+ ],
+ "p0_rejected": [],
+ "threshold": 9.5,
+ "class_failures": {
+  "seam-ring-artifacts-on-tooth-and-cut-face": "unseen",
+  "sfx-without-matching-visual-event": "defects",
+  "label-placed-over-unrelated-structure": "defects",
+  "material-reads-as-clay-wax-plastic-concrete": "defects",
+  "focus-and-motion-blur-hides-subject": "defects",
+  "single-frame-pop-or-flash": "defects",
+  "camera-move-snaps-no-ease": "defects",
+  "kerf-gap-wrong-size-or-colour": "defects",
+  "socket-and-sectioned-bone-shape-wrong": "defects",
+  "gum-geometry-wrong": "defects",
+  "faceted-polygon-edges": "defects",
+  "landmark-wrong-after-view-change": "defects"
+ },
+ "findings": [
+  {
+   "priority": "p0",
+   "frame": 745,
+   "what": "The needle holder is still across the wound at f744 and disappears at f745 while the camera and wound stay in place. The thread changes from a loose strand to several taut ends across f742–745, skipping the pull-through that would explain the knot. Animate the withdrawal and tightening continuously. At f745 the viewer should be able to follow the same strand from the preceding frame to the stitch.",
+   "box": [
+    0,
+    565,
+    1030,
+    1020
+   ]
+  },
+  {
+   "priority": "p0",
+   "frame": 816,
+   "what": "On the cut from the specimen back to the mouth, the 치관 leader runs along the elevator and ends exactly at its tip. At f817 the dot jumps up onto exposed enamel. Use the unobstructed enamel anchor from the first frame of the returning shot. At f816 there should be visible enamel around the entire dot.",
+   "box": [
+    52,
+    580,
+    510,
+    875
+   ]
+  },
+  {
+   "priority": "p0",
+   "frame": 406,
+   "what": "The 치관 tag, leader and dot disappear together at f406–407, return at a different position for f408–410, then disappear on the intended shot change at f411. This produces a two-frame blink during bur withdrawal. Hold a stable enamel anchor or fade the label out once. Verify continuous visibility or a single uninterrupted fade across f405–411.",
+   "box": [
+    45,
+    567,
+    519,
+    883
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 690,
+   "what": "Irrigation is the weakest material change. At f665 the stream has little contrast against the brown wall. By f690 the wall texture converges on a dark, star-shaped point, making the drained socket look like a textured funnel. Break up the radial texture at the floor and give the moving saline a narrow wet highlight. F665 should show where the jet lands, and f690 should retain an irregular, readable bed after drainage.",
+   "box": [
+    22,
+    555,
+    1038,
+    1380
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 408,
+   "what": "When the bur clears the tooth, the groove ends in a flat brown oval. It reads as a plug on the surface just before the elevator arrives. Give the groove a visible near edge, recessed dentin and a shadow continuous with the section line. F408–420 should show a recess the elevator can enter.",
+   "box": [
+    396,
+    688,
+    690,
+    1009
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 304,
+   "what": "The cortical drilling view punches in between f303 and f304 during the same bur stroke. The enlarged handpiece becomes soft and the tip is harder to distinguish from the pink spray through f315. Match the contact point across the edit and keep the tip and receding bone edge in focus. F303–305 should preserve the stroke direction, with the cutting edge readable at f315.",
+   "box": [
+    0,
+    555,
+    930,
+    1390
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 749,
+   "what": "The ledger places the TweezerTooth cue at f749. Its transient is present in the decoded signal after the holder has vanished, while the frame shows thread settling. Align the cue with visible metal contact or remove it from the knot hold. At f749–756 each contact transient should have a visible action.",
+   "box": [
+    220,
+    600,
+    1000,
+    1030
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 378,
+   "what": "The crown dot crowds the upper edge of the bur shaft at f375–377, then both the tag and endpoint jump at f378 while the crown barely moves. A smaller anchor switch is visible at f6 in the hook. Track one exposed enamel patch through each shot. At f5–6 and f377–378 the dot should move with the tooth.",
+   "box": [
+    45,
+    568,
+    525,
+    885
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 595,
+   "what": "Several projections along the reflected gum margin have straight sides and pointed, flat red ends. They are most visible against the pale neighbouring tooth and root. Give the flap a continuous edge with varied thickness. At f595 the margin should still read as one piece of wet tissue.",
+   "box": [
+    282,
+    447,
+    960,
+    1080
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 805,
+   "what": "The right-hand root fragment on gauze retains the broad red-and-cream streaks and hard gloss seen during delivery. The pattern competes with the distinction between the outer root and its cut face. Reduce the broad specular streak and confine blood to irregular surface deposits. At f805 both fragment surfaces should be distinguishable without the caption.",
+   "box": [
+    492,
+    732,
+    847,
+    1190
+   ]
+  }
+ ],
+ "not_checked": [
+  "Audio was assessed by decoding both stereo files, measuring their signals and matching the recorded-cue ledger to picture. Direct listening and the terminal human phone approval remain open. The programme measured −13.9 LUFS and −2.1 dBTP. Its decoded signal correlated 0.99985 with the MP3. The supplied bed and loop measurements support continuous music. The recognition output contains punctuation only, consistent with the silent-caption edition.",
+  "Clinical review was limited to the packet. The 17 shot entries identify a target, one illustrated impacted mandibular third molar and one of two PMIDs. The captions describe the depicted actions in sequence, and the description scopes them to this case. The underlying paper text was unavailable for independent verification.",
+  "The pre-section views partly conceal the crown–root junction. The first full lateral view already has the bur engaged, limiting assessment of a seam before cutting. The canal and nerve are outside the depicted field.",
+  "The programme SHA-256 matches the current manifest and the anatomy, geometry and clinical receipts. The description credits direct DBCLS 4.0, the Abdi CT mandible and the modified 3D-COSI instruments. Independent rehashing of upstream meshes, recordings and publisher archive documents was outside the packet. The supplied licence and audio-source summaries have different file hashes from the archived inputs listed in the manifest. The omitted historical rights dossier concerns assets outside this edition."
+ ],
+ "area_composite": 7.5,
+ "stage": "movie",
+ "pass": false
+}

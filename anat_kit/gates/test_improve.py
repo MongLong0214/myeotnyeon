@@ -17,6 +17,16 @@ import improve_metrics
 
 
 class ImprovementTest(unittest.TestCase):
+    def test_astra_editions_of_one_film_do_not_count_as_two_episodes(self):
+        key='wrong-landmark'
+        registry={key:dict(id=key,description='Incorrect enamel landmark',sources=[],
+                           enforcement=dict(type='review',check='visual_review'))}
+        rows=[log.finding(tag,'astra',key,'blocking','f5',tag,source_episode='anat_wisdom') for tag in ('cut1','cut2')]
+        groups=improve.classify(rows,registry)
+        self.assertEqual(len(groups[key]),2)
+        improve.escalate(groups,registry)
+        self.assertNotIn('recurrence',registry[key])
+
     def setUp(self):
         temp = TemporaryDirectory()
         self.addCleanup(temp.cleanup)

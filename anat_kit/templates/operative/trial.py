@@ -67,6 +67,8 @@ def write_evidence(folder,case,rows,segments,manifest):
     credit_audio='\n'.join(f"{LIB['audio'][str(i)]['source']} — CC0 1.0" for i in
                           sorted({a[0] for r in rows for a in LIB['steps'][r['step']]['sfx']}))
     credit_audio+='\nContinuous Earshot D-minor score, original surgery v3 stem.\n'
+    if any(Path(filename).name=='FJ3269.obj' for filename in manifest):
+        credits+='The extraction socket uses the direct left maxilla FJ3269 with a tooth-shaped cavity and an authored fresh-blood surface.\n'
     (folder/'SOURCES_AUDIO.md').write_text(credit_audio)
     shutil.copyfile(WISDOM/'LICENCE_AUDIT.md',folder/'LICENCE_AUDIT.md')
     text='\n'.join(f"PMID {pid}. {src['claim']} {src['url']}" for pid,src in sources.items())
@@ -78,7 +80,7 @@ def write_evidence(folder,case,rows,segments,manifest):
                     '\n'.join(src['url'] for src in sources.values())+'\n'+credits+credit_audio)
     save(folder/'assets.json',dict(inputs=manifest,attribution=credits,anatomy_source='DBCLS release 4.0 OBJ',
                                   instruments='original',scene_import='named materials and world only'))
-    save(folder/'episode.json',dict(id=case,title=topic['title'],fps=FPS,scope=topic['scope'],steps=rows,
+    save(folder/'episode.json',dict(id=case,title=topic['title'],fps=FPS,scope=topic['scope'],steps=rows,timeline=segments,
              layout=dict(band_y=0,band_h=1920),duration=sum(end-start for _,start,end,*_ in segments)/FPS))
 
 
@@ -139,8 +141,8 @@ def run(root,case,stop_after_render=False,cache=None,retest=False):
     report['author_sha256']=digest(folder/'author.json')
     rows=authored['steps']
     rows_by_stage=rows
-    segments=timeline(case,rows)
-    manifest=assets(case)
+    segments=timeline(case,rows,retest)
+    manifest=assets(case,retest)
     from evidence_packet import preflight_recipe
     preflight_recipe(folder,case,rows,manifest)
     write_evidence(folder,case,rows,segments,manifest)

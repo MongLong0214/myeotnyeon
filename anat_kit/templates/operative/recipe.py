@@ -62,24 +62,29 @@ def resolve(case, authored):
     return default, repairs
 
 
-def timeline(case, rows):
+def timeline(case, rows, retest=False):
     topic = LIB['cases'][case]
     # The uninterrupted 60-frame cold open straddles the playback boundary.
     hook = topic['hook_shot']
-    segments = [(hook, 24, 60, topic['hook'], None)]
+    edit=topic['retest_edit'] if retest else {}
+    title=edit.get('hook',topic['hook'])
+    segments = [(hook, 24, 60, title, None)]
     for i,row in enumerate(rows,1):
         spec = LIB['steps'][row['step']]
-        segments.append((row['step'], 0, spec['frames'], row['caption'], (i,len(rows),spec['stage'])))
-    segments.append((hook,0,24,topic['hook'],None))
+        stage=edit.get('first_stage',spec['stage']) if i==1 else spec['stage']
+        segments.append((row['step'], 0, spec['frames'], row['caption'], (i,len(rows),stage)))
+    segments.append((hook,0,24,title,None))
     return segments
 
 
-def assets(case):
+def assets(case,retest=False):
     uses = {str(cue[0]) for name in LIB['cases'][case]['steps'] for cue in LIB['steps'][name]['sfx']}
     expected = {SCENE: LIB['archive'][str(SCENE.relative_to(WISDOM))], MUSIC: LIB['music_sha256']}
     expected.update({WISDOM/name: LIB['archive'][name] for name in ['LICENCE_AUDIT.md','sfx_real/SOURCES_AUDIO.md']})
     expected.update({FONTS/name: sha for name,sha in LIB['fonts'].items()})
     expected.update({DB/'obj/isa_BP3D_4.0_obj_99'/(name+'.obj'): sha for name,sha in LIB['dbcls'].items() if name not in ('FJ3269','FJ3375')})
+    if retest and LIB['cases'][case]['retest_defaults'].get('socket_payoff',{}).get('socket_lining'):
+        expected[DB/'obj/isa_BP3D_4.0_obj_99/FJ3269.obj']=LIB['dbcls']['FJ3269']
     expected.update({WORK/name: sha for name,sha in LIB['source_files'].items()})
     expected.update({RECORDINGS/(i+'.mp3'): LIB['audio'][i]['sha256'] for i in uses})
     for path, expected_sha in expected.items():

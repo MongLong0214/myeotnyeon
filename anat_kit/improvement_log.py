@@ -123,6 +123,11 @@ def capture_run(folder, tag):
         if not isinstance(data, dict):
             continue
         base = dict(episode=folder.name, ref=str(path), folder=str(folder), edition=tag)
+        if name=="review_astra" and tag=="surgery":
+            episode=folder/'episode.json'
+            if (episode.is_file() and read(episode).get('id')=='wisdom_operative') or (
+                    Path(data.get('_mp4','')).parent.name=='anat_wisdom'):
+                base['source_episode']='anat_wisdom'
         if movie.is_file():
             base["media"] = str(movie)
         if name == "defects_meta" and data.get("errors"):
