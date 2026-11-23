@@ -22,8 +22,6 @@ def catalog(movie):
     editions={'rootcanal_final.mp4':'final','rootcanal_draft1.mp4':'draft',
               'rootcanal_draft2.mp4':'draft2','rootcanal_draft3.mp4':'draft3'}
     edition=editions.get(movie.name)
-    if edition is None:
-        raise ValueError('No registered scene and contact report for '+movie.name)
     production=ep/'production'
     revised=edition in ('draft2','draft3')
     scene=(production/('rootcanal_'+edition+'.blend')) if revised else ep/'rootcanal.blend'
