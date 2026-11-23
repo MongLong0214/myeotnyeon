@@ -498,6 +498,9 @@ def build(root,edition,cortical_window=False,finish_surfaces=False,section_detai
     if secured_knot:
         settings['suture']={'secured_knot':dict(start=80,crop=[.16,.12,.76])}
     tracks={}
+    preflight_frames={}
+    for name,start,end,*_ in segments:
+        preflight_frames.setdefault(name,set()).add((start+end)//2)
     for shot,start,end,caption,stage in segments:
         count=specs[shot]['frames']
         path,_=shots.load(shot,count,'audit',[])
@@ -521,7 +524,8 @@ def build(root,edition,cortical_window=False,finish_surfaces=False,section_detai
         errors.extend([dict(shot=shot,frame=r['original'],bur_clearance_mm=r['bur_gap_mm'])
                        for r in rows[start:end] if r.get('bur_gap_mm',0)>.2])
         f=(start+end)//2
-        shots.load(shot,count,'render',[f])
+        if shot in preflight_frames:
+            shots.load(shot,count,'render',sorted(preflight_frames.pop(shot)))
         still='secured_knot' if secured_knot and shot=='suture' and start==80 else shot
         if visible_pull and shot=='suture' and start in (36,42):
             still='suture_traction'
