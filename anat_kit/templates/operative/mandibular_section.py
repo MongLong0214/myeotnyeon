@@ -38,6 +38,32 @@ def centre_at(stations, y):
     return PchipInterpolator(yy,stations[:,1:])(np.clip(y,yy[0],yy[-1]))
 
 
+def smooth_section_outline(vertices, faces, canal):
+    # Keep the matched canal untouched. Elsewhere smooth only within the
+    # subvoxel uncertainty of the 0.28 mm displayed section.
+    from scipy.sparse import coo_matrix
+    edges = np.concatenate((faces[:, :2], faces[:, 1:], faces[:, ::2]))
+    edges = np.unique(np.sort(edges,axis=1),axis=0)
+    a,b = edges.T
+    adjacency = coo_matrix((np.ones(2*len(a)),(np.r_[a,b],np.r_[b,a])),
+                           shape=(len(vertices),len(vertices))).tocsr()
+    degree = adjacency.sum(axis=1).A
+    source = vertices.copy()
+    axis = centre_at(canal,source[:,1])
+    radial = np.linalg.norm(source[:,[0,2]]-axis,axis=1)
+    weight = np.clip((radial-2.2)/1.2,0.,1.)[:,None]
+    cut = abs(source[:,0]-axis[:,0]-.16)<.018
+    for _ in range(9):
+        proposed = vertices+.58*(adjacency@vertices/degree-vertices)
+        proposed[cut,0] = centre_at(canal,proposed[cut,1])[:,0]+.16
+        delta = proposed-source
+        vertices = source+delta*np.minimum(1.,.19/np.maximum(np.linalg.norm(delta,axis=1)[:,None],1e-9))*weight
+    displacement = np.linalg.norm(vertices-source,axis=1)
+    if displacement.max()>.19001 or displacement[radial<=2.2].max(initial=0)>.00001:
+        raise ValueError('Section smoothing changed a protected landmark')
+    return vertices,displacement.max()
+
+
 def rebuild(directory, output):
     import nibabel as nib
     from skimage.measure import marching_cubes
@@ -88,10 +114,11 @@ def rebuild(directory, output):
     tri = v[f]-v.mean(0)
     if np.einsum('ij,ij->',tri[:,0],np.cross(tri[:,1],tri[:,2]))<0:
         f = f[:,::-1]
+    v,max_smoothing = smooth_section_outline(v,f,native)
     signal = ndi.map_coordinates(gray.astype('f4'),((v-low)/step).T,order=1,mode='nearest')
     inner = abs(centre_at(native,v[:,1])[:,0]+.16-v[:,0])<.28
     np.savez_compressed(output,vertices=v.astype('f4'),faces=f.astype('i4'),signal=signal,
-                        section=inner.astype('i1'),jacobian_range=np.array([det.min(),det.max()]))
+                        section=inner.astype('i1'),max_outline_adjustment_mm=max_smoothing,jacobian_range=np.array([det.min(),det.max()]))
 
 
 def prepared(root):

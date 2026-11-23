@@ -372,7 +372,12 @@ def main():
             entry = 1-ease(u/.15)
             withdraw = ease((u-.91)/.09)
             q = camera.rotation_quaternion
-            direction = q @ Vector((sign*.74,.58,.38)).normalized()
+            rake = 0.
+            if locking and sign<0:
+                # Swing the handle laterally about its fixed bite while the
+                # first throw seats. The jaws continue gripping the same silk.
+                rake = ease((u-.20)/.09)*(1-ease((u-.435)/.10))
+            direction = q @ Vector((sign*(.74+.73*rake),.58-.37*rake,.38-.13*rake)).normalized()
             pos = roots[-1]
             clamp.location = pos+direction*(.019*entry+.013*withdraw)
             jaw_axis = direction.cross((camera.location-pos).normalized()).normalized()

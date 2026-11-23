@@ -319,6 +319,8 @@ class ArchiveShots:
             identity.extend((digest(script),digest(HERE/'wound_fold.py'),digest(HERE/'wound_film.py')))
         if self.clinical_detail and self.visible_pull and shot=='suture' and not base:
             identity.append('continuous-needle-bites')
+            if self.swaged_needle and not self.clinical_finish:
+                identity.append('seven-frame-needle-regrasp')
         if self.clinical_detail and shot in CHANNEL_SHOTS:
             identity.append(digest(HERE/'dentin_texture.py'))
         if self.clinical_detail and shot=='suction':
@@ -405,6 +407,8 @@ class ArchiveShots:
                     spec.update(count=count,section_asset=str(section_asset),section_sha256=digest(section_asset))
                 if shot=='locking_stitch':
                     spec['locking_throw']=True
+                if self.clinical_finish and shot in ('suture','locking_stitch'):
+                    spec['unhurried_regrasp']=True
                 if script.name in ('socket_irrigation.py','needle_withdrawal.py'):
                     spec['scene_base']=scene_base
                 if self.matched_surfaces and shot in CHANNEL_SHOTS:
