@@ -1,0 +1,183 @@
+"""Show the operative molar and nerve in a cut section with clinical CT attenuation."""
+import hashlib
+import json
+import math
+import sys
+from pathlib import Path
+
+import bpy
+import numpy as np
+from mathutils import Vector
+from bpy_extras.object_utils import world_to_camera_view
+
+HERE = Path(__file__).resolve().parent
+EXCLUDED = ['Mandible','RimOut','RimRam','M2Septum','GumLayer','CanalPlug']
+
+
+def material(name,rgb,roughness,coat):
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    shader = m.node_tree.nodes['Principled BSDF']
+    for prop,value in [('Base Color',(*rgb,1)),('Roughness',roughness),('Coat Weight',coat)]:
+        shader.inputs[prop].default_value = value
+    return m,shader
+
+
+def field_color(material,shader,name,palette):
+    tree = material.node_tree
+    src = tree.nodes.new('ShaderNodeAttribute')
+    src.attribute_name = name
+    ramp = tree.nodes.new('ShaderNodeValToRGB')
+    ramp.color_ramp.interpolation = 'EASE'
+    for stop,rgb in palette:
+        stops = ramp.color_ramp.elements
+        entry = stops[0] if stop==0 else stops[-1] if stop==1 else stops.new(stop)
+        entry.color = (*rgb,1)
+    tree.links.new(src.outputs['Fac'],ramp.inputs[0])
+    tree.links.new(ramp.outputs[0],shader.inputs['Base Color'])
+    return src,ramp
+
+
+def new_field(mesh,name,values):
+    field = mesh.attributes.new(name,'FLOAT','POINT')
+    field.data.foreach_set('value',np.ascontiguousarray(values,dtype='f4'))
+
+
+def native_actors(scene,archive):
+    graph = bpy.context.evaluated_depsgraph_get()
+    enamel,shader = material('Enamel to cervical cementum',(.51,.46,.32),.32,.19)
+    field_color(enamel,shader,'Distance from cervical margin',
+               [(0,(.33,.22,.116)),(.42,(.45,.334,.20)),(.61,(.54,.48,.352)),(1,(.71,.70,.63))])
+    neural,shader = material('Inferior alveolar nerve',(.57,.292,.054),.45,.12)
+    shader.inputs['Subsurface Weight'].default_value = .08
+    shader.inputs['Subsurface Scale'].default_value = .00028
+    for name in ('ThirdMolar','Lower second molar tooth.l','Lower first molar tooth.l','Nerve2'):
+        src = archive.objects[name].evaluated_get(graph)
+        m = bpy.data.meshes.new_from_object(src,preserve_all_data_layers=True,depsgraph=graph)
+        ob = bpy.data.objects.new('Section · '+name,m)
+        scene.collection.objects.link(ob)
+        ob.matrix_world = src.matrix_world.copy()
+        data = np.empty(3*len(m.vertices),dtype='f4')
+        m.vertices.foreach_get('co',data)
+        mx = np.asarray(src.matrix_world)
+        world = 1000*(data.reshape(-1,3)@mx[:3,:3].T+mx[:3,3])
+        m.materials.clear()
+        if name=='Nerve2':
+            m.materials.append(neural)
+            nerve,vertices = ob,world
+        else:
+            if name=='ThirdMolar':
+                cervical = (-36.-world[:,1])/4+.5
+            else:
+                cervical = (world[:,2]-(1531.5 if 'second' in name else 1526.))/3+.5
+            new_field(m,'Distance from cervical margin',np.clip(cervical,0,1))
+            m.materials.append(enamel)
+        for face in m.polygons:
+            face.material_index = 0
+            face.use_smooth = True
+    return nerve,vertices
+
+
+def bone_section(scene,section):
+    m = bpy.data.meshes.new('Registered DentVoxel mandibular section')
+    m.from_pydata((section['vertices']*.001).tolist(),[],section['faces'].tolist())
+    m.update()
+    scene.collection.objects.link(bpy.data.objects.new(m.name,m))
+    shell,shader = material('Cortical and trabecular bone',(.44,.35,.24),.59,.035)
+    new_field(m,'CBCT attenuation',np.clip((section['signal']-300)/1700,0,1))
+    new_field(m,'Section surface',section['section'])
+    sig,ramp = field_color(shell,shader,'CBCT attenuation',[(0,(.10,.040,.029)),(.34,(.22,.125,.08)),
+            (.57,(.38,.23,.128)),(.78,(.48,.365,.22)),(1,(.59,.50,.352))])
+    tree = shell.node_tree
+    cut = tree.nodes.new('ShaderNodeAttribute')
+    cut.attribute_name = 'Section surface'
+    mix = tree.nodes.new('ShaderNodeMixRGB')
+    mix.inputs[1].default_value = (.49,.40,.29,1)
+    tree.links.new(cut.outputs['Fac'],mix.inputs[0])
+    tree.links.new(ramp.outputs[0],mix.inputs[2])
+    tree.links.new(mix.outputs[0],shader.inputs['Base Color'])
+    bump = tree.nodes.new('ShaderNodeBump')
+    bump.inputs['Distance'].default_value = .00012
+    bump.inputs['Strength'].default_value = .36
+    tree.links.new(sig.outputs['Fac'],bump.inputs['Height'])
+    tree.links.new(bump.outputs[0],shader.inputs['Normal'])
+    m.materials.append(shell)
+    for face in m.polygons:
+        face.use_smooth = True
+
+
+def main():
+    cfg = json.loads(Path(sys.argv[sys.argv.index('--')+1]).read_text())
+    output = Path(cfg['out'])
+    archive = bpy.context.scene
+    archive.frame_set(471)
+    section = np.load(cfg['section_asset'],allow_pickle=False)
+    fit = json.loads((HERE/'evidence/mandibular_section_fit.json').read_text())
+    scene = bpy.data.scenes.new('Operative molar and inferior alveolar nerve')
+    nerve,vertices = native_actors(scene,archive)
+    fingerprint = hashlib.sha256(vertices.astype('<f4').tobytes()).hexdigest()
+    if fingerprint!=fit['nerve_vertex_sha256']:
+        raise ValueError('The section does not contain the fitted operative nerve')
+    bone_section(scene,section)
+    world = bpy.data.worlds.new('Section field')
+    world.use_nodes = True
+    world.node_tree.nodes['Background'].inputs[0].default_value = (.066,.043,.047,1)
+    world.node_tree.nodes['Background'].inputs[1].default_value = .31
+    scene.world = world
+    focus = Vector((.030,-.0358,1.5254))
+    for name,pos,watts,size,color in [
+            ('Operatory softbox',(.092,-.117,1.606),.53,.05,(1,.88,.76)),
+            ('Lateral fill',(.09,.04,1.55),.19,.06,(.77,.87,1)),
+            ('Distal rim',(-.03,-.029,1.57),.48,.035,(1,.85,.69))]:
+        lamp = bpy.data.lights.new(name,'AREA')
+        lamp.energy,lamp.size,lamp.color = watts,size,color
+        light = bpy.data.objects.new(name,lamp)
+        scene.collection.objects.link(light)
+        light.location = pos
+        light.rotation_euler = (focus-light.location).to_track_quat('-Z','Y').to_euler()
+    cam = bpy.data.objects.new('Lateral view of the operative tooth',bpy.data.cameras.new('Section lens'))
+    scene.collection.objects.link(cam)
+    scene.camera = cam
+    cam.data.type,cam.data.clip_start = 'ORTHO',.0001
+    bpy.context.window.scene = scene
+    scene.render.engine = 'CYCLES'
+    scene.cycles.samples,scene.cycles.use_denoising = cfg.get('samples',12),True
+    w,h = cfg.get('size',[360,640])
+    scene.render.resolution_x,scene.render.resolution_y,scene.render.resolution_percentage = w,h,100
+    scene.render.image_settings.file_format = 'PNG'
+    scene.view_settings.exposure = -.72
+    station = min(fit['native_canal_stations_mm'],key=lambda p:abs(p[0]+35.))
+    centre = Vector((station[1],station[0],station[2]))*.001
+    rows = []
+    for f in cfg['frames']:
+        u = f/(cfg['count']-1)
+        direction = Vector((1,.10+.07*u,.10+.065*u)).normalized()
+        cam.location = focus+direction*.12
+        cam.rotation_euler = (-direction).to_track_quat('-Z','Y').to_euler()
+        cam.data.ortho_scale = .057-.002*u
+        bpy.context.view_layer.update()
+        if cfg['mode']=='render':
+            scene.render.filepath = str(output/f'working-{f}.png')
+            bpy.ops.render.render(write_still=True,scene=scene.name)
+            Path(scene.render.filepath).replace(output/f'{f:04}.png')
+            continue
+        uv = world_to_camera_view(scene,cam,centre)
+        graph = bpy.context.evaluated_depsgraph_get()
+        # Probe a disc around the dot on the final surface, in low-res pixels.
+        for x,y in ((0,0),(2,0),(-2,0),(0,2),(0,-2)):
+            shift = cam.matrix_world.to_quaternion()@Vector((x,y,0))*cam.data.ortho_scale/640
+            hit,_,_,_,obj,_ = scene.ray_cast(graph,centre+direction*.12+shift,-direction,distance=.15)
+            if not hit or obj!=nerve:
+                raise ValueError(('Operative nerve is occluded at its leader',f,(x,y),obj))
+        marker = dict(label='아래이틀신경',side='right',x=uv.x*540,y=(1-uv.y)*960)
+        rows.append(dict(f=f,original=471,can_reuse=False,depths=[],gaps=[],tissue_gap=None,leader=marker))
+    if cfg['mode']=='audit':
+        receipt = dict(native_nerve_sha256=fingerprint,source_frame=471,visible_native_nerve_poses=len(rows),
+                       section_asset_sha256=cfg['section_sha256'],jacobian_range=section['jacobian_range'].tolist(),
+                       clinical_source='DentVoxel v4 case 0008. Label 2 and raw CBCT attenuation, adapted to the operative anatomy.',
+                       dot_surface_probes_per_pose=5)
+        (output/'geometry.json').write_text(json.dumps(dict(frames=rows,excluded=EXCLUDED,nerve_section=receipt),ensure_ascii=False))
+
+
+if __name__=='__main__':
+    main()

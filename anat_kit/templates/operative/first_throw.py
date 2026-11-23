@@ -15,8 +15,6 @@ sys.path.insert(0,str(HERE))
 import suture_thread
 from contact import MeshCache, measure, use_render_modifiers
 
-TIE = 46
-COUNT = TIE+39
 UP = Vector((0,0,1))
 
 
@@ -249,6 +247,12 @@ def blade_adjustment(scene,clock,tails,scissors):
 
 def main():
     spec = json.loads(Path(sys.argv[sys.argv.index('--')+1]).read_text())
+    locking = spec.get('locking_throw',False)
+    tie_poses = 79 if locking else 46
+    path_for_arm = throw_path
+    if locking:
+        from locking_throw import reverse_throw
+        path_for_arm = reverse_throw
     output,objects,scene = Path(spec['out']),bpy.data.objects,bpy.context.scene
     original,bindings,indices = loaded_scene(spec)
     source = json.loads(Path(spec['audit']).read_text())['frames']
@@ -309,12 +313,12 @@ def main():
     offsets = blade_adjustment(scene,clocks[101],tails,scissors)
     cache,rows,samples = MeshCache(),[],[]
     for f in spec['frames']:
-        u = min(1,f/(TIE-1))
-        clock = clocks[72]+(clocks[80]-clocks[72])*u if f<TIE else clocks[80+f-TIE]
+        u = min(1,f/(tie_poses-1))
+        clock = clocks[72]+(clocks[80]-clocks[72])*u if f<tie_poses else clocks[80+f-tie_poses]
         at(scene,clock)
         for ob in [*overwritten,*(objects[n] for n in hidden)]:
             ob.hide_render = True
-        if f<TIE:
+        if f<tie_poses:
             k = ease((u-.42)/.58)
             camera.location = initial_view[0].lerp(final_view[0],k)
             camera.rotation_quaternion = initial_view[1].slerp(final_view[1],k)
@@ -342,7 +346,7 @@ def main():
         forward = UP.cross(across)
         native_knot = spline_points(knot,graph)
         centre = sum(native_knot[:-1],Vector())/(len(native_knot)-1)
-        focus = ease((u-.12)/.34)
+        focus = ease((u-.10)/.24) if locking else ease((u-.12)/.34)
         measured = dict(pose=f,source_frame=clock,arms=[])
         for j,(origin,tip,cut,base,clamp) in enumerate(zip(attachments,first,free,initial,clamps)):
             sign = (1,-1)[j]
@@ -351,7 +355,7 @@ def main():
             offcut = [p+offsets[j] for p in spline_points(scraps[j],graph)]
             if clock<=827.4:
                 offcut = [v+main_points[-1]-offcut[0] for v in offcut]
-            route,long,radius = throw_path(origin,normals[j],centre,across,forward,sign,u,main_points,offcut,lengths[j])
+            route,long,radius = path_for_arm(origin,normals[j],centre,across,forward,sign,u,main_points,offcut,lengths[j])
             planned = sample(route,distances(route)[-1],len(base[0]))
             roots = [p.lerp(q,focus) for p,q in zip(base[0],planned)]
             roots[0] = origin
@@ -377,11 +381,13 @@ def main():
             for side,jaw in zip((1,-1),jaws):
                 jaw.delta_location.x = side*.00031*(entry+withdraw)
             for child in clamp.children:
-                child.hide_render = f>=TIE
+                child.hide_render = f>=tie_poses
             xy = world_to_camera_view(scene,camera,origin)
+            grip_uv = world_to_camera_view(scene,camera,pos)
             measured['arms'].append(dict(bite_to_tail_mm=round(1000*(root_length+distances(free_points)[-1]),4),
                 bite_uv=[round(xy.x,4),round(xy.y,4)],cut_gap_mm=round(1000*(roots[-1]-free_points[0]).length,5),
-                loop_radius_mm=round(1000*radius,4),grip=pos))
+                grip_uv=[round(grip_uv.x,5),round(grip_uv.y,5)],
+                signed_grip_span_mm=round(1000*(pos-centre).dot(across),4),loop_radius_mm=round(1000*radius,4),grip=pos))
         between = [p+(attachments[0]-underground[0])*(1-k/(len(underground)-1))+
                    (attachments[1]-underground[-1])*k/(len(underground)-1) for k,p in enumerate(underground)]
         set_points(bridge,between)
@@ -408,7 +414,7 @@ def main():
             grip = data.pop('grip')
             if abs(data['bite_to_tail_mm']-1000*lengths[j])>.25:
                 raise ValueError(('Visible strand changes length',f,data['bite_to_tail_mm'],1000*lengths[j]))
-            if f==TIE+21:
+            if f==tie_poses+21:
                 blades = [o for o in scissors.children if o.name.startswith('Curved trimming blade')]
                 data['scissor_surface_gap_mm'] = [round(cache.get(o,graph,f).tree.find_nearest(grip*1000)[3],5)
                                                   for o in blades]
@@ -421,17 +427,17 @@ def main():
             data['jaw_surface_gap_mm'] = [round(v,5) for v in gap]
             if clock<=827.4 and data['cut_gap_mm']>.012:
                 raise ValueError(('Free strand breaks before the scissor bite',f,data))
-        rows.append(dict(f=f,original=spec['start']+(72 if f<TIE else 80+f-TIE),can_reuse=False,
+        rows.append(dict(f=f,original=spec['start']+(72 if f<tie_poses else 80+f-tie_poses),can_reuse=False,
                          depths=hits,gaps=[],tissue_gap=None,leader=None))
         samples.append(measured)
     if spec['mode']=='audit':
-        if len(rows)!=COUNT or min(v['cut_gap_mm'] for v in samples[-1]['arms'])<2:
+        if len(rows)!=tie_poses+39 or min(v['cut_gap_mm'] for v in samples[-1]['arms'])<2:
             raise ValueError('Missing tied poses or incomplete removal of the two offcuts')
         joined = [r for r in samples if r['source_frame']<=827.4]
         trim = dict(two_joined_ends_poses=len(joined),cut_source_frame=827.4,post_cut_poses=len(samples)-len(joined),
                     max_pre_cut_gap_mm=max(a['cut_gap_mm'] for r in joined for a in r['arms']),
                     last_offcut_gap_mm=[a['cut_gap_mm'] for a in samples[-1]['arms']],
-                    blade_surface_gaps_mm=[a['scissor_surface_gap_mm'] for a in samples[TIE+21]['arms']])
+                    blade_surface_gaps_mm=[a['scissor_surface_gap_mm'] for a in samples[tie_poses+21]['arms']])
         (output/'geometry.json').write_text(json.dumps(dict(frames=rows,excluded=hidden,pose_report=spec['audit'],suture_trim=trim,
                  first_throw=dict(trim_adjustment_mm=[round(v.length*1000,5) for v in offsets],source_arm_lengths_mm=[1000*v for v in lengths],cut_source_frame=827.4,samples=samples))))
 
