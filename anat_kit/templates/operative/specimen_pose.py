@@ -41,6 +41,13 @@ def seat_and_frame(spec):
     lower = objects['Retrieved inferior root segment'].parent
     # Measured against both actual cotton plies after the archived seating roll.
     # The lower forceps and its fragment share the same placement transform.
+    # The oblique tray view extends beyond the original 86 by 98 mm drape.
+    # Widen its plane in the gauze chart while keeping the real weave scale.
+    drape=objects['Operatory drape']
+    for point in drape.data.vertices:
+        point.co.x*=4
+        point.co.y*=4
+    drape.data.update()
     original_clock=scene.frame_current,scene.frame_subframe
     for holder,offset in ((upper,-.00221),(lower,.00027)):
         contact=objects.new('Cotton support under '+holder.name,None)
@@ -62,7 +69,7 @@ def seat_and_frame(spec):
         matrix = camera.matrix_world.copy()
         q = matrix.to_quaternion()
         turn = Quaternion(q@Vector((0,1,0)),math.radians(27))@Quaternion(q@Vector((1,0,0)),math.radians(27))
-        poses.append((clock,pivot+turn@(matrix.translation-pivot),turn@q,.92*camera.data.lens))
+        poses.append((clock,pivot+turn@(matrix.translation-pivot),turn@q,.98*camera.data.lens))
     camera.rotation_mode = 'QUATERNION'
     for clock,position,rotation,lens in poses:
         camera.location,camera.rotation_quaternion,camera.data.lens = position,rotation,lens
