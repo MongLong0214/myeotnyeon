@@ -62,6 +62,13 @@ def slots(obj):
     return indices
 
 
+if spec.get('clinical_finish'):
+    from occlusal_enamel import align_retrieved_roots,resolve_fissures
+    if spec['catalog_shot']=='specimen':
+        align_retrieved_roots()
+    for enamel in (skin,cusp):
+        resolve_fissures(enamel)
+
 origin = whole.matrix_world.translation
 all_points = rest_points(whole,whole.matrix_world)
 low, high = all_points.min(axis=0), all_points.max(axis=0)

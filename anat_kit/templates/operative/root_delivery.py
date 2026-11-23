@@ -136,6 +136,13 @@ def main():
     root = objects['Superior root segment' if first else 'Inferior root segment']
     camera = objects[spec['camera']]
     levels=frame_socket(scene,camera,root,clocks,last=not first,match_entry=spec.get('clinical_finish',False))
+    if spec.get('clinical_finish'):
+        sys.path.insert(0,str(Path(__file__).resolve().parent))
+        from delivery_handoff import exclude_detached_fluids, present_first_root, returning_elevator
+        exclude_detached_fluids(scene)
+        if first:
+            present_first_root(scene,camera,clocks)
+            returning_elevator(scene,camera,clocks)
     settle_blood(scene,objects['FLIP socket • 1'],levels)
     runpy.run_path(str(Path(__file__).with_name('wound_surface.py')),run_name='__main__')
     if spec['mode']=='audit':
@@ -166,6 +173,9 @@ def main():
                     floor_contacts.append([i,obj.name,round(depth,6),crossings])
                 if depth:
                     row['depths'].append([obj.name,floor.name,round(depth,6)])
+        if first and spec.get('clinical_finish'):
+            from delivery_handoff import check_return
+            result['returning_elevator'] = check_return(scene,camera,clocks,archive,result)
         samples = {}
         for i in range(len(clocks)):
             set_clock(scene,clocks[i])
