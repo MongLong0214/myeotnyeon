@@ -17,44 +17,70 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from wound_film import fit_film
 
 
+def continuous_floor(bed, points):
+    count = 128
+    edge = [points[2*count+i].co.copy() for i in range(count)]
+    centre = sum((points[i].co for i in range(count)),Vector())/count
+    centre.z -= .00022
+    def surface(i,r):
+        rim = edge[i]
+        v = centre.lerp(rim,r)
+        theta = i*math.tau/count
+        v.z = centre.z+(rim.z-centre.z)*r**1.85
+        v.z += .000095*math.sin(3*theta+.8)*r*r*(1-r)
+        return v
+    # Fit the two underlying rings to the underside of the lining. The third
+    # ring remains the actual bony boundary all the way around the socket.
+    backing = bed.shape_key_add(name='Support under the recessed alveolar lining',from_mix=False)
+    for ring in (0,1):
+        for i in range(count):
+            j = ring*count+i
+            r = (points[j].co.xy-centre.xy).length/(edge[i].xy-centre.xy).length
+            backing.data[j].co.z += surface(i,r).z-.00014-points[j].co.z
+    backing.value = 1.
+    vertices = [centre]
+    faces = []
+    for row in range(1,19):
+        for i in range(count):
+            r = row/18
+            v = surface(i,r)
+            v.z += .000025*r**5
+            vertices.append(v)
+            a = 1+(row-1)*count+i
+            b = 1+(row-1)*count+(i+1)%count
+            faces.append((0,a,b) if row==1 else (a-count,a,b,b-count))
+    return vertices,faces
+
+
 def socket_floor(bed, conform=False):
     # Meet the actual undulating wall between its second and third rings.
     points = bed.data.shape_keys.key_blocks['Continuous buccal wall under elevator purchase'].data
-    edge = []
-    for i in range(0, 128, 2):
-        angle = i * math.tau / 128
-        fraction = .32 + .18*math.sin(3*angle+.5) + .12*math.cos(2*angle) + .08*math.sin(7*angle)
-        edge.append(points[128+i].co.lerp(points[256+i].co, fraction)*1000)
-    centre = sum(edge, Vector()) / len(edge)
-    coords = [Vector((p.x, p.y)) for p in edge]
-    heights = [p.z-.14 for p in edge]
-    rng = random.Random(308)
-    for _ in range(520):
-        x, y = rng.uniform(-1, 1), rng.uniform(-1, 1)
-        radius = math.hypot(x, y)
-        if radius >= .99:
-            continue
-        index = (math.atan2(y, x) % math.tau) * len(edge) / math.tau
-        rim = edge[int(index)].lerp(edge[(int(index)+1) % len(edge)], index % 1)
-        p = centre.lerp(rim, radius)
-        height = centre.z-1 + .25*math.sin(3*p.x+1.7*p.y) + .1*math.cos(5.9*p.y-1.5*p.x)
-        heights.append(height + (rim.z-.12-height)*radius**3)
-        coords.append(Vector((p.x, p.y)))
-    boundary = [(i, (i+1) % len(edge)) for i in range(len(edge))]
-    xy, _, faces, indices, *_ = geometry.delaunay_2d_cdt(coords, boundary, [list(range(len(edge)))], 2, .00001)
-    vertices = [(p.x/1000, p.y/1000, heights[ids[0]]/1000) for p, ids in zip(xy, indices)]
     if conform:
-        # The simulated liquid and the lining share this actual bony bed.
-        # Fit the lining across the inner rings and bridge the centre opening
-        # at the height of its native circumference.
-        support=bed.evaluated_get(bpy.context.evaluated_depsgraph_get())
-        centre_z=sum(v.co.z for v in points[:128])/128
-        fitted=[]
-        for x,y,z in vertices:
-            hit,at,_,_=support.ray_cast(Vector((x,y,.080)),Vector((0,0,-1)))
-            lining=.000055+.000019*math.sin(1210*x+870*y)*math.cos(1110*y)
-            fitted.append((x,y,(at.z if hit else centre_z)+lining))
-        vertices=fitted
+        vertices,faces = continuous_floor(bed,points)
+    else:
+        edge = []
+        for i in range(0, 128, 2):
+            angle = i * math.tau / 128
+            fraction = .32 + .18*math.sin(3*angle+.5) + .12*math.cos(2*angle) + .08*math.sin(7*angle)
+            edge.append(points[128+i].co.lerp(points[256+i].co, fraction)*1000)
+        centre = sum(edge, Vector()) / len(edge)
+        coords = [Vector((p.x, p.y)) for p in edge]
+        heights = [p.z-.14 for p in edge]
+        rng = random.Random(308)
+        for _ in range(520):
+            x, y = rng.uniform(-1, 1), rng.uniform(-1, 1)
+            radius = math.hypot(x, y)
+            if radius >= .99:
+                continue
+            index = (math.atan2(y, x) % math.tau) * len(edge) / math.tau
+            rim = edge[int(index)].lerp(edge[(int(index)+1) % len(edge)], index % 1)
+            p = centre.lerp(rim, radius)
+            height = centre.z-1 + .25*math.sin(3*p.x+1.7*p.y) + .1*math.cos(5.9*p.y-1.5*p.x)
+            heights.append(height + (rim.z-.12-height)*radius**3)
+            coords.append(Vector((p.x, p.y)))
+        boundary = [(i, (i+1) % len(edge)) for i in range(len(edge))]
+        xy, _, faces, indices, *_ = geometry.delaunay_2d_cdt(coords, boundary, [list(range(len(edge)))], 2, .00001)
+        vertices = [(p.x/1000, p.y/1000, heights[ids[0]]/1000) for p, ids in zip(xy, indices)]
     mesh = bpy.data.meshes.new('Irregular posterior socket floor')
     mesh.from_pydata(vertices, [], faces)
     mesh.update()
@@ -134,11 +160,13 @@ def light_rinse(bed, liquid):
     jet = node('ShaderNodeMapRange')
     link(height.outputs['Z'], jet.inputs['Value'])
     jet.inputs['From Min'].default_value, jet.inputs['From Max'].default_value = -.38, -.10
-    jet.inputs['To Max'].default_value = .085
+    jet.inputs['To Max'].default_value = .048 if spec.get('clinical_finish') else .085
     wet = node('ShaderNodeBsdfPrincipled')
     for key, value in {'Base Color':(.68,.81,.86,1), 'Roughness':.055, 'Metallic':.15,
                        'Transmission Weight':.44, 'IOR':1.333}.items():
         wet.inputs[key].default_value = value
+    if spec.get('clinical_finish'):
+        wet.inputs['Roughness'].default_value=.16
     catch = node('ShaderNodeMixShader')
     link(jet.outputs['Result'], catch.inputs[0])
     link(original, catch.inputs[1])

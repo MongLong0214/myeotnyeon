@@ -57,12 +57,12 @@ def light_liquid(liquid, camera):
     fresnel = node('ShaderNodeFresnel')
     fresnel.inputs['IOR'].default_value = 1.333
     gain = node('ShaderNodeMapRange')
-    gain.inputs['To Min'].default_value = .14
-    gain.inputs['To Max'].default_value = .83
+    gain.inputs['To Min'].default_value = .065
+    gain.inputs['To Max'].default_value = .47
     link(fresnel.outputs[0], gain.inputs[0])
     glossy = node('ShaderNodeBsdfGlossy')
     glossy.inputs['Color'].default_value = (.92, .966, 1, 1)
-    glossy.inputs['Roughness'].default_value = .055
+    glossy.inputs['Roughness'].default_value = .135
     mix = node('ShaderNodeMixShader')
     link(gain.outputs[0], mix.inputs[0])
     link(original, mix.inputs[1])
@@ -73,8 +73,8 @@ def light_liquid(liquid, camera):
     view = (camera.matrix_world.translation-focus).normalized()
     reflected = Vector((-view.x, -view.y, abs(view.z))).normalized()
     lamp = bpy.data.lights.new('Rinse reflected operating strip', 'AREA')
-    lamp.shape, lamp.energy = 'RECTANGLE', .14
-    lamp.size, lamp.size_y, lamp.diffuse_factor = .0023, .018, .05
+    lamp.shape, lamp.energy = 'RECTANGLE', .095
+    lamp.size, lamp.size_y, lamp.diffuse_factor = .0075, .025, .05
     light = bpy.data.objects.new(lamp.name, lamp)
     bpy.context.scene.collection.objects.link(light)
     light.location = focus + reflected * .030

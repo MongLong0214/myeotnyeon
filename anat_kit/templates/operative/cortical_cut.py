@@ -46,16 +46,19 @@ def install(cap,materials):
     # surface stays attached and the native bur path at its mesial end stays fixed.
     size=30*46
     upper,bottom=rest[:size],rest[size:,2]
-    u=np.clip((upper[:,1]+.0349)/.0022,0,1)
-    width=np.clip((upper[:,0]-.0312)/.0077,0,1)
-    drop=np.minimum(.00215,np.maximum(0,upper[:,2]-bottom)*.58)*u*u*(3-2*u)*np.sin(np.pi*width)**.75
+    u=np.clip((upper[:,1]+.0358)/.0018,0,1)
+    thickness=upper[:,2]-bottom
+    # The distal end beside the enamel grades into the substrate as a
+    # submillimetre rim. The unworked mesial bur-bearing shelf is preserved.
+    lip=.00062+.00013*np.sin(upper[:,0]*1350)
+    drop=np.maximum(0,thickness-lip)*u*u*(3-2*u)
     for key in keys.key_blocks:
         coords=np.empty(len(rest)*3,'f4')
         key.data.foreach_get('co',coords)
         top=coords.reshape(-1,3)[:size,2]
         top[:]=np.minimum(top,np.maximum(bottom+.00010,top-drop))
         key.data.foreach_set('co',coords)
-    height = np.array([p.co.z for p in cap.data.shape_keys.reference_key.data[:30*46]]).reshape(46,30)
+    height = upper[:,2].reshape(46,30)
     rgba = np.ones((46,30,4),'f4')
     rgba[:,:,0] = mandibular_patch(height.shape)
     rgba[:,:,1] = (height-.020)/.025
@@ -92,14 +95,14 @@ def install(cap,materials):
         depth=calc('SUBTRACT',rest,xyz.outputs['Z'])
         expose=node('ShaderNodeMapRange')
         expose.interpolation_type='SMOOTHERSTEP'
-        expose.inputs['From Min'].default_value=.00020
-        expose.inputs['From Max'].default_value=.00118
+        expose.inputs['From Min'].default_value=.00016
+        expose.inputs['From Max'].default_value=.00086
         link(depth,expose.inputs[0])
         tone=node('ShaderNodeValToRGB')
         elements=tone.color_ramp.elements
-        elements[0].color=(.27,.095,.047,1)
-        elements[1].color=(.75,.55,.36,1)
-        elements.new(.43).color=(.42,.22,.13,1)
+        elements[0].color=(.27,.14,.080,1)
+        elements[1].color=(.80,.65,.46,1)
+        elements.new(.43).color=(.55,.36,.22,1)
         link(channels.outputs['Red'],tone.inputs[0])
         shell=node('ShaderNodeMixRGB')
         shell.inputs[0].default_value=.78
@@ -112,13 +115,30 @@ def install(cap,materials):
         blend=node('ShaderNodeMixRGB')
         link(compact.outputs[0],blend.inputs[1])
         link(expose.outputs[0],blend.inputs[0])
-        link(tone.outputs[0],blend.inputs[2])
+        # Model subvoxel marrow spaces within the CT density field. Denser
+        # columns retain more mineral and the intact cortical shell stays smooth.
+        cavities=node('ShaderNodeTexVoronoi')
+        cavities.inputs['Scale'].default_value=1550
+        link(coord.outputs['Object'],cavities.inputs['Vector'])
+        pore=node('ShaderNodeMapRange')
+        pore.interpolation_type='SMOOTHERSTEP'
+        pore.inputs['From Min'].default_value=.18
+        pore.inputs['From Max'].default_value=.52
+        pore.inputs['To Min'].default_value=1.
+        pore.inputs['To Max'].default_value=0.
+        link(cavities.outputs['Distance'],pore.inputs[0])
+        void=calc('MULTIPLY',pore.outputs[0],calc('SUBTRACT',1.,calc('MULTIPLY',channels.outputs['Red'],.78)))
+        cancellous=node('ShaderNodeMixRGB')
+        link(void,cancellous.inputs[0])
+        link(tone.outputs[0],cancellous.inputs[1])
+        cancellous.inputs[2].default_value=(.115,.041,.022,1)
+        link(cancellous.outputs[0],blend.inputs[2])
         link(blend.outputs[0],mineral.inputs['Base Color'])
         bump=node('ShaderNodeBump')
-        bump.inputs['Distance'].default_value=.00024
+        bump.inputs['Distance'].default_value=.00032
         link(mineral.inputs['Normal'].links[0].from_socket,bump.inputs['Normal'])
         link(calc('MULTIPLY',expose.outputs[0],.61),bump.inputs['Strength'])
-        link(channels.outputs['Red'],bump.inputs['Height'])
+        link(calc('SUBTRACT',channels.outputs['Red'],calc('MULTIPLY',void,.56)),bump.inputs['Height'])
         link(bump.outputs[0],mineral.inputs['Normal'])
     cap['cortical_donor_samples']=int(rgba.shape[0]*rgba.shape[1])
 
@@ -136,5 +156,5 @@ if __name__=='__main__':
         scan=json.loads((HERE/'library.json').read_text())['clinical_cbct']
         result['milled_cortex']=dict(source_sha256=scan['sha256'],donor='DentVoxel 0008 posterior mandible',
             size_mm=[7.7,15.5],sample_shape=[46,30],mandible_label=2,
-            labelled_samples=samples,render='Attenuation modulates the colour and relief of the exposed bone.')
+            labelled_samples=samples,render='Attenuation modulates mineral colour, relief and the fraction of modelled subvoxel marrow spaces.')
         path.write_text(json.dumps(result,ensure_ascii=False))
