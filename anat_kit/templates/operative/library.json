@@ -19,7 +19,20 @@
           "phase_lock": true
         },
         "margin_payoff": {
-          "compare_margin": true
+          "compare_margin": true,
+          "gingival_excision": true
+        },
+        "crown_hook": {
+          "gingival_excision": true
+        },
+        "inspect_margin": {
+          "gingival_excision": true
+        },
+        "incise": {
+          "gingival_excision": true
+        },
+        "expose_crown": {
+          "gingival_excision": true
         }
       }
     },

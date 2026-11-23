@@ -1,7 +1,7 @@
 """Summarize the evaluated geometry used by the cut for its independent reviewer."""
 from pathlib import Path
 
-from recipe import DB, LIB, RECORDINGS, WISDOM, digest, options, read, save
+from recipe import DB, HERE, LIB, RECORDINGS, WISDOM, digest, options, read, save
 
 
 def recording_licences(ids):
@@ -84,7 +84,6 @@ def edition_sources(folder,tag):
             rendered_exclusions=credits['excluded_geometry'],derivations=used,
             geometry_evidence='Per-pose visibility mask and evaluated hard surfaces in the geometry receipt.')
         if credits.get('ct_mandible'):
-            from recipe import HERE
             ct=LIB['ct_mandible']
             if credits['ct_mandible']!=ct or digest(HERE/ct['mesh'])!=ct['mesh_sha256']:
                 raise ValueError('CT provenance does not match the registered mesh')
@@ -106,7 +105,11 @@ def edition_sources(folder,tag):
             provenance['inherited_jaw_exclusions_by_shot']=exclusions
             provenance['ct_mandible']=dict(ct,visible_frames=len(inspected['frames']),geometry_sha256=digest(proof))
     sha=read(folder/'gates'/(tag+'_assembly.json'))['sha256']
-    save(folder/'gates'/(tag+'_facts.json'),dict(movie_sha256=sha,claims=claims))
+    sources=read(HERE/'evidence/clinical_sources.json')
+    save(folder/'gates'/(tag+'_facts.json'),dict(movie_sha256=sha,claims=claims,
+        source_passages={key:sources[key] for key in sorted({row['pmid'] for row in claims})}))
+    provenance['rights_documents']={'edition':{name:digest(folder/name) for name in ('LICENCE_AUDIT.md','SOURCES_AUDIO.md')},
+                                    'upstream':{name:LIB['archive'][name] for name in ('LICENCE_AUDIT.md','sfx_real/SOURCES_AUDIO.md')}}
     save(folder/'gates'/(tag+'_provenance.json'),dict(movie_sha256=sha,**provenance))
 
 
@@ -138,6 +141,12 @@ def contact_receipt(folder,tag):
                      maximum_forceps_tooth_gap_mm=max(jaws,default=None),
                      visible_enamel_leader_poses=sum(row['leader'] is not None for row in rows),
                      geometry_sha256=digest(path)))
+        if 'excised_tissue' in geometry:
+            if shot=='incise' and (rows[0]['visible_collar_sections']==0 or rows[-1]['visible_collar_sections'] or
+                                    rows[-1]['excision_progress']!=1 or rows[-1]['retrieval']!=1):
+                raise ValueError('The excision must retrieve the released collar')
+            shots[-1]['gingival_excision']=dict(tissue=geometry['excised_tissue'],cut_edge=geometry['remaining_edge'],
+                tools=geometry['grasping_tools'],first_and_last_visible_sections=[rows[i]['visible_collar_sections'] for i in (0,-1)])
         if 'proof' in assets:
             track=next((p.get('leader_track') for p in assets['proof'] if p['geometry']==str(path)),None)
             if track:
@@ -152,6 +161,13 @@ def contact_receipt(folder,tag):
                 overlay_removed=rinse['overlay_removed'],
                 first_and_last_surface_elevation_mm=[rinse['surface_elevation_mm'][i] for i in (0,-1)],
                 exposed_bed_and_fluid_poses=sum(bool(r['bed'] and r['liquid']) for r in rinse['visible_samples']))
+        visible_bur=[r['visible_bur_gap_mm'] for r in rows if 'visible_bur_gap_mm' in r]
+        if visible_bur:
+            shots[-1]['maximum_bur_gap_to_visible_cortex_mm']=max(visible_bur)
+        if 'wound_margin' in geometry:
+            shots[-1]['wound_margin']=geometry['wound_margin']
+        if 'suture_trim' in geometry:
+            shots[-1]['suture_trim']=geometry['suture_trim']
         if 'withdrawal' in geometry:
             shots[-1]['needle_withdrawal']=geometry['withdrawal']
         if any('socket_surfaces' in row for row in rows):

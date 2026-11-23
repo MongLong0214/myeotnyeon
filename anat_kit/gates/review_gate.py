@@ -342,6 +342,19 @@ def main():
                        'with available audio tools. Match recorded cues against the motion strips and '
                        'the cue frame ledger in audio_checks.json. Distinguish direct listening from '
                        'signal measurements. The terminal human phone check is a separate approval.')
+        if MODEL == ASTRA and not HISTORICAL:
+            manifest = Path(E)/'gates'/f'{TAG}_provenance.json'
+            if manifest.is_file():
+                documents = json.loads(manifest.read_text()).get('rights_documents', {})
+                if documents:
+                    from recipe import WISDOM, digest
+                    for name, sha in documents['upstream'].items():
+                        source = WISDOM/name
+                        if digest(source) != sha:
+                            raise ValueError('Source rights document changed: ' + name)
+                        destination = 'upstream_' + source.name
+                        shutil.copyfile(source, Path(MAT)/destination)
+                        prompt += '\nRead ' + destination + ' as the archived source. The edition-specific rights and exclusions are in provenance_checks.json.'
         for name in ('LICENCE_AUDIT.md', 'SOURCES_AUDIO.md'):
             src = Path(E) / name
             if src.is_file():
