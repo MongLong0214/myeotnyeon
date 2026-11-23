@@ -11,6 +11,16 @@ from quality import verified_reference
 
 
 class OperativeRegression(unittest.TestCase):
+    def test_cusp_label_stays_in_its_lane_as_the_camera_moves(self):
+        from PIL import Image
+        from compose import STYLE
+        for x in (126, 115, 111):
+            layer=Image.new('RGBA',(540,960))
+            STYLE.callout(layer,dict(label='치관',side='left',x=x,y=360,fixed_side=True))
+            box=layer.getbbox()
+            self.assertLess(box[0],32)
+            self.assertLessEqual(box[2],x+7)
+
     def test_interrupted_geometry_does_not_replace_a_completed_audit(self):
         from certify import audited_range
         with tempfile.TemporaryDirectory() as directory:
@@ -24,6 +34,35 @@ class OperativeRegression(unittest.TestCase):
             self.assertFalse(audited_range(folder,3))
             log.write_text('Read blend: archive.blend\nTraceback (most recent call last):\nBlender quit\n')
             self.assertFalse(audited_range(folder,2))
+
+    def test_geometry_receipt_counts_both_retained_suture_ranges(self):
+        from unittest.mock import patch
+        import evidence_packet
+        from recipe import save, read, digest
+        with tempfile.TemporaryDirectory() as d:
+            folder=Path(d)
+            gates=folder/'gates'
+            gates.mkdir()
+            movie=folder/'surgery.mp4'
+            movie.write_bytes(b'test movie')
+            geometry=folder/'geometry.json'
+            save(geometry,dict(frames=[dict(f=i,tissue_gap=None,depths=[],gaps=[],leader=None)
+                                      for i in range(6)]))
+            save(folder/'audit.json',dict(shot='suture'))
+            save(folder/'episode.json',dict(steps=[['suture',0,2],['suture',4,6]]))
+            save(folder/'assets.json',dict(proof=[dict(shot='suture',geometry=str(geometry))]*2))
+            ledger=dict(frames=4,sha256=digest(movie),ranges=[dict(shot='suture',frames=2)]*2)
+            save(gates/'surgery_assembly.json',ledger)
+            archive=folder/'contact.json'
+            save(archive,dict(forceps=dict(held_frames=[0,0],samples=[])))
+            source=dict(path=archive.name,sha256=digest(archive))
+            with patch.object(evidence_packet,'WISDOM',folder), patch.dict(LIB,archive_instrument_contacts=source):
+                result=read(evidence_packet.contact_receipt(folder,'surgery'))
+                self.assertEqual(result['shots'][0]['poses'],4)
+                self.assertEqual(result['shots'][0]['source_pose_ranges'],[[0,2],[4,6]])
+                save(folder/'episode.json',dict(steps=[['suture',0,2],['suture',5,7]]))
+                with self.assertRaisesRegex(ValueError,'Missing native pose'):
+                    evidence_packet.contact_receipt(folder,'surgery')
 
     def test_mux_keeps_the_final_audio_sample_on_the_picture_clock(self):
         import subprocess

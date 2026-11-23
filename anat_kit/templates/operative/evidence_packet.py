@@ -118,8 +118,17 @@ def contact_receipt(folder,tag):
     if not (folder/'assets.json').exists():
         return None
     assets=read(folder/'assets.json')
+    ledger=read(gates/(tag+'_assembly.json'))
+    keeps={}
     if 'proof' in assets:
         paths=[Path(entry['geometry']) for entry in assets['proof']]
+        segments=read(folder/'episode.json')['steps']
+        for entry,segment,chunk in zip(assets['proof'],segments,ledger['ranges'],strict=True):
+            name,start,end=segment[:3]
+            if (name!=entry['shot'] or name!=chunk['shot'] or start<0 or end<=start
+                    or end-start!=chunk['frames']):
+                raise ValueError('Geometry and assembled shot ranges disagree')
+            keeps.setdefault(Path(entry['geometry']),[]).append((start,end))
     else:
         state=read(folder/'trial.json')
         draft=state['drafts'][-1]['tag'] if tag=='terminal' else tag
@@ -127,7 +136,12 @@ def contact_receipt(folder,tag):
     shots=[]
     for path in dict.fromkeys(paths):
         geometry=read(path)
-        rows=geometry['frames']
+        all_rows=geometry['frames']
+        ranges=keeps.get(path,[(0,len(all_rows))])
+        if any(end>len(all_rows) for _,end in ranges) or [r['f'] for r in all_rows]!=list(range(len(all_rows))):
+            raise ValueError('Missing native pose in the edit')
+        indices=sorted(i for start,end in ranges for i in range(start,end))
+        rows=[all_rows[i] for i in indices]
         audit=read(path.with_name('audit.json'))
         shot=audit.get('catalog_shot',audit['shot'])
         depths=[hit[-1] for row in rows for hit in row['depths']]
@@ -141,6 +155,8 @@ def contact_receipt(folder,tag):
                      maximum_forceps_tooth_gap_mm=max(jaws,default=None),
                      visible_enamel_leader_poses=sum(row['leader'] is not None for row in rows),
                      geometry_sha256=digest(path)))
+        if path in keeps:
+            shots[-1]['source_pose_ranges']=ranges
         if 'excised_tissue' in geometry:
             if shot=='incise' and (rows[0]['visible_collar_sections']==0 or rows[-1]['visible_collar_sections'] or
                                     rows[-1]['excision_progress']!=1 or rows[-1]['retrieval']!=1):
@@ -151,19 +167,26 @@ def contact_receipt(folder,tag):
             track=next((p.get('leader_track') for p in assets['proof'] if p['geometry']==str(path)),None)
             if track:
                 verified=read(Path(track))
-                if verified['geometry']!=digest(path) or len(verified['markers'])!=len(rows):
+                if verified['geometry']!=digest(path) or len(verified['markers'])!=len(all_rows):
                     raise ValueError('The crown track does not match the evaluated poses')
-                shots[-1].update(visible_enamel_leader_poses=sum(m is not None for m in verified['markers']),
+                shots[-1].update(visible_enamel_leader_poses=sum(verified['markers'][i] is not None for i in indices),
                                  dot_clearance_pixels=verified['clearance_pixels'],enamel_track_sha256=digest(Path(track)))
         if 'irrigation' in geometry:
             rinse=geometry['irrigation']
             shots[-1]['irrigation']=dict(liquid=rinse['liquid'],bed=rinse['bed'],
                 overlay_removed=rinse['overlay_removed'],
-                first_and_last_surface_elevation_mm=[rinse['surface_elevation_mm'][i] for i in (0,-1)],
-                exposed_bed_and_fluid_poses=sum(bool(r['bed'] and r['liquid']) for r in rinse['visible_samples']))
+                first_and_last_surface_elevation_mm=[rinse['surface_elevation_mm'][i] for i in (indices[0],indices[-1])],
+                exposed_bed_and_fluid_poses=sum(bool(rinse['visible_samples'][i]['bed'] and rinse['visible_samples'][i]['liquid']) for i in indices))
         visible_bur=[r['visible_bur_gap_mm'] for r in rows if 'visible_bur_gap_mm' in r]
         if visible_bur:
             shots[-1]['maximum_bur_gap_to_visible_cortex_mm']=max(visible_bur)
+        if 'molar_surfaces' in geometry:
+            shots[-1]['molar_surfaces']=geometry['molar_surfaces']
+        if 'mucosal_continuity' in geometry:
+            continuity=geometry['mucosal_continuity']['poses']
+            shots[-1]['mucosal_continuity']=dict(surface=geometry['mucosal_continuity']['surface'],
+                checked_poses=len(indices),maximum_uncut_gap_mm=max(continuity[i]['maximum_uncut_gap_mm'] for i in indices),
+                maximum_released_gap_mm=max(continuity[i]['maximum_released_gap_mm'] for i in indices))
         if 'aspiration' in geometry:
             shots[-1]['aspiration']=geometry['aspiration']
         if 'wound_margin' in geometry:
@@ -178,7 +201,6 @@ def contact_receipt(folder,tag):
                 raise ValueError('The cavity, bone and blood must share the extraction payoff')
             shots[-1]['extraction_socket']=dict(maxilla=geometry['inputs']['FJ3269'],visible_poses=len(rows),
                 minimum_first_hits={k:min(row['socket_surfaces'][k] for row in rows) for k in rows[0]['socket_surfaces']})
-    ledger=read(gates/(tag+'_assembly.json'))
     if sum(s['poses'] for s in shots)!=ledger['frames'] or digest(folder/(tag+'.mp4'))!=ledger['sha256']:
         raise ValueError('Geometry evidence does not match the assembled cut')
     path=gates/(tag+'_geometry.json')

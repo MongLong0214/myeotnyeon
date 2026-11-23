@@ -104,7 +104,7 @@ class OperativeCaptions:
         font=self.font(19);w=round(font.getlength(label)/S)+22
         left=28 if side=='left' else 485-w
         inner=left+w if side=='left' else left
-        if abs(inner-x)<32:
+        if not spec.get('fixed_side') and abs(inner-x)<32:
             left=485-w if side=='left' else 28
             inner=left if side=='left' else left+w
         ty=round(max(310,min(696,y-57)))

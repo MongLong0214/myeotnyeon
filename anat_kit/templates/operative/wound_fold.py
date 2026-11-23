@@ -52,21 +52,32 @@ def cut_edge(material, field_name, roughness):
         link(blend.outputs[0], socket)
 
 
-spec = json.loads(Path(sys.argv[sys.argv.index('--')+1]).read_text())
-flap = bpy.data.objects['Attached buccal flap • deforming wound lip']
-field = relax_flap(flap)
-# Refit the blood to the relaxed fold. The blood cache follows the old, thicker
-# lip and would otherwise stand clear of the new tissue at its free edge.
-for film in bpy.context.scene.objects:
-    coating = film.modifiers.get('Adhere blood film to wound')
-    if coating is None:
-        continue
-    nodes = coating.node_group.nodes
-    if any(n.bl_idname == 'GeometryNodeObjectInfo' and n.inputs['Object'].default_value == flap for n in nodes):
-        blend = next(n for n in nodes if n.bl_idname == 'ShaderNodeMix' and n.data_type == 'VECTOR')
-        blend.inputs[0].default_value = .045
-for index, (material, roughness) in enumerate(zip(list(flap.data.materials), (.42, .48), strict=True)):
-    isolated = material.copy()
-    flap.data.materials[index] = isolated
-    cut_edge(isolated, field, roughness)
-runpy.run_path(str(Path(__file__).with_name(spec['fold_base'])), run_name='__main__')
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from wound_film import fit_film
+
+
+def finish_fold():
+    flap = bpy.data.objects['Attached buccal flap • deforming wound lip']
+    field = relax_flap(flap)
+    # Refit the blood to the relaxed fold. The blood cache follows the old, thicker
+    # lip and would otherwise stand clear of the new tissue at its free edge.
+    for film in bpy.context.scene.objects:
+        coating = film.modifiers.get('Adhere blood film to wound')
+        if coating is None:
+            if film.name.startswith('FLIP margin •') and int(film.name.split()[-1]) < 6:
+                fit_film(film, flap, .045)
+            continue
+        nodes = coating.node_group.nodes
+        if any(n.bl_idname == 'GeometryNodeObjectInfo' and n.inputs['Object'].default_value == flap for n in nodes):
+            blend = next(n for n in nodes if n.bl_idname == 'ShaderNodeMix' and n.data_type == 'VECTOR')
+            blend.inputs[0].default_value = .045
+    for index, (material, roughness) in enumerate(zip(list(flap.data.materials), (.42, .48), strict=True)):
+        isolated = material.copy()
+        flap.data.materials[index] = isolated
+        cut_edge(isolated, field, roughness)
+
+
+if __name__=='__main__':
+    spec = json.loads(Path(sys.argv[sys.argv.index('--')+1]).read_text())
+    finish_fold()
+    runpy.run_path(str(Path(__file__).with_name(spec['fold_base'])), run_name='__main__')

@@ -15,6 +15,7 @@ from root_surface import finish_roots
 
 config = json.loads(Path(sys.argv[sys.argv.index('--') + 1]).read_text())
 shot = config.get('catalog_shot', config['shot'])
+travel_mm = config.get('milling_travel_mm', 4.15)
 scene = bpy.context.scene
 objects = bpy.data.objects
 start = Vector((.0346, -.03557, .0341))
@@ -59,6 +60,9 @@ def dentin(operand):
     stops[1].color = (.11, .061, .028, 1)
     stops.new(.42).color = (.49, .33, .16, 1)
     stops.new(.7).color = (.43, .32, .17, 1)
+    if config.get('fresh_dentin'):
+        for stop, color in zip(stops, ((.81,.69,.49,1),(.65,.49,.29,1),(.55,.40,.23,1),(.37,.25,.14,1))):
+            stop.color = color
     link(bounds.outputs[0], ramp.inputs[0])
     ao = node('ShaderNodeAmbientOcclusion')
     ao.inputs['Distance'].default_value = .003
@@ -107,7 +111,7 @@ def cut_channel():
         for point, vertex in zip(key.data, operand.data.vertices):
             offset = (vertex.co - origin).dot(side)
             fraction = min(1., max(0., (offset + .00015) / .00030))
-            point.co = vertex.co + direction * (.00415 * fraction)
+            point.co = vertex.co + direction * (.001 * travel_mm * fraction)
         for t, value in [(0, 0), *passes, (48, 1)]:
             animate(key, 'value', t, value)
         dentin(operand)
@@ -115,7 +119,7 @@ def cut_channel():
     travel = []
     for t, value in [(18.62, 0), *passes, (23.06, 1), (23.32, 0)]:
         pose(t)
-        travel.append((t, rig.delta_location.copy() + lateral * (.00415 * value)))
+        travel.append((t, rig.delta_location.copy() + lateral * (.001 * travel_mm * value)))
     for t, location in travel:
         animate(rig, 'delta_location', t, location)
 
