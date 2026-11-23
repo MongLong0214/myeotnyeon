@@ -12,6 +12,7 @@ The 9.5 guarantee remains unproven. GPT-6.2 Astra now judges operative cuts. Bot
 | Rinse repair | Independent Astra audit, 840 frames at 30 fps, 527 s | **8.0/10, three P0s and seven P1s** |
 | Closure and crown-label repair | Independent Astra audit, 865 frames at 30 fps, 466 s | **8.0/10, one P0 and eight P1s** |
 | Timed scissor cut | Independent Astra audit, 894 frames at 30 fps, 474 s | [8.0/10](anat_kit/templates/operative/evidence/surgery_ct_stitch_astra.json), one P0 and seven P1s |
+| Camera and cortical-margin repair | Independent Astra audit, 913 frames at 30 fps, 557 s | [8.0/10](anat_kit/templates/operative/evidence/surgery_ct_detail_astra.json), two P0s and five P1s. The knot and a visible split before injection held the cut. |
 | Original crown lengthening | Sonnet JSON in 10.64 s with zero fallback rows, 457/457 poses passed, maximum hard overlap 0.104063 mm | [Astra 7.0/10](anat_kit/templates/operative/evidence/crown_lengthening_astra.json), two P0s and four P1s after two drafts, 4h39m46s wall time |
 | Original simple extraction | Sonnet JSON in 14.52 s with zero fallback rows, 469/469 poses passed, zero hard-tissue penetration | [Astra 7.5/10](anat_kit/templates/operative/evidence/simple_extraction_astra.json), nine P0s and five P1s after two drafts, 5h07m56s wall time |
 
