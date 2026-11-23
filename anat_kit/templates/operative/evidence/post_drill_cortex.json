@@ -1,0 +1,145 @@
+{
+  "last_rendered_drill": {
+    "archive_pose": 352,
+    "clock": 346.961905,
+    "vertices": 2865,
+    "mesh_sha256": "18bc9481f7a976991fcd0a331cd1aa1530d717149e62592d540f727385fd9610"
+  },
+  "suction_geometry_sha256": "8ca8aec6b0ce1ea9b686e7458856d19f898f2311eefecd14d36883ac415afef4",
+  "suction": {
+    "last_drill_archive_pose": 352,
+    "last_drill_source_frame": 346.961905,
+    "reference": "Lower second molar tooth.l",
+    "vertices": 2865,
+    "mesh_sha256": "18bc9481f7a976991fcd0a331cd1aa1530d717149e62592d540f727385fd9610",
+    "maximum_vertex_displacement_mm": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "aspiration": {
+    "inlet": "Assistant suction • fenestrated Frazier tip",
+    "fluid": "FLIP suction • 1",
+    "tissue": "Attached buccal flap • deforming wound lip",
+    "sample_columns": [
+      "inlet_gap_mm",
+      "tissue_gap_mm",
+      "first_visible_on_inlet_ray"
+    ],
+    "samples": [
+      [
+        0.0605,
+        0.0089,
+        "FLIP suction • 1"
+      ],
+      [
+        0.0332,
+        0.0098,
+        "Suction bevel and annular steel wall"
+      ],
+      [
+        0.0332,
+        0.011,
+        "Suction bevel and annular steel wall"
+      ],
+      [
+        0.0667,
+        0.0077,
+        "Suction bevel and annular steel wall"
+      ],
+      [
+        0.0667,
+        0.0086,
+        "Suction bevel and annular steel wall"
+      ],
+      [
+        0.0316,
+        0.0155,
+        "Suction bevel and annular steel wall"
+      ],
+      [
+        0.0316,
+        0.0163,
+        "Suction bevel and annular steel wall"
+      ],
+      [
+        0.0668,
+        0.0112,
+        "Suction bevel and annular steel wall"
+      ],
+      [
+        0.0668,
+        0.0116,
+        "Suction bevel and annular steel wall"
+      ],
+      [
+        0.0418,
+        0.0124,
+        "Suction bevel and annular steel wall"
+      ],
+      [
+        0.0418,
+        0.0126,
+        "Suction bevel and annular steel wall"
+      ],
+      [
+        0.0735,
+        0.0115,
+        "Suction bevel and annular steel wall"
+      ],
+      [
+        0.0735,
+        0.0112,
+        "Suction bevel and annular steel wall"
+      ],
+      [
+        0.1071,
+        0.0104,
+        "Suction bevel and annular steel wall"
+      ],
+      [
+        0.1071,
+        0.0089,
+        "Suction bevel and annular steel wall"
+      ],
+      [
+        0.0595,
+        0.0076,
+        "Suction bevel and annular steel wall"
+      ],
+      [
+        0.0595,
+        0.0058,
+        "Suction bevel and annular steel wall"
+      ],
+      [
+        0.0413,
+        0.0037,
+        "Suction bevel and annular steel wall"
+      ],
+      [
+        0.0413,
+        0.0056,
+        "Suction bevel and annular steel wall"
+      ]
+    ],
+    "visible_bur_coolant": false
+  }
+}
