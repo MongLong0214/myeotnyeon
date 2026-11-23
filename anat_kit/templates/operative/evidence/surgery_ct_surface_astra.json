@@ -1,0 +1,411 @@
+{
+ "runs": [
+  {
+   "scores": {
+    "anatomy": 8,
+    "cutaway": 8,
+    "motion": 8,
+    "labels": 9,
+    "hook": 9,
+    "facts": 9.5,
+    "audio": 9
+   },
+   "final": 8,
+   "p0": [
+    {
+     "frame": 590,
+     "what": "A straight-edged dark opening appears beneath the socket rim on the second-molar side, left of the retained root. It is visible at f552 and becomes especially clear at f588–592 as the first root leaves. Continue the cortical and gingival surfaces around this corner. At f590 the viewer should see one continuous wall around the retained root.",
+     "box": [
+      75,
+      660,
+      215,
+      875
+     ]
+    }
+   ],
+   "p1": [
+    {
+     "frame": 775,
+     "what": "At f774 the two strands still emerge on opposite sides of the incision. At f775 a completed knot appears in close-up, with a blunt lower limb that is hard to trace into the gum. Show the ends meeting and the first throw tightening before cutting closer. At f775 the viewer should still be able to identify both tissue bites. The subsequent scissor contact at f796–800 reads clearly.",
+     "box": [
+      325,
+      690,
+      955,
+      1120
+     ]
+    },
+    {
+     "frame": 581,
+     "what": "As the first root passes close to the camera, its broad matte face and parallel dark slashes make it look like a thin scored plate. The same surface treatment is visible on the two root pieces at f845. Preserve the section plane, soften the transition to the curved outer root and reduce the repeated marks. Check the moving silhouette at f581 and the exposed faces on gauze at f845.",
+     "box": [
+      0,
+      465,
+      550,
+      1400
+     ]
+    },
+    {
+     "frame": 410,
+     "what": "After the bur withdraws, the groove has uniformly rounded ends and smooth, evenly shaded walls. It remains conspicuously regular when the elevator enters at f426 and in the loop at f873. Give the walls a visible cut-dentin surface and carry the last bur pass into the groove profile. F410 should show the path the working end took.",
+     "box": [
+      310,
+      705,
+      590,
+      1000
+     ]
+    },
+    {
+     "frame": 552,
+     "what": "The reflected gum above the roots forms a broad, nearly planar strip with a glossy red edge. It reads like a lifted lid through the root-delivery shots. Vary the fold and thickness along its attachment. At f552 the flap should curve back into the cheek while leaving both root segments visible.",
+     "box": [
+      0,
+      475,
+      1079,
+      1050
+     ]
+    },
+    {
+     "frame": 331,
+     "what": "The suction angle exposes a polygonal upper tissue silhouette against pure black. The straight segments persist through the 19-frame shot. Round the silhouette or tighten the framing. At f331 the bevel and draining fluid should remain visible without the angular border above them.",
+     "box": [
+      0,
+      0,
+      785,
+      245
+     ]
+    }
+   ],
+   "not_checked": [
+    "Playback was assessed from decoded frames, motion strips and signal analysis. Direct listening and the terminal human phone-speaker approval remain open. All 17 recorded cue windows matched the programme signal at their ledger frames, including suction at f327, needle contact at f714 and trim at f796. The stereo soundtrack measured −15.1 LUFS integrated, 3.6 LU range and −1.8 dBTP. The supplied bed and seam measurements support continuous music through the loop.",
+    "Clinical review used the two supplied source passages and all 19 caption entries. The description scopes the procedure to one illustrated impacted lower third molar. The three-piece count is supported by the specimen shot. Independent full-paper review and clinical sign-off were outside the packet.",
+    "Provenance was verified against the packet. The programme hash, all 20 registered source-input hashes and both pairs of edition and upstream rights-document hashes matched. The description credits the direct DBCLS, CT, dentin and instrument adaptations. Independent re-rendering of the archived scenes and rechecking external licence pages were outside the packet.",
+    "The canal and inferior alveolar nerve are internal to this view. Their surface appearance could not be graded on screen. The supplied geometry records report positive separation from the bur and cut surfaces in all four audited shots."
+   ],
+   "pass": false,
+   "picture_axes": {
+    "anatomy": {
+     "score": 8,
+     "evidence": "At f478 the marked crown clears the roots. At f590 one root remains seated, and by f649 the last root has cleared the bed. The neighboring molar provides a stable landmark. The straight-edged opening beside it is the local blocker."
+    },
+    "materials": {
+     "score": 7.5,
+     "evidence": "At f258 the fluted steel, porous cortex and glossy enamel are distinguishable at contact. The flat gum edge at f552 and scored, chalky root face at f581 are the least convincing surfaces."
+    },
+    "lighting": {
+     "score": 8.5,
+     "evidence": "At f405 a highlight defines the bur flutes while shadow reveals the groove depth. At f699 the saline catches light against a darker recessed bed. The crown cusps retain form on the bright gauze at f846."
+    },
+    "camera_motion": {
+     "score": 8,
+     "evidence": "The view holds the elevator tip and developing fracture together at f426–435. The first root travels toward the lens while the second stays visible at f576–586. Closure loses continuity at f774–775. The all-frame scan found no exact luma repeats or localized flashes."
+    },
+    "composition": {
+     "score": 8.5,
+     "evidence": "The posterior-jaw marker stays on cortex through f36–74. The crown marker follows the retrieved cusp at f475–490, and all three pieces have distinct outlines at f830–846. The suction shot exposes the upper edge of the set at f331. The separate Fable-scale whole-picture estimate is 8/10."
+    },
+    "hook": {
+     "score": 9,
+     "evidence": "At f0 the elevator is already engaged. By f20 the widening fracture exposes the interior under the short Korean caption. The three pieces on gauze at f846 answer that opening image, and the return at f859 leads back into the split across the loop."
+    }
+   },
+   "inspection": {
+    "clear": [
+     "full-frame-bottom-unchecked",
+     "sfx-without-matching-visual-event",
+     "overlay-panel-render-artifact",
+     "graphic-lags-caption",
+     "label-placed-over-unrelated-structure",
+     "caption-overstates-evidence",
+     "credit-rights-provenance-paperwork",
+     "foreground-occluder-ramus-slab",
+     "stray-geometry-specks-bars-lines",
+     "lower-left-corner-blob",
+     "jaw-bone-missing-or-wrong-material",
+     "tooth-asset-not-real-molar-mesh",
+     "tint-or-colour-cast-on-subject",
+     "clipped-whites-overexposure",
+     "low-contrast-colour-wash",
+     "focus-and-motion-blur-hides-subject",
+     "single-frame-pop-or-flash",
+     "assembly-framerate-judder",
+     "cut-trace-bur-chips-spray-unconvincing",
+     "bur-overcuts-into-nerve",
+     "leftover-geometry-in-socket-or-after-removal",
+     "seam-ring-artifacts-on-tooth-and-cut-face",
+     "scene-discontinuity-or-missing-context",
+     "incomplete-or-hollow-anatomy-parts",
+     "neighbour-anatomy-pose-or-shape-wrong",
+     "layout-copies-reference-template",
+     "licence-terms-undecided",
+     "asset-licence-or-origin-unverified",
+     "landmark-wrong-after-view-change"
+    ],
+    "absent": [
+     "lobe-reads-as-glossy-bead",
+     "material-reads-wrong-colour",
+     "white-fragments-and-rod-leftovers",
+     "ghost-mesh-panels-halo-neon-jagged",
+     "arc-fade-patch-and-contact-disc",
+     "ghost-mesh-wires-and-fans-materials",
+     "pose-step-at-caption-change",
+     "shoulder-bones-brighter-than-spine",
+     "lobe-pale-touch-soft",
+     "cord-stick-and-muscle-tip-through-fade",
+     "oval-beside-cerebellum-reads-as-ear",
+     "mouth-smear-loops-scratches-kink",
+     "bones-colour-and-disc-annulus",
+     "disc-beat-loops-nucleus-strokes-beads",
+     "hook-starts-small-held-pose",
+     "disc-annulus-and-tendon-ends",
+     "nucleus-protrudes-as-white-bead",
+     "sheet-or-shell-over-muscle",
+     "payoff-pose-implausible-and-pierced",
+     "gap-graphic-without-reference",
+     "transition-whips-through-figure",
+     "wording-stronger-than-source",
+     "model-figure-qualifier-late-or-small",
+     "subject-not-separated-from-background",
+     "pink-band-on-ramus",
+     "ghost-fade-and-composite-seams-nerve-beat",
+     "callout-bracket-misplaced-or-illegible",
+     "shorts-ui-safe-zone-brand-block",
+     "skull-through-skin",
+     "degenerate-payoff-transition",
+     "payoff-marker-short-or-missing",
+     "camera-masks-straightening",
+     "load-arrow-no-visible-growth",
+     "muscle-picture-ends-before-narration",
+     "cord-rod-below-last-vertebra",
+     "comparison-positions-indistinguishable",
+     "claim-outside-topic",
+     "comparison-note-styling",
+     "comparison-markers-too-faint"
+    ],
+    "unseen": [
+     "nerve-canal-shape-and-routing-wrong"
+    ],
+    "defects": [
+     "floating-detached-or-separated-mesh",
+     "material-reads-as-clay-wax-plastic-concrete",
+     "camera-move-snaps-no-ease",
+     "kerf-gap-wrong-size-or-colour",
+     "socket-and-sectioned-bone-shape-wrong",
+     "gum-geometry-wrong",
+     "faceted-polygon-edges"
+    ]
+   },
+   "resolved_models": [
+    "gpt-6.2-astra"
+   ],
+   "class_failures": {
+    "nerve-canal-shape-and-routing-wrong": "unseen",
+    "floating-detached-or-separated-mesh": "defects",
+    "material-reads-as-clay-wax-plastic-concrete": "defects",
+    "camera-move-snaps-no-ease": "defects",
+    "kerf-gap-wrong-size-or-colour": "defects",
+    "socket-and-sectioned-bone-shape-wrong": "defects",
+    "gum-geometry-wrong": "defects",
+    "faceted-polygon-edges": "defects"
+   },
+   "area_floor": 8.0
+  }
+ ],
+ "_model": "gpt-6.2-astra",
+ "_mp4": "/Users/isaac/worktrees/verdict-kr/anat-kit-pipeline/.astra-work/operative/surgery_ct_surface/surgery.mp4",
+ "_md5": "6dc5a5ff775a061f125b0bcac9db2c27",
+ "_seconds": 533,
+ "_cost_usd": null,
+ "scores": {
+  "anatomy": 8.0,
+  "cutaway": 8.0,
+  "motion": 8.0,
+  "labels": 9.0,
+  "hook": 9.0,
+  "facts": 9.5,
+  "audio": 9.0
+ },
+ "picture_axes": {
+  "anatomy": {
+   "score": 8,
+   "evidence": "At f478 the marked crown clears the roots. At f590 one root remains seated, and by f649 the last root has cleared the bed. The neighboring molar provides a stable landmark. The straight-edged opening beside it is the local blocker."
+  },
+  "materials": {
+   "score": 7.5,
+   "evidence": "At f258 the fluted steel, porous cortex and glossy enamel are distinguishable at contact. The flat gum edge at f552 and scored, chalky root face at f581 are the least convincing surfaces."
+  },
+  "lighting": {
+   "score": 8.5,
+   "evidence": "At f405 a highlight defines the bur flutes while shadow reveals the groove depth. At f699 the saline catches light against a darker recessed bed. The crown cusps retain form on the bright gauze at f846."
+  },
+  "camera_motion": {
+   "score": 8,
+   "evidence": "The view holds the elevator tip and developing fracture together at f426–435. The first root travels toward the lens while the second stays visible at f576–586. Closure loses continuity at f774–775. The all-frame scan found no exact luma repeats or localized flashes."
+  },
+  "composition": {
+   "score": 8.5,
+   "evidence": "The posterior-jaw marker stays on cortex through f36–74. The crown marker follows the retrieved cusp at f475–490, and all three pieces have distinct outlines at f830–846. The suction shot exposes the upper edge of the set at f331. The separate Fable-scale whole-picture estimate is 8/10."
+  },
+  "hook": {
+   "score": 9,
+   "evidence": "At f0 the elevator is already engaged. By f20 the widening fracture exposes the interior under the short Korean caption. The three pieces on gauze at f846 answer that opening image, and the return at f859 leads back into the split across the loop."
+  }
+ },
+ "run_finals": [
+  8
+ ],
+ "raw_overall": 8.0,
+ "final": 8.0,
+ "p0": [
+  {
+   "frame": 590,
+   "what": "A straight-edged dark opening appears beneath the socket rim on the second-molar side, left of the retained root. It is visible at f552 and becomes especially clear at f588–592 as the first root leaves. Continue the cortical and gingival surfaces around this corner. At f590 the viewer should see one continuous wall around the retained root.",
+   "box": [
+    75,
+    660,
+    215,
+    875
+   ]
+  }
+ ],
+ "p1": [
+  {
+   "frame": 775,
+   "what": "At f774 the two strands still emerge on opposite sides of the incision. At f775 a completed knot appears in close-up, with a blunt lower limb that is hard to trace into the gum. Show the ends meeting and the first throw tightening before cutting closer. At f775 the viewer should still be able to identify both tissue bites. The subsequent scissor contact at f796–800 reads clearly.",
+   "box": [
+    325,
+    690,
+    955,
+    1120
+   ]
+  },
+  {
+   "frame": 581,
+   "what": "As the first root passes close to the camera, its broad matte face and parallel dark slashes make it look like a thin scored plate. The same surface treatment is visible on the two root pieces at f845. Preserve the section plane, soften the transition to the curved outer root and reduce the repeated marks. Check the moving silhouette at f581 and the exposed faces on gauze at f845.",
+   "box": [
+    0,
+    465,
+    550,
+    1400
+   ]
+  },
+  {
+   "frame": 410,
+   "what": "After the bur withdraws, the groove has uniformly rounded ends and smooth, evenly shaded walls. It remains conspicuously regular when the elevator enters at f426 and in the loop at f873. Give the walls a visible cut-dentin surface and carry the last bur pass into the groove profile. F410 should show the path the working end took.",
+   "box": [
+    310,
+    705,
+    590,
+    1000
+   ]
+  },
+  {
+   "frame": 552,
+   "what": "The reflected gum above the roots forms a broad, nearly planar strip with a glossy red edge. It reads like a lifted lid through the root-delivery shots. Vary the fold and thickness along its attachment. At f552 the flap should curve back into the cheek while leaving both root segments visible.",
+   "box": [
+    0,
+    475,
+    1079,
+    1050
+   ]
+  },
+  {
+   "frame": 331,
+   "what": "The suction angle exposes a polygonal upper tissue silhouette against pure black. The straight segments persist through the 19-frame shot. Round the silhouette or tighten the framing. At f331 the bevel and draining fluid should remain visible without the angular border above them.",
+   "box": [
+    0,
+    0,
+    785,
+    245
+   ]
+  }
+ ],
+ "p0_rejected": [],
+ "threshold": 9.5,
+ "class_failures": {
+  "nerve-canal-shape-and-routing-wrong": "unseen",
+  "floating-detached-or-separated-mesh": "defects",
+  "material-reads-as-clay-wax-plastic-concrete": "defects",
+  "camera-move-snaps-no-ease": "defects",
+  "kerf-gap-wrong-size-or-colour": "defects",
+  "socket-and-sectioned-bone-shape-wrong": "defects",
+  "gum-geometry-wrong": "defects",
+  "faceted-polygon-edges": "defects"
+ },
+ "findings": [
+  {
+   "priority": "p0",
+   "frame": 590,
+   "what": "A straight-edged dark opening appears beneath the socket rim on the second-molar side, left of the retained root. It is visible at f552 and becomes especially clear at f588–592 as the first root leaves. Continue the cortical and gingival surfaces around this corner. At f590 the viewer should see one continuous wall around the retained root.",
+   "box": [
+    75,
+    660,
+    215,
+    875
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 775,
+   "what": "At f774 the two strands still emerge on opposite sides of the incision. At f775 a completed knot appears in close-up, with a blunt lower limb that is hard to trace into the gum. Show the ends meeting and the first throw tightening before cutting closer. At f775 the viewer should still be able to identify both tissue bites. The subsequent scissor contact at f796–800 reads clearly.",
+   "box": [
+    325,
+    690,
+    955,
+    1120
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 581,
+   "what": "As the first root passes close to the camera, its broad matte face and parallel dark slashes make it look like a thin scored plate. The same surface treatment is visible on the two root pieces at f845. Preserve the section plane, soften the transition to the curved outer root and reduce the repeated marks. Check the moving silhouette at f581 and the exposed faces on gauze at f845.",
+   "box": [
+    0,
+    465,
+    550,
+    1400
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 410,
+   "what": "After the bur withdraws, the groove has uniformly rounded ends and smooth, evenly shaded walls. It remains conspicuously regular when the elevator enters at f426 and in the loop at f873. Give the walls a visible cut-dentin surface and carry the last bur pass into the groove profile. F410 should show the path the working end took.",
+   "box": [
+    310,
+    705,
+    590,
+    1000
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 552,
+   "what": "The reflected gum above the roots forms a broad, nearly planar strip with a glossy red edge. It reads like a lifted lid through the root-delivery shots. Vary the fold and thickness along its attachment. At f552 the flap should curve back into the cheek while leaving both root segments visible.",
+   "box": [
+    0,
+    475,
+    1079,
+    1050
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 331,
+   "what": "The suction angle exposes a polygonal upper tissue silhouette against pure black. The straight segments persist through the 19-frame shot. Round the silhouette or tighten the framing. At f331 the bevel and draining fluid should remain visible without the angular border above them.",
+   "box": [
+    0,
+    0,
+    785,
+    245
+   ]
+  }
+ ],
+ "not_checked": [
+  "Clinical review used the two supplied source passages and all 19 caption entries. The description scopes the procedure to one illustrated impacted lower third molar. The three-piece count is supported by the specimen shot. Independent full-paper review and clinical sign-off were outside the packet.",
+  "Playback was assessed from decoded frames, motion strips and signal analysis. Direct listening and the terminal human phone-speaker approval remain open. All 17 recorded cue windows matched the programme signal at their ledger frames, including suction at f327, needle contact at f714 and trim at f796. The stereo soundtrack measured −15.1 LUFS integrated, 3.6 LU range and −1.8 dBTP. The supplied bed and seam measurements support continuous music through the loop.",
+  "Provenance was verified against the packet. The programme hash, all 20 registered source-input hashes and both pairs of edition and upstream rights-document hashes matched. The description credits the direct DBCLS, CT, dentin and instrument adaptations. Independent re-rendering of the archived scenes and rechecking external licence pages were outside the packet.",
+  "The canal and inferior alveolar nerve are internal to this view. Their surface appearance could not be graded on screen. The supplied geometry records report positive separation from the bur and cut surfaces in all four audited shots."
+ ],
+ "area_composite": 8.0,
+ "stage": "movie",
+ "pass": false
+}
