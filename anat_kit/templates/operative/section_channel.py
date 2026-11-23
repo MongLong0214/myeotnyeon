@@ -208,6 +208,9 @@ def audit_channel():
 
 
 cut_channel()
+if config.get('posterior_field'):
+    from bur_sweep import register_sweep
+    sweep = register_sweep(config,scene,objects,pieces,axis,lateral,start+Vector((0,0,1.5)))
 if shot in ('section', 'separate', 'fracture'):
     show_intact_until_split()
 if shot == 'specimen':
@@ -219,3 +222,8 @@ base = 'shot_camera.py' if shot == 'fracture' else 'section_detail.py'
 runpy.run_path(str(HERE / base), run_name='__main__')
 if config['mode'] == 'audit':
     audit_channel()
+    if config.get('posterior_field'):
+        path = Path(config['out'])/'geometry.json'
+        data = json.loads(path.read_text())
+        data['carbide_sweep'] = sweep
+        path.write_text(json.dumps(data,ensure_ascii=False))
