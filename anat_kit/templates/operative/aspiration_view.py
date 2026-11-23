@@ -136,8 +136,16 @@ rig = objects['Assistant suction • fenestrated Frazier tip']
 flap = objects['Attached buccal flap • deforming wound lip']
 liquid = objects['FLIP suction • 1']
 frame_inlet(scene, camera, rig, clocks,.44 if spec.get('wet_cuff') else 0.)
+if spec.get('visible_lumen'):
+    from suction_bevel import present_bevel
+    frame_set(scene,clocks[len(clocks)//2])
+    present_bevel(camera)
 attach_pool(liquid, rig, flap)
-dilute_film(liquid.data.materials[0])
+if spec.get('visible_lumen'):
+    from suction_bevel import drain_to_inlet
+    drain_to_inlet(liquid,flap,rig,clocks)
+else:
+    dilute_film(liquid.data.materials[0])
 runpy.run_path(str(Path(__file__).with_name(spec['aspiration_base'])), run_name='__main__')
 if spec['mode'] == 'audit':
     path = Path(spec['out'])/'geometry.json'
@@ -149,4 +157,8 @@ if spec['mode'] == 'audit':
     data['aspiration'] = dict(inlet=rig.name, fluid=liquid.name, tissue=flap.name,
                               sample_columns=['inlet_gap_mm', 'tissue_gap_mm', 'first_visible_on_inlet_ray'],
                               samples=samples)
+    if spec.get('visible_lumen'):
+        from suction_bevel import inlet_evidence
+        archive=json.loads(Path(spec['audit']).read_text())
+        inlet_evidence(scene,data,source,archive,liquid,flap,rig)
     path.write_text(json.dumps(data, ensure_ascii=False))

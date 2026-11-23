@@ -1,5 +1,12 @@
 """Describe bur tracks and freshly exposed dentin in tooth-local metres."""
+photograph = None
+
+
 def bur_finish(tree, position, shader, color, lateral, feed):
+    if photograph is not None:
+        from photographic_dentin import apply_photo
+        apply_photo(tree,position,shader,color,photograph)
+        return
     node, link = tree.nodes.new, tree.links.new
     grain = node('ShaderNodeTexNoise')
     grain.inputs['Scale'].default_value = 1950
