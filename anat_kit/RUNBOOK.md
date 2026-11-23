@@ -61,3 +61,19 @@ The runner records review items and failed gates in `factory/findings.jsonl`. Pa
 Use a new output directory for each promotion. Inspect its gates and the blind Opus vote in the promotion finding. A successful decision pins the new version on subsequent episodes. The two legacy masters use their original compositors. Wisdom draft 4 needs its frozen source bundle in `.astra-work/certified/081d063d4f03c28569d50d9b555e97db11be6301624ce3f4195bd2b03d1db0ef` or `ANAT_WISDOM_CERTIFIED_INPUTS`. It contains the original scripts, scenes, sidecars, audio and numbered band frames. Every later certified final uses its own submission, audit and render receipts.
 
 Run `"$PY" "$ANAT_KIT/improve.py" install` to install this worktree’s LaunchAgent. Nightly runs restore missing fixture media from the local factory archive or extract the checksum-matched cut identified in the findings log. The installed `kr.verdict.anatomy-improve` LaunchAgent runs at 02:15 local time and writes `factory/IMPROVE_LOG.md`. It joins the anatomy channel's first two Pacific reporting days with published template and hook metadata. The channel's Studio collector can supply exact `first_48h` swipe-through, average view percentage and net subscriber conversion. Each value retains its source. A threshold edit requires the same reason in `thresholds.json` and the reason log, plus `_change.human_approved = true` and the recorder's `--human-approved` flag.
+
+## Operative shorts
+
+Run from the repository root using the anatomy production Python environment (Pillow, NumPy, SciPy, PyYAML and SoundFile). The renderer uses the kit's nice-15 Blender launcher. FFmpeg, ffprobe and the authenticated Claude CLI must be on the path.
+
+```sh
+python anat_kit/templates/operative/certify.py --work .astra-work/operative
+python anat_kit/templates/operative/trial.py crown_lengthening --work .astra-work/operative
+python anat_kit/templates/operative/trial.py simple_extraction --work .astra-work/operative
+```
+
+Use the same work directory after an interruption. Each topic has its own recipe, geometry evidence, composited stills, numbered movies, comparator receipts and terminal Fable measurement. The cache is shared across both cases. `ANAT_SHARED_WORK` locates the source project. `ANAT_OPERATIVE_MUSIC` can point to the SHA-256-pinned surgery score. The workstation copy is in `.astra-work/operative/assets/music.wav`.
+
+The surgery source, Alembic presets, recorded cues, licence audit and direct BodyParts3D meshes are pinned in `templates/operative/library.json`. Import a delivered endodontic edit using `catalog.py MOVIE OUTPUT.json`. Its steps enter as candidates and carry the source cut, contact proof and captions.
+
+For production use `trial.py CASE --recipe episode.json`. The input is an object with a `steps` array. Each row has `step`, `tool`, `target`, `caption`, `pmid` and `thumbnail`. The lookup returns a verified movie or reports that the case has no certified default. The timed trial command can measure candidates while certification is open. The terminal audit alone does not authorize publication.

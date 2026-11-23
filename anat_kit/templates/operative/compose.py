@@ -1,0 +1,168 @@
+"""Compose the registered captions and contact recordings on a native 30 fps clock."""
+import hashlib
+import json
+import math
+import subprocess
+import sys
+from functools import lru_cache
+from pathlib import Path
+
+import numpy as np
+import soundfile as sf
+from PIL import Image, ImageDraw
+
+from recipe import FONTS, FPS, KIT, LIB, MUSIC, RECORDINGS, digest, read, save
+
+sys.path.insert(0,str(KIT/'layout'))
+from operative_captions import OperativeCaptions
+
+STYLE = OperativeCaptions(FONTS/'Pretendard-Bold.otf',FONTS/'BlackHanSans-Regular.ttf')
+RATE=48000
+
+
+def compose_frame(folder, f, count, caption, stage, marker, settings):
+    with Image.open(folder/f'{f:04}.png') as im:
+        base = im.convert('RGBA')
+    lines = caption.split('|')
+    # Hook phase continues from the last frame into the first across the loop.
+    overlay = STYLE.overlay(lines, lines[-1], f/FPS, (count-f)/FPS, stage, None)
+    scale = settings.get('caption_scale',1.)
+    if scale != 1:
+        box = overlay.getbbox()
+        tile = overlay.crop(box)
+        tile = tile.resize((round(tile.width*scale),round(tile.height*scale)),Image.Resampling.LANCZOS)
+        overlay=Image.new('RGBA',overlay.size)
+        overlay.alpha_composite(tile,((540-tile.width)//2,box[1]))
+    if marker:
+        STYLE.callout(overlay,marker)
+    box=overlay.getbbox()
+    if not box or box[0]<8 or box[1]<90 or box[2]>532 or box[3]>750:
+        raise ValueError(('caption or leader outside safe zone',box))
+    base.alpha_composite(overlay.resize(base.size,Image.Resampling.LANCZOS))
+    return base.convert('RGB')
+
+
+def mix_audio(path, segments, steps):
+    frames=sum(end-start for _,start,end,*_ in segments)
+    length=frames*(RATE//FPS)
+    bed,sr=sf.read(MUSIC,dtype='float32',always_2d=True)
+    width=RATE//2
+    if sr!=RATE or len(bed)<length+width:
+        raise ValueError('Score stem does not cover edit')
+    out=bed[:length].copy()
+    weight=(.5-.5*np.cos(np.linspace(0,np.pi,width)))[:,None]
+    out[:width]=bed[length:length+width]*(1-weight)+out[:width]*weight
+    power=[float(np.sqrt(np.mean(a*a))) for a in np.array_split(out,math.ceil(frames/3))]
+    if min(power)<1e-5:
+        raise ValueError('Missing music bed')
+    cues=[]
+    index=0
+    for shot,start,end,*_ in segments:
+        for ident,phase,offset,duration in steps.get(shot,{}).get('sfx',[]):
+            count=steps[shot]['frames']
+            local=round(phase*(count-1))
+            if not start<=local<end:
+                continue
+            pos=(index+local-start)*(RATE//FPS)
+            cmd=['ffmpeg','-v','error','-ss',str(offset),'-i',RECORDINGS/f'{ident}.mp3',
+                 '-t',str(duration),'-ar',str(RATE),'-ac','2','-f','f32le','pipe:1']
+            pcm=np.frombuffer(subprocess.check_output(cmd),dtype='<f4').reshape(-1,2).copy()
+            if len(pcm)<round(duration*RATE)-64 or np.max(abs(pcm))<1e-5:
+                raise ValueError(f'Missing recording at {ident} offset {offset}')
+            pcm=pcm[:length-pos]
+            fade=min(RATE//80,len(pcm)//2)
+            pcm[:fade]*=np.linspace(0,1,fade)[:,None]
+            pcm[-fade:]*=np.linspace(1,0,fade)[:,None]
+            out[pos:pos+len(pcm)] += pcm * (.24/max(.02,float(np.max(abs(pcm)))))
+            cues.append(dict(recording=ident,frame=index+local-start,source_in=offset,duration=duration))
+        index+=end-start
+    sf.write(path,out,RATE,subtype='PCM_24')
+    return dict(cues=cues,minimum_music_rms=min(power),narration=False,samples=length,
+                music_sha256=digest(MUSIC))
+
+
+def geometry_errors(shot, rows):
+    errors=[]
+    for row in rows:
+        f=row['f']
+        if any(d[-1]>.2 for d in row['depths']):
+            errors.append(f'{shot} f{f}: tool penetrates hard tissue beyond 0.2 mm')
+        if shot in ('incise','crown_hook') and (row['tissue_gap'] is None or row['tissue_gap']>.2):
+            errors.append(f'{shot} f{f}: scalpel misses gingiva')
+        if shot in ('luxate','deliver_whole','extraction_hook') and (
+                len(row['gaps'])!=2 or max(row['gaps'])>.2):
+            errors.append(f'{shot} f{f}: forceps contact lost')
+    if shot=='grasp' and rows and (len(rows[-1]['gaps'])!=2 or max(rows[-1]['gaps'])>.2):
+        errors.append('grasp: either forceps beak misses its seated contact')
+    return errors
+
+
+def preflight(folder,tag,segments,shots,settings):
+    from thresholds import T
+    stills=folder/'gates'/(tag+'_stills')
+    stills.mkdir(exist_ok=True,parents=True)
+    errors=[]
+    plan=[]
+    cursor=0
+    for shot,start,end,caption,stage in segments:
+        spec=LIB['steps'].get(shot,{})
+        count=spec.get('frames',60)
+        path,_=shots.load(shot,count,'audit',[])
+        rows=read(path/'geometry.json')['frames']
+        errors.extend(geometry_errors(shot,rows[start:end]))
+        cps=len(caption.replace('|','').replace(' ',''))/(count/FPS)
+        wording=T['media_checks']['on_screen_wording']['banned']
+        if cps>T['media_checks']['caption_reading_speed']['max_cps'] or any(w in caption for w in wording):
+            errors.append(f'{shot}: caption violates reading or wording limit')
+        samples=sorted({start,(start+end)//2,end-1,max(start,min(end-1,spec.get('thumbnail',start)))})
+        shots.load(shot,count,'render',samples)
+        for f in samples:
+            im=compose_frame(path,f,count,caption,stage,rows[f]['leader'],settings.get(shot,{}))
+            im.save(stills/f'f_{cursor+f-start:04}.jpg',quality=95)
+        plan.append((shot,start,end,caption,stage,count,path,rows))
+        cursor+=end-start
+    result=dict(tag=tag,errors=errors,frames=cursor,pass_stills=not errors,
+                geometry=[str(p/'geometry.json') for *_,p,_ in plan])
+    save(folder/'gates'/(tag+'_preflight.json'),result)
+    return plan,result
+
+
+def assemble(folder,tag,plan,shots,settings,audio):
+    chunks=[]
+    receipt=[]
+    for shot,start,end,caption,stage,count,path,rows in plan:
+        _,rendered=shots.load(shot,count,'render',range(start,end))
+        key=hashlib.sha256(json.dumps([start,end,caption,stage,settings.get(shot,{}).get('caption_scale'),
+                digest(Path(__file__)),digest(KIT/'layout/operative_captions.py')]).encode()).hexdigest()
+        chunk=path/(key+'.mp4')
+        if not chunk.exists():
+            temp=chunk.with_suffix('.partial.mp4')
+            w,h=shots.size
+            cmd=['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{w}x{h}',
+                 '-framerate','30','-i','pipe:0','-an','-c:v','libx264','-crf','16',
+                 '-pix_fmt','yuv420p','-threads','3',temp]
+            with subprocess.Popen(cmd,stdin=subprocess.PIPE) as enc:
+                for f in range(start,end):
+                    im=compose_frame(path,f,count,caption,stage,rows[f]['leader'],settings.get(shot,{}))
+                    enc.stdin.write(im.tobytes())
+                enc.stdin.close()
+                if enc.wait():
+                    raise RuntimeError('Shot encode failed')
+            temp.replace(chunk)
+        chunks.append(chunk.resolve())
+        receipt.append(dict(shot=shot,frames=end-start,rendered=rendered,range_sha256=digest(chunk)))
+    concat=folder/(tag+'.ffconcat')
+    concat.write_text(''.join("file '"+str(p).replace("'","'\\''")+"'\n" for p in chunks))
+    movie=folder/(tag+'.mp4')
+    temp=movie.with_suffix('.partial.mp4')
+    subprocess.run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i',concat,'-i',audio,
+                    '-map','0:v','-map','1:a','-c:v','copy','-af','loudnorm=I=-14:TP=-1.8:LRA=9',
+                    '-ar',str(RATE),'-c:a','aac','-b:a','192k','-movflags','+faststart',temp],check=True)
+    temp.replace(movie)
+    info=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-of','json',movie]))
+    video,aac=info['streams']
+    frames=sum(r['frames'] for r in receipt)
+    if video['r_frame_rate']!='30/1' or int(video['nb_frames'])!=frames or abs(float(aac['duration'])-frames/FPS)>.035:
+        raise ValueError('Encoded clock or coverage changed')
+    save(folder/'gates'/(tag+'_assembly.json'),dict(sha256=digest(movie),frames=frames,ranges=receipt))
+    return movie
