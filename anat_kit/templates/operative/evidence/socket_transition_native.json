@@ -1,0 +1,187 @@
+{
+  "edition": "surgery_ct_socket_transition",
+  "movie_sha256": "cc9456b08b367db9d728547e9c363f1559b55f968b77829c0c8b288914b6ba35",
+  "fps": 30,
+  "frames": 1025,
+  "registered_ranges": {
+    "divide_roots": {
+      "geometry_sha256": "733f285d974dd173b503f5e135e57c240ee1f7523652996e7bb2efe52d8339ba",
+      "cache": "514654365955e4abbed5efa6402baf96fcbeaed5893882b63dee7fca85b29ee8",
+      "poses": 26,
+      "hard_penetrations": [],
+      "marginal_blood": {
+        "sampled_vertices": 7722,
+        "maximum_distance_mm": 0.12974,
+        "films": 9,
+        "socket_floor": "Irregular posterior socket floor"
+      },
+      "floor_contacts": [],
+      "last_pose_first_hits": {
+        "Lower second molar tooth.l": 14,
+        "Alveolar bed, cortical rim and contiguous vestibule": 179,
+        "Superior root segment": 34,
+        "Straight elevator spatula": 1,
+        "Wetted cutting edge Straight elevator spatula.001": 1,
+        "Straight elevator stem and grip": 40,
+        "FLIP socket • 1": 2,
+        "Attached buccal flap • deforming wound lip": 9
+      }
+    },
+    "deliver_first_root": {
+      "geometry_sha256": "11e6ea54fc2f30a728f4715cc433c491eecc1f90eebbfef8ead2626bb2ff2979",
+      "cache": "715d3845e062c6802ceb9565b9a9f78c7157dcd971e26726c3f6077dd6ece61d",
+      "poses": 72,
+      "hard_penetrations": [],
+      "marginal_blood": {
+        "sampled_vertices": 21384,
+        "maximum_distance_mm": 0.129866,
+        "films": 9,
+        "socket_floor": "Irregular posterior socket floor"
+      },
+      "floor_contacts": [],
+      "last_pose_first_hits": {
+        "Straight elevator stem and grip": 43,
+        "Alveolar bed, cortical rim and contiguous vestibule": 177,
+        "Lower second molar tooth.l": 5,
+        "Inferior root segment": 26,
+        "Retromolar mucosal fold.001": 4,
+        "Straight elevator spatula": 2,
+        "Attached buccal flap • deforming wound lip": 13,
+        "FLIP socket • 1": 3,
+        "Retromolar mucosal fold": 6
+      }
+    },
+    "deliver_root": {
+      "geometry_sha256": "de87ad833932d47bd8c6556bb43ecad1362f0b52864e47873e1cb667d1061503",
+      "cache": "20adc5a8594304e9b82a507225271670aa657a1c58a87604e3c56ddff6dfbe1d",
+      "poses": 53,
+      "hard_penetrations": [],
+      "marginal_blood": {
+        "sampled_vertices": 15741,
+        "maximum_distance_mm": 0.129745,
+        "films": 9,
+        "socket_floor": "Irregular posterior socket floor"
+      },
+      "floor_contacts": [],
+      "last_pose_first_hits": {
+        "Lower second molar tooth.l": 11,
+        "Alveolar bed, cortical rim and contiguous vestibule": 234,
+        "Retromolar mucosal fold.001": 1,
+        "Irregular posterior socket floor": 2,
+        "FLIP socket • 1": 9,
+        "Attached buccal flap • deforming wound lip": 23
+      }
+    },
+    "irrigate": {
+      "geometry_sha256": "b52be79a9fdfde3d160adee58d21f53d14ae605312ed99e71f96cec67c8331d0",
+      "cache": "537b1904511f7cde883f31ab6693ec46887ee4bfc0cca7faf3a0d1465a2b7d98",
+      "poses": 52,
+      "hard_penetrations": [],
+      "marginal_blood": {
+        "sampled_vertices": 15444,
+        "maximum_distance_mm": 0.129742,
+        "films": 9,
+        "socket_floor": "Irregular posterior socket floor"
+      },
+      "surface_start_mm": 1528.12,
+      "surface_end_mm": 1525.356,
+      "drain_mm": 2.764,
+      "liquid_hits_min": 4,
+      "wall_hits_min": 17,
+      "selected_poses": {
+        "0": {
+          "elevation_mm": 1528.12,
+          "liquid": 11,
+          "bed": 17
+        },
+        "15": {
+          "elevation_mm": 1527.951,
+          "liquid": 9,
+          "bed": 19
+        },
+        "40": {
+          "elevation_mm": 1526.188,
+          "liquid": 5,
+          "bed": 23
+        },
+        "44": {
+          "elevation_mm": 1525.802,
+          "liquid": 5,
+          "bed": 23
+        },
+        "47": {
+          "elevation_mm": 1525.591,
+          "liquid": 6,
+          "bed": 23
+        },
+        "48": {
+          "elevation_mm": 1525.542,
+          "liquid": 5,
+          "bed": 24
+        },
+        "49": {
+          "elevation_mm": 1525.466,
+          "liquid": 4,
+          "bed": 25
+        },
+        "51": {
+          "elevation_mm": 1525.356,
+          "liquid": 4,
+          "bed": 25
+        }
+      }
+    }
+  },
+  "camera_axis_angle_to_the_previous_release_deg": {
+    "previous_at_f758": 25.908,
+    "new_at_f758": 12.39
+  },
+  "root_underside": {
+    "archive_frame": 568,
+    "blender_clock": 568.623077,
+    "meshes": {
+      "Superior root segment": {
+        "vertices": 14602,
+        "triangles": 29200,
+        "world_vertices_mm_sha256": "7fbea7c2304ebb04cf450ba1c13c0193e7606694238c6863b713201a233effe3",
+        "triangle_indices_sha256": "5b71fd392f4579d3aff1efb84638e73a47b8dee3220181ffe599359e65a2e685"
+      },
+      "Inferior root segment": {
+        "vertices": 15214,
+        "triangles": 30424,
+        "world_vertices_mm_sha256": "f6f7f9031dedb7f336437c57668a5c5a98e6870453a86ae18c9e33635a6f70d4",
+        "triangle_indices_sha256": "ad2bce07b36b3935c696f58e4f33543198d4076298404ae5884677f5b3a911b8"
+      }
+    },
+    "lattice_spacing_mm": 0.14,
+    "covered_xy_samples": 1763,
+    "underside_raw_min_max_mm": [
+      1526.824,
+      1533.287
+    ],
+    "smoothing_sigma_cells": 1.8,
+    "quantization_mm": 0.01
+  },
+  "source_conversion": {
+    "sampled_points": 1048576,
+    "inside_influence": 134766,
+    "mask_disagreements": 0,
+    "max_height_difference_mm": 2.4868995751603507e-14,
+    "max_distance_difference_mm": 3.913536161803677e-15
+  },
+  "bur_captions_tray_nerve": "socket_transition_pose_checks.json",
+  "decoded_audio": {
+    "minimum_music_rms": 0.056145865470170975,
+    "narration": false,
+    "samples": 1640000,
+    "lufs": -14.38,
+    "true_peak_dbtp": -1.93,
+    "min_window_rms": 0.10316538065671921,
+    "audio_seam": 0.001365254051052034,
+    "local_delta_p98": 0.004466330632567406,
+    "frames": 1025,
+    "seam_ok": true,
+    "peak_ok": true,
+    "continuous": true
+  }
+}
