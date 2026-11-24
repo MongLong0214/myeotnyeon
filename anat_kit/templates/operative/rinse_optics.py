@@ -83,7 +83,7 @@ def seat_rinsed_floor(scene,*unused):
     backing.data.foreach_set('co',(basis+support.reshape(-1,3)).astype('f4').ravel())
     wall.data.update()
     measure_water_column(bpy.data.objects['FLIP socket • 1'],wall,floor)
-    bpy.app.handlers.frame_change_pre.remove(seat_rinsed_floor)
+    bpy.app.handlers.frame_change_post.remove(seat_rinsed_floor)
 
 
 def wet_tissue(material, levels, mask=None):
@@ -230,7 +230,9 @@ def light_liquid(liquid, camera):
 
 spec = json.loads(Path(sys.argv[sys.argv.index('--')+1]).read_text())
 if spec.get('clinical_finish'):
-    bpy.app.handlers.frame_change_pre.append(seat_rinsed_floor)
+    # The buccal wall relaxes after the elevator leaves. Fit the lining only
+    # after Blender has evaluated the wall's shape keys at the rinse pose.
+    bpy.app.handlers.frame_change_post.append(seat_rinsed_floor)
 if spec['mode'] == 'render':
     # The outer irrigation gate measures this exact mesh at each source pose.
     proof = json.loads(Path(spec['measured_geometry']).read_text())
@@ -244,5 +246,5 @@ if spec['mode'] == 'render':
     wet_tissue(objects[proof['wound_margin']['socket_floor']].data.materials[0], levels)
     light_liquid(objects[proof['irrigation']['liquid']], objects[spec['camera']])
 runpy.run_path(str(Path(__file__).with_name(spec['optics_base'])), run_name='__main__')
-if seat_rinsed_floor in bpy.app.handlers.frame_change_pre:
+if seat_rinsed_floor in bpy.app.handlers.frame_change_post:
     raise ValueError('The rinsed socket lining did not meet the native crest')
