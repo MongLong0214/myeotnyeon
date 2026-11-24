@@ -1,0 +1,131 @@
+{
+  "previous_audit": "surgery_ct_cervical_field_astra.json",
+  "stage": "Native scene and compositor checks for the next reference",
+  "caption_boundaries": [
+    {
+      "movie_frames": [
+        662,
+        668
+      ],
+      "previous": {
+        "distinct_rgba": 7,
+        "first_hash": "a78f6734b6870be35f85a4d96cb624866bf36ee4f6ec392a82638ddcfe1dd7a1",
+        "last_hash": "7ba423a18339dfd1ff193291c939472fd7d5f4fc284f50f3d1046b5e9ee3c12b"
+      },
+      "corrected": {
+        "distinct_rgba": 1,
+        "first_hash": "96ceecb72f7460fe919f5df549f6fa5e59e1d94297b250dd383e885fa9146d62",
+        "last_hash": "96ceecb72f7460fe919f5df549f6fa5e59e1d94297b250dd383e885fa9146d62"
+      }
+    },
+    {
+      "movie_frames": [
+        840,
+        846
+      ],
+      "previous": {
+        "distinct_rgba": 5,
+        "first_hash": "acbde0be3ff7b312b07d8e69fe5969b49985cdf751c86f0ad5963f72bdeb6a3e",
+        "last_hash": "fa27b142c8a4ca7df94de33c82f4557fa6bb07b3227cc93b6f7fe7682b20c5cd"
+      },
+      "corrected": {
+        "distinct_rgba": 1,
+        "first_hash": "acbde0be3ff7b312b07d8e69fe5969b49985cdf751c86f0ad5963f72bdeb6a3e",
+        "last_hash": "acbde0be3ff7b312b07d8e69fe5969b49985cdf751c86f0ad5963f72bdeb6a3e"
+      }
+    }
+  ],
+  "suction": {
+    "cache": "eb5a8903fc6a2de80d4ef693d6702643e4890ebc3b5638f97b4e96af8f15be96",
+    "geometry_sha256": "84b35fa69518594547a798582e30f3866217b0c4fbff2c975661c63a893e6d91",
+    "poses": 19,
+    "hard_penetrations": []
+  },
+  "tray": {
+    "cache": "101f98cbf5a39c36cfefa85a3b8bcf3fd511747c0266444c529e966f1c69ebcb",
+    "geometry_sha256": "ec6bc01367097a0d326135d05e58c09732e63fd573895a707b87a5f15c7f6c35",
+    "native_poses": 68,
+    "left": "Retrieved superior root segment, first delivered",
+    "right": "Retrieved inferior root segment, second delivered",
+    "first_and_last_visible_hold_pose": [
+      28,
+      67
+    ],
+    "visible_forceps_hits": 0,
+    "yarn_contact": {
+      "23": {
+        "Retrieved crown": {
+          "minimum_yarn_gap_mm": -0.16248,
+          "ray_hits": 1444
+        },
+        "Retrieved superior root segment": {
+          "minimum_yarn_gap_mm": -0.00012,
+          "ray_hits": 822
+        },
+        "Retrieved inferior root segment": {
+          "minimum_yarn_gap_mm": -0.00024,
+          "ray_hits": 2074
+        }
+      },
+      "39": {
+        "Retrieved crown": {
+          "minimum_yarn_gap_mm": -0.16248,
+          "ray_hits": 1444
+        },
+        "Retrieved superior root segment": {
+          "minimum_yarn_gap_mm": -0.00012,
+          "ray_hits": 822
+        },
+        "Retrieved inferior root segment": {
+          "minimum_yarn_gap_mm": -0.00024,
+          "ray_hits": 2074
+        }
+      },
+      "54": {
+        "Retrieved crown": {
+          "minimum_yarn_gap_mm": -0.16248,
+          "ray_hits": 1444
+        },
+        "Retrieved superior root segment": {
+          "minimum_yarn_gap_mm": -0.00012,
+          "ray_hits": 822
+        },
+        "Retrieved inferior root segment": {
+          "minimum_yarn_gap_mm": -0.00024,
+          "ray_hits": 2074
+        }
+      },
+      "64": {
+        "Retrieved crown": {
+          "minimum_yarn_gap_mm": -0.16248,
+          "ray_hits": 1444
+        },
+        "Retrieved superior root segment": {
+          "minimum_yarn_gap_mm": -0.00012,
+          "ray_hits": 822
+        },
+        "Retrieved inferior root segment": {
+          "minimum_yarn_gap_mm": -0.00024,
+          "ray_hits": 2074
+        }
+      }
+    }
+  },
+  "nerve": {
+    "cache": "ebee907dfa00fefd1088d9d858e3110377a6c71ceced682d6a52a7552dbe8f2b",
+    "geometry_sha256": "ce3c96f2c64366cff28519d49a0ae2e5a96e912df437128168b4af2374a1e5ae",
+    "native_nerve_sha256": "4220f19dfd1c8ce764c27b7bfbd477272fb23b68f7f96cf06a422574c392e096",
+    "source_frame": 471,
+    "visible_native_nerve_poses": 32,
+    "section_asset_sha256": "cc059282739c073598a8454911876526b36e1ad8a4a52464ac9c5b80fbb95399",
+    "jacobian_range": [
+      0.5711612467621832,
+      1.7419121831192375
+    ],
+    "clinical_source": "DentVoxel v4 case 0008. Label 2 and raw CBCT attenuation, adapted to the operative anatomy.",
+    "max_outline_adjustment_mm": 0.1900000000001062,
+    "external_sheath_relief_bound_mm": 0.12,
+    "dot_surface_probes_per_pose": 5,
+    "sheath_material": "Illustrated epineurial fibres and superficial vessels follow the registered native centreline."
+  }
+}
