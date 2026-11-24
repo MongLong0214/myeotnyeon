@@ -1,0 +1,1041 @@
+{
+  "movie_sha256": "263efe4afc245acd3eb636709a8f05789f6f79c0db65951589487ad1efaaad7d",
+  "previous_movie_sha256": "f4c55cf8cfa56f8e7b3e021b2fc258a1009c79502ac7918263d9c35d7a1454f1",
+  "frames": 1030,
+  "rendered_frames": 541,
+  "grooving": {
+    "tip_uv": [
+      [
+        0,
+        -0.320007,
+        0.650007
+      ],
+      [
+        1,
+        -0.320007,
+        0.650001
+      ],
+      [
+        2,
+        -0.320005,
+        0.65
+      ],
+      [
+        3,
+        -0.319995,
+        0.649999
+      ],
+      [
+        4,
+        -0.319997,
+        0.650002
+      ],
+      [
+        5,
+        -0.319992,
+        0.65
+      ],
+      [
+        6,
+        -0.319992,
+        0.650001
+      ],
+      [
+        7,
+        -0.319991,
+        0.649997
+      ],
+      [
+        8,
+        -0.319997,
+        0.649998
+      ],
+      [
+        9,
+        -0.319999,
+        0.650007
+      ],
+      [
+        10,
+        -0.320006,
+        0.649994
+      ],
+      [
+        11,
+        -0.319992,
+        0.649997
+      ],
+      [
+        12,
+        -0.319997,
+        0.650001
+      ],
+      [
+        13,
+        -0.301851,
+        0.646757
+      ],
+      [
+        14,
+        -0.251646,
+        0.637788
+      ],
+      [
+        15,
+        -0.175824,
+        0.624231
+      ],
+      [
+        16,
+        -0.080783,
+        0.607249
+      ],
+      [
+        17,
+        0.027082,
+        0.587966
+      ],
+      [
+        18,
+        0.141351,
+        0.567548
+      ],
+      [
+        19,
+        0.255617,
+        0.547124
+      ],
+      [
+        20,
+        0.363482,
+        0.527842
+      ],
+      [
+        21,
+        0.458525,
+        0.510859
+      ],
+      [
+        22,
+        0.534349,
+        0.497308
+      ],
+      [
+        23,
+        0.584541,
+        0.488337
+      ],
+      [
+        24,
+        0.602697,
+        0.485093
+      ],
+      [
+        25,
+        0.606356,
+        0.469774
+      ]
+    ],
+    "clear_coolant_radius_mm": 1.9,
+    "flow_ends_local_pose": 20
+  },
+  "maximum_hard_penetration_mm": {
+    "divide_roots": 0,
+    "drill": 0.077519,
+    "suction": 0,
+    "deliver_first_root": 0,
+    "locking_stitch": 0,
+    "specimen": 0
+  },
+  "cortical_material": {
+    "source_sha256": "b3093aba22881661126724e5b67974e340c2efa6ea21e3600ddd56bc63a115a2",
+    "donor": "DentVoxel 0008 posterior mandible",
+    "size_mm": [
+      7.7,
+      15.5
+    ],
+    "sample_shape": [
+      46,
+      30
+    ],
+    "mandible_label": 2,
+    "labelled_samples": 1380,
+    "registered_planar_centres_mm": {
+      "XY": [
+        38,
+        -43,
+        1521
+      ],
+      "ZY": [
+        38,
+        -35,
+        1524
+      ]
+    },
+    "labelled_samples_per_plane": 1380,
+    "total_labelled_samples": 2760,
+    "render": "The surface normal selects physical sections of mandibular attenuation for mineral colour and relief."
+  },
+  "distal_bur_stroke": {
+    "drill": {
+      "remeasured_archive_frames": [
+        319,
+        320,
+        321,
+        322,
+        323,
+        324,
+        325,
+        326,
+        327,
+        328,
+        329,
+        330,
+        331,
+        332,
+        333,
+        334,
+        335,
+        336,
+        337,
+        338,
+        339,
+        340,
+        341,
+        342,
+        343,
+        344,
+        345,
+        346,
+        347,
+        348,
+        349,
+        350,
+        351,
+        352
+      ],
+      "maximum_hard_penetration_mm": 0.077519
+    },
+    "suction": {
+      "remeasured_archive_frames": [
+        353,
+        354,
+        355,
+        356,
+        357,
+        358,
+        359,
+        360,
+        361,
+        362,
+        363,
+        364,
+        365,
+        366,
+        367,
+        368,
+        369,
+        370,
+        371
+      ],
+      "maximum_hard_penetration_mm": 0.0
+    }
+  },
+  "maximum_visible_bur_gap_mm": 0.176511,
+  "first_root": {
+    "return_trace": [
+      [
+        57,
+        -0.301617,
+        0.574715,
+        45.32833,
+        -36.03205,
+        1548.58029
+      ],
+      [
+        58,
+        -0.489998,
+        1.020002,
+        40.3997,
+        -43.99839,
+        1554.69823
+      ],
+      [
+        59,
+        -0.180001,
+        0.970004,
+        37.68113,
+        -41.11911,
+        1552.99556
+      ],
+      [
+        60,
+        0.018,
+        0.910001,
+        35.80828,
+        -39.60821,
+        1550.83454
+      ],
+      [
+        61,
+        0.116,
+        0.838999,
+        34.9595,
+        -39.04102,
+        1548.21587
+      ],
+      [
+        62,
+        0.202005,
+        0.772998,
+        34.09171,
+        -38.55628,
+        1545.43042
+      ],
+      [
+        63,
+        0.279003,
+        0.711996,
+        33.25455,
+        -37.9933,
+        1542.60337
+      ],
+      [
+        64,
+        0.346002,
+        0.657999,
+        32.49794,
+        -37.33591,
+        1539.93154
+      ],
+      [
+        65,
+        0.398998,
+        0.608001,
+        32.00655,
+        -36.54091,
+        1537.53138
+      ],
+      [
+        66,
+        0.437999,
+        0.567003,
+        31.75122,
+        -35.70989,
+        1535.69591
+      ],
+      [
+        67,
+        0.46857,
+        0.536927,
+        31.65,
+        -34.82104,
+        1534.65402
+      ]
+    ],
+    "rolling_purchase_mm": [
+      [
+        22,
+        0.025001
+      ],
+      [
+        23,
+        0.024997
+      ],
+      [
+        24,
+        0.025012
+      ],
+      [
+        25,
+        0.024992
+      ],
+      [
+        26,
+        0.024966
+      ],
+      [
+        27,
+        0.024992
+      ],
+      [
+        28,
+        0.024984
+      ],
+      [
+        29,
+        0.025031
+      ],
+      [
+        30,
+        0.025041
+      ],
+      [
+        31,
+        0.024944
+      ],
+      [
+        32,
+        0.024957
+      ],
+      [
+        33,
+        0.025025
+      ],
+      [
+        34,
+        0.023042
+      ],
+      [
+        35,
+        0.016319
+      ],
+      [
+        36,
+        0.002741
+      ],
+      [
+        37,
+        0.003977
+      ],
+      [
+        38,
+        0.022923
+      ],
+      [
+        39,
+        0.023032
+      ],
+      [
+        40,
+        0.023085
+      ],
+      [
+        41,
+        0.017139
+      ],
+      [
+        42,
+        0.022969
+      ],
+      [
+        43,
+        0.022953
+      ],
+      [
+        44,
+        0.023013
+      ],
+      [
+        45,
+        0.022952
+      ],
+      [
+        46,
+        0.023027
+      ],
+      [
+        47,
+        0.018951
+      ],
+      [
+        48,
+        0.022983
+      ],
+      [
+        49,
+        0.022995
+      ],
+      [
+        50,
+        0.023013
+      ],
+      [
+        51,
+        0.022989
+      ],
+      [
+        52,
+        0.022998
+      ]
+    ],
+    "maximum_penetration_mm": 0.0
+  },
+  "tray_support": {
+    "23": {
+      "Retrieved crown": {
+        "minimum_yarn_gap_mm": -0.16248,
+        "ray_hits": 1444
+      },
+      "Retrieved superior root segment": {
+        "minimum_yarn_gap_mm": -0.02456,
+        "ray_hits": 820
+      },
+      "Retrieved inferior root segment": {
+        "minimum_yarn_gap_mm": -0.06187,
+        "ray_hits": 1389
+      }
+    },
+    "39": {
+      "Retrieved crown": {
+        "minimum_yarn_gap_mm": -0.16248,
+        "ray_hits": 1444
+      },
+      "Retrieved superior root segment": {
+        "minimum_yarn_gap_mm": -0.02456,
+        "ray_hits": 820
+      },
+      "Retrieved inferior root segment": {
+        "minimum_yarn_gap_mm": -0.06187,
+        "ray_hits": 1389
+      }
+    },
+    "54": {
+      "Retrieved crown": {
+        "minimum_yarn_gap_mm": -0.16248,
+        "ray_hits": 1444
+      },
+      "Retrieved superior root segment": {
+        "minimum_yarn_gap_mm": -0.02456,
+        "ray_hits": 820
+      },
+      "Retrieved inferior root segment": {
+        "minimum_yarn_gap_mm": -0.06187,
+        "ray_hits": 1389
+      }
+    },
+    "64": {
+      "Retrieved crown": {
+        "minimum_yarn_gap_mm": -0.16248,
+        "ray_hits": 1444
+      },
+      "Retrieved superior root segment": {
+        "minimum_yarn_gap_mm": -0.02456,
+        "ray_hits": 820
+      },
+      "Retrieved inferior root segment": {
+        "minimum_yarn_gap_mm": -0.06187,
+        "ray_hits": 1389
+      }
+    }
+  },
+  "tray_visibility": {
+    "23": {
+      "Retrieved crown": {
+        "visible": 129,
+        "behind_forceps": 0
+      },
+      "Retrieved superior root segment": {
+        "visible": 129,
+        "behind_forceps": 0
+      },
+      "Retrieved inferior root segment": {
+        "visible": 128,
+        "behind_forceps": 0
+      }
+    },
+    "32": {
+      "Retrieved crown": {
+        "visible": 129,
+        "behind_forceps": 0
+      },
+      "Retrieved superior root segment": {
+        "visible": 126,
+        "behind_forceps": 0
+      },
+      "Retrieved inferior root segment": {
+        "visible": 128,
+        "behind_forceps": 0
+      }
+    },
+    "39": {
+      "Retrieved crown": {
+        "visible": 129,
+        "behind_forceps": 0
+      },
+      "Retrieved superior root segment": {
+        "visible": 126,
+        "behind_forceps": 0
+      },
+      "Retrieved inferior root segment": {
+        "visible": 127,
+        "behind_forceps": 0
+      }
+    },
+    "54": {
+      "Retrieved crown": {
+        "visible": 129,
+        "behind_forceps": 0
+      },
+      "Retrieved superior root segment": {
+        "visible": 129,
+        "behind_forceps": 0
+      },
+      "Retrieved inferior root segment": {
+        "visible": 127,
+        "behind_forceps": 0
+      }
+    },
+    "64": {
+      "Retrieved crown": {
+        "visible": 129,
+        "behind_forceps": 0
+      },
+      "Retrieved superior root segment": {
+        "visible": 128,
+        "behind_forceps": 0
+      },
+      "Retrieved inferior root segment": {
+        "visible": 128,
+        "behind_forceps": 0
+      }
+    }
+  },
+  "nerve_section": {
+    "native_nerve_sha256": "4220f19dfd1c8ce764c27b7bfbd477272fb23b68f7f96cf06a422574c392e096",
+    "source_frame": 471,
+    "visible_native_nerve_poses": 32,
+    "section_asset_sha256": "cc059282739c073598a8454911876526b36e1ad8a4a52464ac9c5b80fbb95399",
+    "jacobian_range": [
+      0.5711612467621832,
+      1.7419121831192375
+    ],
+    "clinical_source": "DentVoxel v4 case 0008. Label 2 and raw CBCT attenuation, adapted to the operative anatomy.",
+    "max_outline_adjustment_mm": 0.1900000000001062,
+    "external_sheath_relief_bound_mm": 0.12,
+    "dot_surface_probes_per_pose": 5
+  },
+  "suture_grip": {
+    "877": [
+      {
+        "bite_to_tail_mm": 22.0076,
+        "bite_uv": [
+          0.6519,
+          0.429
+        ],
+        "cut_gap_mm": 0.0,
+        "grip_uv": [
+          0.29255,
+          0.71659
+        ],
+        "signed_grip_span_mm": -3.9885,
+        "loop_radius_mm": 0.14,
+        "jaw_surface_gap_mm": [
+          0.01808,
+          0.01796
+        ],
+        "opposing_face_gaps_mm": [
+          0.01801,
+          0.01798
+        ]
+      },
+      {
+        "bite_to_tail_mm": 7.7332,
+        "bite_uv": [
+          0.4078,
+          0.5648
+        ],
+        "cut_gap_mm": 0.0,
+        "grip_uv": [
+          0.77309,
+          0.42563
+        ],
+        "signed_grip_span_mm": 3.6846,
+        "loop_radius_mm": 0.14,
+        "jaw_surface_gap_mm": [
+          0.01801,
+          0.01795
+        ],
+        "opposing_face_gaps_mm": [
+          0.01803,
+          0.01799
+        ]
+      }
+    ],
+    "905": [
+      {
+        "bite_to_tail_mm": 22.0077,
+        "bite_uv": [
+          0.6356,
+          0.4268
+        ],
+        "cut_gap_mm": 0.0,
+        "grip_uv": [
+          0.87506,
+          0.43714
+        ],
+        "signed_grip_span_mm": 4.3824,
+        "loop_radius_mm": 0.14,
+        "jaw_surface_gap_mm": [
+          0.01797,
+          0.01799
+        ],
+        "opposing_face_gaps_mm": [
+          0.01804,
+          0.01798
+        ]
+      },
+      {
+        "bite_to_tail_mm": 7.7332,
+        "bite_uv": [
+          0.3958,
+          0.5599
+        ],
+        "cut_gap_mm": 0.0,
+        "grip_uv": [
+          0.38103,
+          0.68067
+        ],
+        "signed_grip_span_mm": -2.4278,
+        "loop_radius_mm": 0.14,
+        "jaw_surface_gap_mm": [
+          0.018,
+          0.01797
+        ],
+        "opposing_face_gaps_mm": [
+          0.01802,
+          0.01795
+        ]
+      }
+    ]
+  },
+  "saline": {
+    "730": [
+      {
+        "pixels_over_235": 0,
+        "luma_p99": 169.0
+      },
+      {
+        "pixels_over_235": 0,
+        "luma_p99": 167.0
+      }
+    ],
+    "733": [
+      {
+        "pixels_over_235": 0,
+        "luma_p99": 178.0
+      },
+      {
+        "pixels_over_235": 0,
+        "luma_p99": 164.0
+      }
+    ],
+    "736": [
+      {
+        "pixels_over_235": 0,
+        "luma_p99": 168.0
+      },
+      {
+        "pixels_over_235": 0,
+        "luma_p99": 162.0
+      }
+    ]
+  },
+  "audio": {
+    "cues": [
+      {
+        "recording": 574752,
+        "frame": 1,
+        "source_in": 3.84,
+        "duration": 0.3
+      },
+      {
+        "recording": 456772,
+        "frame": 156,
+        "source_in": 1.39,
+        "duration": 0.23
+      },
+      {
+        "recording": 593682,
+        "frame": 202,
+        "source_in": 0.08,
+        "duration": 0.37
+      },
+      {
+        "recording": 211605,
+        "frame": 265,
+        "source_in": 5.25,
+        "duration": 0.3
+      },
+      {
+        "recording": 728347,
+        "frame": 294,
+        "source_in": 0.34,
+        "duration": 3.3666666666666667
+      },
+      {
+        "recording": 680616,
+        "frame": 297,
+        "source_in": 220.6,
+        "duration": 3.2
+      },
+      {
+        "recording": 707321,
+        "frame": 395,
+        "source_in": 3.39,
+        "duration": 0.6333333333333333
+      },
+      {
+        "recording": 728347,
+        "frame": 415,
+        "source_in": 3.88,
+        "duration": 2.02
+      },
+      {
+        "recording": 574752,
+        "frame": 497,
+        "source_in": 7.66,
+        "duration": 0.35
+      },
+      {
+        "recording": 211605,
+        "frame": 538,
+        "source_in": 4.52,
+        "duration": 0.3,
+        "score_duck_db": 4.5
+      },
+      {
+        "recording": 728347,
+        "frame": 568,
+        "source_in": 3.88,
+        "duration": 0.64
+      },
+      {
+        "recording": 211605,
+        "frame": 620,
+        "source_in": 1.18,
+        "duration": 0.3,
+        "score_duck_db": 4.5
+      },
+      {
+        "recording": 211605,
+        "frame": 687,
+        "source_in": 6.38,
+        "duration": 0.3
+      },
+      {
+        "recording": 680616,
+        "frame": 719,
+        "source_in": 108.98,
+        "duration": 1.6
+      },
+      {
+        "recording": 456772,
+        "frame": 782,
+        "source_in": 6.36,
+        "duration": 0.23
+      },
+      {
+        "recording": 155913,
+        "frame": 943,
+        "source_in": 2.89,
+        "duration": 0.13
+      },
+      {
+        "recording": 155913,
+        "frame": 961,
+        "source_in": 5.57,
+        "duration": 0.25
+      }
+    ],
+    "minimum_music_rms": 0.05382118746638298,
+    "narration": false,
+    "samples": 1648000,
+    "music_sha256": "b9fd4e8feb17eaaa2e4f97ee3482a314f629fbcfc4e3a14e0462e52cdae985a9",
+    "lufs": -14.35,
+    "true_peak_dbtp": -1.93,
+    "min_window_rms": 0.10957612842321396,
+    "audio_seam": 0.0018485196633264422,
+    "local_delta_p98": 0.005818366538733244,
+    "frames": 1030,
+    "seam_ok": true,
+    "peak_ok": true,
+    "continuous": true
+  },
+  "decoded_elevator_entry": {
+    "roi_xyxy": [
+      0,
+      196,
+      116,
+      274
+    ],
+    "measure": "Fraction of pixels with mean absolute RGB change above 35 in consecutive decoded frames.",
+    "before": {
+      "571": {
+        "mean_rgb_delta": 10.4,
+        "fraction_over_35": 0.0348
+      },
+      "572": {
+        "mean_rgb_delta": 34.52,
+        "fraction_over_35": 0.4294
+      },
+      "574": {
+        "mean_rgb_delta": 7.84,
+        "fraction_over_35": 0.0195
+      },
+      "575": {
+        "mean_rgb_delta": 32.93,
+        "fraction_over_35": 0.3922
+      },
+      "587": {
+        "mean_rgb_delta": 32.07,
+        "fraction_over_35": 0.3821
+      }
+    },
+    "after": {
+      "571": {
+        "mean_rgb_delta": 10.48,
+        "fraction_over_35": 0.0368
+      },
+      "572": {
+        "mean_rgb_delta": 10.87,
+        "fraction_over_35": 0.036
+      },
+      "574": {
+        "mean_rgb_delta": 10.74,
+        "fraction_over_35": 0.0411
+      },
+      "575": {
+        "mean_rgb_delta": 11.52,
+        "fraction_over_35": 0.0493
+      },
+      "587": {
+        "mean_rgb_delta": 12.19,
+        "fraction_over_35": 0.0871
+      }
+    }
+  },
+  "second_root": {
+    "return_trace": [],
+    "rolling_purchase_mm": [
+      [
+        23,
+        0.024977
+      ],
+      [
+        24,
+        0.024989
+      ],
+      [
+        25,
+        0.024938
+      ],
+      [
+        26,
+        0.024888
+      ],
+      [
+        27,
+        0.025164
+      ],
+      [
+        28,
+        0.025064
+      ],
+      [
+        29,
+        0.025042
+      ],
+      [
+        30,
+        0.024975
+      ],
+      [
+        31,
+        0.025013
+      ],
+      [
+        32,
+        0.025095
+      ],
+      [
+        33,
+        0.025006
+      ],
+      [
+        34,
+        0.025071
+      ],
+      [
+        35,
+        0.02499
+      ],
+      [
+        36,
+        0.02502
+      ],
+      [
+        37,
+        0.024975
+      ],
+      [
+        38,
+        0.025104
+      ],
+      [
+        39,
+        0.025007
+      ],
+      [
+        40,
+        0.024988
+      ],
+      [
+        41,
+        0.024936
+      ],
+      [
+        42,
+        0.024958
+      ],
+      [
+        43,
+        0.024967
+      ],
+      [
+        44,
+        0.02497
+      ],
+      [
+        45,
+        0.024989
+      ],
+      [
+        46,
+        0.024977
+      ],
+      [
+        47,
+        0.025023
+      ],
+      [
+        48,
+        0.025007
+      ],
+      [
+        49,
+        0.024989
+      ],
+      [
+        50,
+        0.025044
+      ],
+      [
+        51,
+        0.025
+      ],
+      [
+        52,
+        0.024899
+      ]
+    ],
+    "maximum_penetration_mm": 0.0
+  },
+  "wound_margin": {
+    "sampled_vertices": 21384,
+    "maximum_distance_mm": 0.295301,
+    "films": 9,
+    "socket_floor": "Irregular posterior socket floor"
+  },
+  "saline_drainage_mm": 2.764
+}
