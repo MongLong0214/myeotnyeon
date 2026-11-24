@@ -53,7 +53,7 @@ def longitudinal_bundles(mesh,tree,y,z,original,normal):
         link(b,mix.inputs[1])
         return mix.outputs[0]
 
-    def band(level,phase,width):
+    def band(level,phase,width,intervals):
         # Interpolate the signed gap to each bundle first. A width sampled
         # only at the native vertices disappears between adjacent triangles.
         centre=level+.135*np.sin(.48*(y+35)+phase)+.085*np.sin(.91*(y+35)-phase)
@@ -70,12 +70,15 @@ def longitudinal_bundles(mesh,tree,y,z,original,normal):
         edge.inputs['To Min'].default_value,edge.inputs['To Max'].default_value=1.,0.
         link(absolute.outputs[0],edge.inputs[0])
         window='Visible length of sheath bundle '+str(level)
-        new_field(mesh,window,.35+.65*(.5+.5*np.sin(.43*(y+35)+phase))**.72)
+        exposure=np.maximum.reduce([np.exp(-1.9*((y-station)/span)**2) for station,span in intervals])
+        new_field(mesh,window,exposure)
         visible=node('ShaderNodeAttribute')
         visible.attribute_name=window
         return multiply(edge.outputs[0],visible.outputs['Fac'])
 
-    bands=[band(-.40,1.2,.23),band(.075,-.5,.19),band(.49,3.7,.225)]
+    bands=[band(-.40,1.2,.23,[(-48.,2.3),(-32.8,1.8),(-23.,2.4)]),
+           band(.075,-.5,.19,[(-42.,2.8),(-29.,2.2),(-17.,2.4)]),
+           band(.49,3.7,.225,[(-49.5,1.9),(-37.,2.7),(-22.7,2.6)])]
     bundles=bands[0]
     for surface in bands[1:]:
         peak=node('ShaderNodeMath')
@@ -85,20 +88,29 @@ def longitudinal_bundles(mesh,tree,y,z,original,normal):
         bundles=peak.outputs[0]
     fibre=node('ShaderNodeMixRGB')
     link(bundles,fibre.inputs[0])
-    fibre.inputs[1].default_value,fibre.inputs[2].default_value=(.26,.115,.057,1),(.77,.61,.40,1)
+    fibre.inputs[1].default_value,fibre.inputs[2].default_value=(.43,.23,.14,1),(.81,.63,.42,1)
     vessel=node('ShaderNodeMixRGB')
-    link(band(.29,.45,.055),vessel.inputs[0])
+    link(band(.29,.45,.055,[(-35.,3.1),(-20.,1.9)]),vessel.inputs[0])
     link(fibre.outputs[0],vessel.inputs[1])
     vessel.inputs[2].default_value=(.35,.095,.075,1)
     sheath=node('ShaderNodeMixRGB')
-    sheath.inputs[0].default_value=.88
+    sheath.inputs[0].default_value=.74
     link(original,sheath.inputs[1])
     link(vessel.outputs[0],sheath.inputs[2])
     relief=node('ShaderNodeBump')
-    relief.inputs['Distance'].default_value,relief.inputs['Strength'].default_value=.000074,.31
+    relief.inputs['Distance'].default_value,relief.inputs['Strength'].default_value=.000074,.095
     link(bundles,relief.inputs['Height'])
     link(normal,relief.inputs['Normal'])
-    return sheath.outputs[0],relief.outputs[0]
+    cover='Connective tissue over the exposed fascicles'
+    new_field(mesh,cover,.18+.53*(.5+.5*np.sin(.47*y+.86*np.sin(.22*y)))**1.45)
+    mask=node('ShaderNodeAttribute')
+    mask.attribute_name=cover
+    stain=node('ShaderNodeMixRGB')
+    stain.blend_type='MULTIPLY'
+    stain.inputs[2].default_value=(.69,.49,.43,1)
+    link(mask.outputs['Fac'],stain.inputs[0])
+    link(sheath.outputs[0],stain.inputs[1])
+    return stain.outputs[0],relief.outputs[0]
 
 
 def epineurium(mesh,world,material,shader):
@@ -180,13 +192,38 @@ def epineurium(mesh,world,material,shader):
     link(fibres.outputs['Fac'],bump.inputs['Height'])
     link(bump.outputs[0],shader.inputs['Normal'])
     surface,relief=longitudinal_bundles(mesh,material.node_tree,y,relative[:,1],vessel.outputs[0],bump.outputs[0])
-    link(surface,shader.inputs['Base Color'])
+    # An oblique superficial vessel passes over a short exposed stretch.
+    # Interpolate distance before thresholding to retain its fine calibre.
+    along=y+34.8
+    new_field(mesh,'Distance across a superficial vessel',relative[:,1]-.09+.24*along+.085*np.sin(1.4*along))
+    new_field(mesh,'Length of the superficial vessel',np.exp(-(along/2.2)**2)*np.clip(relative[:,0]/scale,0,1))
+    cross=node('ShaderNodeAttribute')
+    cross.attribute_name='Distance across a superficial vessel'
+    absolute=node('ShaderNodeMath')
+    absolute.operation='ABSOLUTE'
+    link(cross.outputs['Fac'],absolute.inputs[0])
+    edge=node('ShaderNodeMapRange')
+    edge.interpolation_type='SMOOTHERSTEP'
+    edge.inputs['From Max'].default_value=.135
+    edge.inputs['To Min'].default_value,edge.inputs['To Max'].default_value=.88,0.
+    link(absolute.outputs[0],edge.inputs[0])
+    span=node('ShaderNodeAttribute')
+    span.attribute_name='Length of the superficial vessel'
+    pigment=node('ShaderNodeMath')
+    pigment.operation='MULTIPLY'
+    link(span.outputs['Fac'],pigment.inputs[0])
+    link(edge.outputs[0],pigment.inputs[1])
+    branch=node('ShaderNodeMixRGB')
+    branch.inputs[2].default_value=(.30,.07,.05,1)
+    link(pigment.outputs[0],branch.inputs[0])
+    link(surface,branch.inputs[1])
+    link(branch.outputs[0],shader.inputs['Base Color'])
     link(relief,shader.inputs['Normal'])
-    shader.inputs['Specular IOR Level'].default_value = .14
-    shader.inputs['Coat Weight'].default_value = .012
+    shader.inputs['Specular IOR Level'].default_value = .07
+    shader.inputs['Coat Weight'].default_value = .004
     # The native mesh remains the registration reference. The illustrated
     # epineurial surface varies inward by at most 0.12 mm around its centreline.
-    radius=.012+.108*(1-exposure)*(.86+.14*np.cos(2*angle+.28*y))
+    radius=.014+.098*(.5+.5*np.sin(.44*y+1.))*(.5+.5*np.cos(2*np.arctan2(relative[:,1],relative[:,0])+.24*y))**.5
     return -(relative/scale[:,None])*radius[:,None]
 
 
@@ -208,8 +245,8 @@ def native_actors(scene,archive):
         tree.links.new(zone.outputs['Fac'],finish.inputs[0])
         tree.links.new(finish.outputs[0],shader.inputs[socket])
     neural,shader = material('Inferior alveolar nerve',(.57,.39,.19),.67,.035)
-    shader.inputs['Subsurface Weight'].default_value = .08
-    shader.inputs['Subsurface Scale'].default_value = .00028
+    shader.inputs['Subsurface Weight'].default_value = .12
+    shader.inputs['Subsurface Scale'].default_value = .00043
     for name in ('ThirdMolar','Lower second molar tooth.l','Lower first molar tooth.l','Nerve2'):
         src = archive.objects[name].evaluated_get(graph)
         m = bpy.data.meshes.new_from_object(src,preserve_all_data_layers=True,depsgraph=graph)
@@ -311,8 +348,8 @@ def main():
     world.node_tree.nodes['Background'].inputs[1].default_value = .31
     scene.world = world
     focus = Vector((.030,-.0358,1.5254))
-    # Illuminate the exposed side of the sheath from one direction. In the
-    # narrow canal the counter-light otherwise marks both edges of the nerve.
+    # Broad incident light and the warmer lateral bounce reveal the matte
+    # connective tissue between the intermittently exposed bundles.
     dentition = bpy.data.collections.new('Sectioned bone and dentition')
     for actor in scene.objects:
         if actor.type=='MESH' and actor!=nerve:
@@ -323,13 +360,16 @@ def main():
             ('Operatory softbox',(.092,-.117,1.606),.53,.05,(1,.88,.76)),
             ('Lateral fill',(.09,.04,1.55),.19,.06,(.77,.87,1)),
             ('Distal rim',(-.03,-.029,1.57),.48,.035,(1,.85,.69)),
-            ('Oblique illumination of the external sheath',(.058,-.062,1.574),.23,.020,(1.,.92,.82))]:
+            ('Oblique illumination of the external sheath',(.058,-.062,1.574),.166,.034,(1.,.92,.82)),
+            ('Gingival bounce on the sheath',(.076,-.018,1.511),.065,.056,(1.,.87,.79))]:
         lamp = bpy.data.lights.new(name,'AREA')
         lamp.energy,lamp.size,lamp.color = watts,size,color
+        if name=='Gingival bounce on the sheath':
+            lamp.shape='DISK'
         light = bpy.data.objects.new(name,lamp)
         scene.collection.objects.link(light)
         light.location = pos
-        light.light_linking.receiver_collection = sheath if name.startswith('Oblique') else dentition
+        light.light_linking.receiver_collection = sheath if name in ('Oblique illumination of the external sheath','Gingival bounce on the sheath') else dentition
         light.rotation_euler = (focus-light.location).to_track_quat('-Z','Y').to_euler()
     cam = bpy.data.objects.new('Lateral view of the operative tooth',bpy.data.cameras.new('Section lens'))
     scene.collection.objects.link(cam)
