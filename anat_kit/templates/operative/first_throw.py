@@ -270,7 +270,7 @@ def main():
     tie_poses = 79 if locking else 46
     path_for_arm = throw_path
     if locking:
-        from locking_throw import reverse_throw
+        from locking_throw import relax_span,reverse_throw
         path_for_arm = reverse_throw
     output,objects,scene = Path(spec['out']),bpy.data.objects,bpy.context.scene
     original,bindings,indices = loaded_scene(spec)
@@ -378,6 +378,9 @@ def main():
             planned = sample(route,distances(route)[-1],len(base[0]))
             roots = [p.lerp(q,focus) for p,q in zip(base[0],planned)]
             roots[0] = origin
+            rounding=ease((u-.035)/.10)*(1-ease((u-.34)/.11)) if locking else 0.
+            if rounding:
+                roots=relax_span(roots,centre,rounding,rooted=True)
             root_length = distances(roots)[-1]
             original_free = [p+roots[-1]-base[0][-1] for p in base[1]]
             desired = sample(long,max(.0001,lengths[j]-root_length),len(base[1]))
@@ -385,6 +388,8 @@ def main():
             if clock<=827.4:
                 offset = roots[-1]-free_points[0]
                 free_points = [p+offset for p in free_points]
+            if rounding:
+                free_points=relax_span(free_points,centre,rounding,rooted=False)
             free_points = sample(free_points,max(.0001,lengths[j]-root_length),len(base[1]))
             set_points(tip,roots)
             set_points(cut,free_points)
