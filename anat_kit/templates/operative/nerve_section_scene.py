@@ -247,7 +247,7 @@ def epineurium(mesh,world,material,shader):
     septum=node('ShaderNodeMixRGB')
     link(groove.outputs['Fac'],septum.inputs[0])
     link(veil.outputs[0],septum.inputs[1])
-    septum.inputs[2].default_value=(.20,.093,.057,1)
+    septum.inputs[2].default_value=(.33,.16,.096,1)
     link(septum.outputs[0],shader.inputs['Base Color'])
     link(relief,shader.inputs['Normal'])
     shader.inputs['Specular IOR Level'].default_value = .07
@@ -255,7 +255,8 @@ def epineurium(mesh,world,material,shader):
     # Local flattening exposes alternating shoulders of the sheath. All
     # displacements are inward so the original pathway stays inside the canal.
     upper=.5+.5*np.cos(2*theta+.24*y)
-    radius=.012+.044*upper*(.5+.5*np.sin(.65*y+1.))+.040*weight+.151*sulci
+    septal_depth=.088*(.30+.70*(.5+.5*np.sin(.73*y+.62*np.sin(.33*y))))
+    radius=.012+.044*upper*(.5+.5*np.sin(.65*y+1.))+.040*weight+septal_depth*sulci
     return -(relative/scale[:,None])*radius[:,None]
 
 
@@ -322,7 +323,7 @@ def native_actors(scene,archive):
         tree.links.new(zone.outputs['Fac'],finish.inputs[0])
         tree.links.new(finish.outputs[0],shader.inputs[socket])
     neural,shader = material('Inferior alveolar nerve',(.57,.39,.19),.67,.035)
-    shader.inputs['Subsurface Weight'].default_value = .12
+    shader.inputs['Subsurface Weight'].default_value = .055
     shader.inputs['Subsurface Scale'].default_value = .00043
     for name in ('ThirdMolar','Lower second molar tooth.l','Lower first molar tooth.l','Nerve2'):
         src = archive.objects[name].evaluated_get(graph)
@@ -530,8 +531,8 @@ def main():
             ('Operatory softbox',(.092,-.117,1.606),.53,.05,(1,.88,.76)),
             ('Lateral fill',(.09,.04,1.55),.19,.06,(.77,.87,1)),
             ('Distal rim',(-.03,-.029,1.57),.48,.035,(1,.85,.69)),
-            ('Oblique illumination of the external sheath',(.058,-.062,1.574),.166,.034,(1.,.92,.82)),
-            ('Gingival bounce on the sheath',(.076,-.018,1.511),.065,.056,(1.,.87,.79))]:
+            ('Oblique illumination of the external sheath',(.050,-.004,1.501),.16,.026,(1.,.92,.82)),
+            ('Gingival bounce on the sheath',(.076,-.018,1.511),.014,.056,(1.,.87,.79))]:
         lamp = bpy.data.lights.new(name,'AREA')
         lamp.energy,lamp.size,lamp.color = watts,size,color
         if name=='Gingival bounce on the sheath':
@@ -540,7 +541,8 @@ def main():
         scene.collection.objects.link(light)
         light.location = pos
         light.light_linking.receiver_collection = sheath if name in ('Oblique illumination of the external sheath','Gingival bounce on the sheath') else dentition
-        light.rotation_euler = (focus-light.location).to_track_quat('-Z','Y').to_euler()
+        aim=Vector((.030,-.0358,1.5225)) if name=='Oblique illumination of the external sheath' else focus
+        light.rotation_euler = (aim-light.location).to_track_quat('-Z','Y').to_euler()
     cam = bpy.data.objects.new('Lateral view of the operative tooth',bpy.data.cameras.new('Section lens'))
     scene.collection.objects.link(cam)
     scene.camera = cam

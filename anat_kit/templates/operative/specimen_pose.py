@@ -128,7 +128,7 @@ def lay_roots():
     # apex are both visible. The placements are fitted to the two cotton plies.
     fits = (
         ('superior',(-9.4806999,-5.8736540,10.9150987),(.3433384001,-.8021485209,.4231626093,.2441514730)),
-        ('inferior',(3.129619837, -5.765766144, -1.064859986),(0.3116577864, -0.5453925729, 0.6935239434, -0.3527618647)),
+        ('inferior',(1.737885951,-2.587866783,4.830986023),(.0288201943,.4471755922,-.8402533531,.3052503169)),
     )
     for name,translation,rotation in fits:
         guide = bpy.data.objects.new('Supported lateral root profile '+name,None)
