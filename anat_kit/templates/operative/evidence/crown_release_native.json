@@ -1,0 +1,62 @@
+{
+  "preceding_movie_sha256": "c51cf2db4719f44c2710476e0f33922472e08e4cb08e67798d03714857cca3ab",
+  "finding_frame": 564,
+  "source_shot": "elevate",
+  "original_first_hit_actor": "FLIP crown \u2022 1",
+  "original_ray_window_360x640": [
+    105,
+    265,
+    165,
+    368
+  ],
+  "projection_first_hits": 771,
+  "rays_cast": 6180,
+  "mask_mean_rgb_before": [
+    75.58,
+    6.63,
+    6.81
+  ],
+  "mask_mean_rgb_after": [
+    156.4,
+    84.7,
+    60.72
+  ],
+  "median_max_channel_change": 89.0,
+  "changed_source_poses": {
+    "561": {
+      "before": "94707a4d7ee1be632760037c1027a3fb75ba83f9db390a8fadd115b353782ab1",
+      "after": "1f1a617ac6e58e11cab2ebd961da4ffbcef4a3af02c6168bd3590f8d1d0aa80f"
+    },
+    "564": {
+      "before": "e6018293f061c8ca484e2ebf17f8d79e1014f60d8e688acd7b60367c5a4af705",
+      "after": "c294d715ccaece7704cf12ad264168b20faa5004a44a5b193bbeee89e4e2580f"
+    },
+    "566": {
+      "before": "0f9993b32b0b94d27574eae0ae97b75f8ad04d251dab4be926958a60e78e5386",
+      "after": "e90974c69590df5c3af0ae03466c95201f7111a1979f1089ed0668239f922ac7"
+    }
+  },
+  "native_crown_poses": 44,
+  "largest_hard_penetration_mm": 0,
+  "fracture_snap_encoded_probe": {
+    "cue": {
+      "recording": 574752,
+      "frame": 1016,
+      "source_in": 4.645,
+      "duration": 0.46,
+      "wrapped_samples": 7680
+    },
+    "total_cues": 16,
+    "source_peak_offset_samples": 897,
+    "source_peak_movie_frame": 1016.561,
+    "wrapped_rms": 0.0006492862726679986,
+    "wrapped_correlation_with_recording": 0.989852501218422,
+    "decoded_to_source_first_70ms": 0.6461013235632799,
+    "encoded_edge_jump": 0.0022582262754440308,
+    "decoded_peak_at_attack": 0.7454092502593994
+  },
+  "engaged_archive_clock": [
+    476.0,
+    534.15
+  ]
+}
