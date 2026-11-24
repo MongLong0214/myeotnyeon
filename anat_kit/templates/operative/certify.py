@@ -297,7 +297,8 @@ class ArchiveShots:
             identity.extend((wound_base,digest(HERE/wound_base)))
             if self.clinical_finish:
                 identity.extend((digest(HERE/'released_socket.py'),digest(HERE/'evidence/seated_root_underside.json'),
-                                 digest(HERE/'vestibular_attachment.py'),digest(HERE/'evidence/released_buccal_edge.json')))
+                                 digest(HERE/'vestibular_attachment.py'),digest(HERE/'buccal_cuff.py'),
+                                 digest(HERE/'evidence/released_buccal_edge.json')))
         fold_base=None
         # The preparation range already folds the flap in tooth_continuity.py.
         if self.wet_detail and (shot in ('deliver_first_root','deliver_root') or self.intact_mucosa and shot=='irrigate'):
@@ -345,6 +346,8 @@ class ArchiveShots:
             script=HERE/'section_spray.py'
             identity.extend(('osseous-coolant',digest(script)))
         cut_face=self.clinical_finish and shot in ('reflect','drill','suction')
+        if cut_face and shot=='drill':
+            identity.append(digest(HERE/'aspirated_margin.py'))
         if cut_face:
             identity.extend((digest(HERE/'cortical_cut.py'),LIB['clinical_cbct']['sha256'],
                              digest(HERE/'evidence/mandibular_section_fit.json')))
@@ -354,8 +357,8 @@ class ArchiveShots:
             identity.append(digest(HERE/'groove_entry.py'))
         if self.clinical_finish and shot=='deliver_first_root':
             identity.append(digest(HERE/'lateral_root.py'))
-        if self.clinical_finish and shot=='deliver_root':
-            identity.extend((digest(HERE/'release_wall.py'),digest(HERE/'vestibular_attachment.py'),
+        if self.clinical_finish and shot in ('deliver_first_root','deliver_root'):
+            identity.extend((digest(HERE/'release_wall.py'),digest(HERE/'vestibular_attachment.py'),digest(HERE/'buccal_cuff.py'),
                              digest(HERE/'evidence/released_buccal_edge.json')))
         if self.clinical_finish and shot in ('deliver_root','specimen'):
             identity.append(digest(HERE/'fracture_margin.py'))
@@ -514,12 +517,20 @@ class ArchiveShots:
                 if self.clinical_finish and shot in ('deliver_root','specimen'):
                     spec['fracture_base']=script.name
                     script=HERE/('release_wall.py' if shot=='deliver_root' else 'fracture_margin.py')
+                if self.clinical_finish and shot=='deliver_first_root':
+                    spec['release_base']=script.name
+                    script=HERE/'release_wall.py'
                 if cut_face:
                     spec['cut_face_base']=script.name
                     script=HERE/'cortical_cut.py'
+                    if shot=='drill':
+                        spec['fluid_base']=script.name
+                        script=HERE/'aspirated_margin.py'
                 if native:
                     spec.update(size=list(self.size),samples=16,entry=script.name)
                     script=HERE/'native_scene.py'
+                if mode=='audit':
+                    spec.update(scene_entry=script.name,scene_entry_sha256=digest(script))
                 save(out/(mode+'.json'),spec)
                 with tempfile.TemporaryDirectory(dir=out) as temp:
                     destination=Path(temp) if mode=='audit' else out
@@ -787,7 +798,13 @@ def build(root,edition,cortical_window=False,finish_surfaces=False,section_detai
                   'Cropped and reformatted in physical coordinates with the original canal segmentation. '
                   'This separate case shows the canal on imaging. The nerve in the surgical scene is illustrative.\n')
     if clinical_finish:
-        credits+=('The illustrated nerve follows the original registered centreline with up to 0.12 mm of external sheath relief. The two root outlines follow the registered DentVoxel case 0008 third molar label. The longitudinal '
+        section_path=next((row[-2] for row in plan if row[0]=='nerve_section'),None)
+        if section_path is not None:
+            relief=read(section_path/'geometry.json')['nerve_section']['external_sheath_relief_bound_mm']
+            credits+=(f'The illustrated nerve follows the original registered centreline with up to {relief:g} mm of external sheath relief. '
+                      'The arrangement of fascicles within a common nerve trunk is described by Lee et al. '
+                      'https://pubmed.ncbi.nlm.nih.gov/26433190/\n')
+        credits+=('The two root outlines follow the registered DentVoxel case 0008 third molar label. The longitudinal '
                   'bone section uses the DentVoxel case 0008 mandibular label and CT attenuation, registered '
                   'to the illustrated molar and nerve. Two 7.7 by 15.5 mm sections from the same posterior mandibular '
                   'body supply the horizontal and upright texture inside the illustrated cortical trough. The handpiece follows its bevel. The source molar attenuation also modulates the fracture faces of '

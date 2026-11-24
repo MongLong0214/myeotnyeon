@@ -384,3 +384,6 @@ if spec['mode'] == 'render':
 runpy.run_path(str(Path(__file__).with_name(spec['optics_base'])), run_name='__main__')
 if seat_rinsed_floor in bpy.app.handlers.frame_change_post:
     raise ValueError('The rinsed socket lining did not meet the native crest')
+if spec.get('clinical_finish') and spec['mode']=='audit':
+    from buccal_cuff import check_edge
+    check_edge(spec)

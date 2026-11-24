@@ -35,7 +35,11 @@ def release_wall(scene,*unused):
         wetness.append(amount.inputs[1])
     # The tissue covers different heights of the fixed bone as the instrument
     # leaves. At the end it is in the same fitted pose used by irrigation.
-    for idx,fraction in ((0,0.),(27,0.),(39,.44),(49,1.),(52,1.)):
+    if spec['catalog_shot']=='deliver_first_root':
+        settling=((0,0.),(26,0.),(42,.40),(55,.78),(71,.82))
+    else:
+        settling=((0,.82),(27,.82),(39,.91),(49,1.),(52,1.))
+    for idx,fraction in settling:
         drape.value=fraction
         drape.keyframe_insert('value',frame=clocks[idx])
         for amount in wetness:
@@ -77,7 +81,11 @@ if __name__=='__main__':
     archive=json.loads(Path(spec['audit']).read_text())['frames']
     clocks=[r['source_frame'] for r in archive[spec['start']-1:spec['start']-1+spec['count']]]
     bpy.app.handlers.frame_change_post.append(release_wall)
-    bpy.app.handlers.frame_change_post.append(reveal_outer_root)
-    runpy.run_path(str(HERE/'fracture_margin.py'),run_name='__main__')
+    if spec['catalog_shot']=='deliver_root':
+        bpy.app.handlers.frame_change_post.append(reveal_outer_root)
+    runpy.run_path(str(HERE/spec.get('release_base','fracture_margin.py')),run_name='__main__')
     if any(handler in bpy.app.handlers.frame_change_post for handler in (release_wall,reveal_outer_root)):
         raise ValueError('The cheek-side attachment was not fitted to the released socket')
+    if spec['mode']=='audit':
+        from buccal_cuff import check_edge
+        check_edge(spec)
