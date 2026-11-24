@@ -127,7 +127,7 @@ def lay_roots():
     # profile. Seat the second root on its other face so the fracture and
     # apex are both visible. The placements are fitted to the two cotton plies.
     fits = (
-        ('superior',(-9.4806999,-5.8736540,10.9150987),(.3433384001,-.8021485209,.4231626093,.2441514730)),
+        ('superior',(-9.4806999,-5.8736540,10.1516423),(.3433384001,-.8021485209,.4231626093,.2441514730)),
         ('inferior',(1.737885951,-2.587866783,4.830986023),(.0288201943,.4471755922,-.8402533531,.3052503169)),
     )
     for name,translation,rotation in fits:
