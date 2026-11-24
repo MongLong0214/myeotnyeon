@@ -12,7 +12,7 @@ from pathlib import Path
 
 from PIL import Image
 from recipe import DB, HERE, KIT, LIB, RECORDINGS, SCENE, WISDOM, assets, digest, read, save, stage_dentin
-from compose import assemble, paint_frame, mix_audio
+from compose import assemble, caption_spans, paint_frame, mix_audio
 from render import intact
 from trial import audit_once
 from quality import playback, reference, surgery_reference
@@ -679,7 +679,7 @@ def build(root,edition,cortical_window=False,finish_surfaces=False,section_detai
     preflight_frames={}
     for name,start,end,*_ in segments:
         preflight_frames.setdefault(name,set()).add((start+end)//2)
-    for shot,start,end,caption,stage in segments:
+    for (shot,start,end,caption,stage),span in zip(segments,caption_spans(segments),strict=True):
         count=specs[shot]['frames']
         path,_=shots.load(shot,count,'audit',[])
         rows=read(path/'geometry.json')['frames']
@@ -717,7 +717,7 @@ def build(root,edition,cortical_window=False,finish_surfaces=False,section_detai
             still='suture_traction'
         if still=='secured_knot' and any(max(r['posterior_opening_weights'])>.016 for r in rows[start:end]):
             raise ValueError('The knot insert begins before the wound edges have settled')
-        paint_frame(path,f,count,caption,stage,rows[f]['leader'],settings.get(shot,{})).save(gates/(still+'.jpg'))
+        paint_frame(path,f,count,caption,stage,rows[f]['leader'],settings.get(shot,{})|span).save(gates/(still+'.jpg'))
         plan.append((shot,start,end,caption,stage,count,path,rows))
     preflight=dict(tag='surgery',errors=errors,pass_stills=not errors,
                    frames=sum(end-start for _,start,end,*_ in plan))

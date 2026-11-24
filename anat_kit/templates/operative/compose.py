@@ -2,6 +2,7 @@
 import fcntl
 import hashlib
 import inspect
+import itertools
 import json
 import math
 import subprocess
@@ -53,6 +54,27 @@ def comparison_frames(shots,shot,count,frames,settings):
     return {f:(path/f'{r:04}.png',rows[r]['leader']) for f,r in indices.items()}
 
 
+def caption_spans(segments):
+    """Carry one caption clock through adjacent cuts, including the loop join."""
+    spans=[{} for _ in segments]
+    if len(segments)<2:
+        return spans
+    cues=[(s[3],s[4]) for s in segments]
+    start=next((i for i,cue in enumerate(cues) if cue!=cues[i-1]),0)
+    order=[(start+i)%len(segments) for i in range(len(segments))]
+    for _,group in itertools.groupby(order,key=cues.__getitem__):
+        indices=list(group)
+        if len(indices)<2:
+            continue
+        duration=sum(segments[i][2]-segments[i][1] for i in indices)
+        elapsed=0
+        for i in indices:
+            first,last=segments[i][1:3]
+            spans[i]={'caption_clock':(elapsed-first,duration)}
+            elapsed+=last-first
+    return spans
+
+
 def compose_frame(folder, f, count, caption, stage, marker, settings, before=None):
     with Image.open(folder/f'{f:04}.png') as im:
         base = im.convert('RGBA')
@@ -65,8 +87,9 @@ def compose_frame(folder, f, count, caption, stage, marker, settings, before=Non
     if before:
         base=compare_surface(base,before,f,count,marker)
     lines = caption.split('|')
-    # Hook phase continues from the last frame into the first across the loop.
-    overlay = STYLE.overlay(lines, lines[-1], f/FPS, (count-f)/FPS, stage, None)
+    offset,duration=settings.get('caption_clock',(0,count))
+    elapsed=f+offset
+    overlay = STYLE.overlay(lines, lines[-1], elapsed/FPS, (duration-elapsed)/FPS, stage, None)
     scale = settings.get('caption_scale',1.)
     if scale != 1:
         box = overlay.getbbox()
@@ -177,7 +200,7 @@ def preflight(folder,tag,segments,shots,settings):
     errors=[]
     plan=[]
     cursor=0
-    for shot,start,end,caption,stage in segments:
+    for (shot,start,end,caption,stage),span in zip(segments,caption_spans(segments),strict=True):
         spec=LIB['steps'].get(shot,{})
         count=spec.get('frames',60)
         path,_=shots.load(shot,count,'audit',[])
@@ -206,7 +229,7 @@ def preflight(folder,tag,segments,shots,settings):
         shots.load(shot,count,'render',samples)
         comparison=comparison_frames(shots,shot,count,samples,settings)
         for f in samples:
-            im=paint_frame(path,f,count,caption,stage,rows[f]['leader'],settings.get(shot,{}),comparison.get(f))
+            im=paint_frame(path,f,count,caption,stage,rows[f]['leader'],settings.get(shot,{})|span,comparison.get(f))
             im.save(stills/f'f_{cursor+f-start:04}.jpg',quality=95)
         plan.append((shot,start,end,caption,stage,count,path,rows))
         cursor+=end-start
@@ -263,10 +286,11 @@ def assemble(folder,tag,plan,shots,settings,audio):
         return movie
     chunks=[]
     receipt=[]
-    for shot,start,end,caption,stage,count,path,rows in plan:
+    for (shot,start,end,caption,stage,count,path,rows),span in zip(plan,caption_spans(plan),strict=True):
+        style=settings.get(shot,{})|span
         comparison=comparison_frames(shots,shot,count,range(start,end),settings)
         _,rendered=shots.load(shot,count,'render',range(start,end))
-        key=chunk_key(start,end,caption,stage,settings.get(shot,{}))
+        key=chunk_key(start,end,caption,stage,style)
         chunk=path/(key+'.mp4')
         with chunk.with_suffix('.lock').open('a') as lock:
             fcntl.flock(lock,fcntl.LOCK_EX)
@@ -278,7 +302,7 @@ def assemble(folder,tag,plan,shots,settings,audio):
                      '-pix_fmt','yuv420p','-threads','3',temp]
                 with subprocess.Popen(cmd,stdin=subprocess.PIPE) as enc:
                     for f in range(start,end):
-                        im=paint_frame(path,f,count,caption,stage,rows[f]['leader'],settings.get(shot,{}),comparison.get(f))
+                        im=paint_frame(path,f,count,caption,stage,rows[f]['leader'],style,comparison.get(f))
                         enc.stdin.write(im.tobytes())
                     enc.stdin.close()
                     if enc.wait():
