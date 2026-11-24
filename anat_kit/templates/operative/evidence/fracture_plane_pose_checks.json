@@ -1,0 +1,189 @@
+{
+  "edition": "surgery_ct_fracture_plane",
+  "previous_measured_edition": "surgery_ct_socket_transition",
+  "previous_movie_sha256": "cc9456b08b367db9d728547e9c363f1559b55f968b77829c0c8b288914b6ba35",
+  "unique_changed_poses": 445,
+  "geometry": {
+    "deliver_root": {
+      "poses": 53,
+      "geometry_sha256": "1e039643789c19b78cb7a0f48ee1c5fb9c3dd6515c2bb66723542f87fc7fb08f",
+      "cache": "909a863f22438515c797315ea5af630c9cc72eac1109441e850281cba06d571a",
+      "previous_geometry_sha256": "de87ad833932d47bd8c6556bb43ecad1362f0b52864e47873e1cb667d1061503",
+      "reported_contact_rows": 0,
+      "maximum_reported_depth_mm": 0.0,
+      "fracture": {
+        "root": "Inferior root segment",
+        "junction_vertices": 510,
+        "maximum_displacement_mm": 0.09000001480627101,
+        "coronal_collar_travel_mm": 0.5970394171084323
+      },
+      "maximum_purchase_gap_mm": 0.038918,
+      "maximum_root_penetration_mm": 0.0,
+      "floor_contacts": []
+    },
+    "specimen": {
+      "poses": 68,
+      "geometry_sha256": "afd8c9d93bf79d992d5050cb1f7a5dc3c80ec7970446e39d1c6d296e96daf54d",
+      "cache": "417b1b5c78e719d89e939c30c9adf4f4426ba547c421de16b3d8b5f3cd56cac6",
+      "previous_geometry_sha256": "ec6bc01367097a0d326135d05e58c09732e63fd573895a707b87a5f15c7f6c35",
+      "reported_contact_rows": 0,
+      "maximum_reported_depth_mm": 0.0,
+      "fracture": {
+        "root": "Retrieved inferior root segment",
+        "junction_vertices": 510,
+        "maximum_displacement_mm": 0.09000001018997975,
+        "coronal_collar_travel_mm": 0.5970394171084323
+      },
+      "inferior_root_to_cotton_mm": {
+        "23": -0.00024,
+        "39": -0.00024,
+        "54": -0.00024,
+        "64": -0.00024
+      }
+    },
+    "irrigate": {
+      "poses": 52,
+      "geometry_sha256": "6eaaf712a68ff6cf8e9b8f24fa64be2bd1e14217572046a7b0f5deb336597d15",
+      "cache": "317f509e8c32ca856a4ff30389d68cca92fb37e48e831c407c274f3f1a5cf471",
+      "previous_geometry_sha256": "b52be79a9fdfde3d160adee58d21f53d14ae605312ed99e71f96cec67c8331d0",
+      "reported_contact_rows": 0,
+      "maximum_reported_depth_mm": 0.0,
+      "first_elevation_mm": 1527.448,
+      "last_elevation_mm": 1525.32,
+      "level_drop_mm": 2.128,
+      "minimum_liquid_samples": 3,
+      "minimum_wall_samples": 17,
+      "selected": {
+        "0": {
+          "elevation_mm": 1527.448,
+          "liquid": 10,
+          "bed": 18
+        },
+        "8": {
+          "elevation_mm": 1527.429,
+          "liquid": 9,
+          "bed": 18
+        },
+        "15": {
+          "elevation_mm": 1527.375,
+          "liquid": 7,
+          "bed": 20
+        },
+        "40": {
+          "elevation_mm": 1526.117,
+          "liquid": 5,
+          "bed": 23
+        },
+        "49": {
+          "elevation_mm": 1525.407,
+          "liquid": 4,
+          "bed": 25
+        },
+        "51": {
+          "elevation_mm": 1525.32,
+          "liquid": 3,
+          "bed": 26
+        }
+      },
+      "marginal_blood": {
+        "sampled_vertices": 15444,
+        "maximum_distance_mm": 0.092751,
+        "films": 9,
+        "socket_floor": "Irregular posterior socket floor"
+      }
+    },
+    "suction": {
+      "poses": 19,
+      "geometry_sha256": "84b35fa69518594547a798582e30f3866217b0c4fbff2c975661c63a893e6d91",
+      "cache": "48c9ffab68cb3bc24d6cacfbf69f19617281367698c2e81917bb900b0b078110",
+      "previous_geometry_sha256": "84b35fa69518594547a798582e30f3866217b0c4fbff2c975661c63a893e6d91",
+      "reported_contact_rows": 0,
+      "maximum_reported_depth_mm": 0.0,
+      "registered_cbct_samples": 2760,
+      "cutting_contact_rows_identical_to_previous": true,
+      "maximum_bur_to_visible_surface_mm": null,
+      "maximum_cortex_motion_relative_to_molar_mm": 0.0
+    },
+    "drill": {
+      "poses": 102,
+      "geometry_sha256": "c472a0053223979f4654425b15d8ff96aff06a83f30da00417bce8e352ba2cfd",
+      "cache": "08702e716a7fa18b12f6bd7781e2afa4fb7768b301fba99f843feb344e4e9fec",
+      "previous_geometry_sha256": "c472a0053223979f4654425b15d8ff96aff06a83f30da00417bce8e352ba2cfd",
+      "reported_contact_rows": 9,
+      "maximum_reported_depth_mm": 0.077519,
+      "registered_cbct_samples": 2760,
+      "cutting_contact_rows_identical_to_previous": true,
+      "maximum_bur_to_visible_surface_mm": 0.176621
+    },
+    "nerve_section": {
+      "poses": 32,
+      "geometry_sha256": "ce3c96f2c64366cff28519d49a0ae2e5a96e912df437128168b4af2374a1e5ae",
+      "cache": "7f40112c8bf4c1af3bd073ae827cf61b96b7bdb03dd4c36ef046ed4d091ff19e",
+      "previous_geometry_sha256": "ce3c96f2c64366cff28519d49a0ae2e5a96e912df437128168b4af2374a1e5ae",
+      "reported_contact_rows": 0,
+      "maximum_reported_depth_mm": 0.0,
+      "native_nerve_sha256": "4220f19dfd1c8ce764c27b7bfbd477272fb23b68f7f96cf06a422574c392e096",
+      "leader_probes": 160
+    },
+    "suture": {
+      "poses": 119,
+      "geometry_sha256": "3d6fc0dea20c0e0f277a2d35d676f37893d8c8f2649b1942a574a28eb52826f9",
+      "cache": "fe1dc46a4471066496c1e246be24accce662975fe5cbc559311b4d3f9c24824f",
+      "previous_geometry_sha256": "2f84aaf8faafea073cd63f715d70775c78b599031fe7eb56dd081f62bd54e3b6",
+      "reported_contact_rows": 0,
+      "maximum_reported_depth_mm": 0.0,
+      "tissue_crossings": {
+        "tip": {
+          "lingual": [
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18
+          ],
+          "buccal": [
+            30,
+            31
+          ]
+        },
+        "swage": {
+          "lingual": [
+            33,
+            34
+          ],
+          "buccal": [
+            56
+          ]
+        }
+      },
+      "release": 35,
+      "receive": 48,
+      "exposed_point": [
+        {
+          "pose": 41,
+          "movie_frame": 811,
+          "point_first_hit": "3/8-circle stainless suture needle",
+          "visible_last_eight_controls": 8,
+          "projected_tip_to_receiving_grip_px_at_360x640": 40.52
+        },
+        {
+          "pose": 44,
+          "movie_frame": 814,
+          "point_first_hit": "3/8-circle stainless suture needle",
+          "visible_last_eight_controls": 8,
+          "projected_tip_to_receiving_grip_px_at_360x640": 40.69
+        },
+        {
+          "pose": 48,
+          "movie_frame": 818,
+          "point_first_hit": "3/8-circle stainless suture needle",
+          "visible_last_eight_controls": 7,
+          "projected_tip_to_receiving_grip_px_at_360x640": 41.03
+        }
+      ]
+    }
+  },
+  "buccal_registration": "released_buccal_edge.json"
+}
