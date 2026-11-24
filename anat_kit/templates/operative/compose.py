@@ -150,12 +150,21 @@ def mix_audio(path, segments, steps):
             pcm=np.frombuffer(subprocess.check_output(cmd),dtype='<f4').reshape(-1,2).copy()
             if len(pcm)<round(duration*RATE)-64 or np.max(abs(pcm))<1e-5:
                 raise ValueError(f'Missing recording at {ident} offset {offset}')
-            pcm=pcm[:length-pos]
+            if ident not in steps[shot].get('wrap_recordings',()):
+                pcm=pcm[:length-pos]
+            if len(pcm)>length:
+                raise ValueError('Recording exceeds the full loop')
             fade=min(RATE//80,len(pcm)//2)
             pcm[:fade]*=np.linspace(0,1,fade)[:,None]
             pcm[-fade:]*=np.linspace(1,0,fade)[:,None]
-            out[pos:pos+len(pcm)] += pcm * (.24/max(.02,float(np.max(abs(pcm)))))
+            pcm *= .24/max(.02,float(np.max(abs(pcm))))
+            before_wrap=min(length-pos,len(pcm))
+            out[pos:pos+before_wrap] += pcm[:before_wrap]
             cue=dict(recording=ident,frame=index+local-start,source_in=offset,duration=duration)
+            if before_wrap<len(pcm):
+                remainder=len(pcm)-before_wrap
+                out[:remainder] += pcm[before_wrap:]
+                cue['wrapped_samples']=remainder
             duck=steps[shot].get('release_duck_db',{}).get(ident)
             if duck:
                 start_sample=max(0,pos-round(.046*RATE))
