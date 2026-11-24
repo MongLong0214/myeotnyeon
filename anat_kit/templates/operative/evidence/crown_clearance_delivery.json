@@ -1,0 +1,61 @@
+{
+  "source": "Draft 5 native meshes at their published pose clocks",
+  "delivery_poses": 53,
+  "shaft_and_root_max_penetration_mm": 0.0,
+  "purchase_mm": [
+    0.024888,
+    0.038893
+  ],
+  "purchase_poses": 30,
+  "floor_poses": 53,
+  "floor_contacts": [],
+  "marginal_blood": {
+    "sampled_vertices": 15741,
+    "maximum_distance_mm": 0.129687,
+    "films": 9,
+    "socket_floor": "Irregular posterior socket floor"
+  },
+  "tray_poses": 68,
+  "cotton_contacts_mm": {
+    "23": {
+      "Retrieved crown": -0.16248,
+      "Retrieved superior root segment": -0.00012,
+      "Retrieved inferior root segment": 0.01204
+    },
+    "39": {
+      "Retrieved crown": -0.16248,
+      "Retrieved superior root segment": -0.00012,
+      "Retrieved inferior root segment": 0.01204
+    },
+    "54": {
+      "Retrieved crown": -0.16248,
+      "Retrieved superior root segment": -0.00012,
+      "Retrieved inferior root segment": 0.01204
+    },
+    "64": {
+      "Retrieved crown": -0.16248,
+      "Retrieved superior root segment": -0.00012,
+      "Retrieved inferior root segment": 0.01204
+    }
+  },
+  "right_fragment_cotton_fit": {
+    "translation_mm": [
+      3.129619836807251,
+      -5.765766143798828,
+      -1.0648599863052368
+    ],
+    "rotation": [
+      0.31165778636932373,
+      -0.5453925728797913,
+      0.6935239434242249,
+      -0.3527618646621704
+    ],
+    "cotton_offset_mm": 0.14611045074462892,
+    "hits": 2427
+  },
+  "source_frames_sha256": {
+    "f706": "944841945efde464c1a3376f78d6a261148a80e0a95c58e6d7d047f5bd73a1e8",
+    "f717": "d4a09c6161e7850cab6792a613db270d8ed359d847894160f84f6cdcfbfa8c7e",
+    "f982": "0301c50344c8efea282f3ed44032027b375d03cf568760e80bae4042569a5a32"
+  }
+}

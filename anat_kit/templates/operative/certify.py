@@ -354,6 +354,9 @@ class ArchiveShots:
             identity.append(digest(HERE/'groove_entry.py'))
         if self.clinical_finish and shot=='deliver_first_root':
             identity.append(digest(HERE/'lateral_root.py'))
+        if self.clinical_finish and shot=='deliver_root':
+            identity.extend((digest(HERE/'release_wall.py'),digest(HERE/'vestibular_attachment.py'),
+                             digest(HERE/'evidence/released_buccal_edge.json')))
         if self.clinical_finish and shot in ('deliver_root','specimen'):
             identity.append(digest(HERE/'fracture_margin.py'))
         if cut_face and shot in ('drill','suction'):
@@ -510,7 +513,7 @@ class ArchiveShots:
                     script=HERE/'groove_entry.py'
                 if self.clinical_finish and shot in ('deliver_root','specimen'):
                     spec['fracture_base']=script.name
-                    script=HERE/'fracture_margin.py'
+                    script=HERE/('release_wall.py' if shot=='deliver_root' else 'fracture_margin.py')
                 if cut_face:
                     spec['cut_face_base']=script.name
                     script=HERE/'cortical_cut.py'
