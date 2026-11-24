@@ -36,11 +36,14 @@ def seat_edge(wall,settling):
 
 
 def check_edge(spec):
-    from contact import MeshCache,measure
+    from contact import MeshCache,measure,use_render_modifiers
     path=Path(spec['out'])/'geometry.json'
     report=json.loads(path.read_text())
     archive=json.loads(Path(spec['audit']).read_text())
     edge=bpy.data.objects['Attached buccal flap • deforming wound lip']
+    use_render_modifiers([edge])
+    bpy.context.view_layer.update()
+    vertices=len(edge.evaluated_get(bpy.context.evaluated_depsgraph_get()).data.vertices)
     scene,cache=bpy.context.scene,MeshCache()
     contacts=[]
     for row in report['frames']:
@@ -62,5 +65,5 @@ def check_edge(spec):
             if depth:
                 row['depths'].append([name,edge.name,round(depth,6)])
     report['attached_buccal_edge']=dict(poses=len(report['frames']),body=edge.name,
-        underlay=edge['Cortical bed beneath the folded mucosa'],rest_vertices=len(edge.data.vertices),contacts=contacts)
+        underlay=edge['Cortical bed beneath the folded mucosa'],rest_vertices=len(edge.data.vertices),rendered_vertices=vertices,contacts=contacts)
     path.write_text(json.dumps(report,ensure_ascii=False))

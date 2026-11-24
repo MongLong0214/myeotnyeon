@@ -1,0 +1,914 @@
+{
+  "edition": "surgery_ct_tissue_fold",
+  "movie_sha256": "f9c13dfc96258dd32b2273aa438bc73bc4f3dae9ecec47ac6fc58961facb228b",
+  "comparison_edition": "surgery_ct_aspiration_margin",
+  "preflight": {
+    "tag": "surgery",
+    "errors": [],
+    "pass_stills": true,
+    "frames": 1025
+  },
+  "shots": {
+    "nerve_section": {
+      "poses": 32,
+      "native_geometry_sha256": "cd3fa67d6e240696e8a6cf885c42b4f9db6d77b4566fcf1f2cf0c01bd234d2c1",
+      "maximum_penetration_mm": 0,
+      "nerve_section": {
+        "native_nerve_sha256": "4220f19dfd1c8ce764c27b7bfbd477272fb23b68f7f96cf06a422574c392e096",
+        "source_frame": 471,
+        "visible_native_nerve_poses": 32,
+        "section_asset_sha256": "cc059282739c073598a8454911876526b36e1ad8a4a52464ac9c5b80fbb95399",
+        "jacobian_range": [
+          0.5711612467621832,
+          1.7419121831192375
+        ],
+        "clinical_source": "DentVoxel v4 case 0008. Label 2 and raw CBCT attenuation, adapted to the operative anatomy.",
+        "max_outline_adjustment_mm": 0.1900000000001062,
+        "illustrated_canal_lining_faces": 679,
+        "external_sheath_relief_bound_mm": 0.121,
+        "illustrated_sheath_vertices": 23250,
+        "dot_surface_probes_per_pose": 5,
+        "sheath_material": "Illustrated epineurial fibres and superficial vessels follow the registered native centreline."
+      }
+    },
+    "suction": {
+      "poses": 19,
+      "native_geometry_sha256": "e931ad0d56c725836dd5dfc58e8edf1e7d97fad91c95276e72d191c77f5b4b26",
+      "maximum_penetration_mm": 0,
+      "draining_inlet": {
+        "bevel": "Suction bevel and annular steel wall",
+        "liquid": "FLIP suction • 1",
+        "radial_distance_90th_percentile_mm": [
+          2.3988,
+          2.3454,
+          2.2007,
+          1.9987,
+          1.7575,
+          1.4728,
+          1.1772,
+          0.8585,
+          0.6669,
+          0.6675,
+          0.6782,
+          0.6727,
+          0.6517,
+          0.6415,
+          0.6336,
+          0.627,
+          0.6293,
+          0.634,
+          0.634
+        ],
+        "hard_contact_poses": 19
+      },
+      "cortex_vertices": 2760,
+      "largest_cortex_vertex_motion_mm": 0.0,
+      "maximum_gaps_to_inlet_and_tissue_mm": [
+        0.5783,
+        0.0036
+      ]
+    },
+    "deliver_first_root": {
+      "poses": 72,
+      "native_geometry_sha256": "994f74ed40716e8342b25a20a850ed9b0d1672210495aa6c0b700d1f95e95f99",
+      "maximum_penetration_mm": 0,
+      "attached_buccal_edge": {
+        "poses": 72,
+        "body": "Attached buccal flap • deforming wound lip",
+        "underlay": "Alveolar bed, cortical rim and contiguous vestibule",
+        "rest_vertices": 2937,
+        "contacts": []
+      },
+      "root_floor_contacts": []
+    },
+    "deliver_root": {
+      "poses": 53,
+      "native_geometry_sha256": "6f05ea05afab82c14bd5004f5150942fc3b3f9a555a39fbe48a33bc7c985e06a",
+      "maximum_penetration_mm": 0,
+      "attached_buccal_edge": {
+        "poses": 53,
+        "body": "Attached buccal flap • deforming wound lip",
+        "underlay": "Alveolar bed, cortical rim and contiguous vestibule",
+        "rest_vertices": 2937,
+        "contacts": []
+      },
+      "root_floor_contacts": []
+    },
+    "irrigate": {
+      "poses": 52,
+      "native_geometry_sha256": "ca234bb9798291a97715867dfa5d410e825e6cc7135ccb64af8463b427c7a441",
+      "maximum_penetration_mm": 0,
+      "attached_buccal_edge": {
+        "poses": 52,
+        "body": "Attached buccal flap • deforming wound lip",
+        "underlay": "Alveolar bed, cortical rim and contiguous vestibule",
+        "rest_vertices": 2937,
+        "contacts": []
+      }
+    },
+    "specimen": {
+      "poses": 68,
+      "native_geometry_sha256": "2e963c60db79aa568c057fada443e6735d08d39894592831af8edec9e73c1e82",
+      "maximum_penetration_mm": 0,
+      "gauze_support": {
+        "23": {
+          "Retrieved crown": {
+            "minimum_yarn_gap_mm": -0.16248,
+            "ray_hits": 1444
+          },
+          "Retrieved superior root segment": {
+            "minimum_yarn_gap_mm": -0.00012,
+            "ray_hits": 822
+          },
+          "Retrieved inferior root segment": {
+            "minimum_yarn_gap_mm": 0.01192,
+            "ray_hits": 836
+          }
+        },
+        "39": {
+          "Retrieved crown": {
+            "minimum_yarn_gap_mm": -0.16248,
+            "ray_hits": 1444
+          },
+          "Retrieved superior root segment": {
+            "minimum_yarn_gap_mm": -0.00012,
+            "ray_hits": 822
+          },
+          "Retrieved inferior root segment": {
+            "minimum_yarn_gap_mm": 0.01192,
+            "ray_hits": 836
+          }
+        },
+        "54": {
+          "Retrieved crown": {
+            "minimum_yarn_gap_mm": -0.16248,
+            "ray_hits": 1444
+          },
+          "Retrieved superior root segment": {
+            "minimum_yarn_gap_mm": -0.00012,
+            "ray_hits": 822
+          },
+          "Retrieved inferior root segment": {
+            "minimum_yarn_gap_mm": 0.01192,
+            "ray_hits": 836
+          }
+        },
+        "64": {
+          "Retrieved crown": {
+            "minimum_yarn_gap_mm": -0.16248,
+            "ray_hits": 1444
+          },
+          "Retrieved superior root segment": {
+            "minimum_yarn_gap_mm": -0.00012,
+            "ray_hits": 822
+          },
+          "Retrieved inferior root segment": {
+            "minimum_yarn_gap_mm": 0.01192,
+            "ray_hits": 836
+          }
+        }
+      }
+    }
+  },
+  "revised_native_poses": 296,
+  "assembly_rendered": 248,
+  "assembly_reused": 777,
+  "number_of_real_cues": 16,
+  "encoded_audio": {
+    "aac_payload_sha256": "2851d89cfac4d1a489ebdadd3014d444f433e50145312cabbe3426f8861c3631",
+    "identical_to_preceding_cut": true,
+    "lufs": -14.38,
+    "true_peak_dbtp": -1.93,
+    "audio_seam": 0.00012650022108573467,
+    "continuous": true,
+    "seam_ok": true,
+    "peak_ok": true,
+    "narration": false
+  },
+  "encoded_frame_changes": [
+    {
+      "frame": 126,
+      "box_360": [
+        23,
+        252,
+        348,
+        477
+      ],
+      "fraction_rgb_delta_above_25": 0.1115
+    },
+    {
+      "frame": 403,
+      "box_360": [
+        47,
+        212,
+        215,
+        370
+      ],
+      "fraction_rgb_delta_above_25": 0.4781
+    },
+    {
+      "frame": 413,
+      "box_360": [
+        0,
+        0,
+        220,
+        47
+      ],
+      "fraction_rgb_delta_above_25": 0.483
+    },
+    {
+      "frame": 714,
+      "box_360": [
+        35,
+        370,
+        360,
+        473
+      ],
+      "fraction_rgb_delta_above_25": 0.5344
+    },
+    {
+      "frame": 982,
+      "box_360": [
+        215,
+        427,
+        353,
+        542
+      ],
+      "fraction_rgb_delta_above_25": 0.5506
+    }
+  ],
+  "top_edge_dark_pixels": {
+    "region_xyxy": [
+      0,
+      0,
+      220,
+      4
+    ],
+    "threshold": "all RGB channels below 20",
+    "counts_previous_and_new_per_frame": {
+      "395": [
+        0,
+        0
+      ],
+      "396": [
+        0,
+        0
+      ],
+      "397": [
+        0,
+        0
+      ],
+      "398": [
+        0,
+        0
+      ],
+      "399": [
+        0,
+        0
+      ],
+      "400": [
+        0,
+        0
+      ],
+      "401": [
+        0,
+        0
+      ],
+      "402": [
+        0,
+        0
+      ],
+      "403": [
+        0,
+        0
+      ],
+      "404": [
+        0,
+        0
+      ],
+      "405": [
+        0,
+        0
+      ],
+      "406": [
+        0,
+        0
+      ],
+      "407": [
+        0,
+        0
+      ],
+      "408": [
+        0,
+        0
+      ],
+      "409": [
+        0,
+        0
+      ],
+      "410": [
+        0,
+        0
+      ],
+      "411": [
+        3,
+        0
+      ],
+      "412": [
+        77,
+        0
+      ],
+      "413": [
+        331,
+        0
+      ]
+    }
+  },
+  "rendered_fluid": [
+    {
+      "pose": 0,
+      "width_peak_fraction": 0.121,
+      "wet_radius_mm": 0.5830000042915344,
+      "native_peak_xy": [
+        141.84,
+        296.23
+      ],
+      "native_source_xy": [
+        136.26,
+        300.26
+      ],
+      "native_inner_bevel_xy": [
+        166.38,
+        270.81
+      ],
+      "native_distal_xy": [
+        171.75,
+        260.15
+      ],
+      "tissue_gap_mm": 3.9999998989515007e-05,
+      "bore_end_radius_mm": 0.2513999938964844,
+      "actual_inner_radius_mm": 0.6600000262260437,
+      "end_travel_after_lip_mm": 0.5145999789237976
+    },
+    {
+      "pose": 1,
+      "width_peak_fraction": 0.182,
+      "wet_radius_mm": 0.5587999820709229,
+      "native_peak_xy": [
+        144.51,
+        293.08
+      ],
+      "native_source_xy": [
+        136.67,
+        298.46
+      ],
+      "native_inner_bevel_xy": [
+        166.4,
+        270.8
+      ],
+      "native_distal_xy": [
+        171.77,
+        260.15
+      ],
+      "tissue_gap_mm": 0.0,
+      "bore_end_radius_mm": 0.25119999051094055,
+      "actual_inner_radius_mm": 0.6600000262260437,
+      "end_travel_after_lip_mm": 0.5149999856948853
+    },
+    {
+      "pose": 2,
+      "width_peak_fraction": 0.212,
+      "wet_radius_mm": 0.5192000269889832,
+      "native_peak_xy": [
+        145.23,
+        289.61
+      ],
+      "native_source_xy": [
+        136.65,
+        295.41
+      ],
+      "native_inner_bevel_xy": [
+        165.17,
+        269.15
+      ],
+      "native_distal_xy": [
+        171.4,
+        259.02
+      ],
+      "tissue_gap_mm": 2.9999999242136255e-05,
+      "bore_end_radius_mm": 0.25130000710487366,
+      "actual_inner_radius_mm": 0.6600000262260437,
+      "end_travel_after_lip_mm": 0.5146999955177307
+    },
+    {
+      "pose": 3,
+      "width_peak_fraction": 0.273,
+      "wet_radius_mm": 0.47369998693466187,
+      "native_peak_xy": [
+        147.04,
+        285.47
+      ],
+      "native_source_xy": [
+        136.29,
+        291.28
+      ],
+      "native_inner_bevel_xy": [
+        165.2,
+        269.14
+      ],
+      "native_distal_xy": [
+        171.41,
+        259.02
+      ],
+      "tissue_gap_mm": 3.9999998989515007e-05,
+      "bore_end_radius_mm": 0.2515000104904175,
+      "actual_inner_radius_mm": 0.6600000262260437,
+      "end_travel_after_lip_mm": 0.5148000121116638
+    },
+    {
+      "pose": 4,
+      "width_peak_fraction": 0.333,
+      "wet_radius_mm": 0.41670000553131104,
+      "native_peak_xy": [
+        148.64,
+        281.51
+      ],
+      "native_source_xy": [
+        135.65,
+        286.25
+      ],
+      "native_inner_bevel_xy": [
+        165.25,
+        269.14
+      ],
+      "native_distal_xy": [
+        171.43,
+        259.03
+      ],
+      "tissue_gap_mm": 0.0,
+      "bore_end_radius_mm": 0.2515000104904175,
+      "actual_inner_radius_mm": 0.6600000262260437,
+      "end_travel_after_lip_mm": 0.5149000287055969
+    },
+    {
+      "pose": 5,
+      "width_peak_fraction": 0.394,
+      "wet_radius_mm": 0.36910000443458557,
+      "native_peak_xy": [
+        149.75,
+        276.77
+      ],
+      "native_source_xy": [
+        134.82,
+        280.5
+      ],
+      "native_inner_bevel_xy": [
+        164.27,
+        267.15
+      ],
+      "native_distal_xy": [
+        171.3,
+        257.53
+      ],
+      "tissue_gap_mm": 5.999999848427251e-05,
+      "bore_end_radius_mm": 0.2515000104904175,
+      "actual_inner_radius_mm": 0.6600000262260437,
+      "end_travel_after_lip_mm": 0.5149000287055969
+    },
+    {
+      "pose": 6,
+      "width_peak_fraction": 0.455,
+      "wet_radius_mm": 0.3434999883174896,
+      "native_peak_xy": [
+        151.52,
+        273.47
+      ],
+      "native_source_xy": [
+        133.84,
+        274.18
+      ],
+      "native_inner_bevel_xy": [
+        164.33,
+        267.15
+      ],
+      "native_distal_xy": [
+        171.32,
+        257.53
+      ],
+      "tissue_gap_mm": 0.0,
+      "bore_end_radius_mm": 0.25119999051094055,
+      "actual_inner_radius_mm": 0.6600000262260437,
+      "end_travel_after_lip_mm": 0.5151000022888184
+    },
+    {
+      "pose": 7,
+      "width_peak_fraction": 0.515,
+      "wet_radius_mm": 0.3167000114917755,
+      "native_peak_xy": [
+        153.02,
+        269.2
+      ],
+      "native_source_xy": [
+        132.72,
+        267.46
+      ],
+      "native_inner_bevel_xy": [
+        163.62,
+        264.87
+      ],
+      "native_distal_xy": [
+        171.42,
+        255.71
+      ],
+      "tissue_gap_mm": 4.999999873689376e-05,
+      "bore_end_radius_mm": 0.25130000710487366,
+      "actual_inner_radius_mm": 0.6600000262260437,
+      "end_travel_after_lip_mm": 0.5156000256538391
+    },
+    {
+      "pose": 8,
+      "width_peak_fraction": 0.576,
+      "wet_radius_mm": 0.2879999876022339,
+      "native_peak_xy": [
+        155.42,
+        267.09
+      ],
+      "native_source_xy": [
+        131.45,
+        260.52
+      ],
+      "native_inner_bevel_xy": [
+        163.68,
+        264.89
+      ],
+      "native_distal_xy": [
+        171.45,
+        255.71
+      ],
+      "tissue_gap_mm": 9.999999747378752e-06,
+      "bore_end_radius_mm": 0.25130000710487366,
+      "actual_inner_radius_mm": 0.6600000262260437,
+      "end_travel_after_lip_mm": 0.5163999795913696
+    },
+    {
+      "pose": 9,
+      "width_peak_fraction": 0.636,
+      "wet_radius_mm": 0.2549999952316284,
+      "native_peak_xy": [
+        158.32,
+        265.72
+      ],
+      "native_source_xy": [
+        129.96,
+        253.56
+      ],
+      "native_inner_bevel_xy": [
+        163.74,
+        264.92
+      ],
+      "native_distal_xy": [
+        171.49,
+        255.7
+      ],
+      "tissue_gap_mm": 7.000000186963007e-05,
+      "bore_end_radius_mm": 0.25130000710487366,
+      "actual_inner_radius_mm": 0.6600000262260437,
+      "end_travel_after_lip_mm": 0.517799973487854
+    },
+    {
+      "pose": 10,
+      "width_peak_fraction": 0.697,
+      "wet_radius_mm": 0.2150000035762787,
+      "native_peak_xy": [
+        161.87,
+        265.06
+      ],
+      "native_source_xy": [
+        128.3,
+        246.53
+      ],
+      "native_inner_bevel_xy": [
+        163.79,
+        264.96
+      ],
+      "native_distal_xy": [
+        171.52,
+        255.7
+      ],
+      "tissue_gap_mm": 4.999999873689376e-05,
+      "bore_end_radius_mm": 0.2513999938964844,
+      "actual_inner_radius_mm": 0.6600000262260437,
+      "end_travel_after_lip_mm": 0.5195000171661377
+    },
+    {
+      "pose": 11,
+      "width_peak_fraction": 0.727,
+      "wet_radius_mm": 0.16290000081062317,
+      "native_peak_xy": [
+        163.84,
+        264.99
+      ],
+      "native_source_xy": [
+        127.99,
+        239.64
+      ],
+      "native_inner_bevel_xy": [
+        163.84,
+        264.99
+      ],
+      "native_distal_xy": [
+        171.57,
+        255.7
+      ],
+      "tissue_gap_mm": 1.9999999494757503e-05,
+      "bore_end_radius_mm": 0.2515000104904175,
+      "actual_inner_radius_mm": 0.6600000262260437,
+      "end_travel_after_lip_mm": 0.5214999914169312
+    },
+    {
+      "pose": 12,
+      "width_peak_fraction": 0.727,
+      "wet_radius_mm": 0.0949999988079071,
+      "native_peak_xy": [
+        163.89,
+        264.97
+      ],
+      "native_source_xy": [
+        133.44,
+        241.17
+      ],
+      "native_inner_bevel_xy": [
+        163.89,
+        264.97
+      ],
+      "native_distal_xy": [
+        171.62,
+        255.7
+      ],
+      "tissue_gap_mm": 2.9999999242136255e-05,
+      "bore_end_radius_mm": 0.2513999938964844,
+      "actual_inner_radius_mm": 0.6600000262260437,
+      "end_travel_after_lip_mm": 0.5213000178337097
+    },
+    {
+      "pose": 13,
+      "width_peak_fraction": 0.727,
+      "wet_radius_mm": 0.04149999842047691,
+      "native_peak_xy": [
+        163.95,
+        264.93
+      ],
+      "native_source_xy": [
+        133.74,
+        244.61
+      ],
+      "native_inner_bevel_xy": [
+        163.95,
+        264.93
+      ],
+      "native_distal_xy": [
+        171.68,
+        255.7
+      ],
+      "tissue_gap_mm": 2.9999999242136255e-05,
+      "bore_end_radius_mm": 0.2513999938964844,
+      "actual_inner_radius_mm": 0.6600000262260437,
+      "end_travel_after_lip_mm": 0.5200999975204468
+    },
+    {
+      "pose": 14,
+      "width_peak_fraction": 0.121,
+      "wet_radius_mm": 0.015799999237060547,
+      "native_peak_xy": [
+        137.02,
+        250.73
+      ],
+      "native_source_xy": [
+        132.56,
+        247.45
+      ],
+      "native_inner_bevel_xy": [
+        164.01,
+        264.89
+      ],
+      "native_distal_xy": [
+        171.75,
+        255.7
+      ],
+      "tissue_gap_mm": 9.999999747378752e-06,
+      "bore_end_radius_mm": 0.25130000710487366,
+      "actual_inner_radius_mm": 0.6600000262260437,
+      "end_travel_after_lip_mm": 0.5192000269889832
+    },
+    {
+      "pose": 15,
+      "width_peak_fraction": 0.121,
+      "wet_radius_mm": 0.008999999612569809,
+      "native_peak_xy": [
+        137.3,
+        252.59
+      ],
+      "native_source_xy": [
+        132.91,
+        249.73
+      ],
+      "native_inner_bevel_xy": [
+        164.09,
+        264.89
+      ],
+      "native_distal_xy": [
+        171.84,
+        255.72
+      ],
+      "tissue_gap_mm": 3.9999998989515007e-05,
+      "bore_end_radius_mm": 0.2513999938964844,
+      "actual_inner_radius_mm": 0.6600000262260437,
+      "end_travel_after_lip_mm": 0.5187000036239624
+    },
+    {
+      "pose": 16,
+      "width_peak_fraction": 0.121,
+      "wet_radius_mm": 0.008999999612569809,
+      "native_peak_xy": [
+        138.36,
+        254.49
+      ],
+      "native_source_xy": [
+        134.21,
+        252.07
+      ],
+      "native_inner_bevel_xy": [
+        164.18,
+        264.88
+      ],
+      "native_distal_xy": [
+        171.94,
+        255.73
+      ],
+      "tissue_gap_mm": 5.999999848427251e-05,
+      "bore_end_radius_mm": 0.25119999051094055,
+      "actual_inner_radius_mm": 0.6600000262260437,
+      "end_travel_after_lip_mm": 0.5181000232696533
+    },
+    {
+      "pose": 17,
+      "width_peak_fraction": 0.121,
+      "wet_radius_mm": 0.008999999612569809,
+      "native_peak_xy": [
+        139.61,
+        257.08
+      ],
+      "native_source_xy": [
+        135.73,
+        255.22
+      ],
+      "native_inner_bevel_xy": [
+        164.28,
+        264.88
+      ],
+      "native_distal_xy": [
+        172.06,
+        255.77
+      ],
+      "tissue_gap_mm": 5.999999848427251e-05,
+      "bore_end_radius_mm": 0.2513999938964844,
+      "actual_inner_radius_mm": 0.6600000262260437,
+      "end_travel_after_lip_mm": 0.5171999931335449
+    },
+    {
+      "pose": 18,
+      "width_peak_fraction": 0.121,
+      "wet_radius_mm": 0.008999999612569809,
+      "native_peak_xy": [
+        141.06,
+        260.42
+      ],
+      "native_source_xy": [
+        137.49,
+        259.3
+      ],
+      "native_inner_bevel_xy": [
+        164.39,
+        264.89
+      ],
+      "native_distal_xy": [
+        172.2,
+        255.81
+      ],
+      "tissue_gap_mm": 5.999999848427251e-05,
+      "bore_end_radius_mm": 0.25119999051094055,
+      "actual_inner_radius_mm": 0.6600000262260437,
+      "end_travel_after_lip_mm": 0.5167999863624573
+    }
+  ],
+  "nerve_transverse_shading": {
+    "frame": 126,
+    "native_camera": "Identical camera; 96 columns through the source silhouette sampled one pixel inside each margin, ordered upper to lower edge.",
+    "luma_weights": [
+      0.2126,
+      0.7152,
+      0.0722
+    ],
+    "previous": [
+      145.6,
+      151.7,
+      146.5,
+      143.1,
+      140.5,
+      138.6,
+      121.0
+    ],
+    "revised": [
+      42.3,
+      95.1,
+      131.8,
+      155.7,
+      174.2,
+      180.4,
+      189.0
+    ]
+  },
+  "final_subdivision_contacts": {
+    "deliver_first_root": {
+      "poses": 72,
+      "body": "Attached buccal flap • deforming wound lip",
+      "underlay": "Alveolar bed, cortical rim and contiguous vestibule",
+      "rest_vertices": 2937,
+      "contacts": [],
+      "subdivisions": [
+        {
+          "name": "Continuous rounded margins",
+          "viewport": 1,
+          "render": 2
+        }
+      ],
+      "viewport_vertices": 23490,
+      "rendered_vertices": 93954
+    },
+    "deliver_root": {
+      "poses": 53,
+      "body": "Attached buccal flap • deforming wound lip",
+      "underlay": "Alveolar bed, cortical rim and contiguous vestibule",
+      "rest_vertices": 2937,
+      "contacts": [],
+      "subdivisions": [
+        {
+          "name": "Continuous rounded margins",
+          "viewport": 1,
+          "render": 2
+        }
+      ],
+      "viewport_vertices": 23490,
+      "rendered_vertices": 93954
+    },
+    "irrigate": {
+      "poses": 52,
+      "body": "Attached buccal flap • deforming wound lip",
+      "underlay": "Alveolar bed, cortical rim and contiguous vestibule",
+      "rest_vertices": 2937,
+      "contacts": [],
+      "subdivisions": [
+        {
+          "name": "Continuous rounded margins",
+          "viewport": 1,
+          "render": 2
+        }
+      ],
+      "viewport_vertices": 23490,
+      "rendered_vertices": 93954
+    },
+    "suction": {
+      "poses": 19,
+      "source_on_rendered_tissue_mm": [
+        4e-05,
+        0.00014,
+        0.00022,
+        0.00018,
+        9e-05,
+        1e-05,
+        0.00013,
+        0.00018,
+        0.00025,
+        1e-05,
+        0.00026,
+        6e-05,
+        0.0005,
+        8e-05,
+        5e-05,
+        2e-05,
+        7e-05,
+        7e-05,
+        8e-05
+      ],
+      "subdivisions": [
+        {
+          "name": "Continuous rounded margins",
+          "viewport": 1,
+          "render": 2
+        }
+      ],
+      "viewport_vertices": 23490,
+      "rendered_vertices": 93954
+    }
+  }
+}

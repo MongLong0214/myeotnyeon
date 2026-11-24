@@ -150,6 +150,9 @@ runpy.run_path(str(Path(__file__).with_name(spec['aspiration_base'])), run_name=
 if spec['mode'] == 'audit':
     path = Path(spec['out'])/'geometry.json'
     data = json.loads(path.read_text())
+    from contact import use_render_modifiers
+    use_render_modifiers([flap])
+    bpy.context.view_layer.update()
     samples = []
     for row in data['frames']:
         frame_set(scene, clocks[row['f']])
