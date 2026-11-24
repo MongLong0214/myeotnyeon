@@ -81,6 +81,9 @@ def review_regions(segments,rinse=False,closure=False,trim=False,matched=False,c
         points['locking_stitch']=[(f,'First crossing, reversed working ends, securing crossing and trim',[0,420,1079,1450])
                                   for f in (14,25,34,43,50,55,62,68,79,99,100,105,115)]
         points['nerve_section']=[(f,'Operative nerve in its bony canal beneath the third molar',[0,480,1079,1435]) for f in (0,15,31)]
+        points['reflect']=[(17,'Covered surgical field above the reflected flap',[860,0,1079,460])]
+        points['suction'].extend((f,'Bur shank withdrawing across the wound lip',[0,480,680,1190]) for f in (2,3,4))
+        points['specimen'].append((28,'Underside of the first root on the gauze',[274,1240,842,1800]))
     if swaged_needle:
         points['suture'].extend((f,'Holder regrasp and swage through both tissue margins',[0,350,1079,1460])
                                 for f in (34,39,42,46,53,58,69))
@@ -343,8 +346,11 @@ class ArchiveShots:
             identity.append(digest(HERE/'groove_entry.py'))
         if self.clinical_finish and shot=='deliver_first_root':
             identity.append(digest(HERE/'lateral_root.py'))
+        if self.clinical_finish and shot in ('deliver_root','specimen'):
+            identity.append(digest(HERE/'fracture_margin.py'))
         if cut_face and shot in ('drill','suction'):
-            identity.extend((digest(HERE/'osseous_stroke.py'),digest(HERE/'evidence/osseous_bur_stroke.json')))
+            identity.extend((digest(HERE/'osseous_stroke.py'),digest(HERE/'evidence/osseous_bur_stroke.json'),
+                             digest(HERE/'milled_margin.py'),digest(HERE/'evidence/lateral_cortical_margin.json')))
         if self.clinical_detail and delivery_range:
             script=HERE/'root_delivery.py'
             identity.append(digest(script))
@@ -492,6 +498,9 @@ class ArchiveShots:
                 if self.clinical_finish and shot=='divide_roots':
                     spec['groove_entry']=True
                     script=HERE/'groove_entry.py'
+                if self.clinical_finish and shot in ('deliver_root','specimen'):
+                    spec['fracture_base']=script.name
+                    script=HERE/'fracture_margin.py'
                 if cut_face:
                     spec['cut_face_base']=script.name
                     script=HERE/'cortical_cut.py'
@@ -602,6 +611,8 @@ def build(root,edition,cortical_window=False,finish_surfaces=False,section_detai
                                        ('elevate',211605,4.52),('deliver_first_root',211605,1.18)]:
             specs[shot]['sfx']=[[ident,phase,source_in if ident==recording else offset,duration]
                                 for ident,phase,offset,duration in specs[shot]['sfx']]
+        # The final tray cut opens after the forceps have withdrawn.
+        specs['specimen']['sfx'] = [cue for cue in specs['specimen']['sfx'] if cue[0]!=155913]
         for shot in ('elevate','deliver_first_root'):
             specs[shot]['release_duck_db']={211605:4.5}
     if socket_wash:
@@ -639,6 +650,12 @@ def build(root,edition,cortical_window=False,finish_surfaces=False,section_detai
                              (k,38,79,'반대로|한 번 더 묶는다',badge),(k,79,n,'묶은 실끝을|자른다',badge)])
         elif k=='tie_stitch':
             segments.extend([(k,0,46,caption,badge),(k,46,n,'묶은 실끝을|자른다',badge)])
+        elif clinical_finish and k=='deliver_first_root':
+            # The superior root exits at local pose 57 as the elevator returns.
+            segments.extend([(k,0,57,caption,badge),(k,57,n,shots.cut['deliver_root'][3],badge)])
+        elif clinical_finish and k=='specimen':
+            # The last exposed corner of the forceps clears the gauze at pose 27.
+            segments.append((k,28,n,caption,badge))
         elif clinical_detail and k=='specimen':
             # Start on the recorded contact, then retain the full withdrawal and reveal.
             tap=next(phase for ident,phase,*_ in specs[k]['sfx'] if ident==155913)

@@ -24,11 +24,17 @@ for i,row in enumerate(source):
     frame = row['source_frame']
     scene.frame_set(math.floor(frame), subframe=frame%1)
     axis = handpiece.matrix_world.to_quaternion() @ Vector((0,0,1))
-    if handpiece.parent:
-        axis = handpiece.parent.matrix_world.inverted().to_3x3() @ axis
     phase = min(i/6,1)
     rise = phase*phase*(3-2*phase)
-    motions.append((frame,handpiece.delta_location+axis*(.0011+.0054*rise)))
+    travel=axis*(.0011+.0054*rise)
+    if spec.get('cut_face_base'):
+        # Lift the complete rigid tool over the reflected lip as it withdraws.
+        # At its old angle the intervening flap concealed just the shank.
+        lift=min(1.,(i+1.25)/4.2)
+        travel.z+=.00155+.00225*lift*lift*(3-2*lift)
+    if handpiece.parent:
+        travel = handpiece.parent.matrix_world.inverted().to_3x3() @ travel
+    motions.append((frame,handpiece.delta_location+travel))
 for frame, location in motions:
     handpiece.delta_location=location
     handpiece.keyframe_insert('delta_location',frame=frame)

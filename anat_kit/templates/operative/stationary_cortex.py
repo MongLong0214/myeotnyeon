@@ -75,6 +75,18 @@ def curl_reflected_surface():
             old = thickness.weight(index)
             taper = .72+.24*math.cos((j-36)/6.7)
             thickness.add([index],old*(1-free*(1-taper)),'REPLACE')
+    if spec.get('cut_face_base'):
+        # Lay the exposed inner face toward its cheekward support. The opening
+        # below the aspirator remains on the same fixed hinge and far margin.
+        rest=[point.co.copy() for point in key.data]
+        for j in range(1,88):
+            span=math.exp(-((j-43)/13)**2)-.64*math.exp(-((j-58)/8.3)**2)
+            anchor=rest[17*89+j]
+            tangent=(rest[17*89+j+1]-rest[17*89+j-1]).normalized()
+            for i in range(17):
+                index=i*89+j
+                turn=Quaternion(tangent,math.radians(-27)*span*(1-i/17)**1.45)
+                key.data[index].co=anchor+turn@(rest[index]-anchor)
 
 
 # The Boolean operand and the eight fitted cortical bands both have their own

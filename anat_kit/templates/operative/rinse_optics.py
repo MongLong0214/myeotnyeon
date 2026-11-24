@@ -5,7 +5,85 @@ import sys
 from pathlib import Path
 
 import bpy
+import numpy as np
 from mathutils import Vector
+
+
+def measure_water_column(liquid,wall,floor):
+    group=bpy.data.node_groups.new('Depth of saline above the socket lining','GeometryNodeTree')
+    for flow in ('INPUT','OUTPUT'):
+        group.interface.new_socket(name='Geometry',in_out=flow,socket_type='NodeSocketGeometry')
+    node,link=group.nodes.new,group.links.new
+    surfaces=node('GeometryNodeJoinGeometry')
+    for body in (wall,floor):
+        info=node('GeometryNodeObjectInfo')
+        info.inputs['Object'].default_value=body
+        info.transform_space='RELATIVE'
+        link(info.outputs['Geometry'],surfaces.inputs['Geometry'])
+    ray=node('GeometryNodeRaycast')
+    link(surfaces.outputs['Geometry'],ray.inputs['Target Geometry'])
+    link(node('GeometryNodeInputPosition').outputs[0],ray.inputs['Source Position'])
+    vertical=liquid.matrix_world.inverted().to_3x3()@Vector((0,0,-1))
+    ray.inputs['Ray Direction'].default_value=vertical.normalized()
+    ray.inputs['Ray Length'].default_value=.020*vertical.length
+    millimetres=node('ShaderNodeMath')
+    millimetres.operation='MULTIPLY'
+    millimetres.inputs[1].default_value=1000/vertical.length
+    link(ray.outputs['Hit Distance'],millimetres.inputs[0])
+    depth=node('GeometryNodeSwitch')
+    depth.input_type='FLOAT'
+    link(ray.outputs['Is Hit'],depth.inputs['Switch'])
+    depth.inputs['False'].default_value=5.
+    link(millimetres.outputs[0],depth.inputs['True'])
+    field=node('GeometryNodeStoreNamedAttribute')
+    field.data_type,field.domain='FLOAT','POINT'
+    field.inputs['Name'].default_value='Depth to the socket lining in mm'
+    link(depth.outputs[0],field.inputs['Value'])
+    link(node('NodeGroupInput').outputs[0],field.inputs['Geometry'])
+    link(field.outputs[0],node('NodeGroupOutput').inputs[0])
+    liquid.modifiers.new('Measure the receding water column','NODES').node_group=group
+
+
+def seat_rinsed_floor(scene,*unused):
+    wall=bpy.data.objects['Alveolar bed, cortical rim and contiguous vestibule']
+    keys=wall.data.shape_keys
+    if 'Distal alveolar ridge fitted to the direct second molar' not in keys.key_blocks:
+        return
+    def coordinates(points):
+        data=np.empty(3*len(points),'f4')
+        points.foreach_get('co',data)
+        return data.reshape(-1,3).astype(float)
+    backing=keys.key_blocks['Support under the recessed alveolar lining']
+    basis=coordinates(keys.reference_key.data)
+    current=basis.copy()
+    for key in keys.key_blocks[1:]:
+        if key!=backing:
+            current+=key.value*(coordinates(key.data)-coordinates(key.relative_key.data))
+    rings=current.reshape(15,128,3)
+    # The mobile lining joins the rounded inner wall between its third and
+    # fourth rings. Match the subdivision limit around its circumference.
+    boundary=.78*rings[3]+.22*rings[4]
+    edge=(np.roll(boundary,1,axis=0)+4*boundary+np.roll(boundary,-1,axis=0))/6
+    centre=rings[0].mean(axis=0)
+    centre[2]=np.percentile(edge[:,2],24)-.0021
+    def lining(radius):
+        radius=np.broadcast_to(radius,len(edge))
+        surface=centre+(edge-centre)*radius[:,None]
+        surface[:,2]=centre[2]+(edge[:,2]-centre[2])*radius**2.3
+        return surface
+    floor=bpy.data.objects['Irregular posterior socket floor']
+    vertices=np.vstack([centre,*[lining(row/18) for row in range(1,19)]])
+    floor.data.vertices.foreach_set('co',vertices.astype('f4').ravel())
+    floor.data.update()
+    support=np.zeros_like(rings)
+    for row in range(4):
+        radius=np.linalg.norm(rings[row,:,:2]-centre[:2],axis=1)/np.linalg.norm(edge[:,:2]-centre[:2],axis=1)
+        clearance=.00022*(1-np.clip((radius-.86)/.14,0,1))
+        support[row,:,2]=np.minimum(0,lining(radius)[:,2]-rings[row,:,2]-clearance)
+    backing.data.foreach_set('co',(basis+support.reshape(-1,3)).astype('f4').ravel())
+    wall.data.update()
+    measure_water_column(bpy.data.objects['FLIP socket • 1'],wall,floor)
+    bpy.app.handlers.frame_change_pre.remove(seat_rinsed_floor)
 
 
 def wet_tissue(material, levels, mask=None):
@@ -133,9 +211,26 @@ def light_liquid(liquid, camera):
         link(ripple.outputs[0],unit.inputs[0])
         for layer in (glint,glossy,transmission,fresnel):
             link(unit.outputs[0],layer.inputs['Normal'])
+        # The thinnest part of the film reveals the wet tissue. Restore the
+        # complete water response through the deeper part of the pool and jet.
+        depth=node('ShaderNodeAttribute')
+        depth.attribute_name='Depth to the socket lining in mm'
+        amount=node('ShaderNodeMapRange')
+        amount.interpolation_type='SMOOTHERSTEP'
+        amount.inputs['From Min'].default_value=.08
+        amount.inputs['From Max'].default_value=2.55
+        amount.inputs['To Min'].default_value=.10
+        link(depth.outputs['Fac'],amount.inputs[0])
+        film=node('ShaderNodeMixShader')
+        link(amount.outputs[0],film.inputs[0])
+        link(node('ShaderNodeBsdfTransparent').outputs[0],film.inputs[1])
+        link(pool.outputs[0],film.inputs[2])
+        link(film.outputs[0],surface)
 
 
 spec = json.loads(Path(sys.argv[sys.argv.index('--')+1]).read_text())
+if spec.get('clinical_finish'):
+    bpy.app.handlers.frame_change_pre.append(seat_rinsed_floor)
 if spec['mode'] == 'render':
     # The outer irrigation gate measures this exact mesh at each source pose.
     proof = json.loads(Path(spec['measured_geometry']).read_text())
@@ -149,3 +244,5 @@ if spec['mode'] == 'render':
     wet_tissue(objects[proof['wound_margin']['socket_floor']].data.materials[0], levels)
     light_liquid(objects[proof['irrigation']['liquid']], objects[spec['camera']])
 runpy.run_path(str(Path(__file__).with_name(spec['optics_base'])), run_name='__main__')
+if seat_rinsed_floor in bpy.app.handlers.frame_change_pre:
+    raise ValueError('The rinsed socket lining did not meet the native crest')

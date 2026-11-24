@@ -74,6 +74,10 @@ def edition_sources(folder,tag):
         claims=[]
         for shot,_,_,caption,_ in episode['steps']:
             spec=(LIB['surgery_ranges']|LIB['surgery_root_insertions']|LIB.get('surgery_inserts',{})|{'locate_jaw':LIB['surgery_jaw_location']})[shot]
+            if shot=='deliver_first_root':
+                remaining = LIB['surgery_ranges']['deliver_root']
+                if caption==remaining['window_edit']['caption']:
+                    spec=remaining
             purchase=spec.get('purchase')
             if purchase and caption==purchase['caption']:
                 spec=spec|purchase
@@ -343,7 +347,7 @@ def contact_receipt(folder,tag):
             shots[-1]['root_delivery']=dict(moving_root=view['moving_root'],
                 floor_contact_poses=view['floor_contact_poses'],floor_contacts=view['floor_contacts'],
                 final_pose=indices[-1],final_visible_surfaces=view['projected_hits'][str(indices[-1])])
-        for field in ('cheek_window','tray_visibility','draining_inlet','exposed_socket_wall','carbide_sweep','clinical_cbct','nerve_section','root_section_materials','milled_cortex','distal_bur_stroke','grooving_elevator','first_throw'):
+        for field in ('cheek_window','tray_visibility','draining_inlet','exposed_socket_wall','carbide_sweep','clinical_cbct','nerve_section','root_section_materials','milled_cortex','distal_bur_stroke','grooving_elevator','reflection_field','fracture_margin','first_throw'):
             if field in geometry:
                 shots[-1][field]=geometry[field]
         if 'wound_margin' in geometry:

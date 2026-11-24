@@ -147,25 +147,29 @@ def install(cap,materials):
         shell.inputs[1].default_value=(.71,.55,.37,1)
         link(mineral.inputs['Base Color'].links[0].from_socket,shell.inputs[2])
         compact=node('ShaderNodeMixRGB')
-        compact.inputs[0].default_value=.27
+        compact.inputs[0].default_value=.50
         link(shell.outputs[0],compact.inputs[1])
         link(tone.outputs[0],compact.inputs[2])
         blend=node('ShaderNodeMixRGB')
         link(compact.outputs[0],blend.inputs[1])
         link(expose.outputs[0],blend.inputs[0])
         damp=node('ShaderNodeMixRGB')
-        damp.inputs[0].default_value=.23
+        damp.inputs[0].default_value=.13
         link(tone.outputs[0],damp.inputs[1])
         link(shell.outputs[0],damp.inputs[2])
         link(damp.outputs[0],blend.inputs[2])
         link(blend.outputs[0],mineral.inputs['Base Color'])
         bump=node('ShaderNodeBump')
-        bump.inputs['Distance'].default_value=.00032
+        bump.inputs['Distance'].default_value=.00028
         link(mineral.inputs['Normal'].links[0].from_socket,bump.inputs['Normal'])
-        link(calc('MULTIPLY',expose.outputs[0],.61),bump.inputs['Strength'])
+        link(calc('ADD',.21,calc('MULTIPLY',expose.outputs[0],.50)),bump.inputs['Strength'])
         link(density,bump.inputs['Height'])
         link(bump.outputs[0],mineral.inputs['Normal'])
     cap['cortical_donor_samples']=int(rgba.shape[0]*rgba.shape[1])
+    config=json.loads(Path(sys.argv[sys.argv.index('--')+1]).read_text())
+    if config['shot'] in ('drill','suction'):
+        from milled_margin import dress
+        dress(cap)
 
 
 if __name__=='__main__':

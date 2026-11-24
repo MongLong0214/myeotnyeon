@@ -67,7 +67,51 @@ def epineurium(mesh,world,material,shader):
     tint.color_ramp.elements[0].position,tint.color_ramp.elements[0].color = .34,(.40,.218,.107,1)
     tint.color_ramp.elements[1].position,tint.color_ramp.elements[1].color = .63,(.57,.374,.208,1)
     link(fibres.outputs['Fac'],tint.inputs[0])
-    link(tint.outputs[0],shader.inputs['Base Color'])
+    # An obliquely exposed sheath shows overlapping longitudinal bundles.
+    # Their ends taper into the surrounding tissue along the native canal.
+    exposure = np.zeros_like(y)
+    for station,span,azimuth,sweep in [(-51.,6.3,.25,.055),(-39.6,4.8,.72,-.067),
+                                       (-32.1,5.4,-.12,.09),(-20.2,7.1,.53,-.048)]:
+        along = (y-station)/span
+        visible = np.exp(-along**2-2.9*(1-np.cos(angle-azimuth-sweep*(y-station))))
+        exposure = np.maximum(exposure,visible)
+    new_field(mesh,'External fascicular relief',exposure)
+    fascicle = node('ShaderNodeAttribute')
+    fascicle.attribute_name = 'External fascicular relief'
+    envelope = node('ShaderNodeMixRGB')
+    link(fascicle.outputs['Fac'],envelope.inputs[0])
+    link(tint.outputs[0],envelope.inputs[1])
+    envelope.inputs[2].default_value = (.68,.475,.288,1)
+    # Narrow vasa nervorum are visible through short portions of the sheath.
+    # Interpolate signed transverse distance first so their apparent diameter
+    # stays submillimetric on the native triangulation.
+    course=.17+.35*np.sin(.35*y+.6)+.13*np.sin(.83*y)
+    transverse=relative[:,1]*np.cos(course)-relative[:,0]*np.sin(course)
+    new_field(mesh,'Transverse epineurial distance',transverse)
+    windows=np.maximum(np.exp(-((y+40.)/5.8)**2),.86*np.exp(-((y+25.3)/4.2)**2))
+    new_field(mesh,'Visible epineurial vessel',windows*np.clip(relative[:,0]/scale,0,1))
+    cross=node('ShaderNodeAttribute')
+    cross.attribute_name='Transverse epineurial distance'
+    absolute=node('ShaderNodeMath')
+    absolute.operation='ABSOLUTE'
+    link(cross.outputs['Fac'],absolute.inputs[0])
+    narrow=node('ShaderNodeMapRange')
+    narrow.interpolation_type='SMOOTHERSTEP'
+    narrow.inputs['From Max'].default_value=.092
+    narrow.inputs['To Min'].default_value=.65
+    narrow.inputs['To Max'].default_value=0.
+    link(absolute.outputs[0],narrow.inputs[0])
+    visible=node('ShaderNodeAttribute')
+    visible.attribute_name='Visible epineurial vessel'
+    strength=node('ShaderNodeMath')
+    strength.operation='MULTIPLY'
+    link(visible.outputs['Fac'],strength.inputs[0])
+    link(narrow.outputs[0],strength.inputs[1])
+    vessel=node('ShaderNodeMixRGB')
+    link(strength.outputs[0],vessel.inputs[0])
+    link(envelope.outputs[0],vessel.inputs[1])
+    vessel.inputs[2].default_value=(.31,.112,.077,1)
+    link(vessel.outputs[0],shader.inputs['Base Color'])
     gloss = node('ShaderNodeMapRange')
     gloss.inputs['From Min'].default_value,gloss.inputs['From Max'].default_value = .31,.67
     gloss.inputs['To Min'].default_value,gloss.inputs['To Max'].default_value = .81,.54
@@ -81,7 +125,7 @@ def epineurium(mesh,world,material,shader):
     shader.inputs['Coat Weight'].default_value = .012
     # The native mesh remains the registration reference. The illustrated
     # epineurial surface varies inward by at most 0.12 mm around its centreline.
-    radius=.026+.094*(.5+.5*np.sin(.47*y+.36*np.sin(1.1*y)))*(.66+.34*np.cos(2*angle+.28*y))
+    radius=.012+.108*(1-exposure)*(.86+.14*np.cos(2*angle+.28*y))
     return -(relative/scale[:,None])*radius[:,None]
 
 
@@ -267,7 +311,8 @@ def main():
                        section_asset_sha256=cfg['section_sha256'],jacobian_range=section['jacobian_range'].tolist(),
                        clinical_source='DentVoxel v4 case 0008. Label 2 and raw CBCT attenuation, adapted to the operative anatomy.',
                        max_outline_adjustment_mm=float(section['max_outline_adjustment_mm']),
-                       external_sheath_relief_bound_mm=.12,dot_surface_probes_per_pose=5)
+                       external_sheath_relief_bound_mm=.12,dot_surface_probes_per_pose=5,
+                       sheath_material='Illustrated epineurial fibres and superficial vessels follow the registered native centreline.')
         (output/'geometry.json').write_text(json.dumps(dict(frames=rows,excluded=EXCLUDED,nerve_section=receipt),ensure_ascii=False))
 
 

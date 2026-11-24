@@ -114,6 +114,15 @@ def roll_and_regrasp(tensions):
             key(tool,'hide_viewport',False,frame)
     if spec.get('unhurried_regrasp'):
         # A narrow reflection travels around the actual metal arc as the point emerges.
+        metal=bpy.data.materials.new('Ground stainless steel of the swaged needle')
+        metal.use_nodes=True
+        steel=metal.node_tree.nodes['Principled BSDF']
+        steel.inputs['Base Color'].default_value=(.40,.43,.46,1)
+        steel.inputs['Metallic'].default_value=1.
+        steel.inputs['Roughness'].default_value=.195
+        for slot in needle.material_slots:
+            slot.link='OBJECT'
+            slot.material=metal
         at(clocks[receive_pose])
         target=needle.matrix_world@tips[-1].co
         lamp=bpy.data.lights.new('Raking reflection on the emerging suture needle','AREA')
