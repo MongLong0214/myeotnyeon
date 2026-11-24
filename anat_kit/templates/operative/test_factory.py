@@ -11,6 +11,18 @@ from quality import verified_reference
 
 
 class OperativeRegression(unittest.TestCase):
+    def test_same_caption_keeps_its_clock_across_a_cut_and_the_loop(self):
+        from compose import caption_spans
+        steps=[
+            ('fracture',24,60,'사랑니가|갈라진다',None),
+            ('suture',63,73,'실을 당겨|잇몸을 모은다',[7,7,'봉합']),
+            ('locking_stitch',0,12,'실을 당겨|잇몸을 모은다',[7,7,'봉합']),
+            ('locking_stitch',12,38,'첫 매듭을|조인다',[7,7,'봉합']),
+            ('fracture',0,24,'사랑니가|갈라진다',None)]
+        spans=caption_spans(steps)
+        self.assertEqual([s.get('caption_clock') for s in spans],
+                         [(0,60),(-63,22),(10,22),None,(0,60)])
+
     def test_cusp_label_stays_in_its_lane_as_the_camera_moves(self):
         from PIL import Image
         from compose import STYLE

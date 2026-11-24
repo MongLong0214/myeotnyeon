@@ -28,10 +28,9 @@ for i,row in enumerate(source):
     rise = phase*phase*(3-2*phase)
     travel=axis*(.0011+.0054*rise)
     if spec.get('cut_face_base'):
-        # Lift the complete rigid tool over the reflected lip as it withdraws.
-        # At its old angle the intervening flap concealed just the shank.
-        lift=min(1.,(i+1.25)/4.2)
-        travel.z+=.00155+.00225*lift*lift*(3-2*lift)
+        # The motor has stopped before this cut. The entire shank must
+        # already clear the reflected lip on the first aspiration pose.
+        travel.z+=.0038
     if handpiece.parent:
         travel = handpiece.parent.matrix_world.inverted().to_3x3() @ travel
     motions.append((frame,handpiece.delta_location+travel))
