@@ -236,9 +236,9 @@ def seam_master(audio):
     taper=(.5+.5*np.cos(np.linspace(0,np.pi,span)))[:,None]
     pcm[:span]-=pcm[0].copy()*taper
     pcm[-span:]-=pcm[-1].copy()*taper[::-1]
-    # AAC's first and last transform windows have different neighbours. Round
-    # the slope of the shared crossing to keep the decoded boundary quiet.
-    shoulder=round(.006*RATE)
+    # Smooth half an AAC-LC frame on either side of the crossing. At 48 kHz
+    # the shorter 6 ms taper left a decoded step on the 1,025-frame edit.
+    shoulder=512
     rise=(.5-.5*np.cos(np.linspace(0,np.pi,shoulder)))[:,None]
     pcm[:shoulder]*=rise
     pcm[-shoulder:]*=rise[::-1]
