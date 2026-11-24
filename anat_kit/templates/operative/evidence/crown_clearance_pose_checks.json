@@ -1,0 +1,76 @@
+{
+  "edition": "surgery_ct_crown_clearance",
+  "poses": 423,
+  "shots": {
+    "nerve_section": {
+      "poses": 32,
+      "native_receipt_sha256": "6331f2b2ee62c5d5a2e624e8fec1accf7baac59679e3e33118cb43d6915e09f3",
+      "max_hard_depth_mm": 0,
+      "leader_ray_hits": 160,
+      "nerve_mesh_sha256": "4220f19dfd1c8ce764c27b7bfbd477272fb23b68f7f96cf06a422574c392e096",
+      "canal_lining_faces": 679
+    },
+    "incise_wisdom": {
+      "poses": 60,
+      "native_receipt_sha256": "d934e6085093ef8316526c9a661043047db06e5bdc5ea34833225ffc92f3d4a0",
+      "max_hard_depth_mm": 0,
+      "uncut_max_gap_mm": 0.0,
+      "measured_blade": {
+        "hard_contact_poses": 60,
+        "maximum_depth_mm": 0.0,
+        "ground_faces": 19
+      }
+    },
+    "reflect": {
+      "poses": 45,
+      "native_receipt_sha256": "418491062a8901edc6305f29a334748af2ffac7270acbdcbad42c9ccbbb34098",
+      "max_hard_depth_mm": 0
+    },
+    "drill": {
+      "poses": 102,
+      "native_receipt_sha256": "b8d2ec73a9cf4e63407be846a9c7f6d8fed1e13d87c54301482e057e16b4f707",
+      "max_hard_depth_mm": 0.017146,
+      "max_visible_bur_gap_mm": 0.152331,
+      "distal_handpiece_poses": 53
+    },
+    "suction": {
+      "poses": 19,
+      "native_receipt_sha256": "f789e9bdf5d0875db4720df065b56f34970ed4e53e4f05299e9a76672ddf6844",
+      "max_hard_depth_mm": 0,
+      "initial_fluid_width_radius_mm": 1.246,
+      "final_six_poses_radius_mm": [
+        0.2584,
+        0.2592,
+        0.2571,
+        0.2587,
+        0.2611,
+        0.2599
+      ],
+      "bevel": "Suction bevel and annular steel wall"
+    },
+    "elevate": {
+      "poses": 44,
+      "native_receipt_sha256": "7beba4aa25aea0b7106d2a4002efe36710d4574f6ef337ff28b9ce6aabf1beea",
+      "max_hard_depth_mm": 0
+    },
+    "deliver_root": {
+      "poses": 53,
+      "native_receipt_sha256": "5cd10b4f330ed840e17d5f0c5001a2272e2d3c7f52083228e5dc9195b001e137",
+      "max_hard_depth_mm": 0,
+      "max_elevator_gap_mm": 0.038893,
+      "floor_checked": 53,
+      "floor_contacts": []
+    },
+    "specimen": {
+      "poses": 68,
+      "native_receipt_sha256": "aead2ab755e5aefb51a89703100b5882fd58611c350547ad5090be7a593b8770",
+      "max_hard_depth_mm": 0,
+      "right_root_min_cotton_gap_mm": {
+        "23": 0.01204,
+        "39": 0.01204,
+        "54": 0.01204,
+        "64": 0.01204
+      }
+    }
+  }
+}

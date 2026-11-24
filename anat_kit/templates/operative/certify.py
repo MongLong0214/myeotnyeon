@@ -687,7 +687,7 @@ def build(root,edition,cortical_window=False,finish_surfaces=False,section_detai
     errors=[]
     settings={'_audio':{'phase_lock':True}}
     if posterior_field:
-        settings['suction']={'camera_crop':[.08,.16,.82]}
+        settings['suction']={'camera_crop':[.094,.107,.76] if clinical_finish else [.08,.16,.82]}
     if clinical_finish:
         for shot in ('divide_roots','deliver_first_root','deliver_root'):
             settings[shot]={'camera_crop':[.015,.075,.88]}

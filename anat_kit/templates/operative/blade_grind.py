@@ -106,6 +106,53 @@ def install(scene, *unused):
     bpy.app.handlers.frame_change_pre.remove(install)
 
 
+def soften_mobile_lining(scene, *unused):
+    tissue = bpy.data.objects.get('Gingiva with a continuous pre-incision surface')
+    if not tissue:
+        return
+    mesh = tissue.data
+    tree = mesh.materials[0].node_tree
+    shader = tree.nodes.get('Principled BSDF')
+    if not shader or not shader.inputs['Normal'].is_linked:
+        return
+    rows,columns = 33,89
+    if len(mesh.vertices)!=2*rows*columns:
+        raise ValueError('Unknown surfaces on the joined gingival lining')
+    wet = mesh.attributes.new('Saliva on the mobile buccal lining','FLOAT','POINT')
+    for i,point in enumerate(wet.data):
+        row = i//columns
+        phase = min(1.,max(0.,(row-2)/9)) if row<rows else 0.
+        point.value = .76*phase*phase*(3-2*phase)
+
+    node,link = tree.nodes.new,tree.links.new
+    field = node('ShaderNodeAttribute')
+    field.attribute_name = wet.name
+    mask = field.outputs['Fac']
+    # Retain the native normal at the edge the instrument parts. The film on
+    # the mobile side follows the broad fold and softens its finer relief.
+    actual = node('ShaderNodeNewGeometry').outputs['Normal']
+    for socket in ('Normal','Coat Normal'):
+        dest = shader.inputs[socket]
+        if dest.is_linked:
+            mix = node('ShaderNodeMix')
+            mix.data_type = 'VECTOR'
+            link(mask,mix.inputs[0])
+            link(dest.links[0].from_socket,mix.inputs[4])
+            link(actual,mix.inputs[5])
+            link(mix.outputs[1],dest)
+    for socket,value in [('Roughness',.39),('Coat Weight',.105),('Coat Roughness',.34),('Specular IOR Level',.32)]:
+        dest = shader.inputs[socket]
+        mix = node('ShaderNodeMix')
+        link(mask,mix.inputs[0])
+        if dest.is_linked:
+            link(dest.links[0].from_socket,mix.inputs[2])
+        else:
+            mix.inputs[2].default_value = dest.default_value
+        mix.inputs[3].default_value = value
+        link(mix.outputs[0],dest)
+    bpy.app.handlers.frame_change_post.remove(soften_mobile_lining)
+
+
 def check_edge(spec):
     import json
     import math
@@ -145,8 +192,9 @@ if __name__=='__main__':
     import sys
     from pathlib import Path
     bpy.app.handlers.frame_change_pre.append(install)
+    bpy.app.handlers.frame_change_post.append(soften_mobile_lining)
     runpy.run_path(str(Path(__file__).with_name('intact_mucosa.py')),run_name='__main__')
-    if install in bpy.app.handlers.frame_change_pre:
+    if install in bpy.app.handlers.frame_change_pre or soften_mobile_lining in bpy.app.handlers.frame_change_post:
         raise ValueError('Ground facets and their reflection were not installed')
     spec = json.loads(Path(sys.argv[sys.argv.index('--')+1]).read_text())
     if spec['mode']=='audit':
