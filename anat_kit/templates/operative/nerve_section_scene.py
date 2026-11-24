@@ -43,6 +43,64 @@ def new_field(mesh,name,values):
     field.data.foreach_set('value',np.ascontiguousarray(values,dtype='f4'))
 
 
+def longitudinal_bundles(mesh,tree,y,z,original,normal):
+    node,link=tree.nodes.new,tree.links.new
+
+    def multiply(a,b):
+        mix=node('ShaderNodeMath')
+        mix.operation='MULTIPLY'
+        link(a,mix.inputs[0])
+        link(b,mix.inputs[1])
+        return mix.outputs[0]
+
+    def band(level,phase,width):
+        # Interpolate the signed gap to each bundle first. A width sampled
+        # only at the native vertices disappears between adjacent triangles.
+        centre=level+.135*np.sin(.48*(y+35)+phase)+.085*np.sin(.91*(y+35)-phase)
+        transverse='Signed distance to sheath bundle '+str(level)
+        new_field(mesh,transverse,z-centre)
+        gap=node('ShaderNodeAttribute')
+        gap.attribute_name=transverse
+        absolute=node('ShaderNodeMath')
+        absolute.operation='ABSOLUTE'
+        link(gap.outputs['Fac'],absolute.inputs[0])
+        edge=node('ShaderNodeMapRange')
+        edge.interpolation_type='SMOOTHERSTEP'
+        edge.inputs['From Min'].default_value,edge.inputs['From Max'].default_value=.015,width
+        edge.inputs['To Min'].default_value,edge.inputs['To Max'].default_value=1.,0.
+        link(absolute.outputs[0],edge.inputs[0])
+        window='Visible length of sheath bundle '+str(level)
+        new_field(mesh,window,.35+.65*(.5+.5*np.sin(.43*(y+35)+phase))**.72)
+        visible=node('ShaderNodeAttribute')
+        visible.attribute_name=window
+        return multiply(edge.outputs[0],visible.outputs['Fac'])
+
+    bands=[band(-.40,1.2,.23),band(.075,-.5,.19),band(.49,3.7,.225)]
+    bundles=bands[0]
+    for surface in bands[1:]:
+        peak=node('ShaderNodeMath')
+        peak.operation='MAXIMUM'
+        link(bundles,peak.inputs[0])
+        link(surface,peak.inputs[1])
+        bundles=peak.outputs[0]
+    fibre=node('ShaderNodeMixRGB')
+    link(bundles,fibre.inputs[0])
+    fibre.inputs[1].default_value,fibre.inputs[2].default_value=(.26,.115,.057,1),(.77,.61,.40,1)
+    vessel=node('ShaderNodeMixRGB')
+    link(band(.29,.45,.055),vessel.inputs[0])
+    link(fibre.outputs[0],vessel.inputs[1])
+    vessel.inputs[2].default_value=(.35,.095,.075,1)
+    sheath=node('ShaderNodeMixRGB')
+    sheath.inputs[0].default_value=.88
+    link(original,sheath.inputs[1])
+    link(vessel.outputs[0],sheath.inputs[2])
+    relief=node('ShaderNodeBump')
+    relief.inputs['Distance'].default_value,relief.inputs['Strength'].default_value=.000074,.31
+    link(bundles,relief.inputs['Height'])
+    link(normal,relief.inputs['Normal'])
+    return sheath.outputs[0],relief.outputs[0]
+
+
 def epineurium(mesh,world,material,shader):
     # Follow the native longitudinal axis. A smoothly varying circumferential
     # texture breaks the uninterrupted stripe on the cylindrical source mesh.
@@ -121,6 +179,9 @@ def epineurium(mesh,world,material,shader):
     bump.inputs['Strength'].default_value,bump.inputs['Distance'].default_value = .19,.000049
     link(fibres.outputs['Fac'],bump.inputs['Height'])
     link(bump.outputs[0],shader.inputs['Normal'])
+    surface,relief=longitudinal_bundles(mesh,material.node_tree,y,relative[:,1],vessel.outputs[0],bump.outputs[0])
+    link(surface,shader.inputs['Base Color'])
+    link(relief,shader.inputs['Normal'])
     shader.inputs['Specular IOR Level'].default_value = .14
     shader.inputs['Coat Weight'].default_value = .012
     # The native mesh remains the registration reference. The illustrated
@@ -276,7 +337,7 @@ def main():
     cam.data.type,cam.data.clip_start = 'ORTHO',.0001
     bpy.context.window.scene = scene
     scene.render.engine = 'CYCLES'
-    scene.cycles.samples,scene.cycles.use_denoising = cfg.get('samples',12),True
+    scene.cycles.samples,scene.cycles.use_denoising = max(32,cfg.get('samples',12)),True
     w,h = cfg.get('size',[360,640])
     scene.render.resolution_x,scene.render.resolution_y,scene.render.resolution_percentage = w,h,100
     scene.render.image_settings.file_format = 'PNG'
@@ -287,9 +348,11 @@ def main():
     for f in cfg['frames']:
         u = f/(cfg['count']-1)
         direction = Vector((1,.10+.07*u,.10+.065*u)).normalized()
-        cam.location = focus+direction*.12
+        push=min(1.,u/.66)
+        push=push*push*(3-2*push)
+        cam.location = focus.lerp(centre,.12+.45*push)+direction*.12
         cam.rotation_euler = (-direction).to_track_quat('-Z','Y').to_euler()
-        cam.data.ortho_scale = .057-.002*u
+        cam.data.ortho_scale = .051-.016*push
         bpy.context.view_layer.update()
         if cfg['mode']=='render':
             scene.render.filepath = str(output/f'working-{f}.png')
