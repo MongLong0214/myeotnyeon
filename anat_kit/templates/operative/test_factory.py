@@ -23,6 +23,31 @@ class OperativeRegression(unittest.TestCase):
         self.assertEqual([s.get('caption_clock') for s in spans],
                          [(0,60),(-63,22),(10,22),None,(0,60)])
 
+    def test_recorded_decay_continues_across_the_last_picture_frame(self):
+        from unittest.mock import patch
+        import numpy as np
+        import soundfile as sf
+        from compose import FPS, RATE, mix_audio
+        samples_per_frame=RATE//FPS
+        recording=np.linspace(.8,.1,3*samples_per_frame,dtype='f4')
+        stereo=np.column_stack((recording,recording))
+        segments=[('fracture',0,24,'',None)]
+        step=dict(frames=24,sfx=[(574752,1.,0.,3/FPS)],wrap_recordings=[574752])
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)
+            music=root/'bed.wav'
+            sf.write(music,np.full((2*RATE,2),.05),RATE,subtype='FLOAT')
+            with patch('compose.MUSIC',music),patch('compose.subprocess.check_output',return_value=stereo.tobytes()):
+                report=mix_audio(root/'mix.wav',segments,{'fracture':step})
+            pcm,_=sf.read(root/'mix.wav')
+        cue,=report['cues']
+        self.assertEqual((cue['frame'],cue['wrapped_samples']),(23,2*samples_per_frame))
+        # The cue gain is fixed across the wrap. Only its natural end fades.
+        self.assertAlmostEqual(pcm[0,0],pcm[-1,0],places=3)
+        self.assertGreater(pcm[0,0],.16)
+        self.assertGreater(pcm[samples_per_frame,0],.10)
+        self.assertAlmostEqual(pcm[2*samples_per_frame,0],.05,places=5)
+
     def test_cusp_label_stays_in_its_lane_as_the_camera_moves(self):
         from PIL import Image
         from compose import STYLE
