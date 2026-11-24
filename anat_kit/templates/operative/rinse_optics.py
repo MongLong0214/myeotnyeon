@@ -1,11 +1,62 @@
 """Light the registered FLIP surface and expose the wall as the saline drains."""
 import json
+import math
 import runpy
 import sys
 from pathlib import Path
 
 import bpy
 from mathutils import Vector
+
+
+def settle_pool(group, geometry, ray):
+    """Draw the pooled part of the FLIP cache into a film over the real lining."""
+    node,link=group.nodes.new,group.links.new
+    def multiply(a,b):
+        value=node('ShaderNodeMath')
+        value.operation='MULTIPLY'
+        for socket,arg in zip(value.inputs,(a,b)):
+            if isinstance(arg,float):
+                socket.default_value=arg
+            else:
+                link(arg,socket)
+        return value.outputs[0]
+
+    def ramp(field,lo,hi,start,end):
+        value=node('ShaderNodeMapRange')
+        value.interpolation_type='SMOOTHERSTEP'
+        for name,amount in zip(('From Min','From Max','To Min','To Max'),(lo,hi,start,end)):
+            value.inputs[name].default_value=amount
+        link(field,value.inputs[0])
+        return value.outputs[0]
+
+    position=node('GeometryNodeInputPosition').outputs[0]
+    xyz=node('ShaderNodeSeparateXYZ')
+    link(position,xyz.inputs[0])
+    # At the archive's 0.01 object scale, the upper limit is 1.15 mm
+    # below the local origin. The incoming stream and cannula are above it.
+    pooled=ramp(xyz.outputs['Z'],-.40,-.115,1.,0.)
+    planar=node('ShaderNodeCombineXYZ')
+    for axis in ('X','Y'):
+        link(xyz.outputs[axis],planar.inputs[axis])
+    radius=node('ShaderNodeVectorMath')
+    radius.operation='LENGTH'
+    link(planar.outputs[0],radius.inputs[0])
+    shoreline=ramp(radius.outputs['Value'],.21,.51,0.,1.)
+    inset=node('ShaderNodeVectorMath')
+    inset.operation='SCALE'
+    link(planar.outputs[0],inset.inputs[0])
+    link(multiply(-.23,multiply(pooled,shoreline)),inset.inputs['Scale'])
+    inward=node('GeometryNodeSetPosition')
+    link(geometry,inward.inputs['Geometry'])
+    link(inset.outputs[0],inward.inputs['Offset'])
+    vertical=node('ShaderNodeCombineXYZ')
+    link(multiply(-.36,multiply(pooled,ray.outputs['Hit Distance'])),vertical.inputs['Z'])
+    film=node('GeometryNodeSetPosition')
+    link(inward.outputs[0],film.inputs['Geometry'])
+    link(ray.outputs['Is Hit'],film.inputs['Selection'])
+    link(vertical.outputs[0],film.inputs['Offset'])
+    return film.outputs[0]
 
 
 def measure_water_column(liquid,wall,floor):
@@ -38,7 +89,8 @@ def measure_water_column(liquid,wall,floor):
     field.data_type,field.domain='FLOAT','POINT'
     field.inputs['Name'].default_value='Depth to the socket lining in mm'
     link(depth.outputs[0],field.inputs['Value'])
-    link(node('NodeGroupInput').outputs[0],field.inputs['Geometry'])
+    geometry=settle_pool(group,node('NodeGroupInput').outputs[0],ray)
+    link(geometry,field.inputs['Geometry'])
     link(field.outputs[0],node('NodeGroupOutput').inputs[0])
     liquid.modifiers.new('Measure the receding water column','NODES').node_group=group
 
@@ -49,10 +101,44 @@ def seat_rinsed_floor(scene,*unused):
     if 'Distal alveolar ridge fitted to the direct second molar' not in keys.key_blocks:
         return
     from released_socket import fit_floor
+    from vestibular_attachment import fit_buccal_margin
     floor=bpy.data.objects['Irregular posterior socket floor']
     fit_floor(wall,floor)
+    fit_buccal_margin(wall)
     measure_water_column(bpy.data.objects['FLIP socket • 1'],wall,floor)
     bpy.app.handlers.frame_change_post.remove(seat_rinsed_floor)
+
+
+def open_cannula(tube):
+    """Continue the existing metal tube around the inner bore at its outlet."""
+    curve=tube.data
+    points=curve.splines[0].bezier_points
+    mouth=points[0].co
+    axis=(points[1].co-mouth).normalized()
+    u=axis.orthogonal().normalized()
+    v=axis.cross(u).normalized()
+    radius=curve.bevel_depth*points[0].radius
+    curve.use_fill_caps=False
+    rings=((0.,1.),(-.000010,.96),(-.000014,.75),(0.,.718),(.00015,.715),(.00135,.715))
+    vertices,faces=[],[]
+    count=32
+    for row,(depth,fraction) in enumerate(rings):
+        for i in range(count):
+            angle=math.tau*i/count
+            vertices.append(mouth+depth*axis+radius*fraction*(u*math.cos(angle)+v*math.sin(angle)))
+            if row:
+                a=(row-1)*count+i
+                b=(row-1)*count+(i+1)%count
+                faces.append((a,b,b+count,a+count))
+    mesh=bpy.data.meshes.new('Irrigation cannula bore')
+    mesh.from_pydata(vertices,[],faces)
+    mesh.update()
+    rim=bpy.data.objects.new(mesh.name,mesh)
+    bpy.context.scene.collection.objects.link(rim)
+    rim.parent=tube
+    mesh.materials.append(tube.material_slots[0].material)
+    for face in mesh.polygons:
+        face.use_smooth=True
 
 
 def wet_tissue(material, levels, mask=None):
@@ -254,6 +340,25 @@ def light_liquid(liquid, camera):
         link(node('ShaderNodeBsdfTransparent').outputs[0],film.inputs[1])
         link(pool.outputs[0],film.inputs[2])
         meniscus_reflection(liquid,unit.outputs[0],depth.outputs['Fac'],film.outputs[0],surface)
+        # Above the pool, retain a little more of the refracted steel and wall
+        # in the registered stream leaving the open end of the cannula.
+        pooled=surface.links[0].from_socket
+        z=node('ShaderNodeSeparateXYZ')
+        link(node('ShaderNodeNewGeometry').outputs['Position'],z.inputs[0])
+        jet=node('ShaderNodeMapRange')
+        jet.interpolation_type='SMOOTHERSTEP'
+        jet.inputs['From Min'].default_value,jet.inputs['From Max'].default_value=1.5289,1.5324
+        jet.inputs['To Max'].default_value=.19
+        link(z.outputs['Z'],jet.inputs[0])
+        liquid_jet=node('ShaderNodeBsdfPrincipled')
+        for key,value in [('Base Color',(.57,.77,.83,1)),('Transmission Weight',.77),
+                          ('Roughness',.115),('IOR',1.333),('Coat Weight',.18)]:
+            liquid_jet.inputs[key].default_value=value
+        efflux=node('ShaderNodeMixShader')
+        link(jet.outputs[0],efflux.inputs[0])
+        link(pooled,efflux.inputs[1])
+        link(liquid_jet.outputs[0],efflux.inputs[2])
+        link(efflux.outputs[0],surface)
 
 
 spec = json.loads(Path(sys.argv[sys.argv.index('--')+1]).read_text())
@@ -262,6 +367,7 @@ if spec.get('clinical_finish'):
     # after Blender has evaluated the wall's shape keys at the rinse pose.
     from released_socket import match_rinse_view
     match_rinse_view(spec)
+    open_cannula(bpy.data.objects['Bent metal irrigation tip'])
     bpy.app.handlers.frame_change_post.append(seat_rinsed_floor)
 if spec['mode'] == 'render':
     # The outer irrigation gate measures this exact mesh at each source pose.
