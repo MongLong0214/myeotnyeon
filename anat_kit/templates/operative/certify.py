@@ -283,6 +283,9 @@ class ArchiveShots:
             identity.extend((wound_base,digest(HERE/'wound_surface.py'),digest(HERE/'wound_film.py')))
             if self.clinical_finish:
                 identity.extend((digest(HERE/'retrieval_margin.py'),digest(HERE/'lingual_attachment.py')))
+                if self.posterior_field:
+                    identity.extend((digest(HERE/'retromolar_fold.py'),digest(HERE/'evidence/released_lingual_edge.json'),
+                                     digest(HERE/'marginal_blood.py')))
             if shot=='irrigate':
                 scene_base='wound_surface.py'
             else:
@@ -292,6 +295,8 @@ class ArchiveShots:
             optics_base=wound_base
             wound_base='rinse_optics.py'
             identity.extend((wound_base,digest(HERE/wound_base)))
+            if self.clinical_finish:
+                identity.extend((digest(HERE/'released_socket.py'),digest(HERE/'evidence/seated_root_underside.json')))
         fold_base=None
         # The preparation range already folds the flap in tooth_continuity.py.
         if self.wet_detail and (shot in ('deliver_first_root','deliver_root') or self.intact_mucosa and shot=='irrigate'):

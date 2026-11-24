@@ -5,7 +5,6 @@ import sys
 from pathlib import Path
 
 import bpy
-import numpy as np
 from mathutils import Vector
 
 
@@ -49,39 +48,9 @@ def seat_rinsed_floor(scene,*unused):
     keys=wall.data.shape_keys
     if 'Distal alveolar ridge fitted to the direct second molar' not in keys.key_blocks:
         return
-    def coordinates(points):
-        data=np.empty(3*len(points),'f4')
-        points.foreach_get('co',data)
-        return data.reshape(-1,3).astype(float)
-    backing=keys.key_blocks['Support under the recessed alveolar lining']
-    basis=coordinates(keys.reference_key.data)
-    current=basis.copy()
-    for key in keys.key_blocks[1:]:
-        if key!=backing:
-            current+=key.value*(coordinates(key.data)-coordinates(key.relative_key.data))
-    rings=current.reshape(15,128,3)
-    # The mobile lining joins the rounded inner wall between its third and
-    # fourth rings. Match the subdivision limit around its circumference.
-    boundary=.78*rings[3]+.22*rings[4]
-    edge=(np.roll(boundary,1,axis=0)+4*boundary+np.roll(boundary,-1,axis=0))/6
-    centre=rings[0].mean(axis=0)
-    centre[2]=np.percentile(edge[:,2],24)-.0021
-    def lining(radius):
-        radius=np.broadcast_to(radius,len(edge))
-        surface=centre+(edge-centre)*radius[:,None]
-        surface[:,2]=centre[2]+(edge[:,2]-centre[2])*radius**2.3
-        return surface
+    from released_socket import fit_floor
     floor=bpy.data.objects['Irregular posterior socket floor']
-    vertices=np.vstack([centre,*[lining(row/18) for row in range(1,19)]])
-    floor.data.vertices.foreach_set('co',vertices.astype('f4').ravel())
-    floor.data.update()
-    support=np.zeros_like(rings)
-    for row in range(4):
-        radius=np.linalg.norm(rings[row,:,:2]-centre[:2],axis=1)/np.linalg.norm(edge[:,:2]-centre[:2],axis=1)
-        clearance=.00022*(1-np.clip((radius-.86)/.14,0,1))
-        support[row,:,2]=np.minimum(0,lining(radius)[:,2]-rings[row,:,2]-clearance)
-    backing.data.foreach_set('co',(basis+support.reshape(-1,3)).astype('f4').ravel())
-    wall.data.update()
+    fit_floor(wall,floor)
     measure_water_column(bpy.data.objects['FLIP socket • 1'],wall,floor)
     bpy.app.handlers.frame_change_post.remove(seat_rinsed_floor)
 
@@ -116,7 +85,7 @@ def wet_tissue(material, levels, mask=None):
     tint.blend_type = 'MULTIPLY'
     link(amount, tint.inputs[0])
     link(shader.inputs['Base Color'].links[0].from_socket, tint.inputs[1])
-    tint.inputs[2].default_value = (.55, .68, .73, 1)
+    tint.inputs[2].default_value = (.67,.75,.81,1) if spec.get('clinical_finish') else (.55,.68,.73,1)
     link(tint.outputs[0], shader.inputs['Base Color'])
     finishes = [('Roughness',.49,.115),('Coat Weight',.14,.78),('Coat Roughness',.33,.075)]
     if spec.get('clinical_finish'):
@@ -127,6 +96,54 @@ def wet_tissue(material, levels, mask=None):
         value.inputs['To Max'].default_value = wet_value
         link(amount, value.inputs[0])
         link(value.outputs[0], shader.inputs[key])
+
+
+def meniscus_reflection(liquid,normal,depth,base,surface):
+    tree=liquid.data.materials[0].node_tree
+    node,link=tree.nodes.new,tree.links.new
+    # A shallow column gives a narrow operating-light reflection. The maximum
+    # reflected fraction stays below 1.3 percent so tissue shows through it.
+    thickness=node('ShaderNodeMath')
+    thickness.operation='MULTIPLY'
+    thickness.inputs[1].default_value=1/2.1
+    link(depth,thickness.inputs[0])
+    ramp=node('ShaderNodeValToRGB')
+    ramp.color_ramp.interpolation='B_SPLINE'
+    for x,intensity in ((0,.01),(.08,.17),(.22,.42),(.53,.21),(1,.065)):
+        stops=ramp.color_ramp.elements
+        stop=stops[0] if x==0 else stops[-1] if x==1 else stops.new(x)
+        stop.color=(intensity,intensity,intensity,1)
+    link(thickness.outputs[0],ramp.inputs[0])
+    reflectance=node('ShaderNodeMath')
+    reflectance.operation='MULTIPLY'
+    reflectance.inputs[1].default_value=.029
+    link(ramp.outputs[0],reflectance.inputs[0])
+    highlight=node('ShaderNodeBsdfGlossy')
+    highlight.inputs['Roughness'].default_value=.23
+    highlight.inputs['Color'].default_value=(.82,.945,1,1)
+    link(normal,highlight.inputs['Normal'])
+    film=node('ShaderNodeMixShader')
+    link(reflectance.outputs[0],film.inputs[0])
+    link(base,film.inputs[1])
+    link(highlight.outputs[0],film.inputs[2])
+    link(film.outputs[0],surface)
+    strip=bpy.data.lights.new('Soft reflection along the receding saline','AREA')
+    strip.shape,strip.size,strip.size_y='ELLIPSE',.007,.018
+    strip.energy,strip.diffuse_factor,strip.color=.00022,0,(.84,.94,1.)
+    lamp=bpy.data.objects.new(strip.name,strip)
+    bpy.context.scene.collection.objects.link(lamp)
+    lamp.location=(.02352107,-.0323698,1.55244647)
+    target=Vector((.0305,-.0354,1.5255))
+    lamp.rotation_euler=(target-lamp.location).to_track_quat('-Z','Y').to_euler()
+    receivers=bpy.data.collections.new('Saline meniscus under the operating strip')
+    receivers.objects.link(liquid)
+    lamp.light_linking.receiver_collection=receivers
+    fill=bpy.data.objects['Socket operating light']
+    fill.data.energy=.025
+    tissue=bpy.data.collections.new('Illuminated inner socket')
+    for name in ('Alveolar bed, cortical rim and contiguous vestibule','Irregular posterior socket floor'):
+        tissue.objects.link(bpy.data.objects[name])
+    fill.light_linking.receiver_collection=tissue
 
 
 def light_liquid(liquid, camera):
@@ -219,19 +236,32 @@ def light_liquid(liquid, camera):
         amount.interpolation_type='SMOOTHERSTEP'
         amount.inputs['From Min'].default_value=.08
         amount.inputs['From Max'].default_value=2.55
-        amount.inputs['To Min'].default_value=.10
+        amount.inputs['To Min'].default_value=.035
+        amount.inputs['To Max'].default_value=.43
         link(depth.outputs['Fac'],amount.inputs[0])
         film=node('ShaderNodeMixShader')
-        link(amount.outputs[0],film.inputs[0])
+        # Preserve the optical response of the inlet above the draining pool.
+        inlet_strength=node('ShaderNodeMapRange')
+        inlet_strength.interpolation_type='SMOOTHERSTEP'
+        inlet_strength.inputs['From Min'].default_value=-.32
+        inlet_strength.inputs['From Max'].default_value=-.06
+        link(height.outputs['Z'],inlet_strength.inputs[0])
+        response=node('ShaderNodeMath')
+        response.operation='MAXIMUM'
+        link(amount.outputs[0],response.inputs[0])
+        link(inlet_strength.outputs[0],response.inputs[1])
+        link(response.outputs[0],film.inputs[0])
         link(node('ShaderNodeBsdfTransparent').outputs[0],film.inputs[1])
         link(pool.outputs[0],film.inputs[2])
-        link(film.outputs[0],surface)
+        meniscus_reflection(liquid,unit.outputs[0],depth.outputs['Fac'],film.outputs[0],surface)
 
 
 spec = json.loads(Path(sys.argv[sys.argv.index('--')+1]).read_text())
 if spec.get('clinical_finish'):
     # The buccal wall relaxes after the elevator leaves. Fit the lining only
     # after Blender has evaluated the wall's shape keys at the rinse pose.
+    from released_socket import match_rinse_view
+    match_rinse_view(spec)
     bpy.app.handlers.frame_change_post.append(seat_rinsed_floor)
 if spec['mode'] == 'render':
     # The outer irrigation gate measures this exact mesh at each source pose.
