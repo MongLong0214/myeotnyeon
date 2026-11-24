@@ -1,0 +1,234 @@
+{
+  "edition": "surgery_ct_cervical_field",
+  "movie_sha256": "9a8c9f9bf73b076a672fbc4b101849874da2e9b986a2af24f75530ffaa3f8fde",
+  "frames": 1025,
+  "fps": 30,
+  "segments": 25,
+  "rendered_in_assembly": 48,
+  "cue_count": 16,
+  "tray_window_cues": [],
+  "recorded_trim": [
+    {
+      "recording": 155913,
+      "frame": 943,
+      "source_in": 2.89,
+      "duration": 0.13
+    }
+  ],
+  "captions": {
+    "649": {
+      "shot": "deliver_first_root",
+      "native": 56,
+      "caption": "첫 뿌리를|꺼낸다"
+    },
+    "650": {
+      "shot": "deliver_first_root",
+      "native": 57,
+      "caption": "다음 뿌리를|꺼낸다"
+    },
+    "651": {
+      "shot": "deliver_first_root",
+      "native": 58,
+      "caption": "다음 뿌리를|꺼낸다"
+    },
+    "659": {
+      "shot": "deliver_first_root",
+      "native": 66,
+      "caption": "다음 뿌리를|꺼낸다"
+    },
+    "664": {
+      "shot": "deliver_first_root",
+      "native": 71,
+      "caption": "다음 뿌리를|꺼낸다"
+    },
+    "665": {
+      "shot": "deliver_root",
+      "native": 0,
+      "caption": "다음 뿌리를|꺼낸다"
+    },
+    "961": {
+      "shot": "specimen",
+      "native": 28,
+      "caption": "꺼낸 치아|세 조각"
+    }
+  },
+  "reflection": {
+    "covered_canal_structures": [
+      "Longitudinal fibres on canal contents",
+      "Longitudinal fibres on canal contents.001",
+      "Longitudinal fibres on canal contents.002",
+      "Longitudinal fibres on canal contents.003",
+      "Longitudinal fibres on canal contents.004",
+      "Nerve2"
+    ],
+    "native_poses": 45
+  },
+  "distal_stroke": {
+    "remeasured_archive_frames": [
+      319,
+      320,
+      321,
+      322,
+      323,
+      324,
+      325,
+      326,
+      327,
+      328,
+      329,
+      330,
+      331,
+      332,
+      333,
+      334,
+      335,
+      336,
+      337,
+      338,
+      339,
+      340,
+      341,
+      342,
+      343,
+      344,
+      345,
+      346,
+      347,
+      348,
+      349,
+      350,
+      351,
+      352
+    ],
+    "maximum_hard_penetration_mm": 0.077519
+  },
+  "maximum_visible_bur_gap_mm": 0.176621,
+  "release_contact": {
+    "deliver_first_root": {
+      "poses": 72,
+      "maximum_hard_depth_mm": 0
+    },
+    "deliver_root": {
+      "poses": 53,
+      "maximum_hard_depth_mm": 0
+    },
+    "suction": {
+      "poses": 19,
+      "maximum_hard_depth_mm": 0
+    }
+  },
+  "fracture_margin": {
+    "deliver_root": {
+      "root": "Inferior root segment",
+      "junction_vertices": 510,
+      "maximum_displacement_mm": 0.09000001480627101
+    },
+    "specimen": {
+      "root": "Retrieved inferior root segment",
+      "junction_vertices": 510,
+      "maximum_displacement_mm": 0.09000001396059346
+    }
+  },
+  "sheath": {
+    "native_nerve_sha256": "4220f19dfd1c8ce764c27b7bfbd477272fb23b68f7f96cf06a422574c392e096",
+    "source_frame": 471,
+    "visible_native_nerve_poses": 32,
+    "section_asset_sha256": "cc059282739c073598a8454911876526b36e1ad8a4a52464ac9c5b80fbb95399",
+    "jacobian_range": [
+      0.5711612467621832,
+      1.7419121831192375
+    ],
+    "clinical_source": "DentVoxel v4 case 0008. Label 2 and raw CBCT attenuation, adapted to the operative anatomy.",
+    "max_outline_adjustment_mm": 0.1900000000001062,
+    "external_sheath_relief_bound_mm": 0.12,
+    "dot_surface_probes_per_pose": 5,
+    "sheath_material": "Illustrated epineurial fibres and superficial vessels follow the registered native centreline."
+  },
+  "irrigation": {
+    "drainage_mm": 2.764,
+    "native_poses": 52,
+    "roi_xyxy": [
+      132,
+      321,
+      261,
+      417
+    ],
+    "decoded_dark_floor": {
+      "733": {
+        "before": {
+          "pixels_luma_below_16": 82,
+          "pixels_luma_above_210": 0,
+          "luma_p05": 50.0
+        },
+        "after": {
+          "pixels_luma_below_16": 0,
+          "pixels_luma_above_210": 0,
+          "luma_p05": 44.0
+        }
+      },
+      "758": {
+        "before": {
+          "pixels_luma_below_16": 455,
+          "pixels_luma_above_210": 0,
+          "luma_p05": 24.0
+        },
+        "after": {
+          "pixels_luma_below_16": 0,
+          "pixels_luma_above_210": 0,
+          "luma_p05": 52.0
+        }
+      },
+      "765": {
+        "before": {
+          "pixels_luma_below_16": 400,
+          "pixels_luma_above_210": 0,
+          "luma_p05": 26.0
+        },
+        "after": {
+          "pixels_luma_below_16": 0,
+          "pixels_luma_above_210": 0,
+          "luma_p05": 54.0
+        }
+      }
+    },
+    "lining_fit": {
+      "native_wall": "Alveolar bed, cortical rim and contiguous vestibule",
+      "lining": "Irregular posterior socket floor",
+      "perimeter_landmarks": 128,
+      "poses": 52,
+      "max_gap_mm": 2.484892428611703e-06
+    }
+  },
+  "decoded_audio": {
+    "frames": 1025,
+    "lufs": -14.38,
+    "true_peak_dbtp": -1.93,
+    "peak_ok": true,
+    "seam_ok": true,
+    "continuous": true,
+    "seam_before": 0.004592196550220251,
+    "limit_before": 0.004559953231364489,
+    "seam_after": 0.001365254051052034,
+    "limit_after": 0.004466330632567406,
+    "shoulder_samples": 512,
+    "sample_rate": 48000,
+    "existing_song_edits": {
+      "surgery_ct_cortical_bevel": {
+        "seam": 0.0011566809844225645,
+        "local_delta_p98": 0.0055265179835259914,
+        "passed": true
+      },
+      "crown_lengthening": {
+        "seam": 0.002312468597665429,
+        "local_delta_p98": 0.003995131701231003,
+        "passed": true
+      },
+      "simple_extraction": {
+        "seam": 8.800256910035387e-05,
+        "local_delta_p98": 0.004758136812597513,
+        "passed": true
+      }
+    }
+  },
+  "decoded_yuv420p_picture_sha256": "4c7e7903452357ba90b025f465b7591c493e662c1c6c79fd52c7d8bf32f64164"
+}
