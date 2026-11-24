@@ -1,0 +1,234 @@
+{
+  "edition": "surgery_ct_fracture_plane",
+  "previous_movie_sha256": "cc9456b08b367db9d728547e9c363f1559b55f968b77829c0c8b288914b6ba35",
+  "movie_sha256": "c51cf2db4719f44c2710476e0f33922472e08e4cb08e67798d03714857cca3ab",
+  "preflight": {
+    "tag": "surgery",
+    "errors": [],
+    "pass_stills": true,
+    "frames": 1025
+  },
+  "native_checks": "fracture_plane_pose_checks.json",
+  "frames_rendered_in_assembly": 457,
+  "frames_from_cache_in_assembly": 568,
+  "segments": [
+    {
+      "shot": "fracture",
+      "frames": 36,
+      "changed": false,
+      "rendered_in_assembly": 0
+    },
+    {
+      "shot": "locate_jaw",
+      "frames": 39,
+      "changed": false,
+      "rendered_in_assembly": 0
+    },
+    {
+      "shot": "canal_scan",
+      "frames": 36,
+      "changed": false,
+      "rendered_in_assembly": 0
+    },
+    {
+      "shot": "nerve_section",
+      "frames": 32,
+      "changed": true,
+      "rendered_in_assembly": 27
+    },
+    {
+      "shot": "inject",
+      "frames": 45,
+      "changed": false,
+      "rendered_in_assembly": 0
+    },
+    {
+      "shot": "incise_wisdom",
+      "frames": 60,
+      "changed": false,
+      "rendered_in_assembly": 0
+    },
+    {
+      "shot": "reflect",
+      "frames": 45,
+      "changed": false,
+      "rendered_in_assembly": 0
+    },
+    {
+      "shot": "drill",
+      "frames": 102,
+      "changed": true,
+      "rendered_in_assembly": 100
+    },
+    {
+      "shot": "suction",
+      "frames": 19,
+      "changed": true,
+      "rendered_in_assembly": 16
+    },
+    {
+      "shot": "section",
+      "frames": 65,
+      "changed": false,
+      "rendered_in_assembly": 0
+    },
+    {
+      "shot": "separate",
+      "frames": 44,
+      "changed": false,
+      "rendered_in_assembly": 0
+    },
+    {
+      "shot": "elevate",
+      "frames": 44,
+      "changed": false,
+      "rendered_in_assembly": 0
+    },
+    {
+      "shot": "divide_roots",
+      "frames": 26,
+      "changed": false,
+      "rendered_in_assembly": 0
+    },
+    {
+      "shot": "deliver_first_root",
+      "frames": 57,
+      "changed": false,
+      "rendered_in_assembly": 0
+    },
+    {
+      "shot": "deliver_first_root",
+      "frames": 15,
+      "changed": false,
+      "rendered_in_assembly": 0
+    },
+    {
+      "shot": "deliver_root",
+      "frames": 53,
+      "changed": true,
+      "rendered_in_assembly": 49
+    },
+    {
+      "shot": "irrigate",
+      "frames": 52,
+      "changed": true,
+      "rendered_in_assembly": 47
+    },
+    {
+      "shot": "suture",
+      "frames": 63,
+      "changed": true,
+      "rendered_in_assembly": 57
+    },
+    {
+      "shot": "suture",
+      "frames": 10,
+      "changed": true,
+      "rendered_in_assembly": 9
+    },
+    {
+      "shot": "locking_stitch",
+      "frames": 12,
+      "changed": true,
+      "rendered_in_assembly": 11
+    },
+    {
+      "shot": "locking_stitch",
+      "frames": 26,
+      "changed": true,
+      "rendered_in_assembly": 25
+    },
+    {
+      "shot": "locking_stitch",
+      "frames": 41,
+      "changed": true,
+      "rendered_in_assembly": 40
+    },
+    {
+      "shot": "locking_stitch",
+      "frames": 39,
+      "changed": true,
+      "rendered_in_assembly": 38
+    },
+    {
+      "shot": "specimen",
+      "frames": 40,
+      "changed": true,
+      "rendered_in_assembly": 38
+    },
+    {
+      "shot": "fracture",
+      "frames": 24,
+      "changed": false,
+      "rendered_in_assembly": 0
+    }
+  ],
+  "selected_decoded_frames": {
+    "128": {
+      "before": "7e916db65297aa2c72fef67a1f72204f039663eebacd9729df386ec86fed0c77",
+      "after": "58b0d0527c4fe85faf942d78aaf006d141c801f1bc8831ab8f5a9055d2063976"
+    },
+    "403": {
+      "before": "c7a8a86887f8ae21c20be5db1c890f64536834cfa74559ec15120070fd62fd0e",
+      "after": "bf742a27027fd4cbfede64774f1c362db43aaf3444ded510cfd96683ab447679"
+    },
+    "411": {
+      "before": "3615df4bba6d9b21e90a2d4fc789d40b7e01d395afda586fa8103c78bb8c3ede",
+      "after": "da5bdbf63aeccfc4391232936b3f3591344f729f7077a5d6b59be92aa28f7fc2"
+    },
+    "709": {
+      "before": "7c26880ca708fb2bfb535fd46534614601f5d9b88f06be27627d476875516717",
+      "after": "903bfedd0d7e985cb45216c9f548fdc1a1cbd73c16a06c19b5c6a64fb2f0edbf"
+    },
+    "711": {
+      "before": "9c283ff9efa194f99e59778b054c6eb137bdacbb76154f3d2ed44d9a8ff0029d",
+      "after": "3d5c4edad26d0504840c60dcc083e77a78c62739e7343a6f3282ad15fa629496"
+    },
+    "714": {
+      "before": "df26a5c03b91a6e821310704ee71224832b45c3c4c4bd0404dbf92046f2b6e49",
+      "after": "af8a3c68f2a4ae545c304f52b94bf875b2aab3ad3dca242aee3cbe653d7b20b5"
+    },
+    "726": {
+      "before": "d58357b3620ef3769f7248a7aa16baee59e84f6874b6c22c06fa1ca9f648f4d6",
+      "after": "397b2ea1e4b126b4a547b5e844abb7c7053c2a1da332e48533765b33787d7a95"
+    },
+    "758": {
+      "before": "6d4cbddce323ec7b2b41a674f487980871bda23b8c715f3ad46299712f700ee0",
+      "after": "28e6d4e3ae8fbf70065ebe2fc59ffab0f91ce7335d146fa79d5789858179ee8c"
+    },
+    "767": {
+      "before": "bb93b788143e0eeb3938cdcc148d6a3252372f28c782012ccd00f9bfcc5e0579",
+      "after": "7405c1f5ade1b12281cb275aac362ad8025706e023a3b8c1c0bb775132689664"
+    },
+    "811": {
+      "before": "8b3b7977eebc2eefe12c735b3e48352b10349f23c53a9d1eeac6f2b772487c1b",
+      "after": "6fc7c31170df8f56c03ebc12a1bb4b39978db65c8e61bf32e9dfd2638a537b62"
+    },
+    "814": {
+      "before": "a71a162f2d10c10c400dbe75a01492350ed84d3c38a9207855bac8882092a82e",
+      "after": "494415d65b42bcfc4b932c9c224caad79f41cb7c447922c38f4d55ef0a02202f"
+    },
+    "818": {
+      "before": "8bed87e4bd667a085552bc9c334d7e3ce2bbced399383ca0deda94ad665cfbf7",
+      "after": "ab349af591bd391d1988ddd983d35b0a8b5e80afaba49822288b2f0416c02507"
+    },
+    "823": {
+      "before": "7f0bfc7fe4bac3cf62fed484982e69b02a5d13a56b8f8e406f1eed6131b16442",
+      "after": "2a69406906b1e572f13f59b26f22f1ba5173db88def90bd9f9c92deb58baf2f0"
+    },
+    "982": {
+      "before": "8e2880b58cfbbef012cfc5c8ef7b2e327f6358ee01ea8590f018d5262d0bbb2a",
+      "after": "8a22be1b41b11f9d7b69835d9143444be1e5b76ef8b8a74cfdc5982486f28e8e"
+    }
+  },
+  "decoded_audio": {
+    "lufs": -14.38,
+    "true_peak_dbtp": -1.93,
+    "audio_seam": 0.001365254051052034,
+    "local_delta_p98": 0.004466330632567406,
+    "narration": false,
+    "continuous": true,
+    "seam_ok": true
+  },
+  "recorded_cues": 16
+}

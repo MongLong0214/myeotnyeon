@@ -1,0 +1,514 @@
+{
+ "runs": [
+  {
+   "scores": {
+    "anatomy": 8.5,
+    "cutaway": 8,
+    "motion": 8.5,
+    "labels": 9,
+    "hook": 9,
+    "facts": 9.5,
+    "audio": 8.5
+   },
+   "final": 8,
+   "p0": [
+    {
+     "frame": 564,
+     "what": "33. As the crown clears the socket, it uncovers a straight, dark-red projection with a blunt free end on the left socket wall. At f561 it appears to connect the crown to the wall. At f564–566 it stands apart from both the crown and elevator. Remove the projection or blend its base and tip into the wound surface. At f564 there should be clear space beneath the lifted crown and a continuous socket wall behind it.",
+     "box": [
+      344,
+      827,
+      459,
+      1062
+     ]
+    }
+   ],
+   "p1": [
+    {
+     "frame": 706,
+     "what": "77. The first root shows a taper as it rotates at f641. The last root leaves the socket broad face first, giving it a triangular silhouette that persists on the gauze. Rotate it slightly during delivery and set-down so the viewer can distinguish its cut face, curved outer surface and apex. Those three features should read on the same piece at f706 and f982.",
+     "box": [
+      572,
+      960,
+      1068,
+      1435
+     ]
+    },
+    {
+     "frame": 126,
+     "what": "50, 56, 58. In the illustrated section, a straight cream collar separates the crown from angular root surfaces. Beneath them, the nerve has nearly parallel edges and one continuous highlight, which makes it read like a smooth tube. Blend the cervical transition, smooth the external root silhouette and break up the sheath highlight while preserving the registered course. At f126 the intact tooth should read as one form and the nerve should remain distinct inside the canal.",
+     "box": [
+      0,
+      490,
+      1079,
+      1450
+     ]
+    },
+    {
+     "frame": 717,
+     "what": "54, 57. The empty socket has visible depth. Its front wall, however, ends in a broad, nearly even pale band over a bright red strip, making the rim look like a raised ledge. Vary the exposed wall height and blend the junction with the reflected tissue. At f717 the eye should be able to follow the cheek over the near rim and down into the bed.",
+     "box": [
+      105,
+      1005,
+      1065,
+      1425
+     ]
+    },
+    {
+     "frame": 299,
+     "what": "79. The bur contacts the cover and progressively exposes enamel, but the initial cover has a squared shoulder and a broad flat side. Round that shoulder into the surrounding cortex while retaining the trough made by the bur. At f299 the viewer should see continuous bone on both sides of contact, with the trough still identifiable at f384.",
+     "box": [
+      345,
+      711,
+      655,
+      1375
+     ]
+    },
+    {
+     "frame": 403,
+     "what": "45. The cut into the 19-frame suction insert moves attention from the bur near the socket floor to the inlet immediately under ‘흡입’. There is little time to find the inlet and see the fluid clear before the next cut. Reframe the inlet farther below the caption and hold the drained state briefly. At f403 the fluid entering the bevel should be the first thing the eye finds.",
+     "box": [
+      322,
+      223,
+      694,
+      685
+     ]
+    },
+    {
+     "frame": 982,
+     "what": "43. All three pieces can be counted, but the right-hand root's cut surface is softer than the crown and surrounding gauze. Deepen the specimen shot's focus enough to show its fracture edge. At f982 the viewer should be able to match that face to the piece that left the socket at f706.",
+     "box": [
+      705,
+      1212,
+      1020,
+      1610
+     ]
+    },
+    {
+     "frame": 214,
+     "what": "38. The broad cheek surface below the incision has a dry, coarse grain. It draws attention away from the wet cut margin. Reduce the relief on the mobile lining and carry a softer saliva highlight across the fold. At f214 the incision should remain the most textured edge near the blade.",
+     "box": [
+      220,
+      1110,
+      1079,
+      1830
+     ]
+    },
+    {
+     "frame": 1016,
+     "what": "25. On the return shot the fracture line first crosses the tooth at f1016. The recorded snap starts at f1 after wraparound, ten frames later, while the existing split widens. Align the snap attack with f1016 and carry its decay through the loop. The fix is demonstrated when the first visible crack and the audio transient coincide within one frame.",
+     "box": [
+      405,
+      552,
+      712,
+      1155
+     ]
+    }
+   ],
+   "not_checked": [
+    "Clinical source checking used the five supplied source passages. They support the illustrated sequence and distinguish the separate CBCT case from the operative nerve illustration. Independent full-text verification was outside the packet.",
+    "Provenance checking covered all 36 listed source-input hashes, the programme hash and all four edition and archived rights-document hashes. They matched. The description credits the current assets, and the edition records exclude the inherited jaw objects. Original scene-cache paths and publisher records outside the packet were not reopened.",
+    "Audio was inspected by signal analysis. All 16 cue windows contained signal matching their listed recordings. The decoded MP3 and programme AAC mono signals correlated at 0.9996. Programme measurements were −14.2 LUFS and −1.9 dBTP, with a continuous bed through the loop. Direct listening and the terminal human phone approval remain unverified."
+   ],
+   "pass": false,
+   "picture_axes": {
+    "anatomy": {
+     "score": 8.5,
+     "evidence": "At f555 the crown leaves two roots in place. At f649 one remains beside the neighbouring molar, and at f717 the recessed bed is exposed. That continuity makes the extraction readily understandable. The last root's broad face is harder to identify in isolation."
+    },
+    "materials": {
+     "score": 7.5,
+     "evidence": "At f214 the steel bevel, blood and enamel have distinct highlights. The dry cheek grain at f214, smooth nerve at f126 and squared cortical cover at f299 are visible at viewing size."
+    },
+    "lighting": {
+     "score": 8.5,
+     "evidence": "At f384 the fluted head remains visible against pale bone, and at f555 light separates the enamel, darker fracture face and socket. The crown cusps retain surface form on gauze at f982."
+    },
+    "camera_motion": {
+     "score": 8.5,
+     "evidence": "Consecutive frames f493–500 show the elevator engaging before the crack opens. At f640–650 the first root rotates out while the second stays in view. The cut at f395 makes the suction contact harder to follow. The all-frame scan found no exact luma repeats or localized flashes."
+    },
+    "composition": {
+     "score": 8.5,
+     "evidence": "The posterior jaw marker at f43, canal outline at f92 and nerve marker at f128 establish the location in three views. The crown marker stays on enamel through delivery at f555 and returns to the crown at f982. The suction caption crowds its instrument at f403."
+    },
+    "hook": {
+     "score": 9,
+     "evidence": "The first second shows the elevator opening an existing groove. At f982 the three separated pieces on gauze answer the opening image, and f1016 restores the moment of fracture for the loop. Independent Fable-scale overall estimate: 8.5/10. The direct whole-programme grade is 8/10."
+    }
+   },
+   "inspection": {
+    "clear": [
+     "full-frame-bottom-unchecked",
+     "overlay-panel-render-artifact",
+     "graphic-lags-caption",
+     "label-placed-over-unrelated-structure",
+     "caption-overstates-evidence",
+     "credit-rights-provenance-paperwork",
+     "foreground-occluder-ramus-slab",
+     "lower-left-corner-blob",
+     "floating-detached-or-separated-mesh",
+     "jaw-bone-missing-or-wrong-material",
+     "tooth-asset-not-real-molar-mesh",
+     "tint-or-colour-cast-on-subject",
+     "clipped-whites-overexposure",
+     "low-contrast-colour-wash",
+     "single-frame-pop-or-flash",
+     "assembly-framerate-judder",
+     "cut-trace-bur-chips-spray-unconvincing",
+     "kerf-gap-wrong-size-or-colour",
+     "bur-overcuts-into-nerve",
+     "ghost-fade-and-composite-seams-nerve-beat",
+     "leftover-geometry-in-socket-or-after-removal",
+     "scene-discontinuity-or-missing-context",
+     "incomplete-or-hollow-anatomy-parts",
+     "neighbour-anatomy-pose-or-shape-wrong",
+     "layout-copies-reference-template",
+     "licence-terms-undecided",
+     "asset-licence-or-origin-unverified",
+     "landmark-wrong-after-view-change",
+     "the-scalpel-blade-is-a-marbled-white-d2b90f",
+     "root-surface-is-a-glossy-red-and-8641fd",
+     "measured-candidate-14-01-lufs-true-peak-79ad1a"
+    ],
+    "absent": [
+     "lobe-reads-as-glossy-bead",
+     "material-reads-wrong-colour",
+     "white-fragments-and-rod-leftovers",
+     "ghost-mesh-panels-halo-neon-jagged",
+     "arc-fade-patch-and-contact-disc",
+     "ghost-mesh-wires-and-fans-materials",
+     "pose-step-at-caption-change",
+     "shoulder-bones-brighter-than-spine",
+     "lobe-pale-touch-soft",
+     "cord-stick-and-muscle-tip-through-fade",
+     "oval-beside-cerebellum-reads-as-ear",
+     "mouth-smear-loops-scratches-kink",
+     "bones-colour-and-disc-annulus",
+     "disc-beat-loops-nucleus-strokes-beads",
+     "hook-starts-small-held-pose",
+     "disc-annulus-and-tendon-ends",
+     "nucleus-protrudes-as-white-bead",
+     "sheet-or-shell-over-muscle",
+     "payoff-pose-implausible-and-pierced",
+     "gap-graphic-without-reference",
+     "transition-whips-through-figure",
+     "wording-stronger-than-source",
+     "model-figure-qualifier-late-or-small",
+     "subject-not-separated-from-background",
+     "pink-band-on-ramus",
+     "callout-bracket-misplaced-or-illegible",
+     "shorts-ui-safe-zone-brand-block",
+     "skull-through-skin",
+     "degenerate-payoff-transition",
+     "payoff-marker-short-or-missing",
+     "camera-masks-straightening",
+     "load-arrow-no-visible-growth",
+     "muscle-picture-ends-before-narration",
+     "cord-rod-below-last-vertebra",
+     "comparison-positions-indistinguishable",
+     "claim-outside-topic",
+     "comparison-note-styling",
+     "comparison-markers-too-faint"
+    ],
+    "unseen": [],
+    "defects": [
+     "sfx-without-matching-visual-event",
+     "stray-geometry-specks-bars-lines",
+     "material-reads-as-clay-wax-plastic-concrete",
+     "focus-and-motion-blur-hides-subject",
+     "camera-move-snaps-no-ease",
+     "nerve-canal-shape-and-routing-wrong",
+     "socket-and-sectioned-bone-shape-wrong",
+     "seam-ring-artifacts-on-tooth-and-cut-face",
+     "gum-geometry-wrong",
+     "faceted-polygon-edges",
+     "root-anatomy-at-f332-the-root-is-b7b9f0",
+     "the-bone-covering-the-tooth-is-a-f4d561"
+    ]
+   },
+   "resolved_models": [
+    "gpt-6.2-astra"
+   ],
+   "class_failures": {
+    "sfx-without-matching-visual-event": "defects",
+    "stray-geometry-specks-bars-lines": "defects",
+    "material-reads-as-clay-wax-plastic-concrete": "defects",
+    "focus-and-motion-blur-hides-subject": "defects",
+    "camera-move-snaps-no-ease": "defects",
+    "nerve-canal-shape-and-routing-wrong": "defects",
+    "socket-and-sectioned-bone-shape-wrong": "defects",
+    "seam-ring-artifacts-on-tooth-and-cut-face": "defects",
+    "gum-geometry-wrong": "defects",
+    "faceted-polygon-edges": "defects",
+    "root-anatomy-at-f332-the-root-is-b7b9f0": "defects",
+    "the-bone-covering-the-tooth-is-a-f4d561": "defects"
+   },
+   "area_floor": 8.0
+  }
+ ],
+ "_model": "gpt-6.2-astra",
+ "_mp4": "/Users/isaac/worktrees/verdict-kr/anat-kit-pipeline/.astra-work/operative/surgery_ct_fracture_plane/surgery.mp4",
+ "_md5": "718434c59b7f0718286a4f1b2775e969",
+ "_seconds": 473,
+ "_cost_usd": null,
+ "scores": {
+  "anatomy": 8.5,
+  "cutaway": 8.0,
+  "motion": 8.5,
+  "labels": 9.0,
+  "hook": 9.0,
+  "facts": 9.5,
+  "audio": 8.5
+ },
+ "picture_axes": {
+  "anatomy": {
+   "score": 8.5,
+   "evidence": "At f555 the crown leaves two roots in place. At f649 one remains beside the neighbouring molar, and at f717 the recessed bed is exposed. That continuity makes the extraction readily understandable. The last root's broad face is harder to identify in isolation."
+  },
+  "materials": {
+   "score": 7.5,
+   "evidence": "At f214 the steel bevel, blood and enamel have distinct highlights. The dry cheek grain at f214, smooth nerve at f126 and squared cortical cover at f299 are visible at viewing size."
+  },
+  "lighting": {
+   "score": 8.5,
+   "evidence": "At f384 the fluted head remains visible against pale bone, and at f555 light separates the enamel, darker fracture face and socket. The crown cusps retain surface form on gauze at f982."
+  },
+  "camera_motion": {
+   "score": 8.5,
+   "evidence": "Consecutive frames f493–500 show the elevator engaging before the crack opens. At f640–650 the first root rotates out while the second stays in view. The cut at f395 makes the suction contact harder to follow. The all-frame scan found no exact luma repeats or localized flashes."
+  },
+  "composition": {
+   "score": 8.5,
+   "evidence": "The posterior jaw marker at f43, canal outline at f92 and nerve marker at f128 establish the location in three views. The crown marker stays on enamel through delivery at f555 and returns to the crown at f982. The suction caption crowds its instrument at f403."
+  },
+  "hook": {
+   "score": 9,
+   "evidence": "The first second shows the elevator opening an existing groove. At f982 the three separated pieces on gauze answer the opening image, and f1016 restores the moment of fracture for the loop. Independent Fable-scale overall estimate: 8.5/10. The direct whole-programme grade is 8/10."
+  }
+ },
+ "run_finals": [
+  8
+ ],
+ "raw_overall": 8.0,
+ "final": 8.0,
+ "p0": [
+  {
+   "frame": 564,
+   "what": "33. As the crown clears the socket, it uncovers a straight, dark-red projection with a blunt free end on the left socket wall. At f561 it appears to connect the crown to the wall. At f564–566 it stands apart from both the crown and elevator. Remove the projection or blend its base and tip into the wound surface. At f564 there should be clear space beneath the lifted crown and a continuous socket wall behind it.",
+   "box": [
+    344,
+    827,
+    459,
+    1062
+   ]
+  }
+ ],
+ "p1": [
+  {
+   "frame": 706,
+   "what": "77. The first root shows a taper as it rotates at f641. The last root leaves the socket broad face first, giving it a triangular silhouette that persists on the gauze. Rotate it slightly during delivery and set-down so the viewer can distinguish its cut face, curved outer surface and apex. Those three features should read on the same piece at f706 and f982.",
+   "box": [
+    572,
+    960,
+    1068,
+    1435
+   ]
+  },
+  {
+   "frame": 126,
+   "what": "50, 56, 58. In the illustrated section, a straight cream collar separates the crown from angular root surfaces. Beneath them, the nerve has nearly parallel edges and one continuous highlight, which makes it read like a smooth tube. Blend the cervical transition, smooth the external root silhouette and break up the sheath highlight while preserving the registered course. At f126 the intact tooth should read as one form and the nerve should remain distinct inside the canal.",
+   "box": [
+    0,
+    490,
+    1079,
+    1450
+   ]
+  },
+  {
+   "frame": 717,
+   "what": "54, 57. The empty socket has visible depth. Its front wall, however, ends in a broad, nearly even pale band over a bright red strip, making the rim look like a raised ledge. Vary the exposed wall height and blend the junction with the reflected tissue. At f717 the eye should be able to follow the cheek over the near rim and down into the bed.",
+   "box": [
+    105,
+    1005,
+    1065,
+    1425
+   ]
+  },
+  {
+   "frame": 299,
+   "what": "79. The bur contacts the cover and progressively exposes enamel, but the initial cover has a squared shoulder and a broad flat side. Round that shoulder into the surrounding cortex while retaining the trough made by the bur. At f299 the viewer should see continuous bone on both sides of contact, with the trough still identifiable at f384.",
+   "box": [
+    345,
+    711,
+    655,
+    1375
+   ]
+  },
+  {
+   "frame": 403,
+   "what": "45. The cut into the 19-frame suction insert moves attention from the bur near the socket floor to the inlet immediately under ‘흡입’. There is little time to find the inlet and see the fluid clear before the next cut. Reframe the inlet farther below the caption and hold the drained state briefly. At f403 the fluid entering the bevel should be the first thing the eye finds.",
+   "box": [
+    322,
+    223,
+    694,
+    685
+   ]
+  },
+  {
+   "frame": 982,
+   "what": "43. All three pieces can be counted, but the right-hand root's cut surface is softer than the crown and surrounding gauze. Deepen the specimen shot's focus enough to show its fracture edge. At f982 the viewer should be able to match that face to the piece that left the socket at f706.",
+   "box": [
+    705,
+    1212,
+    1020,
+    1610
+   ]
+  },
+  {
+   "frame": 214,
+   "what": "38. The broad cheek surface below the incision has a dry, coarse grain. It draws attention away from the wet cut margin. Reduce the relief on the mobile lining and carry a softer saliva highlight across the fold. At f214 the incision should remain the most textured edge near the blade.",
+   "box": [
+    220,
+    1110,
+    1079,
+    1830
+   ]
+  },
+  {
+   "frame": 1016,
+   "what": "25. On the return shot the fracture line first crosses the tooth at f1016. The recorded snap starts at f1 after wraparound, ten frames later, while the existing split widens. Align the snap attack with f1016 and carry its decay through the loop. The fix is demonstrated when the first visible crack and the audio transient coincide within one frame.",
+   "box": [
+    405,
+    552,
+    712,
+    1155
+   ]
+  }
+ ],
+ "p0_rejected": [],
+ "threshold": 9.5,
+ "class_failures": {
+  "sfx-without-matching-visual-event": "defects",
+  "stray-geometry-specks-bars-lines": "defects",
+  "material-reads-as-clay-wax-plastic-concrete": "defects",
+  "focus-and-motion-blur-hides-subject": "defects",
+  "camera-move-snaps-no-ease": "defects",
+  "nerve-canal-shape-and-routing-wrong": "defects",
+  "socket-and-sectioned-bone-shape-wrong": "defects",
+  "seam-ring-artifacts-on-tooth-and-cut-face": "defects",
+  "gum-geometry-wrong": "defects",
+  "faceted-polygon-edges": "defects",
+  "root-anatomy-at-f332-the-root-is-b7b9f0": "defects",
+  "the-bone-covering-the-tooth-is-a-f4d561": "defects"
+ },
+ "findings": [
+  {
+   "priority": "p0",
+   "frame": 564,
+   "what": "33. As the crown clears the socket, it uncovers a straight, dark-red projection with a blunt free end on the left socket wall. At f561 it appears to connect the crown to the wall. At f564–566 it stands apart from both the crown and elevator. Remove the projection or blend its base and tip into the wound surface. At f564 there should be clear space beneath the lifted crown and a continuous socket wall behind it.",
+   "box": [
+    344,
+    827,
+    459,
+    1062
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 706,
+   "what": "77. The first root shows a taper as it rotates at f641. The last root leaves the socket broad face first, giving it a triangular silhouette that persists on the gauze. Rotate it slightly during delivery and set-down so the viewer can distinguish its cut face, curved outer surface and apex. Those three features should read on the same piece at f706 and f982.",
+   "box": [
+    572,
+    960,
+    1068,
+    1435
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 126,
+   "what": "50, 56, 58. In the illustrated section, a straight cream collar separates the crown from angular root surfaces. Beneath them, the nerve has nearly parallel edges and one continuous highlight, which makes it read like a smooth tube. Blend the cervical transition, smooth the external root silhouette and break up the sheath highlight while preserving the registered course. At f126 the intact tooth should read as one form and the nerve should remain distinct inside the canal.",
+   "box": [
+    0,
+    490,
+    1079,
+    1450
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 717,
+   "what": "54, 57. The empty socket has visible depth. Its front wall, however, ends in a broad, nearly even pale band over a bright red strip, making the rim look like a raised ledge. Vary the exposed wall height and blend the junction with the reflected tissue. At f717 the eye should be able to follow the cheek over the near rim and down into the bed.",
+   "box": [
+    105,
+    1005,
+    1065,
+    1425
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 299,
+   "what": "79. The bur contacts the cover and progressively exposes enamel, but the initial cover has a squared shoulder and a broad flat side. Round that shoulder into the surrounding cortex while retaining the trough made by the bur. At f299 the viewer should see continuous bone on both sides of contact, with the trough still identifiable at f384.",
+   "box": [
+    345,
+    711,
+    655,
+    1375
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 403,
+   "what": "45. The cut into the 19-frame suction insert moves attention from the bur near the socket floor to the inlet immediately under ‘흡입’. There is little time to find the inlet and see the fluid clear before the next cut. Reframe the inlet farther below the caption and hold the drained state briefly. At f403 the fluid entering the bevel should be the first thing the eye finds.",
+   "box": [
+    322,
+    223,
+    694,
+    685
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 982,
+   "what": "43. All three pieces can be counted, but the right-hand root's cut surface is softer than the crown and surrounding gauze. Deepen the specimen shot's focus enough to show its fracture edge. At f982 the viewer should be able to match that face to the piece that left the socket at f706.",
+   "box": [
+    705,
+    1212,
+    1020,
+    1610
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 214,
+   "what": "38. The broad cheek surface below the incision has a dry, coarse grain. It draws attention away from the wet cut margin. Reduce the relief on the mobile lining and carry a softer saliva highlight across the fold. At f214 the incision should remain the most textured edge near the blade.",
+   "box": [
+    220,
+    1110,
+    1079,
+    1830
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 1016,
+   "what": "25. On the return shot the fracture line first crosses the tooth at f1016. The recorded snap starts at f1 after wraparound, ten frames later, while the existing split widens. Align the snap attack with f1016 and carry its decay through the loop. The fix is demonstrated when the first visible crack and the audio transient coincide within one frame.",
+   "box": [
+    405,
+    552,
+    712,
+    1155
+   ]
+  }
+ ],
+ "not_checked": [
+  "Audio was inspected by signal analysis. All 16 cue windows contained signal matching their listed recordings. The decoded MP3 and programme AAC mono signals correlated at 0.9996. Programme measurements were −14.2 LUFS and −1.9 dBTP, with a continuous bed through the loop. Direct listening and the terminal human phone approval remain unverified.",
+  "Clinical source checking used the five supplied source passages. They support the illustrated sequence and distinguish the separate CBCT case from the operative nerve illustration. Independent full-text verification was outside the packet.",
+  "Provenance checking covered all 36 listed source-input hashes, the programme hash and all four edition and archived rights-document hashes. They matched. The description credits the current assets, and the edition records exclude the inherited jaw objects. Original scene-cache paths and publisher records outside the packet were not reopened."
+ ],
+ "area_composite": 8.0,
+ "stage": "movie",
+ "pass": false
+}
