@@ -7,7 +7,81 @@ from pathlib import Path
 
 import bpy
 import numpy as np
-from mathutils import Vector
+from mathutils import Quaternion, Vector
+
+
+def dress_reflection(flap):
+    """Roll the free periosteal turn onto its native attached cheek."""
+    key=flap.data.shape_keys.key_blocks['Buccal reflection, attached at base']
+    if len(key.data)!=33*89:
+        raise ValueError('Unexpected native buccal reflection grid')
+    before=[v.co.copy() for v in key.data]
+    shell=flap.modifiers['Full mucoperiosteal thickness']
+    thickness=flap.vertex_groups.new(name='Thickness along the reflected periosteum')
+    thickness.add(list(range(len(before))),1.,'REPLACE')
+    shell.vertex_group=thickness.name
+    shell.thickness_vertex_group=.73
+    travel=[]
+    for j in range(1,88):
+        distal=math.exp(-((j-72)/12.)**2)
+        corrugation=.19*math.sin((j-23)/5.5)*math.exp(-((j-45)/22.)**2)
+        transition=max(0.,min(1.,(j-49)/13))
+        transition=transition**2*(3-2*transition)
+        pivot=before[22*89+j]
+        tangent=(before[22*89+j+1]-before[22*89+j-1]).normalized()
+        for i in range(22):
+            index=i*89+j
+            free=1-i/22
+            turn=Quaternion(tangent,(-.65*distal+corrugation)*free**.8)
+            point=pivot+turn@(before[index]-pivot)
+            # As the ridge reaches the attachment its convex turn subsides.
+            # Match the surface to its own cheekward shoulder on the same row.
+            shoulder=before[2*89+j].lerp(pivot,max(0.,(i-2)/20))
+            blend=distal*.80*math.sin(math.pi*i/22)**1.5
+            point=point.lerp(shoulder,blend)
+            # The free edge continues onto the cheek here. Preserve its
+            # attachment while allowing the central convex turn to relax.
+            middle=math.exp(-((i-12)/6.1)**2)
+            support=1-transition*(1-.37*(.38+.62*middle))
+            point=before[index].lerp(point,support)
+            key.data[index].co=point
+            travel.append((point-before[index]).length*1000)
+            thin=.27*distal+.24*(.5+.5*math.sin((j+3)/7))**2
+            thickness.add([index],1-thin*math.sin(math.pi*(i+.5)/22)**.8,'REPLACE')
+    material=flap.data.materials[1].copy()
+    flap.data.materials[1]=material
+    shader=material.node_tree.nodes['Principled BSDF']
+    node,link=material.node_tree.nodes.new,material.node_tree.links.new
+    pigment=shader.inputs['Base Color'].links[0].from_socket
+    # In the reflected face the collagen has long irregular fibres between
+    # areas of the original vascular tissue. Keep the external gingiva intact.
+    stretch=node('ShaderNodeVectorMath')
+    stretch.operation='MULTIPLY'
+    stretch.inputs[1].default_value=(1800.,610.,2450.)
+    link(node('ShaderNodeTexCoord').outputs['Object'],stretch.inputs[0])
+    fibres=node('ShaderNodeTexNoise')
+    fibres.inputs['Scale'].default_value=1.9
+    fibres.inputs['Detail'].default_value=2.7
+    fibres.inputs['Distortion'].default_value=.31
+    link(stretch.outputs[0],fibres.inputs['Vector'])
+    exposure=node('ShaderNodeMapRange')
+    exposure.interpolation_type='SMOOTHERSTEP'
+    exposure.inputs['From Min'].default_value,exposure.inputs['From Max'].default_value=.28,.74
+    exposure.inputs['To Min'].default_value,exposure.inputs['To Max'].default_value=.06,.35
+    link(fibres.outputs['Fac'],exposure.inputs[0])
+    collagen=node('ShaderNodeMixRGB')
+    link(exposure.outputs[0],collagen.inputs[0])
+    link(pigment,collagen.inputs[1])
+    collagen.inputs[2].default_value=(.46,.246,.18,1)
+    link(collagen.outputs[0],shader.inputs['Base Color'])
+    rough=node('ShaderNodeMapRange')
+    rough.inputs['To Min'].default_value,rough.inputs['To Max'].default_value=.36,.65
+    link(fibres.outputs['Fac'],rough.inputs[0])
+    link(rough.outputs[0],shader.inputs['Roughness'])
+    shader.inputs['Coat Weight'].default_value=.125
+    shader.inputs['Coat Roughness'].default_value=.37
+    return dict(native_shape_key=key.name,edited_vertices=sum(d>.001 for d in travel),
+                maximum_travel_mm=round(max(travel),4),inner_face=material.name)
 
 
 def drill_film(spec):
@@ -129,6 +203,7 @@ def verify_film(spec,evidence):
 
 if __name__=='__main__':
     spec=json.loads(Path(sys.argv[sys.argv.index('--')+1]).read_text())
+    fold=dress_reflection(bpy.data.objects['Attached buccal flap • deforming wound lip'])
     evidence=drill_film(spec)
     runpy.run_path(str(Path(__file__).with_name(spec['fluid_base'])),run_name='__main__')
     if spec['mode']=='audit':
@@ -136,4 +211,5 @@ if __name__=='__main__':
         path=Path(spec['out'])/'geometry.json'
         report=json.loads(path.read_text())
         report['drill_aspiration']=evidence
+        report['drill_reflection']=fold
         path.write_text(json.dumps(report,ensure_ascii=False))
