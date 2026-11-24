@@ -1,0 +1,237 @@
+{
+  "edition": "surgery_ct_aspiration_margin",
+  "movie_sha256": "2db72ac929c753bca453f2e0b24d79d37c9c168f977fc9bab328c3a3d15ccd72",
+  "reference_edition": "surgery_ct_crown_clearance",
+  "preflight": {
+    "tag": "surgery",
+    "errors": [],
+    "pass_stills": true,
+    "frames": 1025
+  },
+  "revised_native_poses": 330,
+  "shots": {
+    "drill": {
+      "poses": 102,
+      "native_geometry_sha256": "523cb2a290a4a4da925de59f840192a84c2e1f3588c82d4c7d84778d20d21010",
+      "maximum_penetration_mm": 0.017146,
+      "visible_film_poses": 85,
+      "active_pose_range": [
+        17,
+        101
+      ],
+      "maximum_tissue_and_inlet_error_mm": [
+        0.0001,
+        0.0004
+      ],
+      "midstream_radius_range_mm": [
+        0.1277,
+        0.5008
+      ],
+      "maximum_engaged_bur_gap_mm": 0.152331
+    },
+    "suction": {
+      "poses": 19,
+      "native_geometry_sha256": "f789e9bdf5d0875db4720df065b56f34970ed4e53e4f05299e9a76672ddf6844",
+      "maximum_penetration_mm": 0,
+      "surface_pool": {
+        "method": "Native render from the operative camera. Red encodes the surface shader footprint and green its wet-shader weight. The calculation integrates the connected mucosal components of at least 101 pixels, with red above 18/255 and blue below 6/255.",
+        "samples": [
+          {
+            "frame": 395,
+            "native_pose": 0,
+            "mask_sha256": "9df0ebbcd4b81d15929fbbc394b3d873979608ce298b4a8b34712dae6c9c1db3",
+            "registered_tissue_px": 12936.2,
+            "visible_pool_px": 9976.9,
+            "pool_fraction": 0.7712
+          },
+          {
+            "frame": 403,
+            "native_pose": 8,
+            "mask_sha256": "1eb42eb6ae207b10ff1bdb57333fcb4ca141d83d051dbda2bd52e397e17df7f6",
+            "registered_tissue_px": 13339.8,
+            "visible_pool_px": 4299.2,
+            "pool_fraction": 0.3223
+          },
+          {
+            "frame": 411,
+            "native_pose": 16,
+            "mask_sha256": "dcf4e6dc6976bbe8f50fe6e9729d83dc57e831baa005ecbe76804073729bca0f",
+            "registered_tissue_px": 13509.6,
+            "visible_pool_px": 320.6,
+            "pool_fraction": 0.0237
+          },
+          {
+            "frame": 413,
+            "native_pose": 18,
+            "mask_sha256": "23c8363ddc4be4c8b62a0438494edae7daf3abca396450e7813251056fef4ae5",
+            "registered_tissue_px": 13786.9,
+            "visible_pool_px": 310.6,
+            "pool_fraction": 0.0225
+          }
+        ]
+      },
+      "cortex_vertices": 2760,
+      "maximum_cortex_shift_mm": 0.0,
+      "inlet": {
+        "bevel": "Suction bevel and annular steel wall",
+        "liquid": "FLIP suction • 1",
+        "radial_distance_90th_percentile_mm": [
+          1.246,
+          1.2518,
+          1.2079,
+          1.1536,
+          1.0576,
+          0.951,
+          0.8395,
+          0.7296,
+          0.6094,
+          0.4993,
+          0.4046,
+          0.3294,
+          0.2792,
+          0.2584,
+          0.2592,
+          0.2571,
+          0.2587,
+          0.2611,
+          0.2599
+        ],
+        "hard_contact_poses": 19
+      }
+    },
+    "deliver_first_root": {
+      "poses": 72,
+      "native_geometry_sha256": "a4814af77007fcdca9a99e2e4d75e0b3e7b440e0c034a119cf66a693e9b202d7",
+      "maximum_penetration_mm": 0,
+      "cuff": {
+        "poses": 72,
+        "body": "Attached soft edge over the outer alveolar crest",
+        "underlay": "Alveolar bed, cortical rim and contiguous vestibule",
+        "rest_vertices": 1276,
+        "contacts": []
+      },
+      "floor_checked_poses": 72,
+      "floor_contacts": []
+    },
+    "deliver_root": {
+      "poses": 53,
+      "native_geometry_sha256": "6223c5841c70ebf2521c0b71d4632f02241764555ef788aa0b75d889f6d84f02",
+      "maximum_penetration_mm": 0,
+      "cuff": {
+        "poses": 53,
+        "body": "Attached soft edge over the outer alveolar crest",
+        "underlay": "Alveolar bed, cortical rim and contiguous vestibule",
+        "rest_vertices": 1276,
+        "contacts": []
+      },
+      "floor_checked_poses": 53,
+      "floor_contacts": []
+    },
+    "irrigate": {
+      "poses": 52,
+      "native_geometry_sha256": "fc9fb6772da393eaf1db25f9c4a3036dbfa507d760c88c7625fecf1112784db4",
+      "maximum_penetration_mm": 0,
+      "cuff": {
+        "poses": 52,
+        "body": "Attached soft edge over the outer alveolar crest",
+        "underlay": "Alveolar bed, cortical rim and contiguous vestibule",
+        "rest_vertices": 1276,
+        "contacts": []
+      }
+    },
+    "nerve_section": {
+      "poses": 32,
+      "native_geometry_sha256": "4d17aa83cebe039fb6b7f834ccf71f775aa28c3c3dd605e3d9d4f15e7eb74fa8",
+      "maximum_penetration_mm": 0,
+      "native_nerve_sha256": "4220f19dfd1c8ce764c27b7bfbd477272fb23b68f7f96cf06a422574c392e096",
+      "source_frame": 471,
+      "visible_native_nerve_poses": 32,
+      "section_asset_sha256": "cc059282739c073598a8454911876526b36e1ad8a4a52464ac9c5b80fbb95399",
+      "jacobian_range": [
+        0.5711612467621832,
+        1.7419121831192375
+      ],
+      "clinical_source": "DentVoxel v4 case 0008. Label 2 and raw CBCT attenuation, adapted to the operative anatomy.",
+      "max_outline_adjustment_mm": 0.1900000000001062,
+      "illustrated_canal_lining_faces": 679,
+      "external_sheath_relief_bound_mm": 0.211,
+      "illustrated_sheath_vertices": 23250,
+      "dot_surface_probes_per_pose": 5,
+      "sheath_material": "Illustrated epineurial fibres and superficial vessels follow the registered native centreline."
+    }
+  },
+  "assembly_rendered": 312,
+  "assembly_reused": 713,
+  "cues": 16,
+  "encoded_audio": {
+    "aac_payload_sha256": "2851d89cfac4d1a489ebdadd3014d444f433e50145312cabbe3426f8861c3631",
+    "previous_aac_payload_sha256": "2851d89cfac4d1a489ebdadd3014d444f433e50145312cabbe3426f8861c3631",
+    "identical_payload": true,
+    "lufs": -14.38,
+    "true_peak_dbtp": -1.93,
+    "audio_seam": 0.00012650022108573467,
+    "local_delta_p98": 0.0037140888161957264,
+    "continuous": true,
+    "narration": false,
+    "seam_ok": true,
+    "peak_ok": true
+  },
+  "encoded_findings": [
+    {
+      "frame": 384,
+      "shot": "drill",
+      "native_pose": 91,
+      "box_in_1080x1920": [
+        175,
+        822,
+        385,
+        1008
+      ],
+      "old_sha256": "6239cdb603306b831a68b3d4c51dcdce415fef298bc50302208f63202694e4aa",
+      "new_sha256": "a934e07826bd03a4ab40ec3e037d1e06433bcaee4ff0bab6d4a917fbe0d68386",
+      "fraction_of_crop_changed_by_25_rgb_levels": 0.3002
+    },
+    {
+      "frame": 403,
+      "shot": "suction",
+      "native_pose": 8,
+      "box_in_1080x1920": [
+        65,
+        630,
+        845,
+        1180
+      ],
+      "old_sha256": "783c828f86bed2133177a75fa23a2f8be5c647b2ce56559a806ed134a8edba5a",
+      "new_sha256": "f924513b540317300a634942352ffa209774f373e1eef62a4f1f67c81e4dbe9b",
+      "fraction_of_crop_changed_by_25_rgb_levels": 0.2182
+    },
+    {
+      "frame": 659,
+      "shot": "deliver_first_root",
+      "native_pose": 66,
+      "box_in_1080x1920": [
+        145,
+        1075,
+        925,
+        1420
+      ],
+      "old_sha256": "cc3a4410949425a68d96961c98d6522f15003bc5e74f943dfb371a8f19f84125",
+      "new_sha256": "14d02fa0bdf0ab43fc1ec69096dd8007faa997a45ea9f080b889c385b38a7a87",
+      "fraction_of_crop_changed_by_25_rgb_levels": 0.4987
+    },
+    {
+      "frame": 126,
+      "shot": "nerve_section",
+      "native_pose": 15,
+      "box_in_1080x1920": [
+        70,
+        800,
+        993,
+        1455
+      ],
+      "old_sha256": "d0e785c7e099b339b8d0805ae9b23843556b0a729724ca1ad1867518d82b6ee8",
+      "new_sha256": "b249f5910aab2125ffc3f0f199440117b3a19f3b7755b8e0d1d5e25b4393535a",
+      "fraction_of_crop_changed_by_25_rgb_levels": 0.0387
+    }
+  ]
+}
