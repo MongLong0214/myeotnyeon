@@ -503,11 +503,11 @@ class ArchiveShots:
                         spec['dentin_image']=str(self.dentin_image.resolve())
                     if shot=='suction':
                         spec['visible_lumen']=True
+                if self.clinical_finish and shot=='elevate':
+                    script=HERE/'crown_release.py'
                 if self.clinical_finish and shot=='divide_roots':
                     spec['groove_entry']=True
                     script=HERE/'groove_entry.py'
-                if self.clinical_finish and shot=='elevate':
-                    script=HERE/'crown_release.py'
                 if self.clinical_finish and shot in ('deliver_root','specimen'):
                     spec['fracture_base']=script.name
                     script=HERE/'fracture_margin.py'
@@ -616,14 +616,14 @@ def build(root,edition,cortical_window=False,finish_surfaces=False,section_detai
         specs['suture']['sfx']=[[ident,12/118 if ident==456772 else phase,offset,duration]
                                 for ident,phase,offset,duration in specs['suture']['sfx']]
     if clinical_finish:
-        # Use sustained contacts from the same CC0 knife and pin recordings.
-        for shot,recording,source_in in [('incise_wisdom',593682,.08),('suture',456772,6.36),
-                                       ('elevate',211605,4.52),('deliver_first_root',211605,1.18)]:
         fracture=specs['fracture']
         # The visible fissure crosses the crown at native pose 15 on the return.
         fracture['sfx']=[[ident,15/(fracture['frames']-1),4.645,.46] if ident==574752
                          else [ident,phase,offset,duration] for ident,phase,offset,duration in fracture['sfx']]
         fracture['wrap_recordings']=[574752]
+        # Use sustained contacts from the same CC0 knife and pin recordings.
+        for shot,recording,source_in in [('incise_wisdom',593682,.08),('suture',456772,6.36),
+                                       ('elevate',211605,4.52),('deliver_first_root',211605,1.18)]:
             specs[shot]['sfx']=[[ident,phase,source_in if ident==recording else offset,duration]
                                 for ident,phase,offset,duration in specs[shot]['sfx']]
         # The final tray cut opens after the forceps have withdrawn.
