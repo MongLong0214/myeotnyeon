@@ -23,7 +23,7 @@ def view_rotation(camera):
 def fitted_offsets():
     path = Path(__file__).with_name('evidence')/'lateral_root_purchase.json'
     raw = path.read_bytes()
-    if hashlib.sha256(raw).hexdigest()!='27f556548d5e5f057e37bf2274a8366b7f39567473bee38ba0e4577f6cb8ac57':
+    if hashlib.sha256(raw).hexdigest()!='a4ef87418ff67cbf6802413c5c6b4df00a1e6f9c5669faae71207f68c962f4e5':
         raise ValueError('The lateral root purchase changed')
     return dict(json.loads(raw)['native_clock_world_offsets_mm'])
 

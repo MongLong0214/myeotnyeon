@@ -1,6 +1,6 @@
 {
-  "source": "Superior root segment, straight elevator spatula and stem from the registered operative scene. Sampled after the apical profile and original elevator path.",
-  "fit": "Move the lateral elevator toward the rotated root until the blade first contacts it. When the stem obstructs this bearing, slide the toe toward the root surface facing the shaft. Track the contact through adjacent native samples and ease between forward and reverse fits.",
+  "source": "Superior root segment, straight elevator spatula and stem from the registered operative scene. Sampled after the apical profile and original elevator path. The final bearing is remeasured after the curved coronal fracture is cut.",
+  "fit": "Move the lateral elevator toward the rotated root until the blade first contacts it. When the stem obstructs this bearing, slide the toe toward the root surface facing the shaft. Track the contact through adjacent native samples and ease between forward and reverse fits. At the exposed shoulder the spatula is seated on the nearest remaining dentin. Both steel surfaces were checked against the evaluated fragment.",
   "frame_clock": "Source scene at 20 fps; the operating edit samples the listed fractional poses at 30 fps.",
   "native_clock_world_offsets_mm": [
     [
@@ -54,113 +54,113 @@
     [
       593.084615,
       [
-        2.6300263,
-        -0.1074405,
-        1.1279286
+        2.6321932,
+        -0.0616359,
+        1.1565477
       ]
     ],
     [
       593.696154,
       [
-        2.5455254,
-        -0.3954896,
-        0.8044435
+        2.584187,
+        -0.216743,
+        0.9067433
       ]
     ],
     [
       594.307692,
       [
-        2.2745081,
-        -0.4414705,
-        0.6959256
+        2.3462342,
+        -0.1220823,
+        0.8433803
       ]
     ],
     [
       594.919231,
       [
-        2.2140916,
-        -0.4949904,
-        0.6452459
+        2.2982845,
+        -0.2101619,
+        0.8415991
       ]
     ],
     [
       595.530769,
       [
-        2.4490779,
-        -0.7616634,
-        0.5711387
+        2.5181817,
+        -0.4870427,
+        0.779509
       ]
     ],
     [
       596.142308,
       [
-        2.7793085,
-        -1.0430013,
-        0.5671225
+        2.8129752,
+        -0.7677135,
+        0.7201208
       ]
     ],
     [
       596.753846,
       [
-        3.0437308,
-        -1.2093263,
-        0.6028356
+        3.0435581,
+        -0.9442158,
+        0.7083514
       ]
     ],
     [
       597.365385,
       [
-        3.2308613,
-        -1.2735919,
-        0.6646666
+        3.2173835,
+        -1.0394663,
+        0.7488646
       ]
     ],
     [
       597.976923,
       [
-        3.4544824,
-        -1.2744004,
-        0.7621568
+        3.432997,
+        -1.0539949,
+        0.8119751
       ]
     ],
     [
       598.588462,
       [
-        3.5111421,
-        -1.2424777,
-        0.8695136
+        3.4902491,
+        -1.0482719,
+        0.9073847
       ]
     ],
     [
       599.2,
       [
-        3.5849048,
-        -1.2057761,
-        0.988601
+        3.558676,
+        -1.032004,
+        1.0043284
       ]
     ],
     [
       599.694737,
       [
-        3.6683777,
-        -1.1702459,
-        1.1214957
+        3.6434224,
+        -1.0207719,
+        1.1304563
       ]
     ],
     [
       600.189474,
       [
-        3.7733222,
-        -1.1315684,
-        1.2890166
+        3.7498886,
+        -0.9911019,
+        1.2987095
       ]
     ],
     [
       600.684211,
       [
-        3.8930098,
-        -1.0510831,
-        1.4788918
+        3.8863199,
+        -0.9139658,
+        1.5099633
       ]
     ],
     [
