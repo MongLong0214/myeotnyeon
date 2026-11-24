@@ -11,6 +11,26 @@ from quality import verified_reference
 
 
 class OperativeRegression(unittest.TestCase):
+    def test_nerve_clearance_replays_the_outer_milling_scene(self):
+        from unittest.mock import patch
+        from canal_clearance import inputs_for
+        from recipe import HERE,digest
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)
+            geometry=root/'geometry.json'
+            geometry.write_text('{}')
+            (root/'SOURCES.md').write_text('Registered scene')
+            config=dict(catalog_shot='drill',audit=str(geometry),spray_base='cortical_margin.py')
+            with patch('recipe.WISDOM',root):
+                for additions,entry in (({},'section_spray.py'),({'cut_face_base':'section_spray.py'},'cortical_cut.py'),
+                        ({'fluid_base':'cortical_cut.py'},'aspirated_margin.py'),
+                        ({'scene_entry':'cortical_cut.py','scene_entry_sha256':digest(HERE/'cortical_cut.py')},'cortical_cut.py')):
+                    (root/'audit.json').write_text(json.dumps(config|additions))
+                    self.assertEqual(inputs_for(geometry,'drill')[1],entry)
+                (root/'audit.json').write_text(json.dumps(config|dict(scene_entry='cortical_cut.py',scene_entry_sha256='wrong')))
+                with self.assertRaises(ValueError):
+                    inputs_for(geometry,'drill')
+
     def test_same_caption_keeps_its_clock_across_a_cut_and_the_loop(self):
         from compose import caption_spans
         steps=[

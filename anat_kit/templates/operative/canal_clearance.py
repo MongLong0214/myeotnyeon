@@ -1,5 +1,7 @@
 """Measure the distance between the native cutting surfaces and the modelled nerve."""
 import fcntl
+import hashlib
+import inspect
 import json
 import math
 import runpy
@@ -105,7 +107,15 @@ def inputs_for(geometry,shot):
     config=read(geometry.with_name('audit.json'))
     if config.get('catalog_shot')!=shot:
         raise ValueError('The nerve and contact receipts must use the same native shot')
-    if config.get('surface_base'):
+    if config.get('scene_entry'):
+        entry=config['scene_entry']
+        if Path(entry).name!=entry or Path(entry).suffix!='.py' or digest(Path(__file__).with_name(entry))!=config['scene_entry_sha256']:
+            raise ValueError('The evaluated scene entry differs from the contact audit')
+    elif config.get('fluid_base'):
+        entry='aspirated_margin.py'
+    elif config.get('cut_face_base'):
+        entry='cortical_cut.py'
+    elif config.get('surface_base'):
         entry='posterior_field.py' if config.get('posterior_field') else 'surface_scene.py'
         if config.get('coronal_purchase'):
             entry='elevator_purchase.py'
@@ -125,22 +135,28 @@ def inputs_for(geometry,shot):
 def receipt_for(geometry,shot):
     from recipe import KIT,SCENE,digest,read,save
     config,entry,hashes=inputs_for(geometry,shot)
-    path=geometry.parent/('canal_clearance_'+shot+'.json')
+    legacy=geometry.parent/('canal_clearance_'+shot+'.json')
+    if legacy.is_file() and not (config.get('cut_face_base') or config.get('scene_entry')):
+        previous=read(legacy)
+        recorded=previous.get('input_hashes',{})
+        method='\n'.join(inspect.getsource(fn).rstrip() for fn in (interval,measure_scene))
+        same_method=hashlib.sha256(method.encode()).hexdigest()=='dcd5fb763ea3cd46c7bbec5d81d278b48d247eae1cda07019445a1ad660fee7b'
+        same_inputs=all(recorded.get(k)==v for k,v in hashes.items() if k!='measurement_sha256')
+        if same_method and same_inputs:
+            if recorded.get('measurement_sha256')=='5a94cfc0b6bedfac33a8426733ea45870aedac6cf079acf25a5d7c62147a833c':
+                return legacy,previous
+            if shot in ('drill','suction') and not config.get('posterior_field'):
+                evidence=read(Path(__file__).with_name('evidence')/'clinical_surface_geometry.json')['nerve']['shots'][shot]
+                if digest(legacy)==evidence['measurement_file_sha256']:
+                    return legacy,previous
+    # Keep the archived measurements addressable. A later CT milling path
+    # can reposition the handpiece after the earlier camera and spray setup.
+    hashes['scene_entry']=entry
+    key=hashlib.sha256(json.dumps(hashes,sort_keys=True).encode()).hexdigest()[:16]
+    path=legacy.with_name(legacy.stem+'_'+key+'.json')
     with path.with_suffix('.lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX)
         measured=read(path) if path.is_file() else {}
-        # The previous cut already measured the identical drill and aspirator
-        # poses. Its published file hash and numerical method must both match.
-        if measured and shot in ('drill','suction') and not config.get('posterior_field'):
-            import hashlib
-            import inspect
-            method='\n'.join(inspect.getsource(fn).rstrip() for fn in (interval,measure_scene))
-            evidence=read(Path(__file__).with_name('evidence')/'clinical_surface_geometry.json')['nerve']['shots'][shot]
-            recorded=measured.get('input_hashes',{})
-            if (digest(path)==evidence['measurement_file_sha256'] and
-                    hashlib.sha256(method.encode()).hexdigest()=='dcd5fb763ea3cd46c7bbec5d81d278b48d247eae1cda07019445a1ad660fee7b' and
-                    all(recorded.get(k)==v for k,v in hashes.items() if k!='measurement_sha256')):
-                return path,measured
         if measured.get('input_hashes')!=hashes:
             if digest(SCENE)!=hashes['scene']:
                 raise ValueError('Surgery scene differs from the registered nerve source')
