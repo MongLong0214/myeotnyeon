@@ -116,11 +116,12 @@ def support_gaps(spec):
 def lay_roots():
     from mathutils import Matrix
     chart = bpy.data.objects['Specimen gauze coordinates'].matrix_world.copy()
-    # These chart-space poses turn each measured long axis into the gauze plane.
-    # Keep the retrieving forceps and the moving lower piece on the same holder.
+    # Present the first retrieved root on the left with its tapered apex in
+    # profile. Seat the second root on its other face so the fracture and
+    # apex are both visible. The placements are fitted to the two cotton plies.
     fits = (
-        ('superior',(16.4591236,-4.1500115,10.8645535),(.2501064241,.4090986550,.8094115853,-.3390250802)),
-        ('inferior',(-9.6194487,-8.0169153,.4888586700),(.2783491910,-.5787651539,.7232551575,-.2538790703)),
+        ('superior',(-9.4806999,-5.8736540,10.9150987),(.3433384001,-.8021485209,.4231626093,.2441514730)),
+        ('inferior',(8.9025889,-7.0110122,-3.7109831),(.6539927721,-.5586633682,.3613683879,-.3600022197)),
     )
     for name,translation,rotation in fits:
         guide = bpy.data.objects.new('Supported lateral root profile '+name,None)
