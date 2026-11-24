@@ -1,0 +1,83 @@
+{
+  "edition": "surgery_ct_aspiration_margin",
+  "scope": "Illustrated surgical model. Lower and upper bounds on the smallest triangle-surface distance over all rendered poses.",
+  "correction": "The preceding receipts replayed the coolant or camera setup without the outer CT milling script. The new receipts reconstruct the final handpiece stroke before measuring its distance to the native inferior alveolar nerve.",
+  "measurements": [
+    {
+      "shot": "drill",
+      "scene_entry": "aspirated_margin.py",
+      "previous": {
+        "receipt": "canal_clearance_drill.json",
+        "sha256": "2514c59f4147af71f56f35336900d5ed04d5e6b1cda18cfa22da0d55c7db7d7c",
+        "poses": 102,
+        "native_range": "5517f4052e228998836ceac3f85612107a51fea2ca44e828e85aabd5be1f9ce1",
+        "contact_sha256": "b8d2ec73a9cf4e63407be846a9c7f6d8fed1e13d87c54301482e057e16b4f707",
+        "nearest_distance_intervals_mm": {
+          "tools": [
+            11.0191,
+            11.8303
+          ],
+          "cut_surfaces": [
+            0.6957,
+            0.8294
+          ]
+        }
+      },
+      "current": {
+        "receipt": "canal_clearance_drill_d593e5076381a624.json",
+        "sha256": "90b406265ea0d747d86a303bed68089f5752c5e4ab45f18cda736f166fdbd9c2",
+        "poses": 102,
+        "native_range": "e0c3e093df6dd22d0c1de5f0abd9c6a9487b285f4683d01a9898290e56f4cd0a",
+        "contact_sha256": "523cb2a290a4a4da925de59f840192a84c2e1f3588c82d4c7d84778d20d21010",
+        "nearest_distance_intervals_mm": {
+          "tools": [
+            7.6933,
+            8.5406
+          ],
+          "cut_surfaces": [
+            0.6957,
+            0.8294
+          ]
+        }
+      }
+    },
+    {
+      "shot": "suction",
+      "scene_entry": "cortical_cut.py",
+      "previous": {
+        "receipt": "canal_clearance_suction.json",
+        "sha256": "3ffb7e8af1882238566f92645605b0f394be021c2ecd8653dc68d01a60a64048",
+        "poses": 19,
+        "native_range": "0cdb7c497035bf25e4ea05bb83713cb059f43f87d751f35b699b0f89231f1c0c",
+        "contact_sha256": "f789e9bdf5d0875db4720df065b56f34970ed4e53e4f05299e9a76672ddf6844",
+        "nearest_distance_intervals_mm": {
+          "tools": [
+            14.31,
+            15.1438
+          ],
+          "cut_surfaces": [
+            0.6957,
+            1.4516
+          ]
+        }
+      },
+      "current": {
+        "receipt": "canal_clearance_suction_5706f29e004619d2.json",
+        "sha256": "dcf5cc3bade9e0c4d46c7584539b6076c41790be1aa619cc4b9d5fa24237b56e",
+        "poses": 19,
+        "native_range": "e96e09bdf9488ba98457798fc0044eb8edb8543400dca12a019daa2407dab6e1",
+        "contact_sha256": "f789e9bdf5d0875db4720df065b56f34970ed4e53e4f05299e9a76672ddf6844",
+        "nearest_distance_intervals_mm": {
+          "tools": [
+            11.532,
+            12.4
+          ],
+          "cut_surfaces": [
+            0.6957,
+            1.4516
+          ]
+        }
+      }
+    }
+  ]
+}
