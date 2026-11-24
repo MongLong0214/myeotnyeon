@@ -298,7 +298,7 @@ class ArchiveShots:
             if self.clinical_finish:
                 identity.extend((digest(HERE/'released_socket.py'),digest(HERE/'evidence/seated_root_underside.json'),
                                  digest(HERE/'vestibular_attachment.py'),digest(HERE/'buccal_cuff.py'),
-                                 digest(HERE/'evidence/released_buccal_edge.json')))
+                                 digest(HERE/'evidence/released_buccal_edge.json'),digest(HERE/'evidence/folded_mucosa_fit.json')))
         fold_base=None
         # The preparation range already folds the flap in tooth_continuity.py.
         if self.wet_detail and (shot in ('deliver_first_root','deliver_root') or self.intact_mucosa and shot=='irrigate'):
@@ -359,7 +359,7 @@ class ArchiveShots:
             identity.append(digest(HERE/'lateral_root.py'))
         if self.clinical_finish and shot in ('deliver_first_root','deliver_root'):
             identity.extend((digest(HERE/'release_wall.py'),digest(HERE/'vestibular_attachment.py'),digest(HERE/'buccal_cuff.py'),
-                             digest(HERE/'evidence/released_buccal_edge.json')))
+                             digest(HERE/'evidence/released_buccal_edge.json'),digest(HERE/'evidence/folded_mucosa_fit.json')))
         if self.clinical_finish and shot in ('deliver_root','specimen'):
             identity.append(digest(HERE/'fracture_margin.py'))
         if cut_face and shot in ('drill','suction'):
@@ -397,7 +397,7 @@ class ArchiveShots:
             if shot in ('specimen','deliver_first_root'):
                 identity.append(digest(HERE/'field_visibility.py'))
             if shot=='suction':
-                identity.append(digest(HERE/'suction_bevel.py'))
+                identity.extend((digest(HERE/'suction_bevel.py'),digest(HERE/'suction_meniscus.py')))
         if shot=='nerve_section':
             from mandibular_section import prepared
             section_asset=prepared(self.root)
@@ -698,7 +698,7 @@ def build(root,edition,cortical_window=False,finish_surfaces=False,section_detai
     errors=[]
     settings={'_audio':{'phase_lock':True}}
     if posterior_field:
-        settings['suction']={'camera_crop':[.094,.107,.76] if clinical_finish else [.08,.16,.82]}
+        settings['suction']={'camera_crop':[.104,.132,.738] if clinical_finish else [.08,.16,.82]}
     if clinical_finish:
         for shot in ('divide_roots','deliver_first_root','deliver_root'):
             settings[shot]={'camera_crop':[.015,.075,.88]}

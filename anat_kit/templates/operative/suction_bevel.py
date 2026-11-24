@@ -147,6 +147,8 @@ def drain_to_inlet(liquid,flap,rig,clocks):
     liquid.data.materials.clear()
     liquid.data.materials.append(material)
     pool_on_mucosa(flap,rig,clocks)
+    from suction_meniscus import draw_meniscus
+    draw_meniscus(liquid,flap,rig,clocks,material)
 
 
 def pool_on_mucosa(flap,rig,clocks):
