@@ -38,6 +38,15 @@ def centre_at(stations, y):
     return PchipInterpolator(yy,stations[:,1:])(np.clip(y,yy[0],yy[-1]))
 
 
+def exposed_canal_plane(axis,y,z):
+    # Stop the cut obliquely at each end of the exposed canal. The remaining
+    # roof comes from the same labelled bone and attenuation as the recess.
+    height=z-axis[...,1]
+    mesial=2.75/(1+np.exp((y+43.1)/.98))*np.exp(-((height+.8)/7.5)**4)
+    distal=2.55/(1+np.exp(-(y+29.05)/1.16))*np.exp(-((height-1.1)/4.5)**2)
+    return axis[...,0]+.16+mesial+distal
+
+
 def smooth_section_outline(vertices, faces, canal):
     # Keep the matched canal untouched. Elsewhere smooth only within the
     # subvoxel uncertainty of the 0.28 mm displayed section.
@@ -52,10 +61,10 @@ def smooth_section_outline(vertices, faces, canal):
     axis = centre_at(canal,source[:,1])
     radial = np.linalg.norm(source[:,[0,2]]-axis,axis=1)
     weight = np.clip((radial-2.2)/1.2,0.,1.)[:,None]
-    cut = abs(source[:,0]-axis[:,0]-.16)<.018
+    cut = abs(source[:,0]-exposed_canal_plane(axis,source[:,1],source[:,2]))<.018
     for _ in range(9):
         proposed = vertices+.58*(adjacency@vertices/degree-vertices)
-        proposed[cut,0] = centre_at(canal,proposed[cut,1])[:,0]+.16
+        proposed[cut,0] = exposed_canal_plane(centre_at(canal,proposed[cut,1]),proposed[cut,1],proposed[cut,2])
         delta = proposed-source
         vertices = source+delta*np.minimum(1.,.19/np.maximum(np.linalg.norm(delta,axis=1)[:,None],1e-9))*weight
     displacement = np.linalg.norm(vertices-source,axis=1)
@@ -105,7 +114,7 @@ def rebuild(directory, output):
     gray = ndi.map_coordinates(attenuation,voxels,order=1,mode='nearest')
     bone = ndi.gaussian_filter((ids==2).astype('f4'),.80)>.48
     signed = (ndi.distance_transform_edt(bone)-ndi.distance_transform_edt(~bone))*step
-    cut = target[...,0]+.16-grid[...,0]
+    cut = exposed_canal_plane(target,grid[...,1],grid[...,2])-grid[...,0]
     field = np.minimum(ndi.gaussian_filter(signed,.60),cut)
     for i in range(3):
         field = np.minimum(field,np.minimum(grid[...,i]-low[i]-.2,high[i]-.2-grid[...,i]))
@@ -116,7 +125,7 @@ def rebuild(directory, output):
         f = f[:,::-1]
     v,max_smoothing = smooth_section_outline(v,f,native)
     signal = ndi.map_coordinates(gray.astype('f4'),((v-low)/step).T,order=1,mode='nearest')
-    inner = abs(centre_at(native,v[:,1])[:,0]+.16-v[:,0])<.28
+    inner = abs(exposed_canal_plane(centre_at(native,v[:,1]),v[:,1],v[:,2])-v[:,0])<.28
     np.savez_compressed(output,vertices=v.astype('f4'),faces=f.astype('i4'),signal=signal,
                         section=inner.astype('i1'),max_outline_adjustment_mm=max_smoothing,jacobian_range=np.array([det.min(),det.max()]))
 

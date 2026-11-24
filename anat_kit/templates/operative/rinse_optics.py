@@ -9,7 +9,7 @@ import bpy
 from mathutils import Vector
 
 
-def settle_pool(group, geometry, ray):
+def settle_pool(group, geometry, ray, liquid):
     """Draw the pooled part of the FLIP cache into a film over the real lining."""
     node,link=group.nodes.new,group.links.new
     def multiply(a,b):
@@ -50,10 +50,38 @@ def settle_pool(group, geometry, ray):
     inward=node('GeometryNodeSetPosition')
     link(geometry,inward.inputs['Geometry'])
     link(inset.outputs[0],inward.inputs['Offset'])
+    # The far lobe recedes toward the point where the jet meets the bed.
+    # Its shoreline moves on the fixed native floor as the outer film thins.
+    source=json.loads(Path(spec['audit']).read_text())['frames']
+    poses=source[spec['start']-1:spec['start']+43]
+    retreat=node('ShaderNodeValue')
+    for i,pose in enumerate(poses):
+        u=max(0.,min(1.,(i-10)/33))
+        retreat.outputs[0].default_value=u*u*(3-2*u)
+        retreat.outputs[0].keyframe_insert('default_value',frame=pose['source_frame'])
+    y_line=liquid.matrix_world.inverted()@Vector((.0308,-.0344,1.5256))
+    distance=node('ShaderNodeMath')
+    distance.operation='SUBTRACT'
+    distance.inputs[0].default_value=y_line.y
+    link(xyz.outputs['Y'],distance.inputs[1])
+    upstream=node('ShaderNodeMath')
+    upstream.operation='MAXIMUM'
+    link(distance.outputs[0],upstream.inputs[0])
+    amount=multiply(pooled,retreat.outputs[0])
+    upstream.inputs[1].default_value=0.
+    across=node('ShaderNodeCombineXYZ')
+    link(multiply(.61,multiply(upstream.outputs[0],amount)),across.inputs['Y'])
+    shoreline_move=node('GeometryNodeSetPosition')
+    link(inward.outputs[0],shoreline_move.inputs['Geometry'])
+    link(across.outputs[0],shoreline_move.inputs['Offset'])
+    depth=node('ShaderNodeMapRange')
+    link(retreat.outputs[0],depth.inputs[0])
+    depth.inputs['To Min'].default_value=-.36
+    depth.inputs['To Max'].default_value=-.86
     vertical=node('ShaderNodeCombineXYZ')
-    link(multiply(-.36,multiply(pooled,ray.outputs['Hit Distance'])),vertical.inputs['Z'])
+    link(multiply(depth.outputs[0],multiply(pooled,ray.outputs['Hit Distance'])),vertical.inputs['Z'])
     film=node('GeometryNodeSetPosition')
-    link(inward.outputs[0],film.inputs['Geometry'])
+    link(shoreline_move.outputs[0],film.inputs['Geometry'])
     link(ray.outputs['Is Hit'],film.inputs['Selection'])
     link(vertical.outputs[0],film.inputs['Offset'])
     return film.outputs[0]
@@ -89,7 +117,7 @@ def measure_water_column(liquid,wall,floor):
     field.data_type,field.domain='FLOAT','POINT'
     field.inputs['Name'].default_value='Depth to the socket lining in mm'
     link(depth.outputs[0],field.inputs['Value'])
-    geometry=settle_pool(group,node('NodeGroupInput').outputs[0],ray)
+    geometry=settle_pool(group,node('NodeGroupInput').outputs[0],ray,liquid)
     link(geometry,field.inputs['Geometry'])
     link(field.outputs[0],node('NodeGroupOutput').inputs[0])
     liquid.modifiers.new('Measure the receding water column','NODES').node_group=group
@@ -107,6 +135,57 @@ def seat_rinsed_floor(scene,*unused):
     fit_buccal_margin(wall)
     measure_water_column(bpy.data.objects['FLIP socket • 1'],wall,floor)
     bpy.app.handlers.frame_change_post.remove(seat_rinsed_floor)
+
+
+def expose_fossa(wall,levels):
+    """Shade the damp, blood-stained floor revealed behind the retreating water."""
+    material=wall.data.materials[0]
+    tree=material.node_tree
+    node,link=tree.nodes.new,tree.links.new
+    def ramp(value,lo,hi,a,b):
+        m=node('ShaderNodeMapRange')
+        m.interpolation_type='SMOOTHERSTEP'
+        for k,x in zip(('From Min','From Max','To Min','To Max'),(lo,hi,a,b)):m.inputs[k].default_value=x
+        link(value,m.inputs[0])
+        return m.outputs[0]
+    def product(a,b):
+        m=node('ShaderNodeMath');m.operation='MULTIPLY'
+        link(a,m.inputs[0]);link(b,m.inputs[1]);return m.outputs[0]
+    geo=node('ShaderNodeNewGeometry')
+    axes=node('ShaderNodeSeparateXYZ');link(geo.outputs['Position'],axes.inputs[0])
+    side=ramp(axes.outputs['Y'],-.0396,-.0353,1.,0.)
+    below=ramp(axes.outputs['Z'],1.5246,1.5270,1.,0.)
+    extent=node('ShaderNodeAttribute');extent.attribute_name='Irrigated inner socket'
+    local=product(extent.outputs['Fac'],product(side,below))
+    drained=node('ShaderNodeValue')
+    for i,(clock,mm) in enumerate(levels):
+        u=max(0.,min(1.,(i-10)/33));drained.outputs[0].default_value=u*u*(3-2*u)
+        drained.outputs[0].keyframe_insert('default_value',frame=clock)
+    mineral=node('ShaderNodeTexNoise');mineral.inputs['Scale'].default_value=3100
+    mineral.inputs['Detail'].default_value=3.;mineral.inputs['Distortion'].default_value=.41
+    link(geo.outputs['Position'],mineral.inputs[0])
+    tint=node('ShaderNodeValToRGB');stops=tint.color_ramp.elements
+    stops[0].position,stops[0].color=.24,(.079,.020,.018,1)
+    stops[1].position,stops[1].color=.75,(.24,.085,.059,1)
+    stops.new(.49).color=(.128,.041,.03,1)
+    link(mineral.outputs['Fac'],tint.inputs[0])
+    lining=node('ShaderNodeBsdfPrincipled')
+    native=next(n for n in tree.nodes if n.type=='BSDF_PRINCIPLED' and n!=lining)
+    tissue=node('ShaderNodeMixRGB')
+    tissue.inputs[0].default_value=.42
+    link(native.inputs['Base Color'].links[0].from_socket,tissue.inputs[1])
+    link(tint.outputs[0],tissue.inputs[2])
+    link(tissue.outputs[0],lining.inputs['Base Color'])
+    lining.inputs['Roughness'].default_value=.64
+    lining.inputs['Specular IOR Level'].default_value=.18
+    lining.inputs['Coat Weight'].default_value=.025
+    b=node('ShaderNodeBump')
+    b.inputs['Distance'].default_value=.000084;b.inputs['Strength'].default_value=.30
+    link(mineral.outputs['Fac'],b.inputs['Height']);link(b.outputs[0],lining.inputs['Normal'])
+    destination=tree.nodes['Material Output'].inputs['Surface'];previous=destination.links[0].from_socket
+    mix=node('ShaderNodeMixShader');link(product(local,drained.outputs[0]),mix.inputs[0])
+    link(previous,mix.inputs[1]);link(lining.outputs[0],mix.inputs[2]);link(mix.outputs[0],destination)
+
 
 
 def open_cannula(tube):
@@ -323,7 +402,7 @@ def light_liquid(liquid, camera):
         amount.inputs['From Min'].default_value=.08
         amount.inputs['From Max'].default_value=2.55
         amount.inputs['To Min'].default_value=.035
-        amount.inputs['To Max'].default_value=.43
+        amount.inputs['To Max'].default_value=.30
         link(depth.outputs['Fac'],amount.inputs[0])
         film=node('ShaderNodeMixShader')
         # Preserve the optical response of the inlet above the draining pool.
@@ -381,6 +460,11 @@ if spec['mode'] == 'render':
     wet_tissue(wall, levels, mask.outputs['Fac'])
     wet_tissue(objects[proof['wound_margin']['socket_floor']].data.materials[0], levels)
     light_liquid(objects[proof['irrigation']['liquid']], objects[spec['camera']])
+    if spec.get('clinical_finish'):
+        def finish_fossa(scene,*unused):
+            expose_fossa(objects[proof['irrigation']['bed']],levels)
+            bpy.app.handlers.render_pre.remove(finish_fossa)
+        bpy.app.handlers.render_pre.append(finish_fossa)
 runpy.run_path(str(Path(__file__).with_name(spec['optics_base'])), run_name='__main__')
 if seat_rinsed_floor in bpy.app.handlers.frame_change_post:
     raise ValueError('The rinsed socket lining did not meet the native crest')

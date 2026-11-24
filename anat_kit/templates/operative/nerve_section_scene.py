@@ -248,10 +248,41 @@ def epineurium(mesh,world,material,shader):
     link(groove.outputs['Fac'],septum.inputs[0])
     link(veil.outputs[0],septum.inputs[1])
     septum.inputs[2].default_value=(.33,.16,.096,1)
-    link(septum.outputs[0],shader.inputs['Base Color'])
+    collagen=node('ShaderNodeMixRGB')
+    collagen.blend_type='SCREEN'
+    collagen.inputs[0].default_value=.36
+    collagen.inputs[2].default_value=(.48,.45,.31,1)
+    link(septum.outputs[0],collagen.inputs[1])
+    contact=node('ShaderNodeAmbientOcclusion')
+    contact.inputs['Distance'].default_value=.0013
+    contact.samples=12
+    shade=node('ShaderNodeMixRGB')
+    shade.blend_type='MULTIPLY'
+    shade.inputs[0].default_value=.65
+    link(collagen.outputs[0],shade.inputs[1])
+    link(contact.outputs['Color'],shade.inputs[2])
+    # The translucent sheath scatters more ochre light at its far shoulder.
+    # Follow the curved surface normal through the cutaway camera's orbit.
+    angle=node('ShaderNodeLayerWeight')
+    angle.inputs['Blend'].default_value=.45
+    link(relief,angle.inputs['Normal'])
+    shoulder=node('ShaderNodeValToRGB')
+    stops=shoulder.color_ramp.elements
+    for position,color in ((0.,(.89,.77,.50)),(.29,(1.,.92,.70)),
+                           (.64,(.78,.54,.29)),(1.,(.51,.35,.22))):
+        stop=stops[0] if position==0 else stops[-1] if position==1 else stops.new(position)
+        stop.color=(*color,1.)
+    link(angle.outputs['Facing'],shoulder.inputs[0])
+    colour=node('ShaderNodeMixRGB')
+    colour.blend_type='MULTIPLY'
+    colour.inputs[0].default_value=.90
+    link(shade.outputs[0],colour.inputs[1])
+    link(shoulder.outputs[0],colour.inputs[2])
+    link(colour.outputs[0],shader.inputs['Base Color'])
     link(relief,shader.inputs['Normal'])
-    shader.inputs['Specular IOR Level'].default_value = .07
-    shader.inputs['Coat Weight'].default_value = .004
+    shader.inputs['Specular IOR Level'].default_value = .28
+    shader.inputs['Coat Weight'].default_value = .12
+    shader.inputs['Coat Roughness'].default_value = .23
     # Local flattening exposes alternating shoulders of the sheath. All
     # displacements are inward so the original pathway stays inside the canal.
     upper=.5+.5*np.cos(2*theta+.24*y)
@@ -383,51 +414,79 @@ def native_actors(scene,archive):
 
 
 def canal_lining(scene, nerve, section, stations):
-    """Drape short connective-tissue folds from the actual canal lip onto the sheath."""
+    """Carry the CT canal lip onto the curved epineurium at its actual depth."""
     from mathutils.bvhtree import BVHTree
     points=nerve.data.shape_keys.key_blocks['External sheath contour'].data
     skin=BVHTree.FromPolygons([nerve.matrix_world@p.co*1000 for p in points],
                               [tuple(p.vertices) for p in nerve.data.polygons])
     bone=BVHTree.FromPolygons(section['vertices'].tolist(),section['faces'].tolist(),all_triangles=True)
-    vertices,faces=[],[]
-    for start,end,side in ((-46.4,-39.3,-1),(-39.1,-36.8,1),(-33.3,-26.6,-1)):
-        rows=max(9,round((end-start)/.16))
+    vertices,faces,coverage,opacity=[],[],[],[]
+    for side,folds in ((-1,((-48.1,2.4),(-39.6,2.95),(-29.,2.15),(-20.5,2.35))),
+                       (1,((-45.2,2.7),(-32.4,2.8),(-25.6,2.3),(-16.3,3.0)))):
         previous=None
-        for y in np.linspace(start,end,rows):
+        for y in np.arange(-52.,-12.,.10):
             cx,cz=(np.interp(y,stations[:,0],stations[:,i]) for i in (1,2))
             def surface(tree,z):
                 return tree.ray_cast((cx+6.,y,z),(-1,0,0),12.)[0]
-            outline=[p for z in np.arange(cz-2.3,cz+2.3,.045) if (p:=surface(skin,z)) is not None]
-            if not outline:
+            outline=[p for z in np.arange(cz-2.45,cz+2.45,.055) if (p:=surface(skin,z)) is not None]
+            if len(outline)<5:
                 previous=None
                 continue
-            edge=(min if side<0 else max)(p.z for p in outline)
-            anchor=next((p for outward in np.arange(.06,2.9,.055)
-                         if (p:=surface(bone,edge+side*outward)) is not None and p.x>cx-.26),None)
+            lo,hi=min(p.z for p in outline),max(p.z for p in outline)
+            edge=lo if side<0 else hi
+            # Refine the silhouette between the two bracketing rays. The nerve is
+            # curved, so using the last occupied row prints a staircase along it.
+            inside,outside=edge,edge+side*.055
+            for _ in range(8):
+                middle=.5*(inside+outside)
+                if surface(skin,middle) is None:
+                    outside=middle
+                else:
+                    inside=middle
+            edge=inside
+            anchor=next((p for du in np.arange(.055,2.8,.065)
+                         if (p:=surface(bone,edge+side*du)) is not None and p.x>cx-.38),None)
             if anchor is None:
                 previous=None
                 continue
-            phase=(y-start)/(end-start)
-            coverage=np.sin(np.pi*phase)**1.65
-            inner=edge-side*(.15+.40*(.5+.5*np.cos((y-start)*1.16)))
+            # Continue a short distance into the mineral. This hides the overlap
+            # and lets the original section form the outside edge of the lining.
+            inner_bone,outer_bone=anchor.z-side*.065,anchor.z
+            for _ in range(7):
+                middle=.5*(outer_bone+inner_bone)
+                lip=surface(bone,middle)
+                if lip is not None and lip.x>cx-.38:
+                    outer_bone=middle
+                else:
+                    inner_bone=middle
+            lip=surface(bone,outer_bone+side*.105)
+            if lip is not None:
+                anchor=lip.copy()
+                anchor.x-=.065
+            fold=max(np.exp(-1.8*((y-where)/width)**2) for where,width in folds)
+            marker=1-.73*np.exp(-((y+35)/1.35)**2)
+            fraction=.045+marker*fold*(.25+.085*(.5+.5*np.cos(1.1*y+side)))
+            inner=edge-side*fraction*(hi-lo)
             contact=surface(skin,inner)
-            if contact is None:
+            roof=surface(bone,inner)
+            if contact is None or (roof is not None and roof.x>contact.x+.03):
                 previous=None
                 continue
-            contact.x+=.021
-            # The ends converge on a point of mineral support. The wider
-            # part reaches the nerve and follows its curved lateral surface.
             first=len(vertices)
-            for t in np.linspace(0.,1.,8):
-                u=coverage*t
-                z=anchor.z+(inner-anchor.z)*u
-                x=anchor.x+(contact.x-anchor.x)*u+.035*np.sin(np.pi*t)*coverage
+            for t in np.linspace(0,1,13):
+                z=anchor.z+t*(inner-anchor.z)
                 native=surface(skin,z)
-                if native is not None and u>.28:
-                    x=max(x,native.x+.021)
+                x=(1-t)*anchor.x+t*contact.x
+                if native is not None:
+                    x=max(x,native.x+.012)
+                x+=.049*fold*np.sin(np.pi*t)**2
                 vertices.append((x*.001,y*.001,z*.001))
+                coverage.append(t*t*(3-2*t)*(.42+.43*fold))
+                opacity.append(min(1.,max(.04,(1-t)*4))*(.67+.30*fold))
             if previous is not None:
-                faces.extend((previous+i,previous+i+1,first+i+1,first+i) for i in range(7))
+                for i in range(12):
+                    face=(previous+i,previous+i+1,first+i+1,first+i)
+                    faces.append(face if side>0 else face[::-1])
             previous=first
     if not faces:
         raise ValueError('No lining could be seated against the native nerve and canal')
@@ -436,19 +495,42 @@ def canal_lining(scene, nerve, section, stations):
     mesh.update()
     ob=bpy.data.objects.new(mesh.name,mesh)
     scene.collection.objects.link(ob)
-    mat,shader=material('Connective tissue on the cut canal lip',(.31,.18,.126),.62,.055)
+    mat,shader=material('Connective tissue seated between the canal wall and nerve',(.35,.21,.14),.58,.052)
     tree=mat.node_tree
-    grain=tree.nodes.new('ShaderNodeTexNoise')
-    grain.inputs['Scale'].default_value,grain.inputs['Detail'].default_value=1950,2.5
-    tree.links.new(tree.nodes.new('ShaderNodeNewGeometry').outputs['Position'],grain.inputs[0])
-    tone=tree.nodes.new('ShaderNodeValToRGB')
-    tone.color_ramp.elements[0].color=(.235,.112,.072,1)
-    tone.color_ramp.elements[1].color=(.49,.325,.218,1)
-    tree.links.new(grain.outputs['Fac'],tone.inputs[0])
-    tree.links.new(tone.outputs[0],shader.inputs['Base Color'])
+    node,link=tree.nodes.new,tree.links.new
+    grain=node('ShaderNodeTexNoise')
+    grain.inputs['Scale'].default_value,grain.inputs['Detail'].default_value=2400.,2.2
+    link(node('ShaderNodeNewGeometry').outputs['Position'],grain.inputs[0])
+    tone=node('ShaderNodeValToRGB')
+    tone.color_ramp.elements[0].color=(.165,.084,.057,1)
+    tone.color_ramp.elements[1].color=(.37,.218,.136,1)
+    link(grain.outputs['Fac'],tone.inputs[0])
+    new_field(mesh,'Epineurial edge of the canal lining',coverage)
+    field=node('ShaderNodeAttribute')
+    field.attribute_name='Epineurial edge of the canal lining'
+    tint=node('ShaderNodeMixRGB')
+    link(field.outputs['Fac'],tint.inputs[0])
+    link(tone.outputs[0],tint.inputs[1])
+    tint.inputs[2].default_value=(.395,.262,.179,1)
+    link(tint.outputs[0],shader.inputs['Base Color'])
+    shader.inputs['Subsurface Weight'].default_value=.085
+    shader.inputs['Subsurface Scale'].default_value=.00026
+    pores=node('ShaderNodeBump')
+    pores.inputs['Distance'].default_value=.000096
+    pores.inputs['Strength'].default_value=.22
+    link(grain.outputs['Fac'],pores.inputs['Height'])
+    link(pores.outputs[0],shader.inputs['Normal'])
+    new_field(mesh,'Feathered connective tissue margin',opacity)
+    alpha=node('ShaderNodeAttribute')
+    alpha.attribute_name='Feathered connective tissue margin'
+    edge=node('ShaderNodeMixShader')
+    link(alpha.outputs['Fac'],edge.inputs[0])
+    link(node('ShaderNodeBsdfTransparent').outputs[0],edge.inputs[1])
+    link(shader.outputs[0],edge.inputs[2])
+    link(edge.outputs[0],tree.nodes['Material Output'].inputs['Surface'])
     mesh.materials.append(mat)
-    for face in mesh.polygons:
-        face.use_smooth=True
+    for poly in mesh.polygons:
+        poly.use_smooth=True
     return ob
 
 
@@ -531,8 +613,8 @@ def main():
             ('Operatory softbox',(.092,-.117,1.606),.53,.05,(1,.88,.76)),
             ('Lateral fill',(.09,.04,1.55),.19,.06,(.77,.87,1)),
             ('Distal rim',(-.03,-.029,1.57),.48,.035,(1,.85,.69)),
-            ('Oblique illumination of the external sheath',(.050,-.004,1.501),.16,.026,(1.,.92,.82)),
-            ('Gingival bounce on the sheath',(.076,-.018,1.511),.014,.056,(1.,.87,.79))]:
+            ('Oblique illumination of the external sheath',(.042,-.0378,1.5185),.00928,.0075,(1.,.92,.82)),
+            ('Gingival bounce on the sheath',(.076,-.018,1.511),.003,.056,(1.,.87,.79))]:
         lamp = bpy.data.lights.new(name,'AREA')
         lamp.energy,lamp.size,lamp.color = watts,size,color
         if name=='Gingival bounce on the sheath':
@@ -546,7 +628,8 @@ def main():
     cam = bpy.data.objects.new('Lateral view of the operative tooth',bpy.data.cameras.new('Section lens'))
     scene.collection.objects.link(cam)
     scene.camera = cam
-    cam.data.type,cam.data.clip_start = 'ORTHO',.0001
+    cam.data.type,cam.data.clip_start = 'PERSP',.0001
+    cam.data.sensor_fit,cam.data.sensor_height = 'VERTICAL',32.
     bpy.context.window.scene = scene
     scene.render.engine = 'CYCLES'
     scene.cycles.samples,scene.cycles.use_denoising = max(32,cfg.get('samples',12)),True
@@ -559,12 +642,14 @@ def main():
     rows = []
     for f in cfg['frames']:
         u = f/(cfg['count']-1)
-        direction = Vector((1,.10+.07*u,.10+.065*u)).normalized()
-        push=min(1.,u/.66)
+        push=min(1.,u/.70)
         push=push*push*(3-2*push)
-        cam.location = focus.lerp(centre,.12+.45*push)+direction*.12
-        cam.rotation_euler = (-direction).to_track_quat('-Z','Y').to_euler()
-        cam.data.ortho_scale = .051-.016*push
+        direction=Vector((1,.32+.185*push+.055*u,.22+.055*push+.015*u)).normalized()
+        distance=.065-.007*push
+        target=Vector((.030,-.0358+.00043*push+.00027*u,1.5294-.0004*push))
+        cam.location=target+direction*distance
+        cam.rotation_euler=(-direction).to_track_quat('-Z','Y').to_euler()
+        cam.data.lens=cam.data.sensor_height*distance/(.048-.005*push)
         bpy.context.view_layer.update()
         if cfg['mode']=='render':
             scene.render.filepath = str(output/f'working-{f}.png')
@@ -573,14 +658,26 @@ def main():
             continue
         uv = world_to_camera_view(scene,cam,centre)
         graph = bpy.context.evaluated_depsgraph_get()
-        # Probe a disc around the dot on the final surface, in low-res pixels.
-        for x,y in ((0,0),(2,0),(-2,0),(0,2),(0,-2)):
-            shift = cam.matrix_world.to_quaternion()@Vector((x,y,0))*cam.data.ortho_scale/640
-            hit,_,_,_,obj,_ = scene.ray_cast(graph,centre+direction*.12+shift,-direction,distance=.15)
-            if not hit or obj!=nerve:
-                raise ValueError(('Operative nerve is occluded at its leader',f,(x,y),obj))
+        def visible(point,actor,offset=(0,0)):
+            depth=(cam.location-point).dot(direction)
+            step=depth*cam.data.sensor_height/cam.data.lens/h
+            shift=cam.matrix_world.to_quaternion()@Vector((*offset,0))*step
+            ray=(point+shift-cam.location).normalized()
+            hit,_,_,_,obj,_=scene.ray_cast(graph,cam.location,ray,distance=.15)
+            if not hit or obj!=actor:
+                raise ValueError(('Section landmark is occluded',f,actor.name,offset,obj))
+        for offset in ((0,0),(2,0),(-2,0),(0,2),(0,-2)):
+            visible(centre,nerve,offset)
+        # Two native dentin landmarks just inside the separate terminal contours.
+        apices=[]
+        molar=scene.objects['Section · ThirdMolar']
+        for anchor in ((30.65,-28.96,1533.49),(30.75,-29.90,1529.88)):
+            point=Vector(anchor)*.001
+            visible(point,molar)
+            pos=world_to_camera_view(scene,cam,point)
+            apices.append((round(pos.x*w,2),round((1.-pos.y)*h,2)))
         marker = dict(label='아래이틀신경',side='right',x=uv.x*540,y=(1-uv.y)*960)
-        rows.append(dict(f=f,original=471,can_reuse=False,depths=[],gaps=[],tissue_gap=None,leader=marker))
+        rows.append(dict(f=f,original=471,can_reuse=False,depths=[],gaps=[],tissue_gap=None,leader=marker,molar_apices_px=apices))
     if cfg['mode']=='audit':
         receipt = dict(native_nerve_sha256=fingerprint,source_frame=471,visible_native_nerve_poses=len(rows),
                        section_asset_sha256=cfg['section_sha256'],jacobian_range=section['jacobian_range'].tolist(),
