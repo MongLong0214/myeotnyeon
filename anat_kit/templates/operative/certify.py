@@ -279,7 +279,7 @@ class ArchiveShots:
             wound_base=scene_base
             identity.extend((wound_base,digest(HERE/'wound_surface.py'),digest(HERE/'wound_film.py')))
             if self.clinical_finish:
-                identity.append(digest(HERE/'retrieval_margin.py'))
+                identity.extend((digest(HERE/'retrieval_margin.py'),digest(HERE/'lingual_attachment.py')))
             if shot=='irrigate':
                 scene_base='wound_surface.py'
             else:
@@ -339,6 +339,12 @@ class ArchiveShots:
         if cut_face:
             identity.extend((digest(HERE/'cortical_cut.py'),LIB['clinical_cbct']['sha256'],
                              digest(HERE/'evidence/mandibular_section_fit.json')))
+        if self.clinical_finish and shot=='divide_roots':
+            identity.append(digest(HERE/'groove_entry.py'))
+        if self.clinical_finish and shot=='deliver_first_root':
+            identity.append(digest(HERE/'lateral_root.py'))
+        if cut_face and shot in ('drill','suction'):
+            identity.extend((digest(HERE/'osseous_stroke.py'),digest(HERE/'evidence/osseous_bur_stroke.json')))
         if self.clinical_detail and delivery_range:
             script=HERE/'root_delivery.py'
             identity.append(digest(script))
@@ -483,6 +489,9 @@ class ArchiveShots:
                         spec['dentin_image']=str(self.dentin_image.resolve())
                     if shot=='suction':
                         spec['visible_lumen']=True
+                if self.clinical_finish and shot=='divide_roots':
+                    spec['groove_entry']=True
+                    script=HERE/'groove_entry.py'
                 if cut_face:
                     spec['cut_face_base']=script.name
                     script=HERE/'cortical_cut.py'
@@ -742,8 +751,8 @@ def build(root,edition,cortical_window=False,finish_surfaces=False,section_detai
     if clinical_finish:
         credits+=('The illustrated nerve follows the original registered centreline with up to 0.12 mm of external sheath relief. The two root outlines follow the registered DentVoxel case 0008 third molar label. The longitudinal '
                   'bone section uses the DentVoxel case 0008 mandibular label and CT attenuation, registered '
-                  'to the illustrated molar and nerve. A 7.7 by 15.5 mm patch from the same posterior mandibular '
-                  'body supplies the texture inside the illustrated cortical trough. The source molar attenuation also modulates the fracture faces of '
+                  'to the illustrated molar and nerve. Two 7.7 by 15.5 mm sections from the same posterior mandibular '
+                  'body supply the horizontal and upright texture inside the illustrated cortical trough. The handpiece follows its bevel. The source molar attenuation also modulates the fracture faces of '
                   'the moving and retrieved native fragments. https://pubmed.ncbi.nlm.nih.gov/36164406/\n')
     if clinical_surfaces:
         photo=shots.dentin

@@ -118,6 +118,27 @@ connect(nodes.new('NodeGroupInput').outputs[0],displace.inputs['Geometry'])
 connect(displace.outputs[0],nodes.new('NodeGroupOutput').inputs[0])
 liquid.modifiers.new('Drain inside the cavity','NODES').node_group=group
 
+if spec.get('clinical_finish'):
+    # Cache topology changes with every FLIP sample. Compute a continuous normal
+    # from its current connected neighbourhood after the native drainage motion.
+    polish=bpy.data.node_groups.new('Saline shading across the moving meniscus','GeometryNodeTree')
+    for direction in ('INPUT','OUTPUT'):
+        polish.interface.new_socket(name='Geometry',in_out=direction,socket_type='NodeSocketGeometry')
+    node,link=polish.nodes.new,polish.links.new
+    smooth=node('GeometryNodeSetShadeSmooth')
+    link(node('NodeGroupInput').outputs['Geometry'],smooth.inputs['Geometry'])
+    blur=node('GeometryNodeBlurAttribute')
+    blur.data_type='FLOAT_VECTOR'
+    blur.inputs['Iterations'].default_value=9
+    link(node('GeometryNodeInputNormal').outputs[0],blur.inputs['Value'])
+    field=node('GeometryNodeStoreNamedAttribute')
+    field.data_type,field.domain='FLOAT_VECTOR','POINT'
+    field.inputs['Name'].default_value='Meniscus shading normal'
+    link(smooth.outputs[0],field.inputs['Geometry'])
+    link(blur.outputs['Value'],field.inputs['Value'])
+    link(field.outputs[0],node('NodeGroupOutput').inputs[0])
+    liquid.modifiers.new('Continuous reflected saline surface','NODES').node_group=polish
+
 # An oblique softbox illuminates the bottom independently of the wet rim.
 lamp=bpy.data.lights.new('Socket operating light','AREA')
 lamp.energy=.016

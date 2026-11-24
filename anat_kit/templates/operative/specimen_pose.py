@@ -69,7 +69,7 @@ def seat_and_frame(spec):
         matrix = camera.matrix_world.copy()
         q = matrix.to_quaternion()
         turn = Quaternion(q@Vector((0,1,0)),math.radians(27))@Quaternion(q@Vector((1,0,0)),math.radians(27))
-        poses.append((clock,pivot+turn@(matrix.translation-pivot),turn@q,.98*camera.data.lens))
+        poses.append((clock,pivot+turn@(matrix.translation-pivot),turn@q,.9016*camera.data.lens))
     camera.rotation_mode = 'QUATERNION'
     for clock,position,rotation,lens in poses:
         camera.location,camera.rotation_quaternion,camera.data.lens = position,rotation,lens
@@ -112,10 +112,30 @@ def support_gaps(spec):
     return result
 
 
+
+def lay_roots():
+    from mathutils import Matrix
+    chart = bpy.data.objects['Specimen gauze coordinates'].matrix_world.copy()
+    # These chart-space poses turn each measured long axis into the gauze plane.
+    # Keep the retrieving forceps and the moving lower piece on the same holder.
+    fits = (
+        ('superior',(16.4591236,-4.1500115,10.8645535),(.2501064241,.4090986550,.8094115853,-.3390250802)),
+        ('inferior',(-9.6194487,-8.0169153,.4888586700),(.2783491910,-.5787651539,.7232551575,-.2538790703)),
+    )
+    for name,translation,rotation in fits:
+        guide = bpy.data.objects.new('Supported lateral root profile '+name,None)
+        bpy.context.scene.collection.objects.link(guide)
+        local = Matrix.Translation(Vector(translation)*.001)@Quaternion(rotation).to_matrix().to_4x4()
+        guide.matrix_world = chart@local@chart.inverted()
+        body = bpy.data.objects['Retrieved '+name+' root segment']
+        support = body.parent.constraints.new('CHILD_OF')
+        support.target,support.inverse_matrix = guide,Matrix.Identity(4)
+
 spec = json.loads(Path(sys.argv[sys.argv.index('--')+1]).read_text())
 place()
 if spec.get('apical_profile'):
     seat_and_frame(spec)
+    lay_roots()
 runpy.run_path(str(Path(__file__).with_name('posterior_field.py')),run_name='__main__')
 if spec.get('apical_profile') and spec['mode']=='audit':
     path = Path(spec['out'])/'geometry.json'

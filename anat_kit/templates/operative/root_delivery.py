@@ -192,6 +192,9 @@ def main():
         from delivery_handoff import exclude_detached_fluids, present_first_root, present_second_root, returning_elevator
         exclude_detached_fluids(scene)
         if preparing:
+            if spec.get('groove_entry'):
+                from groove_entry import prepare
+                prepare(scene,camera,clocks)
             from field_surfaces import coat_margins
             coat_margins()
         elif first:

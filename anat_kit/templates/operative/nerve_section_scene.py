@@ -64,8 +64,8 @@ def epineurium(mesh,world,material,shader):
     fibres.inputs['Detail'].default_value = 2.1
     link(uv.outputs['Vector'],fibres.inputs['Vector'])
     tint = node('ShaderNodeValToRGB')
-    tint.color_ramp.elements[0].position,tint.color_ramp.elements[0].color = .34,(.31,.132,.073,1)
-    tint.color_ramp.elements[1].position,tint.color_ramp.elements[1].color = .63,(.68,.49,.31,1)
+    tint.color_ramp.elements[0].position,tint.color_ramp.elements[0].color = .34,(.40,.218,.107,1)
+    tint.color_ramp.elements[1].position,tint.color_ramp.elements[1].color = .63,(.57,.374,.208,1)
     link(fibres.outputs['Fac'],tint.inputs[0])
     link(tint.outputs[0],shader.inputs['Base Color'])
     gloss = node('ShaderNodeMapRange')
@@ -74,7 +74,7 @@ def epineurium(mesh,world,material,shader):
     link(fibres.outputs['Fac'],gloss.inputs[0])
     link(gloss.outputs[0],shader.inputs['Roughness'])
     bump = node('ShaderNodeBump')
-    bump.inputs['Strength'].default_value,bump.inputs['Distance'].default_value = .32,.000078
+    bump.inputs['Strength'].default_value,bump.inputs['Distance'].default_value = .19,.000049
     link(fibres.outputs['Fac'],bump.inputs['Height'])
     link(bump.outputs[0],shader.inputs['Normal'])
     shader.inputs['Specular IOR Level'].default_value = .14
@@ -88,8 +88,20 @@ def epineurium(mesh,world,material,shader):
 def native_actors(scene,archive):
     graph = bpy.context.evaluated_depsgraph_get()
     enamel,shader = material('Enamel to cervical cementum',(.51,.46,.32),.32,.19)
-    field_color(enamel,shader,'Distance from cervical margin',
-               [(0,(.33,.22,.116)),(.42,(.45,.334,.20)),(.61,(.54,.48,.352)),(1,(.71,.70,.63))])
+    zone,_ = field_color(enamel,shader,'Distance from cervical margin',
+                         [(0,(.31,.209,.118)),(.42,(.41,.301,.180)),
+                          (.61,(.57,.515,.408)),(1,(.77,.76,.70))])
+    tree = enamel.node_tree
+    # Cementum scatters the broad operatory light. The enamel cap retains the
+    # narrow wet reflection as it curves around the occlusal cusps.
+    for socket,root_value,crown_value in [('Roughness',.61,.225),('Coat Weight',.025,.32),
+                                         ('Coat Roughness',.41,.14),('Specular IOR Level',.27,.49)]:
+        finish = tree.nodes.new('ShaderNodeMapRange')
+        finish.interpolation_type = 'SMOOTHERSTEP'
+        finish.inputs['From Min'].default_value,finish.inputs['From Max'].default_value = .36,.72
+        finish.inputs['To Min'].default_value,finish.inputs['To Max'].default_value = root_value,crown_value
+        tree.links.new(zone.outputs['Fac'],finish.inputs[0])
+        tree.links.new(finish.outputs[0],shader.inputs[socket])
     neural,shader = material('Inferior alveolar nerve',(.57,.39,.19),.67,.035)
     shader.inputs['Subsurface Weight'].default_value = .08
     shader.inputs['Subsurface Scale'].default_value = .00028
@@ -194,15 +206,25 @@ def main():
     world.node_tree.nodes['Background'].inputs[1].default_value = .31
     scene.world = world
     focus = Vector((.030,-.0358,1.5254))
+    # Illuminate the exposed side of the sheath from one direction. In the
+    # narrow canal the counter-light otherwise marks both edges of the nerve.
+    dentition = bpy.data.collections.new('Sectioned bone and dentition')
+    for actor in scene.objects:
+        if actor.type=='MESH' and actor!=nerve:
+            dentition.objects.link(actor)
+    sheath = bpy.data.collections.new('Exposed inferior alveolar nerve')
+    sheath.objects.link(nerve)
     for name,pos,watts,size,color in [
             ('Operatory softbox',(.092,-.117,1.606),.53,.05,(1,.88,.76)),
             ('Lateral fill',(.09,.04,1.55),.19,.06,(.77,.87,1)),
-            ('Distal rim',(-.03,-.029,1.57),.48,.035,(1,.85,.69))]:
+            ('Distal rim',(-.03,-.029,1.57),.48,.035,(1,.85,.69)),
+            ('Oblique illumination of the external sheath',(.058,-.062,1.574),.23,.020,(1.,.92,.82))]:
         lamp = bpy.data.lights.new(name,'AREA')
         lamp.energy,lamp.size,lamp.color = watts,size,color
         light = bpy.data.objects.new(name,lamp)
         scene.collection.objects.link(light)
         light.location = pos
+        light.light_linking.receiver_collection = sheath if name.startswith('Oblique') else dentition
         light.rotation_euler = (focus-light.location).to_track_quat('-Z','Y').to_euler()
     cam = bpy.data.objects.new('Lateral view of the operative tooth',bpy.data.cameras.new('Section lens'))
     scene.collection.objects.link(cam)
