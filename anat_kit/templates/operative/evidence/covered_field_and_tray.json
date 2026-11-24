@@ -1,0 +1,78 @@
+{
+  "source_movie_sha256": "263efe4afc245acd3eb636709a8f05789f6f79c0db65951589487ad1efaaad7d",
+  "flap_reflection": {
+    "output_frame": 265,
+    "native_pose": 17,
+    "roi_xyxy": [
+      295,
+      0,
+      360,
+      130
+    ],
+    "stride_px": 2,
+    "visible_nerve_and_attached_fibre_rays_before": {
+      "6": 164,
+      "12": 424,
+      "17": 479,
+      "21": 191,
+      "27": 0,
+      "39": 0
+    },
+    "visible_nerve_and_attached_fibre_rays_after": {
+      "6": 0,
+      "12": 0,
+      "17": 0,
+      "21": 0,
+      "27": 0,
+      "39": 0
+    },
+    "mean_rgb_on_original_nerve_samples": {
+      "before": [
+        200.3,
+        164.0,
+        133.1
+      ],
+      "after": [
+        87.2,
+        21.5,
+        23.3
+      ]
+    },
+    "source_camera_nerve_samples": 472,
+    "verified_reflection_range": {
+      "covered_canal_structures": [
+        "Longitudinal fibres on canal contents",
+        "Longitudinal fibres on canal contents.001",
+        "Longitudinal fibres on canal contents.002",
+        "Longitudinal fibres on canal contents.003",
+        "Longitudinal fibres on canal contents.004",
+        "Nerve2"
+      ],
+      "native_poses": 45
+    }
+  },
+  "specimen": {
+    "previous_output_frame": 961,
+    "native_pose_at_original_cut": 23,
+    "native_pose_at_revised_cut": 28,
+    "roi_xyxy": [
+      108,
+      470,
+      267,
+      590
+    ],
+    "stride_px": 2,
+    "visible_rays_to_withdrawing_jaw": {
+      "23": 85,
+      "24": 64,
+      "25": 42,
+      "26": 17,
+      "27": 0,
+      "28": 0,
+      "29": 0,
+      "30": 0,
+      "39": 0
+    },
+    "object": "Specimen forceps jaw.001"
+  }
+}

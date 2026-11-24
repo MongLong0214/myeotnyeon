@@ -12,6 +12,13 @@ spec = json.loads(Path(sys.argv[sys.argv.index('--')+1]).read_text())
 scene = bpy.context.scene
 camera = bpy.data.objects[spec['camera']]
 tool = bpy.data.objects['Periosteal elevator']
+# The source nerve remains available to the contact checks. Its cutaway display
+# extends beyond the covered mandible at the edge of the reflection camera.
+submerged = [obj for obj in scene.objects if obj.name == 'Nerve2'
+             or obj.name.startswith('Longitudinal fibres on canal contents')]
+for obj in submerged:
+    for ray in ('camera','diffuse','glossy','transmission','shadow','volume_scatter'):
+        setattr(obj,'visible_'+ray,False)
 source = json.loads(Path(spec['audit']).read_text())['frames']
 poses = []
 for i, row in enumerate(source[spec['start']-1:spec['start']-1+spec['count']]):
@@ -36,3 +43,12 @@ for clock, location, rotation, lens in poses:
     camera.keyframe_insert('rotation_quaternion',frame=clock)
     camera.data.keyframe_insert('lens',frame=clock)
 runpy.run_path(str(Path(__file__).with_name('cortical_margin.py')),run_name='__main__')
+
+if spec['mode']=='audit':
+    if not submerged or any(obj.visible_camera for obj in submerged):
+        raise ValueError('The covered nerve appears outside the reflection field')
+    path = Path(spec['out'])/'geometry.json'
+    audit = json.loads(path.read_text())
+    audit['reflection_field'] = {'covered_canal_structures': [obj.name for obj in submerged],
+                                 'native_poses': len(audit['frames'])}
+    path.write_text(json.dumps(audit,ensure_ascii=False))
