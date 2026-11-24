@@ -129,6 +129,14 @@ def light_rinse(bed, liquid):
     tint = mix.inputs[2].links[0].from_node
     for e, color in zip(tint.color_ramp.elements, ((.082,.011,.012,1),(.255,.07,.054,1),(.48,.226,.167,1))):
         e.color = color
+    if spec.get('clinical_finish'):
+        # A thin residual stain preserves the extracted socket's vascular pigment.
+        mask = mix.inputs[0].links[0].from_socket
+        amount = node('ShaderNodeMath')
+        amount.operation = 'MULTIPLY'
+        amount.inputs[1].default_value = .085
+        link(mask,amount.inputs[0])
+        link(amount.outputs[0],mix.inputs[0])
     grain = tint.inputs[0].links[0].from_node
     grain.inputs['Scale'].default_value = 2300
     bump = node('ShaderNodeBump')
@@ -176,11 +184,14 @@ def light_rinse(bed, liquid):
 
 spec = json.loads(Path(sys.argv[sys.argv.index('--')+1]).read_text())
 films = []
+continuous_lingual = spec.get('clinical_finish') and spec.get('posterior_field') and (spec.get('exposed_socket') or spec['shot']=='irrigate')
 for film in scene.objects:
     if film.name.startswith('FLIP margin •'):
         lingual = int(film.name.split()[-1]) >= 6
         target = objects['Lingual gingiva • wound margin' if lingual else 'Attached buccal flap • deforming wound lip']
-        if spec.get('clinical_finish') and lingual:
+        if continuous_lingual and lingual:
+            target = objects['Alveolar bed, cortical rim and contiguous vestibule']
+        elif spec.get('clinical_finish') and lingual:
             fit_film(film,target,thickness=.055)
         else:
             fit_film(film,target)
@@ -202,6 +213,10 @@ if spec['shot'] == 'irrigate' or spec.get('exposed_socket'):
         if spec.get('clinical_finish'):
             from root_delivery import spread_socket_pool
             spread_socket_pool(objects['FLIP socket • 1'],floor)
+if continuous_lingual:
+    from retromolar_fold import fit_fold,coat_released_margin
+    fit_fold(bed)
+    coat_released_margin(bed,films)
 runpy.run_path(str(Path(__file__).with_name(spec['wound_base'])), run_name='__main__')
 
 if spec['mode'] == 'audit':
