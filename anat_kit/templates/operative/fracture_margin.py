@@ -79,6 +79,12 @@ def dress(scene,*unused):
         mesh.vertices[i].co+=shift
         maximum=max(maximum,shift.length*1000)
     mesh.update()
+    # The registered split bends several six- and seven-sided cut faces out
+    # of plane. Tessellate their final outlines after both cutter booleans.
+    # The same triangles now determine the exposed face and tool contacts.
+    facets=piece.modifiers.new('Nonplanar fracture facets','TRIANGULATE')
+    facets.min_vertices=5
+    facets.ngon_method='BEAUTY'
     piece['fracture_margin_vertices']=len(seam)
     piece['fracture_margin_travel_mm']=maximum
     bpy.app.handlers.frame_change_post.remove(dress)
