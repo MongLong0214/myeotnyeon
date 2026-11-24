@@ -1,0 +1,1828 @@
+{
+  "movie_sha256": "d39e09790d5a294b435fb7ac9b087a529dfab27b41dfd8562a0624e149478c70",
+  "edition": "surgery_ct_canal_context",
+  "previous_edition": "surgery_ct_tissue_fold",
+  "preflight": {
+    "tag": "surgery",
+    "errors": [],
+    "pass_stills": true,
+    "frames": 1025
+  },
+  "assembly_rendered": 462,
+  "assembly_reused": 563,
+  "revised_native_poses": 444,
+  "shots": {
+    "nerve_section": {
+      "poses": 32,
+      "native_geometry_sha256": "a9443e1edee659d4a59691b39e06fac8fc4e88c40e86dd15c77393e5d1e3b5f7",
+      "maximum_reported_penetration_mm": 0,
+      "nerve_section": {
+        "native_nerve_sha256": "4220f19dfd1c8ce764c27b7bfbd477272fb23b68f7f96cf06a422574c392e096",
+        "source_frame": 471,
+        "visible_native_nerve_poses": 32,
+        "section_asset_sha256": "d330bb012149cbbc0aad3f4b8b49eb8456269c9676bc05b90b0de63d8e69782e",
+        "jacobian_range": [
+          0.5711612467621832,
+          1.7419121831192375
+        ],
+        "clinical_source": "DentVoxel v4 case 0008. Label 2 and raw CBCT attenuation, adapted to the operative anatomy.",
+        "max_outline_adjustment_mm": 0.19000000000010833,
+        "illustrated_canal_lining_faces": 3204,
+        "external_sheath_relief_bound_mm": 0.121,
+        "illustrated_sheath_vertices": 23250,
+        "dot_surface_probes_per_pose": 5,
+        "sheath_material": "Illustrated epineurial fibres and superficial vessels follow the registered native centreline."
+      },
+      "caption_clearance_360p": [
+        {
+          "pose": 0,
+          "headline_bottom": 169,
+          "molar_top": 221.82,
+          "apical_region_top": 236.81,
+          "apices": [
+            [
+              268.99,
+              271.41
+            ],
+            [
+              254.82,
+              320.63
+            ]
+          ]
+        },
+        {
+          "pose": 1,
+          "headline_bottom": 170,
+          "molar_top": 221.71,
+          "apical_region_top": 236.73,
+          "apices": [
+            [
+              268.82,
+              271.4
+            ],
+            [
+              254.64,
+              320.65
+            ]
+          ]
+        },
+        {
+          "pose": 2,
+          "headline_bottom": 171,
+          "molar_top": 221.4,
+          "apical_region_top": 236.47,
+          "apices": [
+            [
+              268.64,
+              271.3
+            ],
+            [
+              254.43,
+              320.65
+            ]
+          ]
+        },
+        {
+          "pose": 3,
+          "headline_bottom": 171,
+          "molar_top": 220.92,
+          "apical_region_top": 236.07,
+          "apices": [
+            [
+              268.45,
+              271.13
+            ],
+            [
+              254.19,
+              320.62
+            ]
+          ]
+        },
+        {
+          "pose": 4,
+          "headline_bottom": 171,
+          "molar_top": 220.28,
+          "apical_region_top": 235.53,
+          "apices": [
+            [
+              268.24,
+              270.89
+            ],
+            [
+              253.93,
+              320.58
+            ]
+          ]
+        },
+        {
+          "pose": 5,
+          "headline_bottom": 171,
+          "molar_top": 219.49,
+          "apical_region_top": 234.87,
+          "apices": [
+            [
+              268.02,
+              270.59
+            ],
+            [
+              253.64,
+              320.53
+            ]
+          ]
+        },
+        {
+          "pose": 6,
+          "headline_bottom": 171,
+          "molar_top": 218.57,
+          "apical_region_top": 234.1,
+          "apices": [
+            [
+              267.79,
+              270.23
+            ],
+            [
+              253.32,
+              320.46
+            ]
+          ]
+        },
+        {
+          "pose": 7,
+          "headline_bottom": 171,
+          "molar_top": 217.55,
+          "apical_region_top": 233.24,
+          "apices": [
+            [
+              267.54,
+              269.82
+            ],
+            [
+              252.98,
+              320.37
+            ]
+          ]
+        },
+        {
+          "pose": 8,
+          "headline_bottom": 171,
+          "molar_top": 216.42,
+          "apical_region_top": 232.28,
+          "apices": [
+            [
+              267.27,
+              269.37
+            ],
+            [
+              252.61,
+              320.27
+            ]
+          ]
+        },
+        {
+          "pose": 9,
+          "headline_bottom": 171,
+          "molar_top": 215.22,
+          "apical_region_top": 231.27,
+          "apices": [
+            [
+              266.99,
+              268.87
+            ],
+            [
+              252.23,
+              320.15
+            ]
+          ]
+        },
+        {
+          "pose": 10,
+          "headline_bottom": 171,
+          "molar_top": 213.96,
+          "apical_region_top": 230.2,
+          "apices": [
+            [
+              266.69,
+              268.35
+            ],
+            [
+              251.83,
+              320.03
+            ]
+          ]
+        },
+        {
+          "pose": 11,
+          "headline_bottom": 171,
+          "molar_top": 212.65,
+          "apical_region_top": 229.1,
+          "apices": [
+            [
+              266.39,
+              267.81
+            ],
+            [
+              251.42,
+              319.89
+            ]
+          ]
+        },
+        {
+          "pose": 12,
+          "headline_bottom": 171,
+          "molar_top": 211.34,
+          "apical_region_top": 227.98,
+          "apices": [
+            [
+              266.07,
+              267.26
+            ],
+            [
+              250.99,
+              319.75
+            ]
+          ]
+        },
+        {
+          "pose": 13,
+          "headline_bottom": 171,
+          "molar_top": 210.02,
+          "apical_region_top": 226.85,
+          "apices": [
+            [
+              265.74,
+              266.7
+            ],
+            [
+              250.57,
+              319.6
+            ]
+          ]
+        },
+        {
+          "pose": 14,
+          "headline_bottom": 171,
+          "molar_top": 208.73,
+          "apical_region_top": 225.76,
+          "apices": [
+            [
+              265.42,
+              266.15
+            ],
+            [
+              250.15,
+              319.45
+            ]
+          ]
+        },
+        {
+          "pose": 15,
+          "headline_bottom": 171,
+          "molar_top": 207.5,
+          "apical_region_top": 224.7,
+          "apices": [
+            [
+              265.09,
+              265.62
+            ],
+            [
+              249.73,
+              319.31
+            ]
+          ]
+        },
+        {
+          "pose": 16,
+          "headline_bottom": 171,
+          "molar_top": 206.34,
+          "apical_region_top": 223.72,
+          "apices": [
+            [
+              264.77,
+              265.12
+            ],
+            [
+              249.33,
+              319.16
+            ]
+          ]
+        },
+        {
+          "pose": 17,
+          "headline_bottom": 171,
+          "molar_top": 205.3,
+          "apical_region_top": 222.83,
+          "apices": [
+            [
+              264.45,
+              264.67
+            ],
+            [
+              248.94,
+              319.04
+            ]
+          ]
+        },
+        {
+          "pose": 18,
+          "headline_bottom": 171,
+          "molar_top": 204.39,
+          "apical_region_top": 222.05,
+          "apices": [
+            [
+              264.15,
+              264.28
+            ],
+            [
+              248.58,
+              318.92
+            ]
+          ]
+        },
+        {
+          "pose": 19,
+          "headline_bottom": 171,
+          "molar_top": 203.65,
+          "apical_region_top": 221.42,
+          "apices": [
+            [
+              263.87,
+              263.97
+            ],
+            [
+              248.25,
+              318.83
+            ]
+          ]
+        },
+        {
+          "pose": 20,
+          "headline_bottom": 171,
+          "molar_top": 203.1,
+          "apical_region_top": 220.95,
+          "apices": [
+            [
+              263.61,
+              263.74
+            ],
+            [
+              247.96,
+              318.77
+            ]
+          ]
+        },
+        {
+          "pose": 21,
+          "headline_bottom": 171,
+          "molar_top": 202.79,
+          "apical_region_top": 220.68,
+          "apices": [
+            [
+              263.38,
+              263.62
+            ],
+            [
+              247.72,
+              318.74
+            ]
+          ]
+        },
+        {
+          "pose": 22,
+          "headline_bottom": 171,
+          "molar_top": 202.7,
+          "apical_region_top": 220.62,
+          "apices": [
+            [
+              263.17,
+              263.61
+            ],
+            [
+              247.52,
+              318.75
+            ]
+          ]
+        },
+        {
+          "pose": 23,
+          "headline_bottom": 171,
+          "molar_top": 202.68,
+          "apical_region_top": 220.61,
+          "apices": [
+            [
+              262.97,
+              263.63
+            ],
+            [
+              247.33,
+              318.77
+            ]
+          ]
+        },
+        {
+          "pose": 24,
+          "headline_bottom": 171,
+          "molar_top": 202.66,
+          "apical_region_top": 220.6,
+          "apices": [
+            [
+              262.78,
+              263.66
+            ],
+            [
+              247.14,
+              318.79
+            ]
+          ]
+        },
+        {
+          "pose": 25,
+          "headline_bottom": 171,
+          "molar_top": 202.65,
+          "apical_region_top": 220.59,
+          "apices": [
+            [
+              262.58,
+              263.68
+            ],
+            [
+              246.96,
+              318.8
+            ]
+          ]
+        },
+        {
+          "pose": 26,
+          "headline_bottom": 171,
+          "molar_top": 202.63,
+          "apical_region_top": 220.58,
+          "apices": [
+            [
+              262.39,
+              263.7
+            ],
+            [
+              246.77,
+              318.82
+            ]
+          ]
+        },
+        {
+          "pose": 27,
+          "headline_bottom": 171,
+          "molar_top": 202.61,
+          "apical_region_top": 220.57,
+          "apices": [
+            [
+              262.19,
+              263.73
+            ],
+            [
+              246.58,
+              318.84
+            ]
+          ]
+        },
+        {
+          "pose": 28,
+          "headline_bottom": 171,
+          "molar_top": 202.6,
+          "apical_region_top": 220.56,
+          "apices": [
+            [
+              262.0,
+              263.75
+            ],
+            [
+              246.39,
+              318.86
+            ]
+          ]
+        },
+        {
+          "pose": 29,
+          "headline_bottom": 171,
+          "molar_top": 202.58,
+          "apical_region_top": 220.56,
+          "apices": [
+            [
+              261.8,
+              263.78
+            ],
+            [
+              246.21,
+              318.87
+            ]
+          ]
+        },
+        {
+          "pose": 30,
+          "headline_bottom": 171,
+          "molar_top": 202.56,
+          "apical_region_top": 220.55,
+          "apices": [
+            [
+              261.6,
+              263.8
+            ],
+            [
+              246.02,
+              318.89
+            ]
+          ]
+        },
+        {
+          "pose": 31,
+          "headline_bottom": 171,
+          "molar_top": 202.54,
+          "apical_region_top": 220.53,
+          "apices": [
+            [
+              261.41,
+              263.82
+            ],
+            [
+              245.83,
+              318.9
+            ]
+          ]
+        }
+      ]
+    },
+    "drill": {
+      "poses": 102,
+      "native_geometry_sha256": "ccfb3078f04fb8a84a5a07bcbd33384f14476fd8f18ddbcc1071fbf0b048871e",
+      "maximum_reported_penetration_mm": 0.017146,
+      "drill_reflection": {
+        "native_shape_key": "Buccal reflection, attached at base",
+        "edited_vertices": 1863,
+        "maximum_travel_mm": 0.7732,
+        "inner_face": "Reflected periosteum • fibrous wet surface.001"
+      },
+      "distal_bur_stroke": {
+        "remeasured_archive_frames": [
+          300,
+          301,
+          302,
+          303,
+          304,
+          305,
+          306,
+          307,
+          308,
+          309,
+          310,
+          311,
+          312,
+          313,
+          314,
+          315,
+          316,
+          317,
+          318,
+          319,
+          320,
+          321,
+          322,
+          323,
+          324,
+          325,
+          326,
+          327,
+          328,
+          329,
+          330,
+          331,
+          332,
+          333,
+          334,
+          335,
+          336,
+          337,
+          338,
+          339,
+          340,
+          341,
+          342,
+          343,
+          344,
+          345,
+          346,
+          347,
+          348,
+          349,
+          350,
+          351,
+          352
+        ],
+        "maximum_hard_penetration_mm": 0.017146
+      },
+      "fold_frame_384": {
+        "region_xyxy": [
+          88,
+          475,
+          211,
+          576
+        ],
+        "black_pixels_rgb_below_25": 0
+      },
+      "wet_poses": 85,
+      "maximum_meniscus_endpoint_errors_mm": [
+        0.0001,
+        0.0002
+      ]
+    },
+    "suction": {
+      "poses": 19,
+      "native_geometry_sha256": "6429a5526ffc1ee47579ea17ab3b5d3625b56411d8587511e2d78a82695f5410",
+      "maximum_reported_penetration_mm": 0,
+      "distal_bur_stroke": {
+        "remeasured_archive_frames": [
+          353,
+          354,
+          355,
+          356,
+          357,
+          358,
+          359,
+          360,
+          361,
+          362,
+          363,
+          364,
+          365,
+          366,
+          367,
+          368,
+          369,
+          370,
+          371
+        ],
+        "maximum_hard_penetration_mm": 0.0
+      }
+    },
+    "deliver_first_root": {
+      "poses": 72,
+      "native_geometry_sha256": "556269a08fd15271fa97da8290d9c6f8a9a351a33ca6b6b8eaf43e7fee6e2150",
+      "maximum_reported_penetration_mm": 0.097603,
+      "superior_fracture": {
+        "root": "Superior root segment",
+        "coronal_dentin_faces": 902,
+        "vertices_on_curved_face": 2712,
+        "evaluated_vertices": 12501
+      },
+      "flap_contacts": [],
+      "maximum_shoulder_gap_before_and_after_fit_mm": [
+        0.41402140259742737,
+        0.055053070187568665
+      ],
+      "rolling_purchase_mm": [
+        [
+          22,
+          0.025001
+        ],
+        [
+          23,
+          0.024997
+        ],
+        [
+          24,
+          0.025012
+        ],
+        [
+          25,
+          0.024992
+        ],
+        [
+          26,
+          0.024966
+        ],
+        [
+          27,
+          0.024992
+        ],
+        [
+          28,
+          0.024984
+        ],
+        [
+          29,
+          0.025031
+        ],
+        [
+          30,
+          0.025041
+        ],
+        [
+          31,
+          0.024944
+        ],
+        [
+          32,
+          0.024957
+        ],
+        [
+          33,
+          0.025025
+        ],
+        [
+          34,
+          0.031426
+        ],
+        [
+          35,
+          0.046857
+        ],
+        [
+          36,
+          0.03769
+        ],
+        [
+          37,
+          0.0
+        ],
+        [
+          38,
+          0.0
+        ],
+        [
+          39,
+          0.019857
+        ],
+        [
+          40,
+          0.054943
+        ],
+        [
+          41,
+          0.055051
+        ],
+        [
+          42,
+          0.055
+        ],
+        [
+          43,
+          0.055045
+        ],
+        [
+          44,
+          0.055001
+        ],
+        [
+          45,
+          0.054978
+        ],
+        [
+          46,
+          0.055007
+        ],
+        [
+          47,
+          0.055035
+        ],
+        [
+          48,
+          0.05501
+        ],
+        [
+          49,
+          0.054956
+        ],
+        [
+          50,
+          0.055007
+        ],
+        [
+          51,
+          0.055001
+        ],
+        [
+          52,
+          0.055009
+        ]
+      ],
+      "maximum_delivery_penetration_mm": 0.097603,
+      "socket_floor_contacts": [],
+      "fit_poses": 23
+    },
+    "deliver_root": {
+      "poses": 53,
+      "native_geometry_sha256": "d29efb26a9d6970f74994a5d146951ad0da60bac98e7b6b61717a1276777ad62",
+      "maximum_reported_penetration_mm": 0,
+      "flap_contacts": []
+    },
+    "irrigate": {
+      "poses": 52,
+      "native_geometry_sha256": "139f9906d5d85a4efe57ee1fe639124eccd39f6da4f230e5cffccff0308fbe51",
+      "maximum_reported_penetration_mm": 0,
+      "flap_contacts": [],
+      "saline_surface_elevation_mm": [
+        1527.448,
+        1527.425,
+        1527.407,
+        1527.391,
+        1527.37,
+        1527.357,
+        1527.481,
+        1527.458,
+        1527.429,
+        1527.407,
+        1527.462,
+        1527.465,
+        1527.429,
+        1527.386,
+        1527.344,
+        1527.328,
+        1527.375,
+        1527.309,
+        1527.269,
+        1527.202,
+        1527.142,
+        1527.075,
+        1527.037,
+        1526.977,
+        1526.936,
+        1526.866,
+        1526.822,
+        1526.766,
+        1526.725,
+        1526.677,
+        1526.63,
+        1526.641,
+        1526.608,
+        1526.554,
+        1526.506,
+        1526.478,
+        1526.426,
+        1526.34,
+        1526.245,
+        1526.159,
+        1526.064,
+        1525.972,
+        1525.878,
+        1525.784,
+        1525.693,
+        1525.612,
+        1525.539,
+        1525.475,
+        1525.394,
+        1525.317,
+        1525.241,
+        1525.174
+      ],
+      "liquid_and_bed_visible_samples": [
+        {
+          "liquid": 10,
+          "bed": 16
+        },
+        {
+          "liquid": 9,
+          "bed": 16
+        },
+        {
+          "liquid": 9,
+          "bed": 16
+        },
+        {
+          "liquid": 9,
+          "bed": 16
+        },
+        {
+          "liquid": 9,
+          "bed": 17
+        },
+        {
+          "liquid": 9,
+          "bed": 17
+        },
+        {
+          "liquid": 10,
+          "bed": 15
+        },
+        {
+          "liquid": 9,
+          "bed": 16
+        },
+        {
+          "liquid": 9,
+          "bed": 16
+        },
+        {
+          "liquid": 9,
+          "bed": 16
+        },
+        {
+          "liquid": 8,
+          "bed": 17
+        },
+        {
+          "liquid": 8,
+          "bed": 17
+        },
+        {
+          "liquid": 8,
+          "bed": 17
+        },
+        {
+          "liquid": 8,
+          "bed": 17
+        },
+        {
+          "liquid": 7,
+          "bed": 18
+        },
+        {
+          "liquid": 7,
+          "bed": 18
+        },
+        {
+          "liquid": 7,
+          "bed": 18
+        },
+        {
+          "liquid": 7,
+          "bed": 18
+        },
+        {
+          "liquid": 7,
+          "bed": 16
+        },
+        {
+          "liquid": 6,
+          "bed": 17
+        },
+        {
+          "liquid": 5,
+          "bed": 18
+        },
+        {
+          "liquid": 5,
+          "bed": 18
+        },
+        {
+          "liquid": 4,
+          "bed": 19
+        },
+        {
+          "liquid": 5,
+          "bed": 19
+        },
+        {
+          "liquid": 5,
+          "bed": 19
+        },
+        {
+          "liquid": 5,
+          "bed": 19
+        },
+        {
+          "liquid": 5,
+          "bed": 19
+        },
+        {
+          "liquid": 5,
+          "bed": 19
+        },
+        {
+          "liquid": 4,
+          "bed": 19
+        },
+        {
+          "liquid": 4,
+          "bed": 20
+        },
+        {
+          "liquid": 4,
+          "bed": 20
+        },
+        {
+          "liquid": 4,
+          "bed": 20
+        },
+        {
+          "liquid": 4,
+          "bed": 20
+        },
+        {
+          "liquid": 4,
+          "bed": 20
+        },
+        {
+          "liquid": 4,
+          "bed": 20
+        },
+        {
+          "liquid": 2,
+          "bed": 22
+        },
+        {
+          "liquid": 3,
+          "bed": 22
+        },
+        {
+          "liquid": 2,
+          "bed": 23
+        },
+        {
+          "liquid": 2,
+          "bed": 23
+        },
+        {
+          "liquid": 2,
+          "bed": 22
+        },
+        {
+          "liquid": 2,
+          "bed": 22
+        },
+        {
+          "liquid": 1,
+          "bed": 23
+        },
+        {
+          "liquid": 1,
+          "bed": 21
+        },
+        {
+          "liquid": 1,
+          "bed": 22
+        },
+        {
+          "liquid": 1,
+          "bed": 22
+        },
+        {
+          "liquid": 2,
+          "bed": 22
+        },
+        {
+          "liquid": 2,
+          "bed": 22
+        },
+        {
+          "liquid": 2,
+          "bed": 22
+        },
+        {
+          "liquid": 1,
+          "bed": 23
+        },
+        {
+          "liquid": 1,
+          "bed": 23
+        },
+        {
+          "liquid": 1,
+          "bed": 23
+        },
+        {
+          "liquid": 1,
+          "bed": 23
+        }
+      ]
+    },
+    "locking_stitch": {
+      "poses": 118,
+      "native_geometry_sha256": "9e558cce32a2705ef083b4d3db11571771a7150f9be6ff9b86ca10706db85547",
+      "maximum_reported_penetration_mm": 0,
+      "suture_trim": {
+        "two_joined_ends_poses": 101,
+        "cut_source_frame": 827.4,
+        "post_cut_poses": 17,
+        "max_pre_cut_gap_mm": 0.0,
+        "last_offcut_gap_mm": [
+          12.68844,
+          12.68851
+        ],
+        "blade_surface_gaps_mm": [
+          [
+            0.03717,
+            0.06141
+          ],
+          [
+            0.05589,
+            0.05969
+          ]
+        ]
+      },
+      "silk_lengths_mm": [
+        22.013440680279214,
+        7.452363413335867
+      ],
+      "grip_and_bite_samples": [
+        {
+          "pose": 15,
+          "source_frame": 807.2012273461539,
+          "arms": [
+            {
+              "bite_to_tail_mm": 22.0125,
+              "bite_uv": [
+                0.6502,
+                0.4281
+              ],
+              "cut_gap_mm": 0.0,
+              "grip_uv": [
+                0.65666,
+                0.5375
+              ],
+              "signed_grip_span_mm": 2.0615,
+              "loop_radius_mm": 0.69,
+              "jaw_surface_gap_mm": [
+                0.01796,
+                0.01804
+              ],
+              "opposing_face_gaps_mm": [
+                0.01799,
+                0.01798
+              ]
+            },
+            {
+              "bite_to_tail_mm": 7.4522,
+              "bite_uv": [
+                0.4087,
+                0.5646
+              ],
+              "cut_gap_mm": 0.0,
+              "grip_uv": [
+                0.30877,
+                0.49139
+              ],
+              "signed_grip_span_mm": -0.5788,
+              "loop_radius_mm": 0.69,
+              "jaw_surface_gap_mm": [
+                0.01799,
+                0.01804
+              ],
+              "opposing_face_gaps_mm": [
+                0.018,
+                0.01798
+              ]
+            }
+          ]
+        },
+        {
+          "pose": 16,
+          "source_frame": 807.2672551025641,
+          "arms": [
+            {
+              "bite_to_tail_mm": 22.012,
+              "bite_uv": [
+                0.6502,
+                0.4281
+              ],
+              "cut_gap_mm": 0.0,
+              "grip_uv": [
+                0.61071,
+                0.55619
+              ],
+              "signed_grip_span_mm": 1.5326,
+              "loop_radius_mm": 0.69,
+              "jaw_surface_gap_mm": [
+                0.01798,
+                0.01803
+              ],
+              "opposing_face_gaps_mm": [
+                0.01801,
+                0.01799
+              ]
+            },
+            {
+              "bite_to_tail_mm": 7.452,
+              "bite_uv": [
+                0.4087,
+                0.5646
+              ],
+              "cut_gap_mm": 0.0,
+              "grip_uv": [
+                0.3495,
+                0.49009
+              ],
+              "signed_grip_span_mm": -0.2682,
+              "loop_radius_mm": 0.69,
+              "jaw_surface_gap_mm": [
+                0.01801,
+                0.01802
+              ],
+              "opposing_face_gaps_mm": [
+                0.018,
+                0.01797
+              ]
+            }
+          ]
+        },
+        {
+          "pose": 17,
+          "source_frame": 807.3332828589744,
+          "arms": [
+            {
+              "bite_to_tail_mm": 22.0107,
+              "bite_uv": [
+                0.6502,
+                0.4281
+              ],
+              "cut_gap_mm": 0.0,
+              "grip_uv": [
+                0.56012,
+                0.57322
+              ],
+              "signed_grip_span_mm": 0.9655,
+              "loop_radius_mm": 0.69,
+              "jaw_surface_gap_mm": [
+                0.01798,
+                0.01803
+              ],
+              "opposing_face_gaps_mm": [
+                0.01797,
+                0.01802
+              ]
+            },
+            {
+              "bite_to_tail_mm": 7.4519,
+              "bite_uv": [
+                0.4087,
+                0.5646
+              ],
+              "cut_gap_mm": 0.0,
+              "grip_uv": [
+                0.38292,
+                0.48826
+              ],
+              "signed_grip_span_mm": -0.0107,
+              "loop_radius_mm": 0.69,
+              "jaw_surface_gap_mm": [
+                0.01803,
+                0.01802
+              ],
+              "opposing_face_gaps_mm": [
+                0.01804,
+                0.01799
+              ]
+            }
+          ]
+        },
+        {
+          "pose": 18,
+          "source_frame": 807.3993106153847,
+          "arms": [
+            {
+              "bite_to_tail_mm": 22.0103,
+              "bite_uv": [
+                0.6502,
+                0.4281
+              ],
+              "cut_gap_mm": 0.0,
+              "grip_uv": [
+                0.50851,
+                0.58829
+              ],
+              "signed_grip_span_mm": 0.3723,
+              "loop_radius_mm": 0.69,
+              "jaw_surface_gap_mm": [
+                0.01802,
+                0.01801
+              ],
+              "opposing_face_gaps_mm": [
+                0.01799,
+                0.01802
+              ]
+            },
+            {
+              "bite_to_tail_mm": 7.4518,
+              "bite_uv": [
+                0.4087,
+                0.5646
+              ],
+              "cut_gap_mm": 0.0,
+              "grip_uv": [
+                0.41027,
+                0.48536
+              ],
+              "signed_grip_span_mm": 0.2306,
+              "loop_radius_mm": 0.69,
+              "jaw_surface_gap_mm": [
+                0.01798,
+                0.01802
+              ],
+              "opposing_face_gaps_mm": [
+                0.01802,
+                0.01797
+              ]
+            }
+          ]
+        },
+        {
+          "pose": 19,
+          "source_frame": 807.4653383717949,
+          "arms": [
+            {
+              "bite_to_tail_mm": 22.0097,
+              "bite_uv": [
+                0.6502,
+                0.4281
+              ],
+              "cut_gap_mm": 0.0,
+              "grip_uv": [
+                0.4601,
+                0.60186
+              ],
+              "signed_grip_span_mm": -0.2324,
+              "loop_radius_mm": 0.69,
+              "jaw_surface_gap_mm": [
+                0.01799,
+                0.01801
+              ],
+              "opposing_face_gaps_mm": [
+                0.01799,
+                0.01802
+              ]
+            },
+            {
+              "bite_to_tail_mm": 7.4516,
+              "bite_uv": [
+                0.4087,
+                0.5646
+              ],
+              "cut_gap_mm": 0.0,
+              "grip_uv": [
+                0.43172,
+                0.48258
+              ],
+              "signed_grip_span_mm": 0.451,
+              "loop_radius_mm": 0.69,
+              "jaw_surface_gap_mm": [
+                0.01801,
+                0.01802
+              ],
+              "opposing_face_gaps_mm": [
+                0.01797,
+                0.01801
+              ]
+            }
+          ]
+        },
+        {
+          "pose": 20,
+          "source_frame": 807.5313661282051,
+          "arms": [
+            {
+              "bite_to_tail_mm": 22.0095,
+              "bite_uv": [
+                0.6502,
+                0.4281
+              ],
+              "cut_gap_mm": 0.0,
+              "grip_uv": [
+                0.41834,
+                0.61476
+              ],
+              "signed_grip_span_mm": -0.8317,
+              "loop_radius_mm": 0.69,
+              "jaw_surface_gap_mm": [
+                0.01799,
+                0.01797
+              ],
+              "opposing_face_gaps_mm": [
+                0.01797,
+                0.01806
+              ]
+            },
+            {
+              "bite_to_tail_mm": 7.4515,
+              "bite_uv": [
+                0.4087,
+                0.5646
+              ],
+              "cut_gap_mm": 0.0,
+              "grip_uv": [
+                0.44892,
+                0.48116
+              ],
+              "signed_grip_span_mm": 0.6474,
+              "loop_radius_mm": 0.69,
+              "jaw_surface_gap_mm": [
+                0.01798,
+                0.01802
+              ],
+              "opposing_face_gaps_mm": [
+                0.018,
+                0.01801
+              ]
+            }
+          ]
+        },
+        {
+          "pose": 21,
+          "source_frame": 807.5973938846154,
+          "arms": [
+            {
+              "bite_to_tail_mm": 22.0099,
+              "bite_uv": [
+                0.6502,
+                0.4281
+              ],
+              "cut_gap_mm": 0.0,
+              "grip_uv": [
+                0.38487,
+                0.62774
+              ],
+              "signed_grip_span_mm": -1.4083,
+              "loop_radius_mm": 0.689,
+              "jaw_surface_gap_mm": [
+                0.01795,
+                0.018
+              ],
+              "opposing_face_gaps_mm": [
+                0.01799,
+                0.01802
+              ]
+            },
+            {
+              "bite_to_tail_mm": 7.4518,
+              "bite_uv": [
+                0.4087,
+                0.5646
+              ],
+              "cut_gap_mm": 0.0,
+              "grip_uv": [
+                0.46156,
+                0.48359
+              ],
+              "signed_grip_span_mm": 0.7855,
+              "loop_radius_mm": 0.689,
+              "jaw_surface_gap_mm": [
+                0.01804,
+                0.01798
+              ],
+              "opposing_face_gaps_mm": [
+                0.018,
+                0.01801
+              ]
+            }
+          ]
+        },
+        {
+          "pose": 22,
+          "source_frame": 807.6634216410257,
+          "arms": [
+            {
+              "bite_to_tail_mm": 22.0106,
+              "bite_uv": [
+                0.6501,
+                0.4281
+              ],
+              "cut_gap_mm": 0.0,
+              "grip_uv": [
+                0.35936,
+                0.64189
+              ],
+              "signed_grip_span_mm": -1.9597,
+              "loop_radius_mm": 0.6745,
+              "jaw_surface_gap_mm": [
+                0.01801,
+                0.01797
+              ],
+              "opposing_face_gaps_mm": [
+                0.01797,
+                0.01799
+              ]
+            },
+            {
+              "bite_to_tail_mm": 7.4518,
+              "bite_uv": [
+                0.4088,
+                0.5646
+              ],
+              "cut_gap_mm": 0.0,
+              "grip_uv": [
+                0.47882,
+                0.48676
+              ],
+              "signed_grip_span_mm": 0.9542,
+              "loop_radius_mm": 0.6745,
+              "jaw_surface_gap_mm": [
+                0.018,
+                0.01797
+              ],
+              "opposing_face_gaps_mm": [
+                0.018,
+                0.01799
+              ]
+            }
+          ]
+        },
+        {
+          "pose": 23,
+          "source_frame": 807.7294493974359,
+          "arms": [
+            {
+              "bite_to_tail_mm": 22.0111,
+              "bite_uv": [
+                0.6501,
+                0.4281
+              ],
+              "cut_gap_mm": 0.0,
+              "grip_uv": [
+                0.34014,
+                0.65667
+              ],
+              "signed_grip_span_mm": -2.4658,
+              "loop_radius_mm": 0.645,
+              "jaw_surface_gap_mm": [
+                0.01803,
+                0.01803
+              ],
+              "opposing_face_gaps_mm": [
+                0.01802,
+                0.01803
+              ]
+            },
+            {
+              "bite_to_tail_mm": 7.4521,
+              "bite_uv": [
+                0.4088,
+                0.5646
+              ],
+              "cut_gap_mm": 0.0,
+              "grip_uv": [
+                0.50464,
+                0.48796
+              ],
+              "signed_grip_span_mm": 1.188,
+              "loop_radius_mm": 0.645,
+              "jaw_surface_gap_mm": [
+                0.01791,
+                0.01802
+              ],
+              "opposing_face_gaps_mm": [
+                0.018,
+                0.01792
+              ]
+            }
+          ]
+        },
+        {
+          "pose": 24,
+          "source_frame": 807.7954771538462,
+          "arms": [
+            {
+              "bite_to_tail_mm": 22.0118,
+              "bite_uv": [
+                0.6501,
+                0.4281
+              ],
+              "cut_gap_mm": 0.0,
+              "grip_uv": [
+                0.32538,
+                0.6706
+              ],
+              "signed_grip_span_mm": -2.8991,
+              "loop_radius_mm": 0.6034,
+              "jaw_surface_gap_mm": [
+                0.01799,
+                0.01802
+              ],
+              "opposing_face_gaps_mm": [
+                0.01801,
+                0.01793
+              ]
+            },
+            {
+              "bite_to_tail_mm": 7.4523,
+              "bite_uv": [
+                0.4088,
+                0.5646
+              ],
+              "cut_gap_mm": 0.0,
+              "grip_uv": [
+                0.53822,
+                0.48555
+              ],
+              "signed_grip_span_mm": 1.4872,
+              "loop_radius_mm": 0.6034,
+              "jaw_surface_gap_mm": [
+                0.01801,
+                0.01799
+              ],
+              "opposing_face_gaps_mm": [
+                0.01804,
+                0.01796
+              ]
+            }
+          ]
+        },
+        {
+          "pose": 25,
+          "source_frame": 807.8615049102565,
+          "arms": [
+            {
+              "bite_to_tail_mm": 22.0121,
+              "bite_uv": [
+                0.6501,
+                0.4281
+              ],
+              "cut_gap_mm": 0.0,
+              "grip_uv": [
+                0.31407,
+                0.68208
+              ],
+              "signed_grip_span_mm": -3.234,
+              "loop_radius_mm": 0.5524,
+              "jaw_surface_gap_mm": [
+                0.018,
+                0.01796
+              ],
+              "opposing_face_gaps_mm": [
+                0.01799,
+                0.01805
+              ]
+            },
+            {
+              "bite_to_tail_mm": 7.4523,
+              "bite_uv": [
+                0.4088,
+                0.5646
+              ],
+              "cut_gap_mm": 0.0,
+              "grip_uv": [
+                0.57591,
+                0.47941
+              ],
+              "signed_grip_span_mm": 1.8307,
+              "loop_radius_mm": 0.5524,
+              "jaw_surface_gap_mm": [
+                0.018,
+                0.01799
+              ],
+              "opposing_face_gaps_mm": [
+                0.01803,
+                0.01796
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "specimen": {
+      "poses": 68,
+      "native_geometry_sha256": "bd3b2aa5f40cc52566ab81f0d3c7d68cba51cd60cfdab0b4a0c56797a76e8262",
+      "maximum_reported_penetration_mm": 0,
+      "superior_fracture": {
+        "root": "Retrieved superior root segment",
+        "coronal_dentin_faces": 721,
+        "vertices_on_curved_face": 1852,
+        "evaluated_vertices": 11692
+      },
+      "gauze_support": {
+        "23": {
+          "Retrieved crown": {
+            "minimum_yarn_gap_mm": -0.16248,
+            "ray_hits": 1444
+          },
+          "Retrieved superior root segment": {
+            "minimum_yarn_gap_mm": 0.01216,
+            "ray_hits": 1992
+          },
+          "Retrieved inferior root segment": {
+            "minimum_yarn_gap_mm": 0.01192,
+            "ray_hits": 836
+          }
+        },
+        "39": {
+          "Retrieved crown": {
+            "minimum_yarn_gap_mm": -0.16248,
+            "ray_hits": 1444
+          },
+          "Retrieved superior root segment": {
+            "minimum_yarn_gap_mm": 0.01216,
+            "ray_hits": 1992
+          },
+          "Retrieved inferior root segment": {
+            "minimum_yarn_gap_mm": 0.01192,
+            "ray_hits": 836
+          }
+        },
+        "54": {
+          "Retrieved crown": {
+            "minimum_yarn_gap_mm": -0.16248,
+            "ray_hits": 1444
+          },
+          "Retrieved superior root segment": {
+            "minimum_yarn_gap_mm": 0.01216,
+            "ray_hits": 1992
+          },
+          "Retrieved inferior root segment": {
+            "minimum_yarn_gap_mm": 0.01192,
+            "ray_hits": 836
+          }
+        },
+        "64": {
+          "Retrieved crown": {
+            "minimum_yarn_gap_mm": -0.16248,
+            "ray_hits": 1444
+          },
+          "Retrieved superior root segment": {
+            "minimum_yarn_gap_mm": 0.01216,
+            "ray_hits": 1992
+          },
+          "Retrieved inferior root segment": {
+            "minimum_yarn_gap_mm": 0.01192,
+            "ray_hits": 836
+          }
+        }
+      }
+    }
+  },
+  "encoded_comparison": [
+    {
+      "frame": 128,
+      "region_xyxy": [
+        50,
+        238,
+        360,
+        477
+      ],
+      "fraction_rgb_delta_above_25": 0.8906
+    },
+    {
+      "frame": 133,
+      "region_xyxy": [
+        72,
+        83,
+        322,
+        228
+      ],
+      "fraction_rgb_delta_above_25": 0.6315
+    },
+    {
+      "frame": 384,
+      "region_xyxy": [
+        22,
+        240,
+        260,
+        605
+      ],
+      "fraction_rgb_delta_above_25": 0.2467
+    },
+    {
+      "frame": 633,
+      "region_xyxy": [
+        108,
+        215,
+        248,
+        308
+      ],
+      "fraction_rgb_delta_above_25": 0.2545
+    },
+    {
+      "frame": 758,
+      "region_xyxy": [
+        95,
+        265,
+        305,
+        408
+      ],
+      "fraction_rgb_delta_above_25": 0.0759
+    },
+    {
+      "frame": 862,
+      "region_xyxy": [
+        80,
+        180,
+        292,
+        407
+      ],
+      "fraction_rgb_delta_above_25": 0.0785
+    }
+  ],
+  "late_rinse_camera_samples": {
+    "frame": 758,
+    "region_xyxy": [
+      100,
+      325,
+      154,
+      380
+    ],
+    "sampling": "Native first-visible surface on a fixed two-pixel grid.",
+    "previous": {
+      "Alveolar bed, cortical rim and contiguous vestibule": 294,
+      "FLIP socket • 1": 460,
+      "Lower second molar tooth.l": 2
+    },
+    "revised": {
+      "Alveolar bed, cortical rim and contiguous vestibule": 754,
+      "Lower second molar tooth.l": 2
+    }
+  },
+  "recorded_cues": 16,
+  "aac_sha256": "2851d89cfac4d1a489ebdadd3014d444f433e50145312cabbe3426f8861c3631",
+  "unchanged_aac": true,
+  "audio": {
+    "lufs": -14.38,
+    "true_peak_dbtp": -1.93,
+    "audio_seam": 0.00012650022108573467,
+    "continuous": true,
+    "seam_ok": true,
+    "peak_ok": true,
+    "narration": false
+  }
+}
