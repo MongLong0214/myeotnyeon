@@ -69,13 +69,20 @@ def seat_and_frame(spec):
         matrix = camera.matrix_world.copy()
         q = matrix.to_quaternion()
         turn = Quaternion(q@Vector((0,1,0)),math.radians(27))@Quaternion(q@Vector((1,0,0)),math.radians(27))
-        poses.append((clock,pivot+turn@(matrix.translation-pivot),turn@q,.9016*camera.data.lens))
+        poses.append((clock,pivot+turn@(matrix.translation-pivot),turn@q,.9016*camera.data.lens,
+                      .90*camera.data.dof.focus_distance))
     camera.rotation_mode = 'QUATERNION'
-    for clock,position,rotation,lens in poses:
+    for clock,position,rotation,lens,focus_distance in poses:
         camera.location,camera.rotation_quaternion,camera.data.lens = position,rotation,lens
         camera.keyframe_insert('location',frame=clock)
         camera.keyframe_insert('rotation_quaternion',frame=clock)
         camera.data.keyframe_insert('lens',frame=clock)
+        # The right-hand fragment is closest (24.7–36.2 mm at pose 49).
+        # Bring the focal plane forward and include the crown and both roots.
+        camera.data.dof.focus_distance=focus_distance
+        camera.data.dof.aperture_fstop=140.
+        camera.data.keyframe_insert('dof.focus_distance',frame=clock)
+        camera.data.keyframe_insert('dof.aperture_fstop',frame=clock)
     scene.frame_set(original_clock[0],subframe=original_clock[1])
 
 
@@ -121,7 +128,7 @@ def lay_roots():
     # apex are both visible. The placements are fitted to the two cotton plies.
     fits = (
         ('superior',(-9.4806999,-5.8736540,10.9150987),(.3433384001,-.8021485209,.4231626093,.2441514730)),
-        ('inferior',(8.9025889,-7.0110122,-3.7109831),(.6539927721,-.5586633682,.3613683879,-.3600022197)),
+        ('inferior',(3.129619837, -5.765766144, -1.064859986),(0.3116577864, -0.5453925729, 0.6935239434, -0.3527618647)),
     )
     for name,translation,rotation in fits:
         guide = bpy.data.objects.new('Supported lateral root profile '+name,None)
