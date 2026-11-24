@@ -1,6 +1,34 @@
 """Trace the second instrument throw with opposed hand positions and inextensible silk."""
 import math
+
+import numpy as np
+from mathutils import Vector
 from first_throw import ease,sample,smooth,distances,UP
+
+
+
+def relax_span(points, centre, weight, rooted):
+    """Round the slack silk on its arclength while holding its two ends."""
+    if weight<=0:
+        return points
+    co=np.asarray(points)
+    arc=np.asarray(distances(points))
+    if arc[-1]<.0002:
+        return points
+    # Friction supports the crossings and the two grip points. Away from
+    # them, adjacent pieces of the same silk share a smoothly turning tangent.
+    width=np.full(len(arc),.00064)
+    if rooted:
+        radius=np.linalg.norm(co-np.asarray(centre),axis=1)
+        width*=.32+.68*np.clip((radius-.00033)/.00090,0,1)
+    width=np.minimum(width,.72*np.minimum(arc,arc[-1]-arc))
+    offsets=np.linspace(-2.4,2.4,15)
+    gaussian=np.exp(-.5*offsets**2)
+    samples=arc[:,None]+offsets*width[:,None]
+    filtered=np.column_stack([np.average(np.interp(samples,arc,axis),weights=gaussian,axis=1) for axis in co.T])
+    out=[Vector(v) for v in co+weight*(filtered-co)]
+    out[0],out[-1]=points[0],points[-1]
+    return out
 
 
 def reverse_throw(origin,normal,centre,across,forward,sign,u,clip,offcut,arm_length):
