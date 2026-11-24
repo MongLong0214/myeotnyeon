@@ -257,7 +257,7 @@ def chunk_key(start,end,caption,stage,settings):
     return hashlib.sha256(json.dumps(values,sort_keys=True).encode()).hexdigest()
 
 
-def seam_master(audio):
+def seam_master(audio, shoulder=512):
     """Retain the music across the wrap while removing the codec's edge step."""
     pcm,rate=sf.read(audio,dtype='float32',always_2d=True)
     if rate!=RATE:
@@ -268,9 +268,8 @@ def seam_master(audio):
     taper=(.5+.5*np.cos(np.linspace(0,np.pi,span)))[:,None]
     pcm[:span]-=pcm[0].copy()*taper
     pcm[-span:]-=pcm[-1].copy()*taper[::-1]
-    # Smooth half an AAC-LC frame on either side of the crossing. At 48 kHz
-    # the shorter 6 ms taper left a decoded step on the 1,025-frame edit.
-    shoulder=512
+    # Smooth each encoded edge while retaining both the bed and the decay
+    # outside the shoulder. The returning fracture uses 13.3 ms at 48 kHz.
     rise=(.5-.5*np.cos(np.linspace(0,np.pi,shoulder)))[:,None]
     pcm[:shoulder]*=rise
     pcm[-shoulder:]*=rise[::-1]
@@ -326,7 +325,7 @@ def assemble(folder,tag,plan,shots,settings,audio):
     frames=sum(r['frames'] for r in receipt)
     tone='loudnorm=I=-14:TP=-1.8:LRA=9'
     if settings.get('_audio',{}).get('phase_lock'):
-        audio,tone=seam_master(audio)
+        audio,tone=seam_master(audio,settings['_audio'].get('loop_shoulder_samples',512))
     audio_filter=f'{tone},aresample={RATE},atrim=end_sample={frames*(RATE//FPS)},asetpts=N/SR/TB'
     subprocess.run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i',concat,'-i',audio,
                     '-map','0:v','-map','1:a','-c:v','copy','-af',audio_filter,
