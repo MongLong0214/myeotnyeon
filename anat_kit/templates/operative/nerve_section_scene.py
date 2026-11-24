@@ -232,14 +232,30 @@ def epineurium(mesh,world,material,shader):
     veil.inputs[2].default_value=(.245,.138,.084,1)
     link(adherent.outputs['Fac'],veil.inputs[0])
     link(branch.outputs[0],veil.inputs[1])
-    link(veil.outputs[0],shader.inputs['Base Color'])
+    # Several curved fascicles share one sheath. Their dividing sulci change
+    # both the surface normal and the pigment where the bundles separate.
+    sulci=np.zeros_like(y)
+    for level,phase in ((-.76,.4),(-.08,2.6),(.61,-.8),(1.63,1.4),(-1.83,-1.1)):
+        course=level+.23*np.sin(.44*y+phase)+.12*np.sin(.79*y-phase)
+        distance=np.arctan2(np.sin(theta-course),np.cos(theta-course))
+        width=.18+.075*(.5+.5*np.cos(.48*y+phase))
+        depth=.32+.68*(.5+.5*np.sin(.56*y+2*phase))
+        sulci=np.maximum(sulci,depth*np.exp(-(distance/width)**2))
+    new_field(mesh,'Visible fascicular sulci',sulci)
+    groove=node('ShaderNodeAttribute')
+    groove.attribute_name='Visible fascicular sulci'
+    septum=node('ShaderNodeMixRGB')
+    link(groove.outputs['Fac'],septum.inputs[0])
+    link(veil.outputs[0],septum.inputs[1])
+    septum.inputs[2].default_value=(.20,.093,.057,1)
+    link(septum.outputs[0],shader.inputs['Base Color'])
     link(relief,shader.inputs['Normal'])
     shader.inputs['Specular IOR Level'].default_value = .07
     shader.inputs['Coat Weight'].default_value = .004
     # Local flattening exposes alternating shoulders of the sheath. All
     # displacements are inward so the original pathway stays inside the canal.
     upper=.5+.5*np.cos(2*theta+.24*y)
-    radius=.018+.112*upper*(.5+.5*np.sin(.65*y+1.))+.15*weight
+    radius=.012+.044*upper*(.5+.5*np.sin(.65*y+1.))+.040*weight+.151*sulci
     return -(relative/scale[:,None])*radius[:,None]
 
 
@@ -320,7 +336,20 @@ def native_actors(scene,archive):
         world = 1000*(data.reshape(-1,3)@mx[:3,:3].T+mx[:3,3])
         m.materials.clear()
         if name=='Nerve2':
+            # Refine the actual registered triangles in place. Keep the
+            # unrefined source vertices for the independent provenance check.
+            import bmesh
+            vertices=world.copy()
+            topology=bmesh.new()
+            topology.from_mesh(m)
+            bmesh.ops.subdivide_edges(topology,edges=list(topology.edges),cuts=3,use_grid_fill=True)
+            topology.to_mesh(m)
+            topology.free()
+            data=np.empty(3*len(m.vertices),dtype='f4')
+            m.vertices.foreach_get('co',data)
+            world=1000*(data.reshape(-1,3)@mx[:3,:3].T+mx[:3,3])
             change=epineurium(m,world,neural,shader)
+            ob['maximum_sheath_relief_mm']=float(np.max(np.linalg.norm(change,axis=1)))
             ob.shape_key_add(name='Native registered nerve')
             sheath=ob.shape_key_add(name='External sheath contour',from_mix=False)
             delta=np.zeros_like(world)
@@ -329,7 +358,7 @@ def native_actors(scene,archive):
             sheath.data.foreach_set('co',np.ascontiguousarray(data.reshape(-1,3)+local_offset,dtype='f4').ravel())
             sheath.value=1.
             m.materials.append(neural)
-            nerve,vertices = ob,world
+            nerve = ob
         else:
             if name=='ThirdMolar':
                 x,y,z=world.T
@@ -556,7 +585,8 @@ def main():
                        clinical_source='DentVoxel v4 case 0008. Label 2 and raw CBCT attenuation, adapted to the operative anatomy.',
                        max_outline_adjustment_mm=float(section['max_outline_adjustment_mm']),
                        illustrated_canal_lining_faces=len(lining.data.polygons),
-                       external_sheath_relief_bound_mm=.25,dot_surface_probes_per_pose=5,
+                       external_sheath_relief_bound_mm=math.ceil(1000*nerve['maximum_sheath_relief_mm'])/1000,
+                       illustrated_sheath_vertices=len(nerve.data.vertices),dot_surface_probes_per_pose=5,
                        sheath_material='Illustrated epineurial fibres and superficial vessels follow the registered native centreline.')
         (output/'geometry.json').write_text(json.dumps(dict(frames=rows,excluded=EXCLUDED,nerve_section=receipt),ensure_ascii=False))
 

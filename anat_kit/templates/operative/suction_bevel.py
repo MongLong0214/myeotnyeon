@@ -146,6 +146,140 @@ def drain_to_inlet(liquid,flap,rig,clocks):
         shader.inputs[name].default_value = value
     liquid.data.materials.clear()
     liquid.data.materials.append(material)
+    pool_on_mucosa(flap,rig,clocks)
+
+
+def pool_on_mucosa(flap,rig,clocks):
+    # These positions follow the actual wet strip on the reflected mucosa in
+    # the source scene, sampled in world millimetres at the aspiration pose.
+    trace=[(37.0,-44.2,1536.8),(37.8,-42.1,1535.2),(38.2,-41.2,1534.5),
+           (38.9,-39.6,1533.5),(39.8,-38.0,1533.7),(40.1,-36.0,1534.0),
+           (40.4,-34.0,1534.1),(40.5,-32.0,1534.6),(40.4,-29.5,1534.8)]
+    mesh=bpy.data.meshes.new('Measured path of blood on the inner flap')
+    mesh.from_pydata([Vector(p)*.001 for p in trace],[(i,i+1) for i in range(len(trace)-1)],[])
+    mesh.update()
+    path=bpy.data.objects.new(mesh.name,mesh)
+    bpy.context.scene.collection.objects.link(path)
+    group=bpy.data.node_groups.new('Wet footprint on the reflected tissue','GeometryNodeTree')
+    for io in ('INPUT','OUTPUT'):
+        group.interface.new_socket(name='Geometry',in_out=io,socket_type='NodeSocketGeometry')
+    node,link=group.nodes.new,group.links.new
+    obj=node('GeometryNodeObjectInfo')
+    obj.transform_space='RELATIVE'
+    obj.inputs['Object'].default_value=path
+    nearest=node('GeometryNodeProximity')
+    nearest.target_element='EDGES'
+    link(obj.outputs['Geometry'],nearest.inputs['Geometry'])
+    store=node('GeometryNodeStoreNamedAttribute')
+    store.domain,store.data_type='POINT','FLOAT'
+    store.inputs['Name'].default_value='Distance from inner wet margin'
+    link(nearest.outputs['Distance'],store.inputs['Value'])
+    link(node('NodeGroupInput').outputs[0],store.inputs['Geometry'])
+    link(store.outputs[0],node('NodeGroupOutput').inputs[0])
+    flap.modifiers.new('Register the surface pool to mucosa','NODES').node_group=group
+
+    # Only the inner wet footprint carries the moving pool. Its irregular
+    # margin exposes the collagen surface progressively from the free end.
+    tree=flap.data.materials[0].node_tree
+    node,link=tree.nodes.new,tree.links.new
+    output=next(n for n in tree.nodes if n.type=='OUTPUT_MATERIAL').inputs['Surface']
+    substrate=output.links[0].from_socket
+    original=next(n for n in tree.nodes if n.type=='BSDF_PRINCIPLED')
+    def calc(op,a,b):
+        v=node('ShaderNodeMath')
+        v.operation=op
+        for socket,value in zip(v.inputs,(a,b)):
+            if isinstance(value,(int,float)):
+                socket.default_value=value
+            else:
+                link(value,socket)
+        return v.outputs[0]
+    def ramp(value,lo,hi,reverse=False):
+        v=node('ShaderNodeMapRange')
+        v.interpolation_type='SMOOTHERSTEP'
+        v.inputs['From Min'].default_value,v.inputs['From Max'].default_value=lo,hi
+        if reverse:
+            v.inputs['To Min'].default_value,v.inputs['To Max'].default_value=1.,0.
+        link(value,v.inputs[0])
+        return v.outputs[0]
+    pos=node('ShaderNodeNewGeometry').outputs['Position']
+    noise=node('ShaderNodeTexNoise')
+    noise.inputs['Scale'].default_value,noise.inputs['Detail'].default_value=1280.,2.8
+    link(pos,noise.inputs[0])
+    field=node('ShaderNodeAttribute')
+    field.attribute_name=store.inputs['Name'].default_value
+    distance=calc('MULTIPLY',field.outputs['Fac'],1000*flap.matrix_world.to_scale().x)
+    distance=calc('ADD',distance,calc('MULTIPLY',noise.outputs['Fac'],.42))
+    footprint=ramp(distance,1.13,1.98,True)
+    coords=node('ShaderNodeSeparateXYZ')
+    link(pos,coords.inputs[0])
+    front=node('ShaderNodeValue')
+    front.label='Remaining wet length on each side of the inlet (mm)'
+    inlet_y=1000*rig.matrix_world.translation.y
+    for i,clock in enumerate(clocks):
+        u=min(1.,i/(len(clocks)-4))
+        radius=abs(trace[-1][1]-inlet_y)+.35
+        front.outputs[0].default_value=radius+(.52-radius)*u*u*(3-2*u)
+        front.outputs[0].keyframe_insert('default_value',frame=clock)
+    longitudinal=calc('SUBTRACT',calc('MULTIPLY',coords.outputs['Y'],1000),inlet_y)
+    along=calc('SUBTRACT',front.outputs[0],calc('ABSOLUTE',longitudinal,0))
+    rim_distance=calc('MULTIPLY',calc('MULTIPLY',distance,distance),1.16)
+    edge=calc('SUBTRACT',calc('ADD',along,calc('MULTIPLY',noise.outputs['Fac'],.64)),rim_distance)
+    width=ramp(edge,-.28,1.4)
+    pool=ramp(calc('SUBTRACT',distance,calc('MULTIPLY',width,.69)),.37,1.03,True)
+    pool=calc('MULTIPLY',pool,ramp(edge,-.23,.22))
+    tissue=node('ShaderNodeBsdfPrincipled')
+    collagen=node('ShaderNodeValToRGB')
+    collagen.color_ramp.elements[0].color=(.38,.12,.111,1)
+    collagen.color_ramp.elements[1].color=(.75,.35,.29,1)
+    link(noise.outputs['Fac'],collagen.inputs[0])
+    colour=collagen.outputs[0]
+    if original.inputs['Base Color'].links:
+        fibres=node('ShaderNodeMixRGB')
+        fibres.inputs[0].default_value=.57
+        link(original.inputs['Base Color'].links[0].from_socket,fibres.inputs[1])
+        link(colour,fibres.inputs[2])
+        colour=fibres.outputs[0]
+    link(colour,tissue.inputs['Base Color'])
+    tissue.inputs['Roughness'].default_value=.42
+    tissue.inputs['Subsurface Weight'].default_value=.13
+    tissue.inputs['Subsurface Scale'].default_value=.00044
+    if original.inputs['Normal'].links:
+        link(original.inputs['Normal'].links[0].from_socket,tissue.inputs['Normal'])
+    blood=node('ShaderNodeBsdfPrincipled')
+    tint=node('ShaderNodeMixRGB')
+    absorption=calc('MULTIPLY',pool,calc('ADD',.40,calc('MULTIPLY',noise.outputs['Fac'],.56)))
+    link(absorption,tint.inputs[0])
+    link(colour,tint.inputs[1])
+    tint.inputs[2].default_value=(.24,.012,.023,1)
+    link(tint.outputs[0],blood.inputs['Base Color'])
+    blood.inputs['IOR'].default_value=1.34
+    blood.inputs['Roughness'].default_value=.155
+    blood.inputs['Coat Weight'].default_value=.36
+    # A shallow meniscus is visible at the pigment boundary in grazing light.
+    rim=node('ShaderNodeBump')
+    rim.inputs['Distance'].default_value=.00012
+    rim.inputs['Strength'].default_value=.55
+    ripple=node('ShaderNodeTexNoise')
+    ripple.noise_dimensions='4D'
+    ripple.inputs['Scale'].default_value,ripple.inputs['Detail'].default_value=2100.,2.
+    link(pos,ripple.inputs[0])
+    for i,clock in enumerate(clocks):
+        ripple.inputs['W'].default_value=.055*i
+        ripple.inputs['W'].keyframe_insert('default_value',frame=clock)
+    link(calc('MULTIPLY',pool,calc('ADD',.64,calc('MULTIPLY',ripple.outputs['Fac'],.45))),rim.inputs['Height'])
+    if original.inputs['Normal'].links:
+        link(original.inputs['Normal'].links[0].from_socket,rim.inputs['Normal'])
+    link(rim.outputs[0],blood.inputs['Normal'])
+    layers=node('ShaderNodeMixShader')
+    link(pool,layers.inputs[0])
+    link(tissue.outputs[0],layers.inputs[1])
+    link(blood.outputs[0],layers.inputs[2])
+    mix=node('ShaderNodeMixShader')
+    link(footprint,mix.inputs[0])
+    link(substrate,mix.inputs[1])
+    link(layers.outputs[0],mix.inputs[2])
+    link(mix.outputs[0],output)
 
 
 def inlet_evidence(scene,result,source,archive,liquid,flap,rig):

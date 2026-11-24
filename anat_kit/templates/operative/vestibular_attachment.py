@@ -60,3 +60,5 @@ def fit_buccal_margin(wall):
     ordered=edge[np.argsort(edge[:,1])]
     seam=np.interp(y,ordered[:,1],ordered[:,0])
     shared_mucosa(wall,.57*np.exp(-((x-seam+.85)/2.3)**2)*span(y))
+    from buccal_cuff import seat_edge
+    seat_edge(wall,shape)
