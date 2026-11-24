@@ -52,6 +52,9 @@ def present_bevel(camera):
 def drain_to_inlet(liquid,flap,rig,clocks):
     from marginal_blood import coat
 
+    # Finish the draw before the last six poses so the drained margin is visible
+    # while the native bevel continues its approach.
+    drain_end = max(1,len(clocks)-6)
     sources = []
     objects = bpy.data.objects
     margin = [objects[f'FLIP margin • {i}'] for i in range(1,6)]
@@ -91,7 +94,7 @@ def drain_to_inlet(liquid,flap,rig,clocks):
         for dst in outputs:
             tree.links.new(scale.outputs[0],dst)
         for i,clock in enumerate(clocks):
-            u = i/(len(clocks)-1)
+            u = min(1.,i/drain_end)
             reach.inputs['To Min'].default_value = 1-.94*u*u*(3-2*u)
             reach.inputs['To Min'].keyframe_insert('default_value',frame=clock)
 
@@ -127,7 +130,7 @@ def drain_to_inlet(liquid,flap,rig,clocks):
     link(position,thinner.inputs[4])
     link(centre,thinner.inputs[5])
     for i,clock in enumerate(clocks):
-        u=i/(len(clocks)-1)
+        u=min(1.,i/drain_end)
         thinner.inputs[0].default_value = .18+.66*u*u*(3-2*u)
         thinner.inputs[0].keyframe_insert('default_value',frame=clock)
     move = node('GeometryNodeSetPosition')

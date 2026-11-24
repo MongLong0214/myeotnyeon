@@ -59,12 +59,19 @@ def install(cap,materials):
     # surface stays attached. Preserve the taller unworked mesial shoulder.
     size=30*46
     upper,bottom=rest[:size],rest[size:,2]
-    u=np.clip((upper[:,1]+.0381)/.00165,0,1)
+    x,y=upper[:,0]*1000,upper[:,1]*1000
     thickness=upper[:,2]-bottom
-    # The distal end beside the enamel grades into the substrate as a
-    # submillimetre rim. The unworked mesial bur-bearing shelf is preserved.
-    lip=.00062+.00013*np.sin(upper[:,0]*1350)
-    drop=np.maximum(0,thickness-lip)*u*u*(3-2*u)
+    # Sweep the end of the intact crest in an arc. On the cheek side the
+    # taper begins farther back, so the roof turns into the supported wall.
+    distal_start=-40.3+.62*np.cos((x-34.3)*.72)
+    u=np.clip((y-distal_start)/(-36.38-distal_start),0,1)
+    lip=.00062+.00013*np.sin(x*1.35)
+    end_fall=u*u*(3-2*u)
+    shoulder=np.clip(((x-34.6)/3.6)**2,0,1)*.29
+    # Leave the existing narrow, oblique bur bearing on the working aspect.
+    shoulder*=1-np.exp(-((x-36.35)/.65)**2-((y+41.5)/1.7)**2)
+    amount=end_fall+(1-end_fall)*shoulder
+    drop=np.maximum(0,thickness-lip)*amount
     for key in keys.key_blocks:
         coords=np.empty(len(rest)*3,'f4')
         key.data.foreach_get('co',coords)

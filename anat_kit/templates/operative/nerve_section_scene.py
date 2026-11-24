@@ -217,22 +217,83 @@ def epineurium(mesh,world,material,shader):
     branch.inputs[2].default_value=(.30,.07,.05,1)
     link(pigment.outputs[0],branch.inputs[0])
     link(surface,branch.inputs[1])
-    link(branch.outputs[0],shader.inputs['Base Color'])
+    # At short oblique stretches a deeper face of the sheath catches the light.
+    # Shade these from the same cross-section as the relief below.
+    theta=np.arctan2(relative[:,1],relative[:,0])
+    crescent=np.maximum.reduce([
+        np.exp(-((y-centre)/length)**2-((np.sin(theta)-slope*(y-centre)-level)/.41)**2)
+        for centre,length,slope,level in ((-42.,2.5,.21,.35),(-37.7,1.35,-.28,-.27),
+                                         (-31.9,2.15,-.23,.11),(-27.1,2.35,.23,-.13))])
+    weight=.79*crescent*np.clip(relative[:,0]/scale+.23,0,1)
+    new_field(mesh,'Adherent oblique epineurium',weight)
+    adherent=node('ShaderNodeAttribute')
+    adherent.attribute_name='Adherent oblique epineurium'
+    veil=node('ShaderNodeMixRGB')
+    veil.inputs[2].default_value=(.245,.138,.084,1)
+    link(adherent.outputs['Fac'],veil.inputs[0])
+    link(branch.outputs[0],veil.inputs[1])
+    link(veil.outputs[0],shader.inputs['Base Color'])
     link(relief,shader.inputs['Normal'])
     shader.inputs['Specular IOR Level'].default_value = .07
     shader.inputs['Coat Weight'].default_value = .004
-    # The native mesh remains the registration reference. The illustrated
-    # epineurial surface varies inward by at most 0.12 mm around its centreline.
-    radius=.014+.098*(.5+.5*np.sin(.44*y+1.))*(.5+.5*np.cos(2*np.arctan2(relative[:,1],relative[:,0])+.24*y))**.5
+    # Local flattening exposes alternating shoulders of the sheath. All
+    # displacements are inward so the original pathway stays inside the canal.
+    upper=.5+.5*np.cos(2*theta+.24*y)
+    radius=.018+.112*upper*(.5+.5*np.sin(.65*y+1.))+.15*weight
     return -(relative/scale[:,None])*radius[:,None]
+
+
+def round_root_outline(mesh, world, matrix, cervical):
+    # Average the registered surface over a physical neighbourhood. The source
+    # has dense and sparse patches; each occupied voxel gets one equal vote.
+    spacing=.30
+    origin=world.min(0)-1.5
+    cells=np.floor((world-origin)/spacing).astype(int)
+    shape=tuple(cells.max(0)+6)
+    count=np.zeros(shape)
+    sums=np.zeros((*shape,3))
+    index=tuple(cells.T)
+    np.add.at(count,index,1.)
+    np.add.at(sums,index,world)
+    present=count>0
+    centres=np.divide(sums,count[...,None],out=np.zeros_like(sums),where=present[...,None])
+    weights=np.zeros(shape)
+    values=np.zeros_like(sums)
+    for a in range(-4,5):
+        for b in range(-4,5):
+            for c in range(-4,5):
+                square=a*a+b*b+c*c
+                if square>16:
+                    continue
+                offset=(a,b,c)
+                w=np.exp(-square/8.)
+                weights+=w*np.roll(present,offset,axis=(0,1,2))
+                values+=w*np.roll(centres,offset,axis=(0,1,2))
+    # The offset field is trilinear so no voxel edge appears on the skin.
+    shifts=np.divide(values,weights[...,None],out=np.zeros_like(sums),where=(weights>0)[...,None])
+    grid=origin+(np.indices(shape).transpose(1,2,3,0)+.5)*spacing
+    shifts-=grid
+    gridpos=(world-origin)/spacing-.5
+    lo=np.floor(gridpos).astype(int)
+    fraction=gridpos-lo
+    delta=np.zeros_like(world)
+    for offset in np.ndindex(2,2,2):
+        index=tuple((lo+offset).T)
+        blend=np.prod(np.where(offset,fraction,1-fraction),axis=1)
+        delta+=shifts[index]*blend[:,None]
+    strength=np.clip(1.15-cervical,0,1)
+    delta*=np.minimum(1,.42/np.maximum(.001,np.linalg.norm(delta,axis=1)))[:,None]*strength[:,None]
+    points=np.array([v.co[:] for v in mesh.vertices])+(delta*.001)@np.linalg.inv(matrix[:3,:3]).T
+    mesh.vertices.foreach_set('co',np.ascontiguousarray(points,'f4').ravel())
+    mesh.update()
 
 
 def native_actors(scene,archive):
     graph = bpy.context.evaluated_depsgraph_get()
     enamel,shader = material('Enamel to cervical cementum',(.51,.46,.32),.32,.19)
     zone,_ = field_color(enamel,shader,'Distance from cervical margin',
-                         [(0,(.31,.209,.118)),(.42,(.41,.301,.180)),
-                          (.61,(.57,.515,.408)),(1,(.77,.76,.70))])
+                         [(0,(.38,.278,.167)),(.38,(.46,.351,.243)),
+                          (.66,(.62,.549,.432)),(1,(.75,.733,.652))])
     tree = enamel.node_tree
     # Cementum scatters the broad operatory light. The enamel cap retains the
     # narrow wet reflection as it curves around the occlusal cusps.
@@ -240,7 +301,7 @@ def native_actors(scene,archive):
                                          ('Coat Roughness',.41,.14),('Specular IOR Level',.27,.49)]:
         finish = tree.nodes.new('ShaderNodeMapRange')
         finish.interpolation_type = 'SMOOTHERSTEP'
-        finish.inputs['From Min'].default_value,finish.inputs['From Max'].default_value = .36,.72
+        finish.inputs['From Min'].default_value,finish.inputs['From Max'].default_value = .18,.92
         finish.inputs['To Min'].default_value,finish.inputs['To Max'].default_value = root_value,crown_value
         tree.links.new(zone.outputs['Fac'],finish.inputs[0])
         tree.links.new(finish.outputs[0],shader.inputs[socket])
@@ -271,15 +332,94 @@ def native_actors(scene,archive):
             nerve,vertices = ob,world
         else:
             if name=='ThirdMolar':
-                cervical = (-36.-world[:,1])/4+.5
+                x,y,z=world.T
+                angle=np.arctan2(z-1531.75,x-30.1)
+                junction=-36.8+1.12*np.sin(angle+.7)+.72*np.cos(2*angle-.45)
+                cervical=(junction-y)/6.8+.5
+                round_root_outline(m,world,mx,cervical)
             else:
-                cervical = (world[:,2]-(1531.5 if 'second' in name else 1526.))/3+.5
+                x,y,z=world.T
+                angle=np.arctan2(y-np.median(y),x-np.median(x))
+                junction=(1531.5 if 'second' in name else 1526.)+.73*np.cos(2*angle-.38)
+                cervical=(z-junction)/4.7+.5
+                rounded=ob.modifiers.new('Round the scanned external root contours','SUBSURF')
+                rounded.levels=rounded.render_levels=2
             new_field(m,'Distance from cervical margin',np.clip(cervical,0,1))
             m.materials.append(enamel)
         for face in m.polygons:
             face.material_index = 0
             face.use_smooth = True
     return nerve,vertices
+
+
+def canal_lining(scene, nerve, section, stations):
+    """Drape short connective-tissue folds from the actual canal lip onto the sheath."""
+    from mathutils.bvhtree import BVHTree
+    points=nerve.data.shape_keys.key_blocks['External sheath contour'].data
+    skin=BVHTree.FromPolygons([nerve.matrix_world@p.co*1000 for p in points],
+                              [tuple(p.vertices) for p in nerve.data.polygons])
+    bone=BVHTree.FromPolygons(section['vertices'].tolist(),section['faces'].tolist(),all_triangles=True)
+    vertices,faces=[],[]
+    for start,end,side in ((-46.4,-39.3,-1),(-39.1,-36.8,1),(-33.3,-26.6,-1)):
+        rows=max(9,round((end-start)/.16))
+        previous=None
+        for y in np.linspace(start,end,rows):
+            cx,cz=(np.interp(y,stations[:,0],stations[:,i]) for i in (1,2))
+            def surface(tree,z):
+                return tree.ray_cast((cx+6.,y,z),(-1,0,0),12.)[0]
+            outline=[p for z in np.arange(cz-2.3,cz+2.3,.045) if (p:=surface(skin,z)) is not None]
+            if not outline:
+                previous=None
+                continue
+            edge=(min if side<0 else max)(p.z for p in outline)
+            anchor=next((p for outward in np.arange(.06,2.9,.055)
+                         if (p:=surface(bone,edge+side*outward)) is not None and p.x>cx-.26),None)
+            if anchor is None:
+                previous=None
+                continue
+            phase=(y-start)/(end-start)
+            coverage=np.sin(np.pi*phase)**1.65
+            inner=edge-side*(.15+.40*(.5+.5*np.cos((y-start)*1.16)))
+            contact=surface(skin,inner)
+            if contact is None:
+                previous=None
+                continue
+            contact.x+=.021
+            # The ends converge on a point of mineral support. The wider
+            # part reaches the nerve and follows its curved lateral surface.
+            first=len(vertices)
+            for t in np.linspace(0.,1.,8):
+                u=coverage*t
+                z=anchor.z+(inner-anchor.z)*u
+                x=anchor.x+(contact.x-anchor.x)*u+.035*np.sin(np.pi*t)*coverage
+                native=surface(skin,z)
+                if native is not None and u>.28:
+                    x=max(x,native.x+.021)
+                vertices.append((x*.001,y*.001,z*.001))
+            if previous is not None:
+                faces.extend((previous+i,previous+i+1,first+i+1,first+i) for i in range(7))
+            previous=first
+    if not faces:
+        raise ValueError('No lining could be seated against the native nerve and canal')
+    mesh=bpy.data.meshes.new('Illustrated connective tissue at the unroofed canal')
+    mesh.from_pydata(vertices,[],faces)
+    mesh.update()
+    ob=bpy.data.objects.new(mesh.name,mesh)
+    scene.collection.objects.link(ob)
+    mat,shader=material('Connective tissue on the cut canal lip',(.31,.18,.126),.62,.055)
+    tree=mat.node_tree
+    grain=tree.nodes.new('ShaderNodeTexNoise')
+    grain.inputs['Scale'].default_value,grain.inputs['Detail'].default_value=1950,2.5
+    tree.links.new(tree.nodes.new('ShaderNodeNewGeometry').outputs['Position'],grain.inputs[0])
+    tone=tree.nodes.new('ShaderNodeValToRGB')
+    tone.color_ramp.elements[0].color=(.235,.112,.072,1)
+    tone.color_ramp.elements[1].color=(.49,.325,.218,1)
+    tree.links.new(grain.outputs['Fac'],tone.inputs[0])
+    tree.links.new(tone.outputs[0],shader.inputs['Base Color'])
+    mesh.materials.append(mat)
+    for face in mesh.polygons:
+        face.use_smooth=True
+    return ob
 
 
 def bone_section(scene,section):
@@ -342,6 +482,7 @@ def main():
     if fingerprint!=fit['nerve_vertex_sha256']:
         raise ValueError('The section does not contain the fitted operative nerve')
     bone_section(scene,section)
+    lining=canal_lining(scene,nerve,section,np.asarray(fit['native_canal_stations_mm']))
     world = bpy.data.worlds.new('Section field')
     world.use_nodes = True
     world.node_tree.nodes['Background'].inputs[0].default_value = (.066,.043,.047,1)
@@ -414,7 +555,8 @@ def main():
                        section_asset_sha256=cfg['section_sha256'],jacobian_range=section['jacobian_range'].tolist(),
                        clinical_source='DentVoxel v4 case 0008. Label 2 and raw CBCT attenuation, adapted to the operative anatomy.',
                        max_outline_adjustment_mm=float(section['max_outline_adjustment_mm']),
-                       external_sheath_relief_bound_mm=.12,dot_surface_probes_per_pose=5,
+                       illustrated_canal_lining_faces=len(lining.data.polygons),
+                       external_sheath_relief_bound_mm=.25,dot_surface_probes_per_pose=5,
                        sheath_material='Illustrated epineurial fibres and superficial vessels follow the registered native centreline.')
         (output/'geometry.json').write_text(json.dumps(dict(frames=rows,excluded=EXCLUDED,nerve_section=receipt),ensure_ascii=False))
 
