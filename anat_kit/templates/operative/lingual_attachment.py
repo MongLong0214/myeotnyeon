@@ -2,12 +2,52 @@
 import math
 
 import bpy
+import numpy as np
 from mathutils import Vector
 
 
 def ease(value):
     value = max(0., min(1., value))
     return value * value * (3 - 2 * value)
+
+
+def seat_neighbour(bank, molar):
+    # Fit the near end of the cut to the lingual side of successive native
+    # molar sections. The opening softens toward the retained distal attachment.
+    molar_points = np.asarray([molar.matrix_world @ v.co for v in molar.data.vertices])
+    low, high = molar_points[:, 1].min(), molar_points[:, 1].max()
+    keys = bank.data.shape_keys
+    shape = keys.key_blocks['Lingual margin in the open socket']
+
+    def coordinates(key):
+        points = np.empty(len(key.data) * 3, dtype=np.float32)
+        key.data.foreach_get('co', points)
+        return points.reshape(-1, 3).astype(float)
+
+    values = coordinates(keys.reference_key)
+    for layer in list(keys.key_blocks)[1:]:
+        if abs(layer.value) > 1e-5:
+            values += layer.value * (coordinates(layer) - coordinates(layer.relative_key))
+    matrix = np.asarray(bank.matrix_world)
+    world = values @ matrix[:3, :3].T + matrix[:3, 3]
+    inverse = bank.matrix_world.inverted().to_3x3()
+    for row in range(30):
+        for station in range(52):
+            index = 89 * row + station
+            x, y, z = world[index]
+            u, s = row / 32, station / 88
+            weight = (ease((y - low + .0022) / .0021) * ease((high + .0022 - y) / .0052)
+                      * ease((.57 - s) / .16) * ease((.93 - u) / .32))
+            if not weight:
+                continue
+            section_y = min(high - .0002, max(low + .0002, y))
+            section = molar_points[abs(molar_points[:, 1] - section_y) < .0007]
+            if len(section) < 3:
+                continue
+            lingual = np.percentile(section[:, 0], 4) - .00038
+            cervix = np.percentile(section[:, 2], 95) - .0038
+            shift = Vector((-max(0., x - lingual), 0., -max(0., z - cervix)))
+            shape.data[index].co += inverse @ (shift * weight)
 
 
 def seat_margin(bank, bed):
@@ -57,4 +97,5 @@ def seat_margin(bank, bed):
             shape.data[index].co = inverse @ point
             taper = (1 - free * (.12 + .40 * foot)) * (1 - .63 * attachment)
             thickness.add([index], thickness.weight(index) * taper, 'REPLACE')
+    seat_neighbour(bank, molar)
     bank.data.update()
