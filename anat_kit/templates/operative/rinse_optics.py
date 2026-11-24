@@ -87,29 +87,52 @@ def light_liquid(liquid, camera):
         for source in bpy.data.lights:
             if source.name.startswith(('Rinse strip reflection','Rinse reflected operating strip')):
                 source.energy *= .15
+                source.shape = 'ELLIPSE'
         transmission = node('ShaderNodeBsdfRefraction')
         transmission.inputs['Color'].default_value = (.97,.975,.98,1)
         transmission.inputs['Roughness'].default_value = .075
         transmission.inputs['IOR'].default_value = 1.333
         clear = node('ShaderNodeMixShader')
-        clear.inputs[0].default_value = .27
+        clear.inputs[0].default_value = .105
         link(node('ShaderNodeBsdfTransparent').outputs[0],clear.inputs[1])
         link(transmission.outputs[0],clear.inputs[2])
         glint = node('ShaderNodeBsdfGlossy')
-        glint.inputs['Roughness'].default_value = .07
+        glint.inputs['Roughness'].default_value = .145
         glancing = node('ShaderNodeMath')
         glancing.operation = 'MULTIPLY'
-        glancing.inputs[1].default_value = .36
+        glancing.inputs[1].default_value = .12
         link(fresnel.outputs[0],glancing.inputs[0])
         dielectric = node('ShaderNodeMixShader')
         link(glancing.outputs[0],dielectric.inputs[0])
         link(clear.outputs[0],dielectric.inputs[1])
         link(glint.outputs[0],dielectric.inputs[2])
         pool = node('ShaderNodeMixShader')
-        pool.inputs[0].default_value = .22
+        height = node('ShaderNodeSeparateXYZ')
+        link(node('ShaderNodeTexCoord').outputs['Object'],height.inputs[0])
+        inlet = node('ShaderNodeMapRange')
+        inlet.interpolation_type = 'SMOOTHERSTEP'
+        inlet.inputs['From Min'].default_value,inlet.inputs['From Max'].default_value = -.38,-.10
+        inlet.inputs['To Min'].default_value,inlet.inputs['To Max'].default_value = .07,.22
+        link(height.outputs['Z'],inlet.inputs[0])
+        link(inlet.outputs[0],pool.inputs[0])
         link(dielectric.outputs[0],pool.inputs[1])
         link(mix.outputs[0],pool.inputs[2])
         link(pool.outputs[0],surface)
+        field = node('ShaderNodeAttribute')
+        field.attribute_name = 'Meniscus shading normal'
+        normal = node('ShaderNodeVectorTransform')
+        normal.vector_type,normal.convert_from,normal.convert_to = 'NORMAL','OBJECT','WORLD'
+        link(field.outputs['Vector'],normal.inputs[0])
+        # Keep the local impact ripples while softening the voxel-scale edges.
+        ripple = node('ShaderNodeMixRGB')
+        ripple.inputs[0].default_value = .27
+        link(node('ShaderNodeNewGeometry').outputs['Normal'],ripple.inputs[1])
+        link(normal.outputs[0],ripple.inputs[2])
+        unit = node('ShaderNodeVectorMath')
+        unit.operation = 'NORMALIZE'
+        link(ripple.outputs[0],unit.inputs[0])
+        for layer in (glint,glossy,transmission,fresnel):
+            link(unit.outputs[0],layer.inputs['Normal'])
 
 
 spec = json.loads(Path(sys.argv[sys.argv.index('--')+1]).read_text())

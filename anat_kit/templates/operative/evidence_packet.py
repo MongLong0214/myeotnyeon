@@ -343,7 +343,7 @@ def contact_receipt(folder,tag):
             shots[-1]['root_delivery']=dict(moving_root=view['moving_root'],
                 floor_contact_poses=view['floor_contact_poses'],floor_contacts=view['floor_contacts'],
                 final_pose=indices[-1],final_visible_surfaces=view['projected_hits'][str(indices[-1])])
-        for field in ('cheek_window','tray_visibility','draining_inlet','exposed_socket_wall','carbide_sweep','clinical_cbct','nerve_section','root_section_materials','milled_cortex','first_throw'):
+        for field in ('cheek_window','tray_visibility','draining_inlet','exposed_socket_wall','carbide_sweep','clinical_cbct','nerve_section','root_section_materials','milled_cortex','distal_bur_stroke','grooving_elevator','first_throw'):
             if field in geometry:
                 shots[-1][field]=geometry[field]
         if 'wound_margin' in geometry:

@@ -3,6 +3,7 @@ import math
 
 import bpy
 from mathutils import Vector
+from lingual_attachment import seat_margin
 
 
 def shape_open_margin(bed):
@@ -39,3 +40,4 @@ def shape_open_margin(bed):
                        for k,w in ((-4,.09),(-2,.24),(0,.34),(2,.24),(4,.09)))
             crest.data[index].co.z += weight*min(0,max(-.00026,around-z))
     crest.value=1.
+    seat_margin(bank, bed)

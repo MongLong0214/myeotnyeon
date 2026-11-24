@@ -87,7 +87,7 @@ def present_first_root(scene, camera, clocks):
     bind_delivery(elevator,steel,clocks[21],clocks[58])
     from contact import MeshCache,use_render_modifiers
     blade = bpy.data.objects['Straight elevator spatula']
-    use_render_modifiers([root,blade])
+    use_render_modifiers([root,blade,bpy.data.objects['Straight elevator stem and grip']])
     cache = MeshCache()
     piece,shaft = [],[]
     for f in range(22,58):
@@ -102,8 +102,14 @@ def present_first_root(scene, camera, clocks):
         turn = q@Quaternion((0,1,0),math.radians(36)*w)@Quaternion((1,0,0),math.radians(12)*w)@q.inverted()
         pivot = handle.translation
         shift = camera.matrix_world.to_quaternion()@Vector((.00125*w,0,0))
-        piece.append((clock,pivot+turn@(matrix.translation-pivot)+shift,turn@q))
-        shaft.append((clock,pivot+shift+turn@align_bearing(cache,blade,root,clock),turn@handle.to_quaternion()))
+        if w>0:
+            from lateral_root import carry
+            tooth_pose,tool_pose=carry(camera,clock,w,matrix,handle,turn,shift,root)
+        else:
+            tooth_pose=(clock,matrix.translation.copy(),q)
+            tool_pose=(clock,pivot+align_bearing(cache,blade,root,clock),handle.to_quaternion())
+        piece.append(tooth_pose)
+        shaft.append(tool_pose)
     for actor,series in ((root,piece),(elevator,shaft)):
         bind_delivery(actor,series,clocks[21],clocks[58])
 

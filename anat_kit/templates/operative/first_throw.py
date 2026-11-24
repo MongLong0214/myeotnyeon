@@ -77,7 +77,24 @@ def set_points(obj,points):
         p.co=(*co,1)
 
 
-def held_tool(source,name):
+def closing_faces(jaw):
+    # The original needle-holder tips meet at a point. Give each tying jaw
+    # a short plane that bears on the silk on the opposite side of its axis.
+    profile = ((.018,-.13),(.018,.85),(.32,2.80),(.66,4.95),(.96,4.85),(.54,1.48),(.155,-.08))
+    jaw.data = jaw.data.copy()
+    if len(jaw.data.vertices)!=2*len(profile):
+        raise ValueError('Unknown tying jaw profile')
+    sign = -1 if jaw.data.vertices[0].co.x<0 else 1
+    for point in jaw.data.vertices:
+        x,z = profile[point.index%len(profile)]
+        thickness = .13 if z<1. else .24
+        point.co = (sign*x*.001,math.copysign(thickness*.001,point.co.y),z*.001)
+    jaw.modifiers['Ground edges'].width = .000039
+    jaw.data.update()
+    jaw['closing_side'] = sign
+
+
+def held_tool(source,name,locking):
     rig = bpy.data.objects.new(name,None)
     bpy.context.scene.collection.objects.link(rig)
     for child in source.children:
@@ -85,6 +102,8 @@ def held_tool(source,name):
         copy.animation_data_clear()
         copy.parent = rig
         copy.name = name+' '+child.name
+        if locking and 'gripping jaw' in child.name:
+            closing_faces(copy)
         copy.delta_location = (0,0,0)
         copy.hide_viewport = copy.hide_render = False
         copy.visible_camera = True
@@ -286,7 +305,7 @@ def main():
     camera.rotation_mode = 'QUATERNION'
     camera.data.dof.use_dof = False
     needle_holder = objects['Needle holder']
-    clamps = [held_tool(needle_holder,n) for n in ('Buccal tying holder','Lingual tying holder')]
+    clamps = [held_tool(needle_holder,n,locking) for n in ('Buccal tying holder','Lingual tying holder')]
     left,right = objects['Lingual gingiva • wound margin'],objects['Attached buccal flap • deforming wound lip']
     dimples = [puncture(right),puncture(left)]
     knot = objects['Tied suture knot']
@@ -384,7 +403,7 @@ def main():
             clamp.rotation_quaternion = Matrix([jaw_axis,direction.cross(jaw_axis),direction]).transposed().to_quaternion()
             jaws = sorted((o for o in clamp.children if 'gripping jaw' in o.name),key=lambda o:o.name)
             for side,jaw in zip((1,-1),jaws):
-                jaw.delta_location.x = side*.00031*(entry+withdraw)
+                jaw.delta_location.x = jaw.get('closing_side',side)*.00031*(entry+withdraw)
             for child in clamp.children:
                 child.hide_render = f>=tie_poses
             xy = world_to_camera_view(scene,camera,origin)
@@ -430,6 +449,14 @@ def main():
             if .15<=u<=.91 and (len(gap)!=2 or max(gap)>.070):
                 raise ValueError(('Both jaws must hold their suture arm during the throw',f,gap))
             data['jaw_surface_gap_mm'] = [round(v,5) for v in gap]
+            if locking and .15<=u<=.91:
+                # Check the same opposing faces half a millimetre behind their
+                # bite. Separated pointed ends cannot pass this measurement.
+                inside = grip+rig.matrix_world.to_quaternion()@Vector((0,0,.00055))
+                pads = [cache.get(jaw,graph,f).tree.find_nearest(inside*1000)[3] for jaw in jaws]
+                if max(pads)>.070:
+                    raise ValueError(('Tying jaw faces diverge behind the silk',f,pads))
+                data['opposing_face_gaps_mm'] = [round(value,5) for value in pads]
             if clock<=827.4 and data['cut_gap_mm']>.012:
                 raise ValueError(('Free strand breaks before the scissor bite',f,data))
         rows.append(dict(f=f,original=spec['start']+(72 if f<tie_poses else 80+f-tie_poses),can_reuse=False,
