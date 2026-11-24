@@ -1,0 +1,537 @@
+{
+ "runs": [
+  {
+   "scores": {
+    "anatomy": 8.5,
+    "cutaway": 8.5,
+    "motion": 8.5,
+    "labels": 8.5,
+    "hook": 9,
+    "facts": 9.5,
+    "audio": 8.5
+   },
+   "final": 8,
+   "p0": [
+    {
+     "frame": 961,
+     "what": "Registry 33. The three specimens are already on the gauze when a separate grey sliver appears below the left root. It travels down and right, shortens and disappears by f965. Remove the exposed sliver or show the complete instrument withdrawing from the specimen. At f961–965 the viewer should be able to account for every moving outline on the gauze.",
+     "box": [
+      388,
+      1535,
+      649,
+      1704
+     ]
+    },
+    {
+     "frame": 265,
+     "what": "Registry 33. During flap reflection, a long ivory bar enters from the upper-right edge and terminates at the pink tissue. It has no visible connection to the elevator or an identifiable tooth. Reframe the reflection or remove the exposed geometry. At f260–270 the margin behind the flap should remain continuous while the elevator uncovers the molar.",
+     "box": [
+      930,
+      0,
+      1079,
+      350
+     ]
+    }
+   ],
+   "p1": [
+    {
+     "frame": 758,
+     "what": "Registries 38 and 58. As the rinse drains, the grey reflective surface resolves into angular faces with a black wedge along its lower edge. This makes the floor of the empty socket difficult to read. Fit the liquid edge to the bed and smooth its shading as the level falls. At f758–767 the wet floor should remain visible through the last of the saline.",
+     "box": [
+      332,
+      830,
+      863,
+      1335
+     ]
+    },
+    {
+     "frame": 397,
+     "what": "The reflected lip hides the withdrawing bur shaft while its silver head remains visible against the red surface. At f398 the head is hidden, then it reappears at the left edge. The decoded sequence supports an occlusion, but the head briefly reads as a loose bead. Adjust the withdrawal angle so the viewer can follow the shaft into the head at f396–399 while keeping the suction inlet visible.",
+     "box": [
+      0,
+      565,
+      423,
+      969
+     ]
+    },
+    {
+     "frame": 411,
+     "what": "Registries 38 and 57. The red cuff has a broad, straight inner face. Beside it, the milled cortex ends in a long triangular ridge with little visible mineral texture. Together they make the suction close-up look like two folded layers. Give the cuff a softer tissue edge and carry the cortical texture around the bevel. At f403 and f411 the wet cuff, cut bone and enamel should each be distinguishable after the bur retires.",
+     "box": [
+      12,
+      536,
+      914,
+      1494
+     ]
+    },
+    {
+     "frame": 961,
+     "what": "Registry 25. The recorded tweezer-tooth cue begins on the cut to three resting specimens. Across f961–968 there is no visible tooth contact to produce it. Remove this cue or move it to a visible release. On replay, f943 should retain its synchronized trim sound and f961 should carry the music bed into the specimen hold.",
+     "box": [
+      173,
+      739,
+      1067,
+      1694
+     ]
+    },
+    {
+     "frame": 659,
+     "what": "Registry 28. The first root has left the frame by f650. The elevator returns toward the remaining root while the caption still says ‘첫 뿌리를 꺼낸다’ through f664. End that caption when the first root clears and bring in ‘다음 뿌리를 꺼낸다’ on the return approach. At f659 the caption should identify the root the viewer can see.",
+     "box": [
+      76,
+      275,
+      888,
+      1165
+     ]
+    },
+    {
+     "frame": 706,
+     "what": "Registries 38 and 58. The last retrieved root has a tapered outline, but its exposed face breaks into flat cream polygons around a dark patch. Soften the polygon boundaries while preserving the fracture relief and dentin colour. At f706 the cut face should retain depth as the root turns toward the camera.",
+     "box": [
+      554,
+      940,
+      1057,
+      1450
+     ]
+    },
+    {
+     "frame": 828,
+     "what": "Registry 38. On withdrawal, the thick pale highlight makes the curved needle blend into the near gum at the point where the thread follows it. Narrow the steel highlight and give the swage enough contrast against the puncture. At f828–831 the eye should be able to follow the metal arc directly into the blue thread.",
+     "box": [
+      450,
+      605,
+      750,
+      1130
+     ]
+    },
+    {
+     "frame": 126,
+     "what": "Registry 50. The nerve follows the canal continuously, but its nearly uniform width and pale highlight give it a cable-like appearance. Vary the sheath shading subtly along the registered course. At f126 and f142 the nerve should retain a distinct surface inside the darker canal without moving the label dot.",
+     "box": [
+      0,
+      664,
+      1079,
+      1433
+     ]
+    }
+   ],
+   "not_checked": [
+    "Direct listening and terminal human phone approval remain open. Audio was assessed from the decoded programme, stereo soundtrack, original recordings and cue timing. Signal matching located all 17 recorded cues at their ledger onsets. The programme measures −14.2 LUFS and −1.9 dBTP. The mix receipt gives a minimum window RMS of 0.1096 and a loop seam of 0.00185.",
+    "The ASR output at 30.0–34.3 s is unconfirmed by listening. Matching the registered score and two closing cues to the decoded audio left a residual about 37 dB below the programme across that interval. The evidence supports the silent-caption edit and does not establish a spoken subscription request.",
+    "Clinical verification is limited to the five supplied source passages and the illustrated case. All 24 caption entries were checked against their stated target and scope. The CBCT identifies the canal in DentVoxel case 0008. The operative nerve is illustrative. The three-piece count describes the visible specimen. No blanket disclaimer, inevitability claim or numerical safety margin appears.",
+    "Provenance was checked within the packet. The programme hash, all 36 source-input hashes and both pairs of edition and archived rights-document hashes matched. The description credits the direct DBCLS 4.0 dental assets, Abdi mandible, DentVoxel data, Ahmed dentin photograph and adapted 3D-COSI instruments. The per-shot exclusions cover the inherited jaw geometry. Publisher records and the original render scene were not independently reopened."
+   ],
+   "pass": false,
+   "picture_axes": {
+    "anatomy": {
+     "score": 8.5,
+     "evidence": "At f92 the outlined canal lies below the molars. At f126 the operative section makes the nerve’s position inside bone legible. The crown leaves both roots at f558, one root remains at f649, and the last clears by f717. The adjacent molar stays in place."
+    },
+    "materials": {
+     "score": 7.5,
+     "evidence": "The scalpel bevel at f215, the enamel cusps and the gauze weave at f987 distinguish steel, tooth and cloth. The cuff and cortical ridge at f411, the flat patches on the root at f706 and the faceted liquid at f758 are visible at normal framing."
+    },
+    "lighting": {
+     "score": 8.5,
+     "evidence": "At f472 the handpiece carries a bright steel reflection while the bur remains legible inside the darker groove. At f987 all three ivory specimens retain surface detail against white gauze. The broad highlight on the needle at f828 obscures the swage."
+    },
+    "camera_motion": {
+     "score": 8.5,
+     "evidence": "The camera holds the groove as the bur retires at f473–478. The elevator then loads the tooth at f494–495 and opens the fracture. The brief loss of the bur silhouette at f397 is the weakest handoff. Across 1,029 transitions the cadence scan found zero exact luma repeats and zero localized flashes."
+    },
+    "composition": {
+     "score": 8.5,
+     "evidence": "The jaw marker at f43, canal dot at f92 and crown dot at f558 each stay on the named structure. At f987 the viewer can count the crown and two roots at a glance. The independent Fable picture estimate is 8/10. The mechanism and payoff exceed the EBS 7 anchor, with visible defects across reflection, drainage and the start of the specimen hold."
+    },
+    "hook": {
+     "score": 9,
+     "evidence": "At f0 the elevator is already seated in the groove. By f30 the opening has widened enough to reveal the fracture face. The three-piece hold at f961–1005 answers the opening image, and f1021–1029 leads back into the same split."
+    }
+   },
+   "inspection": {
+    "clear": [
+     "pose-step-at-caption-change",
+     "full-frame-bottom-unchecked",
+     "wording-stronger-than-source",
+     "overlay-panel-render-artifact",
+     "label-placed-over-unrelated-structure",
+     "caption-overstates-evidence",
+     "credit-rights-provenance-paperwork",
+     "foreground-occluder-ramus-slab",
+     "lower-left-corner-blob",
+     "floating-detached-or-separated-mesh",
+     "jaw-bone-missing-or-wrong-material",
+     "tooth-asset-not-real-molar-mesh",
+     "tint-or-colour-cast-on-subject",
+     "clipped-whites-overexposure",
+     "low-contrast-colour-wash",
+     "focus-and-motion-blur-hides-subject",
+     "single-frame-pop-or-flash",
+     "camera-move-snaps-no-ease",
+     "assembly-framerate-judder",
+     "cut-trace-bur-chips-spray-unconvincing",
+     "kerf-gap-wrong-size-or-colour",
+     "bur-overcuts-into-nerve",
+     "ghost-fade-and-composite-seams-nerve-beat",
+     "socket-and-sectioned-bone-shape-wrong",
+     "leftover-geometry-in-socket-or-after-removal",
+     "seam-ring-artifacts-on-tooth-and-cut-face",
+     "scene-discontinuity-or-missing-context",
+     "incomplete-or-hollow-anatomy-parts",
+     "neighbour-anatomy-pose-or-shape-wrong",
+     "layout-copies-reference-template",
+     "licence-terms-undecided",
+     "asset-licence-or-origin-unverified",
+     "landmark-wrong-after-view-change",
+     "root-anatomy-at-f332-the-root-is-b7b9f0",
+     "the-scalpel-blade-is-a-marbled-white-d2b90f",
+     "the-bone-covering-the-tooth-is-a-f4d561",
+     "root-surface-is-a-glossy-red-and-8641fd",
+     "measured-candidate-14-01-lufs-true-peak-79ad1a"
+    ],
+    "absent": [
+     "lobe-reads-as-glossy-bead",
+     "material-reads-wrong-colour",
+     "white-fragments-and-rod-leftovers",
+     "ghost-mesh-panels-halo-neon-jagged",
+     "arc-fade-patch-and-contact-disc",
+     "ghost-mesh-wires-and-fans-materials",
+     "shoulder-bones-brighter-than-spine",
+     "lobe-pale-touch-soft",
+     "cord-stick-and-muscle-tip-through-fade",
+     "oval-beside-cerebellum-reads-as-ear",
+     "mouth-smear-loops-scratches-kink",
+     "bones-colour-and-disc-annulus",
+     "disc-beat-loops-nucleus-strokes-beads",
+     "hook-starts-small-held-pose",
+     "disc-annulus-and-tendon-ends",
+     "nucleus-protrudes-as-white-bead",
+     "sheet-or-shell-over-muscle",
+     "payoff-pose-implausible-and-pierced",
+     "gap-graphic-without-reference",
+     "transition-whips-through-figure",
+     "model-figure-qualifier-late-or-small",
+     "subject-not-separated-from-background",
+     "pink-band-on-ramus",
+     "callout-bracket-misplaced-or-illegible",
+     "shorts-ui-safe-zone-brand-block",
+     "skull-through-skin",
+     "degenerate-payoff-transition",
+     "payoff-marker-short-or-missing",
+     "camera-masks-straightening",
+     "load-arrow-no-visible-growth",
+     "muscle-picture-ends-before-narration",
+     "cord-rod-below-last-vertebra",
+     "comparison-positions-indistinguishable",
+     "claim-outside-topic",
+     "comparison-note-styling",
+     "comparison-markers-too-faint"
+    ],
+    "unseen": [],
+    "defects": [
+     "sfx-without-matching-visual-event",
+     "graphic-lags-caption",
+     "stray-geometry-specks-bars-lines",
+     "material-reads-as-clay-wax-plastic-concrete",
+     "nerve-canal-shape-and-routing-wrong",
+     "gum-geometry-wrong",
+     "faceted-polygon-edges"
+    ]
+   },
+   "resolved_models": [
+    "gpt-6.2-astra"
+   ],
+   "class_failures": {
+    "sfx-without-matching-visual-event": "defects",
+    "graphic-lags-caption": "defects",
+    "stray-geometry-specks-bars-lines": "defects",
+    "material-reads-as-clay-wax-plastic-concrete": "defects",
+    "nerve-canal-shape-and-routing-wrong": "defects",
+    "gum-geometry-wrong": "defects",
+    "faceted-polygon-edges": "defects"
+   },
+   "area_floor": 8.5
+  }
+ ],
+ "_model": "gpt-6.2-astra",
+ "_mp4": "/Users/isaac/worktrees/verdict-kr/anat-kit-pipeline/.astra-work/operative/surgery_ct_cortical_bevel/surgery.mp4",
+ "_md5": "08c38c541b51dc2b30fe98d27cefa8eb",
+ "_seconds": 479,
+ "_cost_usd": null,
+ "scores": {
+  "anatomy": 8.5,
+  "cutaway": 8.5,
+  "motion": 8.5,
+  "labels": 8.5,
+  "hook": 9.0,
+  "facts": 9.5,
+  "audio": 8.5
+ },
+ "picture_axes": {
+  "anatomy": {
+   "score": 8.5,
+   "evidence": "At f92 the outlined canal lies below the molars. At f126 the operative section makes the nerve’s position inside bone legible. The crown leaves both roots at f558, one root remains at f649, and the last clears by f717. The adjacent molar stays in place."
+  },
+  "materials": {
+   "score": 7.5,
+   "evidence": "The scalpel bevel at f215, the enamel cusps and the gauze weave at f987 distinguish steel, tooth and cloth. The cuff and cortical ridge at f411, the flat patches on the root at f706 and the faceted liquid at f758 are visible at normal framing."
+  },
+  "lighting": {
+   "score": 8.5,
+   "evidence": "At f472 the handpiece carries a bright steel reflection while the bur remains legible inside the darker groove. At f987 all three ivory specimens retain surface detail against white gauze. The broad highlight on the needle at f828 obscures the swage."
+  },
+  "camera_motion": {
+   "score": 8.5,
+   "evidence": "The camera holds the groove as the bur retires at f473–478. The elevator then loads the tooth at f494–495 and opens the fracture. The brief loss of the bur silhouette at f397 is the weakest handoff. Across 1,029 transitions the cadence scan found zero exact luma repeats and zero localized flashes."
+  },
+  "composition": {
+   "score": 8.5,
+   "evidence": "The jaw marker at f43, canal dot at f92 and crown dot at f558 each stay on the named structure. At f987 the viewer can count the crown and two roots at a glance. The independent Fable picture estimate is 8/10. The mechanism and payoff exceed the EBS 7 anchor, with visible defects across reflection, drainage and the start of the specimen hold."
+  },
+  "hook": {
+   "score": 9,
+   "evidence": "At f0 the elevator is already seated in the groove. By f30 the opening has widened enough to reveal the fracture face. The three-piece hold at f961–1005 answers the opening image, and f1021–1029 leads back into the same split."
+  }
+ },
+ "run_finals": [
+  8
+ ],
+ "raw_overall": 8.0,
+ "final": 8.0,
+ "p0": [
+  {
+   "frame": 961,
+   "what": "Registry 33. The three specimens are already on the gauze when a separate grey sliver appears below the left root. It travels down and right, shortens and disappears by f965. Remove the exposed sliver or show the complete instrument withdrawing from the specimen. At f961–965 the viewer should be able to account for every moving outline on the gauze.",
+   "box": [
+    388,
+    1535,
+    649,
+    1704
+   ]
+  },
+  {
+   "frame": 265,
+   "what": "Registry 33. During flap reflection, a long ivory bar enters from the upper-right edge and terminates at the pink tissue. It has no visible connection to the elevator or an identifiable tooth. Reframe the reflection or remove the exposed geometry. At f260–270 the margin behind the flap should remain continuous while the elevator uncovers the molar.",
+   "box": [
+    930,
+    0,
+    1079,
+    350
+   ]
+  }
+ ],
+ "p1": [
+  {
+   "frame": 758,
+   "what": "Registries 38 and 58. As the rinse drains, the grey reflective surface resolves into angular faces with a black wedge along its lower edge. This makes the floor of the empty socket difficult to read. Fit the liquid edge to the bed and smooth its shading as the level falls. At f758–767 the wet floor should remain visible through the last of the saline.",
+   "box": [
+    332,
+    830,
+    863,
+    1335
+   ]
+  },
+  {
+   "frame": 397,
+   "what": "The reflected lip hides the withdrawing bur shaft while its silver head remains visible against the red surface. At f398 the head is hidden, then it reappears at the left edge. The decoded sequence supports an occlusion, but the head briefly reads as a loose bead. Adjust the withdrawal angle so the viewer can follow the shaft into the head at f396–399 while keeping the suction inlet visible.",
+   "box": [
+    0,
+    565,
+    423,
+    969
+   ]
+  },
+  {
+   "frame": 411,
+   "what": "Registries 38 and 57. The red cuff has a broad, straight inner face. Beside it, the milled cortex ends in a long triangular ridge with little visible mineral texture. Together they make the suction close-up look like two folded layers. Give the cuff a softer tissue edge and carry the cortical texture around the bevel. At f403 and f411 the wet cuff, cut bone and enamel should each be distinguishable after the bur retires.",
+   "box": [
+    12,
+    536,
+    914,
+    1494
+   ]
+  },
+  {
+   "frame": 961,
+   "what": "Registry 25. The recorded tweezer-tooth cue begins on the cut to three resting specimens. Across f961–968 there is no visible tooth contact to produce it. Remove this cue or move it to a visible release. On replay, f943 should retain its synchronized trim sound and f961 should carry the music bed into the specimen hold.",
+   "box": [
+    173,
+    739,
+    1067,
+    1694
+   ]
+  },
+  {
+   "frame": 659,
+   "what": "Registry 28. The first root has left the frame by f650. The elevator returns toward the remaining root while the caption still says ‘첫 뿌리를 꺼낸다’ through f664. End that caption when the first root clears and bring in ‘다음 뿌리를 꺼낸다’ on the return approach. At f659 the caption should identify the root the viewer can see.",
+   "box": [
+    76,
+    275,
+    888,
+    1165
+   ]
+  },
+  {
+   "frame": 706,
+   "what": "Registries 38 and 58. The last retrieved root has a tapered outline, but its exposed face breaks into flat cream polygons around a dark patch. Soften the polygon boundaries while preserving the fracture relief and dentin colour. At f706 the cut face should retain depth as the root turns toward the camera.",
+   "box": [
+    554,
+    940,
+    1057,
+    1450
+   ]
+  },
+  {
+   "frame": 828,
+   "what": "Registry 38. On withdrawal, the thick pale highlight makes the curved needle blend into the near gum at the point where the thread follows it. Narrow the steel highlight and give the swage enough contrast against the puncture. At f828–831 the eye should be able to follow the metal arc directly into the blue thread.",
+   "box": [
+    450,
+    605,
+    750,
+    1130
+   ]
+  },
+  {
+   "frame": 126,
+   "what": "Registry 50. The nerve follows the canal continuously, but its nearly uniform width and pale highlight give it a cable-like appearance. Vary the sheath shading subtly along the registered course. At f126 and f142 the nerve should retain a distinct surface inside the darker canal without moving the label dot.",
+   "box": [
+    0,
+    664,
+    1079,
+    1433
+   ]
+  }
+ ],
+ "p0_rejected": [],
+ "threshold": 9.5,
+ "class_failures": {
+  "sfx-without-matching-visual-event": "defects",
+  "graphic-lags-caption": "defects",
+  "stray-geometry-specks-bars-lines": "defects",
+  "material-reads-as-clay-wax-plastic-concrete": "defects",
+  "nerve-canal-shape-and-routing-wrong": "defects",
+  "gum-geometry-wrong": "defects",
+  "faceted-polygon-edges": "defects"
+ },
+ "findings": [
+  {
+   "priority": "p0",
+   "frame": 961,
+   "what": "Registry 33. The three specimens are already on the gauze when a separate grey sliver appears below the left root. It travels down and right, shortens and disappears by f965. Remove the exposed sliver or show the complete instrument withdrawing from the specimen. At f961–965 the viewer should be able to account for every moving outline on the gauze.",
+   "box": [
+    388,
+    1535,
+    649,
+    1704
+   ]
+  },
+  {
+   "priority": "p0",
+   "frame": 265,
+   "what": "Registry 33. During flap reflection, a long ivory bar enters from the upper-right edge and terminates at the pink tissue. It has no visible connection to the elevator or an identifiable tooth. Reframe the reflection or remove the exposed geometry. At f260–270 the margin behind the flap should remain continuous while the elevator uncovers the molar.",
+   "box": [
+    930,
+    0,
+    1079,
+    350
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 758,
+   "what": "Registries 38 and 58. As the rinse drains, the grey reflective surface resolves into angular faces with a black wedge along its lower edge. This makes the floor of the empty socket difficult to read. Fit the liquid edge to the bed and smooth its shading as the level falls. At f758–767 the wet floor should remain visible through the last of the saline.",
+   "box": [
+    332,
+    830,
+    863,
+    1335
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 397,
+   "what": "The reflected lip hides the withdrawing bur shaft while its silver head remains visible against the red surface. At f398 the head is hidden, then it reappears at the left edge. The decoded sequence supports an occlusion, but the head briefly reads as a loose bead. Adjust the withdrawal angle so the viewer can follow the shaft into the head at f396–399 while keeping the suction inlet visible.",
+   "box": [
+    0,
+    565,
+    423,
+    969
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 411,
+   "what": "Registries 38 and 57. The red cuff has a broad, straight inner face. Beside it, the milled cortex ends in a long triangular ridge with little visible mineral texture. Together they make the suction close-up look like two folded layers. Give the cuff a softer tissue edge and carry the cortical texture around the bevel. At f403 and f411 the wet cuff, cut bone and enamel should each be distinguishable after the bur retires.",
+   "box": [
+    12,
+    536,
+    914,
+    1494
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 961,
+   "what": "Registry 25. The recorded tweezer-tooth cue begins on the cut to three resting specimens. Across f961–968 there is no visible tooth contact to produce it. Remove this cue or move it to a visible release. On replay, f943 should retain its synchronized trim sound and f961 should carry the music bed into the specimen hold.",
+   "box": [
+    173,
+    739,
+    1067,
+    1694
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 659,
+   "what": "Registry 28. The first root has left the frame by f650. The elevator returns toward the remaining root while the caption still says ‘첫 뿌리를 꺼낸다’ through f664. End that caption when the first root clears and bring in ‘다음 뿌리를 꺼낸다’ on the return approach. At f659 the caption should identify the root the viewer can see.",
+   "box": [
+    76,
+    275,
+    888,
+    1165
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 706,
+   "what": "Registries 38 and 58. The last retrieved root has a tapered outline, but its exposed face breaks into flat cream polygons around a dark patch. Soften the polygon boundaries while preserving the fracture relief and dentin colour. At f706 the cut face should retain depth as the root turns toward the camera.",
+   "box": [
+    554,
+    940,
+    1057,
+    1450
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 828,
+   "what": "Registry 38. On withdrawal, the thick pale highlight makes the curved needle blend into the near gum at the point where the thread follows it. Narrow the steel highlight and give the swage enough contrast against the puncture. At f828–831 the eye should be able to follow the metal arc directly into the blue thread.",
+   "box": [
+    450,
+    605,
+    750,
+    1130
+   ]
+  },
+  {
+   "priority": "p1",
+   "frame": 126,
+   "what": "Registry 50. The nerve follows the canal continuously, but its nearly uniform width and pale highlight give it a cable-like appearance. Vary the sheath shading subtly along the registered course. At f126 and f142 the nerve should retain a distinct surface inside the darker canal without moving the label dot.",
+   "box": [
+    0,
+    664,
+    1079,
+    1433
+   ]
+  }
+ ],
+ "not_checked": [
+  "Clinical verification is limited to the five supplied source passages and the illustrated case. All 24 caption entries were checked against their stated target and scope. The CBCT identifies the canal in DentVoxel case 0008. The operative nerve is illustrative. The three-piece count describes the visible specimen. No blanket disclaimer, inevitability claim or numerical safety margin appears.",
+  "Direct listening and terminal human phone approval remain open. Audio was assessed from the decoded programme, stereo soundtrack, original recordings and cue timing. Signal matching located all 17 recorded cues at their ledger onsets. The programme measures −14.2 LUFS and −1.9 dBTP. The mix receipt gives a minimum window RMS of 0.1096 and a loop seam of 0.00185.",
+  "Provenance was checked within the packet. The programme hash, all 36 source-input hashes and both pairs of edition and archived rights-document hashes matched. The description credits the direct DBCLS 4.0 dental assets, Abdi mandible, DentVoxel data, Ahmed dentin photograph and adapted 3D-COSI instruments. The per-shot exclusions cover the inherited jaw geometry. Publisher records and the original render scene were not independently reopened.",
+  "The ASR output at 30.0–34.3 s is unconfirmed by listening. Matching the registered score and two closing cues to the decoded audio left a residual about 37 dB below the programme across that interval. The evidence supports the silent-caption edit and does not establish a spoken subscription request."
+ ],
+ "area_composite": 8.5,
+ "stage": "movie",
+ "pass": false
+}
