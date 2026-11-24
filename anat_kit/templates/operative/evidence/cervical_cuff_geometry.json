@@ -1,0 +1,31 @@
+{
+  "output_frame": 629,
+  "sampled_roi_xyxy": [
+    49,
+    185,
+    156,
+    254
+  ],
+  "stride_pixels": 2,
+  "molar_world_normal_z_min": 0.25,
+  "frontmost_visible_mesh_of_rays_with_molar_hit": {
+    "before": {
+      "Lingual gingiva • wound margin": 432,
+      "Alveolar bed, cortical rim and contiguous vestibule": 338,
+      "Lower second molar tooth.l": 883
+    },
+    "after": {
+      "Lower second molar tooth.l": 1227,
+      "Alveolar bed, cortical rim and contiguous vestibule": 426
+    }
+  },
+  "method": "Trace a camera ray from every second pixel in the stated native 360 by 640 region. Include a ray only if it intersects the actual second molar at a surface with world normal Z of at least 0.25. Record the first camera-visible mesh before and after seating the mesial lingual cuff.",
+  "root_delivery_poses": 72,
+  "maximum_hard_penetration_mm": 0.0,
+  "wound_margin": {
+    "sampled_vertices": 21384,
+    "maximum_distance_mm": 0.346444,
+    "films": 9,
+    "socket_floor": "Irregular posterior socket floor"
+  }
+}
