@@ -747,7 +747,10 @@ def build(root,edition,cortical_window=False,finish_surfaces=False,section_detai
     if stills_only:
         return preflight
     audio=folder/'mix.wav'
-    save(folder/'audio.json',mix_audio(audio,segments,specs))
+    mix=mix_audio(audio,segments,specs)
+    save(folder/'audio.json',mix)
+    if any(cue.get('wrapped_samples') for cue in mix['cues']):
+        settings['_audio']['loop_shoulder_samples']=640
     render_plan=plan
     if delivery:
         # Reuse the verified physical poses and normalized landmarks. Rebuild

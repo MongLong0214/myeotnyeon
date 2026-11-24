@@ -1,0 +1,278 @@
+{
+  "edition": "surgery_ct_crown_clearance",
+  "programme_sha256": "c04840c11d842743c993d5999533b8a3fe4055b4a7252ff40a689907ec28ee4d",
+  "previous_programme_sha256": "c51cf2db4719f44c2710476e0f33922472e08e4cb08e67798d03714857cca3ab",
+  "preflight": {
+    "tag": "surgery",
+    "errors": [],
+    "pass_stills": true,
+    "frames": 1025
+  },
+  "rendered": 368,
+  "reused": 657,
+  "ranges": [
+    {
+      "shot": "fracture",
+      "length": 36,
+      "rendered": 0,
+      "changed_picture": false
+    },
+    {
+      "shot": "locate_jaw",
+      "length": 39,
+      "rendered": 0,
+      "changed_picture": false
+    },
+    {
+      "shot": "canal_scan",
+      "length": 36,
+      "rendered": 0,
+      "changed_picture": false
+    },
+    {
+      "shot": "nerve_section",
+      "length": 32,
+      "rendered": 30,
+      "changed_picture": true
+    },
+    {
+      "shot": "inject",
+      "length": 45,
+      "rendered": 0,
+      "changed_picture": false
+    },
+    {
+      "shot": "incise_wisdom",
+      "length": 60,
+      "rendered": 58,
+      "changed_picture": true
+    },
+    {
+      "shot": "reflect",
+      "length": 45,
+      "rendered": 43,
+      "changed_picture": true
+    },
+    {
+      "shot": "drill",
+      "length": 102,
+      "rendered": 99,
+      "changed_picture": true
+    },
+    {
+      "shot": "suction",
+      "length": 19,
+      "rendered": 15,
+      "changed_picture": true
+    },
+    {
+      "shot": "section",
+      "length": 65,
+      "rendered": 0,
+      "changed_picture": false
+    },
+    {
+      "shot": "separate",
+      "length": 44,
+      "rendered": 0,
+      "changed_picture": false
+    },
+    {
+      "shot": "elevate",
+      "length": 44,
+      "rendered": 40,
+      "changed_picture": true
+    },
+    {
+      "shot": "divide_roots",
+      "length": 26,
+      "rendered": 0,
+      "changed_picture": false
+    },
+    {
+      "shot": "deliver_first_root",
+      "length": 57,
+      "rendered": 0,
+      "changed_picture": false
+    },
+    {
+      "shot": "deliver_first_root",
+      "length": 15,
+      "rendered": 0,
+      "changed_picture": false
+    },
+    {
+      "shot": "deliver_root",
+      "length": 53,
+      "rendered": 47,
+      "changed_picture": true
+    },
+    {
+      "shot": "irrigate",
+      "length": 52,
+      "rendered": 0,
+      "changed_picture": false
+    },
+    {
+      "shot": "suture",
+      "length": 63,
+      "rendered": 0,
+      "changed_picture": false
+    },
+    {
+      "shot": "suture",
+      "length": 10,
+      "rendered": 0,
+      "changed_picture": false
+    },
+    {
+      "shot": "locking_stitch",
+      "length": 12,
+      "rendered": 0,
+      "changed_picture": false
+    },
+    {
+      "shot": "locking_stitch",
+      "length": 26,
+      "rendered": 0,
+      "changed_picture": false
+    },
+    {
+      "shot": "locking_stitch",
+      "length": 41,
+      "rendered": 0,
+      "changed_picture": false
+    },
+    {
+      "shot": "locking_stitch",
+      "length": 39,
+      "rendered": 0,
+      "changed_picture": false
+    },
+    {
+      "shot": "specimen",
+      "length": 40,
+      "rendered": 36,
+      "changed_picture": true
+    },
+    {
+      "shot": "fracture",
+      "length": 24,
+      "rendered": 0,
+      "changed_picture": false
+    }
+  ],
+  "decoded_audio": {
+    "lufs": -14.38,
+    "true_peak_dbtp": -1.93,
+    "audio_seam": 0.00012650022108573467,
+    "local_delta_p98": 0.0037140888161957264,
+    "narration": false,
+    "continuous": true,
+    "seam_ok": true
+  },
+  "fracture_recording": {
+    "cue": {
+      "recording": 574752,
+      "frame": 1016,
+      "source_in": 4.645,
+      "duration": 0.46,
+      "wrapped_samples": 7680
+    },
+    "cues": 16,
+    "programme_peak_frame": 1016.561,
+    "first_70ms_source_to_programme_correlation": 0.64084,
+    "encoder_lag_samples": 0,
+    "decoded_edge_jump": 9.246603440260515e-05
+  },
+  "picture_frames": {
+    "126": {
+      "before": "c693dc584ee961e1f8302ca445cc359f6fdb818b59299aff426e309f0352ec59",
+      "after": "905186b58329dc8cfa93a2f83208b40bd5e1d6df3c417adc26db8f79741ff533"
+    },
+    "214": {
+      "before": "1f68523af89dbaf903715e038a1342318c4042fb999b2eb8a089d088524d2df1",
+      "after": "f3fc4e90b1e0325c8fbb21b66b062bf7dd8f50460bd222c8f8d7efd275521627"
+    },
+    "299": {
+      "before": "876d12528a96f921aedf71486398a93c792f8cdf744b54dab2590c2f445e383a",
+      "after": "3e723c4a2718bb454951789d1bfe5855589ab7b976c7e9f80f82deb5664068e6"
+    },
+    "384": {
+      "before": "85d66d3f1065d897e906f67592e483bac949964c095b1b9160ec7b8817b5eddd",
+      "after": "d80bd68ad20bd4264e6b71bc897a1eac71483b2142419d7724157ead9ac60dae"
+    },
+    "395": {
+      "before": "151f6e2e833a0403dc856a1d4ce5d51b4f271ac2d41a2bf777e43675d4c75e27",
+      "after": "af74fd5a9e9023c8568b7b7b5e928380be31520a171f705dfb59d17f9c6da4ec"
+    },
+    "403": {
+      "before": "bf742a27027fd4cbfede64774f1c362db43aaf3444ded510cfd96683ab447679",
+      "after": "a240d62254647c3ede634fe7344c226dd51f0e005bacd29294f6745604a63406"
+    },
+    "413": {
+      "before": "616d9077aef1369002f26b28178f226899b571c573f61266c62512df2e2769f4",
+      "after": "7c812ca24458bf7759ccf72a70779dbdfa0bddb3fcad9675b915b677b91c372f"
+    },
+    "561": {
+      "before": "a60ab49ad0219437bdec4311767a0f691f5d14536e5462c1e8798519f837d9b5",
+      "after": "0ae30333e1d9ec7cc0e9c596bea09ed815849035466e3e54e6ae149c464794d5"
+    },
+    "564": {
+      "before": "599fb652638b50205fb52ccac3882949b8cbc426f2c532e3074677c09245796e",
+      "after": "5d571b77f10c4bdbd27e839528f318357728bea0529b3e102e3b4900b4da5056"
+    },
+    "566": {
+      "before": "305fd24000615baf43a5dedda3d1901b6c784e7861f13e23f22b3f9f4eb09cd4",
+      "after": "006b7cdff637702eb53c6fefd2dc1e9cac855102f18e73d62ee928c13a699570"
+    },
+    "706": {
+      "before": "70db2bbafc911808c470473943cc2c6b09c12a51bac1e176541cbf66106d3a55",
+      "after": "1c28ee92463b27fe1d76930d8e54d9664122ba8624933d297945fd0087145b82"
+    },
+    "717": {
+      "before": "afb136b9172d437dfcb9b51fd463aefa31e767ca24652da9b77c0466d065c819",
+      "after": "c3f92dd178ecafcfaaf4e9aa1c5232970025f80749a605191f8718b5900f2505"
+    },
+    "982": {
+      "before": "8a22be1b41b11f9d7b69835d9143444be1e5b76ef8b8a74cfdc5982486f28e8e",
+      "after": "4ae4fffb86dcc1852aaedd7be61eaa6d6e5854d5c7b37cab68db95ffa7ba2e51"
+    },
+    "1016": {
+      "before": "a8e3d15dab03f082c030ea8e338f165e11775c6ab5fb8d3b009b162a66f18e34",
+      "after": "a8e3d15dab03f082c030ea8e338f165e11775c6ab5fb8d3b009b162a66f18e34"
+    }
+  },
+  "loop_mastering": {
+    "first_encode_sha256": "3d436ccac69df5ef4e189d31fcca3d8f6a5c883bbe32ef4530282e051d9ad30d",
+    "first_shoulder_samples": 512,
+    "chosen_shoulder_samples": 640,
+    "samples_tested": {
+      "512": {
+        "decoded_stereo_seam": 0.004547048360109329,
+        "decoded_local_p98": 0.004489575047045946,
+        "pass": false
+      },
+      "640": {
+        "decoded_stereo_seam": 0.00012650022108573467,
+        "decoded_local_p98": 0.0037140888161957264,
+        "pass": true
+      },
+      "768": {
+        "decoded_stereo_seam": 0.00018960774468723685,
+        "decoded_local_p98": 0.0029824119992554188,
+        "pass": true
+      },
+      "896": {
+        "decoded_stereo_seam": 0.000602590327616781,
+        "decoded_local_p98": 0.003715141909196973,
+        "pass": true
+      },
+      "1024": {
+        "decoded_stereo_seam": 0.0008062967681325972,
+        "decoded_local_p98": 0.0031694478821009398,
+        "pass": true
+      }
+    }
+  }
+}
