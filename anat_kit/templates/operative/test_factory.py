@@ -210,6 +210,18 @@ class OperativeRegression(unittest.TestCase):
             save(proof,dict(movie_sha256='another cut',ct_mandible=ct))
             self.assertFalse(surgery_reference(movie,audit)['certified'])
 
+    def test_scalpel_end_flickering_through_the_morphed_margin_blocks(self):
+        # Poses of the 7.0 crown-lengthening trial: programme f195 is incise f60.
+        fixtures=Path(__file__).resolve().parents[2]/'gates/fixtures/occlusion'
+        old=geometry_errors('incise',json.loads((fixtures/'incise_morphed_margin.json').read_text()))
+        self.assertIn('incise f60: visible end of Gingival scalpel jumps and returns within one frame',old)
+        self.assertEqual(geometry_errors('incise',json.loads((fixtures/'incise_excised_collar.json').read_text())),[])
+
+    def test_steel_returning_beyond_crossing_tissue_blocks(self):
+        from occlusion import errors
+        rows=[dict(f=3,occlusion=[dict(tool='Gingival scalpel',returning_mm=.75,visible_end=[.5,.9])])]
+        self.assertEqual(errors('incise',rows),['incise f3: Gingival scalpel shows 0.75 mm beyond tissue lying across it'])
+
 
 if __name__=='__main__':
     unittest.main()

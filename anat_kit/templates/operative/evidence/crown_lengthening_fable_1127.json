@@ -1,0 +1,100 @@
+{
+ "reviewer": "Fable 5.2, in session, rubric.md scale; 540x960 measurement copy; picture only, sound judged by gates not by listening",
+ "movie": ".astra-work/operative/fable1127/sonnet/crown_lengthening/audit540.mp4",
+ "movie_sha256": "9e6b2a922f01868bbab5b4e8e8d0d344bc8ff4a9d290200c78bacb0521dc691f",
+ "frames": 457,
+ "author": {
+  "model": [
+   "claude-sonnet-5-5"
+  ],
+  "seconds": 9.94,
+  "cost_usd": 0.054356,
+  "fallback": [],
+  "steps": [
+   {
+    "step": "inspect_margin",
+    "tool": "macro camera",
+    "target": "facial gingival margin",
+    "pmid": "35083533",
+    "caption": "잇몸이 덮은|앞니",
+    "thumbnail": 48
+   },
+   {
+    "step": "incise",
+    "tool": "No. 15 scalpel",
+    "target": "facial gingival margin",
+    "pmid": "35083533",
+    "caption": "잇몸선을 따라|다듬는다",
+    "thumbnail": 12
+   },
+   {
+    "step": "expose_crown",
+    "tool": "macro camera",
+    "target": "exposed clinical crown",
+    "pmid": "35083533",
+    "caption": "바로 드러난|치아 표면",
+    "thumbnail": 46
+   },
+   {
+    "step": "margin_payoff",
+    "tool": "macro camera",
+    "target": "clinical crown",
+    "pmid": "35083533",
+    "caption": "같은 앞니가|더 드러났다",
+    "thumbnail": 54
+   }
+  ]
+ },
+ "drafts": 1,
+ "drafts_note": "No finding maps to a recipe field or an automatic repair, so the loop ends after draft 1.",
+ "seconds": {
+  "sonnet_trial_wall_with_warm_cache": 24,
+  "cold_draft_270": 439,
+  "cold_measurement_copy_540": 1219
+ },
+ "final": 8.0,
+ "p0": [],
+ "threshold": 9.5,
+ "passed": false,
+ "scores": {
+  "anatomy": 8.5,
+  "cutaway": 8.0,
+  "motion": 8.5,
+  "labels": 9.0,
+  "hook": 8.0,
+  "facts": 9.0,
+  "materials": 8.0,
+  "audio": null
+ },
+ "gates": {
+  "continuity_pops": 0,
+  "occlusion_errors": 0,
+  "surface_leather": 0
+ },
+ "p1": [
+  {
+   "frame": 80,
+   "what": "Before any cut the tissue to be removed already reads as a separate tongue-shaped flap with a seam and a darker patch."
+  },
+  {
+   "frame": 185,
+   "what": "The scalpel is a blunt rounded paddle and the forceps are thin rods; neither reads as a real instrument at macro distance."
+  },
+  {
+   "frame": 215,
+   "what": "The excision is almost bloodless: one thin red line at the new margin."
+  },
+  {
+   "frame": 300,
+   "what": "Broad pale softbox panels sit on the gum; enamel is uniformly clean ceramic with a bright outline."
+  },
+  {
+   "frame": 60,
+   "what": "The opening stage holds a near-static view for about three seconds."
+  },
+  {
+   "frame": 400,
+   "what": "The before and after margins differ by a small amount at viewing size."
+  }
+ ]
+}
