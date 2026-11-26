@@ -199,6 +199,8 @@ def geometry_errors(shot, rows):
             errors.append(f'{shot} f{f}: forceps contact lost')
     if shot=='grasp' and rows and (len(rows[-1]['gaps'])!=2 or max(rows[-1]['gaps'])>.2):
         errors.append('grasp: either forceps beak misses its seated contact')
+    from occlusion import errors as occlusion_errors
+    errors.extend(occlusion_errors(shot,rows))
     return errors
 
 
@@ -334,6 +336,26 @@ def assemble(folder,tag,plan,shots,settings,audio):
     video,aac=info['streams']
     if video['r_frame_rate']!='30/1' or int(video['nb_frames'])!=frames or abs(float(aac['duration'])-frames/FPS)>.035:
         raise ValueError('Encoded clock or coverage changed')
+    # The native terminal render is batched differently from the drafts, so
+    # every assembled picture is scanned for a frame that leaves and returns.
+    sys.path.insert(0,str(KIT/'gates'))
+    from continuity import scan
+    pops=scan(temp)
+    if pops:
+        save(folder/'gates'/(tag+'_continuity.json'),pops)
+        raise ValueError('Picture pops at frames '+', '.join(str(p['frame']) for p in pops))
+    from surface_look import scan as surface_scan
+    spans,cursor=[],0
+    for shot,start,end,*_ in plan:
+        # Every library case is staged on the intact anterior gingiva; the
+        # open socket and the posterior surgery field carry blood and bone.
+        if getattr(shots,'case',None) in LIB['cases'] and shot!='socket_payoff':
+            spans.append((cursor,cursor+end-start))
+        cursor+=end-start
+    dry=surface_scan(temp,spans=spans)
+    if dry:
+        save(folder/'gates'/(tag+'_surface.json'),dry)
+        raise ValueError('Gingival surface: '+dry[0]+f' ({len(dry)} sampled frames)')
     temp.replace(movie)
     prior=previous.get('ranges') or []
     # A sound-only remux keeps the edition's original plate counts when all

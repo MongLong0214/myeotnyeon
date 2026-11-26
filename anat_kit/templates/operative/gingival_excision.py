@@ -39,7 +39,8 @@ ease=ctx['ease']
 V=Vector
 
 
-from anterior_surface import shade_tooth_neck, gingival_shader
+from anterior_surface import shade_tooth_neck, gingival_shader, mucosal_lining
+mucosal_lining(ctx['vestibule'])
 shade_tooth_neck(tooth,spec.get('tissue_surface',False))
 
 
@@ -227,7 +228,9 @@ for f in spec['frames']:
             raise ValueError('Missing incisal registration landmark')
         xy=world_to_camera_view(scene,ctx['cam'],tooth.matrix_world@p)
         incisal.append([round(xy.x,7),round(xy.y,7)])
-    rows.append(dict(f=f,depths=hits,gaps=[],tissue_gap=gap,leader=marker,incisal_edge=incisal,visible_collar_sections=visible,
+    from occlusion import trace
+    seen=[trace(tool,[gum,strip],ctx['cam'],scene,graph) for tool in tools]
+    rows.append(dict(f=f,depths=hits,gaps=[],tissue_gap=gap,leader=marker,occlusion=seen,incisal_edge=incisal,visible_collar_sections=visible,
                      excision_progress=round(progress,5),retrieval=round(retrieval,5),
                      blade_engaged=blade in tools))
 if spec['mode']=='audit':

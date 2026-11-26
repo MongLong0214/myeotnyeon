@@ -378,8 +378,9 @@ if args.get('tissue_surface') and args['mode']=='render':
     from tissue_surface import texture
     texture()
 if args.get('anterior_finish'):
-    from anterior_surface import gingival_shader, seat_papilla, shade_tooth_neck
+    from anterior_surface import gingival_shader, mucosal_lining, seat_papilla, shade_tooth_neck
     seat_papilla(gum)
+    mucosal_lining(vestibule)
     gingival_shader(gum,args.get('tissue_surface',False))
     shade_tooth_neck(target,args.get('tissue_surface',False),exposed_root=True)
 
@@ -410,7 +411,9 @@ for f in frames:
             tip = blade.matrix_world @ V((.10,0,0))
             hit, p, _, _ = gum.closest_point_on_mesh(tip, depsgraph=graph)
             tissue_gap = round((tip-p).length,4) if hit else None
-        reports.append(dict(f=f,depths=depths,gaps=gaps,tissue_gap=tissue_gap,leader=leader()))
+        from occlusion import trace
+        seen = [trace(tool,[gum],cam,sc,graph) for tool in tools]
+        reports.append(dict(f=f,depths=depths,gaps=gaps,tissue_gap=tissue_gap,leader=leader(),occlusion=seen))
     else:
         path = out/f'{f:04}.png'
         sc.render.filepath = str(out/f'working-{f}.png')
