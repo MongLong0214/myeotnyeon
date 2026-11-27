@@ -1,12 +1,13 @@
 {
  "topic": "기관절개술",
  "title": "기관절개술 과정 #기관절개술 #수술",
- "duration_s": 21,
+ "duration_s": 30.0,
+ "duration_source": "production/audio_metrics.json (master audio)",
  "slot": "2026-11-28T12:00+09:00",
- "pred_views": 3851,
- "lo": 544,
- "hi": 27272,
- "p_breakout": 0.395,
+ "pred_views": 3205,
+ "lo": 453,
+ "hi": 22696,
+ "p_breakout": 0.359,
  "pred_engaged_share": 0.414,
  "engaged_sd": 0.08,
  "choices": {
@@ -18,18 +19,17 @@
     "기관절개술 과정": 0.77,
     "기관절개술 수술 과정 #기관절개술 #수술": 0.99,
     "기관절개술, 몸속에서 생기는 일 #기관절개술 #수술": 0.68,
-    "기관절개술 과정 21초 #기관절개술 #수술": 0.88,
+    "기관절개술 과정 30.0초 #기관절개술 #수술": 0.87,
     "기관절개술은 어떻게 할까? #기관절개술 #수술": 0.71
    },
    "act": "keep planned (gain under 10%)"
   },
   "duration": {
-   "planned_s": 21,
+   "planned_s": 30.0,
    "model_gain_x_by_length": {
-    "15": 1.19,
-    "20": 1.03,
-    "30": 0.83,
-    "45": 0.68
+    "15": 1.43,
+    "20": 1.23,
+    "45": 0.81
    },
    "market_levers": {
     "duration <= 25 s (vs longer)": {
@@ -73,8 +73,8 @@
    },
    "title is a question": {
     "channels": 8,
-    "videos_with": 340,
-    "lift_x": 1.12,
+    "videos_with": 341,
+    "lift_x": 1.11,
     "sign_agreement": 0.75,
     "verdict": "do"
    },
@@ -88,7 +88,7 @@
    "title names a known procedure": {
     "channels": 9,
     "videos_with": 597,
-    "lift_x": 2.56,
+    "lift_x": 2.57,
     "sign_agreement": 1.0,
     "verdict": "do"
    }
@@ -120,6 +120,48 @@
     "verdict": "insufficient: need 3 per side, have 1/1"
    }
   },
-  "not_measured": "hook and first-second visuals of reference videos (needs video download); own first-second variables are compared once an episode records them"
+  "first_second": {
+   "measured_on": "trach_draft4.mp4",
+   "yours": {
+    "bright": 0.4621,
+    "sat": 0.164,
+    "red": 0.2504,
+    "detail": 0.0287,
+    "motion05": 0.0643,
+    "motion1": 0.0875,
+    "motion2": 0.1406,
+    "loud1": 0.7283
+   },
+   "reference_top_quartile_median": {
+    "bright": 0.4722,
+    "sat": 0.1667,
+    "red": 0.1502,
+    "detail": 0.0421,
+    "motion05": 0.064,
+    "motion1": 0.0977,
+    "motion2": 0.1307,
+    "loud1": 0.6717
+   },
+   "reference_bottom_quartile_median": {
+    "bright": 0.4625,
+    "sat": 0.1717,
+    "red": 0.1228,
+    "detail": 0.0399,
+    "motion05": 0.0516,
+    "motion1": 0.0762,
+    "motion2": 0.0987,
+    "loud1": 0.6783
+   },
+   "reliable_levers": {
+    "bright": {
+     "channels": 11,
+     "lift_x_high_vs_low": 1.64,
+     "sign_agreement": 0.73,
+     "verdict": "higher is better"
+    }
+   },
+   "in_prediction": false,
+   "model_term_x": 1.0
+  }
  }
 }

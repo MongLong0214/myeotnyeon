@@ -335,7 +335,7 @@ class Fold:
                 1.0 if key and not has else 0.0, 1.0 if key and DENTAL.search(key) else 0.0] + (fm or form((key or '') + ' 과정 #a #b', 30))
 
 
-def ridge(X, y, w):
+def ridge(X, y, w, names=None):
     """Weighted ridge with an unpenalised intercept; features standardised. Returns predict(x)."""
     n, p = len(X), len(X[0])
     sw = sum(w)
@@ -356,7 +356,7 @@ def ridge(X, y, w):
     beta = [0.0] * p
     for c in reversed(range(p)):
         beta[c] = (b[c] - sum(A[c][k] * beta[k] for k in range(c + 1, p))) / A[c][c]
-    return (lambda x: ym + sum(beta[j] * (x[j] - mu[j]) / sd[j] for j in range(p))), dict(zip(FEATS, (round(v, 3) for v in beta)))
+    return (lambda x: ym + sum(beta[j] * (x[j] - mu[j]) / sd[j] for j in range(p))), dict(zip(names or FEATS, (round(v, 3) for v in beta)))
 
 
 def spearman(a, b):
@@ -457,6 +457,138 @@ def backtest(rows, topics, krf):
             'sigma_log_named': round(sig_named, 3), 'per_channel': per}, sig_named
 
 
+# ---------- first second (hook) ----------
+FS = ('bright', 'sat', 'red', 'detail', 'motion05', 'motion1', 'motion2', 'loud1')
+FS_DOC = {'bright': 'mean brightness of frame 0 (0-1)', 'sat': 'mean colour saturation of frame 0', 'red': 'share of red/flesh pixels in frame 0',
+          'detail': 'edge density of frame 0', 'motion05': 'pixel change 0.0->0.5 s', 'motion1': 'pixel change 0.0->1.0 s',
+          'motion2': 'pixel change 0.0->2.0 s', 'loud1': 'mean audio level of the first second (0 = silent, 1 = 0 dB)'}
+
+
+def fs_extract(path):
+    """First-second features of a local video file: 5 frames at 2 fps scaled to 36x64, plus first-second loudness."""
+    try:
+        raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(path), '-vf', 'fps=2,scale=36:64', '-frames:v', '5', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'],
+                             capture_output=True, timeout=90).stdout
+        au = subprocess.run(['ffmpeg', '-hide_banner', '-t', '1', '-i', str(path), '-vn', '-af', 'volumedetect', '-f', 'null', '-'], capture_output=True, timeout=90).stderr.decode('utf-8', 'replace')
+    except (OSError, subprocess.SubprocessError):
+        return None
+    n = 36 * 64 * 3
+    fr = [raw[i * n:(i + 1) * n] for i in range(len(raw) // n)]
+    if len(fr) < 3:
+        return None
+    f0 = fr[0]
+    px = [(f0[i], f0[i + 1], f0[i + 2]) for i in range(0, n, 3)]
+    luma = [(r * 3 + g * 6 + b) / 10 for r, g, b in px]
+    diff = lambda a, b: sum(abs(x - y) for x, y in zip(a, b)) / n / 255
+    m = re.search(r'mean_volume: (-?[\d.]+) dB', au)
+    return {'bright': round(sum(luma) / len(luma) / 255, 4), 'sat': round(sum(max(p) - min(p) for p in px) / len(px) / 255, 4),
+            'red': round(sum(1 for r, g, b in px if r > 60 and r > 1.3 * g and r > 1.3 * b) / len(px), 4),
+            'detail': round(sum(abs(luma[i] - luma[i - 1]) for i in range(1, len(luma)) if i % 36) / len(luma) / 255, 4),
+            'motion05': round(diff(f0, fr[1]), 4), 'motion1': round(diff(f0, fr[2]), 4), 'motion2': round(diff(f0, fr[min(4, len(fr) - 1)]), 4),
+            'loud1': round(max(0.0, 1 + max(float(m.group(1)), -60) / 60), 4) if m else 0.0}
+
+
+def fs_fetch(vid):
+    """Download the first 3 s of a public Short at the lowest resolution, measure it, delete it. Nothing is kept or redistributed."""
+    tmp = D / 'fs_tmp'
+    tmp.mkdir(parents=True, exist_ok=True)
+    out = tmp / f'{vid}.mp4'
+    try:
+        subprocess.run(['nice', '-n', '19', 'yt-dlp', '-q', '--no-warnings', '-f', 'worstvideo[height>=240][vcodec^=avc1]+worstaudio/worstvideo[height>=240]+worstaudio/worst',
+                        '--download-sections', '*0-3', '--merge-output-format', 'mp4', '-o', str(out), f'https://www.youtube.com/shorts/{vid}'],
+                       capture_output=True, timeout=120)
+        return fs_extract(out) if out.exists() else None
+    except (OSError, subprocess.SubprocessError):
+        return None
+    finally:
+        for f in tmp.glob(f'{vid}*'):
+            f.unlink()
+
+
+def fs_collect(refs, own, limit):
+    """Measure up to `limit` more reference Shorts, the same number from every channel, in a fixed pseudo-random order; own videos always."""
+    fs = jload(D / 'fs.json', {})
+    order = {c: sorted((v['id'] for v, _ in lifts(vids)), key=lambda i: hashlib.sha1(i.encode()).hexdigest()) for c, vids in refs.items()}
+    todo = [i for i in own if i not in fs]
+    depth = 0
+    while len(todo) < limit + len([i for i in own if i not in fs]) and any(depth < len(o) for o in order.values()):
+        todo += [o[depth] for o in order.values() if depth < len(o) and o[depth] not in fs]
+        depth += 1
+    done = 0
+    for vid in todo[:limit + 5]:
+        got = fs_fetch(vid)
+        fs[vid] = got or {'err': TODAY}
+        done += bool(got)
+        if done % 10 == 0:
+            jdump(D / 'fs.json', fs)
+    jdump(D / 'fs.json', fs)
+    return done
+
+
+def fs_model(rows):
+    """What the first second says about lift, from the reference Shorts measured so far."""
+    fs = jload(D / 'fs.json', {})
+    data = [(r[0], r[2], [fs[r[3]['id']][k] for k in FS]) for r in rows if fs.get(r[3]['id'], {}).get('bright') is not None]
+    out = {'n_videos': len(data), 'n_channels': len({d[0] for d in data}), 'features': FS_DOC, 'applied_to_predictions': False}
+    if len(data) < 60:
+        out['note'] = 'fewer than 60 measured reference videos'
+        return out, (lambda x: 0.0)
+    pred, act = [], []
+    for c in sorted({d[0] for d in data}):
+        tr_ = [d for d in data if d[0] != c]
+        g, _ = ridge([d[2] for d in tr_], [d[1] for d in tr_], [1.0] * len(tr_), FS)
+        pred += [g(d[2]) for d in data if d[0] == c]
+        act += [d[1] for d in data if d[0] == c]
+    g, beta = ridge([d[2] for d in data], [d[1] for d in data], [1.0] * len(data), FS)
+    centre = statistics.mean(g(d[2]) for d in data)
+    out.update(spearman_loco=spearman(pred, act), weights_standardised=beta)
+    lev = {}
+    for j, k in enumerate(FS):
+        diffs = []
+        for c in sorted({d[0] for d in data}):
+            mine = [d for d in data if d[0] == c]
+            if len(mine) < 16:
+                continue
+            med = statistics.median(d[2][j] for d in mine)
+            hi, lo = [d[1] for d in mine if d[2][j] > med], [d[1] for d in mine if d[2][j] <= med]
+            if len(hi) >= 6 and len(lo) >= 6:
+                diffs.append(statistics.mean(hi) - statistics.mean(lo))
+        if diffs:
+            m = statistics.mean(diffs)
+            agree = sum((d > 0) == (m > 0) for d in diffs) / len(diffs)
+            lev[k] = {'channels': len(diffs), 'lift_x_high_vs_low': round(math.exp(m), 2), 'sign_agreement': round(agree, 2),
+                      'verdict': ('higher is better' if m > 0 else 'lower is better') if len(diffs) >= 6 and agree >= 0.7 else 'no reliable effect'}
+    cut = sorted(d[1] for d in data)
+    top, bot = [d for d in data if d[1] >= cut[len(cut) * 3 // 4]], [d for d in data if d[1] <= cut[len(cut) // 4]]
+    out.update(levers=lev, median_top_quartile={k: round(statistics.median(d[2][j] for d in top), 4) for j, k in enumerate(FS)},
+               median_bottom_quartile={k: round(statistics.median(d[2][j] for d in bot), 4) for j, k in enumerate(FS)})
+    ok = len(data) >= 200 and (out['spearman_loco'] or 0) > 0.05
+    out['applied_to_predictions'] = ok
+    out['rule'] = 'the first-second term is added to predictions only with 200+ measured videos and leave-one-channel-out Spearman above 0.05'
+    return out, ((lambda x: g(x) - centre) if ok else (lambda x: 0.0))
+
+
+def episode_media(d, up):
+    """(duration_s, source, video file or None). Order: master/final file, production audio metadata, stated override, newest draft, episode.json."""
+    vids = sorted((f for f in list(d.glob('*.mp4')) + list(d.glob('production/*.mp4')) if '_small' not in f.name), key=lambda f: f.stat().st_mtime)
+    master = [f for f in vids if re.search('master|final', f.name, re.I)]
+    probe = lambda f: float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(f)], capture_output=True, timeout=30).stdout.decode().strip() or 0)
+    newest = vids[-1] if vids else None
+    try:
+        if master:
+            return round(probe(master[-1]), 2), f'file {master[-1].name}', master[-1]
+        am = jload(d / 'production' / 'audio_metrics.json')
+        if am and am.get('samples') and am.get('sample_rate'):
+            return round(am['samples'] / am['sample_rate'], 2), 'production/audio_metrics.json (master audio)', newest
+        if up.get('duration_s'):
+            return up['duration_s'], 'config upcoming.duration_s', newest
+        if newest:
+            return round(probe(newest), 2), f'file {newest.name} (draft)', newest
+    except (OSError, ValueError, subprocess.SubprocessError):
+        pass
+    return (jload(d / 'episode.json', {}) or {}).get('duration') or 30, 'episode.json', newest
+
+
 def levers(rows):
     """Market evidence per form choice: mean lift difference inside each channel, then across channels.
     A lever is 'reliable' only when >= 70% of channels agree on the sign and >= 6 channels have both sides."""
@@ -555,7 +687,7 @@ def run(argv):
     opt = lambda name, d: int(argv[argv.index(name) + 1]) if name in argv else d
     cfg = jload(HERE / 'config.json')
     topics = jload(HERE / 'topics.json')
-    last = (D / 'runs.jsonl').read_text().splitlines()[-1:] if (D / 'runs.jsonl').exists() else []
+    last = [x for x in ((D / 'runs.jsonl').read_text().splitlines() if (D / 'runs.jsonl').exists() else []) if '"offline": true' not in x][-1:]
     if not argv and last and (NOW - dt.datetime.fromisoformat(json.loads(last[0])['ts'].replace('Z', '+00:00'))).total_seconds() < 12 * 3600:
         return log('skip: a cycle already ran in the last 12 h (pass any flag to force)')
     BUDGET = cfg['quota_budget_per_run']
@@ -694,6 +826,17 @@ def run(argv):
     rankable = [k for k, p in preds.items() if k not in made and ((p['ref_n'] >= 3 and p['ref_channels'] >= 2) or (p['kr_clean_n'] or 0) >= 3)]
     ranking = sorted(rankable, key=lambda k: -preds[k]['m'])
 
+    if not offline and cfg.get('fs_per_run'):
+        try:
+            notes.append(f'first-second: measured {fs_collect(refs, own, opt("--fs", cfg["fs_per_run"]))} more videos')
+        except Exception as e:
+            notes.append(f'first-second collection failed: {e}')
+    fsm, fsg = fs_model(rows)
+    fsc = jload(D / 'fs.json', {})
+    for o in own_rows:
+        if fsc.get(o['id'], {}).get('bright') is not None:
+            o['first_second'] = fsc[o['id']]
+
     # 5b. upcoming episodes: a scored prediction for the planned title/length/slot, and a brief of concrete choices
     lev, es = levers(rows), [o['engaged_share'] for o in meas if o.get('engaged_share') is not None]
     olev = own_levers(meas)
@@ -704,13 +847,16 @@ def run(argv):
         try:
             title = (d / 'description.txt').read_text().splitlines()[0].strip()
         except (OSError, IndexError):
-            continue
+            t = (jload(d / 'episode.json', {}) or {}).get('title') or ''      # a new episode has no description yet
+            title = ' '.join(x if isinstance(x, str) else str(x.get('text', '')) for x in t) if isinstance(t, list) else str(t)
         k = next((k for k, r in rx.items() if r.search(title.lower())), None)
         if not title or not k or k in {o['topic'] for o in own_rows} or blocked.search(k + topics[k]['re']):
             continue
-        dur = (jload(d / 'episode.json', {}) or {}).get('duration') or 30
         up = next((u for u in cfg.get('upcoming', []) if u['topic'] == k), {})
-        pv = lambda t, du: math.exp(a + s * f(fold.x(k, None, form(t, du))))
+        dur, dur_src, media = episode_media(d, up)
+        efs = fs_extract(media) if media else None
+        fs_term = fsg([efs[x] for x in FS]) if efs else 0.0
+        pv = lambda t, du: math.exp(a + s * (f(fold.x(k, None, form(t, du))) + fs_term))
         base_v = pv(title, dur)
         mu = math.log(base_v)
         tags = ' ' + ' '.join(re.findall(r'#\S+', title))
@@ -718,7 +864,7 @@ def run(argv):
                                                                f'{k} 과정 {dur}초' + tags, f'{k}은 어떻게 할까?' + tags] if t != title}
         best_t = max(variants, key=variants.get)
         durs = {du: round(pv(title, du) / base_v, 2) for du in (15, 20, 30, 45) if du != dur}
-        eps[d.name] = {'topic': k, 'title': title, 'duration_s': dur, 'slot': up.get('slot'), 'pred_views': round(base_v),
+        eps[d.name] = {'topic': k, 'title': title, 'duration_s': dur, 'duration_source': dur_src, 'slot': up.get('slot'), 'pred_views': round(base_v),
                        'lo': round(math.exp(mu - sigma)), 'hi': round(math.exp(mu + sigma)),
                        'p_breakout': round(1 - phi((math.log(BREAK * own_med) - mu) / sigma), 3),
                        'pred_engaged_share': round(eng_mu, 3), 'engaged_sd': round(eng_sd, 3),
@@ -731,7 +877,14 @@ def run(argv):
                                     'own_count_incl_planned': {h: slots.count(h) for h in ('noon', 'evening')}},
                            'market_levers': {n: v for n, v in lev.items() if v['verdict'] in ('do', 'avoid')},
                            'own_levers': olev,
-                           'not_measured': 'hook and first-second visuals of reference videos (needs video download); own first-second variables are compared once an episode records them'}}
+                           'first_second': {'measured_on': media.name if media else None, 'yours': efs, 'reference_top_quartile_median': fsm.get('median_top_quartile'),
+                                            'reference_bottom_quartile_median': fsm.get('median_bottom_quartile'),
+                                            'reliable_levers': {x: v for x, v in fsm.get('levers', {}).items() if v['verdict'] != 'no reliable effect'},
+                                            'in_prediction': fsm['applied_to_predictions'], 'model_term_x': round(math.exp(s * fs_term), 2)}}}
+        try:
+            jdump(d / 'BRIEF.json', eps[d.name])                           # the read path for production: the episode's own folder
+        except OSError as e:
+            notes.append(f'brief not written to {d.name}: {e}')
         jdump(HERE / 'briefs' / f'{d.name}.json', eps[d.name])
 
     # 6. score earlier logged predictions against own measured videos (forward accuracy)
@@ -760,7 +913,7 @@ def run(argv):
                         'engaged_mae': (lambda e: round(statistics.mean(e), 3) if e else None)([abs(o['forward']['engaged_error']) for o in fwd if o['forward']['engaged_error'] is not None])})
     with open(logp, 'a') as fh:
         fh.write(json.dumps({'ts': NOW.strftime('%Y-%m-%dT%H:%M:%SZ'), 'sigma': round(sigma, 3), 'a': round(a, 3), 's': round(s, 3),
-                             'episodes': {n: {x: e[x] for x in ('topic', 'title', 'duration_s', 'slot', 'pred_views', 'p_breakout', 'pred_engaged_share')} for n, e in eps.items()},
+                             'episodes': {n: {x: e[x] for x in ('topic', 'title', 'duration_s', 'duration_source', 'slot', 'pred_views', 'p_breakout', 'pred_engaged_share')} for n, e in eps.items()},
                              'preds': {k: {'pred_views': p['pred_views'], 'p_breakout': p['p_breakout'], 'm': p['m']} for k, p in preds.items()}},
                             ensure_ascii=False) + '\n')
 
@@ -768,7 +921,7 @@ def run(argv):
     model = {'weights_standardised': beta, 'own_intercept_views': round(math.exp(a)), 'own_slope': round(s, 3), 'sigma_log': round(sigma, 3),
              'own_median_views': round(own_med), 'own_measured': len(meas), 'market_videos': len(rows), 'named_videos': sum(1 for r in rows if r[1]), 'topics': len(topics)}
     jdump(HERE / 'accuracy.json', {'date': TODAY, 'backtest_market': bt, 'forward_own': forward, 'own_videos': own_rows, 'model': model,
-                                   'levers_market': lev, 'levers_own': olev})
+                                   'levers_market': lev, 'levers_own': olev, 'first_second': fsm})
     jdump(HERE / 'ranking_latest.json', {'date': TODAY, 'model': model, 'top': [dict(topic=k, **preds[k]) for k in ranking[:40]],
                                          'made_or_in_production': {k: preds[k] for k in made if k in preds}, 'new_topics': added, 'notes': notes})
     md = [f'# Body Inside topic ranking {TODAY}', '',
@@ -790,7 +943,7 @@ def run(argv):
     md += [f'- {n}: x{v.get("lift_x")} over {v["channels"]} channels, agreement {v.get("sign_agreement")} -> {v["verdict"]}' for n, v in lev.items() if v['channels']]
     (HERE / 'RANKING.md').write_text('\n'.join(md) + '\n')
     with open(D / 'runs.jsonl', 'a') as fh:
-        fh.write(json.dumps({'ts': NOW.strftime('%Y-%m-%dT%H:%M:%SZ'), 'model': model, 'spearman_all': bt.get('spearman_all'), 'topic_signal': bt.get('topic_signal'), 'forward': forward,
+        fh.write(json.dumps({'ts': NOW.strftime('%Y-%m-%dT%H:%M:%SZ'), 'offline': '--offline' in argv, 'model': model, 'spearman_all': bt.get('spearman_all'), 'topic_signal': bt.get('topic_signal'), 'forward': forward,
                              'quota_units': used, 'added': added, 'notes': notes, 'top5': ranking[:5]}, ensure_ascii=False) + '\n')
     log(f'ok topics={len(topics)} (+{len(added)}) market_videos={len(rows)} own_measured={len(meas)} units={used} '
         f'spearman_all={bt.get("spearman_all")} notes={len(notes)}')
@@ -801,5 +954,8 @@ def run(argv):
 if __name__ == '__main__':
     if len(sys.argv) > 1 and sys.argv[1] == 'run':
         run(sys.argv[2:])
+    elif len(sys.argv) > 2 and sys.argv[1] == 'fs':                       # tr.py fs N: measure N more reference first seconds, nothing else
+        _c = jload(HERE / 'config.json')
+        log('first-second: measured', fs_collect({c: jload(D / f'ch_{c}.json', {}) for c in _c['refs']}, jload(D / f'ch_{_c["own"]}.json', {}), int(sys.argv[2])))
     else:
         print(__doc__)

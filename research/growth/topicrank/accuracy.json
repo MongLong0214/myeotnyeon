@@ -2,7 +2,7 @@
  "date": "2026-11-27",
  "backtest_market": {
   "method": "leave-one-channel-out over reference Shorts; target = log(views / rolling channel median)",
-  "n_videos": 3875,
+  "n_videos": 3876,
   "n_channels": 11,
   "spearman_all": 0.181,
   "breakout_base_rate": 0.221,
@@ -34,19 +34,19 @@
    },
    "UCKrhMusj_HSDx24Svalhs5Q": {
     "n": 380,
-    "spearman": -0.166
+    "spearman": -0.165
    },
    "UCPAtCitq_7Al95AWv5yMAwg": {
     "n": 485,
-    "spearman": 0.365
+    "spearman": 0.366
    },
    "UCSQHo1bdyZ8OK1mk7uU7LbQ": {
     "n": 1192,
     "spearman": 0.295
    },
    "UCTMfbTN1xD0ArmpbVo918nA": {
-    "n": 66,
-    "spearman": 0.535
+    "n": 67,
+    "spearman": 0.538
    },
    "UCbvHC7HP2hJ4zcIVfelTtZg": {
     "n": 204,
@@ -66,7 +66,7 @@
    },
    "UCz7NbsN0VlrXzfE4GsCtFzA": {
     "n": 168,
-    "spearman": 0.49
+    "spearman": 0.491
    }
   }
  },
@@ -86,6 +86,16 @@
    "slot_kst": "evening",
    "engaged_share": 0.4034,
    "avg_view_pct": 71.31,
+   "first_second": {
+    "bright": 0.1516,
+    "sat": 0.0668,
+    "red": 0.1211,
+    "detail": 0.0348,
+    "motion05": 0.0055,
+    "motion1": 0.0111,
+    "motion2": 0.0213,
+    "loud1": 0.6783
+   },
    "forward": null
   },
   {
@@ -94,7 +104,7 @@
    "title": "매복 사랑니 수술",
    "published": "2026-11-23T03:00:40Z",
    "views": 1883,
-   "age_d": 4.4,
+   "age_d": 4.5,
    "dur": 45,
    "slot_kst": "noon",
    "engaged_share": 0.4237,
@@ -104,6 +114,16 @@
     "25": 0.7818,
     "50": 0.6495,
     "75": 0.622
+   },
+   "first_second": {
+    "bright": 0.3874,
+    "sat": 0.2935,
+    "red": 0.8524,
+    "detail": 0.0402,
+    "motion05": 0.0385,
+    "motion1": 0.063,
+    "motion2": 0.1854,
+    "loud1": 0.6533
    },
    "forward": null
   }
@@ -119,8 +139,8 @@
    "ldur": -0.321,
    "tlen": -0.079,
    "nhash": 0.186,
-   "num": -0.049,
-   "question": 0.01,
+   "num": -0.048,
+   "question": 0.009,
    "proc": 0.168,
    "emoji": 0.049
   },
@@ -129,7 +149,7 @@
   "sigma_log": 1.957,
   "own_median_views": 2161,
   "own_measured": 2,
-  "market_videos": 3875,
+  "market_videos": 3876,
   "named_videos": 600,
   "topics": 56
  },
@@ -158,21 +178,21 @@
   "title has a number": {
    "channels": 10,
    "videos_with": 902,
-   "lift_x": 1.08,
+   "lift_x": 1.09,
    "sign_agreement": 0.3,
    "verdict": "no reliable effect"
   },
   "title is a question": {
    "channels": 8,
-   "videos_with": 340,
-   "lift_x": 1.12,
+   "videos_with": 341,
+   "lift_x": 1.11,
    "sign_agreement": 0.75,
    "verdict": "do"
   },
   "title has a process word (과정/수술/removal/how..works)": {
    "channels": 9,
    "videos_with": 1311,
-   "lift_x": 1.33,
+   "lift_x": 1.34,
    "sign_agreement": 0.67,
    "verdict": "no reliable effect"
   },
@@ -192,8 +212,8 @@
   },
   "3+ hashtags in title": {
    "channels": 4,
-   "videos_with": 422,
-   "lift_x": 1.94,
+   "videos_with": 423,
+   "lift_x": 1.92,
    "sign_agreement": 1.0,
    "verdict": "no reliable effect"
   },
@@ -207,7 +227,7 @@
   "title names a known procedure": {
    "channels": 9,
    "videos_with": 597,
-   "lift_x": 2.56,
+   "lift_x": 2.57,
    "sign_agreement": 1.0,
    "verdict": "do"
   }
@@ -238,5 +258,102 @@
    "n_without": 1,
    "verdict": "insufficient: need 3 per side, have 1/1"
   }
+ },
+ "first_second": {
+  "n_videos": 330,
+  "n_channels": 11,
+  "features": {
+   "bright": "mean brightness of frame 0 (0-1)",
+   "sat": "mean colour saturation of frame 0",
+   "red": "share of red/flesh pixels in frame 0",
+   "detail": "edge density of frame 0",
+   "motion05": "pixel change 0.0->0.5 s",
+   "motion1": "pixel change 0.0->1.0 s",
+   "motion2": "pixel change 0.0->2.0 s",
+   "loud1": "mean audio level of the first second (0 = silent, 1 = 0 dB)"
+  },
+  "applied_to_predictions": false,
+  "spearman_loco": -0.065,
+  "weights_standardised": {
+   "bright": 0.132,
+   "sat": -0.08,
+   "red": 0.086,
+   "detail": -0.074,
+   "motion05": 0.21,
+   "motion1": -0.066,
+   "motion2": 0.087,
+   "loud1": -0.092
+  },
+  "levers": {
+   "bright": {
+    "channels": 11,
+    "lift_x_high_vs_low": 1.64,
+    "sign_agreement": 0.73,
+    "verdict": "higher is better"
+   },
+   "sat": {
+    "channels": 11,
+    "lift_x_high_vs_low": 1.09,
+    "sign_agreement": 0.64,
+    "verdict": "no reliable effect"
+   },
+   "red": {
+    "channels": 11,
+    "lift_x_high_vs_low": 1.31,
+    "sign_agreement": 0.55,
+    "verdict": "no reliable effect"
+   },
+   "detail": {
+    "channels": 11,
+    "lift_x_high_vs_low": 1.06,
+    "sign_agreement": 0.64,
+    "verdict": "no reliable effect"
+   },
+   "motion05": {
+    "channels": 11,
+    "lift_x_high_vs_low": 1.58,
+    "sign_agreement": 0.64,
+    "verdict": "no reliable effect"
+   },
+   "motion1": {
+    "channels": 11,
+    "lift_x_high_vs_low": 1.32,
+    "sign_agreement": 0.55,
+    "verdict": "no reliable effect"
+   },
+   "motion2": {
+    "channels": 11,
+    "lift_x_high_vs_low": 1.22,
+    "sign_agreement": 0.64,
+    "verdict": "no reliable effect"
+   },
+   "loud1": {
+    "channels": 11,
+    "lift_x_high_vs_low": 0.88,
+    "sign_agreement": 0.45,
+    "verdict": "no reliable effect"
+   }
+  },
+  "median_top_quartile": {
+   "bright": 0.4722,
+   "sat": 0.1667,
+   "red": 0.1502,
+   "detail": 0.0421,
+   "motion05": 0.064,
+   "motion1": 0.0977,
+   "motion2": 0.1307,
+   "loud1": 0.6717
+  },
+  "median_bottom_quartile": {
+   "bright": 0.4625,
+   "sat": 0.1717,
+   "red": 0.1228,
+   "detail": 0.0399,
+   "motion05": 0.0516,
+   "motion1": 0.0762,
+   "motion2": 0.0987,
+   "loud1": 0.6783
+  },
+  "rule": "the first-second term is added to predictions only with 200+ measured videos and leave-one-channel-out Spearman above 0.05"
  }
 }

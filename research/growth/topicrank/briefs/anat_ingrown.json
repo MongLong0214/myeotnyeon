@@ -1,11 +1,12 @@
 {
  "topic": "내성발톱",
  "title": "내성발톱 제거 과정 #내성발톱 #발톱",
- "duration_s": 30,
+ "duration_s": 30.0,
+ "duration_source": "production/audio_metrics.json (master audio)",
  "slot": "2026-11-28T19:00+09:00",
  "pred_views": 3073,
  "lo": 434,
- "hi": 21760,
+ "hi": 21759,
  "p_breakout": 0.351,
  "pred_engaged_share": 0.414,
  "engaged_sd": 0.08,
@@ -19,13 +20,13 @@
     "내성발톱 과정": 0.78,
     "내성발톱 수술 과정 #내성발톱 #발톱": 1.0,
     "내성발톱, 몸속에서 생기는 일 #내성발톱 #발톱": 0.69,
-    "내성발톱 과정 30초 #내성발톱 #발톱": 0.89,
+    "내성발톱 과정 30.0초 #내성발톱 #발톱": 0.88,
     "내성발톱은 어떻게 할까? #내성발톱 #발톱": 0.72
    },
    "act": "keep planned (gain under 10%)"
   },
   "duration": {
-   "planned_s": 30,
+   "planned_s": 30.0,
    "model_gain_x_by_length": {
     "15": 1.43,
     "20": 1.23,
@@ -73,8 +74,8 @@
    },
    "title is a question": {
     "channels": 8,
-    "videos_with": 340,
-    "lift_x": 1.12,
+    "videos_with": 341,
+    "lift_x": 1.11,
     "sign_agreement": 0.75,
     "verdict": "do"
    },
@@ -88,7 +89,7 @@
    "title names a known procedure": {
     "channels": 9,
     "videos_with": 597,
-    "lift_x": 2.56,
+    "lift_x": 2.57,
     "sign_agreement": 1.0,
     "verdict": "do"
    }
@@ -120,6 +121,48 @@
     "verdict": "insufficient: need 3 per side, have 1/1"
    }
   },
-  "not_measured": "hook and first-second visuals of reference videos (needs video download); own first-second variables are compared once an episode records them"
+  "first_second": {
+   "measured_on": "ingrown_draft3.mp4",
+   "yours": {
+    "bright": 0.3795,
+    "sat": 0.2401,
+    "red": 0.2565,
+    "detail": 0.0354,
+    "motion05": 0.0498,
+    "motion1": 0.0714,
+    "motion2": 0.097,
+    "loud1": 0.7217
+   },
+   "reference_top_quartile_median": {
+    "bright": 0.4722,
+    "sat": 0.1667,
+    "red": 0.1502,
+    "detail": 0.0421,
+    "motion05": 0.064,
+    "motion1": 0.0977,
+    "motion2": 0.1307,
+    "loud1": 0.6717
+   },
+   "reference_bottom_quartile_median": {
+    "bright": 0.4625,
+    "sat": 0.1717,
+    "red": 0.1228,
+    "detail": 0.0399,
+    "motion05": 0.0516,
+    "motion1": 0.0762,
+    "motion2": 0.0987,
+    "loud1": 0.6783
+   },
+   "reliable_levers": {
+    "bright": {
+     "channels": 11,
+     "lift_x_high_vs_low": 1.64,
+     "sign_agreement": 0.73,
+     "verdict": "higher is better"
+    }
+   },
+   "in_prediction": false,
+   "model_term_x": 1.0
+  }
  }
 }
