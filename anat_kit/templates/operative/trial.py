@@ -120,7 +120,7 @@ def measure_terminal(root,folder,report):
 
 
 
-def run(root,case,stop_after_render=False,cache=None,retest=False):
+def run(root,case,stop_after_render=False,cache=None,retest=False,shot_settings=None):
     cache=cache or root/'cache'
     folder=root/case
     gates=folder/'gates'
@@ -157,6 +157,9 @@ def run(root,case,stop_after_render=False,cache=None,retest=False):
             sound[shot]=dict(sound[shot],sfx=cues)
     save(folder/'audio.json',mix_audio(audio,segments,sound))
     settings=LIB['cases'][case]['retest_defaults'] if retest else {}
+    if shot_settings:
+        # Library builds add their asset version to every shot of the case.
+        settings={**settings,**{k:{**settings.get(k,{}),**v} for k,v in shot_settings.items()}}
     previous_cut=None
     for number in range(1,6):
         tag=f'draft{number}'

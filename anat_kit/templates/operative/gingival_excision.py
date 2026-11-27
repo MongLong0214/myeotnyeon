@@ -128,6 +128,10 @@ for side in (-1,1):
     jaw.rotation_euler=(math.radians(62),math.radians(-52),math.radians(6))
     forceps.append(jaw)
 
+if spec.get('library'):
+    from library_assets import install
+    install(spec,blade,forceps)
+
 
 def pose(shot,u):
     setup(shot,u)
