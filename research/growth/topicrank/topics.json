@@ -1,0 +1,369 @@
+{
+ "제왕절개": {
+  "re": "제왕절개|cesarean|c-section|c section",
+  "q": "제왕절개 과정",
+  "src": "seed",
+  "added": "2026-11-27"
+ },
+ "역류성식도염": {
+  "re": "역류성|위산 ?역류|acid reflux|gerd",
+  "q": "위산 역류",
+  "src": "seed",
+  "added": "2026-11-27"
+ },
+ "위소매절제": {
+  "re": "위절제|위소매|gastric sleeve|sleeve gastrectomy|비만 ?수술|bariatric|gastric bypass|위우회|weight loss surgery|gastric balloon",
+  "q": "위절제 수술 과정",
+  "src": "seed",
+  "added": "2026-11-27"
+ },
+ "지방흡입": {
+  "re": "지방흡입|liposuction",
+  "q": "지방흡입 과정",
+  "src": "seed",
+  "added": "2026-11-27"
+ },
+ "인공관절": {
+  "re": "인공관절|고관절|hip replacement|knee replacement|hip surgery|knee surgery",
+  "q": "인공관절 수술 과정",
+  "src": "seed",
+  "added": "2026-11-27"
+ },
+ "허리디스크": {
+  "re": "디스크|herniated dis|discectomy|slipped dis|laminectom|후궁절제|spinal fusion|척추 ?수술|spine surgery",
+  "q": "허리디스크 수술",
+  "src": "seed",
+  "added": "2026-11-27"
+ },
+ "편도결석": {
+  "re": "편도결석|편도석|tonsil stone",
+  "q": "편도결석 제거",
+  "src": "seed",
+  "added": "2026-11-27"
+ },
+ "요로결석": {
+  "re": "요로결석|신장결석|kidney stone|lithotrips|쇄석|ureteroscop|요관경",
+  "q": "요로결석",
+  "src": "seed",
+  "added": "2026-11-27"
+ },
+ "대상포진": {
+  "re": "대상포진|shingles",
+  "q": "대상포진",
+  "src": "seed",
+  "added": "2026-11-27"
+ },
+ "백내장": {
+  "re": "백내장|cataract|phaco",
+  "q": "백내장 수술 과정",
+  "src": "seed",
+  "added": "2026-11-27"
+ },
+ "치질": {
+  "re": "치질|치핵|hemorrhoid",
+  "q": "치질 수술",
+  "src": "seed",
+  "added": "2026-11-27"
+ },
+ "내성발톱": {
+  "re": "내성발톱|ingrown (toe)?nail",
+  "q": "내성발톱",
+  "src": "seed",
+  "added": "2026-11-27"
+ },
+ "대장내시경": {
+  "re": "대장내시경|용종|colonoscopy|polyp",
+  "q": "대장내시경 용종",
+  "src": "seed",
+  "added": "2026-11-27"
+ },
+ "하지정맥류": {
+  "re": "정맥류|varicose",
+  "q": "하지정맥류 수술",
+  "src": "seed",
+  "added": "2026-11-27"
+ },
+ "족저근막염": {
+  "re": "족저근막|plantar fasci",
+  "q": "족저근막염",
+  "src": "seed",
+  "added": "2026-11-27"
+ },
+ "이석증": {
+  "re": "이석증|vertigo|epley",
+  "q": "이석증",
+  "src": "seed",
+  "added": "2026-11-27"
+ },
+ "축농증": {
+  "re": "축농증|부비동|sinus surgery|sinusitis",
+  "q": "축농증 수술",
+  "src": "seed",
+  "added": "2026-11-27"
+ },
+ "통풍": {
+  "re": "통풍|\\bgout",
+  "q": "통풍",
+  "src": "seed",
+  "added": "2026-11-27"
+ },
+ "기관절개술": {
+  "re": "기관절개|tracheo[st]",
+  "q": "기관절개술",
+  "src": "seed",
+  "added": "2026-11-27"
+ },
+ "임플란트": {
+  "re": "임플란트|dental implant|tooth implant",
+  "q": "임플란트 과정",
+  "src": "seed",
+  "added": "2026-11-27"
+ },
+ "사랑니": {
+  "re": "사랑니|wisdom t",
+  "q": "사랑니 발치",
+  "src": "seed",
+  "added": "2026-11-27"
+ },
+ "신경치료": {
+  "re": "신경치료|root canal",
+  "q": "신경치료 과정",
+  "src": "seed",
+  "added": "2026-11-27"
+ },
+ "스케일링": {
+  "re": "스케일링|치석|scaling|tartar",
+  "q": "스케일링",
+  "src": "seed",
+  "added": "2026-11-27"
+ },
+ "라미네이트": {
+  "re": "라미네이트|veneer",
+  "q": "라미네이트 과정",
+  "src": "seed",
+  "added": "2026-11-27"
+ },
+ "충치": {
+  "re": "충치|cavit|caries|tooth decay",
+  "q": "충치 치료 과정",
+  "src": "seed",
+  "added": "2026-11-27"
+ },
+ "모발이식 수술": {
+  "re": "모발이식 ?수술|hair transplant|모발 ?이식",
+  "q": "모발이식 수술",
+  "src": "discovered",
+  "added": "2026-11-27",
+  "from": "충격적인 비절개 방식의 모발이식 수술"
+ },
+ "혈관성형술(스텐트)": {
+  "re": "angioplast|atherectom|혈관성형|스텐트 ?시술|stent",
+  "q": "스텐트 시술 과정",
+  "src": "discovered+named",
+  "added": "2026-11-27",
+  "from": "Carotid Angioplasty and Stenting (3D Animation)"
+ },
+ "맹장수술": {
+  "re": "appendectom|appendix surgery|appendicitis|맹장|충수",
+  "q": "맹장수술 과정",
+  "src": "discovered+named",
+  "added": "2026-11-27",
+  "from": "Appendectomy Explained (3D Animation)"
+ },
+ "혈전제거술": {
+  "re": "thrombectom|혈전",
+  "q": "혈전 제거 시술",
+  "src": "discovered+named",
+  "added": "2026-11-27",
+  "from": "Mechanical Thrombectomy Stroke Animation #ischemicstroke"
+ },
+ "십자인대 수술": {
+  "re": "acl (reconstruction|surgery|tear)|십자인대",
+  "q": "십자인대 수술 과정",
+  "src": "discovered+named",
+  "added": "2026-11-27",
+  "from": "ACL Reconstruction Surgery: Restoring Knee Strength and Mobi"
+ },
+ "뇌수술(개두술)": {
+  "re": "craniotom|craniectom|brain surgery|개두술|뇌 ?수술",
+  "q": "뇌수술 과정",
+  "src": "discovered+named",
+  "added": "2026-11-27",
+  "from": "Craniotomy to Remove a Brain Tumor (3D Animation)"
+ },
+ "자궁적출술": {
+  "re": "hysterectom|자궁 ?적출|자궁 ?절제",
+  "q": "자궁적출술 과정",
+  "src": "discovered+named",
+  "added": "2026-11-27",
+  "from": "Abdominal Hysterectomy Procedure Short view #shorts"
+ },
+ "자궁경부 검사": {
+  "re": "colposcop|질확대경|자궁경부 ?검사",
+  "q": "자궁경부 검사 과정",
+  "src": "discovered+named",
+  "added": "2026-11-27",
+  "from": "Colposcopy Procedure | Examination of the Female Genital Org"
+ },
+ "심장 수술": {
+  "re": "cardiac surgery|heart surgery|heart bypass|bypass surgery|cabg|심장 ?수술|관상동맥",
+  "q": "심장 수술 과정",
+  "src": "discovered+named",
+  "added": "2026-11-27",
+  "from": "Open Heart 🔪 Cardiac Surgery ╭❤️～ Heart Bypass || 3D Medical"
+ },
+ "기관지내시경": {
+  "re": "bronchoscop|기관지 ?내시경",
+  "q": "기관지내시경",
+  "src": "discovered+named",
+  "added": "2026-11-27",
+  "from": "Bronchoscopy (3D Animation)"
+ },
+ "코성형": {
+  "re": "rhinoplast|nose job|코 ?성형|코 ?수술",
+  "q": "코성형 수술 과정",
+  "src": "discovered+named",
+  "added": "2026-11-27",
+  "from": "Rhinoplasty Nose Surgery #Nasalsurgery"
+ },
+ "상악동거상술": {
+  "re": "sinus lift|상악동",
+  "q": "상악동거상술",
+  "src": "discovered+named",
+  "added": "2026-11-27",
+  "from": "Sinus Lift Surgery: 3D Animation"
+ },
+ "심장판막 수술": {
+  "re": "valve replacement|valve repair|tavr|판막",
+  "q": "심장 판막 수술",
+  "src": "discovered+named",
+  "added": "2026-11-27",
+  "from": "Transcatheter Aortic Valve Replacement (TAVR) | Procedure, B"
+ },
+ "전립선 수술": {
+  "re": "prostate surgery|prostatectom|turp|전립선",
+  "q": "전립선 수술 과정",
+  "src": "discovered+named",
+  "added": "2026-11-27",
+  "from": "Prostate Laser Surgery #education #shorts"
+ },
+ "회음부 절개": {
+  "re": "episiotom|회음부 ?절개|회음 ?절개",
+  "q": "회음부 절개",
+  "src": "discovered+named",
+  "added": "2026-11-27",
+  "from": "Episiotomy Surgical Incision 🙅👙 #shorts #labor"
+ },
+ "결절종 제거": {
+  "re": "ganglion cyst|결절종",
+  "q": "결절종 제거",
+  "src": "discovered+named",
+  "added": "2026-11-27",
+  "from": "Ganglion Cyst Removal (3D Animation)"
+ },
+ "귀지 제거": {
+  "re": "ear ?wax|귀지",
+  "q": "귀지 제거",
+  "src": "discovered+named",
+  "added": "2026-11-27",
+  "from": "Ear Wax Removal, Short Explanation"
+ },
+ "관절경 수술": {
+  "re": "arthroscop|관절경",
+  "q": "관절경 수술 과정",
+  "src": "discovered+named",
+  "added": "2026-11-27",
+  "from": "Ankle Arthroscopy (3D animation)"
+ },
+ "절골술": {
+  "re": "osteotom|절골술",
+  "q": "절골술",
+  "src": "discovered+named",
+  "added": "2026-11-27",
+  "from": "Osteotomy for Osteoarthritis #shorts"
+ },
+ "발치": {
+  "re": "tooth extraction|발치",
+  "q": "발치 과정",
+  "src": "discovered+named",
+  "added": "2026-11-27",
+  "from": "Tooth Extraction Animation - Aftercare View"
+ },
+ "갑상선 수술": {
+  "re": "thyroidectom|갑상선",
+  "q": "갑상선 수술 과정",
+  "src": "discovered+named",
+  "added": "2026-11-27",
+  "from": "Thyroidectomy Procedure #shorts"
+ },
+ "엄지 관절 수술": {
+  "re": "basal joint|엄지 ?관절",
+  "q": "엄지 관절 수술",
+  "src": "discovered+named",
+  "added": "2026-11-27",
+  "from": "Basal Joint Surgery (3D Animation)"
+ },
+ "손목터널증후군 수술": {
+  "re": "carpal tunnel|손목터널|수근관",
+  "q": "손목터널증후군 수술",
+  "src": "discovered+named",
+  "added": "2026-11-27",
+  "from": "Carpal Tunnel Surgery #shorts"
+ },
+ "회전근개 수술": {
+  "re": "rotator cuff|회전근개",
+  "q": "회전근개 수술 과정",
+  "src": "discovered+named",
+  "added": "2026-11-27",
+  "from": "Torn Rotator Cuff Surgery #shorts #education"
+ },
+ "유양돌기 절제술": {
+  "re": "mastoidectom|유양돌기",
+  "q": "유양돌기 절제술",
+  "src": "discovered+named",
+  "added": "2026-11-27",
+  "from": "Mastoidectomy Procedure #shorts"
+ },
+ "신장 절제술": {
+  "re": "nephrectom|신장 ?절제|신장 ?적출",
+  "q": "신장 절제 수술",
+  "src": "discovered+named",
+  "added": "2026-11-27",
+  "from": "Nephrectomy - Kidney Removal Animation"
+ },
+ "담낭절제술": {
+  "re": "cholecystectom|gallbladder|담낭|쓸개",
+  "q": "담낭절제술 과정",
+  "src": "discovered+named",
+  "added": "2026-11-27",
+  "from": "Laparoscopic Gallbladder Surgery - Cholecystectomy Procedure"
+ },
+ "신장 이식": {
+  "re": "kidney transplant|신장\\ 이식",
+  "q": "신장 이식",
+  "src": "discovered",
+  "added": "2026-11-27",
+  "from": "Kidney Transplant #shorts #education"
+ },
+ "간이식": {
+  "re": "liver transplant|간이식",
+  "q": "간이식",
+  "src": "discovered",
+  "added": "2026-11-27",
+  "from": "Liver Transplant #liver #shorts"
+ },
+ "탈장 수술": {
+  "re": "hernia|탈장",
+  "q": "탈장 수술 과정",
+  "src": "discovered+named",
+  "added": "2026-11-27",
+  "from": "Ventral Hernia Repair Surgery | Causes, Procedure & Recovery"
+ },
+ "복수천자": {
+  "re": "paracentesi|복수 ?천자",
+  "q": "복수천자",
+  "src": "discovered+named",
+  "added": "2026-11-27",
+  "from": "Abdominal Paracentesis Procedure #shorts"
+ }
+}

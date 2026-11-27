@@ -1,0 +1,54 @@
+{
+ "own": "UCla8gYyh62a2g8UYTxkSV1w",
+ "refs": {
+  "UCI4mU2O8gVUTf5Vi5ioZdJg": "끼르마",
+  "UCPAtCitq_7Al95AWv5yMAwg": "Viz Medical",
+  "UCbvHC7HP2hJ4zcIVfelTtZg": "Dr Wealz",
+  "UCKrhMusj_HSDx24Svalhs5Q": "깔끔맨",
+  "UCiIuHqGT1XwSZxGtn5t-1qw": "바디툰",
+  "UCz7NbsN0VlrXzfE4GsCtFzA": "Medical Arts",
+  "UCSQHo1bdyZ8OK1mk7uU7LbQ": "Medical Animation Media",
+  "UCoXkSUe6C7y5FzZySgzm3Xg": "Creative Learning",
+  "UC8HIBsF9U3vKSztA8lbSgUQ": "CURVEIA-DENTAL",
+  "UCpBRZ6j0oAkjyd3FLr4yPtA": "GYRUS SULCUS",
+  "UCTMfbTN1xD0ArmpbVo918nA": "auto 2026-11-27"
+ },
+ "max_refs": 25,
+ "blocked": "포경|circumcis|phimosis|foreskin",
+ "in_production": [
+  "기관절개술",
+  "내성발톱"
+ ],
+ "quota_budget_per_run": 2500,
+ "kr_searches_per_run": 12,
+ "discovery_searches_per_run": 2,
+ "new_topics_per_run": 8,
+ "kr_ttl_days": 21,
+ "discovery_queries": [
+  "수술 과정 3D",
+  "시술 과정 애니메이션",
+  "몸속 과정 3D",
+  "surgery 3d animation",
+  "medical procedure animation",
+  "치과 치료 과정 3D",
+  "수술 과정",
+  "how surgery works animation",
+  "dental procedure animation",
+  "제거 과정 3D"
+ ],
+ "episodes_dir": "/Users/isaac/projects/verdict-kr/work/episodes",
+ "episodes_glob": "anat_*",
+ "analytics_dir": "/Users/isaac/projects/verdict-kr/work/channel/analytics/daily",
+ "analytics_glob": "api_*_anatomy.json",
+ "scores_json": "/Users/isaac/projects/verdict-kr/work/factory/ops/scores.json",
+ "upcoming": [
+  {
+   "topic": "기관절개술",
+   "slot": "2026-11-28T12:00+09:00"
+  },
+  {
+   "topic": "내성발톱",
+   "slot": "2026-11-28T19:00+09:00"
+  }
+ ]
+}

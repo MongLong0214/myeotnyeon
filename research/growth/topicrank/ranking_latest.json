@@ -1,0 +1,1100 @@
+{
+ "date": "2026-11-27",
+ "model": {
+  "weights_standardised": {
+   "tok": 0.094,
+   "named": 0.246,
+   "lift": -0.012,
+   "kr": 0.04,
+   "kr_missing": 0.025,
+   "dental": 0.006,
+   "ldur": -0.321,
+   "tlen": -0.079,
+   "nhash": 0.186,
+   "num": -0.049,
+   "question": 0.01,
+   "proc": 0.168,
+   "emoji": 0.049
+  },
+  "own_intercept_views": 688,
+  "own_slope": 1.0,
+  "sigma_log": 1.957,
+  "own_median_views": 2161,
+  "own_measured": 2,
+  "market_videos": 3875,
+  "named_videos": 600,
+  "topics": 56
+ },
+ "top": [
+  {
+   "topic": "상악동거상술",
+   "m": 1.654,
+   "pred_views": 3598,
+   "lo": 508,
+   "hi": 25478,
+   "p_breakout": 0.382,
+   "ref_n": 4,
+   "ref_channels": 3,
+   "ref_geomean_lift_x": 0.89,
+   "ref_breakouts": 1,
+   "ref_best": {
+    "title": "Need an Implant? You Might Need a Sinus Lift First",
+    "views": 451493,
+    "id": "mBq4PukL_AY"
+   },
+   "kr_clean_n": null,
+   "kr_median_views": null,
+   "kr_ads_dropped": null,
+   "kr_top": null,
+   "src": "discovered+named"
+  },
+  {
+   "topic": "신장 이식",
+   "m": 1.568,
+   "pred_views": 3302,
+   "lo": 466,
+   "hi": 23383,
+   "p_breakout": 0.365,
+   "ref_n": 4,
+   "ref_channels": 2,
+   "ref_geomean_lift_x": 5.52,
+   "ref_breakouts": 2,
+   "ref_best": {
+    "title": "Kidney Transplant में पुरानी Kidney का क्या करते ह",
+    "views": 20407799,
+    "id": "CpZWaKdvZVM"
+   },
+   "kr_clean_n": null,
+   "kr_median_views": null,
+   "kr_ads_dropped": null,
+   "kr_top": null,
+   "src": "discovered"
+  },
+  {
+   "topic": "코성형",
+   "m": 1.56,
+   "pred_views": 3277,
+   "lo": 463,
+   "hi": 23208,
+   "p_breakout": 0.364,
+   "ref_n": 5,
+   "ref_channels": 2,
+   "ref_geomean_lift_x": 2.27,
+   "ref_breakouts": 2,
+   "ref_best": {
+    "title": "Transform Your Nose with Rhinoplasty #shorts - Cre",
+    "views": 37478432,
+    "id": "_QnlxlSyKmc"
+   },
+   "kr_clean_n": null,
+   "kr_median_views": null,
+   "kr_ads_dropped": null,
+   "kr_top": null,
+   "src": "discovered+named"
+  },
+  {
+   "topic": "역류성식도염",
+   "m": 1.557,
+   "pred_views": 3267,
+   "lo": 461,
+   "hi": 23137,
+   "p_breakout": 0.363,
+   "ref_n": 12,
+   "ref_channels": 4,
+   "ref_geomean_lift_x": 2.44,
+   "ref_breakouts": 4,
+   "ref_best": {
+    "title": "ASMR: Acid Reflux",
+    "views": 74212797,
+    "id": "DO5VOGvZVZ0"
+   },
+   "kr_clean_n": 2,
+   "kr_median_views": 0,
+   "kr_ads_dropped": 25,
+   "kr_top": {
+    "title": "역류성식도염의 최신 치료법! 스트레타 시술",
+    "views": 380694,
+    "id": "1GWBWttlWqE"
+   },
+   "src": "seed"
+  },
+  {
+   "topic": "충치",
+   "m": 1.552,
+   "pred_views": 3251,
+   "lo": 459,
+   "hi": 23025,
+   "p_breakout": 0.362,
+   "ref_n": 21,
+   "ref_channels": 6,
+   "ref_geomean_lift_x": 3.87,
+   "ref_breakouts": 10,
+   "ref_best": {
+    "title": "Tooth Decay",
+    "views": 45918679,
+    "id": "xxU-F7FJlCU"
+   },
+   "kr_clean_n": 3,
+   "kr_median_views": 566650,
+   "kr_ads_dropped": 8,
+   "kr_top": {
+    "title": "충치 레진치료 과정ㄷㄷ",
+    "views": 1113590,
+    "id": "4vMYLCK5PJk"
+   },
+   "src": "seed"
+  },
+  {
+   "topic": "절골술",
+   "m": 1.55,
+   "pred_views": 3245,
+   "lo": 458,
+   "hi": 22978,
+   "p_breakout": 0.362,
+   "ref_n": 3,
+   "ref_channels": 2,
+   "ref_geomean_lift_x": 2.33,
+   "ref_breakouts": 1,
+   "ref_best": {
+    "title": "Osteotomy for Osteoarthritis #shorts",
+    "views": 67902,
+    "id": "HPXanJHQshE"
+   },
+   "kr_clean_n": null,
+   "kr_median_views": null,
+   "kr_ads_dropped": null,
+   "kr_top": null,
+   "src": "discovered+named"
+  },
+  {
+   "topic": "결절종 제거",
+   "m": 1.547,
+   "pred_views": 3234,
+   "lo": 457,
+   "hi": 22899,
+   "p_breakout": 0.361,
+   "ref_n": 5,
+   "ref_channels": 2,
+   "ref_geomean_lift_x": 2.14,
+   "ref_breakouts": 2,
+   "ref_best": {
+    "title": "Ganglion Cyst Removal (3D Animation)",
+    "views": 2138263,
+    "id": "64lY5bei_Kw"
+   },
+   "kr_clean_n": null,
+   "kr_median_views": null,
+   "kr_ads_dropped": null,
+   "kr_top": null,
+   "src": "discovered+named"
+  },
+  {
+   "topic": "간이식",
+   "m": 1.543,
+   "pred_views": 3220,
+   "lo": 455,
+   "hi": 22801,
+   "p_breakout": 0.36,
+   "ref_n": 3,
+   "ref_channels": 2,
+   "ref_geomean_lift_x": 4.94,
+   "ref_breakouts": 2,
+   "ref_best": {
+    "title": "आधा Liver शरीर में जाकर पूरा कैसे बन गया? 😱🫀 (Live",
+    "views": 809900,
+    "id": "aM_rptFSKss"
+   },
+   "kr_clean_n": null,
+   "kr_median_views": null,
+   "kr_ads_dropped": null,
+   "kr_top": null,
+   "src": "discovered"
+  },
+  {
+   "topic": "모발이식 수술",
+   "m": 1.541,
+   "pred_views": 3215,
+   "lo": 454,
+   "hi": 22764,
+   "p_breakout": 0.36,
+   "ref_n": 3,
+   "ref_channels": 3,
+   "ref_geomean_lift_x": 1.15,
+   "ref_breakouts": 1,
+   "ref_best": {
+    "title": "모발이식 과정 애니메이션/How Hair Transplant Works | Hair Res",
+    "views": 553802,
+    "id": "3IQ6C3hnSgQ"
+   },
+   "kr_clean_n": null,
+   "kr_median_views": null,
+   "kr_ads_dropped": null,
+   "kr_top": null,
+   "src": "discovered"
+  },
+  {
+   "topic": "탈장 수술",
+   "m": 1.532,
+   "pred_views": 3185,
+   "lo": 450,
+   "hi": 22553,
+   "p_breakout": 0.358,
+   "ref_n": 13,
+   "ref_channels": 5,
+   "ref_geomean_lift_x": 2.45,
+   "ref_breakouts": 5,
+   "ref_best": {
+    "title": "Why Do Some People Have an Outie Belly Button 🤔 #s",
+    "views": 9303660,
+    "id": "53riVPSVjKA"
+   },
+   "kr_clean_n": null,
+   "kr_median_views": null,
+   "kr_ads_dropped": null,
+   "kr_top": null,
+   "src": "discovered+named"
+  },
+  {
+   "topic": "임플란트",
+   "m": 1.53,
+   "pred_views": 3179,
+   "lo": 449,
+   "hi": 22510,
+   "p_breakout": 0.358,
+   "ref_n": 33,
+   "ref_channels": 7,
+   "ref_geomean_lift_x": 1.39,
+   "ref_breakouts": 10,
+   "ref_best": {
+    "title": "Bone Grafting for Dental Implants #shorts #facts -",
+    "views": 19912803,
+    "id": "Kzzzc-BXDDQ"
+   },
+   "kr_clean_n": 19,
+   "kr_median_views": 976957.0,
+   "kr_ads_dropped": 9,
+   "kr_top": {
+    "title": "250219 🌸🌷전체임플란트세팅과정🌺💐",
+    "views": 13434911,
+    "id": "ZztLpb7DVd0"
+   },
+   "src": "seed"
+  },
+  {
+   "topic": "축농증",
+   "m": 1.529,
+   "pred_views": 3176,
+   "lo": 448,
+   "hi": 22490,
+   "p_breakout": 0.358,
+   "ref_n": 5,
+   "ref_channels": 3,
+   "ref_geomean_lift_x": 1.58,
+   "ref_breakouts": 2,
+   "ref_best": {
+    "title": "Ballon Sinuplasty, Sinus Surgery #shorts",
+    "views": 5059575,
+    "id": "UXU4ujfPqXQ"
+   },
+   "kr_clean_n": null,
+   "kr_median_views": null,
+   "kr_ads_dropped": null,
+   "kr_top": null,
+   "src": "seed"
+  },
+  {
+   "topic": "통풍",
+   "m": 1.525,
+   "pred_views": 3164,
+   "lo": 447,
+   "hi": 22405,
+   "p_breakout": 0.357,
+   "ref_n": 5,
+   "ref_channels": 3,
+   "ref_geomean_lift_x": 1.93,
+   "ref_breakouts": 1,
+   "ref_best": {
+    "title": "통풍에 걸리는 과정 애니메이션/How Gout Happens | Uric Acid and ",
+    "views": 2069461,
+    "id": "hKLQUaGFWZQ"
+   },
+   "kr_clean_n": null,
+   "kr_median_views": null,
+   "kr_ads_dropped": null,
+   "kr_top": null,
+   "src": "seed"
+  },
+  {
+   "topic": "혈전제거술",
+   "m": 1.505,
+   "pred_views": 3100,
+   "lo": 438,
+   "hi": 21952,
+   "p_breakout": 0.353,
+   "ref_n": 4,
+   "ref_channels": 2,
+   "ref_geomean_lift_x": 31.18,
+   "ref_breakouts": 4,
+   "ref_best": {
+    "title": "Mechanical Thrombectomy Stroke Animation #ischemic",
+    "views": 103419505,
+    "id": "fbFybXbWyhA"
+   },
+   "kr_clean_n": null,
+   "kr_median_views": null,
+   "kr_ads_dropped": null,
+   "kr_top": null,
+   "src": "discovered+named"
+  },
+  {
+   "topic": "스케일링",
+   "m": 1.49,
+   "pred_views": 3056,
+   "lo": 432,
+   "hi": 21640,
+   "p_breakout": 0.35,
+   "ref_n": 10,
+   "ref_channels": 5,
+   "ref_geomean_lift_x": 2.46,
+   "ref_breakouts": 3,
+   "ref_best": {
+    "title": "AMSR Tarter Removal: Dental Cleaning to Remove Pla",
+    "views": 4422047,
+    "id": "OpgqXYy5f6c"
+   },
+   "kr_clean_n": 7,
+   "kr_median_views": 682484,
+   "kr_ads_dropped": 13,
+   "kr_top": {
+    "title": "The Most Satisfying Dental Cleaning You’ll See Today 😍 #asmr",
+    "views": 4445592,
+    "id": "MvZIoQiQeXY"
+   },
+   "src": "seed"
+  },
+  {
+   "topic": "요로결석",
+   "m": 1.482,
+   "pred_views": 3030,
+   "lo": 428,
+   "hi": 21457,
+   "p_breakout": 0.349,
+   "ref_n": 31,
+   "ref_channels": 8,
+   "ref_geomean_lift_x": 1.7,
+   "ref_breakouts": 9,
+   "ref_best": {
+    "title": "How Doctors Remove Kidney Stones Without Surgery! ",
+    "views": 65180148,
+    "id": "W5_TcwmQJW8"
+   },
+   "kr_clean_n": 6,
+   "kr_median_views": 860114.5,
+   "kr_ads_dropped": 17,
+   "kr_top": {
+    "title": "커피 머신 요로결석 셀프 수술하기 #실험 #호기심",
+    "views": 2322791,
+    "id": "nMVoho3iZFw"
+   },
+   "src": "seed"
+  },
+  {
+   "topic": "기관지내시경",
+   "m": 1.47,
+   "pred_views": 2993,
+   "lo": 423,
+   "hi": 21194,
+   "p_breakout": 0.346,
+   "ref_n": 5,
+   "ref_channels": 3,
+   "ref_geomean_lift_x": 3.58,
+   "ref_breakouts": 3,
+   "ref_best": {
+    "title": "Bronchoscopy (3D Animation)",
+    "views": 10038917,
+    "id": "4VLyH_cSyIQ"
+   },
+   "kr_clean_n": null,
+   "kr_median_views": null,
+   "kr_ads_dropped": null,
+   "kr_top": null,
+   "src": "discovered+named"
+  },
+  {
+   "topic": "귀지 제거",
+   "m": 1.468,
+   "pred_views": 2989,
+   "lo": 422,
+   "hi": 21164,
+   "p_breakout": 0.346,
+   "ref_n": 10,
+   "ref_channels": 4,
+   "ref_geomean_lift_x": 2.7,
+   "ref_breakouts": 4,
+   "ref_best": {
+    "title": "Ear Wax Cleaning by Cotton Swab 👂 Gone Wrong!",
+    "views": 64765598,
+    "id": "rm-xkwV3WHE"
+   },
+   "kr_clean_n": 24,
+   "kr_median_views": 1905464.0,
+   "kr_ads_dropped": 11,
+   "kr_top": {
+    "title": "ASMR 아~주 오래된 만두귀 왕귀지 제거 애니메이션 | Very Old Cauliflower Ear Wax",
+    "views": 7171691,
+    "id": "p58dOSqzm0o"
+   },
+   "src": "discovered+named"
+  },
+  {
+   "topic": "치질",
+   "m": 1.455,
+   "pred_views": 2951,
+   "lo": 417,
+   "hi": 20894,
+   "p_breakout": 0.344,
+   "ref_n": 18,
+   "ref_channels": 5,
+   "ref_geomean_lift_x": 2.62,
+   "ref_breakouts": 9,
+   "ref_best": {
+    "title": "치질 수술 과정 애니메이션 /How Hemorrhoid Surgery Works(Anima",
+    "views": 27594252,
+    "id": "YQ5TxB4snOQ"
+   },
+   "kr_clean_n": 24,
+   "kr_median_views": 376532.0,
+   "kr_ads_dropped": 17,
+   "kr_top": {
+    "title": "치질 수술 과정 애니메이션 /How Hemorrhoid Surgery Works(Animated)",
+    "views": 27594449,
+    "id": "YQ5TxB4snOQ"
+   },
+   "src": "seed"
+  },
+  {
+   "topic": "심장판막 수술",
+   "m": 1.444,
+   "pred_views": 2917,
+   "lo": 412,
+   "hi": 20654,
+   "p_breakout": 0.342,
+   "ref_n": 6,
+   "ref_channels": 1,
+   "ref_geomean_lift_x": 1.95,
+   "ref_breakouts": 2,
+   "ref_best": {
+    "title": "Aortic Valve Replacement Surgery",
+    "views": 40907,
+    "id": "22Y5h0x6vP0"
+   },
+   "kr_clean_n": 9,
+   "kr_median_views": 38833,
+   "kr_ads_dropped": 3,
+   "kr_top": {
+    "title": "심장판막 수술, 왜 촘촘하게 꿰매야할까? | KU Top Team",
+    "views": 155444,
+    "id": "I2b8hPOkhHw"
+   },
+   "src": "discovered+named"
+  },
+  {
+   "topic": "제왕절개",
+   "m": 1.42,
+   "pred_views": 2847,
+   "lo": 402,
+   "hi": 20164,
+   "p_breakout": 0.337,
+   "ref_n": 13,
+   "ref_channels": 4,
+   "ref_geomean_lift_x": 7.29,
+   "ref_breakouts": 7,
+   "ref_best": {
+    "title": "What Really Happens During a C-Section #short #vir",
+    "views": 61178840,
+    "id": "2MLw6hmg0UQ"
+   },
+   "kr_clean_n": 9,
+   "kr_median_views": 375626,
+   "kr_ads_dropped": 14,
+   "kr_top": {
+    "title": "제왕절개 과정 / How a C-Section Works(Animated)",
+    "views": 15203616,
+    "id": "0-bZomhdPs4"
+   },
+   "src": "seed"
+  },
+  {
+   "topic": "인공관절",
+   "m": 1.391,
+   "pred_views": 2768,
+   "lo": 391,
+   "hi": 19601,
+   "p_breakout": 0.332,
+   "ref_n": 57,
+   "ref_channels": 6,
+   "ref_geomean_lift_x": 2.56,
+   "ref_breakouts": 19,
+   "ref_best": {
+    "title": "Hip Replacement Anterior Surgery #shorts #educatio",
+    "views": 49333328,
+    "id": "HKwRtacXAvs"
+   },
+   "kr_clean_n": 17,
+   "kr_median_views": 106306.0,
+   "kr_ads_dropped": 16,
+   "kr_top": {
+    "title": "수술실에 도착한 금속의 정체",
+    "views": 5991834,
+    "id": "D_fWm949YiM"
+   },
+   "src": "seed"
+  },
+  {
+   "topic": "백내장",
+   "m": 1.384,
+   "pred_views": 2747,
+   "lo": 388,
+   "hi": 19450,
+   "p_breakout": 0.33,
+   "ref_n": 9,
+   "ref_channels": 5,
+   "ref_geomean_lift_x": 2.55,
+   "ref_breakouts": 4,
+   "ref_best": {
+    "title": "Phaco Surgery #cataract #operation #biology #eyes ",
+    "views": 17427305,
+    "id": "KXWQaa9oeRU"
+   },
+   "kr_clean_n": 23,
+   "kr_median_views": 177698.0,
+   "kr_ads_dropped": 15,
+   "kr_top": {
+    "title": "백내장 수술 후회하는 사람이 나오는 이유",
+    "views": 808673,
+    "id": "Vxn8bayMWn4"
+   },
+   "src": "seed"
+  },
+  {
+   "topic": "지방흡입",
+   "m": 1.38,
+   "pred_views": 2737,
+   "lo": 386,
+   "hi": 19379,
+   "p_breakout": 0.33,
+   "ref_n": 7,
+   "ref_channels": 5,
+   "ref_geomean_lift_x": 0.86,
+   "ref_breakouts": 2,
+   "ref_best": {
+    "title": "지방 흡입 과정/How Liposuction Works | Fat Removal Surge",
+    "views": 15299436,
+    "id": "8POI-lZuXiI"
+   },
+   "kr_clean_n": 5,
+   "kr_median_views": 347749,
+   "kr_ads_dropped": 30,
+   "kr_top": {
+    "title": "지방 흡입 과정/How Liposuction Works | Fat Removal Surgery Explain",
+    "views": 15299440,
+    "id": "8POI-lZuXiI"
+   },
+   "src": "seed"
+  },
+  {
+   "topic": "대장내시경",
+   "m": 1.375,
+   "pred_views": 2723,
+   "lo": 384,
+   "hi": 19279,
+   "p_breakout": 0.329,
+   "ref_n": 19,
+   "ref_channels": 5,
+   "ref_geomean_lift_x": 2.71,
+   "ref_breakouts": 7,
+   "ref_best": {
+    "title": "Coloscopy | Colon Polyp Resection | Polypectomy",
+    "views": 19168676,
+    "id": "kIgDwO3hgPA"
+   },
+   "kr_clean_n": 4,
+   "kr_median_views": 77361.5,
+   "kr_ads_dropped": 19,
+   "kr_top": {
+    "title": "대장내시경 하다 용종이 발견되었다면?",
+    "views": 11049529,
+    "id": "Mji5W4kpBp8"
+   },
+   "src": "seed"
+  },
+  {
+   "topic": "허리디스크",
+   "m": 1.369,
+   "pred_views": 2707,
+   "lo": 382,
+   "hi": 19170,
+   "p_breakout": 0.328,
+   "ref_n": 31,
+   "ref_channels": 7,
+   "ref_geomean_lift_x": 1.46,
+   "ref_breakouts": 10,
+   "ref_best": {
+    "title": "Intervertebral Disc Replacement: 3D Animation",
+    "views": 2009372,
+    "id": "cZ3NihrTzeE"
+   },
+   "kr_clean_n": 5,
+   "kr_median_views": 378642,
+   "kr_ads_dropped": 23,
+   "kr_top": {
+    "title": "목디스크 수술 없이 완치 된 비결",
+    "views": 3113058,
+    "id": "fEJBZuozjgA"
+   },
+   "src": "seed"
+  },
+  {
+   "topic": "라미네이트",
+   "m": 1.367,
+   "pred_views": 2701,
+   "lo": 381,
+   "hi": 19126,
+   "p_breakout": 0.327,
+   "ref_n": 8,
+   "ref_channels": 5,
+   "ref_geomean_lift_x": 1.54,
+   "ref_breakouts": 1,
+   "ref_best": {
+    "title": "AWESOME Installation of Veneers | Cosmetic Dentist",
+    "views": 2643287,
+    "id": "N83NACEKDjo"
+   },
+   "kr_clean_n": 13,
+   "kr_median_views": 109247.0,
+   "kr_ads_dropped": 12,
+   "kr_top": {
+    "title": "라미네이트 시술 과정 공개",
+    "views": 630711,
+    "id": "tUd7xFuYksA"
+   },
+   "src": "seed"
+  },
+  {
+   "topic": "혈관성형술(스텐트)",
+   "m": 1.322,
+   "pred_views": 2582,
+   "lo": 365,
+   "hi": 18286,
+   "p_breakout": 0.319,
+   "ref_n": 28,
+   "ref_channels": 6,
+   "ref_geomean_lift_x": 2.41,
+   "ref_breakouts": 10,
+   "ref_best": {
+    "title": "Heart Stent, Mitral Valve of A Heart Replacement #",
+    "views": 29906388,
+    "id": "_UZr7z-bIz8"
+   },
+   "kr_clean_n": 20,
+   "kr_median_views": 57938.5,
+   "kr_ads_dropped": 5,
+   "kr_top": {
+    "title": "혈전 떨어짐 방지! 경동맥 스텐트 시술",
+    "views": 344850,
+    "id": "m2EijIWUV94"
+   },
+   "src": "discovered+named"
+  },
+  {
+   "topic": "회전근개 수술",
+   "m": 1.318,
+   "pred_views": 2572,
+   "lo": 363,
+   "hi": 18210,
+   "p_breakout": 0.318,
+   "ref_n": 8,
+   "ref_channels": 3,
+   "ref_geomean_lift_x": 0.64,
+   "ref_breakouts": 2,
+   "ref_best": {
+    "title": "Rotator cuff injury - Rotator cuff tear treatments",
+    "views": 67544636,
+    "id": "hBiPPgR_jFI"
+   },
+   "kr_clean_n": 15,
+   "kr_median_views": 107460.5,
+   "kr_ads_dropped": 21,
+   "kr_top": {
+    "title": "어깨 회전근개파열 패치봉합술 후 붙는 과정",
+    "views": 877638,
+    "id": "kFNXIAI0p6M"
+   },
+   "src": "discovered+named"
+  },
+  {
+   "topic": "심장 수술",
+   "m": 1.282,
+   "pred_views": 2480,
+   "lo": 350,
+   "hi": 17565,
+   "p_breakout": 0.312,
+   "ref_n": 24,
+   "ref_channels": 6,
+   "ref_geomean_lift_x": 2.44,
+   "ref_breakouts": 7,
+   "ref_best": {
+    "title": "पैर की नस निकालकर दिल में क्यों लगाते हैं? 😱 (Bypa",
+    "views": 7821074,
+    "id": "eEo5ekVHRVM"
+   },
+   "kr_clean_n": 10,
+   "kr_median_views": 28676.0,
+   "kr_ads_dropped": 7,
+   "kr_top": {
+    "title": "생후 2개월 아기 심장 수술 현장",
+    "views": 587740,
+    "id": "5VeVT0fLQ38"
+   },
+   "src": "discovered+named"
+  },
+  {
+   "topic": "담낭절제술",
+   "m": 1.265,
+   "pred_views": 2439,
+   "lo": 344,
+   "hi": 17275,
+   "p_breakout": 0.309,
+   "ref_n": 17,
+   "ref_channels": 5,
+   "ref_geomean_lift_x": 1.42,
+   "ref_breakouts": 5,
+   "ref_best": {
+    "title": "Gallbladder removal surgery - Open Cholecystectomy",
+    "views": 1046313,
+    "id": "nvbUzZ_T7Yc"
+   },
+   "kr_clean_n": 25,
+   "kr_median_views": 29333.5,
+   "kr_ads_dropped": 21,
+   "kr_top": {
+    "title": "담낭(담석)제거 후 식사는 어떻게 해야 할까? #담석제거 #담석제거수술 #담낭",
+    "views": 145631,
+    "id": "V7e9_oYI5b0"
+   },
+   "src": "discovered+named"
+  },
+  {
+   "topic": "맹장수술",
+   "m": 1.263,
+   "pred_views": 2434,
+   "lo": 344,
+   "hi": 17233,
+   "p_breakout": 0.308,
+   "ref_n": 18,
+   "ref_channels": 5,
+   "ref_geomean_lift_x": 2.07,
+   "ref_breakouts": 5,
+   "ref_best": {
+    "title": "How Appendicitis Happens | appendix symptoms #shor",
+    "views": 7089301,
+    "id": "s5v-aVUh-3M"
+   },
+   "kr_clean_n": 19,
+   "kr_median_views": 33982.0,
+   "kr_ads_dropped": 17,
+   "kr_top": {
+    "title": "맹장수술 해준 의사를 꼭 찾고 싶다는 사람",
+    "views": 1858027,
+    "id": "m0DI7WSevyA"
+   },
+   "src": "discovered+named"
+  },
+  {
+   "topic": "뇌수술(개두술)",
+   "m": 1.254,
+   "pred_views": 2412,
+   "lo": 341,
+   "hi": 17078,
+   "p_breakout": 0.307,
+   "ref_n": 14,
+   "ref_channels": 6,
+   "ref_geomean_lift_x": 3.25,
+   "ref_breakouts": 7,
+   "ref_best": {
+    "title": "Woman played the violin during brain surgery! 😱 #s",
+    "views": 5928027,
+    "id": "jjE8ef-KJDg"
+   },
+   "kr_clean_n": 14,
+   "kr_median_views": 111886.0,
+   "kr_ads_dropped": 2,
+   "kr_top": {
+    "title": "뇌 수술중 문제를 내는 이유",
+    "views": 6218089,
+    "id": "J6NdyWfG6MA"
+   },
+   "src": "discovered+named"
+  },
+  {
+   "topic": "십자인대 수술",
+   "m": 1.238,
+   "pred_views": 2374,
+   "lo": 335,
+   "hi": 16808,
+   "p_breakout": 0.304,
+   "ref_n": 12,
+   "ref_channels": 2,
+   "ref_geomean_lift_x": 3.06,
+   "ref_breakouts": 4,
+   "ref_best": {
+    "title": "ACL Reconstruction Surgery Explained 🦵 | How a Tor",
+    "views": 2807310,
+    "id": "6UyQvJKUpGQ"
+   },
+   "kr_clean_n": 7,
+   "kr_median_views": 30064,
+   "kr_ads_dropped": 29,
+   "kr_top": {
+    "title": "오현규 십자인대 수술 일부러 안한 이유...?",
+    "views": 104045,
+    "id": "JFA-rAlcypE"
+   },
+   "src": "discovered+named"
+  },
+  {
+   "topic": "위소매절제",
+   "m": 1.231,
+   "pred_views": 2358,
+   "lo": 333,
+   "hi": 16700,
+   "p_breakout": 0.303,
+   "ref_n": 17,
+   "ref_channels": 4,
+   "ref_geomean_lift_x": 2.5,
+   "ref_breakouts": 8,
+   "ref_best": {
+    "title": "Sleeve Gastrectomy Surgery (3D animation)",
+    "views": 16496408,
+    "id": "wvNCSXeP01I"
+   },
+   "kr_clean_n": 5,
+   "kr_median_views": 7617,
+   "kr_ads_dropped": 8,
+   "kr_top": {
+    "title": "고도비만 치료⚡️ 위 소매 절제술",
+    "views": 108765,
+    "id": "_b7U0areUVs"
+   },
+   "src": "seed"
+  },
+  {
+   "topic": "전립선 수술",
+   "m": 1.2,
+   "pred_views": 2286,
+   "lo": 323,
+   "hi": 16191,
+   "p_breakout": 0.297,
+   "ref_n": 8,
+   "ref_channels": 4,
+   "ref_geomean_lift_x": 2.06,
+   "ref_breakouts": 2,
+   "ref_best": {
+    "title": "Prostate Laser Surgery #education #shorts",
+    "views": 2662646,
+    "id": "srtMMpJBJGQ"
+   },
+   "kr_clean_n": 20,
+   "kr_median_views": 30224.0,
+   "kr_ads_dropped": 20,
+   "kr_top": {
+    "title": "전립선비대증 수술 과정",
+    "views": 218625,
+    "id": "ObKvcOYMcIU"
+   },
+   "src": "discovered+named"
+  },
+  {
+   "topic": "하지정맥류",
+   "m": 1.194,
+   "pred_views": 2273,
+   "lo": 321,
+   "hi": 16094,
+   "p_breakout": 0.296,
+   "ref_n": 17,
+   "ref_channels": 5,
+   "ref_geomean_lift_x": 1.12,
+   "ref_breakouts": 3,
+   "ref_best": {
+    "title": "Using a laser to zap varicose veins (3D Animation)",
+    "views": 21946647,
+    "id": "GAOB65vCIiE"
+   },
+   "kr_clean_n": 11,
+   "kr_median_views": 29743.0,
+   "kr_ads_dropped": 23,
+   "kr_top": {
+    "title": "하지정맥류 치료과정 OO를 태워버립니다",
+    "views": 122718,
+    "id": "kGimhF8LZk4"
+   },
+   "src": "seed"
+  },
+  {
+   "topic": "관절경 수술",
+   "m": 1.19,
+   "pred_views": 2263,
+   "lo": 320,
+   "hi": 16023,
+   "p_breakout": 0.295,
+   "ref_n": 9,
+   "ref_channels": 3,
+   "ref_geomean_lift_x": 1.31,
+   "ref_breakouts": 2,
+   "ref_best": {
+    "title": "Ankle Arthroscopy (3D animation)",
+    "views": 1427336,
+    "id": "lydBoLoP0a0"
+   },
+   "kr_clean_n": 5,
+   "kr_median_views": 14404,
+   "kr_ads_dropped": 2,
+   "kr_top": {
+    "title": "무통주사도 필요 없다?! 고관절 관절경 수술",
+    "views": 41320,
+    "id": "e-9LMSJ3lCI"
+   },
+   "src": "discovered+named"
+  },
+  {
+   "topic": "손목터널증후군 수술",
+   "m": 1.051,
+   "pred_views": 1968,
+   "lo": 278,
+   "hi": 13937,
+   "p_breakout": 0.271,
+   "ref_n": 13,
+   "ref_channels": 3,
+   "ref_geomean_lift_x": 0.99,
+   "ref_breakouts": 4,
+   "ref_best": {
+    "title": "Carpal Tunnel Syndrome: Causes & Symptoms",
+    "views": 346390,
+    "id": "AFs4-lIastQ"
+   },
+   "kr_clean_n": 6,
+   "kr_median_views": 9434.5,
+   "kr_ads_dropped": 21,
+   "kr_top": {
+    "title": "새끼손가락 저림? 팔꿈치터널증후군 수술법",
+    "views": 149191,
+    "id": "TrTSVU1oBi8"
+   },
+   "src": "discovered+named"
+  }
+ ],
+ "made_or_in_production": {
+  "사랑니": {
+   "m": 1.521,
+   "pred_views": 3150,
+   "lo": 445,
+   "hi": 22307,
+   "p_breakout": 0.356,
+   "ref_n": 15,
+   "ref_channels": 7,
+   "ref_geomean_lift_x": 1.71,
+   "ref_breakouts": 5,
+   "ref_best": {
+    "title": "Should You Remove Wisdom Teeth?",
+    "views": 13068417,
+    "id": "mTgFkdTz8mo"
+   },
+   "kr_clean_n": 23,
+   "kr_median_views": 1383190.0,
+   "kr_ads_dropped": 11,
+   "kr_top": {
+    "title": "사랑니 발치 1분요약",
+    "views": 8182738,
+    "id": "zO5g2mwM49E"
+   },
+   "src": "seed"
+  },
+  "기관절개술": {
+   "m": 1.538,
+   "pred_views": 3204,
+   "lo": 453,
+   "hi": 22692,
+   "p_breakout": 0.359,
+   "ref_n": 7,
+   "ref_channels": 6,
+   "ref_geomean_lift_x": 10.99,
+   "ref_breakouts": 5,
+   "ref_best": {
+    "title": "Tracheostomy procedure 3D animation",
+    "views": 232317600,
+    "id": "q8eAjuYACR8"
+   },
+   "kr_clean_n": 8,
+   "kr_median_views": 811660.5,
+   "kr_ads_dropped": 2,
+   "kr_top": {
+    "title": "Tracheostomy procedure 🫁 tracheotomy surgery Annotated Versi",
+    "views": 72241940,
+    "id": "A20LnBGT5WQ"
+   },
+   "src": "seed"
+  },
+  "신경치료": {
+   "m": 1.607,
+   "pred_views": 3433,
+   "lo": 485,
+   "hi": 24308,
+   "p_breakout": 0.373,
+   "ref_n": 22,
+   "ref_channels": 7,
+   "ref_geomean_lift_x": 5.65,
+   "ref_breakouts": 9,
+   "ref_best": {
+    "title": "Root Canal Treatment & Tooth Abscess",
+    "views": 238305984,
+    "id": "14z8m0lnUog"
+   },
+   "kr_clean_n": 12,
+   "kr_median_views": 315914.0,
+   "kr_ads_dropped": 7,
+   "kr_top": {
+    "title": "신경치료 과정 60초로 끝내기",
+    "views": 2156808,
+    "id": "QaypX2tYfFc"
+   },
+   "src": "seed"
+  },
+  "내성발톱": {
+   "m": 1.507,
+   "pred_views": 3109,
+   "lo": 439,
+   "hi": 22013,
+   "p_breakout": 0.354,
+   "ref_n": 7,
+   "ref_channels": 4,
+   "ref_geomean_lift_x": 2.26,
+   "ref_breakouts": 2,
+   "ref_best": {
+    "title": "Stop Cutting Your Toenails the Wrong Way #shorts #",
+    "views": 9822744,
+    "id": "KVcJfqfPxiw"
+   },
+   "kr_clean_n": 8,
+   "kr_median_views": 1123893.0,
+   "kr_ads_dropped": 13,
+   "kr_top": {
+    "title": "내성발톱 특",
+    "views": 8614474,
+    "id": "FvR054tniMg"
+   },
+   "src": "seed"
+  }
+ },
+ "new_topics": [],
+ "notes": []
+}
