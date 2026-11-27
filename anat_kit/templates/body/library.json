@@ -1,0 +1,23 @@
+{
+ "version": "0.1.0",
+ "fps": 30,
+ "draft_fps": 10,
+ "assets": ["scalpel_15", "tissue_forceps_adson"],
+ "patients": {"light": 0, "medium": 1, "deep": 2},
+ "cases": {
+  "skin_incision": {
+   "title": "피부 절개, 칼은 몇 겹을 지날까",
+   "scope": "One illustration of a midline skin incision through epidermis, dermis and subcutaneous fat down to fascia and muscle on a generic body site. Layer thicknesses are illustrative, not a named operation or patient.",
+   "hooks": ["피부 아래|몇 겹일까", "칼이 지나는|세 겹", "절개 한 번에|보이는 층"],
+   "stages": ["mark", "incise", "open", "hold", "layers"]
+  }
+ },
+ "stages": {
+  "mark": {"shot": "exterior", "u": [1, 1], "seconds": 2.0, "captions": ["소독한 피부에 절개선 표시", "절개할 자리를 먼저 그린다", "소독 후 절개선"]},
+  "incise": {"shot": "incision", "u": [0, 1], "seconds": 3.0, "captions": ["15번 칼날로 표피와 진피를 가른다", "칼날이 선을 따라 지나간다", "피부 절개 시작"]},
+  "open": {"shot": "cut", "u": [0.15, 1], "seconds": 3.0, "captions": ["벌어지며 노란 지방층이 드러난다", "진피 아래 피하지방", "상처가 벌어진다"]},
+  "hold": {"shot": "contact", "u": [1, 1], "seconds": 2.4, "captions": ["집게로 절개 가장자리를 잡는다", "아드슨 포셉으로 가장자리 고정", "가장자리를 들어 본다"]},
+  "layers": {"shot": "section", "u": [1, 1], "seconds": 3.0, "captions": ["단면: 표피·진피·지방·근막·근육", "옆에서 본 다섯 층", "칼이 지난 층을 단면으로"]}
+ },
+ "limits": {"contact_gap_mm": 0.5}
+}

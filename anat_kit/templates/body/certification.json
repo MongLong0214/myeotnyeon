@@ -1,0 +1,104 @@
+{
+ "digest": "002ac59a7467d17e4b3b1db3e8a8fbca563474f1731624e27e5c6232db92b8c7",
+ "look": "0.2.0",
+ "seeds": 8,
+ "shots": {
+  "exterior": {
+   "accuracy": 0.9186,
+   "floor": 0.4756,
+   "control_accuracy": 0.5414,
+   "delta_e": 11.027,
+   "delta_e_limit": 11.636,
+   "lpips": 0.5734,
+   "lpips_limit": 0.6546,
+   "renders": 8,
+   "reals": 50,
+   "errors": [
+    "classifier tells render from photograph at 0.9186 (limit 0.6)"
+   ],
+   "label": "exterior",
+   "pass": false
+  },
+  "incision": {
+   "accuracy": 0.8097,
+   "floor": 0.5127,
+   "control_accuracy": 0.5052,
+   "delta_e": 6.362,
+   "delta_e_limit": 12.663,
+   "lpips": 0.5572,
+   "lpips_limit": 0.6801,
+   "renders": 8,
+   "reals": 109,
+   "errors": [
+    "classifier tells render from photograph at 0.8097 (limit 0.6)"
+   ],
+   "label": "surgery",
+   "pass": false
+  },
+  "cut": {
+   "accuracy": 0.8161,
+   "floor": 0.5127,
+   "control_accuracy": 0.5052,
+   "delta_e": 8.406,
+   "delta_e_limit": 12.663,
+   "lpips": 0.6138,
+   "lpips_limit": 0.6801,
+   "renders": 8,
+   "reals": 109,
+   "errors": [
+    "classifier tells render from photograph at 0.8161 (limit 0.6)"
+   ],
+   "label": "surgery",
+   "pass": false
+  },
+  "contact": {
+   "accuracy": 0.8081,
+   "floor": 0.5127,
+   "control_accuracy": 0.5052,
+   "delta_e": 6.216,
+   "delta_e_limit": 12.663,
+   "lpips": 0.6402,
+   "lpips_limit": 0.6801,
+   "renders": 8,
+   "reals": 109,
+   "errors": [
+    "classifier tells render from photograph at 0.8081 (limit 0.6)"
+   ],
+   "label": "surgery",
+   "pass": false
+  },
+  "section": {
+   "accuracy": 0.8447,
+   "floor": 0.4936,
+   "control_accuracy": 0.5689,
+   "delta_e": 11.35,
+   "delta_e_limit": 11.567,
+   "lpips": 0.7298,
+   "lpips_limit": 0.6216,
+   "renders": 8,
+   "reals": 22,
+   "errors": [
+    "classifier tells render from photograph at 0.8447 (limit 0.6)",
+    "LPIPS to the nearest photograph is 0.7298 (real-to-real limit 0.6216)"
+   ],
+   "label": "section",
+   "pass": false
+  }
+ },
+ "pooled": {
+  "accuracy": 0.7912,
+  "floor": 0.4982,
+  "control_accuracy": 0.4937,
+  "delta_e": 7.252,
+  "delta_e_limit": 11.173,
+  "lpips": 0.5976,
+  "lpips_limit": 0.6554,
+  "renders": 40,
+  "reals": 181,
+  "errors": [
+   "classifier tells render from photograph at 0.7912 (limit 0.6)"
+  ],
+  "label": "surgery+exterior+section",
+  "pass": false
+ }
+}

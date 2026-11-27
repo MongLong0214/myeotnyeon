@@ -13,6 +13,12 @@ nearest-neighbour distance measured between real photographs of the class. The c
 is also run real-against-real as a control; when that control itself separates the corpus,
 the corpus is too mixed for a verdict and the gate refuses to certify.
 
+A second control is matched to the render set: the same number of real photographs is set
+aside and judged as if it were the render set (the floor). Six tiles of one photograph score
+0.71-0.98 against the other photographs and four photographs score 0.61-0.75 against ten, so
+a small or uniform set fails whatever it shows. When the floor itself is above the limit the
+gate refuses: the verdict needs more distinct stills or more photographs, not a better look.
+
 Every image passes through the same resize and JPEG round trip first, so file format and
 resolution cannot be the cue. Real photographs come from library/reference_manifest.json
 (openly licensed, measured locally, never redistributed).
@@ -32,7 +38,7 @@ MANIFEST = HERE.parent / 'library/reference_manifest.json'
 WORK = Path(os.environ.get('ANAT_SHARED_WORK', '/Users/isaac/projects/verdict-kr/work'))
 CORPUS = WORK / 'research/realism_corpus'
 RULE = dict(accuracy_max=0.60, control_max=0.60, percentile=95, side=384, patch=64, stride=48,
-            min_images=6, min_patches=200, splits=5, test_fraction=0.34, flat_std=4.0)
+            min_images=6, min_patches=200, splits=5, test_fraction=0.34, flat_std=4.0, floor_draws=8)
 
 
 def normalise(image):
@@ -130,6 +136,23 @@ def separability(a, b, seed=0):
     return float(np.mean(scores)), held // RULE['splits']
 
 
+def floor(rows, count, size, seed=0):
+    """Median score of `size` real photographs judged as the render set against the others."""
+    x, g = rows
+    size = min(size, count // 2)  # never more than half: a smaller set scores higher, so this errs towards refusing
+    if size < 1 or count - size < RULE['min_images']:
+        return None
+    rng = np.random.default_rng(seed + 77)
+    scores = []
+    for _ in range(RULE['floor_draws']):
+        held = np.isin(g, rng.choice(count, size, replace=False))
+        try:
+            scores.append(separability((x[~held], g[~held]), (x[held], g[held]), seed)[0])
+        except ValueError:
+            continue
+    return float(np.median(scores)) if scores else None
+
+
 def ciede2000(lab1, lab2):
     """CIEDE2000 (Sharma, Wu and Dalal 2005) for arrays of Lab rows."""
     l1, a1, b1 = np.asarray(lab1, dtype='float64').T
@@ -215,8 +238,26 @@ def nearest(matrix, same=False):
 
 
 def corpus(label):
+    """Kept photographs of one class, or of several joined with '+' (e.g. 'surgery+exterior')."""
     rows = json.loads(MANIFEST.read_text())
-    return sorted(CORPUS / r['file'] for r in rows.values() if r['label'] == label and r.get('use'))
+    return sorted(CORPUS / r['file'] for r in rows.values() if r['label'] in label.split('+') and r.get('use'))
+
+
+def source_floor(label, least=6):
+    """Each author's photographs judged as the render set against everyone else's: what one real source scores.
+
+    A render set comes from one source by construction. On 2026-11-27 five single-author sets of
+    9 to 21 surgical photographs scored 0.64 to 0.87 (median 0.83), all above accuracy_max, while
+    random real sets of the same size scored about 0.47. Reported beside a verdict; it changes no limit.
+    """
+    rows = [r for r in json.loads(MANIFEST.read_text()).values() if r['label'] in label.split('+') and r.get('use')]
+    scores = {}
+    for author in sorted({r['author'] for r in rows}):
+        own = [CORPUS / r['file'] for r in rows if r['author'] == author]
+        if len(own) >= least:
+            rest = [CORPUS / r['file'] for r in rows if r['author'] != author]
+            scores[author[:40]] = dict(photographs=len(own), accuracy=measure(own, rest, use_lpips=False).get('accuracy'))
+    return scores
 
 
 _reference = {}
@@ -249,6 +290,8 @@ def measure(render_paths, real_paths, seed=0, use_lpips=True):
     half = rng.permutation(ref['count'])
     first = np.isin(real_rows[1], half[:len(half) // 2])
     control, _ = separability((real_rows[0][first], real_rows[1][first]), (real_rows[0][~first], real_rows[1][~first]), seed)
+    matched = floor(real_rows, ref['count'], len(renders), seed)
+    result.update(floor=None if matched is None else round(matched, 4))
     de_render = nearest(np.asarray([[palette_distance(a, b) for b in ref['palettes']] for a in map(palette, renders)]))
     result.update(accuracy=round(accuracy, 4), control_accuracy=round(control, 4), held_out_patches=held,
                   delta_e=round(float(np.median(de_render)), 3),
@@ -268,6 +311,11 @@ def judge(result, where=''):
         errors.append(f"{where}only {result['held_out_patches']} held-out patches; {RULE['min_patches']} are required")
     if result['control_accuracy'] > RULE['control_max']:
         errors.append(f"{where}real photographs separate from each other at {result['control_accuracy']}: corpus too mixed to certify")
+    if result.get('floor') is None:
+        errors.append(f'{where}too few photographs to set aside a matched real set')
+    elif result['floor'] > RULE['accuracy_max']:
+        errors.append(f"{where}{result['renders']} real photographs judged the same way score {result['floor']}: "
+                      'the set is too small or too uniform for a verdict')
     if result['accuracy'] > RULE['accuracy_max']:
         errors.append(f"{where}classifier tells render from photograph at {result['accuracy']} (limit {RULE['accuracy_max']})")
     for key, name in (('delta_e', 'CIEDE2000'), ('lpips', 'LPIPS')):

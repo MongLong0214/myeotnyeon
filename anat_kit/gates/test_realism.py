@@ -45,9 +45,20 @@ class Realism(unittest.TestCase):
             same = realism.measure(alike, real, use_lpips=False)
             other = realism.measure(clean, real, use_lpips=False)
         self.assertLessEqual(same['accuracy'], realism.RULE['accuracy_max'])
+        self.assertLessEqual(same['floor'], realism.RULE['accuracy_max'])
         self.assertLessEqual(same['control_accuracy'], realism.RULE['control_max'])
         self.assertGreater(other['accuracy'], .9)
         self.assertTrue(any('classifier' in e for e in realism.judge(dict(other, lpips=0, lpips_limit=1))))
+
+    def test_a_set_real_photographs_would_fail_is_refused(self):
+        # Photographs that differ from each other more than a render set can: no verdict either way.
+        rng = np.random.default_rng(5)
+        with tempfile.TemporaryDirectory() as folder:
+            real = write(folder, 'real', [textured(rng, rng.uniform(1, 30), rng.uniform(-60, 60, 3)) for _ in range(14)])
+            alike = write(folder, 'alike', [textured(rng, 9, (0, 0, 0)) for _ in range(6)])
+            result = realism.measure(alike, real, use_lpips=False)
+        self.assertGreater(result['floor'], realism.RULE['accuracy_max'])
+        self.assertTrue(any('too small or too uniform' in e for e in realism.judge(dict(result, lpips=0, lpips_limit=1))))
 
     def test_colour_shift_exceeds_the_real_to_real_limit(self):
         rng = np.random.default_rng(3)
@@ -74,9 +85,9 @@ class Realism(unittest.TestCase):
         self.assertEqual(sorted(set(rows[1].tolist())), list(range(6)))
 
     def test_judge_blocks_each_measurement_separately(self):
-        good = dict(accuracy=.55, control_accuracy=.5, held_out_patches=400, delta_e=3, delta_e_limit=5, lpips=.4, lpips_limit=.5)
+        good = dict(accuracy=.55, control_accuracy=.5, floor=.5, renders=8, held_out_patches=400, delta_e=3, delta_e_limit=5, lpips=.4, lpips_limit=.5)
         self.assertEqual(realism.judge(good), [])
-        for change in (dict(accuracy=.61), dict(delta_e=5.1), dict(lpips=.51), dict(control_accuracy=.7), dict(held_out_patches=100)):
+        for change in (dict(accuracy=.61), dict(delta_e=5.1), dict(lpips=.51), dict(control_accuracy=.7), dict(floor=.7), dict(floor=None), dict(held_out_patches=100)):
             self.assertEqual(len(realism.judge(dict(good, **change))), 1, change)
         missing = {k: v for k, v in good.items() if not k.startswith('lpips')}
         self.assertEqual(len(realism.judge(missing)), 1)
