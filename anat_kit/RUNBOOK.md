@@ -103,3 +103,18 @@ anat_kit/blender/launch.py -b --factory-startup -P anat_kit/library/build.py -- 
 ```
 
 The realism gate needs at least six distinct stills per verdict and reports a matched real control (`floor`); tiles of one still, or a corpus of a dozen photographs, cannot be judged. Photographs for body topics are the `surgery`, `exterior` and `section` classes of `library/reference_manifest.json`.
+
+## The approved bar (27 November 2026)
+
+The bar is the two published episodes the owner approved (`gates/approved.json`). `gates/approved_bar.py` measures a finished movie file alone and takes every limit from those two files, so a master, a rejected draft and a new movie are judged the same way. It reads size, length, pops, detail, tone, motion, sound and distance to the published frames. It does not read anatomy: the scene gates in preflight do that.
+
+```bash
+"$PY" anat_kit/gates/approved_bar.py calibrate            # after a new episode is published and added to approved.json
+"$PY" anat_kit/gates/approved_bar.py judge MOVIE.mp4      # exit 1 and one line per missed limit
+cd anat_kit/templates/operative
+"$PY" surgery_trial.py --work "$WORK" --edition NAME      # Sonnet picks captions; 1080 x 1920 render; bar verdict in NAME/bar.json
+"$PY" surgery_trial.py --work "$WORK" --edition NAME --draft   # 360 x 640 from cache in about two minutes; misses size and detail only
+"$PY" bar_trial.py crown_lengthening --work NEW_DIR       # same for the two short cases; they miss length, contrast and motion today
+```
+
+Use a new edition name per run and the same `--work` so the render cache is shared. Run from a checkout without uncommitted template edits; a changed scene file re-renders its shots. A movie that misses the bar is not published; fix the template, never the limits. Add a published episode to `approved.json` and recalibrate to widen the bar.
