@@ -394,6 +394,8 @@ def nightly():
             f"{len(metrics)} published episode measurements." + metric_error,
             experiment(metrics),
         ]
+        bar = subprocess.run([sys.executable, KIT / "gates/approved_bar.py", "sync"], capture_output=True, text=True)
+        lines.append(bar.stdout.strip().splitlines()[-1] if bar.returncode == 0 and bar.stdout.strip() else "Approved bar: sync failed.")
         atomic(FACTORY / "IMPROVE_LOG.md", "\n".join(lines) + "\n")
     print("\n".join(lines))
 

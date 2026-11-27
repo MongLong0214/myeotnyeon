@@ -16,6 +16,7 @@ from pathlib import Path
 from recipe import KIT, read, save
 
 sys.path.insert(0, str(KIT / 'gates'))
+sys.path.insert(0, str(KIT))
 
 
 def run(root, case, cache):
@@ -34,6 +35,11 @@ def run(root, case, cache):
     else:
         out['misses'] = ['no delivery movie: ' + report['status']]
     out.update(seconds=round(time.time() - started), **{'pass': not out['misses']})
+    if out['misses'] and out.get('bar'):
+        # A miss becomes a template ticket; the nightly routine groups and escalates them.
+        from improvement_log import append, finding
+        append([finding(case, 'gate', 'Approved bar: ' + miss.split(':')[0].replace("'", ''), 'blocking', 'movie', str(folder / 'bar.json'),
+                        kind='template_ticket', template='operative') for miss in out['misses']])
     save(folder / 'bar.json', out)
     return out
 

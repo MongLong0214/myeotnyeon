@@ -16,6 +16,7 @@ from pathlib import Path
 from recipe import HERE, KIT, LIB, read, save
 
 sys.path.insert(0, str(KIT / 'gates'))
+sys.path.insert(0, str(KIT))
 CASE = read(HERE / 'surgery_case.json')
 FLAGS = ('cortical_window', 'finish_surfaces', 'section_detail', 'ct_jaw', 'socket_wash', 'tracked_closure', 'wound_surfaces', 'trim_stitch',
          'blend_cortex', 'swept_section', 'secured_knot', 'wet_detail', 'intact_mucosa', 'matched_surfaces', 'visible_pull', 'fixed_cortex',
@@ -87,6 +88,11 @@ def run(root, edition, stills_only=False, delivery=True):
     except ValueError as blocked:
         out.update(misses=['blocked by a template gate: ' + str(blocked)[:400]])
     out.update(seconds=round(time.time() - started), **{'pass': not out['misses']})
+    if out['misses'] and out.get('bar'):
+        # A miss becomes a template ticket; the nightly routine groups and escalates them.
+        from improvement_log import append, finding
+        append([finding(edition, 'gate', 'Approved bar: ' + miss.split(':')[0].replace("'", ''), 'blocking', 'movie', str(folder / 'bar.json'),
+                        kind='template_ticket', template='operative') for miss in out['misses']])
     save(folder / 'bar.json', out)
     return out
 

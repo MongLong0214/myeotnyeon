@@ -5,31 +5,44 @@ from pathlib import Path
 
 import approved_bar as bar
 
-ROW = dict(width=1080, height=1920, fps=20.0, duration=44.3, pops=2, detail=15.0, light=43.8, contrast=17.4, chroma=30.2, motion=19.2,
+ROW = dict(width=1080, height=1920, fps=20.0, duration=44.3, pops=2, detail=15.0, fine=3.7, light=43.8, contrast=17.4, chroma=30.2, motion=19.2,
            longest_still=0.0, lufs=-14.0, true_peak=-1.8, silent=0, delta_e=15.2, lpips=0.64)
-OTHER = dict(ROW, fps=30.0, duration=31.0, detail=18.0, light=55.2, contrast=19.0, chroma=16.1, motion=13.8, true_peak=-2.4, delta_e=14.2, lpips=0.62)
+OTHER = dict(ROW, fps=30.0, duration=31.0, detail=18.0, fine=4.7, light=55.2, contrast=19.0, chroma=16.1, motion=13.8, true_peak=-2.4, delta_e=14.2, lpips=0.62)
 
 
 class ApprovedBar(unittest.TestCase):
     def test_approved_rows_pass_their_own_limits(self):
         limit = bar.limits([ROW, OTHER])
-        assert bar.misses(ROW, limit) == [] and bar.misses(OTHER, limit) == []
+        self.assertTrue(bar.misses(ROW, limit) == [] and bar.misses(OTHER, limit) == [])
 
 
     def test_a_small_soft_short_static_movie_misses(self):
         limit = bar.limits([ROW, OTHER])
         found = bar.misses(dict(ROW, width=540, height=960, detail=7.0, duration=15.2, motion=3.6, pops=8, contrast=24.5), limit)
-        assert [m.split()[0] for m in found] == ['width', 'height', 'duration', 'pops', 'detail', 'contrast', 'motion']
+        self.assertTrue([m.split()[0] for m in found] == ['width', 'height', 'duration', 'pops', 'detail', 'contrast', 'motion'])
 
+
+    def test_grain_on_an_enlargement_misses(self):
+        found = bar.misses(dict(ROW, detail=19.6, fine=1.42), bar.limits([ROW, OTHER]))
+        self.assertEqual([m.split()[0] for m in found], ['fine'])
+
+    def test_a_passing_reject_tightens_one_limit_and_keeps_the_approved(self):
+        limit = bar.limits([ROW, OTHER])
+        reject = dict(ROW, contrast=19.4)
+        self.assertEqual(bar.misses(reject, limit), [])
+        tight, unseen = bar.tighten(limit, [ROW, OTHER], {'r.mp4': reject})
+        self.assertTrue(bar.misses(reject, tight) and not unseen)
+        self.assertEqual(bar.misses(ROW, tight) + bar.misses(OTHER, tight), [])
+        self.assertEqual(bar.tighten(limit, [ROW, OTHER], {'same.mp4': dict(ROW)})[1], ['same.mp4'])
 
     def test_an_unmeasured_value_is_a_miss(self):
-        assert bar.misses(dict(ROW, lufs=None), bar.limits([ROW, OTHER])) == ['lufs: not measured']
+        self.assertTrue(bar.misses(dict(ROW, lufs=None), bar.limits([ROW, OTHER])) == ['lufs: not measured'])
 
 
     def test_recorded_calibration_holds(self):
         record = json.loads(Path(bar.LIMITS).read_text())
-        assert all(bar.misses(row, record['limits']) == [] for row in record['approved'].values())
-        assert record['rejected_caught'] == record['rejected_total'] > 0
+        self.assertTrue(all(bar.misses(row, record['limits']) == [] for row in record['approved'].values()))
+        self.assertTrue(record['rejected_caught'] == record['rejected_total'] > 0)
 
 
 if __name__ == '__main__':
