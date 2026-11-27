@@ -1,17 +1,16 @@
 {
- "version": "0.1.0",
+ "version": "0.2.0",
  "units": "mm",
  "rule": "An asset is certified only when gates/realism.py passes on its look-dev crops. Production assembly refuses every other status.",
  "lookdev": {
-  "view_transform": "AgX",
-  "key": "Operating softbox, same colour (1,.91,.83) as templates/operative/scene.py",
+  "look": "anat_kit/look/recipe.json",
   "checker": "24-patch chart in calibration.png",
   "views": 8,
   "size": [
    640,
    480
   ],
-  "samples": 96
+  "note": "Each view changes the drape, the key direction and the camera case; certify.py applies the camera finish before measuring."
  },
  "assets": {
   "scalpel_15": {
@@ -78,17 +77,17 @@
     "renders": 8,
     "reals": 59,
     "seed": 0,
-    "accuracy": 0.9094,
+    "floor": 0.5498,
+    "accuracy": 0.8637,
     "control_accuracy": 0.417,
-    "held_out_patches": 91,
-    "delta_e": 7.923,
+    "held_out_patches": 295,
+    "delta_e": 7.638,
     "delta_e_limit": 13.985,
-    "lpips": 0.4083,
+    "lpips": 0.4777,
     "lpips_limit": 0.6827,
     "label": "instrument",
     "errors": [
-     "only 91 held-out patches; 200 are required",
-     "classifier tells render from photograph at 0.9094 (limit 0.6)"
+     "classifier tells render from photograph at 0.8637 (limit 0.6)"
     ],
     "pass": false
    }
@@ -128,17 +127,17 @@
     "renders": 8,
     "reals": 59,
     "seed": 0,
-    "accuracy": 0.8493,
+    "floor": 0.5498,
+    "accuracy": 0.8801,
     "control_accuracy": 0.417,
-    "held_out_patches": 102,
-    "delta_e": 8.07,
+    "held_out_patches": 305,
+    "delta_e": 7.599,
     "delta_e_limit": 13.985,
-    "lpips": 0.3923,
+    "lpips": 0.4737,
     "lpips_limit": 0.6827,
     "label": "instrument",
     "errors": [
-     "only 102 held-out patches; 200 are required",
-     "classifier tells render from photograph at 0.8493 (limit 0.6)"
+     "classifier tells render from photograph at 0.8801 (limit 0.6)"
     ],
     "pass": false
    }
@@ -171,17 +170,17 @@
     "renders": 8,
     "reals": 59,
     "seed": 0,
-    "accuracy": 0.9363,
+    "floor": 0.5498,
+    "accuracy": 0.904,
     "control_accuracy": 0.417,
-    "held_out_patches": 98,
-    "delta_e": 8.135,
+    "held_out_patches": 312,
+    "delta_e": 7.468,
     "delta_e_limit": 13.985,
-    "lpips": 0.386,
+    "lpips": 0.4833,
     "lpips_limit": 0.6827,
     "label": "instrument",
     "errors": [
-     "only 98 held-out patches; 200 are required",
-     "classifier tells render from photograph at 0.9363 (limit 0.6)"
+     "classifier tells render from photograph at 0.904 (limit 0.6)"
     ],
     "pass": false
    }
@@ -217,17 +216,17 @@
     "renders": 8,
     "reals": 59,
     "seed": 0,
-    "accuracy": 0.8636,
+    "floor": 0.5498,
+    "accuracy": 0.867,
     "control_accuracy": 0.417,
-    "held_out_patches": 118,
-    "delta_e": 7.725,
+    "held_out_patches": 314,
+    "delta_e": 7.211,
     "delta_e_limit": 13.985,
-    "lpips": 0.3969,
+    "lpips": 0.4944,
     "lpips_limit": 0.6827,
     "label": "instrument",
     "errors": [
-     "only 118 held-out patches; 200 are required",
-     "classifier tells render from photograph at 0.8636 (limit 0.6)"
+     "classifier tells render from photograph at 0.867 (limit 0.6)"
     ],
     "pass": false
    }
@@ -270,17 +269,17 @@
     "renders": 8,
     "reals": 59,
     "seed": 0,
-    "accuracy": 0.9465,
+    "floor": 0.5498,
+    "accuracy": 0.8995,
     "control_accuracy": 0.417,
-    "held_out_patches": 115,
-    "delta_e": 7.869,
+    "held_out_patches": 310,
+    "delta_e": 7.095,
     "delta_e_limit": 13.985,
-    "lpips": 0.426,
+    "lpips": 0.514,
     "lpips_limit": 0.6827,
     "label": "instrument",
     "errors": [
-     "only 115 held-out patches; 200 are required",
-     "classifier tells render from photograph at 0.9465 (limit 0.6)"
+     "classifier tells render from photograph at 0.8995 (limit 0.6)"
     ],
     "pass": false
    }
@@ -322,17 +321,17 @@
     "renders": 8,
     "reals": 59,
     "seed": 0,
-    "accuracy": 0.9218,
+    "floor": 0.5498,
+    "accuracy": 0.8665,
     "control_accuracy": 0.417,
-    "held_out_patches": 113,
-    "delta_e": 7.93,
+    "held_out_patches": 318,
+    "delta_e": 7.546,
     "delta_e_limit": 13.985,
-    "lpips": 0.3918,
+    "lpips": 0.4937,
     "lpips_limit": 0.6827,
     "label": "instrument",
     "errors": [
-     "only 113 held-out patches; 200 are required",
-     "classifier tells render from photograph at 0.9218 (limit 0.6)"
+     "classifier tells render from photograph at 0.8665 (limit 0.6)"
     ],
     "pass": false
    }
@@ -356,17 +355,17 @@
     "renders": 8,
     "reals": 21,
     "seed": 0,
-    "accuracy": 0.9556,
+    "floor": 0.4636,
+    "accuracy": 0.9532,
     "control_accuracy": 0.5325,
-    "held_out_patches": 136,
-    "delta_e": 8.379,
+    "held_out_patches": 338,
+    "delta_e": 10.834,
     "delta_e_limit": 22.663,
-    "lpips": 0.4654,
+    "lpips": 0.55,
     "lpips_limit": 0.735,
     "label": "tooth",
     "errors": [
-     "only 136 held-out patches; 200 are required",
-     "classifier tells render from photograph at 0.9556 (limit 0.6)"
+     "classifier tells render from photograph at 0.9532 (limit 0.6)"
     ],
     "pass": false
    },
@@ -380,22 +379,22 @@
    "objects": [
     "Library gingiva"
    ],
-   "provenance": "Subsurface radius is the diffusion length 1/sqrt(3*mua*(mua+musp)) per colour band. M13 (Selifonov et al. 2020, DOI 10.18500/1817-3020-2020-20-4-258-267, CC BY 4.0) publishes the gum and dentin spectra as figures; they were NOT digitised in this build. The coefficients below are provisional soft-tissue values and must be replaced by the M13 read-out.",
+   "provenance": "M13 (Selifonov et al. 2020, DOI 10.18500/1817-3020-2020-20-4-258-267, CC BY 4.0), table of absorption and transport scattering coefficients of excised human gum and dentin (integrating spheres, inverse adding-doubling). Red is the mean of the 600 and 650 nm columns, green is 550 nm, blue is 450 nm. Subsurface radius is the diffusion length 1/sqrt(3*mua*(mua+musp)), the quantity the paper tabulates as penetration depth. Excised samples hold less blood than living tissue, so living gum absorbs more in green and blue than this.",
    "optics_cm": {
     "red": {
      "mua": 0.7,
-     "musp": 15.0
+     "musp": 3.8
     },
     "green": {
-     "mua": 6.0,
-     "musp": 19.0
+     "mua": 2.1,
+     "musp": 3.8
     },
     "blue": {
-     "mua": 8.0,
-     "musp": 25.0
+     "mua": 3.4,
+     "musp": 4.3
     }
    },
-   "optics_verified": false,
+   "optics_verified": true,
    "status": "candidate",
    "realism": null
   },
@@ -406,22 +405,22 @@
    "objects": [
     "Library dentin"
    ],
-   "provenance": "Same method as tissue_gingiva; provisional coefficients pending the M13 read-out.",
+   "provenance": "M13 (Selifonov et al. 2020, DOI 10.18500/1817-3020-2020-20-4-258-267, CC BY 4.0), table of absorption and transport scattering coefficients of excised human gum and dentin (integrating spheres, inverse adding-doubling). Red is the mean of the 600 and 650 nm columns, green is 550 nm, blue is 450 nm. Subsurface radius is the diffusion length 1/sqrt(3*mua*(mua+musp)), the quantity the paper tabulates as penetration depth. Excised samples hold less blood than living tissue, so living gum absorbs more in green and blue than this.",
    "optics_cm": {
     "red": {
-     "mua": 1.0,
-     "musp": 60.0
+     "mua": 0.02,
+     "musp": 4.3
     },
     "green": {
-     "mua": 1.5,
-     "musp": 70.0
+     "mua": 0.03,
+     "musp": 4.4
     },
     "blue": {
-     "mua": 3.0,
-     "musp": 85.0
+     "mua": 0.08,
+     "musp": 5.1
     }
    },
-   "optics_verified": false,
+   "optics_verified": true,
    "status": "candidate",
    "realism": null
   },
@@ -462,17 +461,17 @@
   }
  },
  "build": {
-  "blend_sha256": "ef1146b6e0f038b271c209aa456e466e378a841e5404810a2288f90594a28f32",
+  "blend_sha256": "9444116fae3978721e0914a7c3f53020d56de3c3777bcff0327fa02cc9229c11",
   "diffusion_mm": {
    "gingiva": [
-    1.742,
-    0.471,
-    0.355
+    3.253,
+    1.64,
+    1.128
    ],
    "dentin": [
-    0.739,
-    0.557,
-    0.355
+    19.642,
+    15.837,
+    8.969
    ]
   },
   "measured_size_mm": {

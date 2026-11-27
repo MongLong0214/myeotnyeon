@@ -28,7 +28,15 @@ CLASSES = {
     'instrument': ['Scalpels', 'Dental forceps', 'Needle holders', 'Dental handpieces',
                    'Dental instruments', 'Surgical forceps'],
     'tooth': ['Extracted teeth'],
+    # General body work (the channel is not dental only). Curated by eye into reference_curation.json.
+    'surgery': ['Tracheotomy', 'Thyroidectomy', 'Neck dissection', 'Parotidectomy', 'Tonsillectomy', 'Appendectomy',
+                'Laparotomy', 'Cholecystectomy', 'Inguinal hernia surgery', 'Caesarean section', 'Mastectomy',
+                'Carpal tunnel surgery', 'Fasciotomy', 'Orthopedic surgery', 'Cardiac surgery', 'Neurosurgery',
+                'Skin grafting', 'Surgical incisions', 'Surgical suture', 'Surgical staples'],
+    'exterior': ['Human tonsils', 'Tonsillitis', 'Wounds', 'Human skin', 'Human necks'],
+    'section': ['Human dissection', 'Gross pathology', 'Plastination'],
 }
+CAP = 30  # new files per category in one run, so that one large category cannot dominate a class
 OPEN = re.compile(r'^(cc0|public domain|pd|cc by(-sa)? \d)', re.I)
 
 
@@ -64,14 +72,17 @@ def members(category):
         time.sleep(2)
 
 
-def collect():
+def collect(labels=None):
     manifest = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {}
     for label, categories in CLASSES.items():
+        if labels and label not in labels:
+            continue
         folder = CORPUS / label
         folder.mkdir(parents=True, exist_ok=True)
         for category in categories:
+            added = 0
             for row in members(category):
-                if row['title'] in manifest:
+                if row['title'] in manifest or added >= CAP:
                     continue
                 name = hashlib.sha1(row['title'].encode()).hexdigest()[:16] + '.jpg'
                 try:
@@ -81,6 +92,7 @@ def collect():
                     continue
                 (folder / name).write_bytes(data)
                 manifest[row['title']] = dict(row, label=label, file=f'{label}/{name}', sha256=hashlib.sha256(data).hexdigest(), use=True)
+                added += 1
                 time.sleep(1.5)
             MANIFEST.write_text(json.dumps(manifest, ensure_ascii=False, indent=1, sort_keys=True) + '\n')
             time.sleep(3)
@@ -88,5 +100,5 @@ def collect():
 
 
 if __name__ == '__main__':
-    rows = collect()
+    rows = collect(set(sys.argv[1:]))
     print({label: sum(r['label'] == label for r in rows.values()) for label in CLASSES})

@@ -18,7 +18,9 @@ from mathutils import Matrix, Vector
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent / 'look'))
 import instruments
+import shading
 
 argv = sys.argv[sys.argv.index('--') + 1:]
 OUT = Path(argv[0]).resolve()
@@ -127,39 +129,37 @@ def lamp(name, pos, watts, size, color=(1, 1, 1)):
     return obj
 
 
+DRAPES = ((.10, .34, .42), (.12, .40, .22), (.16, .30, .55), (.62, .64, .62), (.06, .25, .30), (.50, .56, .50), (.20, .42, .48), (.70, .66, .58))
+
+
 def lookdev(built):
+    """Each asset from eight views under the kit look: hard key, woven drape, worn steel, deep focus."""
     sc = bpy.context.scene
     spec = CAT['lookdev']
-    sc.render.engine = 'CYCLES'
-    sc.cycles.samples = spec['samples']
-    sc.cycles.use_denoising = True
-    sc.view_settings.view_transform = spec['view_transform']
-    sc.render.resolution_x, sc.render.resolution_y = spec['size']
-    sc.render.image_settings.file_format = 'PNG'
-    prefs = bpy.context.preferences.addons['cycles'].preferences
-    prefs.compute_device_type = 'METAL'
-    prefs.refresh_devices()
-    if any(d.type == 'METAL' for d in prefs.devices):
-        for d in prefs.devices:
-            d.use = d.type == 'METAL'
-        sc.cycles.device = 'GPU'
-    world = bpy.data.worlds.new('Look-dev room')
-    world.use_nodes = True
-    world.node_tree.nodes['Background'].inputs['Color'].default_value = (.55, .57, .6, 1)
-    world.node_tree.nodes['Background'].inputs['Strength'].default_value = .25
-    sc.world = world
-    bpy.ops.mesh.primitive_plane_add(size=4000)
+    look = shading.recipe()
+    shading.engine(look, spec['size'])
+    bpy.ops.mesh.primitive_grid_add(size=4000, x_subdivisions=160, y_subdivisions=160)
     table = bpy.context.object
     table.name = 'Look-dev drape'
-    drape, shader = principled('Look-dev drape', **{'Base Color': (.34, .52, .56, 1), 'Roughness': .8})
-    table.data.materials.append(drape)
-    lamps = [lamp('Operating softbox', (-250, -350, 360), 3.2e6, 290, (1, .91, .83)), lamp('Fill card', (320, 80, 260), 7e5, 400),
-             lamp('Strip', (0, 300, 120), 3e5, 120)]
+    for v in table.data.vertices:     # soft folds so that the cloth is not a mathematical plane
+        v.co.z = -1.5 + 1.4 * math.sin(v.co.x * .021 + 1.3) * math.cos(v.co.y * .017) + .6 * math.sin(v.co.x * .09 + v.co.y * .05)
+    for poly in table.data.polygons:
+        poly.use_smooth = True
+    cloths = [shading.cloth(look, c, f'Look-dev drape {i}') for i, c in enumerate(DRAPES)]
+    table.data.materials.append(cloths[0])
+    for mat in bpy.data.materials:
+        if mat.name.startswith('Library') and any(k in mat.name for k in ('steel', 'edge', 'grit')):
+            shading.worn_steel(look, mat)
+    pivot = bpy.data.objects.new('Light pivot', None)
+    sc.collection.objects.link(pivot)
+    for lamp_ in shading.rig(look, 0, up='Z'):
+        lamp_.parent = pivot
     camera = bpy.data.cameras.new('Look-dev')
     cam = bpy.data.objects.new('Look-dev', camera)
     sc.collection.objects.link(cam)
     sc.camera = cam
-    camera.lens, camera.clip_start, camera.clip_end = 85, 1, 5000
+    camera.lens, camera.clip_start, camera.clip_end = look['camera']['lens'], 1, 5000
+    camera.dof.use_dof, camera.dof.aperture_fstop = bool(look['camera']['dof']), look['camera']['fstop']
     everything = [o for group in built.values() for o in group]
     for name, group in built.items():
         for obj in everything:
@@ -179,6 +179,8 @@ def lookdev(built):
         folder.mkdir(parents=True, exist_ok=True)
         for view in range(spec['views']):
             azimuth = math.radians(20 + view * 360 / spec['views'])
+            table.data.materials[0] = cloths[view % len(cloths)]
+            pivot.rotation_euler = (0, 0, math.radians(35 + view * 97))
             elevation = math.radians((62, 78, 50, 70)[view % 4])
             # Alternate the whole instrument with a close view of its working end.
             close = view % 2 == 1
@@ -190,6 +192,7 @@ def lookdev(built):
             reach = size * (.42 if close else 1.25) / (2 * math.tan(camera.angle / 2))
             cam.location = focus + Vector((math.cos(azimuth) * math.cos(elevation), math.sin(azimuth) * math.cos(elevation), math.sin(elevation))) * reach
             cam.rotation_euler = (focus - cam.location).to_track_quat('-Z', 'Y').to_euler()
+            camera.dof.focus_distance = reach
             sc.render.filepath = str(folder / f'v{view}.png')
             bpy.ops.render.render(write_still=True)
         for obj, base in zip(group, saved):

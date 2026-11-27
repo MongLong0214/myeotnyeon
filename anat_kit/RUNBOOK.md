@@ -83,3 +83,23 @@ For production use `trial.py CASE --recipe episode.json`. The input is an object
 ## Draft preset (owner, 27 November 2026)
 
 Operative drafts and trials render with `PRESETS['draft']` in `templates/operative/render.py`: 270 × 480, 4 samples with OIDN, no depth of field, no motion blur. This is the default of `Shots`. The realism gate never uses a full-length render: `objective.py` renders two `still` frames per step (540 × 960, 32 samples) and measures those. Only the delivery copy uses `final`.
+
+## Look recipe and the body template (27 November 2026)
+
+`look/recipe.json` is the one place a look value lives: light rig, exposure, deep focus, surface relief, blood, wet film, tissue radii (M13 table) and the camera finish. `look/shading.py` builds it inside Blender, `look/finish.py` applies the camera finish to every frame. Test one value at a time and log it:
+
+```bash
+"$PY" anat_kit/look/experiment.py NAME --set rig.exposure=1.8 --seeds 0,1,2,3 --label surgery   # appends to look/experiments.jsonl
+"$PY" anat_kit/look/diagnose.py surgery STILL...                                                # which patch statistics give a set away
+```
+
+`templates/body/field.py` is the non-dental field (prepared skin, incision, open wound, forceps on the edge, cutaway). Certify its shot types under the current look, rebuild and certify the library, then run a Sonnet-solo trial:
+
+```bash
+"$PY" anat_kit/templates/body/certify_shots.py --seeds 8          # writes templates/body/certification.json, bound to the look and scene digest
+anat_kit/blender/launch.py -b --factory-startup -P anat_kit/library/build.py -- "$ANAT_SHARED_WORK/anat_kit/library/v0.2.0" --lookdev
+"$PY" anat_kit/library/certify.py "$ANAT_SHARED_WORK/anat_kit/library/v0.2.0"
+"$PY" anat_kit/templates/body/trial.py skin_incision --work .astra-work/body/NAME --measure
+```
+
+The realism gate needs at least six distinct stills per verdict and reports a matched real control (`floor`); tiles of one still, or a corpus of a dozen photographs, cannot be judged. Photographs for body topics are the `surgery`, `exterior` and `section` classes of `library/reference_manifest.json`.

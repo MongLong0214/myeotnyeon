@@ -1,0 +1,30 @@
+{
+ "version": "0.2.0",
+ "_about": "The look every template inherits. Each value names the measurement that chose it; experiments.jsonl holds the one-variable runs. Lengths are millimetres.",
+ "rig": {
+  "key": {"size": 40, "distance": 450, "watts": 7e5, "color": [1, 0.97, 0.92], "elevation": 58, "_why": "hard key: tracheostomy look-dev a to b"},
+  "fill": {"size": 420, "distance": 500, "watts": 8e4, "color": [1, 0.93, 0.88]},
+  "rim": {"size": 90, "distance": 420, "watts": 1.5e5, "color": [0.8, 0.9, 1]},
+  "world_strength": 0.12,
+  "exposure": 1.5,
+  "flash": 0,
+  "view_transform": "AgX",
+  "look": "AgX - Medium High Contrast"
+ },
+ "camera": {"lens": 85, "fstop": 22, "dof": true, "_why": "deep focus beat macro blur: tracheostomy look-dev a to b; shallow focus made it worse"},
+ "render": {"samples": 48, "denoise": true, "supersample": 1},
+ "cases": {"spread": 0.0, "_why": "how far cases differ in framing, exposure, flash and dressing; 0 keeps one house style"},
+ "dressing": {"gauze": 0, "folds": 1.0, "opening": 1.0, "_why": "what lies around the wound: swab, drape folds, size of the drape opening"},
+ "surface": {"micro": 1.0, "bump": 0.3, "_why": "pores, creases and lobule relief at 0.3-2 mm"},
+ "blood": {"color": [0.11, 0.003, 0.005], "pool": 0.9, "coat_roughness": 0.05, "_why": "darker pooled blood: tracheostomy look-dev c to d"},
+ "wet": {"coat": 0.8, "coat_roughness": 0.07},
+ "optics_mm": {
+  "_source": "M13: Selifonov et al. 2020, DOI 10.18500/1817-3020-2020-20-4-258-267, table (excised tissue, integrating spheres, inverse adding-doubling). Radius is the paper's penetration depth 1/sqrt(3*mua*(mua+musp)) recomputed from its coefficients; red is the mean of 600 and 650 nm, green 550 nm, blue 450 nm. The same coefficients are in library/catalog.json.",
+  "gingiva": [3.25, 1.64, 1.13],
+  "dentin": [19.6, 15.8, 9.0],
+  "skin": [3.67, 1.37, 0.68],
+  "_skin": "Jensen et al. 2001 skin1 mean free path; not re-measured here"
+ },
+ "finish": {"bloom": 0.28, "chroma": 0.0018, "vignette": 0.2, "contrast": 0.35, "saturation": 1.08, "grain": 0.4, "chroma_grain": 0.0, "sharpen": 0.75, "vary": 0.0,
+            "_why": "light grain plus sharpening helped; heavy grain made it worse: tracheostomy look-dev b to e"}
+}
