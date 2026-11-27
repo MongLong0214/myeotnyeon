@@ -257,7 +257,8 @@ sc.collection.objects.link(cam)
 sc.camera = cam
 camera.clip_start, camera.clip_end = .1, 1000
 camera.lens = 75
-camera.dof.use_dof = True
+camera.dof.use_dof = args.get('dof', True)
+sc.render.use_motion_blur = False
 camera.dof.aperture_fstop = args.get('fstop',45)
 lamp('Operating softbox',(-25,-35,36),(0,0,0),42000,29,(1,.91,.83))
 lamp('Cool return',(26,-16,10),(0,0,0),20000,23,(.77,.89,1))

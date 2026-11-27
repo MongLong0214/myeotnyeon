@@ -1,0 +1,516 @@
+{
+ "version": "0.1.0",
+ "units": "mm",
+ "rule": "An asset is certified only when gates/realism.py passes on its look-dev crops. Production assembly refuses every other status.",
+ "lookdev": {
+  "view_transform": "AgX",
+  "key": "Operating softbox, same colour (1,.91,.83) as templates/operative/scene.py",
+  "checker": "24-patch chart in calibration.png",
+  "views": 8,
+  "size": [
+   640,
+   480
+  ],
+  "samples": 96
+ },
+ "assets": {
+  "scalpel_15": {
+   "kind": "instrument",
+   "label": "instrument",
+   "licence": "original",
+   "provenance": "Original parametric model authored in this repository (anat_kit/library/instruments.py). No third-party geometry.",
+   "objects": [
+    "Scalpel No. 15 on No. 3 handle"
+   ],
+   "dimension_sources": [
+    {
+     "what": "blade thickness 0.4 mm",
+     "source": "trade listing for No. 15 carbon steel blade (tradeindia, Firstcare Surgical)",
+     "verified": true
+    },
+    {
+     "what": "blade overall length 42.3 mm",
+     "source": "same trade listing",
+     "verified": true
+    },
+    {
+     "what": "blade fits handles 3, 3L, 5B, 7, 9",
+     "source": "https://www.swann-morton.com/product/26.php",
+     "verified": true
+    },
+    {
+     "what": "belly width, grind width, slot and handle sizes",
+     "source": "nominal pattern size from general instrument references; not checked against a manufacturer drawing in this build",
+     "verified": false
+    }
+   ],
+   "dims": {
+    "blade": {
+     "thickness": 0.4,
+     "grind_width": 0.9,
+     "overall_length": 42.3,
+     "belly_width": 6.4,
+     "spine_offset": 0.8,
+     "cutting_edge_end": 10.5,
+     "heel_start": 33.0,
+     "tail_width": 2.2,
+     "slot_centre": 2.3,
+     "slot_start": 15.0,
+     "slot_step": 25.0,
+     "slot_end": 32.0,
+     "slot_narrow": 2.2,
+     "slot_wide": 3.4
+    },
+    "handle": {
+     "overall_length": 125.0,
+     "width": 9.6,
+     "thickness": 2.5,
+     "tang_thickness": 1.1,
+     "neck_width": 5.0,
+     "grip_start": 32.0,
+     "grip_end": 72.0,
+     "rib_pitch": 1.8,
+     "rib_depth": 0.35
+    }
+   },
+   "status": "candidate",
+   "realism": {
+    "renders": 8,
+    "reals": 59,
+    "seed": 0,
+    "accuracy": 0.9094,
+    "control_accuracy": 0.417,
+    "held_out_patches": 91,
+    "delta_e": 7.923,
+    "delta_e_limit": 13.985,
+    "lpips": 0.4083,
+    "lpips_limit": 0.6827,
+    "label": "instrument",
+    "errors": [
+     "only 91 held-out patches; 200 are required",
+     "classifier tells render from photograph at 0.9094 (limit 0.6)"
+    ],
+    "pass": false
+   }
+  },
+  "tissue_forceps_adson": {
+   "kind": "instrument",
+   "label": "instrument",
+   "licence": "original",
+   "provenance": "Original parametric model authored in this repository (anat_kit/library/instruments.py). No third-party geometry.",
+   "objects": [
+    "Adson tissue forceps near leaf",
+    "Adson tissue forceps far leaf"
+   ],
+   "dimension_sources": [
+    {
+     "what": "overall length 12 cm, tip width 1 mm, 1x2 teeth",
+     "source": "https://natra-instruments.com/adson-tissue-forceps-tc-1-2-teeth-surgical-tweezers",
+     "verified": true
+    },
+    {
+     "what": "leaf thickness, grip width and rest gap",
+     "source": "nominal pattern size from general instrument references; not checked against a manufacturer drawing in this build",
+     "verified": false
+    }
+   ],
+   "dims": {
+    "overall_length": 120.0,
+    "tip_width": 1.0,
+    "leaf_thickness": 0.9,
+    "rest_gap": 9.0,
+    "shoulder": 38.0,
+    "grip_width": 9.0,
+    "grip_length": 30.0
+   },
+   "status": "candidate",
+   "realism": {
+    "renders": 8,
+    "reals": 59,
+    "seed": 0,
+    "accuracy": 0.8493,
+    "control_accuracy": 0.417,
+    "held_out_patches": 102,
+    "delta_e": 8.07,
+    "delta_e_limit": 13.985,
+    "lpips": 0.3923,
+    "lpips_limit": 0.6827,
+    "label": "instrument",
+    "errors": [
+     "only 102 held-out patches; 200 are required",
+     "classifier tells render from photograph at 0.8493 (limit 0.6)"
+    ],
+    "pass": false
+   }
+  },
+  "elevator_straight": {
+   "kind": "instrument",
+   "label": "instrument",
+   "licence": "original",
+   "provenance": "Original parametric model authored in this repository (anat_kit/library/instruments.py). No third-party geometry.",
+   "objects": [
+    "Straight dental elevator"
+   ],
+   "dimension_sources": [
+    {
+     "what": "all sizes (straight elevator, 301 pattern)",
+     "source": "nominal pattern size from general instrument references; not checked against a manufacturer drawing in this build",
+     "verified": false
+    }
+   ],
+   "dims": {
+    "overall_length": 150.0,
+    "blade_length": 12.0,
+    "tip_width": 2.8,
+    "shank_length": 48.0,
+    "shank_diameter": 4.2,
+    "handle_diameter": 14.0
+   },
+   "status": "candidate",
+   "realism": {
+    "renders": 8,
+    "reals": 59,
+    "seed": 0,
+    "accuracy": 0.9363,
+    "control_accuracy": 0.417,
+    "held_out_patches": 98,
+    "delta_e": 8.135,
+    "delta_e_limit": 13.985,
+    "lpips": 0.386,
+    "lpips_limit": 0.6827,
+    "label": "instrument",
+    "errors": [
+     "only 98 held-out patches; 200 are required",
+     "classifier tells render from photograph at 0.9363 (limit 0.6)"
+    ],
+    "pass": false
+   }
+  },
+  "extraction_forceps_150": {
+   "kind": "instrument",
+   "label": "instrument",
+   "licence": "original",
+   "provenance": "Original parametric model authored in this repository (anat_kit/library/instruments.py). No third-party geometry.",
+   "objects": [
+    "Extraction forceps labial arm",
+    "Extraction forceps palatal arm"
+   ],
+   "dimension_sources": [
+    {
+     "what": "all sizes (upper universal, 150 pattern)",
+     "source": "nominal pattern size from general instrument references; not checked against a manufacturer drawing in this build",
+     "verified": false
+    }
+   ],
+   "dims": {
+    "overall_length": 170.0,
+    "joint_to_tip": 42.0,
+    "beak_width": 4.6,
+    "joint_width": 11.0,
+    "joint_thickness": 7.0,
+    "handle_width": 8.0,
+    "handle_thickness": 6.5,
+    "screw_diameter": 5.0
+   },
+   "status": "candidate",
+   "realism": {
+    "renders": 8,
+    "reals": 59,
+    "seed": 0,
+    "accuracy": 0.8636,
+    "control_accuracy": 0.417,
+    "held_out_patches": 118,
+    "delta_e": 7.725,
+    "delta_e_limit": 13.985,
+    "lpips": 0.3969,
+    "lpips_limit": 0.6827,
+    "label": "instrument",
+    "errors": [
+     "only 118 held-out patches; 200 are required",
+     "classifier tells render from photograph at 0.8636 (limit 0.6)"
+    ],
+    "pass": false
+   }
+  },
+  "handpiece_highspeed": {
+   "kind": "instrument",
+   "label": "instrument",
+   "licence": "original",
+   "provenance": "Original parametric model authored in this repository (anat_kit/library/instruments.py). No third-party geometry.",
+   "objects": [
+    "High-speed handpiece with FG bur"
+   ],
+   "dimension_sources": [
+    {
+     "what": "FG shank 1.60 mm diameter, 19 mm overall (ISO shank code 314)",
+     "source": "https://deutschedt.com/pages/busch-bur-size-chart",
+     "verified": true
+    },
+    {
+     "what": "head, neck and sleeve sizes",
+     "source": "nominal pattern size from general instrument references; not checked against a manufacturer drawing in this build",
+     "verified": false
+    }
+   ],
+   "dims": {
+    "head_diameter": 11.5,
+    "head_height": 13.5,
+    "bur_shank_diameter": 1.6,
+    "bur_overall": 19.0,
+    "bur_exposed": 9.0,
+    "bur_head_diameter": 1.8,
+    "neck_length": 24.0,
+    "neck_diameter": 8.0,
+    "neck_angle": 22.5,
+    "body_diameter": 14.0,
+    "overall_length": 110.0
+   },
+   "status": "candidate",
+   "realism": {
+    "renders": 8,
+    "reals": 59,
+    "seed": 0,
+    "accuracy": 0.9465,
+    "control_accuracy": 0.417,
+    "held_out_patches": 115,
+    "delta_e": 7.869,
+    "delta_e_limit": 13.985,
+    "lpips": 0.426,
+    "lpips_limit": 0.6827,
+    "label": "instrument",
+    "errors": [
+     "only 115 held-out patches; 200 are required",
+     "classifier tells render from photograph at 0.9465 (limit 0.6)"
+    ],
+    "pass": false
+   }
+  },
+  "needle_holder_crile_wood": {
+   "kind": "instrument",
+   "label": "instrument",
+   "licence": "original",
+   "provenance": "Original parametric model authored in this repository (anat_kit/library/instruments.py). No third-party geometry.",
+   "objects": [
+    "Needle holder near half",
+    "Needle holder far half"
+   ],
+   "dimension_sources": [
+    {
+     "what": "overall length 15 cm",
+     "source": "catalogue listing, TC Crile-Wood needle holder straight 15 cm",
+     "verified": true
+    },
+    {
+     "what": "jaw, joint, shank and ring sizes",
+     "source": "nominal pattern size from general instrument references; not checked against a manufacturer drawing in this build",
+     "verified": false
+    }
+   ],
+   "dims": {
+    "overall_length": 150.0,
+    "joint_to_tip": 22.0,
+    "jaw_width": 3.4,
+    "box_width": 7.0,
+    "box_thickness": 5.0,
+    "shank_width": 4.0,
+    "shank_thickness": 3.2,
+    "ring_inner_diameter": 21.0,
+    "ring_spacing": 34.0
+   },
+   "status": "candidate",
+   "realism": {
+    "renders": 8,
+    "reals": 59,
+    "seed": 0,
+    "accuracy": 0.9218,
+    "control_accuracy": 0.417,
+    "held_out_patches": 113,
+    "delta_e": 7.93,
+    "delta_e_limit": 13.985,
+    "lpips": 0.3918,
+    "lpips_limit": 0.6827,
+    "label": "instrument",
+    "errors": [
+     "only 113 held-out patches; 200 are required",
+     "classifier tells render from photograph at 0.9218 (limit 0.6)"
+    ],
+    "pass": false
+   }
+  },
+  "tooth_g30": {
+   "kind": "anatomy",
+   "label": "tooth",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "provenance": "G30 OdontoIQ tooth-scan.glb, adapted from Pereira, Tonelli, Antunes, Miranda and Silveira (2020), ds-uct-002 tomo1b, DOI 10.5281/zenodo.3877625. Changes here: imported, scaled to millimetres, materials assigned.",
+   "credit": "OdontoIQ, tooth-scan.glb, adapted from A. Pereira et al. (2020), DOI 10.5281/zenodo.3877625, CC BY 4.0. Changes made.",
+   "source_file": "episodes/anat_rootcanal/lookdev/references/d3/tooth-scan.glb",
+   "source_sha256": "5beb4b03f2e9c5cebdf44b46b3ec34fcb271c8adbf4652549821f847afa6d95b",
+   "objects": [
+    "G30 enamel",
+    "G30 dentin",
+    "G30 pulp"
+   ],
+   "status": "candidate",
+   "realism": {
+    "renders": 8,
+    "reals": 21,
+    "seed": 0,
+    "accuracy": 0.9556,
+    "control_accuracy": 0.5325,
+    "held_out_patches": 136,
+    "delta_e": 8.379,
+    "delta_e_limit": 22.663,
+    "lpips": 0.4654,
+    "lpips_limit": 0.735,
+    "label": "tooth",
+    "errors": [
+     "only 136 held-out patches; 200 are required",
+     "classifier tells render from photograph at 0.9556 (limit 0.6)"
+    ],
+    "pass": false
+   },
+   "nominal_length_mm": 21.0,
+   "scale_note": "The GLB is normalised (stood upright, centred, simplified); absolute size is not in the file. Overall length is set to a nominal 21 mm. The Zenodo source (20 um voxels) would give the true size."
+  },
+  "tissue_gingiva": {
+   "kind": "material",
+   "label": "gingiva",
+   "licence": "original",
+   "objects": [
+    "Library gingiva"
+   ],
+   "provenance": "Subsurface radius is the diffusion length 1/sqrt(3*mua*(mua+musp)) per colour band. M13 (Selifonov et al. 2020, DOI 10.18500/1817-3020-2020-20-4-258-267, CC BY 4.0) publishes the gum and dentin spectra as figures; they were NOT digitised in this build. The coefficients below are provisional soft-tissue values and must be replaced by the M13 read-out.",
+   "optics_cm": {
+    "red": {
+     "mua": 0.7,
+     "musp": 15.0
+    },
+    "green": {
+     "mua": 6.0,
+     "musp": 19.0
+    },
+    "blue": {
+     "mua": 8.0,
+     "musp": 25.0
+    }
+   },
+   "optics_verified": false,
+   "status": "candidate",
+   "realism": null
+  },
+  "tissue_dentin": {
+   "kind": "material",
+   "label": "tooth",
+   "licence": "original",
+   "objects": [
+    "Library dentin"
+   ],
+   "provenance": "Same method as tissue_gingiva; provisional coefficients pending the M13 read-out.",
+   "optics_cm": {
+    "red": {
+     "mua": 1.0,
+     "musp": 60.0
+    },
+    "green": {
+     "mua": 1.5,
+     "musp": 70.0
+    },
+    "blue": {
+     "mua": 3.0,
+     "musp": 85.0
+    }
+   },
+   "optics_verified": false,
+   "status": "candidate",
+   "realism": null
+  },
+  "blood_film": {
+   "kind": "material",
+   "label": "gingiva",
+   "licence": "original",
+   "objects": [
+    "Library fresh blood"
+   ],
+   "provenance": "FLIP Fluids is a paid package and is not installed, so the existing authored blood surfaces stay in use. Viscosity reference for any later simulation: whole blood about 3.5 to 5 mPa.s at 37 C and high shear (textbook value, not re-sourced in this build).",
+   "status": "candidate",
+   "realism": null
+  },
+  "jaw_g27": {
+   "kind": "anatomy",
+   "label": "tooth",
+   "licence": "CC BY 4.0",
+   "status": "missing",
+   "provenance": "G27 University of Dundee Permanent Dentition (Sketchfab). Download needs a signed-in Sketchfab account; not fetched.",
+   "realism": null
+  },
+  "maxilla_g28": {
+   "kind": "anatomy",
+   "label": "tooth",
+   "licence": "CC BY 4.0",
+   "status": "missing",
+   "provenance": "G28 McDougall and University of Dundee Maxilla and Palatine (Sketchfab). Download needs a signed-in Sketchfab account; not fetched.",
+   "realism": null
+  },
+  "trachea_g08": {
+   "kind": "anatomy",
+   "label": "tissue",
+   "licence": "CC BY 4.0",
+   "status": "missing",
+   "provenance": "G08 NIH 3D 3DPX-021021. Both file URLs on the entry page returned access-denied to an anonymous request on 2026-11-27; not fetched.",
+   "realism": null
+  }
+ },
+ "build": {
+  "blend_sha256": "ef1146b6e0f038b271c209aa456e466e378a841e5404810a2288f90594a28f32",
+  "diffusion_mm": {
+   "gingiva": [
+    1.742,
+    0.471,
+    0.355
+   ],
+   "dentin": [
+    0.739,
+    0.557,
+    0.355
+   ]
+  },
+  "measured_size_mm": {
+   "scalpel_15": [
+    9.6,
+    2.5,
+    139.0
+   ],
+   "tissue_forceps_adson": [
+    9.0,
+    11.88,
+    120.0
+   ],
+   "elevator_straight": [
+    14.0,
+    14.0,
+    150.0
+   ],
+   "extraction_forceps_150": [
+    14.475,
+    30.5,
+    170.0
+   ],
+   "handpiece_highspeed": [
+    14.56,
+    111.608,
+    45.36
+   ],
+   "needle_holder_crile_wood": [
+    68.646,
+    5.0,
+    150.0
+   ],
+   "tooth_g30": [
+    6.207,
+    6.584,
+    21.0
+   ]
+  }
+ }
+}

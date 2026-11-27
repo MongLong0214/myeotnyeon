@@ -31,8 +31,18 @@ def complete_geometry(path,count):
         return False
 
 
+# Drafts and trials show composition and motion only: the cheapest picture that does so.
+# Stills are the few full-quality frames the realism gate measures; final is delivery.
+PRESETS = {'draft': dict(size=(270,480), samples=4, dof=False),
+           'still': dict(size=(540,960), samples=32, dof=True),
+           'final': dict(size=(1080,1920), samples=8, dof=True)}
+
+
 class Shots:
-    def __init__(self, cache, case, settings, size=(270,480)):
+    def __init__(self, cache, case, settings, size=None, preset='draft'):
+        # An explicit size keeps the delivery look; drafts take everything from the preset.
+        self.quality = PRESETS['final' if size and preset=='draft' else preset]
+        size = size or self.quality['size']
         self.root = cache
         self.case = case
         self.settings = settings
@@ -52,7 +62,8 @@ class Shots:
                 rendered+=added
             return folder,rendered
         args = dict(shot=shot, count=count, case=self.case, size=self.size,
-                    **{k:v for k,v in self.settings.get(shot, {}).items() if k in ('distance','fstop','azimuth','empty_socket','tissue_surface','socket_lining','gingival_excision','anterior_finish')})
+                    samples=self.quality['samples'], dof=self.quality['dof'],
+                    **{k:v for k,v in self.settings.get(shot, {}).items() if k in ('distance','fstop','azimuth','empty_socket','tissue_surface','socket_lining','gingival_excision','anterior_finish','library')})
         script=HERE/('socket_view.py' if args.get('empty_socket') else 'scene.py')
         version=self.version+[digest(script)] if args.get('empty_socket') else self.version
         if args.get('tissue_surface'):
@@ -66,6 +77,11 @@ class Shots:
             version=version+[digest(script)]
         if args.get('anterior_finish') or args.get('gingival_excision'):
             version=version+[digest(HERE/'anterior_surface.py')]
+        if args.get('library'):
+            import sys
+            sys.path.insert(0,str(HERE.parents[1]/'library'))
+            import load
+            version=version+[digest(HERE/'library_assets.py'),load.blend()[1]]
         key = hashlib.sha256(json.dumps([version,args],sort_keys=True).encode()).hexdigest()
         folder = self.root / key
         folder.mkdir(exist_ok=True)
