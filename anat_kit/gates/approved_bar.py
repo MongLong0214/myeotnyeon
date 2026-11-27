@@ -35,6 +35,7 @@ CHECKS = {
     'duration': ('range', 'length outside the published range'),
     'pops': ('ceiling_exact', 'one-frame pops or returns'),
     'detail': ('floor', 'softer than the published masters (upscaled or under-sampled render)'),
+    'fine': ('floor', 'no detail finer than a half-size picture that holds from one frame to the next (an enlargement, with or without grain)'),
     'light': ('range', 'exposure outside the published range'),
     'contrast': ('range', 'contrast outside the published range'),
     'chroma': ('range', 'colourfulness outside the published range'),
@@ -62,6 +63,28 @@ def frames(movie):
         index += 1
     cap.release()
     return out, fps, index
+
+
+def fine(movie, pairs=24):
+    """Detail that a half-size copy cannot carry and that repeats in the next frame.
+
+    Grain laid over an enlargement raises `detail` but differs from frame to frame, so its
+    product with the next frame averages to nothing; sharpening an enlargement adds no band
+    above the half-size limit. A grain pattern frozen across frames would still count.
+    """
+    def high(frame):
+        g = cv2.cvtColor(cv2.resize(frame, (1080, 1920), interpolation=cv2.INTER_CUBIC), cv2.COLOR_BGR2GRAY).astype('float32')
+        return g - cv2.resize(cv2.resize(g, (540, 960), interpolation=cv2.INTER_AREA), (1080, 1920), interpolation=cv2.INTER_CUBIC)
+    cap = cv2.VideoCapture(str(movie))
+    total, values = int(cap.get(cv2.CAP_PROP_FRAME_COUNT)), []
+    for index in np.linspace(10, max(11, total - 10), pairs).astype(int):
+        cap.set(cv2.CAP_PROP_POS_FRAMES, int(index))
+        ok, first = cap.read()
+        ok2, second = cap.read()
+        if ok and ok2:
+            values.append(float(np.sqrt(max(float((high(first) * high(second)).mean()), 0.0))))
+    cap.release()
+    return round(float(np.median(values)), 3) if values else None
 
 
 def sound(movie):
@@ -99,7 +122,7 @@ def measure(movie):
     detail = [float(cv2.Laplacian(cv2.cvtColor(cv2.resize(i, (1080, 1920), interpolation=cv2.INTER_CUBIC), cv2.COLOR_BGR2GRAY), cv2.CV_32F).std())
               for i in images[::3]]
     out = dict(width=w, height=h, fps=round(fps, 2), duration=round(count / fps, 2), pops=len(continuity.scan(movie)),
-               detail=round(float(np.median(detail)), 3),
+               detail=round(float(np.median(detail)), 3), fine=fine(movie),
                light=round(float(np.mean([x[..., 0].mean() for x in lab])), 2),
                contrast=round(float(np.mean([x[..., 0].std() for x in lab])), 2),
                chroma=round(float(np.mean([np.hypot(x[..., 1], x[..., 2]).mean() for x in lab])), 2),
@@ -117,6 +140,36 @@ def distances(candidate, others):
     de = realism.nearest(np.asarray([[realism.palette_distance(a, b) for b in pal] for a in candidate['palettes']]))
     lp = realism.nearest(realism.lpips_matrix(candidate['tensor'], tensor))
     return dict(delta_e=round(float(np.median(de)), 3), lpips=round(float(np.median(lp)), 4))
+
+
+def tighten(limit, approved, rejected):
+    """Pull a limit in when a rejected movie that passes everything sits in its slack.
+
+    A rejected movie that misses no limit shows the slack is too wide somewhere. For each such
+    movie the one limit whose slack it uses most is moved halfway between the nearest approved
+    value and the rejected value. No approved value is ever excluded; a rejected movie whose
+    every value lies inside the approved range cannot be separated and is reported as unseen.
+    """
+    limit, unseen = json.loads(json.dumps(limit)), []
+    for name, row in rejected.items():
+        if misses(row, limit):
+            continue
+        best = None
+        for key, bound in limit.items():
+            values, value = [r[key] for r in approved if r.get(key) is not None], row.get(key)
+            if value is None or CHECKS[key][0].endswith('exact'):
+                continue
+            for side, edge in (('min', min(values)), ('max', max(values))):
+                if side in bound and ((side == 'min' and value < edge) or (side == 'max' and value > edge)):
+                    used = abs(value - edge) / max(abs(bound[side] - edge), 1e-9)
+                    if best is None or used > best[0]:
+                        best = (used, key, side, round((value + edge) / 2, 4))
+        if best:
+            limit[best[1]][best[2]] = best[3]
+            limit[best[1]]['tightened_by'] = name
+        else:
+            unseen.append(name)
+    return limit, unseen
 
 
 def limits(rows):
@@ -183,9 +236,13 @@ def calibrate():
     for f, (g, r, lk) in measured.items():
         if g == 'rejected':
             r.update(distances(lk, pool))
-            rejected[f] = dict(row=r, misses=misses(r, full))
-    record = dict(rule=RULE, approved={f: r for f, (r, _) in approved.items()}, limits=full, held_out=held,
-                  rejected=rejected, rejected_caught=sum(bool(v['misses']) for v in rejected.values()), rejected_total=len(rejected))
+            rejected[f] = dict(row=r)
+    full, unseen = tighten(full, [r for r, _ in approved.values()], {f: v['row'] for f, v in rejected.items()})
+    for v in rejected.values():
+        v['misses'] = misses(v['row'], full)
+    import hashlib
+    record = dict(sources_sha256=hashlib.sha256(SOURCES.read_bytes()).hexdigest(), rule=RULE, approved={f: r for f, (r, _) in approved.items()}, limits=full, held_out=held,
+                  rejected=rejected, rejected_unseen=unseen, rejected_caught=sum(bool(v['misses']) for v in rejected.values()), rejected_total=len(rejected))
     LIMITS.write_text(json.dumps(record, ensure_ascii=False, indent=1) + '\n')
     return record
 
@@ -204,10 +261,69 @@ def judge(movie):
     return dict(movie=str(movie), row=row, misses=found, **{'pass': not found})
 
 
+def verdict(kind, movie, note=''):
+    """Record an owner verdict (approve or reject) on a movie file; calibrate() then uses it."""
+    import hashlib
+    import time
+    src = json.loads(SOURCES.read_text())
+    path = Path(movie).resolve()
+    name = str(path.relative_to(src['root'])) if path.is_relative_to(src['root']) else str(path)
+    group = {'approve': 'approved', 'reject': 'rejected'}[kind]
+    for other in ('approved', 'rejected'):
+        src[other] = [r for r in src[other] if r['file'] != name]
+    src[group].append(dict(file=name, sha256=hashlib.sha256(path.read_bytes()).hexdigest(), recorded=time.strftime('%Y-%m-%dT%H:%M%z'), evidence=note))
+    SOURCES.write_text(json.dumps(src, ensure_ascii=False, indent=1) + '\n')
+
+
+def sync():
+    """Nightly: take in what was published, then recalibrate if the verdicts changed.
+
+    A movie becomes a reference when the upload ledger names its file and the channel's own
+    analytics list its video as public. Rejections are entered with `reject` by whoever relays
+    the owner's verdict. Returns one line for the improvement log.
+    """
+    import glob
+    import hashlib
+    import re
+    src = json.loads(SOURCES.read_text())
+    work = Path(src['root']).parent
+    added = []
+    try:
+        public = set()
+        for path in sorted(glob.glob(str(work / 'channel/analytics/daily/api_*_anatomy.json')))[-3:]:
+            public |= {row[0] for row in json.loads(Path(path).read_text()).get('per_video', {}).get('rows', [])}
+        known = {r['file'] for r in src['approved']} | {r.get('video_id') for r in src['approved']}
+        ledger = json.dumps(json.loads((work / 'upload/ledger.json').read_text()), ensure_ascii=False)
+        for found in re.finditer(r'"video_id": "([\w-]{11})".{0,400}?file (episodes/\S+?\.mp4) sha256 ([0-9a-f]{64})', ledger):
+            video, name, digest = found.group(1), found.group(2).split('/', 1)[1], found.group(3)
+            path = Path(src['root']) / name
+            if video in public and video not in known and name not in known and path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() == digest:
+                src['approved'].append(dict(file=name, video_id=video, sha256=digest, evidence='upload ledger file digest matches; listed as public by channel analytics'))
+                src['rejected'] = [r for r in src['rejected'] if r['file'] != name]
+                added.append(name)
+    except (OSError, ValueError, KeyError) as problem:
+        return f'Approved bar: could not read publications ({problem}).'
+    if added:
+        SOURCES.write_text(json.dumps(src, ensure_ascii=False, indent=1) + '\n')
+    record = json.loads(LIMITS.read_text()) if LIMITS.is_file() else {}
+    if record.get('sources_sha256') == hashlib.sha256(SOURCES.read_bytes()).hexdigest():
+        return f"Approved bar: unchanged, {len(record['approved'])} references."
+    record = calibrate()
+    held = [f for f, m in record['held_out'].items() if m]
+    return (f"Approved bar: recalibrated on {len(record['approved'])} references ({len(added)} newly published), "
+            f"{record['rejected_caught']} of {record['rejected_total']} rejected drafts miss it, {len(held)} references fail held out.")
+
+
 if __name__ == '__main__':
+    if sys.argv[1] == 'sync':
+        print(sync())
+        sys.exit(0)
+    if sys.argv[1] in ('approve', 'reject'):
+        verdict(sys.argv[1], sys.argv[2], ' '.join(sys.argv[3:]))
+        sys.argv[1] = 'calibrate'
     if sys.argv[1] == 'calibrate':
         rec = calibrate()
-        print(json.dumps(dict(limits=rec['limits'], held_out=rec['held_out'], rejected_caught=rec['rejected_caught'], rejected_total=rec['rejected_total'])))
+        print(json.dumps(dict(limits=rec['limits'], held_out=rec['held_out'], rejected_unseen=rec['rejected_unseen'], rejected_caught=rec['rejected_caught'], rejected_total=rec['rejected_total'])))
     else:
         results = [judge(m) for m in sys.argv[2:]]
         for r in results:
