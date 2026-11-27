@@ -1,5 +1,5 @@
 {
- "sources_sha256": "ecd191ce2ec43c738f9c07132f2666b2c63482cdb0f9e1634b718dad4f981672",
+ "sources_sha256": "3087764f2b6ca68c335c17cb506b9f2dccecc3e21b40785b981c7d5c4a1f1bda",
  "rule": {
   "sample_fps": 2,
   "range_slack": 0.25,
@@ -26,8 +26,8 @@
    "lufs": -14.02,
    "true_peak": -1.83,
    "silent": 0,
-   "delta_e": 15.249,
-   "lpips": 0.6435
+   "delta_e": 10.595,
+   "lpips": 0.6196
   },
   "anat_rootcanal/rootcanal_final.mp4": {
    "width": 1080,
@@ -45,8 +45,46 @@
    "lufs": -14.01,
    "true_peak": -2.38,
    "silent": 0,
-   "delta_e": 14.179,
-   "lpips": 0.6218
+   "delta_e": 5.664,
+   "lpips": 0.6121
+  },
+  "anat_trach/trach_master_v1.mp4": {
+   "width": 1080,
+   "height": 1920,
+   "fps": 30.0,
+   "duration": 30.0,
+   "pops": 0,
+   "detail": 23.79,
+   "fine": 4.932,
+   "light": 45.28,
+   "contrast": 19.62,
+   "chroma": 20.41,
+   "motion": 18.299,
+   "longest_still": 0.0,
+   "lufs": -14.0,
+   "true_peak": -1.59,
+   "silent": 0,
+   "delta_e": 7.866,
+   "lpips": 0.6058
+  },
+  "anat_ingrown/ingrown_master_v1.mp4": {
+   "width": 1080,
+   "height": 1920,
+   "fps": 30.0,
+   "duration": 30.0,
+   "pops": 0,
+   "detail": 26.644,
+   "fine": 4.732,
+   "light": 46.06,
+   "contrast": 17.64,
+   "chroma": 23.09,
+   "motion": 18.212,
+   "longest_still": 0.0,
+   "lufs": -14.0,
+   "true_peak": -2.15,
+   "silent": 0,
+   "delta_e": 7.716,
+   "lpips": 0.5997
   }
  },
  "limits": {
@@ -60,8 +98,9 @@
    "min": 20.0
   },
   "duration": {
-   "min": 27.675,
-   "max": 47.625
+   "min": 26.425,
+   "max": 60.4,
+   "held_out_margin": 12.525
   },
   "pops": {
    "max": 2
@@ -70,46 +109,64 @@
    "min": 12.0344
   },
   "fine": {
-   "min": 2.964
+   "min": 2.8938,
+   "held_out_margin": 0.0702
   },
   "light": {
    "min": 40.925,
-   "max": 58.055
+   "max": 66.0435,
+   "held_out_margin": 7.9885
   },
   "contrast": {
-   "min": 16.9055,
-   "max": 19.4545
+   "min": 16.82,
+   "max": 20.3455,
+   "held_out_margin": 0.1655
   },
   "chroma": {
-   "min": 12.535,
-   "max": 33.745
+   "min": 10.645,
+   "max": 39.11,
+   "held_out_margin": 5.365
   },
   "motion": {
-   "min": 11.0704
+   "min": 10.3388,
+   "held_out_margin": 0.7316
   },
   "longest_still": {
    "max": 0.0
   },
   "lufs": {
    "min": -15.02,
-   "max": -13.01
+   "max": -13.0
   },
   "true_peak": {
-   "max": -1.33
+   "max": -1.09
   },
   "silent": {
    "max": 0
   },
   "delta_e": {
-   "max": 19.0613
+   "max": 14.0063,
+   "held_out_margin": 0.7625
   },
   "lpips": {
-   "max": 0.8044
+   "max": 0.7745
   }
  },
  "held_out": {
-  "anat_wisdom/final_surgery_v3.mp4": null,
-  "anat_rootcanal/rootcanal_final.mp4": null
+  "anat_wisdom/final_surgery_v3.mp4": [
+   "fps 20.0 outside {'min': 30.0}: lower frame rate than the published masters",
+   "duration 44.3 outside {'min': 29.225, 'max': 32.025, 'held_out_margin': 0.25}: length outside the published range",
+   "fine 3.705 outside {'min': 3.7752}: no detail finer than a half-size picture that holds from one frame to the next (an enlargement, with or without grain)",
+   "chroma 30.21 outside {'min': 10.645, 'max': 26.44, 'held_out_margin': 3.67}: colourfulness outside the published range",
+   "delta_e 10.595 outside {'max': 9.8325}: palette further from the published frames than they are from each other"
+  ],
+  "anat_rootcanal/rootcanal_final.mp4": [
+   "light 55.2 outside {'min': 42.28, 'max': 47.2115, 'held_out_margin': 0.3485}: exposure outside the published range",
+   "chroma 16.07 outside {'min': 17.06, 'max': 39.11, 'held_out_margin': 6.45}: colourfulness outside the published range",
+   "motion 13.838 outside {'min': 14.5696}: less movement than the published masters"
+  ],
+  "anat_trach/trach_master_v1.mp4": [],
+  "anat_ingrown/ingrown_master_v1.mp4": []
  },
  "rejected": {
   "anat_rootcanal/rootcanal_draft1.mp4": {
@@ -136,7 +193,7 @@
     "width 540 outside {'min': 1080}: smaller picture than the published masters",
     "height 960 outside {'min': 1920}: smaller picture than the published masters",
     "detail 8.518 outside {'min': 12.0344}: softer than the published masters (upscaled or under-sampled render)",
-    "fine 1.261 outside {'min': 2.964}: no detail finer than a half-size picture that holds from one frame to the next (an enlargement, with or without grain)"
+    "fine 1.261 outside {'min': 2.8938, 'held_out_margin': 0.0702}: no detail finer than a half-size picture that holds from one frame to the next (an enlargement, with or without grain)"
    ]
   },
   "anat_rootcanal/rootcanal_draft2.mp4": {
@@ -156,15 +213,15 @@
     "lufs": -14.01,
     "true_peak": -2.38,
     "silent": 0,
-    "delta_e": 7.087,
+    "delta_e": 7.006,
     "lpips": 0.3728
    },
    "misses": [
     "width 540 outside {'min': 1080}: smaller picture than the published masters",
     "height 960 outside {'min': 1920}: smaller picture than the published masters",
     "detail 8.163 outside {'min': 12.0344}: softer than the published masters (upscaled or under-sampled render)",
-    "fine 1.232 outside {'min': 2.964}: no detail finer than a half-size picture that holds from one frame to the next (an enlargement, with or without grain)",
-    "contrast 22.87 outside {'min': 16.9055, 'max': 19.4545}: contrast outside the published range"
+    "fine 1.232 outside {'min': 2.8938, 'held_out_margin': 0.0702}: no detail finer than a half-size picture that holds from one frame to the next (an enlargement, with or without grain)",
+    "contrast 22.87 outside {'min': 16.82, 'max': 20.3455, 'held_out_margin': 0.1655}: contrast outside the published range"
    ]
   },
   "anat_rootcanal/rootcanal_draft3.mp4": {
@@ -184,15 +241,15 @@
     "lufs": -14.01,
     "true_peak": -2.38,
     "silent": 0,
-    "delta_e": 10.136,
+    "delta_e": 8.668,
     "lpips": 0.524
    },
    "misses": [
     "width 540 outside {'min': 1080}: smaller picture than the published masters",
     "height 960 outside {'min': 1920}: smaller picture than the published masters",
     "detail 7.174 outside {'min': 12.0344}: softer than the published masters (upscaled or under-sampled render)",
-    "fine 0.934 outside {'min': 2.964}: no detail finer than a half-size picture that holds from one frame to the next (an enlargement, with or without grain)",
-    "contrast 24.47 outside {'min': 16.9055, 'max': 19.4545}: contrast outside the published range"
+    "fine 0.934 outside {'min': 2.8938, 'held_out_margin': 0.0702}: no detail finer than a half-size picture that holds from one frame to the next (an enlargement, with or without grain)",
+    "contrast 24.47 outside {'min': 16.82, 'max': 20.3455, 'held_out_margin': 0.1655}: contrast outside the published range"
    ]
   },
   "anat_wisdom/surgery_draft1.mp4": {
@@ -219,11 +276,9 @@
     "width 540 outside {'min': 1080}: smaller picture than the published masters",
     "height 960 outside {'min': 1920}: smaller picture than the published masters",
     "detail 6.785 outside {'min': 12.0344}: softer than the published masters (upscaled or under-sampled render)",
-    "fine 0.658 outside {'min': 2.964}: no detail finer than a half-size picture that holds from one frame to the next (an enlargement, with or without grain)",
-    "light 61.08 outside {'min': 40.925, 'max': 58.055}: exposure outside the published range",
-    "contrast 21.04 outside {'min': 16.9055, 'max': 19.4545}: contrast outside the published range",
-    "lufs -15.1 outside {'min': -15.02, 'max': -13.01}: loudness away from the published masters",
-    "true_peak -1.14 outside {'max': -1.33}: true peak above the published masters"
+    "fine 0.658 outside {'min': 2.8938, 'held_out_margin': 0.0702}: no detail finer than a half-size picture that holds from one frame to the next (an enlargement, with or without grain)",
+    "contrast 21.04 outside {'min': 16.82, 'max': 20.3455, 'held_out_margin': 0.1655}: contrast outside the published range",
+    "lufs -15.1 outside {'min': -15.02, 'max': -13.0}: loudness away from the published masters"
    ]
   },
   "anat_wisdom/astra_surgery_draft2.mp4": {
@@ -250,8 +305,8 @@
     "width 540 outside {'min': 1080}: smaller picture than the published masters",
     "height 960 outside {'min': 1920}: smaller picture than the published masters",
     "detail 2.491 outside {'min': 12.0344}: softer than the published masters (upscaled or under-sampled render)",
-    "fine 0.062 outside {'min': 2.964}: no detail finer than a half-size picture that holds from one frame to the next (an enlargement, with or without grain)",
-    "lufs -15.08 outside {'min': -15.02, 'max': -13.01}: loudness away from the published masters",
+    "fine 0.062 outside {'min': 2.8938, 'held_out_margin': 0.0702}: no detail finer than a half-size picture that holds from one frame to the next (an enlargement, with or without grain)",
+    "lufs -15.08 outside {'min': -15.02, 'max': -13.0}: loudness away from the published masters",
     "silent 10 outside {'max': 0}: silent passages"
    ]
   },
@@ -279,8 +334,8 @@
     "width 540 outside {'min': 1080}: smaller picture than the published masters",
     "height 960 outside {'min': 1920}: smaller picture than the published masters",
     "detail 4.764 outside {'min': 12.0344}: softer than the published masters (upscaled or under-sampled render)",
-    "fine 0.558 outside {'min': 2.964}: no detail finer than a half-size picture that holds from one frame to the next (an enlargement, with or without grain)",
-    "lufs -15.08 outside {'min': -15.02, 'max': -13.01}: loudness away from the published masters",
+    "fine 0.558 outside {'min': 2.8938, 'held_out_margin': 0.0702}: no detail finer than a half-size picture that holds from one frame to the next (an enlargement, with or without grain)",
+    "lufs -15.08 outside {'min': -15.02, 'max': -13.0}: loudness away from the published masters",
     "silent 10 outside {'max': 0}: silent passages"
    ]
   },
@@ -307,11 +362,9 @@
    "misses": [
     "width 540 outside {'min': 1080}: smaller picture than the published masters",
     "height 960 outside {'min': 1920}: smaller picture than the published masters",
-    "duration 52.65 outside {'min': 27.675, 'max': 47.625}: length outside the published range",
     "detail 4.724 outside {'min': 12.0344}: softer than the published masters (upscaled or under-sampled render)",
-    "fine 0.634 outside {'min': 2.964}: no detail finer than a half-size picture that holds from one frame to the next (an enlargement, with or without grain)",
-    "light 37.18 outside {'min': 40.925, 'max': 58.055}: exposure outside the published range",
-    "contrast 19.97 outside {'min': 16.9055, 'max': 19.4545}: contrast outside the published range",
+    "fine 0.634 outside {'min': 2.8938, 'held_out_margin': 0.0702}: no detail finer than a half-size picture that holds from one frame to the next (an enlargement, with or without grain)",
+    "light 37.18 outside {'min': 40.925, 'max': 66.0435, 'held_out_margin': 7.9885}: exposure outside the published range",
     "silent 19 outside {'max': 0}: silent passages"
    ]
   },
@@ -338,10 +391,9 @@
    "misses": [
     "width 540 outside {'min': 1080}: smaller picture than the published masters",
     "height 960 outside {'min': 1920}: smaller picture than the published masters",
-    "duration 52.65 outside {'min': 27.675, 'max': 47.625}: length outside the published range",
     "pops 3 outside {'max': 2}: one-frame pops or returns",
     "detail 6.397 outside {'min': 12.0344}: softer than the published masters (upscaled or under-sampled render)",
-    "fine 0.939 outside {'min': 2.964}: no detail finer than a half-size picture that holds from one frame to the next (an enlargement, with or without grain)",
+    "fine 0.939 outside {'min': 2.8938, 'held_out_margin': 0.0702}: no detail finer than a half-size picture that holds from one frame to the next (an enlargement, with or without grain)",
     "silent 19 outside {'max': 0}: silent passages"
    ]
   },
@@ -366,7 +418,6 @@
     "lpips": 0.2101
    },
    "misses": [
-    "duration 52.65 outside {'min': 27.675, 'max': 47.625}: length outside the published range",
     "pops 3 outside {'max': 2}: one-frame pops or returns"
    ]
   }

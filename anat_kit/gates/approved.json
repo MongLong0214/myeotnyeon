@@ -14,6 +14,18 @@
    "video_id": "pC7AKOn8K5A",
    "published": "2026-11-24",
    "evidence": "channel analytics lists the video; research/growth/STRATEGY.md names it as our root canal short; the file-to-upload digest was not recorded"
+  },
+  {
+   "file": "anat_trach/trach_master_v1.mp4",
+   "sha256": "529fd1b4009bb3174dd1fa0d4c6fd6617fd0ade919cc5b02fe20fef6998b9864",
+   "recorded": "2026-11-28T05:58+0900",
+   "evidence": "owner approved 2026-11-27 (\"기관절개, 내성발톱 둘 다 승인할게\"), relayed by the coordinator; not yet published"
+  },
+  {
+   "file": "anat_ingrown/ingrown_master_v1.mp4",
+   "sha256": "3e5502ed0aa0f3cce0f7b4dd011731c12e2ef1c5f9a3086ba19012ff89de4d76",
+   "recorded": "2026-11-28T05:58+0900",
+   "evidence": "owner approved 2026-11-27 (\"기관절개, 내성발톱 둘 다 승인할게\"), relayed by the coordinator; not yet published"
   }
  ],
  "rejected": [

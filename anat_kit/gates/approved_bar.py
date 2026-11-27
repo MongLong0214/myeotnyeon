@@ -173,7 +173,33 @@ def tighten(limit, approved, rejected):
 
 
 def limits(rows):
-    """Limits from a list of approved measurements (each already carrying delta_e and lpips)."""
+    """Limits from approved measurements: the fixed slack, widened by what held-out references showed.
+
+    With three or more references each one is set aside in turn. Where it falls outside the
+    limits the others give, that overshoot is how far a genuinely approved episode can sit
+    beyond its predecessors, and the largest overshoot per check is added to that side.
+    """
+    out = base_limits(rows)
+    if len(rows) < 3:
+        return out
+    for name, (kind, _) in CHECKS.items():
+        if kind.endswith('exact'):
+            continue
+        over = dict(min=0.0, max=0.0)
+        for i, row in enumerate(rows):
+            bound = base_limits(rows[:i] + rows[i + 1:])[name]
+            if 'min' in bound:
+                over['min'] = max(over['min'], bound['min'] - row[name])
+            if 'max' in bound:
+                over['max'] = max(over['max'], row[name] - bound['max'])
+        for side in [k for k in ('min', 'max') if k in out[name]]:
+            if over[side] > 0:
+                out[name][side] = round(out[name][side] + (over[side] if side == 'max' else -over[side]), 4)
+                out[name]['held_out_margin'] = round(max(over.values()), 4)
+    return out
+
+
+def base_limits(rows):
     out = {}
     for name, (kind, _) in CHECKS.items():
         values = [r[name] for r in rows if r.get(name) is not None]
