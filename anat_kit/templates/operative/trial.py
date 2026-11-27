@@ -132,7 +132,10 @@ def run(root,case,stop_after_render=False,cache=None,retest=False,shot_settings=
         save(state,report)
     if report.get('status')=='measured' and 'astra' in report:
         return report
-    if (report.get('status') in ('rendering terminal measurement','measured') and
+    # stop_after_render='master' renders the delivery-size movie and returns before any reviewer runs.
+    if stop_after_render=='master' and report.get('status')=='master rendered' and (folder/'terminal.mp4').is_file():
+        return report
+    if (stop_after_render!='master' and report.get('status') in ('rendering terminal measurement','measured') and
             report.get('drafts') and (folder/'terminal.mp4').is_file() and
             (gates/'terminal_assembly.json').is_file() and (folder/'thumbnail.jpg').is_file()):
         return measure_terminal(root,folder,report)
@@ -182,6 +185,8 @@ def run(root,case,stop_after_render=False,cache=None,retest=False,shot_settings=
             break
         update('rendering '+tag)
         movie=assemble(folder,tag,plan,shots,settings,audio)
+        if stop_after_render=='master':
+            break
         if stop_after_render:
             update('awaiting comparator '+tag)
             return report
@@ -237,6 +242,10 @@ def run(root,case,stop_after_render=False,cache=None,retest=False,shot_settings=
     from compose import compose_frame
     thumb=selected['thumbnail']
     compose_frame(path,thumb,count,caption,stage,geometry[thumb]['leader'],settings.get(shot,{})).save(folder/'thumbnail.jpg',quality=94)
+    if stop_after_render=='master':
+        report.update(terminal_cut=final_tag,terminal_from=tag,terminal_sha256=digest(folder/'terminal.mp4'),settings=settings)
+        update('master rendered')
+        return report
     return measure_terminal(root,folder,report)
 
 
