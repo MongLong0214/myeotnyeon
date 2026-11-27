@@ -1,0 +1,49 @@
+{
+ "_about": "Published Body Inside episodes with the owner's final approval, and drafts rejected or superseded on the way to them. Movies stay outside the repository.",
+ "root": "/Users/isaac/projects/verdict-kr/work/episodes",
+ "approved": [
+  {
+   "file": "anat_wisdom/final_surgery_v3.mp4",
+   "video_id": "2tbYSlfD1DA",
+   "published": "2026-11-23T12:00+09:00",
+   "sha256": "13f66a753f3d2a063874b2531d457f4acdae6540b4a801ecf4b7ad35b72777bd",
+   "evidence": "upload/ledger.json: owner phone check passed, scheduled and published"
+  },
+  {
+   "file": "anat_rootcanal/rootcanal_final.mp4",
+   "video_id": "pC7AKOn8K5A",
+   "published": "2026-11-24",
+   "evidence": "channel analytics lists the video; research/growth/STRATEGY.md names it as our root canal short; the file-to-upload digest was not recorded"
+  }
+ ],
+ "rejected": [
+  {
+   "file": "anat_rootcanal/rootcanal_draft1.mp4"
+  },
+  {
+   "file": "anat_rootcanal/rootcanal_draft2.mp4"
+  },
+  {
+   "file": "anat_rootcanal/rootcanal_draft3.mp4"
+  },
+  {
+   "file": "anat_wisdom/surgery_draft1.mp4"
+  },
+  {
+   "file": "anat_wisdom/astra_surgery_draft2.mp4"
+  },
+  {
+   "file": "anat_wisdom/astra_surgery_draft3.mp4"
+  },
+  {
+   "file": "anat_wisdom/astra_surgery_draft4.mp4"
+  },
+  {
+   "file": "anat_wisdom/astra_surgery_draft5.mp4"
+  },
+  {
+   "file": "anat_wisdom/final_surgery.mp4"
+  }
+ ],
+ "_same_picture": "anat_wisdom/final_surgery_v2.mp4 has the published picture and differs in sound only, so it is not listed as rejected. The two Sonnet trial movies of 2026-11-27 are candidates, not rejected drafts."
+}

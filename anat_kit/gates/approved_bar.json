@@ -1,0 +1,353 @@
+{
+ "rule": {
+  "sample_fps": 2,
+  "range_slack": 0.25,
+  "floor_slack": 0.8,
+  "ceiling_slack": 1.25,
+  "still_step": 0.6,
+  "lufs_slack": 1.0,
+  "look_frames": 24
+ },
+ "approved": {
+  "anat_wisdom/final_surgery_v3.mp4": {
+   "width": 1080,
+   "height": 1920,
+   "fps": 20.0,
+   "duration": 44.3,
+   "pops": 2,
+   "detail": 15.043,
+   "light": 43.78,
+   "contrast": 17.38,
+   "chroma": 30.21,
+   "motion": 19.231,
+   "longest_still": 0.0,
+   "lufs": -14.02,
+   "true_peak": -1.83,
+   "silent": 0,
+   "delta_e": 15.249,
+   "lpips": 0.6435
+  },
+  "anat_rootcanal/rootcanal_final.mp4": {
+   "width": 1080,
+   "height": 1920,
+   "fps": 30.0,
+   "duration": 31.0,
+   "pops": 2,
+   "detail": 18.02,
+   "light": 55.2,
+   "contrast": 18.98,
+   "chroma": 16.07,
+   "motion": 13.838,
+   "longest_still": 0.0,
+   "lufs": -14.01,
+   "true_peak": -2.38,
+   "silent": 0,
+   "delta_e": 14.179,
+   "lpips": 0.6218
+  }
+ },
+ "limits": {
+  "width": {
+   "min": 1080
+  },
+  "height": {
+   "min": 1920
+  },
+  "fps": {
+   "min": 20.0
+  },
+  "duration": {
+   "min": 27.675,
+   "max": 47.625
+  },
+  "pops": {
+   "max": 2
+  },
+  "detail": {
+   "min": 12.0344
+  },
+  "light": {
+   "min": 40.925,
+   "max": 58.055
+  },
+  "contrast": {
+   "min": 16.9055,
+   "max": 19.4545
+  },
+  "chroma": {
+   "min": 12.535,
+   "max": 33.745
+  },
+  "motion": {
+   "min": 11.0704
+  },
+  "longest_still": {
+   "max": 0.0
+  },
+  "lufs": {
+   "min": -15.02,
+   "max": -13.01
+  },
+  "true_peak": {
+   "max": -1.33
+  },
+  "silent": {
+   "max": 0
+  },
+  "delta_e": {
+   "max": 19.0613
+  },
+  "lpips": {
+   "max": 0.8044
+  }
+ },
+ "held_out": {
+  "anat_wisdom/final_surgery_v3.mp4": null,
+  "anat_rootcanal/rootcanal_final.mp4": null
+ },
+ "rejected": {
+  "anat_rootcanal/rootcanal_draft1.mp4": {
+   "row": {
+    "width": 540,
+    "height": 960,
+    "fps": 30.0,
+    "duration": 31.0,
+    "pops": 2,
+    "detail": 8.518,
+    "light": 55.26,
+    "contrast": 18.98,
+    "chroma": 16.03,
+    "motion": 13.603,
+    "longest_still": 0.0,
+    "lufs": -14.01,
+    "true_peak": -2.38,
+    "silent": 0,
+    "delta_e": 0.157,
+    "lpips": 0.0063
+   },
+   "misses": [
+    "width 540 outside {'min': 1080}: smaller picture than the published masters",
+    "height 960 outside {'min': 1920}: smaller picture than the published masters",
+    "detail 8.518 outside {'min': 12.0344}: softer than the published masters (upscaled or under-sampled render)"
+   ]
+  },
+  "anat_rootcanal/rootcanal_draft2.mp4": {
+   "row": {
+    "width": 540,
+    "height": 960,
+    "fps": 30.0,
+    "duration": 31.0,
+    "pops": 2,
+    "detail": 8.163,
+    "light": 50.5,
+    "contrast": 22.87,
+    "chroma": 16.22,
+    "motion": 18.866,
+    "longest_still": 0.0,
+    "lufs": -14.01,
+    "true_peak": -2.38,
+    "silent": 0,
+    "delta_e": 7.087,
+    "lpips": 0.3728
+   },
+   "misses": [
+    "width 540 outside {'min': 1080}: smaller picture than the published masters",
+    "height 960 outside {'min': 1920}: smaller picture than the published masters",
+    "detail 8.163 outside {'min': 12.0344}: softer than the published masters (upscaled or under-sampled render)",
+    "contrast 22.87 outside {'min': 16.9055, 'max': 19.4545}: contrast outside the published range"
+   ]
+  },
+  "anat_rootcanal/rootcanal_draft3.mp4": {
+   "row": {
+    "width": 540,
+    "height": 960,
+    "fps": 30.0,
+    "duration": 31.0,
+    "pops": 1,
+    "detail": 7.174,
+    "light": 47.03,
+    "contrast": 24.47,
+    "chroma": 16.27,
+    "motion": 15.902,
+    "longest_still": 0.0,
+    "lufs": -14.01,
+    "true_peak": -2.38,
+    "silent": 0,
+    "delta_e": 10.136,
+    "lpips": 0.524
+   },
+   "misses": [
+    "width 540 outside {'min': 1080}: smaller picture than the published masters",
+    "height 960 outside {'min': 1920}: smaller picture than the published masters",
+    "detail 7.174 outside {'min': 12.0344}: softer than the published masters (upscaled or under-sampled render)",
+    "contrast 24.47 outside {'min': 16.9055, 'max': 19.4545}: contrast outside the published range"
+   ]
+  },
+  "anat_wisdom/surgery_draft1.mp4": {
+   "row": {
+    "width": 540,
+    "height": 960,
+    "fps": 20.0,
+    "duration": 44.0,
+    "pops": 0,
+    "detail": 6.785,
+    "light": 61.08,
+    "contrast": 21.04,
+    "chroma": 14.71,
+    "motion": 17.211,
+    "longest_still": 0.0,
+    "lufs": -15.1,
+    "true_peak": -1.14,
+    "silent": 0,
+    "delta_e": 8.326,
+    "lpips": 0.6869
+   },
+   "misses": [
+    "width 540 outside {'min': 1080}: smaller picture than the published masters",
+    "height 960 outside {'min': 1920}: smaller picture than the published masters",
+    "detail 6.785 outside {'min': 12.0344}: softer than the published masters (upscaled or under-sampled render)",
+    "light 61.08 outside {'min': 40.925, 'max': 58.055}: exposure outside the published range",
+    "contrast 21.04 outside {'min': 16.9055, 'max': 19.4545}: contrast outside the published range",
+    "lufs -15.1 outside {'min': -15.02, 'max': -13.01}: loudness away from the published masters",
+    "true_peak -1.14 outside {'max': -1.33}: true peak above the published masters"
+   ]
+  },
+  "anat_wisdom/astra_surgery_draft2.mp4": {
+   "row": {
+    "width": 540,
+    "height": 960,
+    "fps": 20.0,
+    "duration": 44.0,
+    "pops": 0,
+    "detail": 2.491,
+    "light": 51.6,
+    "contrast": 17.11,
+    "chroma": 27.15,
+    "motion": 17.053,
+    "longest_still": 0.0,
+    "lufs": -15.08,
+    "true_peak": -3.82,
+    "silent": 10,
+    "delta_e": 3.942,
+    "lpips": 0.5307
+   },
+   "misses": [
+    "width 540 outside {'min': 1080}: smaller picture than the published masters",
+    "height 960 outside {'min': 1920}: smaller picture than the published masters",
+    "detail 2.491 outside {'min': 12.0344}: softer than the published masters (upscaled or under-sampled render)",
+    "lufs -15.08 outside {'min': -15.02, 'max': -13.01}: loudness away from the published masters",
+    "silent 10 outside {'max': 0}: silent passages"
+   ]
+  },
+  "anat_wisdom/astra_surgery_draft3.mp4": {
+   "row": {
+    "width": 540,
+    "height": 960,
+    "fps": 20.0,
+    "duration": 44.0,
+    "pops": 0,
+    "detail": 4.764,
+    "light": 48.07,
+    "contrast": 17.73,
+    "chroma": 27.51,
+    "motion": 18.936,
+    "longest_still": 0.0,
+    "lufs": -15.08,
+    "true_peak": -3.82,
+    "silent": 10,
+    "delta_e": 3.486,
+    "lpips": 0.5632
+   },
+   "misses": [
+    "width 540 outside {'min': 1080}: smaller picture than the published masters",
+    "height 960 outside {'min': 1920}: smaller picture than the published masters",
+    "detail 4.764 outside {'min': 12.0344}: softer than the published masters (upscaled or under-sampled render)",
+    "lufs -15.08 outside {'min': -15.02, 'max': -13.01}: loudness away from the published masters",
+    "silent 10 outside {'max': 0}: silent passages"
+   ]
+  },
+  "anat_wisdom/astra_surgery_draft4.mp4": {
+   "row": {
+    "width": 540,
+    "height": 960,
+    "fps": 20.0,
+    "duration": 52.65,
+    "pops": 1,
+    "detail": 4.724,
+    "light": 37.18,
+    "contrast": 19.97,
+    "chroma": 25.17,
+    "motion": 15.859,
+    "longest_still": 0.0,
+    "lufs": -14.01,
+    "true_peak": -1.89,
+    "silent": 19,
+    "delta_e": 4.855,
+    "lpips": 0.5879
+   },
+   "misses": [
+    "width 540 outside {'min': 1080}: smaller picture than the published masters",
+    "height 960 outside {'min': 1920}: smaller picture than the published masters",
+    "duration 52.65 outside {'min': 27.675, 'max': 47.625}: length outside the published range",
+    "detail 4.724 outside {'min': 12.0344}: softer than the published masters (upscaled or under-sampled render)",
+    "light 37.18 outside {'min': 40.925, 'max': 58.055}: exposure outside the published range",
+    "contrast 19.97 outside {'min': 16.9055, 'max': 19.4545}: contrast outside the published range",
+    "silent 19 outside {'max': 0}: silent passages"
+   ]
+  },
+  "anat_wisdom/astra_surgery_draft5.mp4": {
+   "row": {
+    "width": 540,
+    "height": 960,
+    "fps": 20.0,
+    "duration": 52.65,
+    "pops": 3,
+    "detail": 6.397,
+    "light": 43.85,
+    "contrast": 17.32,
+    "chroma": 29.96,
+    "motion": 16.35,
+    "longest_still": 0.0,
+    "lufs": -14.01,
+    "true_peak": -1.89,
+    "silent": 19,
+    "delta_e": 1.032,
+    "lpips": 0.2331
+   },
+   "misses": [
+    "width 540 outside {'min': 1080}: smaller picture than the published masters",
+    "height 960 outside {'min': 1920}: smaller picture than the published masters",
+    "duration 52.65 outside {'min': 27.675, 'max': 47.625}: length outside the published range",
+    "pops 3 outside {'max': 2}: one-frame pops or returns",
+    "detail 6.397 outside {'min': 12.0344}: softer than the published masters (upscaled or under-sampled render)",
+    "silent 19 outside {'max': 0}: silent passages"
+   ]
+  },
+  "anat_wisdom/final_surgery.mp4": {
+   "row": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 20.0,
+    "duration": 52.65,
+    "pops": 3,
+    "detail": 13.606,
+    "light": 43.84,
+    "contrast": 17.31,
+    "chroma": 29.99,
+    "motion": 16.683,
+    "longest_still": 0.0,
+    "lufs": -14.01,
+    "true_peak": -2.31,
+    "silent": 0,
+    "delta_e": 0.99,
+    "lpips": 0.2101
+   },
+   "misses": [
+    "duration 52.65 outside {'min': 27.675, 'max': 47.625}: length outside the published range",
+    "pops 3 outside {'max': 2}: one-frame pops or returns"
+   ]
+  }
+ },
+ "rejected_caught": 9,
+ "rejected_total": 9
+}

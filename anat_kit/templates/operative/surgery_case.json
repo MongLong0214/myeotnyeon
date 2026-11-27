@@ -1,0 +1,19 @@
+{
+ "_about": "Caption choices for the Sonnet-authored impacted third molar case. The first caption of each step is the one in library.json's surgery_ranges; tool, target, source and timing stay fixed there.",
+ "title": "매복 사랑니 수술 (surgical removal of an impacted lower third molar)",
+ "captions": {
+  "fracture": ["사랑니가|갈라진다", "사랑니를|쪼갠다"],
+  "inject": ["먼저|국소 마취", "먼저|마취 주사"],
+  "incise_wisdom": ["잇몸을|절개한다", "잇몸을|가른다"],
+  "reflect": ["잇몸을|젖힌다", "잇몸을|들춘다"],
+  "drill": ["치아를 덮은|뼈를 간다", "치아를 덮은|뼈를 깎는다"],
+  "suction": ["고인 피를|흡입한다", "고인 피를|빨아낸다"],
+  "section": ["치아에|홈을 낸다", "치아에|홈을 판다"],
+  "separate": ["홈을 따라|가른다", "홈을 따라|쪼갠다"],
+  "elevate": ["치관부터|꺼낸다", "치관을 먼저|꺼낸다"],
+  "deliver_root": ["나눈 뿌리를|꺼낸다", "나눈 뿌리를|뽑는다"],
+  "irrigate": ["식염수로|씻는다", "식염수로|헹군다"],
+  "suture": ["잇몸을|꿰맨다", "잇몸을|봉합한다"],
+  "specimen": ["꺼낸 치아|조각들", "뽑아낸|치아 조각"]
+ }
+}
