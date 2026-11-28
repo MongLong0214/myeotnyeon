@@ -131,7 +131,7 @@ class OperativeRegression(unittest.TestCase):
             folder=Path(directory)
             plates=folder/'plates'
             plates.mkdir()
-            count=37
+            count=61   # a caption has to hold 1.5 s at full opacity, so a cut cannot be shorter than that
             for f in range(count):
                 Image.new('RGB',(72,128),(72+f,45,31)).save(plates/f'{f:04}.png')
             sound=folder/'mix.wav'
@@ -139,6 +139,11 @@ class OperativeRegression(unittest.TestCase):
             sf.write(sound,.1*np.sin(2*np.pi*220*t),48000)
             shots=SimpleNamespace(size=(72,128),load=lambda *unused:(plates,0))
             plan=[('range',0,count,'잇몸',None,count,plates,[{'leader':None}]*count)]
+            with self.assertRaisesRegex(ValueError,"caption '잇몸' holds 0.97 s"):
+                assemble(folder,'short',[('range',0,37,'잇몸',None,37,plates,[{'leader':None}]*37)],shots,{},sound)
+            twice=[{'leader':dict(label='신경',x=200,y=400,side='left')} if f<50 or f>=70 else {'leader':None} for f in range(122)]
+            with self.assertRaisesRegex(ValueError,"label '신경' appears 2 times"):
+                assemble(folder,'twice',[('range',0,61,'잇몸',None,122,plates,twice),('range',61,122,'치아',None,122,plates,twice)],shots,{},sound)
             movie=assemble(folder,'cut',plan,shots,{},sound)
             probe=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_entries',
                              'stream=duration,nb_frames','-of','json',movie]))['streams']

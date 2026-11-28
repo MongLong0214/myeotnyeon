@@ -13,9 +13,9 @@ import continuity
 
 KIT = Path(bar.__file__).resolve().parents[1]
 
-ROW = dict(width=1080, height=1920, fps=20.0, duration=44.3, pops=2, cut_rate=16.25, replace_rate=40.63, detail=15.0, stable=0.955, light=43.8, contrast=17.4, chroma=30.2, motion=19.2,
+ROW = dict(busy=0.046, width=1080, height=1920, fps=20.0, duration=44.3, pops=2, cut_rate=16.25, replace_rate=40.63, detail=15.0, stable=0.955, light=43.8, contrast=17.4, chroma=30.2, motion=19.2,
            longest_still=0.0, lufs=-14.0, true_peak=-1.8, silent=0, delta_e=15.2, lpips=0.64)
-OTHER = dict(ROW, cut_rate=13.55, replace_rate=23.23, fps=30.0, duration=31.0, detail=18.0, stable=0.69, light=55.2, contrast=19.0, chroma=16.1, motion=13.8, true_peak=-2.4, delta_e=14.2, lpips=0.62)
+OTHER = dict(ROW, busy=0.0154, cut_rate=13.55, replace_rate=23.23, fps=30.0, duration=31.0, detail=18.0, stable=0.69, light=55.2, contrast=19.0, chroma=16.1, motion=13.8, true_peak=-2.4, delta_e=14.2, lpips=0.62)
 
 
 class ApprovedBar(unittest.TestCase):
@@ -62,6 +62,29 @@ class ApprovedBar(unittest.TestCase):
         self.assertEqual(record['pacing_reference'], ['anat_trach/trach_master_v1.mp4', 'anat_ingrown/ingrown_master_v1.mp4'])
         for name in record['pacing_reference']:
             self.assertFalse(any(bar.outside(record['approved'][name][k], record['limits'][k]) for k in bar.PACING))
+
+    def test_camera_travel_without_action_misses(self):
+        # Measured: the two pacing masters change 3.29 % and 2.95 % of the picture per frame, the rejected calm draft 2.21 %, its accepted successor 2.87 %.
+        named = [dict(ROW, cut_rate=0.0, replace_rate=34.0, busy=0.0329), dict(ROW, cut_rate=0.0, replace_rate=22.0, busy=0.0295)]
+        limit = bar.limits([ROW, OTHER] + named, named)
+        self.assertEqual(limit['busy'], dict(min=0.0236))
+        calm = dict(named[1], busy=0.0221)
+        self.assertEqual([m.split()[0] for m in bar.misses(calm, limit)], ['busy'])
+        self.assertEqual(bar.misses(dict(named[1], busy=0.0287), limit), [])
+
+    def test_a_movie_with_a_short_or_repeated_label_or_no_schedule_misses(self):
+        with TemporaryDirectory() as tmp:
+            movie = Path(tmp) / 'm.mp4'
+            self.assertIn('not declared', bar.labels(movie)[0])
+            good = dict(captions=[['충치 치료 과정', 0, 899, 29.7]], labels=[['상아질', 134, 194, 1.767]])
+            movie.with_suffix('.cuts.json').write_text(json.dumps(dict(sha256='x', frames=[], schedule=good)))
+            self.assertEqual(bar.labels(movie), [])
+            flicker = dict(good, labels=[['상아질', 140, 152, 0.167], ['상아질', 166, 184, 0.367]])   # what the owner saw on 29 November
+            movie.with_suffix('.cuts.json').write_text(json.dumps(dict(sha256='x', frames=[], schedule=flicker)))
+            self.assertEqual(len(bar.labels(movie)), 3)
+            short = dict(good, captions=[['파란 빛을 쬐어|레진을 굳힌다', 720, 761, 1.133]])
+            movie.with_suffix('.cuts.json').write_text(json.dumps(dict(sha256='x', frames=[], schedule=short)))
+            self.assertIn('holds 1.13 s', bar.labels(movie)[0])
 
     def test_pacing_limits_come_from_the_named_masters_only(self):
         slow, slower = dict(ROW, cut_rate=0.0, replace_rate=34.0), dict(ROW, cut_rate=0.0, replace_rate=22.0)
