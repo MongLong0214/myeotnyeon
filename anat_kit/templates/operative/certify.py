@@ -415,6 +415,10 @@ class ArchiveShots:
             identity=[shot,self.cut[shot],base_path.name,digest(base_path/'geometry.json'),digest(script)]
         if shot=='locking_stitch':
             identity.append(digest(HERE/'locking_throw.py'))
+        from steady_clock import clock_file
+        audit,steady=clock_file(self.root,self.audit,shot,start,count)
+        if steady:
+            identity.append(steady)
         key=hashlib.sha256(json.dumps(identity,sort_keys=True).encode()).hexdigest()
         out=self.root/key
         out.mkdir(exist_ok=True)
@@ -448,7 +452,7 @@ class ArchiveShots:
                         missing.append(f)
             if missing:
                 source_shot='deliver_root' if shot in LIB['surgery_root_insertions'] else shot
-                spec=dict(shot=source_shot,catalog_shot=shot,start=start,out=str(out),audit=str(self.audit),
+                spec=dict(shot=source_shot,catalog_shot=shot,start=start,out=str(out),audit=str(audit),
                           camera='Macro '+camera,frames=missing,mode=mode)
                 if profile:
                     spec['apical_profile']=True
