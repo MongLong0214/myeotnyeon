@@ -1,0 +1,156 @@
+"""Mix recorded CC0 cues, room tone and a circular Earshot score for the cavity edit (48 kHz, 30.000 s).
+Adapted from ../../anat_ingrown/production/audio.py. Every recording is checked against its saved
+Freesound page (CC0 link) before use."""
+import hashlib
+import json
+import re
+import subprocess
+from functools import lru_cache
+from pathlib import Path
+import numpy as np
+import soundfile as sf
+from scipy.ndimage import maximum_filter1d, uniform_filter1d
+from scipy.signal import butter, correlate, sosfilt
+
+EP = Path(__file__).resolve().parent.parent
+CACHE = EP / 'production/.cache'
+RATE = 48000; FPS = 30; N = 30 * RATE   # cue frames are output frames
+LIBS = [EP / 'sfx_real/recordings']   # copied, with their saved Freesound pages, from the wisdom-tooth and ingrown-toenail libraries
+SCORE = EP.parent / 'anat_rootcanal/production/.cache/score'
+linear = lambda db: 10 ** (np.asarray(db) / 20)
+rms = lambda x: float(np.sqrt(np.mean(x * x)))
+def filtered(x, limits):
+    return sosfilt(butter(2, limits, fs=RATE, btype='bandpass', output='sos'), x, axis=0)
+
+USED = {}
+@lru_cache(None)
+def take(key):
+    path = next(lib / f'{key}.mp3' for lib in LIBS if (lib / f'{key}.mp3').exists())
+    page = path.with_suffix('.html').read_text()
+    if len(re.findall(r'creativecommons\.org/publicdomain/zero/1\.0/', page)) < 1 or re.search(r'creativecommons\.org/licenses/', page):
+        raise ValueError(f'Licence check failed for {key}')
+    USED[key] = hashlib.sha256(path.read_bytes()).hexdigest()
+    data = subprocess.check_output(['ffmpeg', '-v', 'error', '-i', str(path), '-ar', str(RATE), '-ac', '2', '-f', 'f32le', '-'])
+    return np.frombuffer(data, np.float32).reshape(-1, 2).copy()
+
+def envelope(x, attack, release):
+    for count, rev in ((round(attack * RATE), False), (round(release * RATE), True)):
+        n = min(len(x), count)
+        if n:
+            r = (.5 - .5 * np.cos(np.linspace(0, np.pi, n)))[:, None]
+            if rev: x[-n:] *= r[::-1]
+            else: x[:n] *= r
+
+def score():
+    x, sr = sf.read(SCORE / 'drone.wav', always_2d=True, dtype='float32'); assert sr == RATE
+    x = filtered(x, (62, 4100))
+    start = 2 * RATE; overlap = RATE; margin = round(.016 * RATE)
+    head = x[start:start + overlap].mean(axis=1)
+    tail = x[start + N - margin:start + N + overlap + margin].mean(axis=1)
+    offset = np.argmax(correlate(tail, head, mode='valid', method='fft')) - margin
+    ix = start + np.arange(N + overlap) * (1 + offset / N)
+    base = np.floor(ix).astype(int); frac = (ix - base)[:, None]
+    raw = x[base] * (1 - frac) + x[base + 1] * frac
+    bed = raw[:N].copy()
+    w = (.5 - .5 * np.cos(np.linspace(0, np.pi, overlap)))[:, None]
+    bed[:overlap] = raw[N:] * (1 - w) + raw[:overlap] * w
+    avg = uniform_filter1d(np.mean(bed * bed, axis=1), RATE, mode='wrap')
+    bed *= (linear(-27) / np.sqrt(avg))[:, None]
+    notes = {k: sf.read(SCORE / f'pluck-{k}.wav', always_2d=True, dtype='float32')[0] for k in 'dfac'}
+    # One pluck on each cut, a pickup before the airway opens, and a D that rings over the loop point.
+    # One pluck on each caption change and dissolve, a D that rings over the loop point.
+    for i, (frame, note) in enumerate([(0, 'd'), (42, 'a'), (84, 'f'), (142, 'a'), (200, 'd'), (246, 'c'), (290, 'a'), (346, 'f'), (400, 'd'), (456, 'a'), (510, 'c'),
+                                       (556, 'a'), (600, 'f'), (660, 'd'), (720, 'a'), (762, 'c'), (796, 'f'), (830, 'a'), (880, 'd')]):
+        part = notes[note].copy(); part *= linear((-17.5, -21, -20, -22)[i % 4]) / np.max(abs(part))
+        envelope(part, .009, .075)
+        pos = round(frame / FPS * RATE); first = min(N - pos, len(part))
+        bed[pos:pos + first] += part[:first]; bed[:len(part) - first] += part[first:]
+    return bed
+
+def room_tone():
+    bed = np.zeros((N, 2)); clip = take('406512'); width = round(.85 * RATE)
+    for i, offset in enumerate((75.8, 76.2, 76.5)):
+        t = round(i * N / 3); end = round((i + 1) * N / 3); n = end - t + width; s = round(offset * RATE)
+        part = filtered(clip[s:s + n], (68, 3550)); part *= linear(-41) / rms(part)
+        envelope(part, width / RATE, width / RATE)
+        first = min(n, N - t); bed[t:t + first] += part[:first]; bed[:n - first] += part[first:]
+    return bed
+
+# key: recording, target rms dB, passband, attack, release
+TREAT = {'drill': ('728347', -17, (400, 10100), .09, .18), 'rasp': ('816678', -27, (530, 4300), .06, .10), 'finish': ('707344', -19, (200, 9900), .08, .11),
+         'suction': ('707321', -19, (125, 6100), .12, .13), 'gel': ('680616', -21, (440, 7200), .05, .09), 'brush': ('481075', -21, (200, 9000), .02, .06),
+         'pack': ('211605', -20, (135, 5100), .012, .08), 'metal': ('155913', -20, (280, 8500), .004, .04)}
+# (first frame, end frame, cue), on the picture's clock (motion.py, build.py).
+CUES = [(200, 374, 'drill'), (218, 250, 'rasp'), (252, 284, 'rasp'), (286, 318, 'rasp'), (320, 351, 'rasp'),
+        (410, 414, 'metal'), (414, 458, 'gel'), (472, 506, 'suction'),
+        (523, 534, 'brush'), (538, 551, 'brush'), (562, 566, 'metal'),
+        (610, 620, 'pack'), (624, 636, 'pack'), (646, 650, 'metal'), (686, 696, 'pack'), (700, 712, 'pack'), (722, 726, 'metal'),
+        (764, 812, 'finish'), (832, 836, 'metal')]
+
+def window(clip, dur, k):
+    """Pick the k-th loudest non-overlapping window of the recording."""
+    n = round(dur * RATE)
+    if len(clip) < n + RATE:                      # a long hold of a short recording: run it back and forth, which has no seam
+        clip = np.concatenate([clip, clip[::-1]] * (1 + (n + RATE) // (2 * len(clip))))
+    mono = clip.mean(axis=1)
+    p = uniform_filter1d(mono * mono, n)[n // 2:len(mono) - n // 2:max(1, n // 4)]
+    order = np.argsort(p)[::-1]; chosen = []
+    for o in order:
+        s = o * max(1, n // 4)
+        if all(abs(s - c) >= n for c in chosen): chosen.append(s)
+        if len(chosen) > k: break
+    return clip[chosen[min(k, len(chosen) - 1)]:][:n]
+
+def effects():
+    bus = np.zeros((N, 2)); count = {}; log = []
+    for f0, f1, cue in CUES:
+        key, level, band, attack, release = TREAT[cue]
+        dur = (f1 - f0) / FPS; k = count.get(cue, 0); count[cue] = k + 1
+        clip = take(key)
+        src = window(clip, max(dur, .3) if cue == 'metal' else dur, k)
+        x = filtered(src.mean(axis=1), band)
+        bound = rms(x) * 3.1; x = bound * np.tanh(x / max(bound, 1e-9)); x *= linear(level) / rms(x)
+        pan = (.08, -.1, .05)[k % 3]; st = x[:, None] * np.sqrt([1 - pan, 1 + pan])
+        envelope(st, attack, release)
+        start = round(f0 / FPS * RATE)
+        idx = (start + np.arange(len(st))) % N
+        np.add.at(bus, idx, st)
+        log.append(dict(cue=cue, recording=key, f0=f0, f1=f1))
+    return bus, log
+
+def loudness(path):
+    p = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', str(path), '-af', 'loudnorm=I=-14:TP=-1.5:print_format=json', '-f', 'null', '-'], capture_output=True, text=True, check=True)
+    return json.loads(re.search(r'\{[^{}]+"input_i"[^{}]+\}', p.stderr, re.S)[0])
+
+def main():
+    sfx, log = effects(); ambient = room_tone()
+    power = uniform_filter1d(np.mean(sfx * sfx, axis=1), round(.055 * RATE), mode='wrap')
+    held = maximum_filter1d(power, round(.15 * RATE), mode='wrap')
+    depth = np.clip((10 * np.log10(np.maximum(held, 1e-12)) + 44) / 2.0, 0, 11.0)
+    depth = uniform_filter1d(depth, round(.18 * RATE), mode='wrap')
+    music = score() * linear(-depth)[:, None]
+    program = music + sfx + ambient
+    wav = CACHE / 'cavity-mix.wav'; dest = CACHE / 'cavity-audio.m4a'
+    sf.write(wav, program, RATE, subtype='FLOAT')
+    gain = -14 - float(loudness(wav)['input_i'])
+    for attempt in range(14):
+        sf.write(wav, program * linear(gain), RATE, subtype='PCM_24')
+        subprocess.run(['ffmpeg', '-v', 'error', '-nostdin', '-y', '-i', str(wav), '-c:a', 'aac', '-b:a', '320k', str(dest)], check=True)
+        m = loudness(dest); error = -14 - float(m['input_i'])
+        if abs(error) < .05 and float(m['input_tp']) <= -1.5: break
+        if float(m['input_tp']) > -1.5:
+            ceiling = linear(-2.8 - gain)
+            allowance = np.maximum(ceiling - np.max(abs(ambient + music), axis=1), .004)
+            sfx = allowance[:, None] * np.tanh(sfx / allowance[:, None]); program = ambient + music + sfx
+        gain += error
+    else: raise ValueError(m)
+    first = program[:round(.1 * RATE)] * linear(gain)
+    seg = np.sqrt(uniform_filter1d(np.mean((music * linear(gain)) ** 2, axis=1), round(.1 * RATE), mode='wrap'))
+    metrics = dict(sample_rate=RATE, samples=N, integrated_lufs=float(m['input_i']), true_peak_dbtp=float(m['input_tp']),
+                   maximum_duck_db=float(depth.max()), music_min_100ms_rms_db=float(20 * np.log10(seg.min())),
+                   first_100ms_rms_db=float(20 * np.log10(rms(first))), peak=float(np.max(abs(program * linear(gain)))),
+                   cues=log, recordings=USED)
+    (EP / 'production/audio_metrics.json').write_text(json.dumps(metrics, indent=1))
+    print(json.dumps({k: v for k, v in metrics.items() if k not in ('cues', 'recordings')}, indent=1))
+
+if __name__ == '__main__': main()

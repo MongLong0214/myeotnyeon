@@ -1,0 +1,137 @@
+{
+ "sample_rate": 48000,
+ "samples": 1440000,
+ "integrated_lufs": -13.98,
+ "true_peak_dbtp": -1.61,
+ "maximum_duck_db": 11.000000000000261,
+ "music_min_100ms_rms_db": -38.84427412307215,
+ "first_100ms_rms_db": -22.07710399477504,
+ "peak": 0.5717576440701724,
+ "cues": [
+  {
+   "cue": "drill",
+   "recording": "728347",
+   "f0": 200,
+   "f1": 374
+  },
+  {
+   "cue": "rasp",
+   "recording": "816678",
+   "f0": 218,
+   "f1": 250
+  },
+  {
+   "cue": "rasp",
+   "recording": "816678",
+   "f0": 252,
+   "f1": 284
+  },
+  {
+   "cue": "rasp",
+   "recording": "816678",
+   "f0": 286,
+   "f1": 318
+  },
+  {
+   "cue": "rasp",
+   "recording": "816678",
+   "f0": 320,
+   "f1": 351
+  },
+  {
+   "cue": "metal",
+   "recording": "155913",
+   "f0": 410,
+   "f1": 414
+  },
+  {
+   "cue": "gel",
+   "recording": "680616",
+   "f0": 414,
+   "f1": 458
+  },
+  {
+   "cue": "suction",
+   "recording": "707321",
+   "f0": 472,
+   "f1": 506
+  },
+  {
+   "cue": "brush",
+   "recording": "481075",
+   "f0": 523,
+   "f1": 534
+  },
+  {
+   "cue": "brush",
+   "recording": "481075",
+   "f0": 538,
+   "f1": 551
+  },
+  {
+   "cue": "metal",
+   "recording": "155913",
+   "f0": 562,
+   "f1": 566
+  },
+  {
+   "cue": "pack",
+   "recording": "211605",
+   "f0": 610,
+   "f1": 620
+  },
+  {
+   "cue": "pack",
+   "recording": "211605",
+   "f0": 624,
+   "f1": 636
+  },
+  {
+   "cue": "metal",
+   "recording": "155913",
+   "f0": 646,
+   "f1": 650
+  },
+  {
+   "cue": "pack",
+   "recording": "211605",
+   "f0": 686,
+   "f1": 696
+  },
+  {
+   "cue": "pack",
+   "recording": "211605",
+   "f0": 700,
+   "f1": 712
+  },
+  {
+   "cue": "metal",
+   "recording": "155913",
+   "f0": 722,
+   "f1": 726
+  },
+  {
+   "cue": "finish",
+   "recording": "707344",
+   "f0": 764,
+   "f1": 812
+  },
+  {
+   "cue": "metal",
+   "recording": "155913",
+   "f0": 832,
+   "f1": 836
+  }
+ ],
+ "recordings": {
+  "728347": "6847a3f396ecc5dedd47b28e34460bea9ece847349cae0fa792a77ac3bfcabb2",
+  "816678": "0f0e97ce6f9b1578196c7da67c7c3dac5a12674952e2d3c12765cb23ef90ed03",
+  "155913": "4037d6cac8adf06a87054f35313d422da02d71792a84976b285bfa55c682a4c7",
+  "680616": "f5e5cf0037750fe1b2b61a475c0e4f7a509ef3bf5674db5d76baf96641834a84",
+  "707321": "6e45c621af49e7bb5deaf4981d5f452587bd0abbe59331490011cea72fd4f33e",
+  "481075": "9b7e5537e661d7a561fc462d9363febd8b68956ae1b252af8b672953468b66e1",
+  "211605": "935723a0737cd1015b6dae04ea6688d60fe656569123c1029897f4b4302ad877",
+  "707344": "0c95b17533f092eca8a950a5fa73317fdf7c53cf21ca6375725e64987d40cb98",
+  "406512": "74c6fd63f2c23c8c59b5fb0be387bfb2856ee29aeb60c0d44cce342ad7376a18"
+ }
+}
