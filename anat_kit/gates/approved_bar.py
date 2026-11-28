@@ -27,6 +27,8 @@ import realism
 
 SOURCES = HERE / 'approved.json'
 LIMITS = HERE / 'approved_bar.json'
+CUTS = HERE / 'approved_cuts.json'
+LOOK = ('delta_e', 'lpips')
 RULE = dict(sample_fps=2, range_slack=0.25, floor_slack=0.80, ceiling_slack=1.25, still_step=0.6, lufs_slack=1.0, look_frames=24)
 # name: (kind, what a miss means)
 CHECKS = {
@@ -159,7 +161,7 @@ def tighten(limit, approved, rejected):
     """
     limit, unseen = json.loads(json.dumps(limit)), []
     for name, row in rejected.items():
-        if misses(row, limit):
+        if misses(row, limit, LOOK):
             continue
         best = None
         for key, bound in limit.items():
@@ -233,12 +235,13 @@ def outside(value, bound):
     return ('min' in bound and value < bound['min']) or ('max' in bound and value > bound['max'])
 
 
-def misses(row, limit):
+def misses(row, limit, unmeasured_ok=()):
     found = []
     for name, (_, meaning) in CHECKS.items():
         value, bound = row.get(name), limit[name]
         if value is None:
-            found.append(f'{name}: not measured')
+            if name not in unmeasured_ok:
+                found.append(f'{name}: not measured')
         elif outside(value, bound):
             found.append(f'{name} {value} outside {bound}: {meaning}')
     return found
@@ -247,9 +250,18 @@ def misses(row, limit):
 def calibrate():
     src = json.loads(SOURCES.read_text())
     root = Path(src['root'])
-    measured = {}
+    # A rejected draft whose file is gone keeps the measurements taken while it existed. Its distances
+    # to the approved frames hold only while the approved list is the one they were measured against.
+    previous = json.loads(LIMITS.read_text()) if LIMITS.is_file() else {}
+    same_pool = list(previous.get('approved', {})) == [r['file'] for r in src['approved']]
+    measured, stored = {}, {}
     for group in ('approved', 'rejected'):
         for row in src[group]:
+            kept = previous.get('rejected', {}).get(row['file'])
+            if group == 'rejected' and kept and not (root / row['file']).is_file():
+                stored[row['file']] = dict(kept['row'], **({} if same_pool else {k: None for k in LOOK}))
+                print('rejected', row['file'], 'stored measurements', flush=True)
+                continue
             measured[row['file']] = (group, *measure(root / row['file']))
             print(group, row['file'], measured[row['file']][1], flush=True)
     approved = {f: (r, lk) for f, (g, r, lk) in measured.items() if g == 'approved'}
@@ -274,14 +286,35 @@ def calibrate():
         if g == 'rejected':
             r.update(distances(lk, pool))
             rejected[f] = dict(row=r)
+    rejected.update({f: dict(row=r, stored=True) for f, r in stored.items()})
+    rejected = {r['file']: rejected[r['file']] for r in src['rejected']}
     full, unseen = tighten(full, [r for r, _ in approved.values()], {f: v['row'] for f, v in rejected.items()})
     for v in rejected.values():
-        v['misses'] = misses(v['row'], full)
+        v['misses'] = misses(v['row'], full, LOOK)
     import hashlib
     record = dict(sources_sha256=hashlib.sha256(SOURCES.read_bytes()).hexdigest(), rule=RULE, approved={f: r for f, (r, _) in approved.items()}, limits=full, held_out=held,
                   rejected=rejected, rejected_unseen=unseen, rejected_caught=sum(bool(v['misses']) for v in rejected.values()), rejected_total=len(rejected))
     LIMITS.write_text(json.dumps(record, ensure_ascii=False, indent=1) + '\n')
+    declare_approved()
     return record
+
+
+def declare_approved():
+    """Record where each approved movie changes between two frames, for those not yet recorded.
+
+    An approved movie has no maker's declaration, so what it shows is what the owner accepted:
+    its cuts, its label changes and its time-compression steps. New movies declare their own.
+    """
+    import hashlib
+    src = json.loads(SOURCES.read_text())
+    listed = json.loads(CUTS.read_text()) if CUTS.is_file() else {}
+    for row in src['approved']:
+        path = Path(src['root']) / row['file']
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        if digest not in listed:
+            listed[digest] = dict(file=row['file'], observed=True, frames=continuity.judge_steps(continuity.measure_steps(path)))
+    CUTS.write_text(json.dumps(listed, ensure_ascii=False, indent=1) + '\n')
+    return listed
 
 
 _pool = None
@@ -295,6 +328,11 @@ def judge(movie):
     row, lk = measure(movie)
     row.update(distances(lk, _pool))
     found = misses(row, record['limits'])
+    loose = continuity.undeclared(movie, CUTS)
+    if loose is None:
+        found.append('cuts: not declared (no MOVIE.cuts.json carrying this file\'s digest)')
+    elif loose:
+        found.append(f"cuts: undeclared one-frame change at {', '.join(f'f{f}' for f in loose)}: something appears, vanishes or changes surface inside a shot")
     return dict(movie=str(movie), row=row, misses=found, **{'pass': not found})
 
 
@@ -365,8 +403,11 @@ def status(event='recorded'):
         line += ' The verdicts changed after these limits were set.'
     listed = [r['file'] for group in ('approved', 'rejected') for r in src[group]]
     gone = [f for f in listed if not (Path(src['root']) / f).is_file()]
-    if gone:
-        line += f' {len(gone)} of {len(listed)} listed movies are missing, so the limits cannot be measured again.'
+    kept = [f for f in gone if record.get('rejected', {}).get(f, {}).get('row') and f not in record['approved']]
+    if kept:
+        line += f' {len(kept)} rejected drafts are judged from measurements stored before their files were removed.'
+    if len(gone) > len(kept):
+        line += f' {len(gone) - len(kept)} of {len(listed)} listed movies are missing with nothing stored, so the limits cannot be measured again.'
     return line
 
 
@@ -377,6 +418,9 @@ if __name__ == '__main__':
     if sys.argv[1] in ('approve', 'reject'):
         verdict(sys.argv[1], sys.argv[2], ' '.join(sys.argv[3:]))
         sys.argv[1] = 'calibrate'
+    if sys.argv[1] == 'declare':
+        print(json.dumps({v['file']: len(v['frames']) for v in declare_approved().values()}))
+        sys.exit(0)
     if sys.argv[1] == 'calibrate':
         rec = calibrate()
         print(json.dumps(dict(limits=rec['limits'], held_out=rec['held_out'], rejected_unseen=rec['rejected_unseen'], rejected_caught=rec['rejected_caught'], rejected_total=rec['rejected_total'])))

@@ -1,0 +1,63 @@
+{
+ "13f66a753f3d2a063874b2531d457f4acdae6540b4a801ecf4b7ad35b72777bd": {
+  "file": "anat_wisdom/final_surgery_v3.mp4",
+  "observed": true,
+  "frames": [
+   31,
+   82,
+   258,
+   293,
+   357,
+   396,
+   454,
+   577,
+   592,
+   601,
+   703,
+   746,
+   824,
+   871,
+   883
+  ]
+ },
+ "803572c08ec99158b21f0fe195a07dc5d98536b88fbe1b225297eddf5c5f1a1b": {
+  "file": "anat_rootcanal/rootcanal_final.mp4",
+  "observed": true,
+  "frames": [
+   45,
+   99,
+   150,
+   242,
+   255,
+   311,
+   345,
+   410,
+   463,
+   510,
+   585,
+   687,
+   693,
+   750
+  ]
+ },
+ "529fd1b4009bb3174dd1fa0d4c6fd6617fd0ade919cc5b02fe20fef6998b9864": {
+  "file": "anat_trach/trach_master_v1.mp4",
+  "observed": true,
+  "frames": [
+   258,
+   365,
+   538,
+   696,
+   726,
+   866
+  ]
+ },
+ "3e5502ed0aa0f3cce0f7b4dd011731c12e2ef1c5f9a3086ba19012ff89de4d76": {
+  "file": "anat_ingrown/ingrown_master_v1.mp4",
+  "observed": true,
+  "frames": [
+   188,
+   810
+  ]
+ }
+}

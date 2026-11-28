@@ -2646,7 +2646,9 @@
   sources:
   - /Users/isaac/worktrees/verdict-kr/anat-kit-pipeline/.astra-work/operative/surgery_ct_wash/gates/surgery_review_astra.json#p0-1
   enforcement:
-    type: unenforced
+    type: gate
+    check: undeclared_change
+    fixture: undeclared-one-frame-changes
   evidence:
     file: the-needle-holder-is-still-across-the-060bd5/bad.jpg
     finding: 060bd527129c01d4ad24897e
@@ -3480,7 +3482,9 @@
   sources:
   - /Users/isaac/worktrees/verdict-kr/anat-kit-pipeline/.astra-work/operative/surgery_ct_aspiration/gates/surgery_review_astra.json#p0-3
   enforcement:
-    type: unenforced
+    type: gate
+    check: undeclared_change
+    fixture: undeclared-one-frame-changes
   evidence:
     file: tooth-surface-changes-in-one-frame-at-83f8b1/bad.jpg
     finding: 83f8b1d5c8b9000395c049e3
@@ -3494,7 +3498,9 @@
   sources:
   - /Users/isaac/worktrees/verdict-kr/anat-kit-pipeline/.astra-work/operative/surgery_ct_aspiration/gates/surgery_review_astra.json#p0-4
   enforcement:
-    type: unenforced
+    type: gate
+    check: undeclared_change
+    fixture: undeclared-one-frame-changes
   evidence:
     file: the-surface-switch-recurs-in-the-return-279b35/bad.jpg
     finding: 279b358459aab6261b4caca1
@@ -3586,7 +3592,9 @@
   sources:
   - /Users/isaac/worktrees/verdict-kr/anat-kit-pipeline/.astra-work/operative/surgery_ct_channel/gates/surgery_review_astra.json#p0-2
   enforcement:
-    type: unenforced
+    type: gate
+    check: undeclared_change
+    fixture: undeclared-one-frame-changes
   evidence:
     file: registries-38-40-and-44-between-f426-8dcabe/bad.jpg
     finding: 8dcabeb5e562dfa9628025d8
@@ -3615,7 +3623,9 @@
   sources:
   - /Users/isaac/worktrees/verdict-kr/anat-kit-pipeline/.astra-work/operative/surgery_ct_channel/gates/surgery_review_astra.json#p0-4
   enforcement:
-    type: unenforced
+    type: gate
+    check: undeclared_change
+    fixture: undeclared-one-frame-changes
   evidence:
     file: registries-40-and-44-recur-in-the-ba0731/bad.jpg
     finding: ba073136f2c14b0b58c05327
@@ -3734,7 +3744,9 @@
   sources:
   - /Users/isaac/worktrees/verdict-kr/anat-kit-pipeline/.astra-work/operative/surgery_ct_mucosa/gates/surgery_review_astra.json#p0-2
   enforcement:
-    type: unenforced
+    type: gate
+    check: undeclared_change
+    fixture: undeclared-one-frame-changes
   evidence:
     file: 38-44-between-f426-and-f427-the-101250/bad.jpg
     finding: 1012505d78baab429a4cc43a
@@ -4111,7 +4123,9 @@
   sources:
   - /Users/isaac/worktrees/verdict-kr/anat-kit-pipeline/.astra-work/operative/rootcanal_d3_audit/gates/rootcanal_review_astra.json#p0-2
   enforcement:
-    type: unenforced
+    type: gate
+    check: undeclared_change
+    fixture: undeclared-one-frame-changes
   evidence:
     file: the-bur-makes-contact-but-the-dark-4b888b/bad.jpg
     finding: 4b888b6af1e70764f08700c2

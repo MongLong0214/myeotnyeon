@@ -89,6 +89,8 @@ def bar_miss(d):
     data = J(d + '/measurement.json')
     return not approved_bar.outside(data['value'], J(approved_bar.LIMITS)['limits'][data['check']])
 FIX['approved_bar'] = bar_miss
+# Each cited movie was scanned with the cuts its own assembly declared; test_continuity.py scans it again when present.
+FIX['undeclared_change'] = lambda d: not any(m['flagged'] for m in J(d + '/measurement.json')['movies'].values())
 
 from pathlib import Path
 sys.path.insert(0, K + '/layout')

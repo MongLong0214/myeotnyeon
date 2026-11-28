@@ -47,6 +47,13 @@ class ApprovedBar(unittest.TestCase):
         self.assertTrue(bar.misses(dict(ROW, lufs=None), bar.limits([ROW, OTHER])) == ['lufs: not measured'])
 
 
+    def test_a_stored_reject_is_judged_without_distances_it_can_no_longer_have(self):
+        limit = bar.limits([ROW, OTHER])
+        kept = dict(ROW, width=540, delta_e=None, lpips=None)
+        self.assertEqual([m.split()[0] for m in bar.misses(kept, limit, bar.LOOK)], ['width'])
+        self.assertEqual(bar.misses(dict(ROW, delta_e=None, lpips=None), limit, bar.LOOK), [])
+        self.assertIn('lpips: not measured', bar.misses(dict(ROW, lpips=None), limit))
+
     def test_recorded_calibration_holds(self):
         record = json.loads(Path(bar.LIMITS).read_text())
         self.assertTrue(all(bar.misses(row, record['limits']) == [] for row in record['approved'].values()))
@@ -62,7 +69,10 @@ class ApprovedBar(unittest.TestCase):
                                               held_out=dict(a=[], b=['fps']), rejected_caught=1, rejected_total=1)))
             with patch.object(bar, 'SOURCES', sources), patch.object(bar, 'LIMITS', limits):
                 self.assertEqual(bar.status('unchanged'), 'Approved bar: unchanged, 2 references, 1 of 1 rejected drafts miss it, 1 references fail held out. '
-                                 '2 of 3 listed movies are missing, so the limits cannot be measured again.')
+                                 '2 of 3 listed movies are missing with nothing stored, so the limits cannot be measured again.')
+                record = json.loads(limits.read_text())
+                limits.write_text(json.dumps(dict(record, rejected={'r.mp4': dict(row=ROW, stored=True)})))
+                self.assertIn('1 rejected drafts are judged from measurements stored before their files were removed. 1 of 3 listed', bar.status())
                 sources.write_text(sources.read_text() + ' ')
                 self.assertIn('The verdicts changed after these limits were set.', bar.status())
 

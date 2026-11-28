@@ -144,6 +144,10 @@ class OperativeRegression(unittest.TestCase):
                              'stream=duration,nb_frames','-of','json',movie]))['streams']
             self.assertEqual(int(probe[0]['nb_frames']),count)
             self.assertLess(abs(float(probe[1]['duration'])-count/30),.001)
+            import hashlib
+            declared=json.loads(movie.with_suffix('.cuts.json').read_text())
+            self.assertEqual(declared['sha256'],hashlib.sha256(movie.read_bytes()).hexdigest())
+            self.assertEqual(declared['frames'],[sum(end-start for _,start,end,*_ in plan[:i]) for i in range(1,len(plan))])
 
     def test_only_permitted_tuple_at_each_stage(self):
         for case in LIB['cases']:
