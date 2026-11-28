@@ -87,8 +87,23 @@ def scan(movie):
 STEP = dict(min_fraction=0.005, isolation=4.0, flank=2.0, near=1)
 
 
+def unexplained(previous, current):
+    """What is left of the change once every part of the picture is allowed to have moved.
+
+    An instrument that accelerates or leaves quickly is the same object somewhere else, and the
+    dense flow carries it there. Something that was not in the previous frame cannot be carried.
+    """
+    flow = cv2.calcOpticalFlowFarneback(previous, current, None, 0.5, 4, 21, 3, 7, 1.5, 0)
+    h, w = current.shape
+    x, y = np.meshgrid(np.arange(w, dtype='float32'), np.arange(h, dtype='float32'))
+    back = cv2.calcOpticalFlowFarneback(current, previous, None, 0.5, 4, 21, 3, 7, 1.5, 0)
+    carried = cv2.remap(previous, x + back[..., 0], y + back[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    returned = cv2.remap(current, x + flow[..., 0], y + flow[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    return np.minimum(np.abs(current - carried), cv2.remap(np.abs(previous - returned), x + back[..., 0], y + back[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE))
+
+
 def step(before, previous, current, after):
-    change = np.abs(current - previous)
+    change = np.minimum(np.abs(current - previous), unexplained(previous, current))
     moving = cv2.dilate(np.maximum(np.abs(previous - before), np.abs(after - current)), np.ones((5, 5), 'uint8'))
     # Motion that was already under way explains a change; so does one that is gone a frame later.
     excess = np.minimum(np.maximum(0, change - STEP['flank'] * moving), np.abs(after - before))

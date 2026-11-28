@@ -1,0 +1,40 @@
+{
+ "movie": ".astra-work/operative/bar_surgery_run1/surgery.mp4",
+ "sha256": "ce493519fe27c2b474adcd6c3be5e3955cf9acfc0326244186b7cd9b02a01c5f",
+ "declared": [
+  36,
+  75,
+  111,
+  143,
+  188,
+  248,
+  293,
+  395,
+  414,
+  479,
+  523,
+  567,
+  593,
+  650,
+  665,
+  718,
+  770,
+  833,
+  843,
+  855,
+  881,
+  922,
+  961,
+  1001
+ ],
+ "flagged": [
+  252,
+  267,
+  573
+ ],
+ "carried": [
+  471,
+  584
+ ],
+ "note": "f471: the bur starts to withdraw. f584: the handpiece leaves and the elevator tip enters from the left edge. Both are instruments in continuous motion."
+}
