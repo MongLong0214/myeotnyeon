@@ -81,6 +81,85 @@ def scan(movie):
     return judge(measure(movie))
 
 
+# A change that arrives between two frames and stays: something appears, vanishes or changes
+# surface. A cut does the same on purpose, so the maker declares where its cuts are and only the
+# rest is a defect. `width` and `excursion` are shared with the reversal scan above.
+STEP = dict(min_fraction=0.005, isolation=4.0, flank=2.0, near=1)
+
+
+def step(before, previous, current, after):
+    change = np.abs(current - previous)
+    moving = cv2.dilate(np.maximum(np.abs(previous - before), np.abs(after - current)), np.ones((5, 5), 'uint8'))
+    # Motion that was already under way explains a change; so does one that is gone a frame later.
+    excess = np.minimum(np.maximum(0, change - STEP['flank'] * moving), np.abs(after - before))
+    mask = cv2.morphologyEx((excess > RULE['excursion']).astype('uint8'), cv2.MORPH_OPEN, np.ones((3, 3), 'uint8'))
+    count, groups, stats, _ = cv2.connectedComponentsWithStats(mask, connectivity=8)
+    if count <= 1:
+        return 0.0, 0
+    sums = np.bincount(groups.ravel(), weights=excess.ravel(), minlength=count)
+    index = 1 + int(np.argmax(sums[1:]))
+    return float(sums[index]), int(stats[index][4])
+
+
+def measure_steps(movie):
+    """[frame, energy, area] for every frame that differs from the one before it in a lasting way."""
+    cap = cv2.VideoCapture(str(movie))
+    frames, rows, index, size = [], [], 0, 0
+    try:
+        while True:
+            ok, data = cap.read()
+            if not ok:
+                break
+            h, w = data.shape[:2]
+            small = cv2.resize(data, (RULE['width'], round(h * RULE['width'] / w)), interpolation=cv2.INTER_AREA)
+            frames = (frames + [cv2.GaussianBlur(cv2.cvtColor(small, cv2.COLOR_BGR2GRAY), (3, 3), .8).astype('float32')])[-4:]
+            size = frames[-1].size
+            if len(frames) == 4:
+                energy, area = step(*frames)
+                rows.append([index - 1, round(energy, 1), area])
+            index += 1
+    finally:
+        cap.release()
+    if not rows:
+        raise ValueError('too few readable frames for a continuity check')
+    return dict(pixels=size, rows=rows)
+
+
+def judge_steps(measured, declared=()):
+    """Frames where an isolated change arrives away from every declared cut."""
+    rows, found = measured['rows'], []
+    for i, (frame, energy, area) in enumerate(rows):
+        near = [rows[k][1] for k in (i - 2, i - 1, i + 1, i + 2) if 0 <= k < len(rows)]
+        if area < STEP['min_fraction'] * measured['pixels'] or energy < STEP['isolation'] * max(near + [1.0]):
+            continue
+        if not any(abs(frame - cut) <= STEP['near'] for cut in declared):
+            found.append(frame)
+    return found
+
+
+def declared(movie, approved=None):
+    """The cut frames its maker declared: MOVIE.cuts.json beside the file, else the approved list by digest.
+
+    None means nobody declared anything for this file, which is itself a miss.
+    """
+    import hashlib
+    import json
+    from pathlib import Path
+    movie = Path(movie)
+    side = movie.with_suffix('.cuts.json')
+    digest = hashlib.sha256(movie.read_bytes()).hexdigest()
+    if side.is_file():
+        record = json.loads(side.read_text())
+        return record['frames'] if record.get('sha256') == digest else None
+    listed = json.loads(Path(approved).read_text()) if approved and Path(approved).is_file() else {}
+    return listed.get(digest, {}).get('frames')
+
+
+def undeclared(movie, approved=None):
+    cuts = declared(movie, approved)
+    return None if cuts is None else judge_steps(measure_steps(movie), cuts)
+
+
 if __name__ == '__main__':
     pops = scan(sys.argv[1])
     for p in pops:

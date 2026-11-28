@@ -284,6 +284,17 @@ def seam_master(audio, shoulder=512):
     return output,f'volume={gain:.4f}dB'
 
 
+def declare_cuts(folder,tag):
+    """Write MOVIE.cuts.json: the frames where this edit starts a new picture range.
+
+    gates/continuity.py treats a lasting one-frame change anywhere else as a defect.
+    """
+    movie=folder/(tag+'.mp4')
+    ledger=read(folder/'gates'/(tag+'_assembly.json'))
+    ends=list(itertools.accumulate(r['frames'] for r in ledger['ranges']))
+    save(movie.with_suffix('.cuts.json'),dict(sha256=ledger['sha256'],frames=ends[:-1],source='gates/'+tag+'_assembly.json ranges'))
+
+
 def assemble(folder,tag,plan,shots,settings,audio):
     movie=folder/(tag+'.mp4')
     ledger=folder/'gates'/(tag+'_assembly.json')
@@ -293,6 +304,7 @@ def assemble(folder,tag,plan,shots,settings,audio):
         'layout':digest(KIT/'layout/operative_captions.py')},sort_keys=True).encode()).hexdigest()
     previous=read(ledger) if ledger.is_file() else {}
     if previous.get('signature')==signature and movie.is_file() and digest(movie)==previous['sha256']:
+        declare_cuts(folder,tag)
         return movie
     chunks=[]
     receipt=[]
@@ -365,4 +377,5 @@ def assemble(folder,tag,plan,shots,settings,audio):
             for a,b in zip(prior,receipt)):
         receipt=prior
     save(ledger,dict(signature=signature,sha256=digest(movie),frames=frames,ranges=receipt))
+    declare_cuts(folder,tag)
     return movie

@@ -1,5 +1,5 @@
 {
- "sources_sha256": "3087764f2b6ca68c335c17cb506b9f2dccecc3e21b40785b981c7d5c4a1f1bda",
+ "sources_sha256": "b32192180fcced7598f126bcec235b993a6a5fb0ce1b7c14d198fc96ac56315e",
  "rule": {
   "sample_fps": 2,
   "range_slack": 0.25,
@@ -189,6 +189,7 @@
     "delta_e": 0.157,
     "lpips": 0.0063
    },
+   "stored": true,
    "misses": [
     "width 540 outside {'min': 1080}: smaller picture than the published masters",
     "height 960 outside {'min': 1920}: smaller picture than the published masters",
@@ -216,6 +217,7 @@
     "delta_e": 7.006,
     "lpips": 0.3728
    },
+   "stored": true,
    "misses": [
     "width 540 outside {'min': 1080}: smaller picture than the published masters",
     "height 960 outside {'min': 1920}: smaller picture than the published masters",
@@ -244,6 +246,7 @@
     "delta_e": 8.668,
     "lpips": 0.524
    },
+   "stored": true,
    "misses": [
     "width 540 outside {'min': 1080}: smaller picture than the published masters",
     "height 960 outside {'min': 1920}: smaller picture than the published masters",
@@ -272,6 +275,7 @@
     "delta_e": 8.326,
     "lpips": 0.6869
    },
+   "stored": true,
    "misses": [
     "width 540 outside {'min': 1080}: smaller picture than the published masters",
     "height 960 outside {'min': 1920}: smaller picture than the published masters",
@@ -301,6 +305,7 @@
     "delta_e": 3.942,
     "lpips": 0.5307
    },
+   "stored": true,
    "misses": [
     "width 540 outside {'min': 1080}: smaller picture than the published masters",
     "height 960 outside {'min': 1920}: smaller picture than the published masters",
@@ -330,6 +335,7 @@
     "delta_e": 3.486,
     "lpips": 0.5632
    },
+   "stored": true,
    "misses": [
     "width 540 outside {'min': 1080}: smaller picture than the published masters",
     "height 960 outside {'min': 1920}: smaller picture than the published masters",
@@ -359,6 +365,7 @@
     "delta_e": 4.855,
     "lpips": 0.5879
    },
+   "stored": true,
    "misses": [
     "width 540 outside {'min': 1080}: smaller picture than the published masters",
     "height 960 outside {'min': 1920}: smaller picture than the published masters",
@@ -388,6 +395,7 @@
     "delta_e": 1.032,
     "lpips": 0.2331
    },
+   "stored": true,
    "misses": [
     "width 540 outside {'min': 1080}: smaller picture than the published masters",
     "height 960 outside {'min': 1920}: smaller picture than the published masters",
@@ -420,9 +428,206 @@
    "misses": [
     "pops 3 outside {'max': 2}: one-frame pops or returns"
    ]
+  },
+  "anat_trach/trach_draft1.mp4": {
+   "row": {
+    "width": 540,
+    "height": 960,
+    "fps": 30.0,
+    "duration": 21.0,
+    "pops": 0,
+    "detail": 7.837,
+    "fine": 1.164,
+    "light": 44.83,
+    "contrast": 16.81,
+    "chroma": 19.28,
+    "motion": 18.344,
+    "longest_still": 0.0,
+    "lufs": -14.0,
+    "true_peak": -1.9,
+    "silent": 0,
+    "delta_e": 5.017,
+    "lpips": 0.3948
+   },
+   "misses": [
+    "width 540 outside {'min': 1080}: smaller picture than the published masters",
+    "height 960 outside {'min': 1920}: smaller picture than the published masters",
+    "duration 21.0 outside {'min': 26.425, 'max': 60.4, 'held_out_margin': 12.525}: length outside the published range",
+    "detail 7.837 outside {'min': 12.0344}: softer than the published masters (upscaled or under-sampled render)",
+    "fine 1.164 outside {'min': 2.8938, 'held_out_margin': 0.0702}: no detail finer than a half-size picture that holds from one frame to the next (an enlargement, with or without grain)",
+    "contrast 16.81 outside {'min': 16.82, 'max': 20.3455, 'held_out_margin': 0.1655}: contrast outside the published range"
+   ]
+  },
+  "anat_trach/trach_draft2.mp4": {
+   "row": {
+    "width": 540,
+    "height": 960,
+    "fps": 30.0,
+    "duration": 21.0,
+    "pops": 0,
+    "detail": 7.798,
+    "fine": 1.142,
+    "light": 39.94,
+    "contrast": 16.84,
+    "chroma": 17.45,
+    "motion": 17.317,
+    "longest_still": 0.0,
+    "lufs": -14.0,
+    "true_peak": -2.95,
+    "silent": 0,
+    "delta_e": 7.605,
+    "lpips": 0.4213
+   },
+   "misses": [
+    "width 540 outside {'min': 1080}: smaller picture than the published masters",
+    "height 960 outside {'min': 1920}: smaller picture than the published masters",
+    "duration 21.0 outside {'min': 26.425, 'max': 60.4, 'held_out_margin': 12.525}: length outside the published range",
+    "detail 7.798 outside {'min': 12.0344}: softer than the published masters (upscaled or under-sampled render)",
+    "fine 1.142 outside {'min': 2.8938, 'held_out_margin': 0.0702}: no detail finer than a half-size picture that holds from one frame to the next (an enlargement, with or without grain)",
+    "light 39.94 outside {'min': 40.925, 'max': 66.0435, 'held_out_margin': 7.9885}: exposure outside the published range"
+   ]
+  },
+  "anat_trach/trach_draft3.mp4": {
+   "row": {
+    "width": 540,
+    "height": 960,
+    "fps": 30.0,
+    "duration": 21.0,
+    "pops": 0,
+    "detail": 9.33,
+    "fine": 1.071,
+    "light": 46.27,
+    "contrast": 19.27,
+    "chroma": 22.17,
+    "motion": 20.083,
+    "longest_still": 0.0,
+    "lufs": -14.0,
+    "true_peak": -3.61,
+    "silent": 0,
+    "delta_e": 2.165,
+    "lpips": 0.1974
+   },
+   "misses": [
+    "width 540 outside {'min': 1080}: smaller picture than the published masters",
+    "height 960 outside {'min': 1920}: smaller picture than the published masters",
+    "duration 21.0 outside {'min': 26.425, 'max': 60.4, 'held_out_margin': 12.525}: length outside the published range",
+    "detail 9.33 outside {'min': 12.0344}: softer than the published masters (upscaled or under-sampled render)",
+    "fine 1.071 outside {'min': 2.8938, 'held_out_margin': 0.0702}: no detail finer than a half-size picture that holds from one frame to the next (an enlargement, with or without grain)"
+   ]
+  },
+  "anat_trach/trach_draft4.mp4": {
+   "row": {
+    "width": 540,
+    "height": 960,
+    "fps": 30.0,
+    "duration": 21.0,
+    "pops": 0,
+    "detail": 9.151,
+    "fine": 1.042,
+    "light": 46.38,
+    "contrast": 19.46,
+    "chroma": 21.76,
+    "motion": 20.242,
+    "longest_still": 0.0,
+    "lufs": -13.99,
+    "true_peak": -3.32,
+    "silent": 0,
+    "delta_e": 1.985,
+    "lpips": 0.164
+   },
+   "misses": [
+    "width 540 outside {'min': 1080}: smaller picture than the published masters",
+    "height 960 outside {'min': 1920}: smaller picture than the published masters",
+    "duration 21.0 outside {'min': 26.425, 'max': 60.4, 'held_out_margin': 12.525}: length outside the published range",
+    "detail 9.151 outside {'min': 12.0344}: softer than the published masters (upscaled or under-sampled render)",
+    "fine 1.042 outside {'min': 2.8938, 'held_out_margin': 0.0702}: no detail finer than a half-size picture that holds from one frame to the next (an enlargement, with or without grain)"
+   ]
+  },
+  "anat_ingrown/ingrown_draft1.mp4": {
+   "row": {
+    "width": 540,
+    "height": 960,
+    "fps": 30.0,
+    "duration": 30.0,
+    "pops": 38,
+    "detail": 10.338,
+    "fine": 1.301,
+    "light": 53.14,
+    "contrast": 14.05,
+    "chroma": 16.97,
+    "motion": 12.956,
+    "longest_still": 0.0,
+    "lufs": -14.0,
+    "true_peak": -2.15,
+    "silent": 0,
+    "delta_e": 6.465,
+    "lpips": 0.1436
+   },
+   "misses": [
+    "width 540 outside {'min': 1080}: smaller picture than the published masters",
+    "height 960 outside {'min': 1920}: smaller picture than the published masters",
+    "pops 38 outside {'max': 2}: one-frame pops or returns",
+    "detail 10.338 outside {'min': 12.0344}: softer than the published masters (upscaled or under-sampled render)",
+    "fine 1.301 outside {'min': 2.8938, 'held_out_margin': 0.0702}: no detail finer than a half-size picture that holds from one frame to the next (an enlargement, with or without grain)",
+    "contrast 14.05 outside {'min': 16.82, 'max': 20.3455, 'held_out_margin': 0.1655}: contrast outside the published range"
+   ]
+  },
+  "anat_ingrown/ingrown_draft2.mp4": {
+   "row": {
+    "width": 540,
+    "height": 960,
+    "fps": 30.0,
+    "duration": 30.0,
+    "pops": 0,
+    "detail": 10.383,
+    "fine": 1.285,
+    "light": 47.95,
+    "contrast": 17.88,
+    "chroma": 20.48,
+    "motion": 14.681,
+    "longest_still": 0.0,
+    "lufs": -14.0,
+    "true_peak": -2.15,
+    "silent": 0,
+    "delta_e": 3.351,
+    "lpips": 0.0896
+   },
+   "misses": [
+    "width 540 outside {'min': 1080}: smaller picture than the published masters",
+    "height 960 outside {'min': 1920}: smaller picture than the published masters",
+    "detail 10.383 outside {'min': 12.0344}: softer than the published masters (upscaled or under-sampled render)",
+    "fine 1.285 outside {'min': 2.8938, 'held_out_margin': 0.0702}: no detail finer than a half-size picture that holds from one frame to the next (an enlargement, with or without grain)"
+   ]
+  },
+  "anat_ingrown/ingrown_draft3.mp4": {
+   "row": {
+    "width": 540,
+    "height": 960,
+    "fps": 30.0,
+    "duration": 30.0,
+    "pops": 0,
+    "detail": 10.369,
+    "fine": 1.269,
+    "light": 45.88,
+    "contrast": 17.53,
+    "chroma": 23.37,
+    "motion": 16.984,
+    "longest_still": 0.0,
+    "lufs": -14.0,
+    "true_peak": -2.15,
+    "silent": 0,
+    "delta_e": 0.615,
+    "lpips": 0.0438
+   },
+   "misses": [
+    "width 540 outside {'min': 1080}: smaller picture than the published masters",
+    "height 960 outside {'min': 1920}: smaller picture than the published masters",
+    "detail 10.369 outside {'min': 12.0344}: softer than the published masters (upscaled or under-sampled render)",
+    "fine 1.269 outside {'min': 2.8938, 'held_out_margin': 0.0702}: no detail finer than a half-size picture that holds from one frame to the next (an enlargement, with or without grain)"
+   ]
   }
  },
  "rejected_unseen": [],
- "rejected_caught": 9,
- "rejected_total": 9
+ "rejected_caught": 16,
+ "rejected_total": 16
 }

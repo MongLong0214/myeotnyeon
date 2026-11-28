@@ -1,0 +1,146 @@
+{
+ "movies": {
+  ".astra-work/operative/surgery_ct_wash/surgery.mp4": {
+   "sha256": "f4f30d1c12d6b8260b4885daf9ba10c8c7d2397c18453aa86eb86f75bab9c8d3",
+   "declared": [
+    36,
+    75,
+    120,
+    180,
+    225,
+    329,
+    346,
+    411,
+    455,
+    499,
+    525,
+    597,
+    650,
+    702,
+    767,
+    816
+   ],
+   "declared_from": ".astra-work/operative/surgery_ct_wash/gates/surgery_assembly.json",
+   "flagged": [
+    304,
+    516,
+    595,
+    745
+   ]
+  },
+  ".astra-work/operative/surgery_ct_aspiration/surgery.mp4": {
+   "sha256": "07539c893f6ddd276a864b07bec25087919fb36eeba60325627aa09e5dcb2a6d",
+   "declared": [
+    36,
+    75,
+    120,
+    180,
+    225,
+    316,
+    346,
+    411,
+    455,
+    499,
+    525,
+    597,
+    650,
+    702,
+    751,
+    790,
+    858
+   ],
+   "declared_from": ".astra-work/operative/surgery_ct_aspiration/gates/surgery_assembly.json",
+   "flagged": [
+    403,
+    427,
+    516,
+    595,
+    873
+   ]
+  },
+  ".astra-work/operative/surgery_ct_channel/surgery.mp4": {
+   "sha256": "977b48215717a750afaacef2dbd1b77e7efa7ddaf312515a847119ee7818fa24",
+   "declared": [
+    36,
+    75,
+    120,
+    180,
+    225,
+    316,
+    346,
+    411,
+    455,
+    499,
+    525,
+    597,
+    650,
+    702,
+    751,
+    790,
+    858
+   ],
+   "declared_from": ".astra-work/operative/surgery_ct_channel/gates/surgery_assembly.json",
+   "flagged": [
+    403,
+    427,
+    516,
+    595,
+    873
+   ]
+  },
+  ".astra-work/operative/surgery_ct_mucosa/surgery.mp4": {
+   "sha256": "0cbde293a2143c7d9b578462fb90f54d03473b9047d8f1e92563c17b8bb5124b",
+   "declared": [
+    36,
+    75,
+    120,
+    180,
+    225,
+    316,
+    346,
+    411,
+    455,
+    499,
+    525,
+    597,
+    650,
+    702,
+    751,
+    790,
+    858
+   ],
+   "declared_from": ".astra-work/operative/surgery_ct_mucosa/gates/surgery_assembly.json",
+   "flagged": [
+    403,
+    427,
+    516,
+    595,
+    873
+   ]
+  },
+  ".astra-work/operative/rootcanal_d3_audit/rootcanal.mp4": {
+   "sha256": "68a503f36d198b370c6e69a284515405b9260d655042ac651fa39a51b254a650",
+   "declared": [],
+   "declared_from": null,
+   "flagged": [
+    45,
+    99,
+    150,
+    166,
+    236,
+    255,
+    345,
+    410,
+    463,
+    510,
+    529,
+    559,
+    574,
+    585,
+    632,
+    693,
+    750
+   ]
+  }
+ }
+}

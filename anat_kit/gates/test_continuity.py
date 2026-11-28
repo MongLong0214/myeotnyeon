@@ -5,6 +5,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import json
 
+import continuity
 from continuity import judge
 
 CLIPS = Path(__file__).resolve().parent / 'fixtures/continuity'
@@ -18,6 +19,69 @@ class Continuity(unittest.TestCase):
 
     def test_planned_cuts_and_a_fast_retractor_pass(self):
         self.assertEqual(judge(json.loads((CLIPS / 'planned_cuts_fast_retractor.json').read_text())), [])
+
+
+class DeclaredCuts(unittest.TestCase):
+    """A lasting one-frame change is a defect unless the maker declared a cut there."""
+
+    def setUp(self):
+        import yaml
+        self.kit = Path(__file__).resolve().parents[1]
+        self.data = json.loads((CLIPS.parent / 'undeclared-one-frame-changes/measurement.json').read_text())['movies']
+        self.rows = [r for r in yaml.safe_load((self.kit / 'defects.yaml').read_text()) if r['enforcement'].get('check') == 'undeclared_change']
+
+    def test_a_declared_cut_is_not_flagged_and_the_same_change_elsewhere_is(self):
+        quiet = [[f, 0.0, 0] for f in range(2, 40)]
+        measured = dict(pixels=129600, rows=quiet[:18] + [[20, 90000.0, 1300]] + quiet[19:])
+        self.assertEqual(continuity.judge_steps(measured), [20])
+        self.assertEqual(continuity.judge_steps(measured, [21]), [])
+        self.assertEqual(continuity.judge_steps(measured, [30]), [20])
+        # Steady fast motion repeats in the neighbouring frames and is not a step.
+        moving = dict(pixels=129600, rows=[[f, 90000.0, 1300] for f in range(2, 40)])
+        self.assertEqual(continuity.judge_steps(moving), [])
+
+    def test_each_class_names_a_frame_the_scan_flags_in_its_own_movie(self):
+        self.assertTrue(self.rows)
+        by_digest = {m['sha256']: m for m in self.data.values()}
+        for row in self.rows:
+            with self.subTest(row['id']):
+                movie = by_digest[row['evidence']['source_sha256']]
+                frame = int(row['evidence']['location'][1:])
+                self.assertIn(frame, movie['flagged'])
+                self.assertFalse(any(abs(frame - cut) <= continuity.STEP['near'] for cut in movie['declared']))
+
+    def test_recorded_flags_are_what_the_cited_movies_measure(self):
+        import hashlib
+        seen = 0
+        for name, record in self.data.items():
+            movie = self.kit.parent / name
+            if not movie.is_file() or hashlib.sha256(movie.read_bytes()).hexdigest() != record['sha256']:
+                continue
+            seen += 1
+            self.assertEqual(continuity.judge_steps(continuity.measure_steps(movie), record['declared']), record['flagged'])
+        if not seen:
+            self.skipTest('the cited movies are not on this machine')
+
+    def test_every_approved_master_on_this_machine_has_no_undeclared_change(self):
+        import approved_bar
+        src = json.loads(approved_bar.SOURCES.read_text())
+        seen = 0
+        for row in src['approved']:
+            movie = Path(src['root']) / row['file']
+            if movie.is_file():
+                seen += 1
+                self.assertEqual(continuity.undeclared(movie, approved_bar.CUTS), [], row['file'])
+        if not seen:
+            self.skipTest('the approved masters are not on this machine')
+
+    def test_a_movie_nobody_declared_is_reported_as_such(self):
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory() as temp:
+            movie = Path(temp) / 'new.mp4'
+            movie.write_bytes(b'not a listed movie')
+            self.assertIsNone(continuity.declared(movie, Path(temp) / 'none.json'))
+            movie.with_suffix('.cuts.json').write_text(json.dumps(dict(sha256='another file', frames=[3])))
+            self.assertIsNone(continuity.declared(movie))
 
 
 if __name__ == '__main__':
