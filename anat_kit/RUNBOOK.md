@@ -118,6 +118,6 @@ cd anat_kit/templates/operative
 "$PY" bar_trial.py crown_lengthening --work NEW_DIR       # same for the two short cases; they miss length, contrast and motion today
 ```
 
-The judge also fails a movie whose picture changes between two frames away from a declared cut. The operative template writes `MOVIE.cuts.json` from its assembly ranges; a movie with no declaration fails. The approved masters' own changes are listed in `gates/approved_cuts.json` as observed. A rejected draft whose file is gone stays in the control with its stored measurements.
+The bar reads pacing from hard cuts (a step that changes at least half the picture): cuts per minute, shortest shot and median shot, each limited by the approved masters. The judge also fails a movie whose picture changes between two frames away from a declared cut. The operative template writes `MOVIE.cuts.json` from its assembly ranges; a movie with no declaration fails. The approved masters' own changes are listed in `gates/approved_cuts.json` as observed. A rejected draft whose file is gone stays in the control with its stored measurements.
 
 Use a new edition name per run and the same `--work` so the render cache is shared. Run from a checkout without uncommitted template edits; a changed scene file re-renders its shots. A movie that misses the bar is not published; fix the template, never the limits. Add a published episode to `approved.json` and recalibrate to widen the bar.

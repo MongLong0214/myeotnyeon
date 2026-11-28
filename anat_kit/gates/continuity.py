@@ -33,7 +33,7 @@ def reversal(previous, current, following):
 def measure(movie):
     """Per-frame reversal and step measurements; `judge` decides on these alone."""
     cap = cv2.VideoCapture(str(movie))
-    frames, rows, steps, scale, size = [], [], [], 1.0, 0
+    frames, rows, steps, changed, scale, size = [], [], [], [], 1.0, 0
     try:
         while True:
             ok, data = cap.read()
@@ -46,7 +46,9 @@ def measure(movie):
             frames = frames[-3:]
             size = frames[-1].size
             if len(frames) > 1:
-                steps.append(round(float(np.abs(frames[-1] - frames[-2]).mean()), 3))
+                difference = np.abs(frames[-1] - frames[-2])
+                steps.append(round(float(difference.mean()), 3))
+                changed.append(round(float((difference > RULE['excursion']).mean()), 3))
             if len(frames) == 3:
                 energy, area, box = reversal(*frames)
                 rows.append([round(energy, 1), area, [round(v * scale) for v in box]])
@@ -54,7 +56,7 @@ def measure(movie):
         cap.release()
     if not rows:
         raise ValueError('too few readable frames for a continuity check')
-    return dict(pixels=size, rows=rows, steps=steps)
+    return dict(pixels=size, rows=rows, steps=steps, changed=changed)
 
 
 def judge(measured):
@@ -79,6 +81,25 @@ def judge(measured):
 
 def scan(movie):
     return judge(measure(movie))
+
+
+def cuts(measured):
+    """Frames that start a new picture: a step larger than its neighbours that changes at least half the frame.
+
+    A dissolve, a camera move and a label change do none of that, so they are not cuts.
+    """
+    steps, changed = measured['steps'], measured['changed']
+    return [k + 1 for k in range(len(steps)) if steps[k] > RULE['cut'] and changed[k] >= 0.5
+            and steps[k] >= max(steps[max(k - 1, 0)], steps[min(k + 1, len(steps) - 1)])]
+
+
+def pacing(measured, fps):
+    """Cuts per minute, and the shortest and the median shot in seconds."""
+    count = len(measured['steps']) + 1
+    edges = [0, *cuts(measured), count]
+    shots = sorted((b - a) / fps for a, b in zip(edges, edges[1:]))
+    middle = (shots[(len(shots) - 1) // 2] + shots[len(shots) // 2]) / 2
+    return dict(cut_rate=round((len(edges) - 2) * 60 * fps / count, 2), shortest_shot=round(shots[0], 2), median_shot=round(middle, 2))
 
 
 # A change that arrives between two frames and stays: something appears, vanishes or changes

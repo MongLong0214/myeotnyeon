@@ -29,6 +29,7 @@ SOURCES = HERE / 'approved.json'
 LIMITS = HERE / 'approved_bar.json'
 CUTS = HERE / 'approved_cuts.json'
 LOOK = ('delta_e', 'lpips')
+PACING = ('cut_rate', 'shortest_shot', 'median_shot')
 RULE = dict(sample_fps=2, range_slack=0.25, floor_slack=0.80, ceiling_slack=1.25, still_step=0.6, lufs_slack=1.0, look_frames=24)
 # name: (kind, what a miss means)
 CHECKS = {
@@ -37,6 +38,9 @@ CHECKS = {
     'fps': ('floor_exact', 'lower frame rate than the published masters'),
     'duration': ('range', 'length outside the published range'),
     'pops': ('ceiling_exact', 'one-frame pops or returns'),
+    'cut_rate': ('ceiling', 'more cuts per minute than any approved master'),
+    'shortest_shot': ('floor_exact', 'a shot shorter than the shortest shot of any approved master'),
+    'median_shot': ('floor', 'shots shorter on the whole than the approved masters'),
     'detail': ('floor', 'softer than the published masters (upscaled or under-sampled render)'),
     'stable': ('floor', 'fine detail does not repeat from one frame to the next (grain over an enlargement, or boiling texture)'),
     'light': ('range', 'exposure outside the published range'),
@@ -135,6 +139,7 @@ def movement(images):
 
 def measure(movie):
     images, fps, count = frames(movie)
+    steps = continuity.measure(movie)
     if len(images) < 6:
         raise ValueError(f'{movie}: too few frames')
     h, w = images[0].shape[:2]
@@ -143,7 +148,7 @@ def measure(movie):
     # Detail is read at 1080 wide whatever the file size, so an enlarged draft cannot hide.
     detail = [float(cv2.Laplacian(cv2.cvtColor(cv2.resize(i, (1080, 1920), interpolation=cv2.INTER_CUBIC), cv2.COLOR_BGR2GRAY), cv2.CV_32F).std())
               for i in images[::3]]
-    out = dict(width=w, height=h, fps=round(fps, 2), duration=round(count / fps, 2), pops=len(continuity.scan(movie)),
+    out = dict(width=w, height=h, fps=round(fps, 2), duration=round(count / fps, 2), pops=len(continuity.judge(steps)), **continuity.pacing(steps, fps),
                detail=round(float(np.median(detail)), 3), stable=stable(movie),
                light=round(float(np.mean([x[..., 0].mean() for x in lab])), 2),
                contrast=round(float(np.mean([x[..., 0].std() for x in lab])), 2),
@@ -174,7 +179,7 @@ def tighten(limit, approved, rejected):
     """
     limit, unseen = json.loads(json.dumps(limit)), []
     for name, row in rejected.items():
-        if misses(row, limit, LOOK):
+        if misses(row, limit, LOOK + PACING):
             continue
         best = None
         for key, bound in limit.items():
@@ -303,7 +308,8 @@ def calibrate():
     rejected = {r['file']: rejected[r['file']] for r in src['rejected']}
     full, unseen = tighten(full, [r for r, _ in approved.values()], {f: v['row'] for f, v in rejected.items()})
     for v in rejected.values():
-        v['misses'] = misses(v['row'], full, LOOK)
+        # A draft removed before a check existed cannot be measured for it; it is judged on the rest.
+        v['misses'] = misses(v['row'], full, LOOK + PACING if v.get('stored') else LOOK)
     import hashlib
     record = dict(sources_sha256=hashlib.sha256(SOURCES.read_bytes()).hexdigest(), rule=RULE, approved={f: r for f, (r, _) in approved.items()}, limits=full, held_out=held,
                   rejected=rejected, rejected_unseen=unseen, rejected_caught=sum(bool(v['misses']) for v in rejected.values()), rejected_total=len(rejected))

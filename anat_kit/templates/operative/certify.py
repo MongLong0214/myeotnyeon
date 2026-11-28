@@ -592,7 +592,7 @@ def specimen_thumbnail(folder):
         image.replace(target)
 
 
-def build(root,edition,cortical_window=False,finish_surfaces=False,section_detail=False,stills_only=False,ct_jaw=False,socket_wash=False,tracked_closure=False,wound_surfaces=False,trim_stitch=False,blend_cortex=False,swept_section=False,delivery=False,secured_knot=False,wet_detail=False,intact_mucosa=False,matched_surfaces=False,visible_pull=False,fixed_cortex=False,clinical_detail=False,swaged_needle=False,clinical_surfaces=False,posterior_field=False,clinical_finish=False):
+def build(root,edition,cortical_window=False,finish_surfaces=False,section_detail=False,stills_only=False,ct_jaw=False,socket_wash=False,tracked_closure=False,wound_surfaces=False,trim_stitch=False,blend_cortex=False,swept_section=False,delivery=False,secured_knot=False,wet_detail=False,intact_mucosa=False,matched_surfaces=False,visible_pull=False,fixed_cortex=False,clinical_detail=False,swaged_needle=False,clinical_surfaces=False,posterior_field=False,clinical_finish=False,omit=()):
     folder=root/edition
     gates=folder/'gates'
     gates.mkdir(parents=True,exist_ok=True)
@@ -701,6 +701,8 @@ def build(root,edition,cortical_window=False,finish_surfaces=False,section_detai
         else:
             segments.append((k,24 if k=='fracture' else 0,n,caption,badge))
     segments.append(('fracture',0,24,CUT['fracture'][3],None))
+    # A case may leave out whole shots so that the remaining steps are not broken up by inserts.
+    segments=[s for s in segments if s[0] not in omit]
     if socket_wash or tracked_closure:
         save(folder/'items.json',review_regions(segments,socket_wash,tracked_closure,trim_stitch,matched_surfaces,clinical_detail,swaged_needle,clinical_surfaces))
     plan=[]
