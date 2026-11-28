@@ -96,8 +96,10 @@ def review_regions(segments,rinse=False,closure=False,trim=False,matched=False,c
     return result
 
 
-# Sensor width multiplier for every archived camera; a case sets it before building (surgery_trial.py).
+# Sensor width multiplier for every archived camera, and fixed cameras shared by groups of steps
+# (shot -> archived camera, archive row whose pose it takes, field). A case sets both before building.
 FIELD_OF_VIEW=1
+GROUP_CAMERAS={}
 
 
 class ArchiveShots:
@@ -421,6 +423,8 @@ class ArchiveShots:
             identity.append(digest(HERE/'locking_throw.py'))
         if FIELD_OF_VIEW!=1 and shot!='locate_jaw':
             identity.append(['field-of-view',FIELD_OF_VIEW,digest(HERE/'field_of_view.py')])
+        if shot in GROUP_CAMERAS:
+            identity.append(['group-camera',GROUP_CAMERAS[shot],digest(HERE/'field_of_view.py')])
         from steady_clock import clock_file
         audit,steady=clock_file(self.root,self.audit,shot,start,count)
         if steady:
@@ -462,6 +466,11 @@ class ArchiveShots:
                           camera='Macro '+camera,frames=missing,mode=mode)
                 if FIELD_OF_VIEW!=1 and shot!='locate_jaw':
                     spec['field_of_view']=FIELD_OF_VIEW
+                if shot in GROUP_CAMERAS:
+                    held=GROUP_CAMERAS[shot]
+                    spec['group_camera']=(dict(pose=held['pose'],field=held['field'],shift_y=held.get('shift_y',0)) if 'pose' in held else
+                                          dict(camera=held['camera'],field=held['field'],shift_y=held.get('shift_y',0),
+                                               clock=read(self.audit)['frames'][held['row']-1]['source_frame']))
                 if profile:
                     spec['apical_profile']=True
                 if shot=='nerve_section':
@@ -564,7 +573,7 @@ class ArchiveShots:
                             launcher=['/usr/bin/nice','-n','15',binary]
                             threads='1'
                         source_scene=[] if shot=='locate_jaw' else [SCENE]
-                        widen=['-P',HERE/'field_of_view.py'] if spec.get('field_of_view') else []
+                        widen=['-P',HERE/'field_of_view.py'] if spec.get('field_of_view') or spec.get('group_camera') else []
                         subprocess.run([*launcher,'-b','--factory-startup',*source_scene,'-t',threads,
                                         '--python-exit-code','1',*widen,'-P',script,'--',config],
                                        stdout=log,stderr=subprocess.STDOUT,check=True)
