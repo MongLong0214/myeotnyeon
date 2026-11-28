@@ -371,13 +371,22 @@ def nightly(pull=True):
                 check=True,
             )
         else:
-            metric_error = " Analytics not pulled in this run."
+            metric_error = " First-48 h pull skipped (--offline)."
     except (OSError, subprocess.SubprocessError) as ex:
         metric_error = f" Pull pending ({ex})."
     try:
         append(ingest())
     except (OSError, ValueError, KeyError) as ex:
         metric_error += f" Join pending ({ex})."
+    sys.path.insert(0, str(KIT.parent / "channel/analytics"))
+    import anatomy_perf
+
+    # Stale or missing audience data is written into the log and fails the run after the log is saved.
+    try:
+        audience, failure = anatomy_perf.lines(anatomy_perf.load()), None
+    except (anatomy_perf.Unusable, OSError, KeyError) as ex:
+        failure = f"ANALYTICS FAILURE: {type(ex).__name__}: {ex}"
+        audience = [failure]
     with locked():
         rows = records()
         original = REGISTRY.read_text()
@@ -413,12 +422,15 @@ def nightly(pull=True):
             calibration,
             f"{len(metrics)} published episode measurements." + metric_error,
             experiment(metrics),
+            *audience,
         ]
         bar = subprocess.run([sys.executable, KIT / "gates/approved_bar.py", "sync"], capture_output=True, text=True)
         lines.append(bar.stdout.strip().splitlines()[-1] if bar.returncode == 0 and bar.stdout.strip()
                      else "Approved bar: sync failed (" + (bar.stderr.strip().splitlines() or ["no output"])[-1] + ").")
         atomic(FACTORY / "IMPROVE_LOG.md", "\n".join(lines) + "\n")
     print("\n".join(lines))
+    if failure:
+        sys.exit(failure)
 
 
 def install():
