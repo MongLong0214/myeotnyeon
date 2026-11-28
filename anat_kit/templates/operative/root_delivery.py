@@ -110,8 +110,18 @@ def set_clock(scene, frame):
     scene.frame_set(math.floor(frame),subframe=frame%1)
 
 
-def frame_socket(scene, camera, moving, clocks, last, match_entry=False):
+# The archived macro camera travels with the instruments, and across the three delivery ranges the
+# picture was replaced six times in five seconds. The delivery keeps this share of that travel, of
+# the reveal yaw and of the rise, measured from the camera's pose where the first root delivery starts,
+# so the three ranges stay on one path.
+CAMERA_TRAVEL = .5
+CAMERA_ANCHOR_ROW = 568
+
+
+def frame_socket(scene, camera, moving, clocks, last, match_entry=False, anchor=None):
     pivot = Vector((.0305,-.0351,1.531))
+    set_clock(scene,anchor if anchor is not None else clocks[0])
+    still_eye,still_view,still_lens = camera.matrix_world.translation.copy(),camera.matrix_world.to_quaternion(),camera.data.lens
     poses = []
     levels=[]
     set_clock(scene,clocks[0])
@@ -122,26 +132,27 @@ def frame_socket(scene, camera, moving, clocks, last, match_entry=False):
         raise ValueError('The last root must clear the socket before the reveal')
     for index,frame in enumerate(clocks):
         set_clock(scene,frame)
-        original = camera.matrix_world.to_quaternion()
+        original = still_view.slerp(camera.matrix_world.to_quaternion(),CAMERA_TRAVEL)
+        archived = still_eye.lerp(camera.matrix_world.translation,CAMERA_TRAVEL)
         side = original @ Vector((1,0,0))
         # The first elevator withdraws across the negative-yaw sightline. Keep
         # the original lateral approach until the retained root is exposed.
         fraction=min(1.,index/29) if match_entry else 1.
         yaw=fraction*fraction*(3-2*fraction)
-        turn = (Quaternion((0,0,1),math.radians(-52*yaw)) @ Quaternion(side,math.radians(-12*yaw))
+        turn = (Quaternion((0,0,1),math.radians(-52*yaw*CAMERA_TRAVEL)) @ Quaternion(side,math.radians(-12*yaw*CAMERA_TRAVEL))
                 if last else Quaternion())
-        eye = pivot + turn @ (camera.matrix_world.translation-pivot)
+        eye = pivot + turn @ (archived-pivot)
         if last:
             progress=min(1.,(moving.matrix_world.translation-seated).length/travel)
             rise=progress*progress*(3-2*progress)
             view=eye-pivot
-            eye=pivot+view.length*view.normalized().lerp(Vector((0,0,1)),.65*rise).normalized()
+            eye=pivot+view.length*view.normalized().lerp(Vector((0,0,1)),.65*rise*CAMERA_TRAVEL).normalized()
             levels.append((frame,rise))
         aim = pivot.lerp(moving.matrix_world.translation,.04)
         base = turn @ original
         forward = base @ Vector((0,0,-1))
         rotation = forward.rotation_difference((aim-eye).normalized()) @ base
-        poses.append((frame,eye,rotation,camera.data.lens))
+        poses.append((frame,eye,rotation,still_lens+(camera.data.lens-still_lens)*CAMERA_TRAVEL))
     camera.animation_data_clear()
     camera.data.animation_data_clear()
     camera.data.dof.use_dof = False
@@ -186,7 +197,8 @@ def main():
     first = spec['catalog_shot']!='deliver_root'
     root = objects['Superior root segment' if first else 'Inferior root segment']
     camera = objects[spec['camera']]
-    levels=frame_socket(scene,camera,root,clocks,last=not first,match_entry=spec.get('clinical_finish',False))
+    levels=frame_socket(scene,camera,root,clocks,last=not first,match_entry=spec.get('clinical_finish',False),
+                        anchor=source[CAMERA_ANCHOR_ROW-1]['source_frame'])
     if spec.get('clinical_finish'):
         sys.path.insert(0,str(Path(__file__).resolve().parent))
         from delivery_handoff import exclude_detached_fluids, present_first_root, present_second_root, returning_elevator
