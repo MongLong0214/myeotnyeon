@@ -21,7 +21,8 @@ AMBER='#FFCA6B'
 INK='#21191A'
 
 # Text the owner has ruled out of the picture. The renderer refuses it, so no master can be composited with it.
-BANNED=('시간 압축',)   # owner, 28 Nov 2026: no time-compression line or badge on screen
+BANNED=('시간 압축',   # owner, 28 Nov 2026: no time-compression line or badge on screen
+        '한 사례')     # owner, 29 Nov 2026: no scope line ("복합레진 충전 · 한 사례") in the picture; the case disclaimer lives in description.txt
 
 def refuse_banned(*texts):
     """Raise when any caption text contains a banned phrase, however it is spaced."""
