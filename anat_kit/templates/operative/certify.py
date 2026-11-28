@@ -100,6 +100,8 @@ def review_regions(segments,rinse=False,closure=False,trim=False,matched=False,c
 # (shot -> archived camera, archive row whose pose it takes, field). A case sets both before building.
 FIELD_OF_VIEW=1
 GROUP_CAMERAS={}
+# Shots a case shows more slowly: shot -> factor on its frame count (steady_clock.stretch).
+STRETCH={}
 
 
 class ArchiveShots:
@@ -179,6 +181,11 @@ class ArchiveShots:
                 ordered['suture']['frames']=119
             self.cut={shot:(item['source_start'],item['frames'],item['camera'],item['caption'],item['stage'],item['sfx'])
                       for shot,item in ordered.items()}
+        self.archived={}
+        for shot,factor in STRETCH.items():
+            start,frames,*rest=self.cut[shot]
+            self.archived[shot]=frames
+            self.cut[shot]=(start,round(frames*factor),*rest)
         self.root.mkdir(parents=True,exist_ok=True)
         self.audit=WISDOM/'penetration_report.json'
         self.inputs={}
@@ -426,7 +433,7 @@ class ArchiveShots:
         if shot in GROUP_CAMERAS:
             identity.append(['group-camera',GROUP_CAMERAS[shot],digest(HERE/'field_of_view.py')])
         from steady_clock import clock_file
-        audit,steady=clock_file(self.root,self.audit,shot,start,count)
+        audit,steady=clock_file(self.root,self.audit,shot,start,count,self.archived.get(shot))
         if steady:
             identity.append(steady)
         key=hashlib.sha256(json.dumps(identity,sort_keys=True).encode()).hexdigest()
