@@ -79,6 +79,7 @@ def run(root, edition, stills_only=False, delivery=True):
         raise ReviewerNotRun
 
     certify.caption_spans, certify.audit_once = captioned, no_reviewer
+    certify.FIELD_OF_VIEW = CASE.get('field_of_view', 1)
     out = dict(edition=edition, author={k: authored[k] for k in ('captions', 'fallback', 'models', 'seconds')}, changed_captions=len(swap))
     try:
         result = certify.build(root, edition, stills_only=stills_only, delivery=delivery, omit=tuple(CASE['omit']), picture=CASE['picture'], **{k: True for k in FLAGS})
