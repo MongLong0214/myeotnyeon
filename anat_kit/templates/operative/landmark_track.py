@@ -27,8 +27,10 @@ def project_range(path,shot,rows,base):
                     spec=out/'spec.json'
                     save(spec,dict(cfg,shot=shot,count=count,out=str(out),scene_base=base))
                     with target.with_suffix('.log').open('w') as log:
+                        # The landmark is projected through the camera the shot was audited with.
+                        widen=['-P',HERE/'field_of_view.py'] if cfg.get('field_of_view') or cfg.get('group_camera') else []
                         subprocess.run([KIT/'blender/launch.py','-b','--factory-startup',SCENE,'-t','1',
-                                '--python-exit-code','1','-P',HERE/'track_enamel.py','--',spec],
+                                '--python-exit-code','1',*widen,'-P',HERE/'track_enamel.py','--',spec],
                                 stdout=log,stderr=subprocess.STDOUT,check=True)
                     track=read(out/'track.json')
             if len(track['markers'])!=count or track['shot']!=shot:

@@ -6,10 +6,6 @@
    "사랑니가|갈라진다",
    "사랑니를|쪼갠다"
   ],
-  "inject": [
-   "먼저|국소 마취",
-   "먼저|마취 주사"
-  ],
   "incise_wisdom": [
    "잇몸을|절개한다",
    "잇몸을|가른다"
@@ -51,11 +47,137 @@
   "locate_jaw",
   "canal_scan",
   "nerve_section",
-  "suction"
+  "suction",
+  "inject"
  ],
- "_pacing": "The owner rejected the cut with every catalog shot as too fast to follow (2026-11-28) and named the tracheostomy and ingrown-toenail masters as the pacing to match: no hard cuts. This case leaves out the three orientation inserts and the 19-frame suction insert and changes view by a ten-frame dissolve. Crown delivery and root delivery share a camera but their pictures differ by more than half, so that boundary is a dissolve too. The delivered movie stays at 30 fps. The owner found the dissolve cut still too fast (2026-11-28): every camera is widened by a third so the instruments fill less of the frame, and the dissolves run sixteen frames.",
+ "_pacing": "Owner rulings of 2026-11-28: the cut with every catalog shot changes too fast to follow, and the dissolve cut is still too fast. The structure approved through the coordinator is hook / incision and reflection / bone removal / groove, split and crown / root delivery and irrigation / suture / specimen, with no anaesthesia shot. Steps of one group share a fixed camera (group_cameras: the archived camera and the archive row whose pose it takes, widened by `field` and narrowed again if a border ray leaves the modelled anatomy); the root delivery keeps its own calmed camera. Irrigation keeps its own socket view: from the delivery pose its gate finds no fluid or exposed wall. Every boundary is a sixteen-frame dissolve. The delivered movie stays at 30 fps.",
  "picture": {
   "dissolve": 16
  },
- "field_of_view": 1.33
+ "group_cameras": {
+  "incise_wisdom": {
+   "camera": "Macro access",
+   "row": 159,
+   "field": 1.6
+  },
+  "reflect": {
+   "camera": "Macro access",
+   "row": 159,
+   "field": 1.6
+  },
+  "section": {
+   "pose": {
+    "matrix": [
+     [
+      0.8611404895782471,
+      -0.23740620911121368,
+      0.4495280086994171,
+      0.04672727733850479
+     ],
+     [
+      0.4645707309246063,
+      0.7265618443489075,
+      -0.5062430500984192,
+      -0.05000847578048706
+     ],
+     [
+      -0.20642472803592682,
+      0.6447839140892029,
+      0.735963761806488,
+      1.5544064044952393
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    ],
+    "lens": 59.233280181884766,
+    "sensor": 36.0,
+    "shift_x": 0.0,
+    "shift_y": -0.04500000178813934,
+    "clip_start": 0.0006000000284984708,
+    "clip_end": 10.0
+   },
+   "field": 1.0,
+   "recorded": "the groove shot's own scripted camera (section_spray.py chain), which does not move during that shot; printed from the label tracker at its middle frame"
+  },
+  "separate": {
+   "pose": {
+    "matrix": [
+     [
+      0.8611404895782471,
+      -0.23740620911121368,
+      0.4495280086994171,
+      0.04672727733850479
+     ],
+     [
+      0.4645707309246063,
+      0.7265618443489075,
+      -0.5062430500984192,
+      -0.05000847578048706
+     ],
+     [
+      -0.20642472803592682,
+      0.6447839140892029,
+      0.735963761806488,
+      1.5544064044952393
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    ],
+    "lens": 59.233280181884766,
+    "sensor": 36.0,
+    "shift_x": 0.0,
+    "shift_y": -0.04500000178813934,
+    "clip_start": 0.0006000000284984708,
+    "clip_end": 10.0
+   },
+   "field": 1.0,
+   "recorded": "the groove shot's own scripted camera (section_spray.py chain), which does not move during that shot; printed from the label tracker at its middle frame"
+  },
+  "elevate": {
+   "pose": {
+    "matrix": [
+     [
+      0.8611404895782471,
+      -0.23740620911121368,
+      0.4495280086994171,
+      0.04672727733850479
+     ],
+     [
+      0.4645707309246063,
+      0.7265618443489075,
+      -0.5062430500984192,
+      -0.05000847578048706
+     ],
+     [
+      -0.20642472803592682,
+      0.6447839140892029,
+      0.735963761806488,
+      1.5544064044952393
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    ],
+    "lens": 59.233280181884766,
+    "sensor": 36.0,
+    "shift_x": 0.0,
+    "shift_y": -0.04500000178813934,
+    "clip_start": 0.0006000000284984708,
+    "clip_end": 10.0
+   },
+   "field": 1.0,
+   "recorded": "the groove shot's own scripted camera (section_spray.py chain), which does not move during that shot; printed from the label tracker at its middle frame"
+  }
+ }
 }
