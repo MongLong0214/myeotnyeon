@@ -23,7 +23,19 @@ import os; os.makedirs('channel/analytics/daily',exist_ok=True); json.dump(out,o
 for k,v in out.items(): print(k, 'ERR '+v['error'] if 'error' in v else f"rows={len(v.get('rows',[]))} cols={[c['name'] for c in v.get('columnHeaders',[])]}")
 
 # Brand channels: the same per-video pull with each channel's own token (keychain ...oauth_refresh_token.<key>); no token -> skipped.
-import importlib.util
+import importlib.util, re
+def uploads(cr):
+    """The channel's newest 50 uploads with privacy and publish time, so a reader can tell which public video analytics has not reached."""
+    try:
+        yt=build('youtube','v3',credentials=cr,cache_discovery=False)
+        up=yt.channels().list(mine=True,part='contentDetails').execute()['items'][0]['contentDetails']['relatedPlaylists']['uploads']
+        ids=[i['contentDetails']['videoId'] for i in yt.playlistItems().list(playlistId=up,part='contentDetails',maxResults=50).execute().get('items',[])]
+        secs=lambda d: sum(int(n)*m for n,m in zip(re.match(r'PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?',d).groups(default='0'),(3600,60,1)))
+        return [{'id':v['id'],'title':v['snippet']['title'],'privacy':v['status']['privacyStatus'],
+                 'publish_at':v['status'].get('publishAt') or v['snippet']['publishedAt'],
+                 'duration_s':secs(v['contentDetails']['duration']),'views_now':int(v['statistics'].get('viewCount',0))}
+                for v in yt.videos().list(id=','.join(ids),part='snippet,status,statistics,contentDetails').execute().get('items',[])] if ids else []
+    except Exception as e: return {'error':str(e)[:300]}
 _s=importlib.util.spec_from_file_location('factory_ops_queue','factory/ops/queue.py'); _q=importlib.util.module_from_spec(_s); _s.loader.exec_module(_q)
 for key in _q.registry():
     if key=='myeotnyeon': continue
@@ -34,10 +46,12 @@ for key in _q.registry():
         def qq(**kw):
             try: return y.reports().query(ids='channel==MINE',startDate=start,endDate=end,**kw).execute()
             except Exception as e: return {'error':str(e)[:300]}
-        o={'per_video':qq(metrics='views,estimatedMinutesWatched,averageViewDuration,averageViewPercentage,likes,comments,shares',dimensions='video',sort='-views',maxResults=50),
-           'shorts_swipe':qq(metrics='views,engagedViews',dimensions='video',sort='-views',maxResults=50)}  # swiped = views - engagedViews
+        o={'per_video':qq(metrics='views,estimatedMinutesWatched,averageViewDuration,averageViewPercentage,likes,comments,shares,subscribersGained,subscribersLost',dimensions='video',sort='-views',maxResults=50),
+           'shorts_swipe':qq(metrics='views,engagedViews',dimensions='video',sort='-views',maxResults=50),  # swiped = views - engagedViews
+           'daily':qq(metrics='views,subscribersGained,subscribersLost',dimensions='day',sort='day')}  # its last day is how far analytics reaches
+        o['videos']=uploads(cr)
         pk=f'channel/analytics/daily/api_{end}_{key}.json'; json.dump(o,open(pk,'w'),ensure_ascii=False,indent=1)
-        print(pk,{k:('ERR' if 'error' in v else len(v.get('rows',[]))) for k,v in o.items()})
+        print(pk,{k:('ERR' if 'error' in v else len(v if isinstance(v,list) else v.get('rows',[]))) for k,v in o.items()})
     except Exception as e: print(key,'pull failed:',type(e).__name__)
 
 # After the pull: score videos that passed 48 h and rewrite factory/ops/learned.json (a failure here never fails the pull).

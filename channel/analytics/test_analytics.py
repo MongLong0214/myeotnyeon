@@ -94,5 +94,55 @@ class AnalyticsTests(unittest.TestCase):
         self.assertTrue(any(g['metric_period']=='first_48h' for g in result['group_results']))
 
 
+
+class AnatomyPerf(unittest.TestCase):
+    """The reader the nightly run and the topic ranker share: unusable pulls raise instead of reading as empty."""
+
+    def pull(self, folder, **change):
+        import os
+        tab = lambda cols, rows: {'columnHeaders': [{'name': c} for c in cols], 'rows': rows}
+        data = {'per_video': tab(['video', 'views', 'averageViewDuration', 'averageViewPercentage', 'subscribersGained', 'subscribersLost'],
+                                 [['a', 2000, 24, 88.9, 1, 0]]),
+                'shorts_swipe': tab(['video', 'views', 'engagedViews'], [['a', 2000, 800]]),
+                'daily': tab(['day', 'views'], [['2026-11-24', 5], ['2026-11-25', 9]]),
+                'videos': [{'id': 'a', 'title': 'A', 'privacy': 'public', 'publish_at': '2026-11-23T09:00:17Z', 'duration_s': 28, 'views_now': 3600},
+                           {'id': 'b', 'title': 'B', 'privacy': 'public', 'publish_at': '2026-11-28T03:00:12Z', 'duration_s': 31, 'views_now': 900},
+                           {'id': 'c', 'title': 'C', 'privacy': 'private', 'publish_at': '2026-11-21T00:28:20Z', 'duration_s': 11, 'views_now': 0}]}
+        data.update(change)
+        path = Path(folder) / 'api_2026-11-28_anatomy.json'
+        path.write_text(json.dumps(data))
+        os.utime(path, (self.now.timestamp() - 3600,) * 2)
+        return data
+
+    def setUp(self):
+        import datetime, tempfile
+        self.now = datetime.datetime(2026, 11, 28, 9, 0, tzinfo=datetime.timezone.utc)
+        self.dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self.dir.cleanup)
+
+    def test_measured_and_pending_videos_are_told_apart(self):
+        import anatomy_perf
+        self.pull(self.dir.name)
+        perf = anatomy_perf.load(self.dir.name, self.now)
+        a, b = (next(v for v in perf['videos'] if v['id'] == i) for i in 'ab')
+        self.assertEqual((perf['through'], a['engaged_share'], a['subs_per_1k'], b['measured']), ('2026-11-25', 0.4, 0.5, False))
+        self.assertIn('not in analytics yet', '\n'.join(anatomy_perf.lines(perf)))
+
+    def test_unusable_pulls_raise(self):
+        import datetime
+        import anatomy_perf
+        cases = {'no file': None, 'query error': {'per_video': {'error': 'HttpError 403'}}, 'no video list': {'videos': {'error': 'x'}},
+                 'no subscriber columns': {'per_video': {'columnHeaders': [{'name': 'video'}, {'name': 'views'}], 'rows': []}},
+                 'covered video without a row': {'shorts_swipe': {'columnHeaders': [{'name': 'video'}, {'name': 'views'}, {'name': 'engagedViews'}], 'rows': []}},
+                 'analytics far behind': {'daily': {'columnHeaders': [{'name': 'day'}], 'rows': [['2026-11-20']]}}}
+        for name, change in cases.items():
+            with self.subTest(name), self.assertRaises(anatomy_perf.Unusable):
+                if change is not None:
+                    self.pull(self.dir.name, **change)
+                anatomy_perf.load(self.dir.name, self.now)
+        self.pull(self.dir.name)
+        with self.assertRaises(anatomy_perf.Unusable):
+            anatomy_perf.load(self.dir.name, self.now + datetime.timedelta(hours=14))
+
 if __name__ == '__main__':
     unittest.main()
