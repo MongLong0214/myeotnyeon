@@ -11,6 +11,9 @@ predictions against own results -> log new predictions -> write ranking + accura
 Target: lift = log(views / median of the channel's 30 uploads nearest in time); breakout = lift >= log 3.
 Model: ridge over every reference Short. Features: title-token lift score, "names a known procedure", the topic's
 lift in other channels, cleaned KR search demand, dental. Every feature of a row excludes that row's own channel.
+CN likes (cn_items.json, built by cn.py) are topic evidence, not a model feature: they count toward the evidence floor
+and are shown next to each topic. Tried as ridge features (cn, cn_missing) on 2026-11-29: only 5 topics had 3+ CN
+videos, back-test Spearman went 0.182 -> 0.180 and the fit pushed CN-backed topics down, so they stay out of the fit.
 Own prediction: views = exp(a + s*m), m = w.x; (a, s) is a Bayesian update on own measured videos.
 Files: config.json (refs, budgets), topics.json (lexicon, grows by itself), data/ (cache), predictions.jsonl
 (append-only), accuracy.json, ranking_latest.json, RANKING.md, data/runs.jsonl (weights per run).
@@ -40,6 +43,8 @@ W_OWN = 10.0         # one own measured video weighs as much as this many market
 LAMBDA = 5.0
 FEATS = ('tok', 'named', 'lift', 'kr', 'kr_missing', 'dental', 'ldur', 'tlen', 'nhash', 'num', 'question', 'proc', 'emoji')
 FORM = FEATS[6:]
+CN_MIN_LIKES = 1000   # a CN video counts as topic evidence from this many likes
+CNF = {}              # topic -> CN evidence, loaded once per run by cn_load()
 TOK = re.compile(r"[a-z][a-z'-]{2,}|[가-힣]{2,}")
 
 AD = re.compile(r'광고|협찬|이벤트|할인|가격|비용|보험|백신|접종|후기|꿀팁|하는 ?법|방법|음식|예방|운동|스트레칭|마사지|추천|리뷰|브이로그|vlog|먹방|썰|'
@@ -256,6 +261,22 @@ def kr_feat(key):
     return {'date': r['date'], 'n_clean': len(clean), 'n_on': len(on), 'dropped_ad': sum(1 for x in on if x['ad']),
             'med': statistics.median([x['v'] for x in top]) if len(top) >= 3 else 0,
             'top': top[0] if top else None, 'chs': [x['ch'] for x in clean]}
+
+
+def cn_load():
+    """Topic -> evidence from Chinese short-video platforms. Likes are the only public count; animation videos only."""
+    CNF.clear()
+    data = jload(HERE / 'cn_items.json') or {}
+    by = {}
+    for x in data.get('items', []):
+        if x['animation'] and x['likes'] >= CN_MIN_LIKES:
+            by.setdefault(x['topic'], []).append(x)
+    for k, xs in by.items():
+        xs.sort(key=lambda x: -x['likes'])
+        top = [x['likes'] for x in xs[:5]]
+        CNF[k] = {'n': len(xs), 'med': statistics.median(top) if len(top) >= 3 else 0, 'top': xs[0], 'n_100k': sum(x['likes'] >= 100000 for x in xs),
+                  'platforms': sorted({x['platform'] for x in xs}), 'median_length_s': statistics.median(x['length_s'] for x in xs[:5])}
+    return data.get('meta') or {}
 
 
 # ---------- model ----------
@@ -782,6 +803,7 @@ def run(argv):
             except Exception as e:
                 notes.append(f'kr search {k} failed: {e}')
     krf = {k: f for k in topics if (f := kr_feat(k))}
+    cn_meta = cn_load()
 
     # 4. back-test, then fit on all market rows + own measured rows
     bt, sigma = backtest(rows, topics, krf)
@@ -829,9 +851,13 @@ def run(argv):
                     'kr_clean_n': kf['n_clean'] if kf else None, 'kr_median_views': kf['med'] if kf else None,
                     'kr_ads_dropped': kf['dropped_ad'] if kf else None,
                     'kr_top': {'title': kf['top']['t'], 'views': kf['top']['v'], 'id': kf['top']['id']} if kf and kf['top'] else None,
+                    'cn_n': CNF[k]['n'] if k in CNF else None, 'cn_median_likes': CNF[k]['med'] if k in CNF else None,
+                    'cn_100k': CNF[k]['n_100k'] if k in CNF else None, 'cn_median_length_s': CNF[k]['median_length_s'] if k in CNF else None,
+                    'cn_top': {x: CNF[k]['top'][x] for x in ('title', 'likes', 'length_s', 'hook', 'url', 'platform')} if k in CNF else None,
                     'src': topics[k]['src']}
-    # evidence floor, not a model claim: 3+ reference videos in 2+ channels, or 3+ clean KR Shorts
-    rankable = [k for k, p in preds.items() if k not in made and ((p['ref_n'] >= 3 and p['ref_channels'] >= 2) or (p['kr_clean_n'] or 0) >= 3)]
+    # evidence floor, not a model claim: 3+ reference videos in 2+ channels, or 3+ clean KR Shorts, or 3+ CN animation videos
+    rankable = [k for k, p in preds.items() if k not in made and ((p['ref_n'] >= 3 and p['ref_channels'] >= 2) or (p['kr_clean_n'] or 0) >= 3
+                                                                  or (p['cn_n'] or 0) >= 3)]
     ranking = sorted(rankable, key=lambda k: -preds[k]['m'])
 
     if not offline and cfg.get('fs_per_run'):
@@ -927,9 +953,10 @@ def run(argv):
 
     # 7. outputs
     model = {'weights_standardised': beta, 'own_intercept_views': round(math.exp(a)), 'own_slope': round(s, 3), 'sigma_log': round(sigma, 3),
-             'own_median_views': round(own_med), 'own_measured': len(meas), 'market_videos': len(rows), 'named_videos': sum(1 for r in rows if r[1]), 'topics': len(topics)}
+             'own_median_views': round(own_med), 'own_measured': len(meas), 'market_videos': len(rows), 'named_videos': sum(1 for r in rows if r[1]), 'topics': len(topics),
+             'cn_topics': len(CNF), 'cn_items': cn_meta.get('animation_items', 0)}
     jdump(HERE / 'accuracy.json', {'date': TODAY, 'backtest_market': bt, 'forward_own': forward, 'own_videos': own_rows, 'model': model,
-                                   'levers_market': lev, 'levers_own': olev, 'first_second': fsm})
+                                   'levers_market': lev, 'levers_own': olev, 'first_second': fsm, 'cn': cn_meta})
     subbed = [o for o in meas if o.get('subs_gained') is not None]
     net, seen = sum(o['subs_gained'] - o['subs_lost'] for o in subbed), sum(o['analytics_views'] for o in subbed)
     model.update(own_subs_net=net, own_subs_views=seen, own_subs_per_1k=round(1000 * net / seen, 3) if seen else None, own_subs_videos=len(subbed))
@@ -938,13 +965,15 @@ def run(argv):
     md = [f'# Body Inside topic ranking {TODAY}', '',
           f'own median {model["own_median_views"]} views, breakout = {BREAK:g}x. sigma(log) {model["sigma_log"]}. '
           f'back-test Spearman {bt.get("spearman_all")}, breakout rate top quintile {bt.get("breakout_rate_top_quintile")} vs base {bt.get("breakout_base_rate")}.', '',
-          '| # | topic | pred views (68% band) | P(breakout) | ref videos/channels, geo-mean lift, breakouts | best ref video | KR clean n / median |', '|---|---|---|---|---|---|---|']
+          '| # | topic | pred views (68% band) | P(breakout) | ref videos/channels, geo-mean lift, breakouts | best ref video | KR clean n / median | CN n / median likes / top |',
+          '|---|---|---|---|---|---|---|---|']
     for i, k in enumerate(ranking[:15], 1):
         p = preds[k]
         rb = p['ref_best']
         md.append(f'| {i} | {k} | {p["pred_views"]} ({p["lo"]}-{p["hi"]}) | {p["p_breakout"]:.0%} | {p["ref_n"]}/{p["ref_channels"]}, '
                   f'{p["ref_geomean_lift_x"]}x, {p["ref_breakouts"]} | {(rb["title"] + " " + format(rb["views"], ",")) if rb else "-"} | '
-                  f'{p["kr_clean_n"] if p["kr_clean_n"] is not None else "-"} / {format(int(p["kr_median_views"]), ",") if p["kr_median_views"] else "-"} |')
+                  f'{p["kr_clean_n"] if p["kr_clean_n"] is not None else "-"} / {format(int(p["kr_median_views"]), ",") if p["kr_median_views"] else "-"} | '
+                  + (f'{p["cn_n"]} / {format(int(p["cn_median_likes"]), ",") if p["cn_median_likes"] else "-"} / {format(p["cn_top"]["likes"], ",")} |' if p['cn_n'] else '- |'))
     if failure:
         md[1:1] = ['', f'**{failure}** Own engaged share, view % and subscribers are missing below.']
     else:
@@ -963,6 +992,17 @@ def run(argv):
         c = e['choices']
         md.append(f'- {n} "{e["title"]}" {e["duration_s"]}s slot {e["slot"] or "-"}: {e["pred_views"]} views ({e["lo"]}-{e["hi"]}), P(breakout) {e["p_breakout"]:.0%}, '
                   f'engaged share {e["pred_engaged_share"]:.0%}. Title: {c["title"]["act"]}' + (f' -> "{c["title"]["best_variant"]}" x{c["title"]["model_gain_x"]}' if c['title']['act'] == 'switch' else '') + '.')
+    if cn_meta:
+        ln, hk = cn_meta['length_s']['douyin_animation_10k+_likes'], cn_meta['hooks_douyin_animation']
+        md += ['', f'## CN evidence (Douyin + Bilibili likes, cn_items.json built {cn_meta["built"]}; signals only, nothing is copied)', '',
+               f'- {cn_meta["animation_items"]} animation videos on {len(CNF)} topics from {cn_meta["pages_ok"]} public pages. '
+               'Evidence only: not a model feature (too few topics to fit; see tr.py header).',
+               f'- Length of Douyin animation videos with 10k+ likes: median {ln["median"]} s over {ln["n"]}; <=30 s {ln["share_<=30s"]}, 31-60 s {ln["share_31-60s"]}, >60 s {ln["share_>60s"]}.',
+               '- Caption hook class, median likes (n): ' + '; '.join(f'{h} {int(v["median_likes"]):,} ({v["n"]})' for h, v in hk.items()) + '.',
+               '- Access: ' + ' '.join(f'{k}: {v}.' for k, v in cn_meta['access'].items()), f'- Limits: {cn_meta["limits"]}.', '',
+               '| CN top video (animation) | topic | likes | s | hook | url |', '|---|---|---|---|---|---|']
+        for x in sorted((x for x in (jload(HERE / 'cn_items.json') or {}).get('items', []) if x['animation']), key=lambda x: -x['likes'])[:20]:
+            md.append(f'| {x["title"][:28].replace("|", " ")} | {x["topic"]} | {x["likes"]:,} | {x["length_s"]:g} | {x["hook"]} | {x["url"]} |')
     md += ['', '## Market levers (mean lift inside each channel; reliable = 6+ channels, 70%+ same sign)', '']
     md += [f'- {n}: x{v.get("lift_x")} over {v["channels"]} channels, agreement {v.get("sign_agreement")} -> {v["verdict"]}' for n, v in lev.items() if v['channels']]
     (HERE / 'RANKING.md').write_text('\n'.join(md) + '\n')
