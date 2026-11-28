@@ -50,6 +50,12 @@ class DeclaredCuts(unittest.TestCase):
                 self.assertIn(frame, movie['flagged'])
                 self.assertFalse(any(abs(frame - cut) <= continuity.STEP['near'] for cut in movie['declared']))
 
+    def test_an_instrument_in_continuous_motion_is_carried_by_the_flow(self):
+        record = json.loads((CLIPS.parent / 'undeclared-one-frame-changes/instrument_motion.json').read_text())
+        self.assertFalse(set(record['carried']) & set(record['flagged']))
+        self.data = {record['movie']: record}
+        self.test_recorded_flags_are_what_the_cited_movies_measure()
+
     def test_recorded_flags_are_what_the_cited_movies_measure(self):
         import hashlib
         seen = 0
