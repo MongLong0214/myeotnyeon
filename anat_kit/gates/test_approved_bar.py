@@ -1,9 +1,17 @@
 """The bar's limits come from the approved rows and nothing else."""
+import hashlib
 import json
 import unittest
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
+import yaml
 
 import approved_bar as bar
+import continuity
+
+KIT = Path(bar.__file__).resolve().parents[1]
 
 ROW = dict(width=1080, height=1920, fps=20.0, duration=44.3, pops=2, detail=15.0, fine=3.7, light=43.8, contrast=17.4, chroma=30.2, motion=19.2,
            longest_still=0.0, lufs=-14.0, true_peak=-1.8, silent=0, delta_e=15.2, lpips=0.64)
@@ -43,6 +51,62 @@ class ApprovedBar(unittest.TestCase):
         record = json.loads(Path(bar.LIMITS).read_text())
         self.assertTrue(all(bar.misses(row, record['limits']) == [] for row in record['approved'].values()))
         self.assertTrue(record['rejected_caught'] == record['rejected_total'] > 0)
+
+    def test_status_states_references_controls_and_missing_movies(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / 'a.mp4').write_bytes(b'a')
+            sources, limits = root / 'approved.json', root / 'approved_bar.json'
+            sources.write_text(json.dumps(dict(root=temp, approved=[dict(file='a.mp4'), dict(file='b.mp4')], rejected=[dict(file='r.mp4')])))
+            limits.write_text(json.dumps(dict(sources_sha256=hashlib.sha256(sources.read_bytes()).hexdigest(), approved=dict(a={}, b={}),
+                                              held_out=dict(a=[], b=['fps']), rejected_caught=1, rejected_total=1)))
+            with patch.object(bar, 'SOURCES', sources), patch.object(bar, 'LIMITS', limits):
+                self.assertEqual(bar.status('unchanged'), 'Approved bar: unchanged, 2 references, 1 of 1 rejected drafts miss it, 1 references fail held out. '
+                                 '2 of 3 listed movies are missing, so the limits cannot be measured again.')
+                sources.write_text(sources.read_text() + ' ')
+                self.assertIn('The verdicts changed after these limits were set.', bar.status())
+
+
+class RegistryClassesHeldByTheBar(unittest.TestCase):
+    """A registry class may name the bar as its check only where its own movie misses a limit."""
+
+    def setUp(self):
+        self.record = json.loads(Path(bar.LIMITS).read_text())
+        self.registry = yaml.safe_load((KIT / 'defects.yaml').read_text())
+        self.rows = [r for r in self.registry if r['enforcement'].get('check') == 'approved_bar']
+        self.fixtures = {name: json.loads((KIT / 'gates/fixtures' / name / 'measurement.json').read_text())
+                         for name in {r['enforcement']['fixture'] for r in self.rows}}
+
+    def test_each_class_misses_a_limit_that_every_approved_master_meets(self):
+        self.assertTrue(self.rows)
+        for row in self.rows:
+            data = self.fixtures[row['enforcement']['fixture']]
+            bound = self.record['limits'][data['check']]
+            with self.subTest(row['id']):
+                self.assertTrue(bar.outside(data['value'], bound))
+                self.assertFalse(any(bar.outside(master[data['check']], bound) for master in self.record['approved'].values()))
+                if data['check'] == 'pops':
+                    # The class names one flash. The scan has to flag that frame, not only count enough others.
+                    self.assertIn(int(row['evidence']['location'][1:]), data['frames'])
+
+    def test_recorded_values_are_what_the_cited_movies_measure(self):
+        measured = 0
+        for data in self.fixtures.values():
+            movie = KIT.parent / data['movie']
+            if not movie.is_file() or hashlib.sha256(movie.read_bytes()).hexdigest() != data['sha256']:
+                continue
+            measured += 1
+            if data['check'] == 'pops':
+                self.assertEqual([p['frame'] for p in continuity.scan(movie)], data['frames'])
+            else:
+                self.assertEqual(bar.movement(bar.frames(movie)[0])[0], data['value'])
+        if not measured:
+            self.skipTest('the cited movies are not on this machine')
+
+    def test_an_alias_points_at_a_class_that_is_checked(self):
+        held = {r['id'] for r in self.registry if r['enforcement']['type'] in ('gate', 'review')}
+        loose = [r['id'] for r in self.registry if r['enforcement']['type'] == 'alias' and r['enforcement']['of'] not in held]
+        self.assertEqual(loose, [])
 
 
 if __name__ == '__main__':
