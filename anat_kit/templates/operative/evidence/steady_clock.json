@@ -1,0 +1,37 @@
+{
+ "about": "Source-scene intervals in which an instrument crosses between two keyed poses within one or two frames. Measured in surgery_draft5.blend along each shot's archived clock: the periosteal elevator travels 2.8 mm at 208-209 and 1.1 mm at 223-224 (0.2-0.4 mm in the frames around them), 1.2-2.2 mm per frame over 236-239; the surgical handpiece 4.9 and 5.2 mm per frame within 540-541.7 (0.1-0.3 mm around them). The shot keeps its frame count and its first and last pose; each source frame of these intervals is shown `samples` times; `keep` lists motion that is already fast, where no archive pose may be left out (the handpiece withdraws at 1.3-2.5 mm per frame over 556-566). At three samples per frame the entering handpiece shaft still crossed its own width in one frame and the reversal scan read it as a pop at f574, so that shot uses five.",
+ "shots": {
+  "reflect": {
+   "slow": [
+    [
+     208,
+     209
+    ],
+    [
+     223,
+     224
+    ],
+    [
+     236,
+     239
+    ]
+   ]
+  },
+  "divide_roots": {
+   "slow": [
+    [
+     540,
+     541.7
+    ]
+   ],
+   "samples": 5,
+   "keep": [
+    [
+     556,
+     566
+    ]
+   ]
+  }
+ },
+ "samples": 3
+}

@@ -149,6 +149,32 @@ class OperativeRegression(unittest.TestCase):
             self.assertEqual(declared['sha256'],hashlib.sha256(movie.read_bytes()).hexdigest())
             self.assertEqual(declared['frames'],[sum(end-start for _,start,end,*_ in plan[:i]) for i in range(1,len(plan))])
 
+    def test_steady_clock_spreads_a_keyed_jump_and_keeps_the_shot(self):
+        import tempfile
+        from steady_clock import SPEC, clock_file, retime
+        even=[200+i*1.02 for i in range(45)]
+        slow=retime(even,[[208,209]],3,keep=[[230,240]])
+        self.assertEqual((len(slow),slow[0],slow[-1]),(45,even[0],even[-1]))
+        self.assertTrue(all(b>a for a,b in zip(slow,slow[1:])))
+        # The archive's even clock crosses 208-209 in one step; the steady one shows it three times.
+        inside=lambda clocks: sum(208<=c<=209 for c in clocks)
+        self.assertLessEqual(inside(even),1)
+        self.assertEqual(inside(slow),3)
+        # Elsewhere only archive poses are shown, and none is left out of the kept span.
+        self.assertTrue(all(c in even for c in slow if not 208<=c<=209))
+        self.assertEqual([c for c in slow if 230<=c<=240],[c for c in even if 230<=c<=240])
+        with tempfile.TemporaryDirectory() as temp:
+            source=Path(temp)/'report.json'
+            source.write_text(json.dumps(dict(ok=True,frames=[dict(frame=i+1,source_frame=1+i*1.02) for i in range(700)])))
+            listed=json.loads(SPEC.read_text())['shots']
+            self.assertEqual(clock_file(Path(temp),source,'drill',226,91),(source,None))
+            path,identity=clock_file(Path(temp),source,'reflect',200,45)
+            rows,before=json.loads(path.read_text())['frames'],json.loads(source.read_text())['frames']
+            self.assertTrue(identity.startswith('steady-clock '))
+            self.assertEqual(rows[:199]+rows[244:],before[:199]+before[244:])
+            self.assertNotEqual(rows[199:244],before[199:244])
+            self.assertIn('divide_roots',listed)
+
     def test_only_permitted_tuple_at_each_stage(self):
         for case in LIB['cases']:
             choices=options(case)

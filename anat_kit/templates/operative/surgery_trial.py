@@ -65,11 +65,13 @@ def run(root, edition, stills_only=False, delivery=True):
     (folder / 'gates').mkdir(parents=True, exist_ok=True)
     authored = author(folder)
     swap = {(k, v[0]): authored['captions'][k] for k, v in CASE['captions'].items() if authored['captions'][k] != v[0]}
-    spans = certify.caption_spans
+    spans, drawn = certify.caption_spans, set()
 
     def captioned(segments):
         # certify.build keeps the certified caption in its shot identity; only the drawn text changes.
         for i, (shot, start, end, caption, stage) in enumerate(segments):
+            if (shot, caption) in swap:
+                drawn.add(shot)
             segments[i] = (shot, start, end, swap.get((shot, caption), caption), stage)
         return spans(segments)
 
@@ -87,6 +89,12 @@ def run(root, edition, stills_only=False, delivery=True):
         out.update(bar=verdict['row'], misses=verdict['misses'], audio=read(folder / 'gates/surgery_audio.json'))
     except ValueError as blocked:
         out.update(misses=['blocked by a template gate: ' + str(blocked)[:400]])
+    # A choice the build never drew is a silent loss of the author's decision: the certified caption
+    # of that step no longer matches the first choice in surgery_case.json.
+    lost = sorted(k for k, _ in swap if k not in drawn)
+    out.update(changed_captions=len(drawn), captions_not_drawn=lost)
+    if lost and 'bar' in out:
+        out['misses'].append('captions: chosen but not drawn for ' + ', '.join(lost))
     out.update(seconds=round(time.time() - started), **{'pass': not out['misses']})
     if out['misses'] and out.get('bar'):
         # A miss becomes a template ticket; the nightly routine groups and escalates them.
