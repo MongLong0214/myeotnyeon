@@ -1,5 +1,5 @@
 {
- "sources_sha256": "c188c4d506e2d06a353885f6d5e353a3395f4cb5eb7f39018873fde36c96e3ea",
+ "sources_sha256": "ba7788628981547814b955249c689c97f9064f23245ce7ab8f2bc1be211eb169",
  "rule": {
   "sample_fps": 2,
   "range_slack": 0.25,
@@ -716,9 +716,37 @@
     "cut_rate 28.1 outside {'max': 0.0}: more hard cuts per minute than the approved masters the pacing rests on",
     "replace_rate 52.68 outside {'max': 42.5}: the picture is replaced more often (by cuts, dissolves or moves) than in the approved masters"
    ]
+  },
+  "/Users/isaac/worktrees/verdict-kr/anat-kit-pipeline/.astra-work/operative/slow_run2/surgery.mp4": {
+   "row": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30.0,
+    "duration": 29.97,
+    "pops": 0,
+    "cut_rate": 0.0,
+    "shortest_shot": 29.97,
+    "median_shot": 29.97,
+    "replace_rate": 50.06,
+    "detail": 16.582,
+    "stable": 0.658,
+    "light": 47.55,
+    "contrast": 17.74,
+    "chroma": 30.58,
+    "motion": 26.346,
+    "longest_still": 0.0,
+    "lufs": -14.44,
+    "true_peak": -1.83,
+    "silent": 0,
+    "delta_e": 5.143,
+    "lpips": 0.4576
+   },
+   "misses": [
+    "replace_rate 50.06 outside {'max': 42.5}: the picture is replaced more often (by cuts, dissolves or moves) than in the approved masters"
+   ]
   }
  },
  "rejected_unseen": [],
- "rejected_caught": 17,
- "rejected_total": 17
+ "rejected_caught": 18,
+ "rejected_total": 18
 }

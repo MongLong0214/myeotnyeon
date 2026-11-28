@@ -96,6 +96,10 @@ def review_regions(segments,rinse=False,closure=False,trim=False,matched=False,c
     return result
 
 
+# Sensor width multiplier for every archived camera; a case sets it before building (surgery_trial.py).
+FIELD_OF_VIEW=1
+
+
 class ArchiveShots:
     size=(360,640)
 
@@ -415,6 +419,8 @@ class ArchiveShots:
             identity=[shot,self.cut[shot],base_path.name,digest(base_path/'geometry.json'),digest(script)]
         if shot=='locking_stitch':
             identity.append(digest(HERE/'locking_throw.py'))
+        if FIELD_OF_VIEW!=1 and shot!='locate_jaw':
+            identity.append(['field-of-view',FIELD_OF_VIEW,digest(HERE/'field_of_view.py')])
         from steady_clock import clock_file
         audit,steady=clock_file(self.root,self.audit,shot,start,count)
         if steady:
@@ -454,6 +460,8 @@ class ArchiveShots:
                 source_shot='deliver_root' if shot in LIB['surgery_root_insertions'] else shot
                 spec=dict(shot=source_shot,catalog_shot=shot,start=start,out=str(out),audit=str(audit),
                           camera='Macro '+camera,frames=missing,mode=mode)
+                if FIELD_OF_VIEW!=1 and shot!='locate_jaw':
+                    spec['field_of_view']=FIELD_OF_VIEW
                 if profile:
                     spec['apical_profile']=True
                 if shot=='nerve_section':
@@ -556,8 +564,9 @@ class ArchiveShots:
                             launcher=['/usr/bin/nice','-n','15',binary]
                             threads='1'
                         source_scene=[] if shot=='locate_jaw' else [SCENE]
+                        widen=['-P',HERE/'field_of_view.py'] if spec.get('field_of_view') else []
                         subprocess.run([*launcher,'-b','--factory-startup',*source_scene,'-t',threads,
-                                        '--python-exit-code','1','-P',script,'--',config],
+                                        '--python-exit-code','1',*widen,'-P',script,'--',config],
                                        stdout=log,stderr=subprocess.STDOUT,check=True)
                     if mode=='audit':
                         completed=destination/'geometry.json'
