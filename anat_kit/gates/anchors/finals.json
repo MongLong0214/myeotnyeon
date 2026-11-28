@@ -1,1 +1,100 @@
-[]
+[
+  {
+    "movie": "/Users/isaac/worktrees/verdict-kr/anat-kit-pipeline/.astra-work/operative/surgery_repair1/surgery.mp4",
+    "sha256": "f7faaf406f965bc54712abe9ecc4f67e87949a30b376f65605b38c2ef58f35ad",
+    "sheet": "final_f7faaf406f965bc54712abe9ecc4f67e87949a30b376f65605b38c2ef58f35ad.jpg",
+    "frames": [
+      489,
+      201,
+      259,
+      546,
+      604,
+      431
+    ],
+    "axes": [
+      [
+        "anatomy",
+        6.5,
+        "The crown has cusps and fissures and sits against a second molar (f431), but the bone cover is a rectangular slab (f201), the root is a cone larger than the crown (f374) that becomes a flat tan shard (f489), and the socket is a wide pond (f546)."
+      ],
+      [
+        "materials",
+        7.5,
+        "Wet mucosa, steel and blood are credible (f86, f144, f431) and well above the EBS reference; the bone slab reads as meat (f201), the root as glazed candy (f374), and incision edges as periodic red ribbon (f144)."
+      ],
+      [
+        "lighting",
+        8,
+        "Soft studio key with clean speculars on enamel and steel (f431, f604); no clipping or noise. The suction shot (f259) is muddy under the defocused foreground."
+      ],
+      [
+        "camera_motion",
+        7.5,
+        "Motion strips show eased moves inside each shot and no near-still runs; every beat is a hard cut to a new macro angle (luma steps 41-69 at shot starts), and f254-f294 puts focus on the wrong plane."
+      ],
+      [
+        "composition",
+        7,
+        "The action sits in the upper-middle with captions clear of it (f431), but the lower 40% is empty blurred gum in most shots (f86, f144, f604), there is no jaw or face context, and foreground instruments block f259 and f661."
+      ],
+      [
+        "hook",
+        8.5,
+        "f0-f36 opens directly on the elevator splitting the tooth with blood and a two-word caption (f29), and the loop returns to it at f666; the specimen tray payoff is partly covered by forceps (f661)."
+      ]
+    ],
+    "scope": "Operative terminal measurement",
+    "opus": null,
+    "fable": 7.5,
+    "audited_at": 1795406333.9162283
+  },
+  {
+    "movie": "/Users/isaac/worktrees/verdict-kr/anat-kit-pipeline/.astra-work/operative/surgery_repair2/surgery.mp4",
+    "sha256": "81bb1fb15ef85a624f04aa9cbcfe9dc335809a62183fc3b3a88ef27dde11a884",
+    "sheet": "final_81bb1fb15ef85a624f04aa9cbcfe9dc335809a62183fc3b3a88ef27dde11a884.jpg",
+    "frames": [
+      567,
+      720,
+      234,
+      713,
+      480,
+      60
+    ],
+    "axes": [
+      [
+        "anatomy",
+        6.5,
+        "Crown with cusps and fissures reads well (f434, f768) and the step order is coherent, but the second molar is a free fang with no septum (f567), the root lies in an oversized trough (f367), the bone is a slab (f234) and the root pieces are shards (f768)."
+      ],
+      [
+        "materials",
+        7,
+        "Wet textured mucosa and enamel are credible (f100, f167, f300); scalpel reads as white plastic (f100), root as marbled glaze (f501), bone as cork (f234), flap rim as red hose (f434)."
+      ],
+      [
+        "lighting",
+        8,
+        "Soft studio light with wet speculars and shallow depth of field holds across shots with no clipping (f300 crown, f634 fluid highlights); palette is uniformly red-pink so the needle shot lacks separation (f60)."
+      ],
+      [
+        "camera_motion",
+        7.5,
+        "Incision opening behind the blade (f81-f140), flap lift (f141-f185), crown split (f390-f415) and crown lift (f416-f459) show cause and effect; drill is static with a parked bur (f186-f264), the root exits as a blur (f540) and the suture knot pops in (f713)."
+      ],
+      [
+        "composition",
+        7,
+        "Captions are large and clear and the subject sits in the upper-middle band (f33, f367), but the lower 40% is blurred pink in most shots, there is no establishing context (f60), and the caption overlaps the crown on the tray (f768)."
+      ],
+      [
+        "hook",
+        7.5,
+        "The tooth cracks with blood inside the first second under a clear caption (f0-f35) and the loop returns to the same shot (f777-f800); the subject is partly ambiguous (olive disc, marbled root) and the cut at f36 lands on the weakest image."
+      ]
+    ],
+    "scope": "Operative terminal measurement",
+    "opus": null,
+    "fable": 7.0,
+    "audited_at": 1795407434.3144593
+  }
+]
