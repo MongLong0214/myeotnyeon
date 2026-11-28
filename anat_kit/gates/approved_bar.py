@@ -38,7 +38,7 @@ CHECKS = {
     'duration': ('range', 'length outside the published range'),
     'pops': ('ceiling_exact', 'one-frame pops or returns'),
     'detail': ('floor', 'softer than the published masters (upscaled or under-sampled render)'),
-    'fine': ('floor', 'no detail finer than a half-size picture that holds from one frame to the next (an enlargement, with or without grain)'),
+    'stable': ('floor', 'fine detail does not repeat from one frame to the next (grain over an enlargement, or boiling texture)'),
     'light': ('range', 'exposure outside the published range'),
     'contrast': ('range', 'contrast outside the published range'),
     'chroma': ('range', 'colourfulness outside the published range'),
@@ -68,24 +68,37 @@ def frames(movie):
     return out, fps, index
 
 
-def fine(movie, pairs=24):
-    """Detail that a half-size copy cannot carry and that repeats in the next frame.
+def stable(movie, pairs=16):
+    """Share of the detail finer than a half-size picture that is still there in the next frame.
 
-    Grain laid over an enlargement raises `detail` but differs from frame to frame, so its
-    product with the next frame averages to nothing; sharpening an enlargement adds no band
-    above the half-size limit. A grain pattern frozen across frames would still count.
+    The next frame is first moved onto this one by optical flow, so real texture on a moving
+    surface repeats and counts. Grain does not repeat, with or without sharpening, so grain laid
+    over an enlargement scores low here however high it pushes `detail`. An enlargement without
+    grain has no fine band at all and misses `detail` instead. A grain pattern frozen across
+    frames would still count. An earlier version without the flow step read motion as missing
+    detail and failed a sharp render; do not remove the alignment.
     """
-    def high(frame):
-        g = cv2.cvtColor(cv2.resize(frame, (1080, 1920), interpolation=cv2.INTER_CUBIC), cv2.COLOR_BGR2GRAY).astype('float32')
+    def grey(frame):
+        return cv2.cvtColor(cv2.resize(frame, (1080, 1920), interpolation=cv2.INTER_CUBIC), cv2.COLOR_BGR2GRAY).astype('float32')
+
+    def high(g):
         return g - cv2.resize(cv2.resize(g, (540, 960), interpolation=cv2.INTER_AREA), (1080, 1920), interpolation=cv2.INTER_CUBIC)
+
     cap = cv2.VideoCapture(str(movie))
     total, values = int(cap.get(cv2.CAP_PROP_FRAME_COUNT)), []
+    yy, xx = np.mgrid[0:1920, 0:1080].astype('float32')
     for index in np.linspace(10, max(11, total - 10), pairs).astype(int):
         cap.set(cv2.CAP_PROP_POS_FRAMES, int(index))
         ok, first = cap.read()
         ok2, second = cap.read()
-        if ok and ok2:
-            values.append(float(np.sqrt(max(float((high(first) * high(second)).mean()), 0.0))))
+        if not (ok and ok2):
+            continue
+        a, b = grey(first), grey(second)
+        small = [cv2.resize(cv2.GaussianBlur(g, (0, 0), 2), (540, 960), interpolation=cv2.INTER_AREA).astype('uint8') for g in (a, b)]
+        flow = cv2.resize(cv2.calcOpticalFlowFarneback(small[0], small[1], None, 0.5, 4, 21, 3, 5, 1.1, 0), (1080, 1920)) * 2
+        moved = cv2.remap(b, xx + flow[..., 0], yy + flow[..., 1], cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
+        ha, hb = high(a), high(moved)
+        values.append(max(float((ha * hb).mean()), 0.0) / (float(np.sqrt((ha * ha).mean() * (hb * hb).mean())) + 1e-6))
     cap.release()
     return round(float(np.median(values)), 3) if values else None
 
@@ -131,7 +144,7 @@ def measure(movie):
     detail = [float(cv2.Laplacian(cv2.cvtColor(cv2.resize(i, (1080, 1920), interpolation=cv2.INTER_CUBIC), cv2.COLOR_BGR2GRAY), cv2.CV_32F).std())
               for i in images[::3]]
     out = dict(width=w, height=h, fps=round(fps, 2), duration=round(count / fps, 2), pops=len(continuity.scan(movie)),
-               detail=round(float(np.median(detail)), 3), fine=fine(movie),
+               detail=round(float(np.median(detail)), 3), stable=stable(movie),
                light=round(float(np.mean([x[..., 0].mean() for x in lab])), 2),
                contrast=round(float(np.mean([x[..., 0].std() for x in lab])), 2),
                chroma=round(float(np.mean([np.hypot(x[..., 1], x[..., 2]).mean() for x in lab])), 2),

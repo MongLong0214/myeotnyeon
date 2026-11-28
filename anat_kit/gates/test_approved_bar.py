@@ -13,9 +13,9 @@ import continuity
 
 KIT = Path(bar.__file__).resolve().parents[1]
 
-ROW = dict(width=1080, height=1920, fps=20.0, duration=44.3, pops=2, detail=15.0, fine=3.7, light=43.8, contrast=17.4, chroma=30.2, motion=19.2,
+ROW = dict(width=1080, height=1920, fps=20.0, duration=44.3, pops=2, detail=15.0, stable=0.955, light=43.8, contrast=17.4, chroma=30.2, motion=19.2,
            longest_still=0.0, lufs=-14.0, true_peak=-1.8, silent=0, delta_e=15.2, lpips=0.64)
-OTHER = dict(ROW, fps=30.0, duration=31.0, detail=18.0, fine=4.7, light=55.2, contrast=19.0, chroma=16.1, motion=13.8, true_peak=-2.4, delta_e=14.2, lpips=0.62)
+OTHER = dict(ROW, fps=30.0, duration=31.0, detail=18.0, stable=0.69, light=55.2, contrast=19.0, chroma=16.1, motion=13.8, true_peak=-2.4, delta_e=14.2, lpips=0.62)
 
 
 class ApprovedBar(unittest.TestCase):
@@ -31,8 +31,8 @@ class ApprovedBar(unittest.TestCase):
 
 
     def test_grain_on_an_enlargement_misses(self):
-        found = bar.misses(dict(ROW, detail=19.6, fine=1.42), bar.limits([ROW, OTHER]))
-        self.assertEqual([m.split()[0] for m in found], ['fine'])
+        found = bar.misses(dict(ROW, detail=19.6, stable=0.17), bar.limits([ROW, OTHER]))
+        self.assertEqual([m.split()[0] for m in found], ['stable'])
 
     def test_a_passing_reject_tightens_one_limit_and_keeps_the_approved(self):
         limit = bar.limits([ROW, OTHER])
