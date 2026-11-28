@@ -2,6 +2,7 @@
 
     python approved_bar.py calibrate            # measure approved.json's movies, write the limits
     python approved_bar.py judge MOVIE [...]    # exit 1 when any movie misses a limit
+    python approved_bar.py status               # what the recorded limits rest on, without measuring
 
 Every number is measured on the movie file alone, so an approved master, a rejected draft
 and a new factory movie are judged the same way. Each limit is derived from the approved
@@ -106,18 +107,24 @@ def look(images):
     return dict(palettes=[realism.palette(i) for i in chosen], tensor=realism.embed(chosen))
 
 
-def measure(movie):
-    images, fps, count = frames(movie)
-    if len(images) < 6:
-        raise ValueError(f'{movie}: too few frames')
-    h, w = images[0].shape[:2]
-    lab = [cv2.cvtColor(cv2.resize(i, (135, 240), interpolation=cv2.INTER_AREA).astype('float32') / 255, cv2.COLOR_BGR2Lab) for i in images]
+def movement(images):
+    """Median step between consecutive samples, and the longest motionless run in seconds."""
     grey = [cv2.cvtColor(cv2.resize(i, (270, 480), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY).astype('float32') for i in images]
     steps = [float(np.abs(a - b).mean()) for a, b in zip(grey, grey[1:])]
     run = longest = 0
     for s in steps:
         run = run + 1 if s < RULE['still_step'] else 0
         longest = max(longest, run)
+    return round(float(np.median(steps)), 3), round(longest / RULE['sample_fps'], 2)
+
+
+def measure(movie):
+    images, fps, count = frames(movie)
+    if len(images) < 6:
+        raise ValueError(f'{movie}: too few frames')
+    h, w = images[0].shape[:2]
+    lab = [cv2.cvtColor(cv2.resize(i, (135, 240), interpolation=cv2.INTER_AREA).astype('float32') / 255, cv2.COLOR_BGR2Lab) for i in images]
+    motion, longest_still = movement(images)
     # Detail is read at 1080 wide whatever the file size, so an enlarged draft cannot hide.
     detail = [float(cv2.Laplacian(cv2.cvtColor(cv2.resize(i, (1080, 1920), interpolation=cv2.INTER_CUBIC), cv2.COLOR_BGR2GRAY), cv2.CV_32F).std())
               for i in images[::3]]
@@ -126,7 +133,7 @@ def measure(movie):
                light=round(float(np.mean([x[..., 0].mean() for x in lab])), 2),
                contrast=round(float(np.mean([x[..., 0].std() for x in lab])), 2),
                chroma=round(float(np.mean([np.hypot(x[..., 1], x[..., 2]).mean() for x in lab])), 2),
-               motion=round(float(np.median(steps)), 3), longest_still=round(longest / RULE['sample_fps'], 2))
+               motion=motion, longest_still=longest_still)
     audio = sound(movie)
     out.update(audio or dict(lufs=None, true_peak=None, silent=None))
     return out, look(images)
@@ -222,13 +229,17 @@ def base_limits(rows):
     return out
 
 
+def outside(value, bound):
+    return ('min' in bound and value < bound['min']) or ('max' in bound and value > bound['max'])
+
+
 def misses(row, limit):
     found = []
     for name, (_, meaning) in CHECKS.items():
         value, bound = row.get(name), limit[name]
         if value is None:
             found.append(f'{name}: not measured')
-        elif ('min' in bound and value < bound['min']) or ('max' in bound and value > bound['max']):
+        elif outside(value, bound):
             found.append(f'{name} {value} outside {bound}: {meaning}')
     return found
 
@@ -333,16 +344,35 @@ def sync():
         SOURCES.write_text(json.dumps(src, ensure_ascii=False, indent=1) + '\n')
     record = json.loads(LIMITS.read_text()) if LIMITS.is_file() else {}
     if record.get('sources_sha256') == hashlib.sha256(SOURCES.read_bytes()).hexdigest():
-        return f"Approved bar: unchanged, {len(record['approved'])} references."
-    record = calibrate()
+        return status('unchanged')
+    try:
+        calibrate()
+    except (OSError, ValueError, KeyError) as problem:
+        return status(f'recalibration failed ({problem})')
+    return status(f'recalibrated, {len(added)} newly published')
+
+
+def status(event='recorded'):
+    """One line saying what the recorded limits rest on today. Reads the two JSON files and the movie paths only."""
+    import hashlib
+    if not LIMITS.is_file():
+        return f'Approved bar: {event}, not calibrated.'
+    record, src = json.loads(LIMITS.read_text()), json.loads(SOURCES.read_text())
     held = [f for f, m in record['held_out'].items() if m]
-    return (f"Approved bar: recalibrated on {len(record['approved'])} references ({len(added)} newly published), "
-            f"{record['rejected_caught']} of {record['rejected_total']} rejected drafts miss it, {len(held)} references fail held out.")
+    line = (f"Approved bar: {event}, {len(record['approved'])} references, {record['rejected_caught']} of {record['rejected_total']} "
+            f"rejected drafts miss it, {len(held)} references fail held out.")
+    if record.get('sources_sha256') != hashlib.sha256(SOURCES.read_bytes()).hexdigest():
+        line += ' The verdicts changed after these limits were set.'
+    listed = [r['file'] for group in ('approved', 'rejected') for r in src[group]]
+    gone = [f for f in listed if not (Path(src['root']) / f).is_file()]
+    if gone:
+        line += f' {len(gone)} of {len(listed)} listed movies are missing, so the limits cannot be measured again.'
+    return line
 
 
 if __name__ == '__main__':
-    if sys.argv[1] == 'sync':
-        print(sync())
+    if sys.argv[1] in ('sync', 'status'):
+        print(sync() if sys.argv[1] == 'sync' else status())
         sys.exit(0)
     if sys.argv[1] in ('approve', 'reject'):
         verdict(sys.argv[1], sys.argv[2], ' '.join(sys.argv[3:]))

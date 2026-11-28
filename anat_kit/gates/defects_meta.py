@@ -82,6 +82,14 @@ def flash_fixture(d):
 FIX['visibility_pop'] = flash_fixture
 FIX['cord_clipped'] = lambda d: shot_checks.cord_clipped(J(d+'/human_dump.json'))
 
+def bar_miss(d):
+    """A finished movie's recorded measurement against today's approved limits. The movie stays local;
+    test_approved_bar.py measures it again whenever the file is on the machine."""
+    import approved_bar
+    data = J(d + '/measurement.json')
+    return not approved_bar.outside(data['value'], J(approved_bar.LIMITS)['limits'][data['check']])
+FIX['approved_bar'] = bar_miss
+
 from pathlib import Path
 sys.path.insert(0, K + '/layout')
 from note_layers import stable_notes

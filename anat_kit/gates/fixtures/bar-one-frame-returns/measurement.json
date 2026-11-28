@@ -1,0 +1,16 @@
+{
+ "movie": ".astra-work/operative/simple_extraction/terminal.mp4",
+ "sha256": "49c873f4bbc31b4914cbf8b1691506ba6cb598e7268ee0ba2b0db20783a63552",
+ "check": "pops",
+ "value": 8,
+ "frames": [
+  357,
+  369,
+  381,
+  393,
+  405,
+  417,
+  429,
+  441
+ ]
+}
