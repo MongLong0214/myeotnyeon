@@ -1,4 +1,4 @@
-"""Shape the same coronal dentin surface on the delivered superior root and its specimen."""
+"""Carry one coronal fracture from the second cut through retrieval and the tray."""
 import json
 import runpy
 import sys
@@ -71,6 +71,7 @@ def main(spec):
     name='Retrieved superior root segment' if spec['catalog_shot']=='specimen' else 'Superior root segment'
     piece=bpy.data.objects[name]
     cutter=None
+    removed=[]
     def dress(scene,*unused):
         nonlocal cutter
         dentin=next((m for m in piece.data.materials if m and m.name.startswith('Dentin • fresh fracture |')),None)
@@ -82,6 +83,18 @@ def main(spec):
             raise ValueError('Missing native coronal cut on the superior root')
         bpy.app.handlers.frame_change_post.remove(dress)
         cutter=fracture_cutter(piece,dentin)
+        for strand in piece.children:
+            if strand.type!='CURVE' or not strand.name.startswith('Periodontal tuft '):
+                continue
+            origin=strand.data.splines[0].bezier_points[0].co
+            x,y,z=(piece.matrix_world.inverted() @ strand.matrix_world @ origin)*1000
+            if y>=fracture_depth(x,z):
+                continue
+            # The cementum that supported this strand went with the cut.
+            # Its animated visibility still belongs to the original delivery.
+            for ray in ('camera','shadow','glossy','transmission','diffuse','volume_scatter'):
+                setattr(strand,'visible_'+ray,False)
+            removed.append(strand.name)
     bpy.app.handlers.frame_change_post.append(dress)
     runpy.run_path(str(Path(__file__).with_name(spec['superior_base'])),run_name='__main__')
     if cutter is None:
@@ -100,7 +113,7 @@ def main(spec):
         path=Path(spec['out'])/'geometry.json'
 
         result=json.loads(path.read_text())
-        result['superior_fracture']=dict(root=name,coronal_dentin_faces=len(faces),
+        result['superior_fracture']=dict(root=name,resected_ligament_insertions=sorted(removed),coronal_dentin_faces=len(faces),
                                          vertices_on_curved_face=int(np.count_nonzero(on_face)),
                                          evaluated_vertices=len(evaluated.data.vertices))
         path.write_text(json.dumps(result,ensure_ascii=False))

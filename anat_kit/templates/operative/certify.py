@@ -347,7 +347,7 @@ class ArchiveShots:
             identity.extend(('osseous-coolant',digest(script)))
         cut_face=self.clinical_finish and shot in ('reflect','drill','suction')
         if cut_face and shot=='drill':
-            identity.append(digest(HERE/'aspirated_margin.py'))
+            identity.extend((digest(HERE/'aspirated_margin.py'),digest(HERE/'field_surfaces.py'),digest(HERE/'marginal_blood.py')))
         if cut_face:
             identity.extend((digest(HERE/'cortical_cut.py'),LIB['clinical_cbct']['sha256'],
                              digest(HERE/'evidence/mandibular_section_fit.json')))
@@ -360,9 +360,9 @@ class ArchiveShots:
         if self.clinical_finish and shot in ('deliver_first_root','deliver_root'):
             identity.extend((digest(HERE/'release_wall.py'),digest(HERE/'vestibular_attachment.py'),digest(HERE/'buccal_cuff.py'),
                              digest(HERE/'evidence/released_buccal_edge.json'),digest(HERE/'evidence/folded_mucosa_fit.json')))
-        if self.clinical_finish and shot in ('deliver_first_root','specimen'):
+        if self.clinical_finish and shot in ('divide_roots','deliver_first_root','specimen'):
             identity.append(digest(HERE/'superior_fracture.py'))
-        if self.clinical_finish and shot in ('deliver_root','specimen'):
+        if self.clinical_finish and shot in ('divide_roots','deliver_first_root','deliver_root','specimen'):
             identity.append(digest(HERE/'fracture_margin.py'))
         if cut_face and shot in ('drill','suction'):
             identity.extend((digest(HERE/'osseous_stroke.py'),digest(HERE/'evidence/osseous_bur_stroke.json'),
@@ -516,13 +516,13 @@ class ArchiveShots:
                 if self.clinical_finish and shot=='divide_roots':
                     spec['groove_entry']=True
                     script=HERE/'groove_entry.py'
-                if self.clinical_finish and shot in ('deliver_root','specimen'):
+                if self.clinical_finish and shot in ('divide_roots','deliver_first_root','deliver_root','specimen'):
                     spec['fracture_base']=script.name
                     script=HERE/('release_wall.py' if shot=='deliver_root' else 'fracture_margin.py')
                 if self.clinical_finish and shot=='deliver_first_root':
                     spec['release_base']=script.name
                     script=HERE/'release_wall.py'
-                if self.clinical_finish and shot in ('deliver_first_root','specimen'):
+                if self.clinical_finish and shot in ('divide_roots','deliver_first_root','specimen'):
                     spec['superior_base']=script.name
                     script=HERE/'superior_fracture.py'
                 if cut_face:

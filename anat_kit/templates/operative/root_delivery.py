@@ -110,7 +110,34 @@ def set_clock(scene, frame):
     scene.frame_set(math.floor(frame),subframe=frame%1)
 
 
-def frame_socket(scene, camera, moving, clocks, last, match_entry=False):
+def sightline(orientation, eye, target):
+    forward = orientation @ Vector((0,0,-1))
+    return forward.rotation_difference((target-eye).normalized()) @ orientation
+
+
+def carry_camera(scene, camera, pivot, previous, poses):
+    """Carry the outgoing macro camera's position, angular velocity and lens into the next release."""
+    root = bpy.data.objects['Superior root segment']
+    tail = []
+    for frame in previous:
+        set_clock(scene,frame)
+        matrix = camera.matrix_world.copy()
+        aim = pivot.lerp(root.matrix_world.translation,.04)
+        tail.append((matrix.translation,sightline(matrix.to_quaternion(),matrix.translation,aim),camera.data.lens))
+    (p0,q0,l0),(p1,q1,l1) = tail
+    delta = q1 @ q0.inverted()
+    delta.make_compatible(Quaternion())
+    for i,(frame,eye,rotation,lens) in enumerate(poses[:14]):
+        elapsed = (frame-previous[-1])/(previous[-1]-previous[0])
+        lead = 3*(-math.expm1(-elapsed/3))
+        u = (i+1)/15
+        blend = u*u*(3-2*u)
+        rotation_from = Quaternion(delta.axis,lead*delta.angle) @ q1
+        poses[i] = (frame,(p1+(p1-p0)*lead).lerp(eye,blend),
+                    rotation_from.slerp(rotation,blend),(l1+lead*(l1-l0))*(1-blend)+lens*blend)
+
+
+def frame_socket(scene, camera, moving, clocks, last, match_entry=False, previous=()):
     pivot = Vector((.0305,-.0351,1.531))
     poses = []
     levels=[]
@@ -139,9 +166,10 @@ def frame_socket(scene, camera, moving, clocks, last, match_entry=False):
             levels.append((frame,rise))
         aim = pivot.lerp(moving.matrix_world.translation,.04)
         base = turn @ original
-        forward = base @ Vector((0,0,-1))
-        rotation = forward.rotation_difference((aim-eye).normalized()) @ base
+        rotation = sightline(base,eye,aim)
         poses.append((frame,eye,rotation,camera.data.lens))
+    if previous:
+        carry_camera(scene,camera,pivot,previous,poses)
     camera.animation_data_clear()
     camera.data.animation_data_clear()
     camera.data.dof.use_dof = False
@@ -186,7 +214,9 @@ def main():
     first = spec['catalog_shot']!='deliver_root'
     root = objects['Superior root segment' if first else 'Inferior root segment']
     camera = objects[spec['camera']]
-    levels=frame_socket(scene,camera,root,clocks,last=not first,match_entry=spec.get('clinical_finish',False))
+    matched=spec.get('clinical_finish',False)
+    previous=[r['source_frame'] for r in source[spec['start']-3:spec['start']-1]] if matched and not first else ()
+    levels=frame_socket(scene,camera,root,clocks,last=not first,match_entry=matched,previous=previous)
     if spec.get('clinical_finish'):
         sys.path.insert(0,str(Path(__file__).resolve().parent))
         from delivery_handoff import exclude_detached_fluids, present_first_root, present_second_root, returning_elevator

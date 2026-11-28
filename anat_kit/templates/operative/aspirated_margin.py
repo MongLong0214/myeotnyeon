@@ -204,6 +204,9 @@ def verify_film(spec,evidence):
 if __name__=='__main__':
     spec=json.loads(Path(sys.argv[sys.argv.index('--')+1]).read_text())
     fold=dress_reflection(bpy.data.objects['Attached buccal flap • deforming wound lip'])
+    sys.path.insert(0,str(Path(__file__).resolve().parent))
+    from field_surfaces import coat_margins
+    coat_margins()
     evidence=drill_film(spec)
     runpy.run_path(str(Path(__file__).with_name(spec['fluid_base'])),run_name='__main__')
     if spec['mode']=='audit':
