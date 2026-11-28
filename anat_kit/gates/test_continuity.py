@@ -28,7 +28,8 @@ class Pacing(unittest.TestCase):
         steps[59], changed[59] = 14.0, 0.3      # an instrument crossing a third of the frame
         measured = dict(steps=steps, changed=changed)
         self.assertEqual(continuity.cuts(measured), [30])
-        self.assertEqual(continuity.pacing(measured, 30.0), dict(cut_rate=20.0, shortest_shot=1.0, median_shot=1.5))
+        measured['replaced'] = [30, 61, 70]
+        self.assertEqual(continuity.pacing(measured, 30.0), dict(cut_rate=20.0, shortest_shot=1.0, median_shot=1.5, replace_rate=60.0))
 
 
 class DeclaredCuts(unittest.TestCase):

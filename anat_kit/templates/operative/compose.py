@@ -253,8 +253,8 @@ def preflight(folder,tag,segments,shots,settings):
 def chunk_key(start,end,caption,stage,settings):
     # Audio fixes must preserve finished picture ranges.
     paint=inspect.getsource(compose_frame)+inspect.getsource(compare_surface)+inspect.getsource(comparison_frames)
-    if settings.get('camera_crop'):
-        paint+=inspect.getsource(paint_frame)
+    if settings.get('camera_crop') or settings.get('dissolve'):
+        paint+=inspect.getsource(paint_frame)+inspect.getsource(assemble)
     values=[start,end,caption,stage,settings,paint,digest(KIT/'layout/operative_captions.py')]
     return hashlib.sha256(json.dumps(values,sort_keys=True).encode()).hexdigest()
 
@@ -308,10 +308,33 @@ def assemble(folder,tag,plan,shots,settings,audio):
         return movie
     chunks=[]
     receipt=[]
+    picture=settings.get('_picture',{})
+    half=picture.get('dissolve',0)//2
+    joined={tuple(pair) for pair in picture.get('continuous',[])}
+    entries=[]
     for (shot,start,end,caption,stage,count,path,rows),span in zip(plan,caption_spans(plan),strict=True):
         style=settings.get(shot,{})|span
-        comparison=comparison_frames(shots,shot,count,range(start,end),settings)
+        entries.append(dict(shot=shot,start=start,end=end,caption=caption,stage=stage,count=count,path=path,rows=rows,style=style,
+                            comparison=comparison_frames(shots,shot,count,range(start,end),settings)))
+    def changes_view(a,b):
+        # Consecutive ranges of one shot and pairs the case names share a camera and a clock.
+        return not ((a['shot']==b['shot'] and a['end']==b['start']) or (a['shot'],b['shot']) in joined)
+    def paint(e,f):
+        return paint_frame(e['path'],f,e['count'],e['caption'],e['stage'],e['rows'][f]['leader'],e['style'],e['comparison'].get(f))
+    for i,e in enumerate(entries):
+        shot,start,end,caption,stage,count,path,style=(e[k] for k in ('shot','start','end','caption','stage','count','path','style'))
+        before=entries[i-1] if half and i and changes_view(entries[i-1],e) else None
+        after=entries[i+1] if half and i+1<len(entries) and changes_view(e,entries[i+1]) else None
+        if before or after:
+            # A change of view is a dissolve across the boundary: each side keeps moving on its own
+            # frames while the other side's nearest frame fades through it.
+            style=style|{'dissolve':[half,[str(before['path']),before['end']-1,before['caption']] if before else None,
+                                     [str(after['path']),after['start'],after['caption']] if after else None]}
         _,rendered=shots.load(shot,count,'render',range(start,end))
+        for other in (before,after):
+            if other:
+                edge=other['end']-1 if other is before else other['start']
+                shots.load(other['shot'],other['count'],'render',range(edge,edge+1))
         key=chunk_key(start,end,caption,stage,style)
         chunk=path/(key+'.mp4')
         with chunk.with_suffix('.lock').open('a') as lock:
@@ -324,7 +347,11 @@ def assemble(folder,tag,plan,shots,settings,audio):
                      '-pix_fmt','yuv420p','-threads','3',temp]
                 with subprocess.Popen(cmd,stdin=subprocess.PIPE) as enc:
                     for f in range(start,end):
-                        im=paint_frame(path,f,count,caption,stage,rows[f]['leader'],style,comparison.get(f))
+                        im=paint(e,f)
+                        if before and f-start<half and end-start>=2*half:
+                            im=Image.blend(paint(before,before['end']-1),im,.5+.5*(f-start+.5)/half)
+                        if after and end-f<=half and end-start>=2*half:
+                            im=Image.blend(paint(after,after['start']),im,.5+.5*(end-f-.5)/half)
                         enc.stdin.write(im.tobytes())
                     enc.stdin.close()
                     if enc.wait():

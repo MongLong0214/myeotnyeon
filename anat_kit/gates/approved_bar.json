@@ -1,5 +1,5 @@
 {
- "sources_sha256": "fabee8c6e2c016d7706e43f28284b1b85fb303e8837b4393a913285cdbac9f40",
+ "sources_sha256": "c188c4d506e2d06a353885f6d5e353a3395f4cb5eb7f39018873fde36c96e3ea",
  "rule": {
   "sample_fps": 2,
   "range_slack": 0.25,
@@ -19,6 +19,7 @@
    "cut_rate": 16.25,
    "shortest_shot": 0.75,
    "median_shot": 2.55,
+   "replace_rate": 40.63,
    "detail": 15.043,
    "stable": 0.955,
    "light": 43.78,
@@ -41,6 +42,7 @@
    "cut_rate": 13.55,
    "shortest_shot": 1.5,
    "median_shot": 4.0,
+   "replace_rate": 23.23,
    "detail": 18.02,
    "stable": 0.96,
    "light": 55.2,
@@ -63,6 +65,7 @@
    "cut_rate": 0.0,
    "shortest_shot": 30.0,
    "median_shot": 30.0,
+   "replace_rate": 34.0,
    "detail": 23.79,
    "stable": 0.691,
    "light": 45.28,
@@ -85,6 +88,7 @@
    "cut_rate": 0.0,
    "shortest_shot": 30.0,
    "median_shot": 30.0,
+   "replace_rate": 22.0,
    "detail": 26.644,
    "stable": 0.677,
    "light": 46.06,
@@ -99,6 +103,10 @@
    "lpips": 0.5997
   }
  },
+ "pacing_reference": [
+  "anat_trach/trach_master_v1.mp4",
+  "anat_ingrown/ingrown_master_v1.mp4"
+ ],
  "limits": {
   "width": {
    "min": 1080
@@ -118,14 +126,10 @@
    "max": 2
   },
   "cut_rate": {
-   "max": 20.3125
+   "max": 0.0
   },
-  "shortest_shot": {
-   "min": 0.75
-  },
-  "median_shot": {
-   "min": 1.39,
-   "held_out_margin": 0.65
+  "replace_rate": {
+   "max": 42.5
   },
   "detail": {
    "min": 12.0344
@@ -177,16 +181,19 @@
   "anat_wisdom/final_surgery_v3.mp4": [
    "fps 20.0 outside {'min': 30.0}: lower frame rate than the published masters",
    "duration 44.3 outside {'min': 29.225, 'max': 32.025, 'held_out_margin': 0.25}: length outside the published range",
-   "shortest_shot 0.75 outside {'min': 1.5}: a shot shorter than the shortest shot of any approved master",
+   "cut_rate 16.25 outside {'max': 0.0}: more hard cuts per minute than the approved masters the pacing rests on",
    "chroma 30.21 outside {'min': 10.645, 'max': 26.44, 'held_out_margin': 3.67}: colourfulness outside the published range",
    "delta_e 10.595 outside {'max': 9.8325}: palette further from the published frames than they are from each other"
   ],
   "anat_rootcanal/rootcanal_final.mp4": [
+   "cut_rate 13.55 outside {'max': 0.0}: more hard cuts per minute than the approved masters the pacing rests on",
    "light 55.2 outside {'min': 42.28, 'max': 47.2115, 'held_out_margin': 0.3485}: exposure outside the published range",
    "chroma 16.07 outside {'min': 17.06, 'max': 39.11, 'held_out_margin': 6.45}: colourfulness outside the published range",
    "motion 13.838 outside {'min': 14.5696}: less movement than the published masters"
   ],
-  "anat_trach/trach_master_v1.mp4": [],
+  "anat_trach/trach_master_v1.mp4": [
+   "replace_rate 34.0 outside {'max': 27.5}: the picture is replaced more often (by cuts, dissolves or moves) than in the approved masters"
+  ],
   "anat_ingrown/ingrown_master_v1.mp4": []
  },
  "rejected": {
@@ -436,6 +443,7 @@
     "cut_rate": 10.26,
     "shortest_shot": 2.1,
     "median_shot": 5.08,
+    "replace_rate": 37.61,
     "detail": 13.606,
     "stable": 0.932,
     "light": 43.84,
@@ -450,7 +458,8 @@
     "lpips": 0.2101
    },
    "misses": [
-    "pops 3 outside {'max': 2}: one-frame pops or returns"
+    "pops 3 outside {'max': 2}: one-frame pops or returns",
+    "cut_rate 10.26 outside {'max': 0.0}: more hard cuts per minute than the approved masters the pacing rests on"
    ]
   },
   "anat_trach/trach_draft1.mp4": {
@@ -463,6 +472,7 @@
     "cut_rate": 14.29,
     "shortest_shot": 0.6,
     "median_shot": 1.05,
+    "replace_rate": 40.0,
     "detail": 7.837,
     "stable": 0.909,
     "light": 44.83,
@@ -480,8 +490,7 @@
     "width 540 outside {'min': 1080}: smaller picture than the published masters",
     "height 960 outside {'min': 1920}: smaller picture than the published masters",
     "duration 21.0 outside {'min': 26.425, 'max': 60.4, 'held_out_margin': 12.525}: length outside the published range",
-    "shortest_shot 0.6 outside {'min': 0.75}: a shot shorter than the shortest shot of any approved master",
-    "median_shot 1.05 outside {'min': 1.39, 'held_out_margin': 0.65}: shots shorter on the whole than the approved masters",
+    "cut_rate 14.29 outside {'max': 0.0}: more hard cuts per minute than the approved masters the pacing rests on",
     "detail 7.837 outside {'min': 12.0344}: softer than the published masters (upscaled or under-sampled render)",
     "contrast 16.81 outside {'min': 16.82, 'max': 20.3455, 'held_out_margin': 0.1655}: contrast outside the published range"
    ]
@@ -496,6 +505,7 @@
     "cut_rate": 20.0,
     "shortest_shot": 0.6,
     "median_shot": 1.8,
+    "replace_rate": 42.86,
     "detail": 7.798,
     "stable": 0.935,
     "light": 39.94,
@@ -513,7 +523,8 @@
     "width 540 outside {'min': 1080}: smaller picture than the published masters",
     "height 960 outside {'min': 1920}: smaller picture than the published masters",
     "duration 21.0 outside {'min': 26.425, 'max': 60.4, 'held_out_margin': 12.525}: length outside the published range",
-    "shortest_shot 0.6 outside {'min': 0.75}: a shot shorter than the shortest shot of any approved master",
+    "cut_rate 20.0 outside {'max': 0.0}: more hard cuts per minute than the approved masters the pacing rests on",
+    "replace_rate 42.86 outside {'max': 42.5}: the picture is replaced more often (by cuts, dissolves or moves) than in the approved masters",
     "detail 7.798 outside {'min': 12.0344}: softer than the published masters (upscaled or under-sampled render)",
     "light 39.94 outside {'min': 40.925, 'max': 66.0435, 'held_out_margin': 7.9885}: exposure outside the published range"
    ]
@@ -528,6 +539,7 @@
     "cut_rate": 0.0,
     "shortest_shot": 21.0,
     "median_shot": 21.0,
+    "replace_rate": 40.0,
     "detail": 9.33,
     "stable": 0.384,
     "light": 46.27,
@@ -559,6 +571,7 @@
     "cut_rate": 0.0,
     "shortest_shot": 21.0,
     "median_shot": 21.0,
+    "replace_rate": 40.0,
     "detail": 9.151,
     "stable": 0.386,
     "light": 46.38,
@@ -590,6 +603,7 @@
     "cut_rate": 2.0,
     "shortest_shot": 6.27,
     "median_shot": 15.0,
+    "replace_rate": 12.0,
     "detail": 10.338,
     "stable": 0.589,
     "light": 53.14,
@@ -607,6 +621,7 @@
     "width 540 outside {'min': 1080}: smaller picture than the published masters",
     "height 960 outside {'min': 1920}: smaller picture than the published masters",
     "pops 38 outside {'max': 2}: one-frame pops or returns",
+    "cut_rate 2.0 outside {'max': 0.0}: more hard cuts per minute than the approved masters the pacing rests on",
     "detail 10.338 outside {'min': 12.0344}: softer than the published masters (upscaled or under-sampled render)",
     "contrast 14.05 outside {'min': 16.82, 'max': 20.3455, 'held_out_margin': 0.1655}: contrast outside the published range"
    ]
@@ -621,6 +636,7 @@
     "cut_rate": 0.0,
     "shortest_shot": 30.0,
     "median_shot": 30.0,
+    "replace_rate": 22.0,
     "detail": 10.383,
     "stable": 0.522,
     "light": 47.95,
@@ -651,6 +667,7 @@
     "cut_rate": 0.0,
     "shortest_shot": 30.0,
     "median_shot": 30.0,
+    "replace_rate": 22.0,
     "detail": 10.369,
     "stable": 0.515,
     "light": 45.88,
@@ -681,6 +698,7 @@
     "cut_rate": 28.1,
     "shortest_shot": 0.63,
     "median_shot": 1.47,
+    "replace_rate": 52.68,
     "detail": 14.72,
     "stable": 0.665,
     "light": 45.5,
@@ -695,8 +713,8 @@
     "lpips": 0.4503
    },
    "misses": [
-    "cut_rate 28.1 outside {'max': 20.3125}: more cuts per minute than any approved master",
-    "shortest_shot 0.63 outside {'min': 0.75}: a shot shorter than the shortest shot of any approved master"
+    "cut_rate 28.1 outside {'max': 0.0}: more hard cuts per minute than the approved masters the pacing rests on",
+    "replace_rate 52.68 outside {'max': 42.5}: the picture is replaced more often (by cuts, dissolves or moves) than in the approved masters"
    ]
   }
  },

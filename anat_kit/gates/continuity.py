@@ -10,7 +10,7 @@ import sys
 import cv2
 import numpy as np
 
-RULE = dict(width=270, excursion=14.0, min_fraction=0.01, isolation=4.0, floor=600.0, cut=10.0, edge_ratio=8.0, edge_step=6.0)
+RULE = dict(replaced=0.5, settle=0.5, width=270, excursion=14.0, min_fraction=0.01, isolation=4.0, floor=600.0, cut=10.0, edge_ratio=8.0, edge_step=6.0)
 
 
 def reversal(previous, current, following):
@@ -34,6 +34,8 @@ def measure(movie):
     """Per-frame reversal and step measurements; `judge` decides on these alone."""
     cap = cv2.VideoCapture(str(movie))
     frames, rows, steps, changed, scale, size = [], [], [], [], 1.0, 0
+    anchor, replaced, index, wait = None, [], 0, 0
+    settle = max(1, round(RULE['settle'] * (cap.get(cv2.CAP_PROP_FPS) or 30)))
     try:
         while True:
             ok, data = cap.read()
@@ -43,6 +45,16 @@ def measure(movie):
             scale = w / RULE['width']
             small = cv2.resize(data, (RULE['width'], round(h / scale)), interpolation=cv2.INTER_AREA)
             frames.append(cv2.GaussianBlur(cv2.cvtColor(small, cv2.COLOR_BGR2GRAY), (3, 3), .8).astype('float32'))
+            # The picture is replaced when half of it no longer matches the frame it is compared with,
+            # however that came about: a cut, a dissolve or a move. The next comparison frame is
+            # taken half a second later, so one transition is counted once.
+            if anchor is None or wait == 1:
+                anchor = frames[-1]
+            elif wait == 0 and float((np.abs(frames[-1] - anchor) > RULE['excursion']).mean()) >= RULE['replaced']:
+                replaced.append(index)
+                wait = settle + 1
+            wait = max(0, wait - 1)
+            index += 1
             frames = frames[-3:]
             size = frames[-1].size
             if len(frames) > 1:
@@ -56,7 +68,7 @@ def measure(movie):
         cap.release()
     if not rows:
         raise ValueError('too few readable frames for a continuity check')
-    return dict(pixels=size, rows=rows, steps=steps, changed=changed)
+    return dict(pixels=size, rows=rows, steps=steps, changed=changed, replaced=replaced)
 
 
 def judge(measured):
@@ -94,12 +106,13 @@ def cuts(measured):
 
 
 def pacing(measured, fps):
-    """Cuts per minute, and the shortest and the median shot in seconds."""
+    """Cuts per minute, the shortest and the median shot in seconds, and picture replacements per minute."""
     count = len(measured['steps']) + 1
     edges = [0, *cuts(measured), count]
     shots = sorted((b - a) / fps for a, b in zip(edges, edges[1:]))
     middle = (shots[(len(shots) - 1) // 2] + shots[len(shots) // 2]) / 2
-    return dict(cut_rate=round((len(edges) - 2) * 60 * fps / count, 2), shortest_shot=round(shots[0], 2), median_shot=round(middle, 2))
+    return dict(cut_rate=round((len(edges) - 2) * 60 * fps / count, 2), shortest_shot=round(shots[0], 2), median_shot=round(middle, 2),
+                replace_rate=round(len(measured['replaced']) * 60 * fps / count, 2))
 
 
 # A change that arrives between two frames and stays: something appears, vanishes or changes

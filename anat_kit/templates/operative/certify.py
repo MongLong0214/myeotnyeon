@@ -592,7 +592,7 @@ def specimen_thumbnail(folder):
         image.replace(target)
 
 
-def build(root,edition,cortical_window=False,finish_surfaces=False,section_detail=False,stills_only=False,ct_jaw=False,socket_wash=False,tracked_closure=False,wound_surfaces=False,trim_stitch=False,blend_cortex=False,swept_section=False,delivery=False,secured_knot=False,wet_detail=False,intact_mucosa=False,matched_surfaces=False,visible_pull=False,fixed_cortex=False,clinical_detail=False,swaged_needle=False,clinical_surfaces=False,posterior_field=False,clinical_finish=False,omit=()):
+def build(root,edition,cortical_window=False,finish_surfaces=False,section_detail=False,stills_only=False,ct_jaw=False,socket_wash=False,tracked_closure=False,wound_surfaces=False,trim_stitch=False,blend_cortex=False,swept_section=False,delivery=False,secured_knot=False,wet_detail=False,intact_mucosa=False,matched_surfaces=False,visible_pull=False,fixed_cortex=False,clinical_detail=False,swaged_needle=False,clinical_surfaces=False,posterior_field=False,clinical_finish=False,omit=(),picture=None):
     folder=root/edition
     gates=folder/'gates'
     gates.mkdir(parents=True,exist_ok=True)
@@ -782,6 +782,8 @@ def build(root,edition,cortical_window=False,finish_surfaces=False,section_detai
         for shot,start,end,caption,stage,count,_,rows in plan:
             plates,_=shots.load(shot,count,'render',[])
             render_plan.append((shot,start,end,caption,stage,count,plates,rows))
+    if picture:
+        settings['_picture']=picture
     movie=assemble(folder,'surgery',render_plan,shots,settings,audio)
     specimen_thumbnail(folder)
     coverage=sum(s[2]-s[1] for s in segments)
