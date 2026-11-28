@@ -20,6 +20,17 @@ WHITE='#FFF9ED'
 AMBER='#FFCA6B'
 INK='#21191A'
 
+# Text the owner has ruled out of the picture. The renderer refuses it, so no master can be composited with it.
+BANNED=('시간 압축',)   # owner, 28 Nov 2026: no time-compression line or badge on screen
+
+def refuse_banned(*texts):
+    """Raise when any caption text contains a banned phrase, however it is spaced."""
+    for text in texts:
+        squeezed=''.join(str(text).split())
+        for phrase in BANNED:
+            if ''.join(phrase.split()) in squeezed:
+                raise ValueError(f'Caption text is not allowed on screen: {phrase!r} in {text!r}')
+
 class OperativeCaptions:
     def __init__(self,bold_font,display_font=None):
         self.bold=str(Path(bold_font))
@@ -31,6 +42,7 @@ class OperativeCaptions:
 
     @lru_cache(maxsize=96)
     def title(self,lines,keyword):
+        refuse_banned(*lines)
         if not 1<=len(lines)<=2 or not keyword or not any(keyword in line for line in lines):
             raise ValueError('Supply one or two caption lines containing the highlighted word')
         # Work in actual ink bounds. Korean glyphs from different typefaces
@@ -64,6 +76,7 @@ class OperativeCaptions:
 
     @lru_cache(maxsize=32)
     def stage(self,number,total,name):
+        refuse_banned(name)
         number_text=f'{number:02d}'
         small=self.font(18);num=self.font(21)
         progress=f'/ {total:02d}'
@@ -96,6 +109,7 @@ class OperativeCaptions:
         return img
 
     def callout(self,img,spec):
+        refuse_banned(spec['label'])
         x,y=spec['x'],spec['y']
         label=spec['label'];side=spec['side']
         # Position the plate in the outside lane. The inner line terminates at
