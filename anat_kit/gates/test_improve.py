@@ -164,6 +164,45 @@ class ImprovementTest(unittest.TestCase):
         improve_calibration.update()
         self.assertIsNone(log.read(target)[0]["opus"])
 
+    def test_an_audit_by_another_reviewer_is_named_and_does_not_stop_the_rest(self):
+        import hashlib
+        import subprocess
+
+        paths = []
+        for name, reviewer in (("cut_a", "astra"), ("cut_b", "fable")):
+            gates = self.root / name / "gates"
+            gates.mkdir(parents=True)
+            movie = self.root / name / "terminal.mp4"
+            subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "lavfi", "-i",
+                            f"color={'red' if reviewer == 'astra' else 'blue'}:s=32x64:d=0.5", movie], check=True)
+            md5 = hashlib.md5(movie.read_bytes()).hexdigest()
+            (gates / f"terminal_review_{reviewer}.json").write_text(
+                json.dumps(dict(_md5=md5, final=7, scores=dict(anatomy=7, motion=7, hook=7))))
+            receipt = gates / f"measurement_{reviewer}.json"
+            receipt.write_text(json.dumps(dict(status="measured", movie_sha256=log.digest(movie), score=7, tag="terminal")))
+            paths.append(receipt)
+        log.append([log.finding(p.parent.parent.name, "operative_measurement", "sha", "info", "episode", str(p),
+                                folder=str(p.parent.parent), kind="observation") for p in paths])
+        target = self.root / "finals.json"
+        self.enterContext(patch.object(improve_calibration, "DYNAMIC", target))
+        self.enterContext(patch.object(improve_calibration, "ARCHIVE", self.root))
+        finals, _, _, _, skipped = improve_calibration.update()
+        self.assertEqual(finals, 1)
+        self.assertEqual(skipped, ["cut_a: reviewed by astra; only Fable audits are anchored"])
+        self.assertEqual(log.read(target)[0]["scope"], "Operative terminal measurement")
+        line = improve.calibration_line(improve_calibration.update)
+        self.assertTrue(line.startswith("1 final audits in the historical anchors."))
+        self.assertTrue(line.endswith("1 audits are not anchored (1: reviewed by astra; only Fable audits are anchored)."))
+
+    def test_the_log_counts_each_kind_of_enforcement(self):
+        row = lambda kind, **more: dict(enforcement=dict(type=kind), **more)
+        classes = dict(a=row("gate"), b=row("review"), c=row("alias"), d=row("unenforced"),
+                       e=row("unenforced", recurrence=dict(preflight="visual_review")))
+        self.assertEqual(
+            improve.enforcement(classes),
+            "2 unenforced classes. 2 await reviewed media. 1 classes are held by a measurement and 1 by the visual review; "
+            "1 are recorded as cases of those. 1 of the unenforced recur and are asked in the visual review.")
+
     def test_missing_media_stays_unenforced(self):
         r = log.finding(
             "demo",

@@ -7,7 +7,7 @@ import shutil
 import subprocess
 import tempfile
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import datetime
 from pathlib import Path
 
@@ -323,20 +323,55 @@ def save_registry(original, classes):
     atomic(REGISTRY, "".join(blocks))
 
 
-def nightly():
+def enforcement(classes):
+    """How the registry's classes are held today. An alias counts as its target does."""
+    kinds = Counter(r["enforcement"]["type"] for r in classes.values())
+    pending = [r for r in classes.values() if r["enforcement"]["type"] == "unenforced"]
+    asked = sum(r.get("recurrence", {}).get("preflight") == "visual_review" for r in pending)
+    waiting = sum(
+        not (FIXTURES / r.get("evidence", {}).get("file", "")).is_file() for r in pending
+    )
+    return (
+        f"{len(pending)} unenforced classes. {waiting} await reviewed media. "
+        f"{kinds['gate']} classes are held by a measurement and {kinds['review']} by the visual review; "
+        f"{kinds['alias']} are recorded as cases of those. "
+        f"{asked} of the unenforced recur and are asked in the visual review."
+    )
+
+
+def calibration_line(update):
+    try:
+        finals, correct, total, recalibrate, skipped = update()
+    except (OSError, ValueError, KeyError) as ex:
+        return f"Calibration failed: {ex}".replace("\n", " ")
+    line = (
+        f"{finals} final audits in the historical anchors. Rolling agreement {correct}/{total}. "
+        + ("Recalibration required." if recalibrate else "At or above baseline.")
+    )
+    if skipped:
+        reasons = Counter(s.split(": ", 1)[1] for s in skipped)
+        reason, count = reasons.most_common(1)[0]
+        line += f" {len(skipped)} audits are not anchored ({count}: {reason})."
+    return line
+
+
+def nightly(pull=True):
     from improve_calibration import update
     from improve_metrics import ingest, experiment
 
     metric_error = ""
     try:
-        subprocess.run(
-            [
-                sys.executable,
-                KIT.parent / "channel/analytics/api_pull.py",
-                "--anatomy-48h",
-            ],
-            check=True,
-        )
+        if pull:
+            subprocess.run(
+                [
+                    sys.executable,
+                    KIT.parent / "channel/analytics/api_pull.py",
+                    "--anatomy-48h",
+                ],
+                check=True,
+            )
+        else:
+            metric_error = " Analytics not pulled in this run."
     except (OSError, subprocess.SubprocessError) as ex:
         metric_error = f" Pull pending ({ex})."
     try:
@@ -362,22 +397,7 @@ def nightly():
                         entry["template_fix"] = r["episode"] + "/" + r["version"]
         save_registry(original, classes)
         store(rows)
-        try:
-            finals, correct, total, recalibrate = update()
-            calibration = (
-                f"{finals} final audits added to the historical anchors. Rolling agreement {correct}/{total}. "
-                + (
-                    "Recalibration required."
-                    if recalibrate
-                    else "At or above baseline."
-                )
-            )
-        except (OSError, ValueError, KeyError) as ex:
-            calibration = f"Calibration pending: {ex}".replace("\n", " ")
-
-        pending = [
-            r for r in classes.values() if r["enforcement"]["type"] == "unenforced"
-        ]
+        calibration = calibration_line(update)
         repeat = [r["recurrence"] for r in classes.values() if "recurrence" in r]
         promotions = [r for r in rows if r["source"] == "promotion"]
         metrics = [r for r in rows if r["source"] == "metric"]
@@ -385,7 +405,7 @@ def nightly():
             f"# Anatomy factory · {datetime.now().astimezone():%Y-%m-%d}",
             f"{len(rows)} records in findings.jsonl.",
             f"{len(groups)} defect classes observed across {len({r['episode'] for v in groups.values() for r in v})} episodes.",
-            f"{len(pending)} unenforced classes. {sum(not (FIXTURES / r.get('evidence', {}).get('file', '')).is_file() for r in pending)} await reviewed media.",
+            enforcement(classes),
             f"{len(repeat)} classes reached the second episode.",
             f"{sum(len(r['episodes']) >= 3 for r in repeat)} classes reached the template-fix step.",
             "Latest promotion decision — "
@@ -395,7 +415,8 @@ def nightly():
             experiment(metrics),
         ]
         bar = subprocess.run([sys.executable, KIT / "gates/approved_bar.py", "sync"], capture_output=True, text=True)
-        lines.append(bar.stdout.strip().splitlines()[-1] if bar.returncode == 0 and bar.stdout.strip() else "Approved bar: sync failed.")
+        lines.append(bar.stdout.strip().splitlines()[-1] if bar.returncode == 0 and bar.stdout.strip()
+                     else "Approved bar: sync failed (" + (bar.stderr.strip().splitlines() or ["no output"])[-1] + ").")
         atomic(FACTORY / "IMPROVE_LOG.md", "\n".join(lines) + "\n")
     print("\n".join(lines))
 
@@ -439,7 +460,9 @@ def install():
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     subs = p.add_subparsers(dest="cmd", required=True)
-    subs.add_parser("nightly")
+    subs.add_parser("nightly").add_argument(
+        "--offline", action="store_true", help="skip the analytics pull; everything else runs"
+    )
     subs.add_parser("install")
     c = subs.add_parser("capture")
     c.add_argument("episode")
@@ -453,7 +476,7 @@ if __name__ == "__main__":
     c.add_argument("--class-id")
     a = p.parse_args()
     if a.cmd == "nightly":
-        nightly()
+        nightly(pull=not a.offline)
     elif a.cmd == "install":
         install()
     else:

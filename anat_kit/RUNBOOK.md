@@ -54,7 +54,7 @@ For calibration, run gates/anchors/catalog.py ARCHIVE OUTPUT to index all 43 rep
 The runner records review items and failed gates in `factory/findings.jsonl`. Paste an owner or CEO remark with `improve.py capture EPISODE SOURCE LOCATION SEVERITY "remark"`. Use a stable episode ID across drafts. Add `--media PATH` for the reviewed cut or still, `--audio` for a sound defect, and `--directive` for an instruction that must stay under human control.
 
 ```sh
-"$PY" "$ANAT_KIT/improve.py" nightly
+"$PY" "$ANAT_KIT/improve.py" nightly              # --offline skips the analytics pull and does everything else
 "$PY" "$ANAT_KIT/promote.py" neck_v3 "$PWD/.astra-work/next-label-replay" --class-id label-pops-at-handoff
 ```
 
@@ -106,11 +106,12 @@ The realism gate needs at least six distinct stills per verdict and reports a ma
 
 ## The approved bar (27 November 2026)
 
-The bar is the two published episodes the owner approved (`gates/approved.json`). `gates/approved_bar.py` measures a finished movie file alone and takes every limit from those two files, so a master, a rejected draft and a new movie are judged the same way. It reads size, length, pops, detail, tone, motion, sound and distance to the published frames. It does not read anatomy: the scene gates in preflight do that.
+The bar is the movies the owner approved, listed in `gates/approved.json`: four on 28 November, two published and two approved for publication. `gates/approved_bar.py` measures a finished movie file alone and takes every limit from those files, so a master, a rejected draft and a new movie are judged the same way. It reads size, length, pops, detail, tone, motion, sound and distance to the published frames. It does not read anatomy: the scene gates in preflight do that.
 
 ```bash
 "$PY" anat_kit/gates/approved_bar.py calibrate            # after a new episode is published and added to approved.json
 "$PY" anat_kit/gates/approved_bar.py judge MOVIE.mp4      # exit 1 and one line per missed limit
+"$PY" anat_kit/gates/approved_bar.py status               # references, rejected control, held-out failures, missing movies; measures nothing
 cd anat_kit/templates/operative
 "$PY" surgery_trial.py --work "$WORK" --edition NAME      # Sonnet picks captions; 1080 x 1920 render; bar verdict in NAME/bar.json
 "$PY" surgery_trial.py --work "$WORK" --edition NAME --draft   # 360 x 640 from cache in about two minutes; misses size and detail only
