@@ -13,9 +13,9 @@ import continuity
 
 KIT = Path(bar.__file__).resolve().parents[1]
 
-ROW = dict(width=1080, height=1920, fps=20.0, duration=44.3, pops=2, cut_rate=16.25, shortest_shot=0.75, median_shot=2.55, detail=15.0, stable=0.955, light=43.8, contrast=17.4, chroma=30.2, motion=19.2,
+ROW = dict(width=1080, height=1920, fps=20.0, duration=44.3, pops=2, cut_rate=16.25, replace_rate=40.63, detail=15.0, stable=0.955, light=43.8, contrast=17.4, chroma=30.2, motion=19.2,
            longest_still=0.0, lufs=-14.0, true_peak=-1.8, silent=0, delta_e=15.2, lpips=0.64)
-OTHER = dict(ROW, cut_rate=13.55, shortest_shot=1.5, median_shot=4.0, fps=30.0, duration=31.0, detail=18.0, stable=0.69, light=55.2, contrast=19.0, chroma=16.1, motion=13.8, true_peak=-2.4, delta_e=14.2, lpips=0.62)
+OTHER = dict(ROW, cut_rate=13.55, replace_rate=23.23, fps=30.0, duration=31.0, detail=18.0, stable=0.69, light=55.2, contrast=19.0, chroma=16.1, motion=13.8, true_peak=-2.4, delta_e=14.2, lpips=0.62)
 
 
 class ApprovedBar(unittest.TestCase):
@@ -57,13 +57,25 @@ class ApprovedBar(unittest.TestCase):
     def test_the_cut_the_owner_found_too_fast_misses_on_pacing_and_no_master_does(self):
         record = json.loads(Path(bar.LIMITS).read_text())
         rejected = next(v for f, v in record['rejected'].items() if f.endswith('fixed_run1/surgery.mp4'))
-        self.assertEqual([m.split()[0] for m in rejected['misses']], ['cut_rate', 'shortest_shot'])
-        for master in record['approved'].values():
-            self.assertFalse(any(bar.outside(master[k], record['limits'][k]) for k in bar.PACING))
+        self.assertEqual([m.split()[0] for m in rejected['misses']], ['cut_rate', 'replace_rate'])
+        # The owner named the two latest masters as the pacing to match; they meet the limits they set.
+        self.assertEqual(record['pacing_reference'], ['anat_trach/trach_master_v1.mp4', 'anat_ingrown/ingrown_master_v1.mp4'])
+        for name in record['pacing_reference']:
+            self.assertFalse(any(bar.outside(record['approved'][name][k], record['limits'][k]) for k in bar.PACING))
+
+    def test_pacing_limits_come_from_the_named_masters_only(self):
+        slow, slower = dict(ROW, cut_rate=0.0, replace_rate=34.0), dict(ROW, cut_rate=0.0, replace_rate=22.0)
+        limit = bar.limits([ROW, OTHER, slow, slower], [slow, slower])
+        self.assertEqual((limit['cut_rate'], limit['replace_rate']), (dict(max=0.0), dict(max=42.5)))
+        self.assertEqual([m.split()[0] for m in bar.misses(dict(slow, cut_rate=2.0, replace_rate=50.06), limit)], ['cut_rate', 'replace_rate'])
+        self.assertEqual(limit['detail'], bar.limits([ROW, OTHER, slow, slower])['detail'])
 
     def test_recorded_calibration_holds(self):
         record = json.loads(Path(bar.LIMITS).read_text())
-        self.assertTrue(all(bar.misses(row, record['limits']) == [] for row in record['approved'].values()))
+        for name, row in record['approved'].items():
+            # The two older masters are references for everything except pacing (approved.json, _pacing).
+            exempt = () if name in record['pacing_reference'] else bar.PACING
+            self.assertEqual([m for m in bar.misses(row, record['limits']) if m.split()[0] not in exempt], [], name)
         self.assertTrue(record['rejected_caught'] == record['rejected_total'] > 0)
 
     def test_status_states_references_controls_and_missing_movies(self):

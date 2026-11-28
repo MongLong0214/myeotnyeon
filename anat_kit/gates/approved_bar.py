@@ -29,7 +29,7 @@ SOURCES = HERE / 'approved.json'
 LIMITS = HERE / 'approved_bar.json'
 CUTS = HERE / 'approved_cuts.json'
 LOOK = ('delta_e', 'lpips')
-PACING = ('cut_rate', 'shortest_shot', 'median_shot')
+PACING = ('cut_rate', 'replace_rate')
 RULE = dict(sample_fps=2, range_slack=0.25, floor_slack=0.80, ceiling_slack=1.25, still_step=0.6, lufs_slack=1.0, look_frames=24)
 # name: (kind, what a miss means)
 CHECKS = {
@@ -38,9 +38,8 @@ CHECKS = {
     'fps': ('floor_exact', 'lower frame rate than the published masters'),
     'duration': ('range', 'length outside the published range'),
     'pops': ('ceiling_exact', 'one-frame pops or returns'),
-    'cut_rate': ('ceiling', 'more cuts per minute than any approved master'),
-    'shortest_shot': ('floor_exact', 'a shot shorter than the shortest shot of any approved master'),
-    'median_shot': ('floor', 'shots shorter on the whole than the approved masters'),
+    'cut_rate': ('ceiling', 'more hard cuts per minute than the approved masters the pacing rests on'),
+    'replace_rate': ('ceiling', 'the picture is replaced more often (by cuts, dissolves or moves) than in the approved masters'),
     'detail': ('floor', 'softer than the published masters (upscaled or under-sampled render)'),
     'stable': ('floor', 'fine detail does not repeat from one frame to the next (grain over an enlargement, or boiling texture)'),
     'light': ('range', 'exposure outside the published range'),
@@ -184,7 +183,7 @@ def tighten(limit, approved, rejected):
         best = None
         for key, bound in limit.items():
             values, value = [r[key] for r in approved if r.get(key) is not None], row.get(key)
-            if value is None or CHECKS[key][0].endswith('exact'):
+            if value is None or CHECKS[key][0].endswith('exact') or key in PACING:
                 continue
             for side, edge in (('min', min(values)), ('max', max(values))):
                 if side in bound and ((side == 'min' and value < edge) or (side == 'max' and value > edge)):
@@ -199,7 +198,7 @@ def tighten(limit, approved, rejected):
     return limit, unseen
 
 
-def limits(rows):
+def limits(rows, pacing=None):
     """Limits from approved measurements: the fixed slack, widened by what held-out references showed.
 
     With three or more references each one is set aside in turn. Where it falls outside the
@@ -207,8 +206,12 @@ def limits(rows):
     beyond its predecessors, and the largest overshoot per check is added to that side.
     """
     out = base_limits(rows)
+    paced = {}
+    if pacing:
+        # The owner's ruling of 28 November 2026 puts the pacing checks on the masters named for it.
+        paced = {name: limits(pacing)[name] for name in PACING}
     if len(rows) < 3:
-        return out
+        return out | paced
     for name, (kind, _) in CHECKS.items():
         if kind.endswith('exact'):
             continue
@@ -223,7 +226,7 @@ def limits(rows):
             if over[side] > 0:
                 out[name][side] = round(out[name][side] + (over[side] if side == 'max' else -over[side]), 4)
                 out[name]['held_out_margin'] = round(max(over.values()), 4)
-    return out
+    return out | paced
 
 
 def base_limits(rows):
@@ -285,7 +288,8 @@ def calibrate():
     approved = {f: (r, lk) for f, (g, r, lk) in measured.items() if g == 'approved'}
     for f, (r, lk) in approved.items():
         r.update(distances(lk, [o for k, (_, o) in approved.items() if k != f]))
-    full = limits([r for r, _ in approved.values()])
+    paced = [r['file'] for r in src['approved'] if r.get('pacing_reference')]
+    full = limits([r for r, _ in approved.values()], [approved[f][0] for f in paced])
     # Control 1: each approved master against limits set without it (only meaningful with three or more).
     held = {}
     for f, (r, lk) in approved.items():
@@ -296,7 +300,7 @@ def calibrate():
         rows = []
         for k, (rr, ll) in rest.items():
             rows.append(dict(rr, **distances(ll, [o for j, (_, o) in rest.items() if j != k])))
-        held[f] = misses(dict(r, **distances(lk, [o for _, o in rest.values()])), limits(rows))
+        held[f] = misses(dict(r, **distances(lk, [o for _, o in rest.values()])), limits(rows, [approved[k][0] for k in paced if k != f]))
     # Control 2: the drafts that were rejected on the way.
     pool = [lk for _, lk in approved.values()]
     rejected = {}
@@ -311,7 +315,7 @@ def calibrate():
         # A draft removed before a check existed cannot be measured for it; it is judged on the rest.
         v['misses'] = misses(v['row'], full, LOOK + PACING if v.get('stored') else LOOK)
     import hashlib
-    record = dict(sources_sha256=hashlib.sha256(SOURCES.read_bytes()).hexdigest(), rule=RULE, approved={f: r for f, (r, _) in approved.items()}, limits=full, held_out=held,
+    record = dict(sources_sha256=hashlib.sha256(SOURCES.read_bytes()).hexdigest(), rule=RULE, approved={f: r for f, (r, _) in approved.items()}, pacing_reference=paced, limits=full, held_out=held,
                   rejected=rejected, rejected_unseen=unseen, rejected_caught=sum(bool(v['misses']) for v in rejected.values()), rejected_total=len(rejected))
     LIMITS.write_text(json.dumps(record, ensure_ascii=False, indent=1) + '\n')
     declare_approved()

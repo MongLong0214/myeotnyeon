@@ -53,5 +53,8 @@
   "nerve_section",
   "suction"
  ],
- "_pacing": "The owner rejected the cut with every catalog shot as too fast to follow (2026-11-28). This case leaves out the three orientation inserts and the 19-frame suction insert. The delivered movie stays at 30 fps."
+ "_pacing": "The owner rejected the cut with every catalog shot as too fast to follow (2026-11-28) and named the tracheostomy and ingrown-toenail masters as the pacing to match: no hard cuts. This case leaves out the three orientation inserts and the 19-frame suction insert and changes view by a ten-frame dissolve. Crown delivery and root delivery share a camera but their pictures differ by more than half, so that boundary is a dissolve too. The delivered movie stays at 30 fps.",
+ "picture": {
+  "dissolve": 10
+ }
 }
