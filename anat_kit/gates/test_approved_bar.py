@@ -13,9 +13,9 @@ import continuity
 
 KIT = Path(bar.__file__).resolve().parents[1]
 
-ROW = dict(width=1080, height=1920, fps=20.0, duration=44.3, pops=2, detail=15.0, stable=0.955, light=43.8, contrast=17.4, chroma=30.2, motion=19.2,
+ROW = dict(width=1080, height=1920, fps=20.0, duration=44.3, pops=2, cut_rate=16.25, shortest_shot=0.75, median_shot=2.55, detail=15.0, stable=0.955, light=43.8, contrast=17.4, chroma=30.2, motion=19.2,
            longest_still=0.0, lufs=-14.0, true_peak=-1.8, silent=0, delta_e=15.2, lpips=0.64)
-OTHER = dict(ROW, fps=30.0, duration=31.0, detail=18.0, stable=0.69, light=55.2, contrast=19.0, chroma=16.1, motion=13.8, true_peak=-2.4, delta_e=14.2, lpips=0.62)
+OTHER = dict(ROW, cut_rate=13.55, shortest_shot=1.5, median_shot=4.0, fps=30.0, duration=31.0, detail=18.0, stable=0.69, light=55.2, contrast=19.0, chroma=16.1, motion=13.8, true_peak=-2.4, delta_e=14.2, lpips=0.62)
 
 
 class ApprovedBar(unittest.TestCase):
@@ -53,6 +53,13 @@ class ApprovedBar(unittest.TestCase):
         self.assertEqual([m.split()[0] for m in bar.misses(kept, limit, bar.LOOK)], ['width'])
         self.assertEqual(bar.misses(dict(ROW, delta_e=None, lpips=None), limit, bar.LOOK), [])
         self.assertIn('lpips: not measured', bar.misses(dict(ROW, lpips=None), limit))
+
+    def test_the_cut_the_owner_found_too_fast_misses_on_pacing_and_no_master_does(self):
+        record = json.loads(Path(bar.LIMITS).read_text())
+        rejected = next(v for f, v in record['rejected'].items() if f.endswith('fixed_run1/surgery.mp4'))
+        self.assertEqual([m.split()[0] for m in rejected['misses']], ['cut_rate', 'shortest_shot'])
+        for master in record['approved'].values():
+            self.assertFalse(any(bar.outside(master[k], record['limits'][k]) for k in bar.PACING))
 
     def test_recorded_calibration_holds(self):
         record = json.loads(Path(bar.LIMITS).read_text())

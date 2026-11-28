@@ -1,5 +1,5 @@
 {
- "sources_sha256": "b32192180fcced7598f126bcec235b993a6a5fb0ce1b7c14d198fc96ac56315e",
+ "sources_sha256": "fabee8c6e2c016d7706e43f28284b1b85fb303e8837b4393a913285cdbac9f40",
  "rule": {
   "sample_fps": 2,
   "range_slack": 0.25,
@@ -16,6 +16,9 @@
    "fps": 20.0,
    "duration": 44.3,
    "pops": 2,
+   "cut_rate": 16.25,
+   "shortest_shot": 0.75,
+   "median_shot": 2.55,
    "detail": 15.043,
    "stable": 0.955,
    "light": 43.78,
@@ -35,6 +38,9 @@
    "fps": 30.0,
    "duration": 31.0,
    "pops": 2,
+   "cut_rate": 13.55,
+   "shortest_shot": 1.5,
+   "median_shot": 4.0,
    "detail": 18.02,
    "stable": 0.96,
    "light": 55.2,
@@ -54,6 +60,9 @@
    "fps": 30.0,
    "duration": 30.0,
    "pops": 0,
+   "cut_rate": 0.0,
+   "shortest_shot": 30.0,
+   "median_shot": 30.0,
    "detail": 23.79,
    "stable": 0.691,
    "light": 45.28,
@@ -73,6 +82,9 @@
    "fps": 30.0,
    "duration": 30.0,
    "pops": 0,
+   "cut_rate": 0.0,
+   "shortest_shot": 30.0,
+   "median_shot": 30.0,
    "detail": 26.644,
    "stable": 0.677,
    "light": 46.06,
@@ -104,6 +116,16 @@
   },
   "pops": {
    "max": 2
+  },
+  "cut_rate": {
+   "max": 20.3125
+  },
+  "shortest_shot": {
+   "min": 0.75
+  },
+  "median_shot": {
+   "min": 1.39,
+   "held_out_margin": 0.65
   },
   "detail": {
    "min": 12.0344
@@ -155,6 +177,7 @@
   "anat_wisdom/final_surgery_v3.mp4": [
    "fps 20.0 outside {'min': 30.0}: lower frame rate than the published masters",
    "duration 44.3 outside {'min': 29.225, 'max': 32.025, 'held_out_margin': 0.25}: length outside the published range",
+   "shortest_shot 0.75 outside {'min': 1.5}: a shot shorter than the shortest shot of any approved master",
    "chroma 30.21 outside {'min': 10.645, 'max': 26.44, 'held_out_margin': 3.67}: colourfulness outside the published range",
    "delta_e 10.595 outside {'max': 9.8325}: palette further from the published frames than they are from each other"
   ],
@@ -410,6 +433,9 @@
     "fps": 20.0,
     "duration": 52.65,
     "pops": 3,
+    "cut_rate": 10.26,
+    "shortest_shot": 2.1,
+    "median_shot": 5.08,
     "detail": 13.606,
     "stable": 0.932,
     "light": 43.84,
@@ -434,6 +460,9 @@
     "fps": 30.0,
     "duration": 21.0,
     "pops": 0,
+    "cut_rate": 14.29,
+    "shortest_shot": 0.6,
+    "median_shot": 1.05,
     "detail": 7.837,
     "stable": 0.909,
     "light": 44.83,
@@ -451,6 +480,8 @@
     "width 540 outside {'min': 1080}: smaller picture than the published masters",
     "height 960 outside {'min': 1920}: smaller picture than the published masters",
     "duration 21.0 outside {'min': 26.425, 'max': 60.4, 'held_out_margin': 12.525}: length outside the published range",
+    "shortest_shot 0.6 outside {'min': 0.75}: a shot shorter than the shortest shot of any approved master",
+    "median_shot 1.05 outside {'min': 1.39, 'held_out_margin': 0.65}: shots shorter on the whole than the approved masters",
     "detail 7.837 outside {'min': 12.0344}: softer than the published masters (upscaled or under-sampled render)",
     "contrast 16.81 outside {'min': 16.82, 'max': 20.3455, 'held_out_margin': 0.1655}: contrast outside the published range"
    ]
@@ -462,6 +493,9 @@
     "fps": 30.0,
     "duration": 21.0,
     "pops": 0,
+    "cut_rate": 20.0,
+    "shortest_shot": 0.6,
+    "median_shot": 1.8,
     "detail": 7.798,
     "stable": 0.935,
     "light": 39.94,
@@ -479,6 +513,7 @@
     "width 540 outside {'min': 1080}: smaller picture than the published masters",
     "height 960 outside {'min': 1920}: smaller picture than the published masters",
     "duration 21.0 outside {'min': 26.425, 'max': 60.4, 'held_out_margin': 12.525}: length outside the published range",
+    "shortest_shot 0.6 outside {'min': 0.75}: a shot shorter than the shortest shot of any approved master",
     "detail 7.798 outside {'min': 12.0344}: softer than the published masters (upscaled or under-sampled render)",
     "light 39.94 outside {'min': 40.925, 'max': 66.0435, 'held_out_margin': 7.9885}: exposure outside the published range"
    ]
@@ -490,6 +525,9 @@
     "fps": 30.0,
     "duration": 21.0,
     "pops": 0,
+    "cut_rate": 0.0,
+    "shortest_shot": 21.0,
+    "median_shot": 21.0,
     "detail": 9.33,
     "stable": 0.384,
     "light": 46.27,
@@ -518,6 +556,9 @@
     "fps": 30.0,
     "duration": 21.0,
     "pops": 0,
+    "cut_rate": 0.0,
+    "shortest_shot": 21.0,
+    "median_shot": 21.0,
     "detail": 9.151,
     "stable": 0.386,
     "light": 46.38,
@@ -546,6 +587,9 @@
     "fps": 30.0,
     "duration": 30.0,
     "pops": 38,
+    "cut_rate": 2.0,
+    "shortest_shot": 6.27,
+    "median_shot": 15.0,
     "detail": 10.338,
     "stable": 0.589,
     "light": 53.14,
@@ -574,6 +618,9 @@
     "fps": 30.0,
     "duration": 30.0,
     "pops": 0,
+    "cut_rate": 0.0,
+    "shortest_shot": 30.0,
+    "median_shot": 30.0,
     "detail": 10.383,
     "stable": 0.522,
     "light": 47.95,
@@ -601,6 +648,9 @@
     "fps": 30.0,
     "duration": 30.0,
     "pops": 0,
+    "cut_rate": 0.0,
+    "shortest_shot": 30.0,
+    "median_shot": 30.0,
     "detail": 10.369,
     "stable": 0.515,
     "light": 45.88,
@@ -620,9 +670,37 @@
     "detail 10.369 outside {'min': 12.0344}: softer than the published masters (upscaled or under-sampled render)",
     "stable 0.515 outside {'min': 0.5416}: fine detail does not repeat from one frame to the next (grain over an enlargement, or boiling texture)"
    ]
+  },
+  "/Users/isaac/worktrees/verdict-kr/anat-kit-pipeline/.astra-work/operative/fixed_run1/surgery.mp4": {
+   "row": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30.0,
+    "duration": 34.17,
+    "pops": 0,
+    "cut_rate": 28.1,
+    "shortest_shot": 0.63,
+    "median_shot": 1.47,
+    "detail": 14.72,
+    "stable": 0.665,
+    "light": 45.5,
+    "contrast": 18.65,
+    "chroma": 28.32,
+    "motion": 24.49,
+    "longest_still": 0.0,
+    "lufs": -14.38,
+    "true_peak": -1.93,
+    "silent": 0,
+    "delta_e": 5.233,
+    "lpips": 0.4503
+   },
+   "misses": [
+    "cut_rate 28.1 outside {'max': 20.3125}: more cuts per minute than any approved master",
+    "shortest_shot 0.63 outside {'min': 0.75}: a shot shorter than the shortest shot of any approved master"
+   ]
   }
  },
  "rejected_unseen": [],
- "rejected_caught": 16,
- "rejected_total": 16
+ "rejected_caught": 17,
+ "rejected_total": 17
 }

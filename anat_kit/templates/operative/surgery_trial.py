@@ -81,7 +81,7 @@ def run(root, edition, stills_only=False, delivery=True):
     certify.caption_spans, certify.audit_once = captioned, no_reviewer
     out = dict(edition=edition, author={k: authored[k] for k in ('captions', 'fallback', 'models', 'seconds')}, changed_captions=len(swap))
     try:
-        result = certify.build(root, edition, stills_only=stills_only, delivery=delivery, **{k: True for k in FLAGS})
+        result = certify.build(root, edition, stills_only=stills_only, delivery=delivery, omit=tuple(CASE['omit']), **{k: True for k in FLAGS})
         out.update(preflight=dict(errors=result.get('errors'), frames=result.get('frames')), misses=['stills only: no movie'])
     except ReviewerNotRun:
         import approved_bar

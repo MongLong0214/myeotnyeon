@@ -90,6 +90,12 @@
    "file": "anat_ingrown/ingrown_draft3.mp4",
    "recorded": "2026-11-28",
    "evidence": "draft superseded on the way to the approved master of the same episode; on disk after the 28 November cleanup"
+  },
+  {
+   "file": "/Users/isaac/worktrees/verdict-kr/anat-kit-pipeline/.astra-work/operative/fixed_run1/surgery.mp4",
+   "sha256": "7789dfcf4070d23dc54730ddd934f6bdeed5fb4a6f22b2718e70722eb87abf61",
+   "recorded": "2026-11-28T14:13+0900",
+   "evidence": "owner watched it on 2026-11-28 and rejected the pacing: \"컷 전환이 너무 빨라서 정신없고 이해하기 힘들어\", relayed by the coordinator"
   }
  ],
  "_same_picture": "anat_wisdom/final_surgery_v2.mp4 has the published picture and differs in sound only, so it is not listed as rejected. The two Sonnet trial movies of 2026-11-27 are candidates, not rejected drafts."

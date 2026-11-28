@@ -21,6 +21,16 @@ class Continuity(unittest.TestCase):
         self.assertEqual(judge(json.loads((CLIPS / 'planned_cuts_fast_retractor.json').read_text())), [])
 
 
+class Pacing(unittest.TestCase):
+    def test_a_cut_changes_half_the_picture_and_a_fast_instrument_does_not(self):
+        steps, changed = [2.0] * 89, [0.02] * 89
+        steps[29], changed[29] = 45.0, 0.8      # a new picture at frame 30
+        steps[59], changed[59] = 14.0, 0.3      # an instrument crossing a third of the frame
+        measured = dict(steps=steps, changed=changed)
+        self.assertEqual(continuity.cuts(measured), [30])
+        self.assertEqual(continuity.pacing(measured, 30.0), dict(cut_rate=20.0, shortest_shot=1.0, median_shot=1.5))
+
+
 class DeclaredCuts(unittest.TestCase):
     """A lasting one-frame change is a defect unless the maker declared a cut there."""
 
