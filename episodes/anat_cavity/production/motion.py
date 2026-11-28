@@ -6,9 +6,10 @@ X0, Y0 = -.30, -.60                  # occlusal pit, behind the cut face (y = -.
 RB = .72                             # round bur head radius, mm (bur_0 at the handpiece scale .82)
 CUT = (216, 351)                     # first and last frame on which the bur removes tooth
 LEVELS = (7.25, 6.55, 5.85, 5.22)    # bur-centre depth of the four passes
-REACH = 1.35                         # widest bur-centre radius; cavity radius = REACH + RB
-LESION_D = ((X0, Y0, 5.55), (1.75, 1.60, .95))     # carious dentin: centre, radii
-LESION_E = ((X0, Y0, 6.80), (.62, .62, 1.50))      # channel through the enamel
+REACH = 1.60                         # widest bur-centre radius; cavity radius = REACH + RB
+LESION_D = ((X0, Y0, 5.50), (2.00, 1.80, 1.05))     # carious dentin: centre, radii
+LESION_E = ((X0, Y0, 6.80), (1.60, 1.60, 2.00))     # broken-down enamel around the crater
+CRATER = ((X0, Y0, 6.72), (1.00, .95, 1.08))        # open cavitation: undermined enamel has collapsed into soft dentin
 
 
 def _ease(u): u = min(1., max(0., u)); return u * u * (3 - 2 * u)

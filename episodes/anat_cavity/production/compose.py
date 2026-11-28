@@ -61,8 +61,7 @@ CUES = [(0, *TITLE), (84, ['충치는 속에서', '더 넓게 퍼진다'], '넓�
         (762, ['높은 곳을 갈아', '매끈하게 다듬는다'], '다듬는다', (5, 5, '다듬기')),
         (830, ['레진으로 메운', '어금니'], '레진', None), (880, *TITLE)]
 DISSOLVES = SH.DISSOLVES   # the last one returns to the opening shot, so the film loops without a cut
-SCOPE = '복합레진 충전 · 한 사례'
-SUBS = {0: SCOPE, 84: SCOPE, 830: SCOPE, 880: SCOPE}   # small line under the caption: the scope of the film
+SUBS = {}   # owner, 29 Nov: no scope line in the picture (the renderer refuses "한 사례"); the case disclaimer is in description.txt
 SAFE = (16, 180, 1064, 1500)   # kit safe area at 1080 x 1920
 BOXES = {}
 GRADE = dict(gain=1.0, gamma=1.10, contrast=0.05, sat=.95, sharp=.75)   # tone and sharpening of the finish; grade.json holds the values measured for the master
@@ -92,6 +91,13 @@ class Program:
         self.alt = CACHE / {'draft': 'draft_alt', 'final': plates + '_alt'}[variant]
         self.scale = 2 if variant == 'final' else 1
         ap = self.base / 'anchors.json'; self.anchors = json.loads(ap.read_text()) if ap.exists() else {}
+        # A label that render.py dropped at the edge of the safe field must still fade: a label that ends in one frame is a one-frame change.
+        fs = sorted(map(int, self.anchors))
+        for f in fs:
+            lab = self.anchors[str(f)]['label']; first = last = f
+            while str(first - 1) in self.anchors and self.anchors[str(first - 1)]['label'] == lab: first -= 1
+            while str(last + 1) in self.anchors and self.anchors[str(last + 1)]['label'] == lab: last += 1
+            self.anchors[str(f)]['opacity'] = round(min(1., (f - first + 1) / 5., (last - f + 1) / 5.), 2)
 
     def overlay(self, f):
         """Caption layer drawn at the output resolution (the kit composes at 540 x 960; here every piece is placed at scale)."""

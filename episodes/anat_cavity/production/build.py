@@ -100,7 +100,7 @@ def caries_group():
     mn = n.new('ShaderNodeMath'); mn.operation = 'MINIMUM'; L(a.outputs[0], mn.inputs[0]); L(b.outputs[0], mn.inputs[1])
     noise = n.new('ShaderNodeTexNoise'); noise.inputs['Scale'].default_value = 2.6; noise.inputs['Detail'].default_value = 4; L(tc.outputs['Object'], noise.inputs['Vector'])
     add = n.new('ShaderNodeMath'); add.operation = 'MULTIPLY_ADD'; L(noise.outputs['Fac'], add.inputs[0]); add.inputs[1].default_value = .30; L(mn.outputs[0], add.inputs[2])
-    for sock, lo, hi in (('Mask', 1.08, 1.22), ('Core', .50, 1.12)):
+    for sock, lo, hi in (('Mask', .98, 1.12), ('Core', .70, 1.06)):
         mr = n.new('ShaderNodeMapRange'); mr.interpolation_type = 'SMOOTHSTEP'; L(add.outputs[0], mr.inputs[0])
         mr.inputs['From Min'].default_value = lo; mr.inputs['From Max'].default_value = hi; mr.inputs['To Min'].default_value = 1; mr.inputs['To Max'].default_value = 0
         L(mr.outputs[0], out.inputs[sock])
@@ -112,15 +112,15 @@ for mat in (ivory_p, dentin_p):
     nt = mat.node_tree; bs = nt.nodes.get('Principled BSDF'); L = nt.links.new
     g = nt.nodes.new('ShaderNodeGroup'); g.node_tree = front
     ramp = nt.nodes.new('ShaderNodeValToRGB'); c = ramp.color_ramp
-    c.elements[0].position = 0; c.elements[0].color = (.36, .17, .055, 1); c.elements[1].position = 1; c.elements[1].color = (.016, .009, .006, 1)
-    c.elements.new(.45).color = (.10, .042, .016, 1)
+    c.elements[0].position = 0; c.elements[0].color = (.40, .20, .05, 1); c.elements[1].position = 1; c.elements[1].color = (.006, .003, .002, 1)
+    c.elements.new(.30).color = (.11, .042, .012, 1); c.elements.new(.62).color = (.018, .008, .004, 1)
     L(g.outputs['Core'], ramp.inputs[0])
     base = bs.inputs['Base Color'].links[0].from_socket
     mix = nt.nodes.new('ShaderNodeMixRGB'); L(g.outputs['Mask'], mix.inputs[0]); L(base, mix.inputs[1]); L(ramp.outputs[0], mix.inputs[2]); L(mix.outputs[0], bs.inputs['Base Color'])
-    ro = nt.nodes.new('ShaderNodeMapRange'); L(g.outputs['Mask'], ro.inputs[0]); ro.inputs['To Min'].default_value = bs.inputs['Roughness'].default_value; ro.inputs['To Max'].default_value = .62
+    ro = nt.nodes.new('ShaderNodeMapRange'); L(g.outputs['Mask'], ro.inputs[0]); ro.inputs['To Min'].default_value = bs.inputs['Roughness'].default_value; ro.inputs['To Max'].default_value = .82
     for l in list(bs.inputs['Roughness'].links): nt.links.remove(l)
     L(ro.outputs[0], bs.inputs['Roughness'])
-    cw = nt.nodes.new('ShaderNodeMapRange'); L(g.outputs['Mask'], cw.inputs[0]); cw.inputs['To Min'].default_value = bs.inputs['Coat Weight'].default_value; cw.inputs['To Max'].default_value = .05
+    cw = nt.nodes.new('ShaderNodeMapRange'); L(g.outputs['Mask'], cw.inputs[0]); cw.inputs['To Min'].default_value = bs.inputs['Coat Weight'].default_value; cw.inputs['To Max'].default_value = .0       # a glossy black wall mirrors the softbox and reads as metal; rot is dull
     L(cw.outputs[0], bs.inputs['Coat Weight'])
 
 pdl = M('Periodontal ligament', (.19, .069, .054), (.49, .26, .20), .31, 3, .045, sss=.16)
@@ -243,18 +243,37 @@ for f in range(a - 1, b + 1):
     for k, m in (('plug', dentin_p), ('plugen', ivory_p)):
         o = stored('%s%03d' % (k, f), ('Carious plug %03d' if k == 'plug' else 'Carious enamel %03d') % f, m); visible(o, span); hard.append(o)
         if f == a - 1: o['opening'] = True          # the loop pre-roll shows this one again
-# Cuttings while the bur is engaged.
-for i in range(46):
-    f = int(rng.uniform(a + 3, b - 6)); x, y, z = bur_tip(f); x += rng.uniform(-.5, .5); y -= .45; z += .5
-    r = rng.uniform(.03, .09); o = ball('Wet cuttings', (x, y, z), (r, r * .77, r * .68), dentin if i % 3 else dentin_p, .12)
-    dur = rng.randint(4, 10); visible(o, [(f, f + dur)])
-    for ff, dx, dy, dz, sc in [(f, 0, 0, .5, .17), (f + dur // 2, rng.uniform(-.75, .75), -.34, 1.3, 1), (f + dur, rng.uniform(-1.75, 1.75), -.65, 1.0, .025)]:
-        key(o, 'location', ff, (x + dx, y + dy, z + dz)); key(o, 'scale', ff, (r * sc, r * .77 * sc, r * .68 * sc))
+# What flies while the bur is engaged (owner, 29 Nov: debris and water spray, decay breaking out).
+rot = M('Carious debris', (.006, .004, .003), (.085, .036, .012), .45, 6, .05, coat=.3)
+spray = M('Coolant spray', (.60, .78, .82), (.92, .98, 1.), .08, 3, .004, coat=.5)
+spray.node_tree.nodes.get('Principled BSDF').inputs['Transmission Weight'].default_value = .85; spray.node_tree.nodes.get('Principled BSDF').inputs['IOR'].default_value = 1.333
+
+
+def fling(name, f, life, r, mat, reach, rise, organic=0., spin=0.):
+    """One particle thrown from the bur head: out and up, then falling, mostly towards the open side of the section."""
+    x, y, z = bur_tip(f); z += .45; ang = rng.uniform(0, tau); side = rng.uniform(.5, 1.) * reach
+    dx, dy = side * math.cos(ang), -abs(side * math.sin(ang)) * .9 - .25
+    o = ball(name, (x, y, z), (r, r * .8, r * .7), mat, organic); visible(o, [(f, f + life)])
+    for u in (0., .35, .7, 1.):
+        ff = f + round(life * u); sc = 1. if u < .7 else .55
+        key(o, 'location', ff, (x + dx * u, y + dy * u, z + rise * (4 * u * (1 - u)) + rise * .35 * u - (1.6 * rise * max(0, u - .6) ** 2)))
+        key(o, 'scale', ff, (r * sc, r * .8 * sc, r * .7 * sc))
+        if spin: key(o, 'rotation_euler', ff, (spin * u, spin * .6 * u, spin * 1.4 * u))
+
+
+for i in range(420):   # coolant: fast and short-lived
+    fling('Coolant droplet', int(rng.uniform(a, b)), rng.randint(4, 7), rng.uniform(.035, .10), spray, rng.uniform(1.6, 4.2), rng.uniform(.8, 3.0))
+for i in range(150):   # dark slurry, thickest while the bur is still in the lesion
+    fling('Carious slurry', int(a + (b - a) * rng.random() ** 1.6), rng.randint(5, 9), rng.uniform(.05, .15), rot, rng.uniform(1.0, 3.2), rng.uniform(.6, 2.2), .25)
+for i in range(16):    # pieces of softened dentin and undermined enamel breaking out
+    fling('Carious chunk' if i % 4 else 'Enamel chip', int(a + 4 + (b - a - 30) * (i / 16.) ** 1.3 + rng.uniform(-3, 3)), rng.randint(12, 17), rng.uniform(.22, .46), rot if i % 4 else ivory_p, rng.uniform(2.2, 4.6), rng.uniform(1.8, 3.4), .38, rng.uniform(3, 9))
 # Handpiece (root-canal scene meshes). Two visits: cutting 196-376, finishing 762-824.
 dr = empty('High-speed handpiece'); rot = parent(empty('Bur rotor'), dr)
 for i in range(10):
     o = stored('bur_' + str(i), ['Round bur', 'Handpiece head', 'Handpiece handle', 'Head retainer'][i] if i < 4 else 'Machined flute', bright if i == 0 else dark if i >= 3 else metal, RC)
     parent(o, rot if i == 0 or i >= 4 else dr); visible(o, [(196, 376), (760, 812)]); tools.append(o)
+for k, (px, py) in enumerate([(1.5, .5), (1.5, -.5), (-1.4, .4)]):   # coolant jets from the head to the bur
+    jet = parent(tube('Coolant jet', [(px, py, 6.6), (px * .45, py * .45, 3.4), (.12 * px, .12 * py, 1.0)], [.07, .055, .03], spray, 8), dr); visible(jet, [(a - 6, b + 4)])
 dr.scale = (.82,) * 3
 for f in range(196, 378): key(dr, 'location', f, bur_tip(f)); key(rot, 'rotation_euler', f, (0, 0, (f - 196) * 1.13))
 for f in range(760, 814):
@@ -297,11 +316,11 @@ CURE = [(560, 596), (644, 678), (720, 756)]
 lamp = empty('Curing light')
 g1 = parent(tube('Curing light guide', smooth_path([(0, 0, 0), (0, 0, 3.0), (1.2, .6, 7.0), (5.0, 2.4, 13.0), (12, 5.5, 20.0)]), np.linspace(1.7, 2.2, 29), guide, 28), lamp); tools.append(g1)
 face = D.materials.new('Curing light face'); face.use_nodes = True; fb = face.node_tree.nodes.get('Principled BSDF')
-fb.inputs['Base Color'].default_value = (.05, .12, .5, 1); fb.inputs['Emission Color'].default_value = (.03, .20, 1., 1)
+fb.inputs['Base Color'].default_value = (.05, .12, .5, 1); fb.inputs['Emission Color'].default_value = (.0, .10, 1., 1)
 g2 = parent(ball('Curing light face', (0, 0, -.02), (1.5, 1.5, .12), face), lamp)
-spot = D.lights.new('Curing light beam', 'SPOT'); spot.color = (.05, .25, 1.); spot.spot_size = 1.5; spot.spot_blend = .5; spot.shadow_soft_size = 1.5
+spot = D.lights.new('Curing light beam', 'SPOT'); spot.color = (.0, .12, 1.); spot.spot_size = 1.5; spot.spot_blend = .5; spot.shadow_soft_size = 1.5
 beam = D.objects.new('Curing light beam', spot); S.collection.objects.link(beam); parent(beam, lamp); beam.location = (0, 0, -.35)
-spill_l = D.lights.new('Curing light spill', 'POINT'); spill_l.color = (.05, .25, 1.); spill_l.shadow_soft_size = 3.0
+spill_l = D.lights.new('Curing light spill', 'POINT'); spill_l.color = (.0, .12, 1.); spill_l.shadow_soft_size = 3.0
 spill = D.objects.new('Curing light spill', spill_l); S.collection.objects.link(spill); spill.location = (X0, -4.2, 8.4)   # blue reaching the cut face
 lamp.rotation_euler = (math.radians(-22), math.radians(14), 0)        # tilted so the guide leaves towards the lingual side, behind the cut
 for o in (g1, g2): visible(o, CURE)
@@ -309,7 +328,7 @@ for a0, b0 in CURE:
     rest = (X0 + .5, Y0 + 1.1, 9.6)
     for f, lift in [(a0, 9.), (a0 + 8, 0.), (b0 - 7, 0.), (b0, 10.)]: key(lamp, 'location', f, (rest[0] + lift * .3, rest[1] + lift * .5, rest[2] + lift))
     for f, e in [(a0 + 4, 0.), (a0 + 16, 1.), (b0 - 16, 1.), (b0 - 5, 0.)]:      # the lamp comes up over 12 frames: a 3-frame switch read as a one-frame change in the bar
-        key(spot, 'energy', f, 25000. * e); key(spill_l, 'energy', f, 5000. * e); key(fb.inputs['Emission Strength'], 'default_value', f, 7. * e)
+        key(spot, 'energy', f, 9000. * e); key(spill_l, 'energy', f, 4200. * e); key(fb.inputs['Emission Strength'], 'default_value', f, 2.2 * e)
 key(spot, 'energy', 0, 0.); key(spill_l, 'energy', 0, 0.); key(fb.inputs['Emission Strength'], 'default_value', 0, 0.)
 # Composite in two increments, each packed with a plugger. Scale is keyed, visibility is not (render.py hides them in the exterior shot).
 LAYERS = [('fill1', 'Composite • first increment', 606, 640, 4.45), ('fill2', 'Composite • second increment', 682, 716, 5.62)]
@@ -339,8 +358,12 @@ def area(name, xyz, energy, size, color, target, size_y=None):
     return o
 
 
-area('Operatory softbox', (-12, -23, 26), 10000, 13, (1, .925, .81), (0, 0, 0))
-area('Cool lingual rim', (11, 4, 18), 7200, 7, (.73, .84, 1), (0, 0, 2), 15)
+room = [area('Operatory softbox', (-12, -23, 26), 10000, 13, (1, .925, .81), (0, 0, 0)), area('Cool lingual rim', (11, 4, 18), 7200, 7, (.73, .84, 1), (0, 0, 2), 15)]
+# The room dims while the lamp is on, so the cure reads blue instead of clipping to white (owner, 29 Nov).
+for o in room:
+    full = o.data.energy; key(o.data, 'energy', 0, full)
+    for a0, b0 in CURE:
+        for f, e in [(a0 + 2, 1.), (a0 + 16, .30), (b0 - 16, .30), (b0 - 3, 1.)]: key(o.data, 'energy', f, full * e)
 area('Narrow steel reflection', (-13, -7, 3), 1500, 2.5, (.78, .92, 1), (0, 0, 1), 13)
 area('Apical fill', (8, -15, -9), 1850, 12, (1, .78, .65), (-1, 0, -8))
 cam = D.objects.new('Clinical macro camera', D.cameras.new('Macro optics')); S.collection.objects.link(cam); S.camera = cam

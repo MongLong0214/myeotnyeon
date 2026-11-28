@@ -5,17 +5,19 @@ import numpy as np
 N = 900
 # (first frame of the dissolve, first frame fully on the incoming shot)
 DISSOLVES = [(68, 84), (384, 400), (584, 600), (814, 830), (880, 898)]
-# Pacing (coordinator, 29 Nov): the owner's complaints were always "too fast"; 31-34 replacements a minute is what he accepted,
-# not a floor. These are the calm moves of draft 2; the bar's motion floor is the only lower limit. Add travel only where it helps follow the procedure.
+# Pacing (coordinator, 29 Nov): no added cuts or fast transitions; 31-34 replacements a minute is what the owner accepted, not a floor.
+# Draft 4 was rejected as too static: the camera now works in macro and pushes in with the action, and the motion target is the
+# approved masters (13.8-19.2), not the floor.
 # Each shot: camera keys (frame, field height mm, aim x, aim z, azimuth rad, elevation rad). Linear in between, eased by `pose`.
 SHOTS = {
-    'whole':    [(-24, 32.0, -.18, 1.05, -.125, .105), (0, 31.0, -.20, 1.3, -.10, .12), (84, 25.0, -.25, 3.0, -.04, .16)],
-    'lesion':   [(60, 23.0, -.10, 4.6, .16, .17), (130, 20.0, -.25, 4.95, .07, .21), (200, 17.6, -.30, 5.1, -.03, .24), (290, 16.6, -.35, 5.15, -.13, .29), (400, 19.6, -.45, 5.2, -.23, .23)],
-    'occlusal': [(380, 21.0, -.30, 5.5, .32, .58), (470, 17.6, -.30, 5.65, .13, .70), (540, 17.4, -.30, 5.6, -.02, .64), (600, 19.8, -.30, 5.4, -.15, .55)],
-    'layers':   [(580, 20.2, -.30, 4.9, -.21, .18), (660, 17.2, -.30, 5.1, -.07, .26), (740, 17.4, -.30, 5.2, .08, .30), (830, 20.2, -.30, 5.2, .21, .25)],
-    'restored': [(810, 22.0, -.30, 6.6, -.30, 1.15), (900, 26.0, -.25, 6.2, -.08, 1.0)],
+    'hook':     [(-24, 10.8, -.30, 6.15, -.36, .52), (0, 10.4, -.30, 6.15, -.29, .48), (84, 15.5, -.30, 5.6, -.05, .30)],
+    'lesion':   [(60, 21.0, -.30, 4.3, .14, .16), (130, 18.5, -.30, 4.8, .05, .20), (200, 15.0, -.30, 5.4, -.04, .26), (250, 12.6, -.30, 5.9, -.12, .34),
+                 (300, 12.0, -.45, 5.6, -.02, .30), (350, 12.6, -.20, 5.3, .10, .36), (400, 16.0, -.30, 5.3, .22, .28)],
+    'occlusal': [(380, 19.0, -.30, 5.6, .34, .56), (440, 14.0, -.30, 6.0, .18, .72), (500, 13.5, -.30, 5.9, .02, .66), (560, 14.5, -.30, 5.8, -.10, .62), (600, 17.0, -.30, 5.5, -.20, .54)],
+    'layers':   [(580, 18.0, -.30, 5.0, -.24, .18), (640, 13.5, -.30, 5.5, -.10, .26), (700, 14.5, -.30, 5.4, .04, .22), (760, 13.5, -.30, 5.9, .16, .32), (830, 17.0, -.30, 5.4, .28, .24)],
+    'restored': [(810, 20.0, -.30, 6.6, -.34, 1.15), (900, 25.0, -.25, 6.2, -.04, 1.0)],
 }
-ORDER = ['whole', 'lesion', 'occlusal', 'layers', 'restored', 'whole']
+ORDER = ['hook', 'lesion', 'occlusal', 'layers', 'restored', 'hook']
 MARKERS = [(0, '충치'), (84, '병소'), (200, '삭제'), (400, '산 처리'), (510, '접착'), (600, '충전'), (762, '다듬기'), (830, '수복 후')]
 
 
@@ -47,7 +49,7 @@ def ease(u): u = min(1., max(0., u)); return u * u * (3 - 2 * u)
 def growth(f):
     """Reach of the dentin and enamel lesion (1 = final extent). Held before frame 0 so the loop joins."""
     f = max(0, f)
-    return .55 + .45 * ease(f / 185.), .86 + .14 * ease(f / 60.)
+    return .68 + .32 * ease(f / 170.), .93 + .07 * ease(f / 70.)
 
 
 def films(f):
@@ -58,5 +60,5 @@ def films(f):
 
 
 # (frame, tracked label, world point mm, side) while the label is on screen
-CALLOUTS = [(98, 132, '법랑질', (-3.9, -.99, 7.0), 'left'), (140, 184, '상아질', (2.3, -.99, 4.75), 'right'),
+CALLOUTS = [(140, 184, '상아질', (2.9, -.99, 4.6), 'right'),
             (424, 462, '산성 젤', (1.25, -1.0, 5.6), 'right'), (614, 640, '레진', (.55, -1.0, 4.95), 'right')]

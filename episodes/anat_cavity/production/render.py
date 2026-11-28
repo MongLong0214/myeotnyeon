@@ -67,6 +67,7 @@ for f in frames:
         for a, b, label, point, side in SH.CALLOUTS:
             if a <= f <= b:
                 v = world_to_camera_view(S, cam, Vector(point))
+                if not (8 < 540 * v.x < 532 and 310 < 960 * (1 - v.y) < 790): continue      # a label that leaves the safe field is dropped, not clamped
                 anchors[str(f)] = dict(label=label, side=side, x=round(540 * v.x, 2), y=round(960 * (1 - v.y), 2), opacity=round(min(1., (f - a + 1) / 4., (b - f + 1) / 4.), 2))
     bpy.ops.render.render(write_still=True)
     (out / 'writing.png').replace(dest)

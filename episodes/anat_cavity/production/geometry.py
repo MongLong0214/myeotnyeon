@@ -14,7 +14,7 @@ sys.path.insert(0, str(RC)); sys.path.insert(0, str(RC / '.cache/deps')); sys.pa
 import numpy as np
 from scipy import ndimage as ndi
 import sections as S
-from motion import bur_centre, CUT, RB, X0, Y0
+from motion import bur_centre, CUT, RB, X0, Y0, CRATER
 
 CACHE = HERE / '.cache'
 S.CACHE = CACHE           # sections.save writes here
@@ -88,7 +88,10 @@ def hero():
     fa = [np.arange(a, b, .06, dtype='f') for a, b in [(-3.2, 2.6), (-3.6, 2.4), (3.7, 8.2)]]
     x, y, z = np.ix_(*fa); m = tooth(fa); face = y - S.section_y(x, z); prep = prep_field(x, y, z)
     et = np.broadcast_to(enamel_thick(z), m.shape)
-    pit = .26 + .05 * np.sin(z * 5) - np.sqrt((x - X0 - .04) ** 2 + (y - Y0) ** 2); pit = np.minimum(pit, z - 6.25)
+    # Open, ragged crater (owner, 29 Nov: the decay must read as rotten in macro). Smooth noise breaks the rim and the walls.
+    g = np.random.default_rng(77); rough = ndi.gaussian_filter(g.normal(size=m.shape).astype('f'), 3.2); rough *= .19 / rough.std()
+    fine = ndi.gaussian_filter(g.normal(size=m.shape).astype('f'), 1.3); fine *= .06 / fine.std()
+    pit = ell(x, y, z, *CRATER) + rough + fine
     # Changing pieces sit .01 mm proud of the cut face inside the cavity and dive under it just outside the margin, so no edge shows.
     off = -.02 + .03 * np.clip((prep + .15) / .10, 0, 1)
     solid = np.minimum.reduce([m + off, face + off, prep + .15, -pit])
