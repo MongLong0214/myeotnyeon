@@ -29,7 +29,7 @@ SOURCES = HERE / 'approved.json'
 LIMITS = HERE / 'approved_bar.json'
 CUTS = HERE / 'approved_cuts.json'
 LOOK = ('delta_e', 'lpips')
-PACING = ('cut_rate', 'replace_rate')
+PACING = ('cut_rate', 'replace_rate', 'busy')
 RULE = dict(sample_fps=2, range_slack=0.25, floor_slack=0.80, ceiling_slack=1.25, still_step=0.6, lufs_slack=1.0, look_frames=24)
 # name: (kind, what a miss means)
 CHECKS = {
@@ -46,6 +46,8 @@ CHECKS = {
     'contrast': ('range', 'contrast outside the published range'),
     'chroma': ('range', 'colourfulness outside the published range'),
     'motion': ('floor', 'less movement than the published masters'),
+    # Owner, 29 November 2026, on a draft that met `motion` with slow camera travel alone: "너무 정적이야. 자극적이지 않아."
+    'busy': ('floor', 'less of the picture moves inside the shots than in the approved masters the pacing rests on (camera travel without action)'),
     'longest_still': ('ceiling', 'a longer motionless stretch than any published master'),
     'lufs': ('band', 'loudness away from the published masters'),
     'true_peak': ('ceiling_db', 'true peak above the published masters'),
@@ -144,6 +146,9 @@ def measure(movie):
     h, w = images[0].shape[:2]
     lab = [cv2.cvtColor(cv2.resize(i, (135, 240), interpolation=cv2.INTER_AREA).astype('float32') / 255, cv2.COLOR_BGR2Lab) for i in images]
     motion, longest_still = movement(images)
+    # Share of the picture that changes from one frame to the next, cuts left out: instruments, debris and fluid count, a slow drift does not.
+    inside = [c for c, s in zip(steps['changed'], steps['steps']) if s <= continuity.RULE['cut']]
+    busy = round(float(np.mean(inside)) * (fps / 30) if inside else 0.0, 4)
     # Detail is read at 1080 wide whatever the file size, so an enlarged draft cannot hide.
     detail = [float(cv2.Laplacian(cv2.cvtColor(cv2.resize(i, (1080, 1920), interpolation=cv2.INTER_CUBIC), cv2.COLOR_BGR2GRAY), cv2.CV_32F).std())
               for i in images[::3]]
@@ -152,7 +157,7 @@ def measure(movie):
                light=round(float(np.mean([x[..., 0].mean() for x in lab])), 2),
                contrast=round(float(np.mean([x[..., 0].std() for x in lab])), 2),
                chroma=round(float(np.mean([np.hypot(x[..., 1], x[..., 2]).mean() for x in lab])), 2),
-               motion=motion, longest_still=longest_still)
+               motion=motion, busy=busy, longest_still=longest_still)
     audio = sound(movie)
     out.update(audio or dict(lufs=None, true_peak=None, silent=None))
     return out, look(images)
@@ -356,7 +361,23 @@ def judge(movie):
         found.append('cuts: not declared (no MOVIE.cuts.json carrying this file\'s digest)')
     elif loose:
         found.append(f"cuts: undeclared one-frame change at {', '.join(f'f{f}' for f in loose)}: something appears, vanishes or changes surface inside a shot")
+    found += labels(movie)
     return dict(movie=str(movie), row=row, misses=found, **{'pass': not found})
+
+
+def labels(movie):
+    """Misses of the caption and label schedule its maker declared in MOVIE.cuts.json (owner, 29 November 2026).
+
+    A caption or label must hold 1.5 s at full opacity and a label text is shown once. The picture cannot tell
+    a label from the anatomy behind it, so the schedule is declared like the cuts are; no declaration is a miss.
+    """
+    sys.path.insert(0, str(HERE.parent / 'layout'))
+    import operative_captions
+    side = Path(movie).with_suffix('.cuts.json')
+    sched = json.loads(side.read_text()).get('schedule') if side.is_file() else None
+    if not sched:
+        return ['labels: caption and label schedule not declared (no "schedule" in MOVIE.cuts.json)']
+    return ['labels: ' + m for m in operative_captions.schedule_misses(sched)]
 
 
 def verdict(kind, movie, note=''):

@@ -1,0 +1,209 @@
+{
+ "_about": "Closed caption choices for the restorative case: an occlusal cavity in a lower first molar, removed and filled with composite. Each caption is [text with | as the line break, highlighted word]; the first is the one the owner approved on 2026-11-29 (cavity_draft7). Sonnet picks one index per step and nothing else. No scope line and no time-compression line exists in this template: the shared renderer refuses both.",
+ "title": "충치 치료 과정 (복합레진 충전)",
+ "loop_frame": 888,
+ "steps": [
+  {
+   "step": "title",
+   "frame": 0,
+   "captions": [
+    [
+     "충치 치료 과정",
+     "충치"
+    ],
+    [
+     "충치 치료 과정",
+     "치료"
+    ]
+   ]
+  },
+  {
+   "step": "spread",
+   "frame": 84,
+   "pmid": "15286119",
+   "captions": [
+    [
+     "충치는 속에서|더 넓게 퍼진다",
+     "넓게"
+    ],
+    [
+     "충치는 안쪽에서|더 넓게 번진다",
+     "넓게"
+    ]
+   ]
+  },
+  {
+   "step": "drill",
+   "frame": 200,
+   "stage": [
+    1,
+    5,
+    "삭제"
+   ],
+   "pmid": "27099358",
+   "captions": [
+    [
+     "썩은 부분을|드릴로 갈아 낸다",
+     "갈아 낸다"
+    ],
+    [
+     "썩은 부분을|드릴로 깎아 낸다",
+     "깎아 낸다"
+    ]
+   ]
+  },
+  {
+   "step": "excavate",
+   "frame": 290,
+   "stage": [
+    1,
+    5,
+    "삭제"
+   ],
+   "pmid": "27099358",
+   "captions": [
+    [
+     "무른 상아질을|걷어 낸다",
+     "걷어 낸다"
+    ],
+    [
+     "무른 상아질을|긁어 낸다",
+     "긁어 낸다"
+    ]
+   ]
+  },
+  {
+   "step": "etch",
+   "frame": 400,
+   "stage": [
+    2,
+    5,
+    "산 처리"
+   ],
+   "pmid": "13271655",
+   "captions": [
+    [
+     "산성 젤로 표면을|미세하게 거칠게 만든다",
+     "산성 젤"
+    ],
+    [
+     "산성 젤을 발라|표면을 거칠게 만든다",
+     "산성 젤"
+    ]
+   ]
+  },
+  {
+   "step": "bond",
+   "frame": 510,
+   "stage": [
+    3,
+    5,
+    "접착"
+   ],
+   "pmid": "21093034",
+   "captions": [
+    [
+     "접착제를 바르고|빛으로 굳힌다",
+     "접착제"
+    ],
+    [
+     "접착제를 펴 바르고|빛으로 굳힌다",
+     "접착제"
+    ]
+   ]
+  },
+  {
+   "step": "fill",
+   "frame": 600,
+   "stage": [
+    4,
+    5,
+    "충전"
+   ],
+   "pmid": "21093034",
+   "captions": [
+    [
+     "레진을|한 층씩 채운다",
+     "레진"
+    ],
+    [
+     "레진을|층층이 채운다",
+     "레진"
+    ]
+   ]
+  },
+  {
+   "step": "cure",
+   "frame": 706,
+   "stage": [
+    4,
+    5,
+    "충전"
+   ],
+   "pmid": "21093034",
+   "captions": [
+    [
+     "파란 빛을 쬐어|레진을 굳힌다",
+     "파란 빛"
+    ],
+    [
+     "파란 빛으로|레진을 굳힌다",
+     "파란 빛"
+    ]
+   ]
+  },
+  {
+   "step": "finish",
+   "frame": 762,
+   "stage": [
+    5,
+    5,
+    "다듬기"
+   ],
+   "captions": [
+    [
+     "높은 곳을 갈아|매끈하게 다듬는다",
+     "다듬는다"
+    ],
+    [
+     "높은 곳을 갈아|매끈하게 고른다",
+     "고른다"
+    ]
+   ]
+  },
+  {
+   "step": "restored",
+   "frame": 830,
+   "captions": [
+    [
+     "레진으로 메운|어금니",
+     "레진"
+    ],
+    [
+     "레진으로 채운|어금니",
+     "레진"
+    ]
+   ]
+  }
+ ],
+ "macro": {
+  "_about": "Owner, 2026-11-29: draft 4 (instrument shots 16.6-19.6 mm high, opening 31 mm) was \"too static, not provocative\"; draft 7 (12.0-14.6 mm, opening 10.4 mm) passed. test_restorative.py holds the camera to these.",
+  "hook_field_mm": 12.0,
+  "action_field_mm": 15.0,
+  "action_frames": [
+   [
+    216,
+    351
+   ],
+   [
+    620,
+    640
+   ],
+   [
+    690,
+    712
+   ]
+  ],
+  "min_flying_pieces": 300
+ }
+}

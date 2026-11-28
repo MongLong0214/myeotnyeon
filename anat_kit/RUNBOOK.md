@@ -121,3 +121,24 @@ cd anat_kit/templates/operative
 The bar reads pacing two ways: hard cuts per minute (a step that changes at least half the picture) and picture replacements per minute (half the picture no longer matches a frame taken half a second after the last replacement, whether by a cut, a dissolve or a move). By the owner's ruling of 28 November both limits come from the tracheostomy and ingrown-toenail masters only (`pacing_reference` in `approved.json`): no hard cuts, at most 42.5 replacements per minute. The judge also fails a movie whose picture changes between two frames away from a declared cut. The operative template writes `MOVIE.cuts.json` from its assembly ranges; a movie with no declaration fails. The approved masters' own changes are listed in `gates/approved_cuts.json` as observed. A rejected draft whose file is gone stays in the control with its stored measurements.
 
 Use a new edition name per run and the same `--work` so the render cache is shared. Run from a checkout without uncommitted template edits; a changed scene file re-renders its shots. A movie that misses the bar is not published; fix the template, never the limits. Add a published episode to `approved.json` and recalibrate to widen the bar.
+
+## Restorative shorts (29 November 2026)
+
+`templates/restorative` is the occlusal-cavity case the owner approved as `anat_cavity/cavity_draft7.mp4`: the sectioned lower first molar of the root-canal episode, a rotten open crater, the cavity the bur sweeps (with coolant, slurry and pieces breaking out), etchant, adhesive, two composite increments, blue light, finishing and the restored exterior. Sonnet picks one caption per step from `restorative_case.json`; everything else is fixed.
+
+```bash
+cd anat_kit/templates/restorative
+"$PY" trial.py --work "$WORK" --edition NAME            # 1080 x 1920; verdict in NAME/bar.json
+"$PY" trial.py --work "$WORK" --edition NAME --draft    # 270 x 480 plates in about 20 minutes; misses size and detail only
+"$PY" -m unittest test_restorative
+```
+
+Meshes, scene, plates and sound go to `$WORK/cache` and are made once; an edition only composites and is judged. Plates take about 100 minutes on the GPU at full size. Sources come from `ANAT_SHARED_WORK` (root-canal meshes and score, BodyParts3D, the recordings in `episodes/anat_cavity/sfx_real/recordings`).
+
+What "too static, not provocative" (owner, 29 November) left behind: the bar's `busy` check, the share of the picture that changes between two frames inside a shot, with its floor taken from the two pacing masters; and in this template `test_restorative.py`, which holds the opening to 12 mm and every instrument frame to 15 mm of field height and requires the debris and coolant. `busy` does not separate the rejected draft from every approved master (the root-canal master is calmer than it), which is why its floor rests on the pacing masters only.
+
+A different tooth procedure needs its own geometry, scene steps and case file; this template only re-captions the cavity.
+
+## Caption and label holds (29 November 2026)
+
+Owner, on a label that came back for under a second: "이런건 절대 허용하면안돼". `layout/operative_captions.py` now refuses, before a frame is painted, any caption or label that holds less than 1.5 s at full opacity and any label text shown more than once (`refuse_schedule`; `CaptionTrack`, the operative assembler and the restorative compositor all call it). The maker writes the schedule into `MOVIE.cuts.json`; `gates/approved_bar.py judge` fails a movie without one or with a miss in it. The four approved masters predate the rule and do not meet it (label holds of 0.57-1.43 s; `치근` twice in the wisdom-tooth cut); the limit stays at 1.5 s and applies to every new movie.

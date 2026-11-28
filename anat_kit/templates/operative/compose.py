@@ -17,7 +17,7 @@ from PIL import Image, ImageDraw
 from recipe import FONTS, FPS, KIT, LIB, MUSIC, RECORDINGS, digest, read, save
 
 sys.path.insert(0,str(KIT/'layout'))
-from operative_captions import OperativeCaptions
+from operative_captions import OperativeCaptions, caption_alpha, schedule, schedule_misses
 
 STYLE = OperativeCaptions(FONTS/'Pretendard-Bold.otf',FONTS/'BlackHanSans-Regular.ttf')
 RATE=48000
@@ -292,12 +292,30 @@ def declare_cuts(folder,tag):
     movie=folder/(tag+'.mp4')
     ledger=read(folder/'gates'/(tag+'_assembly.json'))
     ends=list(itertools.accumulate(r['frames'] for r in ledger['ranges']))
-    save(movie.with_suffix('.cuts.json'),dict(sha256=ledger['sha256'],frames=ends[:-1],source='gates/'+tag+'_assembly.json ranges'))
+    save(movie.with_suffix('.cuts.json'),dict(sha256=ledger['sha256'],frames=ends[:-1],source='gates/'+tag+'_assembly.json ranges',
+        schedule=read(folder/'gates'/(tag+'_schedule.json'))))
+
+
+def caption_schedule(plan,settings):
+    """What the cut puts on screen, frame by frame, as layout/operative_captions.schedule reads it."""
+    rows=[]
+    for (shot,start,end,caption,stage,count,path,marks),span in zip(plan,caption_spans(plan),strict=True):
+        offset,duration=(settings.get(shot,{})|span).get('caption_clock',(0,count))
+        for f in range(start,end):
+            leader=marks[f]['leader']
+            rows.append((caption,caption_alpha((f+offset)/FPS,(duration-f-offset)/FPS),leader['label'] if leader else None,leader.get('opacity',1.) if leader else 0.))
+    return schedule(rows,FPS)
 
 
 def assemble(folder,tag,plan,shots,settings,audio):
     movie=folder/(tag+'.mp4')
     ledger=folder/'gates'/(tag+'_assembly.json')
+    # Owner, 29 November 2026: no caption or label under 1.5 s at full opacity, no label shown twice. Refused before a frame is painted.
+    shown=caption_schedule(plan,settings)
+    save(folder/'gates'/(tag+'_schedule.json'),shown)
+    short=schedule_misses(shown)
+    if short:
+        raise ValueError('Caption schedule is not allowed on screen: '+'; '.join(short))
     signature=hashlib.sha256(json.dumps({
         'shots':[(shot,start,end,caption,stage,str(path)) for shot,start,end,caption,stage,_,path,_ in plan],
         'settings':settings,'audio':digest(audio),'compositor':digest(Path(__file__)),

@@ -32,6 +32,60 @@ def refuse_banned(*texts):
             if ''.join(phrase.split()) in squeezed:
                 raise ValueError(f'Caption text is not allowed on screen: {phrase!r} in {text!r}')
 
+# Owner, 29 Nov 2026, on a label that came back for under a second: "이런건 절대 허용하면안돼".
+# A caption or label stays at full opacity for at least HOLD seconds, and a label text is shown once in an episode.
+HOLD=1.5
+FADE_IN,FADE_OUT=.17,.105   # seconds; `caption_alpha` and `overlay` share them
+
+def caption_alpha(elapsed,remaining):
+    """Opacity of a caption `elapsed` seconds after its cue and `remaining` seconds before the next."""
+    q=min(1,max(0,elapsed/FADE_IN));out=min(1,max(0,remaining/FADE_OUT))
+    return (.48+.52*(1-(1-q)**3))*(.44+.56*out)
+
+def schedule(frames,fps):
+    """Runs of what is on screen. `frames` holds, per output frame, (caption text, caption opacity, label text or None, label opacity).
+
+    Returns dict(captions=[[text,first,last,hold_s]],labels=[...]): `hold_s` is the time the run spends at full opacity.
+    A film that loops joins a caption on its last frame to the same caption on its first.
+    """
+    out=dict(captions=[],labels=[])
+    for kind,ti,ai in (('captions',0,1),('labels',2,3)):
+        run=None
+        for f,row in enumerate(frames):
+            text=row[ti]
+            if run and text!=run[0]:
+                out[kind].append(run);run=None
+            if text is None:continue
+            if not run:run=[text,f,f,0]
+            run[2]=f;run[3]+=row[ai]>=.995
+        if run:out[kind].append(run)
+    caps=out['captions']
+    if len(caps)>1 and caps[0][0]==caps[-1][0] and caps[0][1]==0 and caps[-1][2]==len(frames)-1:
+        last=caps.pop();caps[0]=[caps[0][0],last[1]-len(frames),caps[0][2],caps[0][3]+last[3]]
+    for kind in out:
+        out[kind]=[[t,a,b,round(n/fps,3)] for t,a,b,n in out[kind]]
+    return out
+
+def schedule_misses(sched,minimum=HOLD):
+    """Why a schedule may not be composited or published: a short hold, or a label that comes back."""
+    found=[]
+    for kind,name in (('captions','caption'),('labels','label')):
+        for text,first,last,hold in sched[kind]:
+            if hold<minimum:
+                found.append(f'{name} {text!r} holds {hold:.2f} s at full opacity from frame {first} (minimum {minimum} s)')
+    seen={}
+    for text,first,*_ in sched['labels']:
+        seen.setdefault(text,[]).append(first)
+    found+=[f'label {text!r} appears {len(v)} times (frames {", ".join(map(str,v))}); a label is shown once' for text,v in seen.items() if len(v)>1]
+    return found
+
+def refuse_schedule(frames,fps,minimum=HOLD):
+    """The schedule of a film about to be composited; raises on any miss."""
+    sched=schedule(frames,fps);found=schedule_misses(sched,minimum)
+    if found:
+        raise ValueError('Caption schedule is not allowed on screen: '+'; '.join(found))
+    return dict(sched,minimum=minimum)
+
 class OperativeCaptions:
     def __init__(self,bold_font,display_font=None):
         self.bold=str(Path(bold_font))
@@ -94,13 +148,13 @@ class OperativeCaptions:
     def overlay(self,lines,keyword,elapsed,remaining,stage=None,callout=None):
         img=Image.new('RGBA',(540,960))
         title=self.title(tuple(lines),keyword)
-        q=min(1,max(0,elapsed/.17))
+        q=min(1,max(0,elapsed/FADE_IN))
         ease=1-(1-q)**3
         scale=.93+.07*ease+.012*math.sin(math.pi*q)
-        out=min(1,max(0,remaining/.105))
+        fade=caption_alpha(elapsed,remaining)
         w,h=round(title.width*scale/S),round(title.height*scale/S)
         tile=title.resize((w,h),Image.Resampling.LANCZOS)
-        tile.putalpha(tile.getchannel('A').point(lambda a:round(a*(.48+.52*ease)*(.44+.56*out))))
+        tile.putalpha(tile.getchannel('A').point(lambda a:round(a*fade)))
         title_y=(150 if stage else 146)+round(5*(1-ease))
         img.alpha_composite(tile,((540-w)//2,title_y))
         if stage:
@@ -149,6 +203,17 @@ class CaptionTrack:
             raise ValueError('A caption track needs positive duration and a first cue at zero')
         if self.starts!=sorted(set(self.starts)) or self.starts[-1]>=frame_count/fps:
             raise ValueError('Cue starts must increase and fall within the picture duration')
+        self.schedule=refuse_schedule(self.rows(),fps)
+
+    def rows(self):
+        """Per frame: caption text, its opacity, label text, its opacity."""
+        out=[]
+        for number in range(1,self.frame_count+1):
+            t=(number-1)/self.fps;i=bisect.bisect_right(self.starts,t)-1
+            end=self.starts[i+1] if i+1<len(self.cues) else self.frame_count/self.fps
+            mark=self.tracks.get(str(number))
+            out.append(('|'.join(self.cues[i][1]),caption_alpha(t-self.cues[i][0],end-t),mark['label'] if mark else None,mark.get('opacity',1.) if mark else 0.))
+        return out
 
     @classmethod
     def from_files(cls,cues,tracks,fps,frame_count,font_dir=None):

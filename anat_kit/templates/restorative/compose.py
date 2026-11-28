@@ -1,0 +1,238 @@
+"""Composite the 30 fps plates with operative captions and tracked callouts (adapted from ../../anat_ingrown/production/compose.py).
+python compose.py draft|final      -> RESTORATIVE_EDITION/restorative[_draft].mp4, its .cuts.json and contact sheets
+python compose.py draft --stills 0 27"""
+import argparse
+import os
+import json
+import math
+import subprocess
+import sys
+from pathlib import Path
+from PIL import Image, ImageDraw, ImageFont
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import paths
+WORK = paths.SRC
+CACHE = paths.CACHE
+EP = Path(os.environ.get('RESTORATIVE_EDITION', paths.OUT / 'edition'))   # where this edition's movie, cuts and sheets go
+sys.path.insert(0, str(paths.KIT / 'layout'))
+from operative_captions import OperativeCaptions
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from finish import camera_finish
+
+FONTS = WORK / 'branding/_src/public/fonts'
+from operative_captions import S as SS, WHITE, AMBER, INK, refuse_banned, refuse_schedule, caption_alpha
+
+class Captions(OperativeCaptions):
+    """Kit style with callout text at 25 design px (50 px at 1080 x 1920)."""
+    def callout(self, img, spec):
+        x, y = spec['x'], spec['y']; label = spec['label']; side = spec['side']
+        high = Image.new('RGBA', (540 * SS, 960 * SS)); d = ImageDraw.Draw(high)
+        font = self.font(25); w = round(font.getlength(label) / SS) + 26
+        left = 24 if side == 'left' else 516 - w
+        inner = left + w if side == 'left' else left
+        if abs(inner - x) < 32: raise ValueError(('label box too close to its point; it must not jump sides', label, x))   # owner, 29 Nov: a label that jumps reads as a second label
+        ty = round(max(318, min(690, y - 64))); sign = 1 if x > inner else -1
+        pts = [(inner, ty), (inner + 16 * sign, ty), (x, y)]
+        for width, colour in [(3.8, (31, 24, 23, 204)), (1.7, (255, 244, 215, 255))]:
+            d.line([(round(a * SS), round(b * SS)) for a, b in pts], fill=colour, width=round(SS * width), joint='curve')
+        d.rounded_rectangle((left * SS, (ty - 21) * SS, (left + w) * SS, (ty + 21) * SS), radius=7 * SS, fill=(34, 28, 30, 236), outline=(248, 227, 193, 218), width=SS)
+        d.text(((left + w / 2) * SS, ty * SS), label, font=font, anchor='mm', fill=WHITE)
+        for r, col in [(5.2, INK), (3.5, AMBER), (1.1, INK)]:
+            d.ellipse(((x - r) * SS, (y - r) * SS, (x + r) * SS, (y + r) * SS), fill=col)
+        ov = high.resize(img.size, Image.Resampling.LANCZOS)
+        op = spec.get('opacity', 1.)
+        if op < 1: ov.putalpha(ov.getchannel('A').point(lambda a: round(a * op)))
+        img.alpha_composite(ov)
+
+STYLE = Captions(FONTS / 'Pretendard-Bold.otf', FONTS / 'BlackHanSans-Regular.ttf')
+FPS, N = 30, 900          # output: 30.000 s; the action is authored on the output clock
+TS = 1.0
+TPS = FPS * TS
+import shots as SH
+CASE = json.loads((paths.HERE / 'restorative_case.json').read_text())
+CHOSEN = json.loads(os.environ.get('RESTORATIVE_CAPTIONS', '{}'))     # step -> index of the caption the author chose; the first choice otherwise
+
+
+def cues():
+    """Caption cues from the case: (frame, lines, keyword, stage). The closing title repeats the opening one over the loop."""
+    out = []
+    for step in CASE['steps']:
+        text, word = step['captions'][CHOSEN.get(step['step'], 0)]
+        stage = tuple(step['stage']) if step.get('stage') else None
+        out.append((step['frame'], text.split('|'), word, stage))
+    return out + [(CASE['loop_frame'], *out[0][1:])]
+
+
+CUES = cues()
+DISSOLVES = SH.DISSOLVES   # the last one returns to the opening shot, so the film loops without a cut
+SUBS = {}   # owner, 29 Nov: no scope line in the picture (the renderer refuses "한 사례"); the case disclaimer is in description.txt
+SAFE = (16, 180, 1064, 1500)   # kit safe area at 1080 x 1920
+BOXES = {}
+GRADE = dict(gain=1.0, gamma=1.10, contrast=0.05, sat=.95, sharp=.75)   # tone and sharpening of the finish; grade.json holds the values measured for the master
+if (Path(__file__).with_name('grade.json')).exists(): GRADE.update(json.loads(Path(__file__).with_name('grade.json').read_text()))
+
+OPEN_LIFT = 1.0   # exposure lift of the opening second (1 = none); eases back to the film's level over frames 30-54
+
+def grade(im, f=None):
+    import numpy as np
+    a = np.asarray(im, dtype=np.float32) / 255.
+    if f is not None and (f < 54 or f >= 876) and OPEN_LIFT != 1.0:
+        u = min(1., max(0., (f - 30) / 24.)) if f < 54 else min(1., max(0., (894 - f) / 18.))   # the lift returns with the opening shot at the end
+        g = 1 + (OPEN_LIFT - 1) * (1 - u * u * (3 - 2 * u))
+        a = g * a / (1 + (g - 1) * a)          # lifts shadows and mid-tones, leaves the highlights unclipped
+    a = np.clip(a * GRADE['gain'], 0, 1) ** GRADE['gamma']
+    c = GRADE['contrast']; a = a + c * (a * a * (3 - 2 * a) - a)
+    g = a.mean(-1, keepdims=True); a = np.clip(g + (a - g) * GRADE['sat'], 0, 1)
+    return Image.fromarray(np.uint8(a * 255 + .5))
+
+def capnogram(F, scale=1):
+    return None
+
+class Program:
+    def __init__(self, variant):
+        plates = os.environ.get('RESTORATIVE_PLATES', 'final')   # a rehearsal of the master steps can point at the draft plates
+        self.base = CACHE / {'draft': 'draft', 'final': plates}[variant]
+        self.alt = CACHE / {'draft': 'draft_alt', 'final': plates + '_alt'}[variant]
+        self.scale = 2 if variant == 'final' else 1
+        # Labels come from shots.py alone: one unbroken run each, inside the safe field for the whole run, 5 frames of fade at each end.
+        self.anchors = {}
+        for a, b, label, point, side in SH.CALLOUTS:
+            for f in range(a, b + 1):
+                x, y = SH.project(point, f)
+                if str(f) in self.anchors: raise ValueError(('two labels on one frame', f, label))
+                self.anchors[str(f)] = dict(label=label, side=side, x=round(x, 2), y=round(y, 2), opacity=round(min(1., (f - a + 1) / 5., (b - f + 1) / 5.), 2))
+        self.schedule = refuse_schedule(self.rows(), FPS)
+
+    def rows(self):
+        """Per frame: caption text, its opacity, label text, its opacity (what operative_captions.schedule reads)."""
+        out = []
+        for f in range(N):
+            i = max(n for n, c in enumerate(CUES) if c[0] <= f)
+            end = CUES[i + 1][0] if i + 1 < len(CUES) else N
+            alpha = caption_alpha(1. if i == 0 else (f - CUES[i][0]) / FPS, 1. if i == len(CUES) - 1 else (end - f) / FPS)
+            mark = self.anchors.get(str(f))
+            out.append(('|'.join(CUES[i][1]), alpha, mark['label'] if mark else None, mark['opacity'] if mark else 0.))
+        return out
+
+    def overlay(self, f):
+        """Caption layer drawn at the output resolution (the kit composes at 540 x 960; here every piece is placed at scale)."""
+        k = self.scale; W, H = 540 * k, 960 * k
+        F = f; f = F * TS
+        i = max(n for n, c in enumerate(CUES) if c[0] <= f + 1e-6)
+        start, lines, word, stage = CUES[i]
+        end = CUES[i + 1][0] if i + 1 < len(CUES) else N
+        elapsed = 1. if i == 0 else (f - start) / TPS          # the title is already settled at frame 0
+        remaining = 1. if i == len(CUES) - 1 else (end - f) / TPS  # and stays up across the loop
+        img = Image.new('RGBA', (W, H)); boxes = []
+        title = STYLE.title(tuple(lines), word)
+        q = min(1, max(0, elapsed / .17)); ease = 1 - (1 - q) ** 3
+        zoom = .93 + .07 * ease + .012 * math.sin(math.pi * q); out = min(1, max(0, remaining / .105))
+        fade = (.48 + .52 * ease) * (.44 + .56 * out)
+        w, h = round(title.width * zoom / SS * k), round(title.height * zoom / SS * k)
+        tile = title.resize((w, h), Image.Resampling.LANCZOS)
+        tile.putalpha(tile.getchannel('A').point(lambda a: round(a * fade)))
+        ty = ((150 if stage else 146) + round(5 * (1 - ease))) * k
+        img.alpha_composite(tile, ((W - w) // 2, ty)); boxes.append(((W - w) // 2, ty, (W + w) // 2, ty + h))
+        if stage:
+            n_, total, name = stage; font = STYLE.font(18)
+            pw = round(92 * SS + font.getlength(name)); ph = 35 * SS
+            pill = Image.new('RGBA', (pw, ph)); d = ImageDraw.Draw(pill)
+            d.rounded_rectangle((0, 0, pw - 1, ph - 1), radius=ph / 2, fill=(30, 24, 26, 226), outline=(255, 243, 217, 155), width=SS)
+            d.rounded_rectangle((3 * SS, 3 * SS, 40 * SS, 32 * SS), radius=12 * SS, fill=AMBER)
+            d.text((21 * SS, 17 * SS), f'{n_:02d}', font=STYLE.font(21), fill=INK, anchor='mm')
+            d.text((45 * SS, 17 * SS), f'/ {total:02d}', font=STYLE.font(14), fill='#EEE2D2', anchor='lm')
+            d.line((76 * SS, 10 * SS, 76 * SS, 25 * SS), fill=(255, 255, 255, 90), width=SS)
+            d.text((82 * SS, 17 * SS), name, font=font, fill=WHITE, anchor='lm')
+            pill = pill.resize((round(pw / SS) * k, 35 * k), Image.Resampling.LANCZOS)
+            img.alpha_composite(pill, ((W - pill.width) // 2, 108 * k)); boxes.append(((W - pill.width) // 2, 108 * k, (W + pill.width) // 2, 143 * k))
+        sub = SUBS.get(start)
+        if sub:
+            refuse_banned(sub)   # the small line is drawn here, not by the kit renderer, so it is checked here
+            font = ImageFont.truetype(str(FONTS / 'Pretendard-Bold.otf'), 25 * SS)
+            sw = round(font.getlength(sub)) + 16 * SS; sh = 36 * SS
+            lay = Image.new('RGBA', (sw, sh)); d = ImageDraw.Draw(lay)
+            d.text((sw // 2, sh // 2), sub, font=font, fill='#FFF9ED', anchor='mm', stroke_width=round(1.5 * SS), stroke_fill=INK)
+            lay = lay.resize((round(sw / SS * k), round(sh / SS * k)), Image.Resampling.LANCZOS)
+            lay.putalpha(lay.getchannel('A').point(lambda a: round(a * fade)))
+            sy = ty + h + 2 * k
+            img.alpha_composite(lay, ((W - lay.width) // 2, sy)); boxes.append(((W - lay.width) // 2, sy, (W + lay.width) // 2, sy + lay.height))
+        a = self.anchors.get(str(F))
+        if a:
+            if not (4 < a['x'] < 536 and 300 < a['y'] < 800): raise ValueError(('anchor outside the safe field', F, a))
+            STYLE.callout(img, a)
+            self.callouts = getattr(self, 'callouts', 0) + 1
+        cap = capnogram(F, k)
+        if cap:
+            img.alpha_composite(cap, (26 * k, 640 * k)); boxes.append((26 * k, 640 * k, 26 * k + cap.width, 640 * k + cap.height))
+        BOXES[F] = [[round(v * 2 / k) for v in b] for b in boxes]
+        return img
+
+    def plate(self, folder, f):
+        for g in range(f, max(f - 6, -1), -1):   # drafts may be rendered on every second or third frame
+            p = folder / f'{g:04d}.png'
+            if p.exists(): return Image.open(p).convert('RGB')
+        raise FileNotFoundError((folder, f))
+
+    def frame(self, f):
+        plate = self.plate(self.base, f)
+        if plate.size != (540 * self.scale, 960 * self.scale): plate = plate.resize((540 * self.scale, 960 * self.scale), Image.Resampling.LANCZOS)
+        t = f * TS
+        for a, b in DISSOLVES:
+            if a <= t < b:
+                other = self.plate(self.alt, f).resize(plate.size, Image.Resampling.LANCZOS)
+                w = (t - a + .5) / (b - a); plate = Image.blend(plate, other, w * w * (3 - 2 * w))
+        plate = Image.fromarray(camera_finish(grade(plate, f), seed=f, sharp=GRADE['sharp']))
+        ov = self.overlay(f)
+        plate.paste(ov, (0, 0), ov)
+        return plate
+
+def sheet(program, frames, cols, path, label=True):
+    tiles = []
+    font = ImageFont.truetype(str(FONTS / 'Pretendard-Bold.otf'), 16)
+    for f in frames:
+        f = min(N - 1, round(f / TS))
+        im = program.frame(f).resize((270, 480), Image.Resampling.LANCZOS)
+        d = ImageDraw.Draw(im); d.rectangle((0, 0, 62, 22), fill=(0, 0, 0)); d.text((4, 2), f'f{f}', font=font, fill='white')
+        tiles.append(im)
+    rows = math.ceil(len(tiles) / cols)
+    out = Image.new('RGB', (270 * cols, 480 * rows))
+    for k, im in enumerate(tiles): out.paste(im, (270 * (k % cols), 480 * (k // cols)))
+    out.save(path)
+
+if __name__ == '__main__':
+    ap = argparse.ArgumentParser(); ap.add_argument('variant', choices=['draft', 'final']); ap.add_argument('--stills', type=int, nargs='+'); ap.add_argument('--tag', default='1')
+    args = ap.parse_args(); program = Program(args.variant)
+    if args.stills:
+        for f in args.stills: program.frame(f).save(CACHE / f'comp-{args.variant}-{f:04d}.png')
+        sys.exit()
+    EP.mkdir(parents=True, exist_ok=True)
+    name = 'restorative_draft' if args.variant == 'draft' else 'restorative'
+    w, h = 540 * program.scale, 960 * program.scale
+    writing = CACHE / (name + '.writing.mp4')
+    cmd = ['ffmpeg', '-nostdin', '-hide_banner', '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{w}x{h}', '-framerate', str(FPS), '-i', '-',
+           '-i', str(CACHE / 'cavity-audio.m4a'), '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-preset', 'slow', '-crf', '15' if args.variant == 'final' else '17', '-pix_fmt', 'yuv420p', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709',
+           '-c:a', 'copy', '-t', '30', '-movflags', '+faststart', '-metadata', 'title=Body Inside · 충치 치료 과정', str(writing)]
+    with subprocess.Popen(cmd, stdin=subprocess.PIPE) as proc:
+        try:
+            for f in range(N): proc.stdin.write(program.frame(f).tobytes())
+        finally: proc.stdin.close()
+        if proc.wait(): raise RuntimeError('FFmpeg encoding failed')
+    writing.replace(EP / (name + '.mp4'))
+    tag = name
+    import hashlib
+    movie = EP / (name + '.mp4')
+    (EP / (name + '.cuts.json')).write_text(json.dumps(dict(sha256=hashlib.sha256(movie.read_bytes()).hexdigest(), frames=[c[0] for c in CUES[1:]], schedule=program.schedule,
+        note='Caption changes (each new caption replaces the last on these frames). The five shot changes are dissolves over ' + ', '.join(f'{a}-{b}' for a, b in DISSOLVES) + ' and have no cut frame.'), ensure_ascii=False, indent=1))
+    full = [0, 20, 45, 66, 76, 84, 110, 140, 170, 195, 210, 225, 245, 265, 290, 310, 330, 350, 372, 392, 400, 420, 440, 458, 480, 500, 515, 532, 550, 570, 590, 600, 615, 635, 655, 672, 695, 712, 730, 750, 768, 790, 808, 822, 830, 850, 870, 888, 899]
+    if args.variant == 'final':
+        sheet(program, full, 10, EP / f'sheet_{tag}_full.png')
+        sheet(program, [0, 150, 300, 440, 532, 660, 790, 850], 8, EP / f'sheet_{tag}.png')
+        for f in range(N):
+            if f not in BOXES: program.overlay(f)
+        (EP / f'caption_boxes_{tag}.json').write_text(json.dumps(BOXES))
+        program.frame(300).save(EP / 'thumbnail.jpg', quality=93, subsampling=0)
+    else:
+        sheet(program, full, 10, EP / f'sheet_{tag}.png')
+        sheet(program, list(range(0, 90, 6)), 15, EP / f'sheet_{tag}_first_three_seconds.png')
+    print('wrote', EP / (name + '.mp4'))

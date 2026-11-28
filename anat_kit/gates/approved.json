@@ -104,6 +104,12 @@
    "sha256": "c8c3c410269dfa9da3ed6615a054425701d9e215ffeaa745187eec3cb102d18e",
    "recorded": "2026-11-28T17:28+0900",
    "evidence": "owner watched it on 2026-11-28 and rejected the pacing again: \"아직 좀 빨라. 컷 전환도 더 신경 써.\", relayed by the coordinator"
+  },
+  {
+   "file": "/Users/isaac/projects/verdict-kr/work/episodes/anat_cavity/cavity_draft4.mp4",
+   "sha256": "c1a28289519e669640b001190c3cde528144182ca0429ab1cd1e966c7f0249c9",
+   "recorded": "2026-11-29",
+   "evidence": "owner rejected the low-res draft on 2026-11-29: \"너무 정적이야. 자극적이지 않아.\", relayed by the coordinator; the cuts were fine, the content inside the shots was too calm"
   }
  ],
  "_same_picture": "anat_wisdom/final_surgery_v2.mp4 has the published picture and differs in sound only, so it is not listed as rejected. The two Sonnet trial movies of 2026-11-27 are candidates, not rejected drafts.",
