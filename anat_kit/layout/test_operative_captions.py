@@ -14,7 +14,12 @@ class Banned(unittest.TestCase):
                 oc.refuse_banned(text)
 
     def test_ordinary_captions_pass(self):
-        oc.refuse_banned('파고든 쪽만', '세로로 자른다', '부분 발톱 제거술 · 한 사례', '압축')
+        oc.refuse_banned('파고든 쪽만', '세로로 자른다', '이 사례에서는 재발을', '압축')
+
+    def test_scope_line_is_refused(self):
+        for text in ('복합레진 충전 · 한 사례', '부분 발톱 제거술 · 한 사례', '한사례', '한  사례'):
+            with self.assertRaises(ValueError):
+                oc.refuse_banned(text)
 
     @unittest.skipUnless((FONTS / 'Pretendard-Bold.otf').exists(), 'caption fonts not installed')
     def test_renderer_refuses_it_in_every_text_slot(self):
