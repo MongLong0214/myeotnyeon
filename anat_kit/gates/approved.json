@@ -107,5 +107,18 @@
   }
  ],
  "_same_picture": "anat_wisdom/final_surgery_v2.mp4 has the published picture and differs in sound only, so it is not listed as rejected. The two Sonnet trial movies of 2026-11-27 are candidates, not rejected drafts.",
- "_pacing": "Owner ruling relayed by the coordinator on 2026-11-28: the Sonnet surgery cut was rejected as \"컷 전환이 너무 빨라서 정신없고 이해하기 힘들어\", and the pacing to match is that of the latest approvals, the tracheostomy and ingrown-toenail masters. The pacing checks (cut_rate, shortest_shot, median_shot, replace_rate) take their limits from the entries marked pacing_reference. The two older masters stay references for every other check and would not meet these pacing limits themselves."
+ "_pacing": "Owner ruling relayed by the coordinator on 2026-11-28: the Sonnet surgery cut was rejected as \"컷 전환이 너무 빨라서 정신없고 이해하기 힘들어\", and the pacing to match is that of the latest approvals, the tracheostomy and ingrown-toenail masters. The pacing checks (cut_rate, shortest_shot, median_shot, replace_rate) take their limits from the entries marked pacing_reference. The two older masters stay references for every other check and would not meet these pacing limits themselves.",
+ "_pacing_accepted": {
+  "file": "/Users/isaac/worktrees/verdict-kr/anat-kit-pipeline/.astra-work/operative/group_draft5/draft_360p.mp4",
+  "sha256": "b9d1c42828dca5f01667b466b8b0bbbedcbd54ce9cb04eda1b1679e31fe4e747",
+  "recorded": "2026-11-29",
+  "evidence": "owner watched this 360 x 640 draft and accepted its pacing: \"속도 괜찮아\", relayed by the coordinator",
+  "measured": {
+   "replace_rate": 33.7,
+   "cut_rate": 0.0,
+   "dissolves_between_views": 8,
+   "seconds": 28.5
+  },
+  "note": "A pacing reference only: a draft at draft size is not an approved master and sets no limit. The pacing limits still come from the entries marked pacing_reference."
+ }
 }

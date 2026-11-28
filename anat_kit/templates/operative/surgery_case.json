@@ -50,7 +50,7 @@
   "suction",
   "inject"
  ],
- "_pacing": "Owner rulings of 2026-11-28: the cut with every catalog shot changes too fast to follow, and the dissolve cut is still too fast. The structure approved through the coordinator is hook / incision and reflection / bone removal / groove, split and crown / root delivery and irrigation / suture / specimen, with no anaesthesia shot. Steps of one group share a fixed camera (group_cameras: the archived camera and the archive row whose pose it takes, widened by `field` and narrowed again if a border ray leaves the modelled anatomy); the root delivery keeps its own calmed camera. Irrigation keeps its own socket view: from the delivery pose its gate finds no fluid or exposed wall. Every boundary is a sixteen-frame dissolve. The delivered movie stays at 30 fps.",
+ "_pacing": "Owner rulings of 2026-11-28: the cut with every catalog shot changes too fast to follow, and the dissolve cut is still too fast. The structure approved through the coordinator is hook / incision and reflection / bone removal / groove, split and crown / root delivery and irrigation / suture / specimen, with no anaesthesia shot. Steps of one group share a fixed camera (group_cameras: the archived camera and the archive row whose pose it takes, widened by `field` and narrowed again if a border ray leaves the modelled anatomy); the root delivery keeps its own calmed camera. Irrigation keeps its own socket view: from the delivery pose its gate finds no fluid or exposed wall. Every boundary is a sixteen-frame dissolve. The delivered movie stays at 30 fps. The incision, split and crown delivery are shown at two thirds of the archive's pace (stretch): half again as many frames over the same poses. The groove is not stretched: its bur sweep is fitted to the archive poses and in-between poses fail the penetration preflight.",
  "picture": {
   "dissolve": 16
  },
@@ -179,5 +179,10 @@
    "field": 1.0,
    "recorded": "the groove shot's own scripted camera (section_spray.py chain), which does not move during that shot; printed from the label tracker at its middle frame"
   }
+ },
+ "stretch": {
+  "incise_wisdom": 1.5,
+  "separate": 1.5,
+  "elevate": 1.5
  }
 }
