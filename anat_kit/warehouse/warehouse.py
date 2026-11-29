@@ -509,6 +509,14 @@ def acquire(need, log=print):
         problem = licence_problem('original' if made['licence'] == 'original' else made['source']['name'], made['licence'], made.get('credit', ''))
         if problem:
             raise Refused(problem)
+        if need['kind'] == 'subject':
+            # Admission: a set is registered only if it is the anatomy it was asked for (audit.py). Three sets named for other anatomy held a molar before this stood here.
+            import audit
+            sys.path.insert(0, str(HERE.parent / 'composer'))
+            import parts
+            wrong = audit.problems(name, dict(made, need=need), bp3d_index(), parts.bp3d_boxes())
+            if wrong:
+                raise Refused('the set is not what was asked for: ' + '; '.join(wrong))
     except Refused as refusal:
         record['refused'][key_of(need)] = dict(need=need, reason=str(refusal), date=time.strftime('%Y-%m-%d'), capability=capability())
         save(record)

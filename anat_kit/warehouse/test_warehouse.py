@@ -231,7 +231,39 @@ class Loop(unittest.TestCase):
         history = [json.loads(l) for l in daily.RATE.read_text().splitlines()] if daily.RATE.exists() else []
         for top in {h['top'] for h in history}:
             rows = [h for h in history if h['top'] == top]
-            self.assertFalse([(a, b) for a, b in zip(rows, rows[1:]) if b['measured'] >= a['measured'] and b['rate'] > a['rate']], top)
+            # A rise is a failure unless the later row is a correction of the earlier measurement and says so: on 29 Nov the 53% row was found to rest on
+            # sets that were not the anatomy they named (audit.py); the honest 60% is recorded as a correction, not hidden.
+            self.assertFalse([(a, b) for a, b in zip(rows, rows[1:]) if b['measured'] >= a['measured'] and b['rate'] > a['rate'] and not (b.get('correction') and b.get('corrects') == a['date'])], top)
+
+
+class Identity(unittest.TestCase):
+    """audit.py: a set is the anatomy it names, or it is not admitted."""
+
+    def setUp(self):
+        import audit
+        self.audit = audit
+        self.index = {'left kidney': dict(fma='F1', files=['FJ1']), 'left ureter': dict(fma='F2', files=['FJ2'])}
+
+    def bp3d(self, parts, terms):
+        return dict(kind='subject', status='smoke', source=dict(name='bodyparts3d', parts=[dict(part=p, file=f) for p, f in parts]), normalised=dict(origin_mm=[0, 0, 0]), need=dict(terms=terms))
+
+    def test_the_three_sets_that_held_a_molar_fail(self):
+        molar = lambda terms: dict(kind='subject', status='smoke', source=dict(name='factory_template', parts=[]), need=dict(terms=terms))
+        self.assertTrue(self.audit.problems('anorectal_junction', molar(['rectum', 'anal canal']), self.index, {}))
+        self.assertTrue(self.audit.problems('ear_canal_site', molar(['external acoustic meatus', 'tympanic membrane']), self.index, {}))
+        self.assertTrue(self.audit.problems('incisor_tooth_site', molar(['central incisor tooth']), self.index, {}))
+        self.assertEqual(self.audit.problems('molar_tooth_site', molar(['lower first molar tooth']), self.index, {}), [])
+
+    def test_a_set_missing_the_structure_it_is_named_for_fails_and_a_whole_one_passes(self):
+        self.assertEqual(self.audit.problems('urinary_tract', self.bp3d([('left kidney', 'FJ1'), ('left ureter', 'FJ2')], ['kidney', 'ureter']), self.index, {}), [])
+        self.assertTrue(any('liver' in p for p in self.audit.problems('liver_site', self.bp3d([('left kidney', 'FJ1')], ['liver', 'kidney']), self.index, {})))
+
+    def test_a_part_filed_under_another_name_fails(self):
+        self.assertTrue(any('not filed under' in p for p in self.audit.problems('x', self.bp3d([('left kidney', 'FJ2')], ['kidney']), self.index, {})))
+
+    def test_acquire_refuses_a_set_that_fails_the_audit(self):
+        import inspect
+        self.assertIn('audit.problems', inspect.getsource(W.acquire))
 
 
 if __name__ == '__main__':

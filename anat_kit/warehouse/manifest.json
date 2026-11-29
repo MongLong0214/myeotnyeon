@@ -85,7 +85,7 @@
     "edge_pixels": 0,
     "contrast": 25.34
    },
-   "status": "smoke",
+   "status": "unverified",
    "need": {
     "kind": "subject",
     "name": "gastroesophageal_junction",
@@ -99,7 +99,10 @@
     "draws": "",
     "topic": "역류성식도염"
    },
-   "acquired": "2026-11-29"
+   "acquired": "2026-11-29",
+   "audit": [
+    "name: asked for 'crus of diaphragm'; no part of the set carries any of its words"
+   ]
   },
   "first_mtp_joint": {
    "kind": "subject",
@@ -411,7 +414,7 @@
     "edge_pixels": 0,
     "contrast": 28.03
    },
-   "status": "smoke",
+   "status": "unverified",
    "need": {
     "kind": "subject",
     "name": "jaw_tooth_site",
@@ -425,7 +428,10 @@
     "draws": "",
     "topic": "임플란트"
    },
-   "acquired": "2026-11-29"
+   "acquired": "2026-11-29",
+   "audit": [
+    "name: asked for 'tooth'; no part of the set carries any of its words"
+   ]
   },
   "thumb_cmc_joint": {
    "kind": "subject",
@@ -1704,7 +1710,7 @@
     "edge_pixels": 0,
     "contrast": 34.31
    },
-   "status": "smoke",
+   "status": "unverified",
    "need": {
     "kind": "subject",
     "name": "liver_hilum_site",
@@ -1720,7 +1726,10 @@
     "draws": "",
     "topic": "간이식"
    },
-   "acquired": "2026-11-29"
+   "acquired": "2026-11-29",
+   "audit": [
+    "name: asked for 'liver'; no part of the set carries any of its words"
+   ]
   },
   "shoulder_joint": {
    "kind": "subject",
@@ -1806,7 +1815,7 @@
     "edge_pixels": 0,
     "contrast": 20.65
    },
-   "status": "smoke",
+   "status": "unverified",
    "need": {
     "kind": "subject",
     "name": "shoulder_joint",
@@ -1820,7 +1829,10 @@
     "draws": "",
     "topic": "회전근개 수술"
    },
-   "acquired": "2026-11-29"
+   "acquired": "2026-11-29",
+   "audit": [
+    "name: asked for 'tendon of left supraspinatus'; no part of the set carries any of its words"
+   ]
   },
   "surgical_suture": {
    "kind": "instrument",
@@ -2455,7 +2467,10 @@
     "topic": "치질"
    },
    "acquired": "2026-11-29",
-   "defect": "registered on 29 Nov 2026 as the sectioned lower first molar of the cavity film although the need was anal canal: the word \"canal\" (or a tooth word) sent it to the tooth wrapper. It is not that anatomy and is not offered."
+   "defect": "registered on 29 Nov 2026 as the sectioned lower first molar of the cavity film although the need was anal canal: the word \"canal\" (or a tooth word) sent it to the tooth wrapper. It is not that anatomy and is not offered.",
+   "audit": [
+    "source: taken from the cavity film (a molar) but asked for as ['rectum', 'anal canal']"
+   ]
   },
   "prosthetic_valve": {
    "kind": "instrument",
@@ -3351,7 +3366,10 @@
     "topic": "라미네이트"
    },
    "acquired": "2026-11-29",
-   "defect": "registered on 29 Nov 2026 as the sectioned lower first molar of the cavity film although the need was an incisor: the word \"canal\" (or a tooth word) sent it to the tooth wrapper. It is not that anatomy and is not offered."
+   "defect": "registered on 29 Nov 2026 as the sectioned lower first molar of the cavity film although the need was an incisor: the word \"canal\" (or a tooth word) sent it to the tooth wrapper. It is not that anatomy and is not offered.",
+   "audit": [
+    "source: the cavity film holds a first molar, not the tooth named"
+   ]
   },
   "joint_prosthesis": {
    "kind": "instrument",
@@ -3629,7 +3647,10 @@
     "topic": "귀지 제거"
    },
    "acquired": "2026-11-29",
-   "defect": "registered on 29 Nov 2026 as the sectioned lower first molar of the cavity film although the need was ear canal: the word \"canal\" (or a tooth word) sent it to the tooth wrapper. It is not that anatomy and is not offered."
+   "defect": "registered on 29 Nov 2026 as the sectioned lower first molar of the cavity film although the need was ear canal: the word \"canal\" (or a tooth word) sent it to the tooth wrapper. It is not that anatomy and is not offered.",
+   "audit": [
+    "source: taken from the cavity film (a molar) but asked for as ['external acoustic meatus', 'tympanic membrane']"
+   ]
   },
   "ear_curette": {
    "kind": "instrument",
@@ -3993,7 +4014,7 @@
     "edge_pixels": 0,
     "contrast": 34.31
    },
-   "status": "smoke",
+   "status": "unverified",
    "need": {
     "kind": "subject",
     "name": "liver_transplant_site",
@@ -4009,7 +4030,10 @@
     "draws": "",
     "topic": "간이식"
    },
-   "acquired": "2026-11-29"
+   "acquired": "2026-11-29",
+   "audit": [
+    "name: asked for 'liver'; no part of the set carries any of its words"
+   ]
   },
   "coronary_artery_site": {
    "kind": "subject",
@@ -4376,7 +4400,7 @@
     "edge_pixels": 0,
     "contrast": 20.65
    },
-   "status": "smoke",
+   "status": "unverified",
    "need": {
     "kind": "subject",
     "name": "rotator_cuff_site",
@@ -4390,7 +4414,10 @@
     "draws": "",
     "topic": "회전근개 수술"
    },
-   "acquired": "2026-11-29"
+   "acquired": "2026-11-29",
+   "audit": [
+    "name: asked for 'tendon of left supraspinatus'; no part of the set carries any of its words"
+   ]
   },
   "arthroscope": {
    "kind": "instrument",

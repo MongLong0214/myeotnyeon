@@ -250,6 +250,9 @@ def run(top=30, fill=8, offline=False, log=print):
             scouts[topic] = dict(baseline=refusal, refused=refusal, shown=sha(vocabulary), date=time.strftime('%Y-%m-%d'))
         dump(SCOUTS, scouts)
 
+    import audit
+    failed = audit.run(mark=True)                      # every night: a set that is not the anatomy it names leaves the offer
+    if failed: log(f'shelf audit: {len(failed)} sets are not what they are named and are not offered: {sorted(failed)}')
     record = W.manifest()
     stale = {t: '; '.join(filter(None, [scouts[t]['refused']] + needs_md().get(t, []))) for t in names if t in scouts}
     stale = {t: r for t, r in stale.items() if r and needs.get(t, {}).get('reason') != sha([r, W.capability()])}
