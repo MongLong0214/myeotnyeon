@@ -48,7 +48,7 @@ SMOKE = (270, 480)
 ACCEPTS = {'bodyparts3d': {'CC-BY-4.0'}, 'zanatomy': set(), 'nih3d': {'CC0-1.0', 'CC-BY-4.0'}, 'smithsonian': {'CC0-1.0'},
            'polyhaven': {'CC0-1.0'}, 'ambientcg': {'CC0-1.0'}, 'freesound': {'CC0-1.0', 'CC-BY-4.0', 'CC-BY-3.0'}, 'original': {'original'}, 'factory_template': {'CC-BY-4.0'}}
 NEEDS_CREDIT = {'CC-BY-4.0', 'CC-BY-3.0'}
-TISSUES = (('tooth', 'tooth|incisor|molar|canine'), ('cartilage', 'cartilage|meniscus|disc'), ('artery', 'artery|aorta|arterial'), ('vein', 'vein|vena|venous'),
+TISSUES = (('skin', 'skin|dermis|epidermis|nail fold'), ('tooth', 'tooth|incisor|molar|canine'), ('cartilage', 'cartilage|meniscus|disc'), ('artery', 'artery|aorta|arterial'), ('vein', 'vein|vena|venous'),
            ('nerve', 'nerve|plexus|ganglion'), ('muscle', 'muscle|sphincter|diaphragm'), ('valve', 'valve|cusp|leaflet'),
            ('bone', 'bone|phalanx|vertebra|rib|skull|mandible|maxilla|femur|tibia|fibula|humerus|radius|ulna|scapula|clavicle|sternum|patella|sacrum|trapezium|scaphoid|calcaneus|talus|carpal|tarsal|concha|vomer'))
 

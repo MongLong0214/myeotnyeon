@@ -13,6 +13,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import paths
 from state import State, DIST
+if (json.loads(paths.PLAN.read_text()).get('subject') or {}).get('kind') == 'operative_field':      # an operative field is posed by render_field.py, same arguments
+    import runpy; runpy.run_path(str(HERE / 'render_field.py'), run_name='__main__'); raise SystemExit(0)
 ST = State()
 
 ap = argparse.ArgumentParser()

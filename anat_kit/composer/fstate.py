@@ -1,0 +1,117 @@
+"""The plan of an operative_field film as numbers: shots, the master clock each step runs on, camera, callouts and sound cues. No Blender import.
+
+An operative field is the approved ingrown-toenail master made reusable (warehouse/fieldkit): a skin surface with shape keys, a nail plate, a section, a
+drape, and procedures (inject, free_edge, split_plate, extract_strip, swab) whose instruments touch the tissue. A plan names, per step, a view `mode`
+(ext, sect, surg, sect2), a camera path from plan.cameras, and the procedure that step shows. fieldkit.timeline holds each procedure on the master's own
+clock; this class maps the step onto it, so a step of any length runs the whole procedure. `problems(plan)` lists why a plan cannot be composed.
+"""
+import json
+import math
+import re
+import sys
+import numpy as np
+import paths
+from state import TubeState, N, HOLD, TITLE_BACK, FADE, LOOP
+
+sys.path.insert(0, str(paths.KIT / 'warehouse'))
+MODES = ('ext', 'sect', 'surg', 'sect2')
+SOUND = dict(hook_press=('wet',), section_pulse=('wet',), inject=('wet',), free_edge=('wet', 'rush'), split_plate=('wet', 'rush'), extract_strip=('wet', 'rush'), swab=('wet',), after=('wet',))
+PROCEDURES = dict(hook_press=(0, 84), section_pulse=(84, 188), inject=(188, 292), free_edge=(292, 405), split_plate=(405, 540), extract_strip=(540, 660), swab=(660, 810), after=(810, 900))
+LANDMARKS = ('tip', 'fold', 'root', 'site')
+FIELDS = ('great_toe_nail_unit',)
+
+
+def problems(plan):
+    out = []; steps = plan.get('steps') or []; sub = plan.get('subject') or {}
+    if sub.get('field') not in FIELDS: return [f"subject.field {sub.get('field')!r} is not an operative field on the shelf: {list(FIELDS)}"]
+    if sum(s.get('frames', 0) for s in steps) != N: out.append(f"steps sum to {sum(s.get('frames', 0) for s in steps)} frames, the film is {N}")
+    if sum(bool(s.get('new_view')) for s in steps[1:]) > 4: out.append('more than 4 new_view dissolves')
+    cams = plan.get('cameras') or {}
+    for name, keys in cams.items():
+        if len(keys) < 2 or any(len(k) != 5 or len(k[1]) != 3 for k in keys): out.append(f"camera path {name!r}: keys are [frame, [x, y, z] mm, azimuth deg, elevation deg, field height mm], at least two")
+    labels, ids = [], []
+    for i, s in enumerate(steps):
+        w = f"step {s.get('id', i)}"; ids.append(s.get('id'))
+        length = s.get('frames', 0) - (N - TITLE_BACK if i == len(steps) - 1 else 0)
+        if length < HOLD: out.append(f"{w}: {length} frames on screen, a caption needs {HOLD} (the last step loses {N - TITLE_BACK} to the returning title)")
+        cap = s.get('caption') or []
+        if not 1 <= len(cap) <= 2 or not all(isinstance(c, str) and c.strip() for c in cap): out.append(f"{w}: caption must be one or two lines")
+        elif s.get('keyword') not in ' '.join(cap): out.append(f"{w}: keyword {s.get('keyword')!r} is not in the caption")
+        if s.get('procedure') not in PROCEDURES: out.append(f"{w}: procedure {s.get('procedure')!r} is not one of {list(PROCEDURES)}")
+        if s.get('mode') not in MODES: out.append(f"{w}: mode {s.get('mode')!r} is not one of {list(MODES)}")
+        if s.get('camera') not in cams: out.append(f"{w}: camera {s.get('camera')!r} is not in plan.cameras {list(cams)}")
+        if i and s.get('new_view') is None: out.append(f"{w}: say new_view true or false")
+        if not re.fullmatch(r'\d{6,9}', str(s.get('pmid', ''))): out.append(f"{w}: cites no pmid")
+        if s.get('label'):
+            labels.append(s['label'].get('text'))
+            if s['label'].get('at') not in LANDMARKS: out.append(f"{w}: label at {s['label'].get('at')!r} is not one of {list(LANDMARKS)}")
+            if s.get('frames', 0) < 71: out.append(f"{w}: a labelled step needs 71 frames")
+    if len(set(ids)) != len(ids): out.append('step ids repeat')
+    out += [f"label {t!r} is used {labels.count(t)} times; a label is shown once" for t in sorted(set(labels)) if labels.count(t) > 1]
+    return out
+
+
+class FieldState(TubeState):
+    dist = 320.
+    basis = (np.array([1., 0, 0]), np.array([0, 0, -1.]), np.array([0, 1., 0]))     # right, forward, up of the toe frame (+X toward the ingrown fold, +Y dorsal, +Z distal)
+    scales = {}
+
+    def __init__(self, plan=None, lm=None):
+        self.plan = plan or json.loads(paths.PLAN.read_text()); self.lm = {}
+        s = self.steps = self.plan['steps']
+        self.starts = [int(v) for v in np.cumsum([0] + [x['frames'] for x in s])[:-1]]; self.ends = self.starts[1:] + [N]
+        self.travel = 1.0
+        stage = lambda x: tuple(x['stage']) if x.get('stage') else None
+        self.cues = [(a, x['caption'], x['keyword'], stage(x)) for a, x in zip(self.starts, s)] + [(TITLE_BACK, s[0]['caption'], s[0]['keyword'], stage(s[0]))]
+        news = [i for i, x in enumerate(s) if i and x.get('new_view')]
+        self.dissolves = [(self.starts[i] - FADE, self.starts[i]) for i in news] + [LOOP]
+        self.shot_steps = [list(range(a, b)) for a, b in zip([0] + news, news + [len(s)])]
+        self.modes = [s[g[0]]['mode'] for g in self.shot_steps]
+        self.paths = [self.plan['cameras'][s[g[0]]['camera']] for g in self.shot_steps]
+        self.shots = self.paths
+        import fieldkit.timeline as T
+        self.T = T
+        self._callouts()
+
+    # --- the master's clock --------------------------------------------------------------------------------------
+    def master_time(self, t):
+        """Frame on the master's clock for film frame t: each step runs its procedure's whole window; outside the steps the nearest step's pace goes on."""
+        i = max([k for k, a in enumerate(self.starts) if a <= t] or [0])
+        a, b = self.starts[i], self.ends[i]; m0, m1 = PROCEDURES[self.steps[i]['procedure']]
+        return m0 + (t - a) * (m1 - m0) / max(1, b - a)
+
+    # --- camera: the master's (anim.py camera()): an eased move between keys, a faint hand-held drift ---------------
+    def camera(self, shot, t):
+        keys = self.paths[shot]; f0 = float(t); f = min(max(f0, keys[0][0]), keys[-1][0])
+        for ka, kb in zip(keys[:-1], keys[1:]):
+            if ka[0] <= f <= kb[0]: break
+        L = lambda a, b, u: np.asarray(a, float) + (np.asarray(b, float) - np.asarray(a, float)) * u
+        u = (f - ka[0]) / (kb[0] - ka[0]); e = .7 * u + .3 * u * u * (3 - 2 * u)
+        if f0 < keys[0][0]: e = .7 * (f0 - ka[0]) / (kb[0] - ka[0]); f = f0      # before the first key the move is continued backwards at its starting speed (the loop's pre-roll)
+        height = ka[4] * (kb[4] / ka[4]) ** e
+        w = lambda a, b, c: math.sin(.071 * f + a) + .5 * math.sin(.173 * f + b) + .22 * math.sin(.61 * f + c)
+        tg = L(ka[1], kb[1], e) + height * .0045 * np.array([w(.3, 1.1, 2.0), w(2.2, .4, 5.1), w(4.0, 3.3, .7)])
+        for b0 in (443, 475, 507):      # the splitter's three bites jolt the hand
+            if self.modes[shot] == 'surg' and f >= b0: tg = tg + height * .012 * math.exp(-(f - b0) / 4.) * math.cos((f - b0) * .9) * np.array([.3, 0, 1.])
+        az = math.radians(float(L(ka[2], kb[2], e)) + .35 * w(1.7, 2.9, 4.4)); el = math.radians(float(L(ka[3], kb[3], e)) + .30 * w(5.2, .9, 3.1))
+        return tg, np.array([math.sin(az) * math.cos(el), math.sin(el), math.cos(az) * math.cos(el)]), float(height)
+
+    def landmark(self, name): return list(self.T.landmark(name))
+
+    def _callouts(self):
+        self.callouts = []; self.dropped = []
+        for i, x in enumerate(self.steps):
+            if not x.get('label'): continue
+            a = self.starts[i] + max(8, (x['frames'] - 61) // 2); p = self.landmark(x['label']['at'])
+            px = self.project(p, a + 30)[0]
+            self.callouts.append((a, a + 60, x['label']['text'], tuple(p), 'right' if px < 300 else 'left'))
+
+    def drive(self, t): return {}
+
+    def sound_cues(self):
+        cues = []
+        for i, x in enumerate(self.steps):
+            lo, hi = max(0, self.starts[i]), min(899, self.ends[i] - 1); names = SOUND[x['procedure']]
+            cues.append((lo, min(hi, lo + 26), names[-1]))
+            cues += [(f, min(hi, f + 16), names[0]) for f in range(lo + 8, hi - 10, 34)]
+        return sorted(cues)

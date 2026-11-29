@@ -23,6 +23,9 @@ def problems(plan):
     if (plan.get('subject') or {}).get('kind') == 'part_set':
         import pstate
         return pstate.problems(plan)
+    if (plan.get('subject') or {}).get('kind') == 'operative_field':
+        import fstate
+        return fstate.problems(plan)
     import organs
     sub = organs.subject(plan)
     if sub.get('kind') not in VOC['subjects']: out.append(f"subject.kind {sub.get('kind')!r} is not in the vocabulary: {list(VOC['subjects'])}")
@@ -65,6 +68,9 @@ def State(plan=None, lm=None):
     if (plan.get('subject') or {}).get('kind') == 'part_set':
         import pstate
         return pstate.PartState(plan, lm)
+    if (plan.get('subject') or {}).get('kind') == 'operative_field':
+        import fstate
+        return fstate.FieldState(plan, lm)
     return TubeState(plan, lm)
 
 

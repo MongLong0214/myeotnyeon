@@ -165,3 +165,19 @@ Heart, lungs, liver, brain, larynx, pharynx, small intestine and uterus have no 
 ## Drafts are ultra-low and fast (owner, 29 November 2026)
 
 Every draft is 270 × 480, 2 samples with OpenImageDenoise, no motion blur, three bounces, no subsurface (`composer/render.py --fast`; `composer/make.py --draft` uses it). `approved_bar.py judge --draft MOVIE` (and `judge(movie, draft=True)`) leaves out `width`, `height`, `detail` and `stable` and lists them under `skipped`; cuts, replacement rate, holds and labels, motion, busy, contrast, loudness and undeclared changes are judged as on a master. The four skipped checks are judged on the master only. The upload title is checked by `make.py` before anything is built.
+
+## Operative field: the approved ingrown-toenail master as parts (30 November 2026)
+
+Three generic drafts (스케일링, 통풍, 요로결석) had no skin texture, no instrument presence and no tissue opening; the approved 내성발톱 master has all three. Its own code now lives in `warehouse/fieldkit/`, unchanged except for a unit switch: `geo.py` (the nail unit), `shading.py` (prepared skin, nail, section, drape, cotton, steel), `meshes.py` (toe with shape keys and attribute layers, nail plate and strip, section with the BodyParts3D phalanx, drape), `tools.py` (elevator, hemostat, nail splitter, syringe, applicator, each a rig with its tip at the origin), `rig.py` (the theatre light rig), `timeline.py` and `operate.py` (the master's clock and what happens on a frame: the skin's press, tent and wheal keys, the strip lifted, cut and rolled out, every tool posed with its tip on the tissue).
+
+`composer/make.py` runs a plan whose subject is `{"kind": "operative_field", "field": "great_toe_nail_unit"}` (example: `composer/plans/ingrown_toenail.json`). Each step names a `mode` (ext, sect, surg, sect2), a `camera` path from `plan.cameras`, and a `procedure` (hook_press, section_pulse, inject, free_edge, split_plate, extract_strip, swab, after); `fstate.FieldState` maps the step onto the procedure's window of the master's clock, so a step of any length runs the whole procedure. `build_field.py` builds the scene, `render_field.py` poses it (dispatched from `render.py`). Not measured for this kind: blood share (it is a shader value of the skin, not a tagged body) and mesh jumps (one mesh with shape keys).
+
+The generic part-set scene (`build_parts.py`) wears the same skin (slot `skin`) and the library's satin steel on its instruments.
+
+```bash
+"$PY" anat_kit/composer/make.py anat_kit/composer/plans/ingrown_toenail.json --work .astra-work/composer/ingrown --draft --force
+"$PY" anat_kit/composer/compare_sheet.py MASTER.mp4 FRAMES_DIR OUT.png      # master row over draft row, same frames
+"$PY" anat_kit/run_tests.py                                                  # every test file under anat_kit
+```
+
+The nightly's `day.py run` is paused while `factory/DAY_RUN_PAUSED.txt` exists (its first line is the reason); the rest of the nightly, including the audit, runs. Delete the file when the generic path has reproduced the master.

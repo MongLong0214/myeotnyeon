@@ -24,6 +24,9 @@ BLENDER = os.environ.get('BLENDER', '/Applications/Blender.app/Contents/MacOS/Bl
 PIPES = {
     'tube_into_body': dict(code=('state.py', 'geometry.py', 'organs.py'), geometry='geometry.py', flow='flow', build='build.py', frames=('contents*.npz', 'surge*.npz', 'sphincter*.npz')),
     'part_set': dict(code=('state.py', 'pstate.py', 'parts.py', '../warehouse/primitives.py'), geometry='parts.py', flow='dynamic', build='build_parts.py', frames=('act*.npz', 'hero*.npz')),
+    # The approved ingrown-toenail master as parts (warehouse/fieldkit): no per-frame meshes, the scene file holds the geometry and render_field.py poses it, so nothing sits between the plan and the scene.
+    'operative_field': dict(code=('state.py', 'fstate.py'), geometry=None, flow=None, build='build_field.py', frames=(),
+                            scene_code=('../warehouse/fieldkit/' + n for n in ('geo.py', 'shading.py', 'meshes.py', 'tools.py', 'rig.py'))),
 }
 
 
@@ -61,17 +64,20 @@ def make(plan_path, work, draft, force=False):
     # The subject's meshes are kept across plans; everything that depends on the plan's timing is rebuilt when the plan changes.
     kind = plan['subject']['kind']; pipe = PIPES[kind]
     digest = lambda *files: ''.join(hashlib.sha256((HERE / f).read_bytes()).hexdigest() for f in files)
-    if kind == 'part_set':
+    field = kind == 'operative_field'
+    if field:
+        subject = hashlib.sha256(json.dumps(plan['subject'], sort_keys=True).encode()).hexdigest()
+    elif kind == 'part_set':
         import parts
         subject = hashlib.sha256(json.dumps([plan['subject'], parts.record(plan)['files']], sort_keys=True).encode()).hexdigest()
     else:
         import organs
         subject = hashlib.sha256(json.dumps(organs.subject(plan), sort_keys=True).encode()).hexdigest()
-    steps = [[s['frames'], s['view'], s.get('new_view'), s.get('actions'), (s.get('label') or {}).get('at')] for s in plan['steps']]
+    steps = [[s['frames'], s.get('view') or [s.get('mode'), s.get('camera'), s.get('procedure')], s.get('new_view'), s.get('actions'), (s.get('label') or {}).get('at')] for s in plan['steps']]
     # Three stamps, each resting on the one before: per-frame meshes, the scene file, the plates. A change is paid for from where it lands.
-    stamps = dict(geometry=[digest(*pipe['code']), steps])
-    stamps['scene'] = [stamps['geometry'], digest(pipe['build'])]
-    stamps['plates'] = [stamps['scene'], digest('render.py')]
+    stamps = dict(geometry=[digest(*pipe['code']), steps, plan.get('cameras')])
+    stamps['scene'] = [stamps['geometry'], digest(pipe['build'], *pipe.get('scene_code', ()))]
+    stamps['plates'] = [stamps['scene'], digest('render.py', *(('render_field.py', '../warehouse/fieldkit/operate.py', '../warehouse/fieldkit/timeline.py') if field else ()))]
     stamps = {k: hashlib.sha256(json.dumps(v, sort_keys=True).encode()).hexdigest() for k, v in stamps.items()}
     if (cache / 'subject.sha').exists() and (cache / 'subject.sha').read_text() != subject: shutil.rmtree(cache); cache.mkdir()
     (cache / 'subject.sha').write_text(subject)
@@ -89,17 +95,19 @@ def make(plan_path, work, draft, force=False):
     for name in stamps: (cache / f'{name}.sha').write_text(stamps[name])
     (cache / 'timing.sha').unlink(missing_ok=True)
     try:
-        if kind != 'part_set' and not (cache / 'landmarks.json').exists(): run([PY, '-c', 'import json, paths, organs; organs.landmarks(json.loads(paths.PLAN.read_text()))'], dict(env, PYTHONPATH=str(HERE)), log)
-        if not (cache / 'STATIC_DONE').exists(): run([PY, HERE / pipe['geometry'], 'static'], env, log)
-        if not (cache / 'FLOW_DONE').exists():
+        if field: (cache / 'landmarks.json').write_text('{}'); jumped = []
+        if kind not in ('part_set', 'operative_field') and not (cache / 'landmarks.json').exists(): run([PY, '-c', 'import json, paths, organs; organs.landmarks(json.loads(paths.PLAN.read_text()))'], dict(env, PYTHONPATH=str(HERE)), log)
+        if not field and not (cache / 'STATIC_DONE').exists(): run([PY, HERE / pipe['geometry'], 'static'], env, log)
+        if not field and not (cache / 'FLOW_DONE').exists():
             jobs = [subprocess.Popen([PY, str(HERE / pipe['geometry']), pipe['flow'], str(a), str(b)], env=env, stdout=log.open('a'), stderr=subprocess.STDOUT) for a, b in ((0, 233), (233, 466), (466, 699), (699, 930))]
             if any(j.wait() for j in jobs): raise subprocess.CalledProcessError(1, pipe['geometry'] + ' ' + pipe['flow'])
             (cache / 'FLOW_DONE').write_text('ok')
         # Before any plate: a mesh that jumps between two frames is found here in seconds, not after the render (meshcheck.py).
         import meshcheck
         import state
-        timeline = state.State(plan, json.loads((cache / 'landmarks.json').read_text()))      # the plan's own boundaries, from this plan: the environment of this process does not name it
-        jumped = meshcheck.check(cache, declared=sorted(set(timeline.starts) | set(timeline.ends) | {f for a, b in timeline.dissolves for f in (a, b)}))
+        if not field:      # an operative field has no per-frame meshes to compare: its surfaces are one mesh with shape keys, continuous by construction
+            timeline = state.State(plan, json.loads((cache / 'landmarks.json').read_text()))      # the plan's own boundaries, from this plan: the environment of this process does not name it
+            jumped = meshcheck.check(cache, declared=sorted(set(timeline.starts) | set(timeline.ends) | {f for a, b in timeline.dissolves for f in (a, b)}))
         (cache / 'meshcheck.json').write_text(json.dumps(jumped))
         if jumped and not force:
             return dict(blocked='meshcheck', misses=[f"{j['mesh']} jumps at f{j['frame']} ({j['what']} {j['step']} against {j['around']} around it)" for j in jumped], **{'pass': False})
@@ -145,7 +153,8 @@ def make(plan_path, work, draft, force=False):
                 + (['--fast'] if draft else []), env, log)
         render_seconds = round(time.time() - rendering)
         # Blood on screen, measured from the scene's own material tags (tagpass.py), not from colour.
-        if not (cache / 'blood.json').exists(): run([BLENDER, '-b', cache / 'scene.blend', '-P', HERE / 'tagpass.py', '--', cache / 'blood.json'], env, log)
+        if field: (cache / 'blood.json').write_text(json.dumps(dict(tagged=[], share=None, peak=None, frames={}, note='unmeasured: the blood of an operative field is a shader value of the skin, not a tagged body')))
+        elif not (cache / 'blood.json').exists(): run([BLENDER, '-b', cache / 'scene.blend', '-P', HERE / 'tagpass.py', '--', cache / 'blood.json'], env, log)
         if not (cache / 'audio.m4a').exists(): run([PY, HERE / 'audio.py'], env, log)
         run([PY, HERE / 'compose.py', 'draft' if draft else 'final'], env, log)
     except subprocess.CalledProcessError as failed:
@@ -160,7 +169,9 @@ def make(plan_path, work, draft, force=False):
         send = work / 'draft_send.mp4'
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(movie), '-vf', 'scale=270:480', '-c:v', 'libx264', '-crf', '30', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '64k', '-movflags', '+faststart', str(send)], check=True)
     import blood
-    tagged = json.loads((cache / 'blood.json').read_text()); verdict['misses'] += blood.tag_misses(tagged); verdict['row'].update(blood_share=tagged['share'], blood_peak=tagged['peak'])
+    tagged = json.loads((cache / 'blood.json').read_text())
+    if not field: verdict['misses'] += blood.tag_misses(tagged)
+    verdict['row'].update(blood_share=tagged['share'], blood_peak=tagged['peak'])
     out = dict(movie=str(movie), send=str(send) if send else None, bar=verdict['row'], misses=verdict['misses'], skipped_until_master=verdict.get('skipped', []), render_seconds=render_seconds, probe=probe['graded'], tune=probe.get('tune'), grade=probe['grade'],
                seconds=round(time.time() - started), **{'pass': not verdict['misses']})
     (work / 'bar.json').write_text(json.dumps(out, ensure_ascii=False, indent=1))

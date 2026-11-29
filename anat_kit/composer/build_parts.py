@@ -11,6 +11,7 @@ from pathlib import Path
 from mathutils import Vector, Matrix
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent / 'warehouse'))
 import paths
 from state import State
 WORK = paths.SRC; CACHE = paths.CACHE
@@ -95,8 +96,15 @@ TISSUE = dict(
     fat=dict(cols=[(.50, .28, .06), (.76, .52, .18), (.92, .76, .38)], rough=.2, scale=1.1, relief=1.2, coat=.75, sss=.25, imagefile='coral_gravel_disp_1k.jpg'),
     skin=dict(cols=[(.42, .22, .14), (.62, .38, .26), (.78, .54, .40)], rough=.42, scale=1.6, relief=.4, coat=.25, sss=.3, imagefile='leather_red_02_disp_1k.jpg'),
 )
+# The approved ingrown-toenail master's materials (warehouse/fieldkit/shading.py), set to this scene's unit (1 Blender unit = 1 mm): its skin with pores, creases, wash
+# and wet red edges, and its satin steel. A film that shows skin or a tool wears these, not a noise ramp (owner: three generic drafts had no skin texture and no instrument presence).
+from fieldkit import shading as FIELD_SHADING
+FIELD_SHADING.configure(1.0)
+FIELD = FIELD_SHADING.build_materials(WORK / 'anat_kit/library/v0.2.0/body_inside_library.blend')
 tissues = {name: shade(name.capitalize(), **spec) for name, spec in TISSUE.items()}
+tissues['skin'] = FIELD['toe']
 around = {name: shade('Around ' + name, **dict(spec, cols=[tuple(.78 * c for c in col) for col in spec['cols']])) for name, spec in TISSUE.items()}   # the surroundings sit a little under the subject
+around['skin'] = FIELD['toe']
 # What an added body is made of, read from the words of the action on the shelf.
 ADDED = (('crystal|urate', dict(cols=[(.80, .82, .80), (.92, .93, .90), (1, 1, .98)], rough=.08, scale=1.2, relief=.05, coat=.9, warm=False, glow=.04)),
          ('gallstone|bile', dict(cols=[(.20, .26, .06), (.36, .40, .12), (.52, .50, .20)], rough=.3, scale=.9, relief=.4, coat=.4, warm=False)),
@@ -117,7 +125,7 @@ made = {}
 def added(a):
     """Material of an action's own body."""
     if a.get('lining'): return tissues['organ']
-    if a['family'] in ('insert', 'deploy', 'staple'): spec, key = METAL, 'Instrument steel'
+    if a['family'] in ('insert', 'deploy', 'staple'): return FIELD['steel']
     else:
         hit = next(((pattern, s) for pattern, s in ADDED if re.search(pattern, a['words'], re.I)), None)
         spec, key = (hit[1], 'Added ' + hit[0].split('|')[0]) if hit else (PLAIN['flow' if a['family'] == 'flow' else 'deposit'], 'Added ' + a['family'])
@@ -186,7 +194,7 @@ for a in ST.actions:
 # Instruments: the warehouse's mesh for each action that names one, tip at the work, moved frame by frame along what the action does.
 import pstate
 from mathutils import Quaternion
-steel = shade('Instrument steel', **METAL) if 'Instrument steel' not in made else made['Instrument steel']
+steel = FIELD['steel']
 drawn = {}
 tools = pstate.instruments()
 import warehouse as _W

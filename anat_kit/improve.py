@@ -355,6 +355,16 @@ def calibration_line(update):
     return line
 
 
+class _Paused(Exception):
+    pass
+
+
+def day_run_pause():
+    """The reason the nightly's day.py run is paused, or None. The file is factory/DAY_RUN_PAUSED.txt; deleting it resumes the run. Nothing else in the nightly reads it."""
+    marker = KIT / "factory/DAY_RUN_PAUSED.txt"
+    return ((marker.read_text().strip().splitlines() or ["no reason recorded"])[0]) if marker.exists() else None
+
+
 def nightly(pull=True):
     from improve_calibration import update
     from improve_metrics import ingest, experiment
@@ -431,10 +441,16 @@ def nightly(pull=True):
         lines.append("Parts warehouse: " + ((shelf.stdout.strip().splitlines() or ["no output"])[-1] if shelf.returncode in (0, 3)
                                             else "run failed (" + (shelf.stderr.strip().splitlines() or ["no output"])[-1] + ")"))
         # The day's episode: a judged draft for the day after tomorrow, on whatever topic the ranking and the shelf allow (factory/day.py).
+        # Paused while factory/DAY_RUN_PAUSED.txt exists (owner, 30 Nov): the generic path must first reproduce the approved 내성발톱 master. Only this call is paused.
         try:
+            if day_run_pause():
+                lines.append("Episode: paused (" + day_run_pause()[:200] + ").")
+                raise _Paused
             made = subprocess.run([sys.executable, KIT / "factory/day.py", "run", "--tries", "2"], capture_output=True, text=True, timeout=4 * 3600)
             lines.append("Episode: " + ((made.stdout.strip().splitlines() or ["no output"])[-1][:300] if made.returncode in (0, 2)
                                         else "run failed (" + (made.stderr.strip().splitlines() or ["no output"])[-1][:200] + ")"))
+        except _Paused:
+            pass
         except subprocess.TimeoutExpired:
             lines.append("Episode: run stopped after four hours.")
         atomic(FACTORY / "IMPROVE_LOG.md", "\n".join(lines) + "\n")

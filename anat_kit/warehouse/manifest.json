@@ -4766,6 +4766,55 @@
     ]
    },
    "acquired": "2026-11-30"
+  },
+  "great_toe_nail_unit": {
+   "kind": "field",
+   "label": "엄지발가락 발톱 부위 수술 시야",
+   "tags": [
+    "내성발톱"
+   ],
+   "licence": "original",
+   "provenance": "The approved ingrown-toenail master's own geometry, materials, light rig, instruments and procedures (episodes/anat_ingrown/production), moved unchanged into anat_kit/warehouse/fieldkit. The one third-party mesh is the BodyParts3D 4.0 distal phalanx FJ3182 (CC BY 4.0) in the section view; the satin steel, elevator and needle holder come from anat_kit/library/catalog.json.",
+   "credit": "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International (distal phalanx FJ3182, CC BY 4.0)",
+   "procedures": [
+    "hook_press",
+    "section_pulse",
+    "inject",
+    "free_edge",
+    "split_plate",
+    "extract_strip",
+    "swab",
+    "after"
+   ],
+   "instruments": [
+    "Straight dental elevator",
+    "Needle holder (hemostat)",
+    "Nail splitter",
+    "Syringe",
+    "Cotton applicator"
+   ],
+   "materials": [
+    "Prepared toe skin",
+    "Nail plate",
+    "Nail plate edge",
+    "Transverse section of the toe",
+    "Slate surgical drape",
+    "Cotton tip",
+    "Applicator stick",
+    "Library satin steel"
+   ],
+   "opening": [
+    "press",
+    "cuticle",
+    "tent",
+    "tentcut",
+    "wheal1",
+    "wheal2",
+    "settle (shape keys of the skin)",
+    "strip lift, kerf and roll (operate.strip_shape)"
+   ],
+   "call": "make.py plan with subject {kind: operative_field, field: great_toe_nail_unit}; plan example composer/plans/ingrown_toenail.json",
+   "status": "unverified"
   }
  },
  "primitives": {

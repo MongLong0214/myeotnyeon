@@ -47,3 +47,6 @@ Rebuild from Z-Anatomy to BodyParts3D 4.0 (CEO rights decision): base_bp3d.py + 
 ## 2026-11-22 anat_neck_v3: human_reads_as_human gap floor 12 -> 11 cm, this episode only
 Episode override in episodes/anat_neck_v3/thresholds.json (CEO ruling: one posture as in the opening, no worsening; person ear 11.1-11.2 cm). Global default (12-15 cm) unchanged. Also: visibility_windows nf from the dump (was 990), human_gate frames from the episode, assemble.py peak-limits before loudnorm, xfade 'ease: linear' option, NLA strip scale fix in kit_astra.py.
 - Upload master v3 records the CEO's exact rationale for the `anat_neck_v3`-only 11.0 cm ear-offset floor in `thresholds.json`.
+
+## 2026-11-30 operative field: the 내성발톱 master re-rendered through the generic composer
+Ultra-low-res draft (270 x 480, 2 samples, `--fast`) from `composer/plans/ingrown_toenail.json`: draft bar passes (no misses; width, height, detail and stable are skipped until a master), 678 s wall, 403 s of it plates. Side by side with ingrown_master_v1 at eight frames the skin, the instruments, the opened fold and the strip match; what differs is listed in the report. The nightly's `day.py run` is paused (factory/DAY_RUN_PAUSED.txt) until the owner accepts this comparison.
