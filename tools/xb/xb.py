@@ -688,12 +688,16 @@ def cmd_export(args):
                   for stem, r in items]
         n += write_if_changed(VAULT / "categories" / f"{cat}.md", "\n".join(lines) + "\n")
 
+    # A category that lost all its posts (e.g. "unsorted" once everything is classified) leaves an orphan MOC.
+    for p in (VAULT / "categories").glob("*.md"):
+        if p.stem not in by_cat and "tags: [x-category]" in p.read_text():
+            p.unlink()
+            stale.append(p)
     last = con.execute("SELECT at, new FROM runs ORDER BY at DESC LIMIT 1").fetchone()
     done = sum(1 for r in rows if r["classified_at"])
     cats = sorted(by_cat.items(), key=lambda x: -len(x[1]))
-    home = ["---", "tags: [x-home]", "cssclasses: [x-home]", "---", "", "# X 북마크",
-            "",
-            f"> [!info] 총 **{len(rows)}**개 · 분류 {done}개 · 마지막 수집 {last['at'][:16] if last else '-'}"
+    home = ["---", "cssclasses: [x-home]", "---", "",
+            f"> [!info] 총 **{len(rows)}**개 · 분류 {done}개 · 마지막 수집 {last['at'][:16].replace('T', ' ') if last else '-'}"
             f" (새 글 {last['new'] if last else 0}개)",
             "> 매일 07:30·19:30 자동 수집. 터미널 검색: `xb search \"<질의>\"`",
             "", "## 분류", "", "| 분류 | 개수 |", "|---|---|"]
@@ -706,33 +710,137 @@ def cmd_export(args):
 
 # ---------- search ----------
 
-def cmd_search(args):
-    con = db()
-    terms = [t.lower() for t in args.query.split() if t.strip()]
+KO_SUFFIX = ("에서는", "으로는", "에서", "으로", "에게", "까지", "부터", "처럼", "하고", "해줘", "해서", "하는", "했던",
+             "을", "를", "이", "가", "은", "는", "에", "로", "와", "과", "의", "도", "만", "랑")
+STOPWORDS = {"the", "and", "for", "with", "this", "that", "how", "what", "about", "please", "make", "use",
+             "지금", "이거", "그거", "저거", "너가", "너는", "그리고", "해줘", "해봐", "확인", "작업", "다시", "어떻게",
+             "무슨", "뭐야", "하는", "있는", "없는", "같은", "관련", "정도", "진짜", "그냥", "직접", "알아서"}
+
+
+def query_terms(q):
+    out = []
+    for t in re.findall(r"[0-9A-Za-z가-힣][0-9A-Za-z가-힣.+#_-]*", q.lower()):
+        if re.search(r"[가-힣]", t) and len(t) > 2:
+            for suf in KO_SUFFIX:
+                if t.endswith(suf) and len(t) - len(suf) >= 2:
+                    t = t[: -len(suf)]
+                    break
+        if len(t) >= 2 and t not in STOPWORDS and t not in out:
+            out.append(t)
+    return out[:12]
+
+
+def rank(con, query):
+    """[(hit_terms, score, row)] best first. Tags/keywords weigh more than raw text."""
+    terms = query_terms(query)
     scored = []
     for r in con.execute("SELECT * FROM tweets"):
-        fields = {
-            "tags": (" ".join(json.loads(r["tags"] or "[]")).replace("-", " "), 4),
-            "keywords": (" ".join(json.loads(r["keywords"] or "[]")), 3),
-            "summary": (r["summary"] or "", 2),
-            "text": ((r["text"] or "") + " " + (r["username"] or "") + " " + (r["links"] or ""), 1),
-        }
-        score = 0
-        hit_terms = 0
+        fields = (
+            (" ".join(json.loads(r["tags"] or "[]")).replace("-", " "), 4),
+            (" ".join(json.loads(r["keywords"] or "[]")).lower(), 3),
+            ((r["summary"] or "").lower(), 2),
+            (((r["text"] or "") + " " + (r["username"] or "") + " " + (r["links"] or "")).lower(), 1),
+        )
+        score = hit = 0
         for t in terms:
-            s = sum(w * min(v.lower().count(t), 3) for v, w in fields.values())
+            s = sum(w * min(v.count(t), 3) for v, w in fields)
             score += s
-            hit_terms += s > 0
+            hit += s > 0
         if score:
-            scored.append((hit_terms, score, r))
+            scored.append((hit, score, r))
     scored.sort(key=lambda x: (x[0], x[1]), reverse=True)
-    if not scored:
-        print("no matching bookmarks")
+    return terms, scored
+
+
+def fmt_hit(r, width=120):
+    tags = ",".join(json.loads(r["tags"] or "[]"))
+    gist = r["summary"] or re.sub(r"\s+", " ", r["text"] or "")[:width]
+    return f"{(r['created_at'] or '')[:10]} @{r['username']} [{tags}] {gist}\n  {r['url']}"
+
+
+def search_text(query, n=8):
+    _, scored = rank(db(), query)
+    return "\n".join(fmt_hit(r) for _, _, r in scored[:n]) if scored else "no matching bookmarks"
+
+
+def cmd_search(args):
+    print(search_text(args.query, args.n))
+
+
+def cmd_hook(args):
+    """UserPromptSubmit hook (same JSON on both CLIs that run it): add up to 3 relevant bookmarks.
+    Silent unless the match is solid, and never blocks or fails the prompt."""
+    try:
+        prompt = json.load(sys.stdin).get("prompt", "") or ""
+        if len(prompt.strip()) < 6 or prompt.lstrip().startswith("<") or not DB.exists():
+            return
+        con = sqlite3.connect(f"file:{DB}?mode=ro", uri=True)
+        con.row_factory = sqlite3.Row
+        terms, scored = rank(con, prompt)
+        need = 2 if len(terms) >= 3 else 1
+        hits = [r for hit, score, r in scored if hit >= need and score >= 6][:3]
+        if not hits:
+            return
+        ctx = ("X 북마크 DB에서 이 지시와 관련된 글 (참고용, `xb search`로 더 찾기):\n"
+               + "\n".join(fmt_hit(r, 90) for r in hits))
+        print(json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": ctx}},
+                         ensure_ascii=False))
+    except Exception:
         return
-    for _, _, r in scored[: args.n]:
-        tags = ",".join(json.loads(r["tags"] or "[]"))
-        gist = r["summary"] or re.sub(r"\s+", " ", r["text"] or "")[:120]
-        print(f"{(r['created_at'] or '')[:10]} @{r['username']} [{tags}] {gist}\n  {r['url']}")
+
+
+# ---------- MCP server (stdio, read-only) ----------
+
+MCP_TOOL = {
+    "name": "xb_search",
+    "description": ("Search 원일's saved X bookmarks (local knowledge DB, ~350 posts on AI agents, coding tools, "
+                    "content growth, video, 3D, design). Call it before starting a task to find relevant prior "
+                    "research. Korean or English queries. Returns one line per post: date, author, tags, Korean "
+                    "summary, URL."),
+    "inputSchema": {"type": "object", "properties": {
+        "query": {"type": "string", "description": "keywords, e.g. 'agent memory' or '블렌더 애니메이션'"},
+        "n": {"type": "integer", "description": "max results (default 8, max 20)"}},
+        "required": ["query"]},
+}
+
+
+def cmd_mcp(args):
+    def send(obj):
+        sys.stdout.write(json.dumps(obj, ensure_ascii=False) + "\n")
+        sys.stdout.flush()
+
+    for line in sys.stdin:
+        try:
+            msg = json.loads(line)
+        except ValueError:
+            continue
+        mid, method = msg.get("id"), msg.get("method")
+        if mid is None:
+            continue  # notification
+        if method == "initialize":
+            ver = (msg.get("params") or {}).get("protocolVersion") or "2025-06-18"
+            send({"jsonrpc": "2.0", "id": mid, "result": {
+                "protocolVersion": ver, "capabilities": {"tools": {}},
+                "serverInfo": {"name": "xb", "version": "1.0"}}})
+        elif method == "tools/list":
+            send({"jsonrpc": "2.0", "id": mid, "result": {"tools": [MCP_TOOL]}})
+        elif method == "tools/call":
+            p = msg.get("params") or {}
+            a = p.get("arguments") or {}
+            if p.get("name") != "xb_search" or not str(a.get("query", "")).strip():
+                send({"jsonrpc": "2.0", "id": mid, "result": {
+                    "isError": True, "content": [{"type": "text", "text": "xb_search needs a query"}]}})
+                continue
+            try:
+                text = search_text(str(a["query"]), max(1, min(int(a.get("n") or 8), 20)))
+                send({"jsonrpc": "2.0", "id": mid, "result": {"content": [{"type": "text", "text": text}]}})
+            except Exception as e:
+                send({"jsonrpc": "2.0", "id": mid, "result": {
+                    "isError": True, "content": [{"type": "text", "text": f"search failed: {e}"}]}})
+        elif method == "ping":
+            send({"jsonrpc": "2.0", "id": mid, "result": {}})
+        else:
+            send({"jsonrpc": "2.0", "id": mid, "error": {"code": -32601, "message": f"unknown method {method}"}})
 
 
 def tag_counts(con):
@@ -819,6 +927,8 @@ def main():
     s = sub.add_parser("export"); s.set_defaults(f=cmd_export)
     s = sub.add_parser("search"); s.add_argument("query"); s.add_argument("-n", type=int, default=8); s.set_defaults(f=cmd_search)
     s = sub.add_parser("stats"); s.set_defaults(f=cmd_stats)
+    s = sub.add_parser("hook", help="UserPromptSubmit hook: reads hook JSON on stdin"); s.set_defaults(f=cmd_hook)
+    s = sub.add_parser("mcp", help="stdio MCP server exposing xb_search"); s.set_defaults(f=cmd_mcp)
     s = sub.add_parser("check", help="vault health: unresolved links, orphans, missing categories")
     s.add_argument("--strict", action="store_true"); s.set_defaults(f=cmd_check)
     s = sub.add_parser("tags", help="category/tag counts, or --merge OLD NEW")
