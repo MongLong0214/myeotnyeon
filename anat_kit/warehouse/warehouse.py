@@ -46,7 +46,7 @@ SMOKE = (270, 480)
 
 # What each source may contribute. Z-Anatomy is share-alike; new work does not use it (decision of 2026-11-21, ASSETS_RIGHTS.md).
 ACCEPTS = {'bodyparts3d': {'CC-BY-4.0'}, 'zanatomy': set(), 'nih3d': {'CC0-1.0', 'CC-BY-4.0'}, 'smithsonian': {'CC0-1.0'},
-           'polyhaven': {'CC0-1.0'}, 'ambientcg': {'CC0-1.0'}, 'freesound': {'CC0-1.0', 'CC-BY-4.0', 'CC-BY-3.0'}, 'original': {'original'}}
+           'polyhaven': {'CC0-1.0'}, 'ambientcg': {'CC0-1.0'}, 'freesound': {'CC0-1.0', 'CC-BY-4.0', 'CC-BY-3.0'}, 'original': {'original'}, 'factory_template': {'CC-BY-4.0'}}
 NEEDS_CREDIT = {'CC-BY-4.0', 'CC-BY-3.0'}
 TISSUES = (('tooth', 'tooth|incisor|molar|canine'), ('cartilage', 'cartilage|meniscus|disc'), ('artery', 'artery|aorta|arterial'), ('vein', 'vein|vena|venous'),
            ('nerve', 'nerve|plexus|ganglion'), ('muscle', 'muscle|sphincter|diaphragm'), ('valve', 'valve|cusp|leaflet'),
@@ -185,7 +185,40 @@ def nearest_gaps(clouds):
     return [min(float(trees[j].query(c[:: max(1, len(c) // 4000)])[0].min()) for j in range(len(clouds)) if j != i) for i, c in enumerate(clouds)]
 
 
+TOOTH_WORDS = {'tooth', 'teeth', 'enamel', 'dentin', 'dentine', 'pulp', 'molar', 'crown', 'canal', 'cementum'}
+TOOTH_CACHE = Path(os.environ.get('ANAT_TOOTH_CACHE', REPO.parent / 'anat-kit-pipeline/.astra-work/restorative/cache'))
+TOOTH_PARTS = (('m1', 'dentin of lower first molar, cut lengthwise', 'tooth'), ('enamel', 'enamel', 'tooth'), ('pulp', 'pulp chamber and root canals', 'nerve'),
+               ('ligament', 'periodontal ligament', 'cartilage'), ('gingiva', 'gingiva', 'organ'), ('jaw', 'mandible around the socket', 'bone'))
+
+
+def wrap_tooth(need):
+    """The sectioned lower first molar the approved root-canal and cavity films are built from, copied from the cavity template's cache."""
+    licence, credit, note = bp3d_licence()
+    lacking = [f for f, _, _ in TOOTH_PARTS if not (TOOTH_CACHE / f'{f}.npz').exists()]
+    if lacking:
+        raise Refused(f'the cavity template cache {TOOTH_CACHE} lacks {lacking}; run anat_kit/templates/restorative/geometry.py hero and surroundings there')
+    name = slug(need['name']); folder = STORE / 'assets' / name; folder.mkdir(parents=True, exist_ok=True)
+    entries, parts = [], []
+    for index, (file, part, slot) in enumerate(TOOTH_PARTS):
+        data = np.load(TOOTH_CACHE / f'{file}.npz')
+        np.savez_compressed(folder / f'part{index}.npz', v=data['v'], f=data['f'])
+        entries.append(dict(file=str(folder / f'part{index}.npz'), tissue=slot))
+        parts.append(dict(part=part, file=file, slot=slot, faces=int(len(data['f'])), sha256=sha256(folder / f'part{index}.npz')))
+    smoke = smoke_render(name, [entries])
+    return 'assets', name, dict(
+        kind='subject', label=need.get('label_ko') or name, tags=sorted({need.get('topic', ''), 'tooth'} - {''}), licence=licence, credit=credit,
+        provenance='Layers of the lower first molar built by anat_kit/templates/restorative/geometry.py (the approved cavity film) on the registration of the approved '
+                   'root-canal film: the tooth is BodyParts3D 4.0 FJ1254 (DBCLS); enamel thickness, pulp chamber, canals and ligament are distance fields authored in this '
+                   f'repository on that mesh. {note} Copied unchanged, in the template\'s own millimetre frame (z = occlusal axis).',
+        source=dict(name='factory_template', template='restorative', parts=parts), objects=[p['part'] for p in parts],
+        normalised=dict(units='mm', scale=1.0, up='+Z (occlusal)', origin_mm=[0, 0, 0], slots={p['file']: p['slot'] for p in parts}, nearest_gap_mm=[]),
+        files=[dict(path=str((folder / f'part{i}.npz').relative_to(STORE)), sha256=p['sha256'], bytes=(folder / f'part{i}.npz').stat().st_size) for i, p in enumerate(parts)],
+        smoke=smoke, status='smoke')
+
+
 def acquire_subject(need):
+    if TOOTH_WORDS & set(words(' '.join(need.get('terms') or []) + ' ' + need['name'])):
+        return wrap_tooth(need)
     licence, credit, note = bp3d_licence()
     problem = licence_problem('bodyparts3d', licence, credit)
     if problem:
@@ -195,7 +228,7 @@ def acquire_subject(need):
         name = bp3d_match(term, names)
         if not name:
             missing.append(f'{term!r} (nearest BodyParts3D names: {bp3d_near(term, names)[:6]})')
-        elif len(names[name]['files']) > 24:
+        elif len(names[name]['files']) > 64:
             missing.append(f'{term!r} matches {name!r}, a class of {len(names[name]["files"])} meshes; name the parts')
         else:
             parts += [dict(part=name, fma=names[name]['fma'], file=f) for f in names[name]['files'] if f not in [p['file'] for p in parts]]
@@ -286,23 +319,29 @@ def smithsonian(term):
 
 
 def acquire_instrument(need):
+    """The catalogue's own instrument when the need names it, else one built here from published sizes (instruments.py)."""
+    import instruments
     catalogue = json.loads(CATALOG.read_text())['assets'] if CATALOG.exists() else {}
-    generic = {'dental', 'surgical', 'medical', 'instrument', 'tool', 'no', 'on', 'handle'}
-    terms = [set(words(t)) - generic for t in [need['name'].replace('_', ' ')] + list(need.get('terms') or [])]
-    held = [i for i, a in catalogue.items() if a.get('kind') == 'instrument' and any(t and t <= set(words(i + ' ' + ' '.join(a.get('objects', [])))) for t in terms)]
+    named = set(words(need['name'].replace('_', ' '))) - {'dental', 'surgical', 'medical', 'instrument', 'tool'}
+    held = [i for i, a in catalogue.items() if a.get('kind') == 'instrument' and named and named <= set(words(i + ' ' + ' '.join(a.get('objects', []))))]
     if held:
         asset = catalogue[held[0]]
         return 'assets', slug(need['name']), dict(kind='instrument', label=need.get('label_ko') or held[0], tags=sorted({need.get('topic', '')} - {''}), licence=asset['licence'],
                                                    provenance=f'Already in anat_kit/library/catalog.json as {held[0]!r} (status {asset["status"]}): ' + asset['provenance'],
                                                    objects=asset.get('objects', []), catalog_id=held[0], status='in_catalog')
-    try:
-        found = [hit for term in (need.get('terms') or [need['name']])[:2] for hit in smithsonian(term)]
-        searched = f'Smithsonian Open Access (CC0 3-D) returned {len(found)} records' + (f': {[h["url"] for h in found][:3]}; their 3-D download is not automated here' if found else '')
-    except Exception as error:
-        searched = f'Smithsonian Open Access did not answer ({type(error).__name__})'
-    raise Refused(f"no accepted source has the instrument {need['name']!r}: BodyParts3D is anatomy only; {searched}; NIH 3D has no search endpoint that answered "
-                  '(GET 3d.nih.gov/api/search returned 404 on 2026-11-29). It needs an original parametric model with cited maker dimensions '
-                  '(the anat_kit/library/instruments.py pattern); none was improvised.')
+    deps()
+    kind = instruments.find(words(' '.join([need['name'].replace('_', ' ')] + list(need.get('terms') or []))))
+    if not kind:
+        raise Refused(f"no generator in instruments.py is a {need['name']!r} (terms {need.get('terms')}); it has {sorted(instruments.DIMS)}. Add one with its published sizes; none was improvised.")
+    v, f, sources = instruments.build(kind)
+    name = slug(need['name']); folder = STORE / 'assets' / name; folder.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(folder / 'part0.npz', v=v, f=f)
+    smoke = smoke_render(name, [[dict(file=str(folder / 'part0.npz'), tissue='instrument')]], least=0.001)
+    return 'assets', name, dict(kind='instrument', label=need.get('label_ko') or kind, tags=sorted({need.get('topic', ''), kind} - {''}), licence='original',
+                                provenance=f'Original parametric model authored in this repository (anat_kit/warehouse/instruments.py, generator {kind!r}). No third-party geometry. '
+                                           'Sizes are published nominal sizes, each listed with its source and not yet checked against a maker drawing.',
+                                generator=kind, dimension_sources=sources, objects=[kind], normalised=dict(units='mm', scale=1.0, up='+Z (working end at z=0 or the far end)', size_mm=[round(float(c), 2) for c in v.max(0) - v.min(0)]),
+                                files=[dict(path=str((folder / 'part0.npz').relative_to(STORE)), sha256=sha256(folder / 'part0.npz'), bytes=(folder / 'part0.npz').stat().st_size)], smoke=smoke, status='smoke')
 
 
 def polyhaven(term):
@@ -369,24 +408,21 @@ def acquire_texture(need):
 
 
 def acquire_sound(need):
-    token = subprocess.run(['security', 'find-generic-password', '-s', 'freesound-api', '-w'], capture_output=True, text=True)
-    if token.returncode:
-        raise Refused(f"sound {need['name']!r}: Freesound is the only accepted sound source and its API needs a token; the keychain has no item 'freesound-api'. Nothing was fetched.")
-    term = (need.get('terms') or [need['name']])[0]
-    url = 'https://freesound.org/apiv2/search/text/?' + urllib.parse.urlencode(dict(query=term, fields='id,name,license,username,previews,url', page_size=15, token=token.stdout.strip()))
-    for hit in json.loads(get(url)).get('results', []):
-        licence = 'CC0-1.0' if 'zero' in hit['license'] else licence_id(hit['license'].replace('/by/', ' by/'))
-        credit = f'"{hit["name"]}" by {hit["username"]} (Freesound {hit["id"]}), {licence}'
-        if licence_problem('freesound', licence, credit):
-            continue
-        name = slug(need['name']); folder = STORE / 'assets' / name; folder.mkdir(parents=True, exist_ok=True)
-        sound = folder / f'{name}.mp3'
-        sound.write_bytes(get(hit['previews']['preview-hq-mp3'], timeout=120, binary=True))
-        return 'assets', name, dict(kind='sound', label=need.get('label_ko') or hit['name'], tags=sorted({need.get('topic', ''), *words(term)} - {''}), licence=licence,
-                                    credit=credit if licence in NEEDS_CREDIT else '', provenance=f'Freesound sound {hit["id"]} by {hit["username"]}, {hit["url"]}; licence as stated by the API: {hit["license"]}. HQ preview, unchanged.',
-                                    source=dict(name='freesound', id=hit['id']), objects=[hit['name']],
-                                    files=[dict(path=str(sound.relative_to(STORE)), sha256=sha256(sound), bytes=sound.stat().st_size)], status='fetched')
-    raise Refused(f"Freesound has no CC0 or CC BY sound for {term!r}")
+    """Synthesised here from the description (sounds.py). Freesound is skipped: its API needs a token the keychain does not hold."""
+    import sounds
+    import wave
+    made = sounds.make(words(' '.join([need['name'].replace('_', ' ')] + list(need.get('terms') or []))))
+    if not made:
+        raise Refused(f"sound {need['name']!r}: no recipe in sounds.py matches {need.get('terms')} ({[k for k in sounds.RECIPES.values()]}); Freesound has no token in the keychain. Nothing was fetched.")
+    recipe, samples = made
+    name = slug(need['name']); folder = STORE / 'assets' / name; folder.mkdir(parents=True, exist_ok=True)
+    sound = folder / f'{name}.wav'
+    with wave.open(str(sound), 'wb') as out:
+        out.setnchannels(1); out.setsampwidth(2); out.setframerate(sounds.RATE); out.writeframes((samples * 32767).astype('<i2').tobytes())
+    return 'assets', name, dict(kind='sound', label=need.get('label_ko') or name, tags=sorted({need.get('topic', ''), recipe} - {''}), licence='original',
+                                provenance=f'Synthesised in this repository (anat_kit/warehouse/sounds.py, recipe {recipe!r}); no recording was used. A stand-in until a recorded CC0 sound is sourced.',
+                                objects=[recipe], seconds=round(len(samples) / sounds.RATE, 2), peak=round(float(np.abs(samples).max()), 3),
+                                files=[dict(path=str(sound.relative_to(STORE)), sha256=sha256(sound), bytes=sound.stat().st_size)], status='synthesised')
 
 
 # ---- smoke render
@@ -398,7 +434,7 @@ def view_of(clouds):
     return lo.tolist(), hi.tolist(), ([1.0, 0.0, -0.25] if size[0] < size[1] else [0.0, 1.0, -0.25])
 
 
-def smoke_render(name, frames, spp=16):
+def smoke_render(name, frames, spp=16, least=0.03):
     """Render each frame (a list of {file: npz, tissue, image?}) at 270 x 480 and measure the first picture. Returns the manifest's smoke record."""
     out = STORE / 'smoke' / name
     out.mkdir(parents=True, exist_ok=True)
@@ -412,7 +448,7 @@ def smoke_render(name, frames, spp=16):
     if run.returncode or len(pictures) != len(frames):
         raise Refused(f'smoke render of {name} failed: ' + (run.stderr or run.stdout)[-400:])
     measured = measure(pictures[-1])
-    problem = smoke_problem(measured)
+    problem = smoke_problem(measured, least)
     if problem:
         raise Refused(f'smoke render of {name}: {problem} ({pictures[-1]})')
     return dict(pictures=[str(p.relative_to(STORE)) for p in pictures], sha256=sha256(pictures[-1]), **measured)
@@ -427,12 +463,12 @@ def measure(picture):
                 contrast=round(float(image[..., :3][seen].std()) if seen.any() else 0.0, 2))
 
 
-def smoke_problem(measured):
+def smoke_problem(measured, least=0.03):
     """Why a smoke picture does not prove the part: wrong size, nothing drawn, cut by the frame (owner, 2026-11-15), or a flat blob."""
     if measured['size'] != list(SMOKE):
         return f"picture is {measured['size']}, not {list(SMOKE)}"
-    if not 0.03 <= measured['coverage'] <= 0.85:
-        return f"the part covers {measured['coverage']:.1%} of the frame (3-85% expected)"
+    if not least <= measured['coverage'] <= 0.85:
+        return f"the part covers {measured['coverage']:.1%} of the frame ({least:.1%}-85% expected)"
     if measured['edge_pixels']:
         return f"the part is cut by the frame edge ({measured['edge_pixels']} edge pixels)"
     if measured['contrast'] < 4:
@@ -444,6 +480,12 @@ def smoke_problem(measured):
 
 KINDS = dict(subject=acquire_subject, action=acquire_action, instrument=acquire_instrument, texture=acquire_texture, sound=acquire_sound)
 BANNED = ('한 사례', '시간 압축', '과정')
+
+
+def capability():
+    """Changes when the warehouse can make something it could not: a refusal recorded under an older value is tried again."""
+    import instruments, primitives, sounds
+    return hashlib.sha256(json.dumps([sorted(primitives.FAMILIES), sorted(instruments.DIMS), sorted(r.__name__ for r in sounds.RECIPES), TOOTH_CACHE.exists()]).encode()).hexdigest()[:10]
 
 
 def key_of(need):
@@ -468,7 +510,7 @@ def acquire(need, log=print):
         if problem:
             raise Refused(problem)
     except Refused as refusal:
-        record['refused'][key_of(need)] = dict(need=need, reason=str(refusal), date=time.strftime('%Y-%m-%d'))
+        record['refused'][key_of(need)] = dict(need=need, reason=str(refusal), date=time.strftime('%Y-%m-%d'), capability=capability())
         save(record)
         raise
     made.update(need=need, acquired=time.strftime('%Y-%m-%d'))
@@ -499,9 +541,9 @@ def offer(vocabulary, record=None):
             'supported': [{'set': i, 'label': a['label'], 'parts': a['objects']} for i, a in sets],
             'landmarks': {'whole': 'the whole set', 'part:NAME': 'the middle of the named part', 'between:A:B': 'the gap or junction between two parts of the set'}}
         for i, a in sets:
-            merged['meshes'].update({p['part']: p['file'] for p in a['source']['parts']})
+            merged['meshes'].update({p['part']: p['file'] for p in a['source']['parts'] if a['source']['name'] == 'bodyparts3d'})
     for kind in ('instrument', 'texture', 'sound'):
-        held = {i: a['label'] for i, a in record['assets'].items() if a['kind'] == kind}
+        held = {i: a['label'] for i, a in record['assets'].items() if a['kind'] == kind and a['status'] != 'unverified'}
         if held:
             merged[kind + 's'] = held
     for name, primitive in record['primitives'].items():

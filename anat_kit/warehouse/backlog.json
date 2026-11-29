@@ -11,10 +11,10 @@
    "status": "render-side miss: not a part; listed for the composer and the bar"
   },
   {
-   "key": "subject:gastroesophageal_junction",
+   "key": "subject:gej_crus_site",
    "need": {
     "kind": "subject",
-    "name": "gastroesophageal_junction",
+    "name": "gej_crus_site",
     "label_ko": "식도위접합부",
     "terms": [
      "esophagus",
@@ -26,40 +26,11 @@
     "topic": "역류성식도염"
    },
    "topics": [
-    "역류성식도염",
-    "위소매절제"
-   ],
-   "frequency": 5,
-   "score": 4.761,
-   "status": "on shelf"
-  },
-  {
-   "key": "action:clear_refluxate",
-   "need": {
-    "kind": "action",
-    "name": "clear_refluxate",
-    "label_ko": "역류물 청소",
-    "terms": [],
-    "family": "flow",
-    "draws": "A swallow wave pushes the refluxed acid back down the oesophagus into the stomach.",
-    "topic": "역류성식도염"
-   },
-   "topics": [
     "역류성식도염"
    ],
    "frequency": 4,
    "score": 3.953,
-   "status": "on shelf"
-  },
-  {
-   "key": "bar:cuts: undeclared one-frame change at fN, fN, fN: something appears, vanishes or changes surface inside a shot",
-   "need": null,
-   "topics": [
-    "역류성식도염"
-   ],
-   "frequency": 4,
-   "score": 3.565,
-   "status": "render-side miss: not a part; listed for the composer and the bar"
+   "status": "refused: label '식도위접합부' already names 'gastroesophageal_junction'; a label appears once (owner, 2026-11-29)"
   },
   {
    "key": "bar:replace_rate N.N outside {'max': N.N}: the picture is replaced more often (by cuts, dissolves or moves) than in the approved masters",
@@ -78,6 +49,14 @@
    "status": "render-side miss: not a part; listed for the composer and the bar"
   },
   {
+   "key": "bar:cuts: undeclared one-frame change at fN, fN, fN: something appears, vanishes or changes surface inside a shot",
+   "need": null,
+   "topics": [],
+   "frequency": 3,
+   "score": 2.577,
+   "status": "render-side miss: not a part; listed for the composer and the bar"
+  },
+  {
    "key": "bar:fine N.N outside {'min': N.N, 'held_out_margin': N.N}: no detail finer than a half-size picture that holds from one frame to the next (an enlargement, with or w",
    "need": null,
    "topics": [],
@@ -86,147 +65,24 @@
    "status": "render-side miss: not a part; listed for the composer and the bar"
   },
   {
-   "key": "instrument:surgical_suture",
-   "need": {
-    "kind": "instrument",
-    "name": "surgical_suture",
-    "label_ko": "봉합사",
-    "terms": [
-     "surgical suture",
-     "suture needle"
-    ],
-    "family": "none",
-    "draws": "",
-    "topic": "신장 이식"
-   },
+   "key": "bar:cuts: undeclared one-frame change at fN: something appears, vanishes or changes surface inside a shot",
+   "need": null,
    "topics": [
-    "신장 이식",
-    "간이식",
-    "심장 수술",
-    "회전근개 수술"
-   ],
-   "frequency": 3,
-   "score": 2.44,
-   "status": "refused: no accepted source has the instrument 'surgical_suture': BodyParts3D is anatomy only; Smithsonian Open Access did not answer (HTTPError); NIH 3D has no search endpoint that answered (GET 3d.nih.gov/ap"
-  },
-  {
-   "key": "subject:tooth_crown_site",
-   "need": {
-    "kind": "subject",
-    "name": "tooth_crown_site",
-    "label_ko": "치아 법랑질",
-    "terms": [
-     "enamel of tooth",
-     "dentin",
-     "gingiva"
-    ],
-    "family": "none",
-    "draws": "",
-    "topic": "충치"
-   },
-   "topics": [
-    "충치",
-    "라미네이트"
+    "역류성식도염"
    ],
    "frequency": 2,
-   "score": 1.875,
-   "status": "refused: only 1 of the 3 structures of 'tooth_crown_site' are in an accepted source; no accepted source has 'enamel of tooth' (nearest BodyParts3D names: ['tooth', 'molar tooth', 'canine tooth', 'incisor tooth"
-  },
-  {
-   "key": "subject:airway_bifurcation",
-   "need": {
-    "kind": "subject",
-    "name": "airway_bifurcation",
-    "label_ko": "기관과 기관지",
-    "terms": [
-     "trachea",
-     "left main bronchus",
-     "right main bronchus proper"
-    ],
-    "family": "none",
-    "draws": "",
-    "topic": "기관지내시경"
-   },
-   "topics": [
-    "기관지내시경"
-   ],
-   "frequency": 2,
-   "score": 1.812,
-   "status": "on shelf"
-  },
-  {
-   "key": "action:advance_scope",
-   "need": {
-    "kind": "action",
-    "name": "advance_scope",
-    "label_ko": "내시경 전진",
-    "terms": [],
-    "family": "none",
-    "draws": "A bronchoscope moves down the trachea and into a main bronchus.",
-    "topic": "기관지내시경"
-   },
-   "topics": [
-    "기관지내시경"
-   ],
-   "frequency": 2,
-   "score": 1.812,
-   "status": "refused: action 'advance_scope' fits none of the primitive families ['constrict', 'deposit', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing"
-  },
-  {
-   "key": "instrument:bronchoscope",
-   "need": {
-    "kind": "instrument",
-    "name": "bronchoscope",
-    "label_ko": "기관지내시경",
-    "terms": [
-     "bronchoscope",
-     "flexible bronchoscope",
-     "fiberoptic bronchoscope",
-     "bronchofiberscope"
-    ],
-    "family": "none",
-    "draws": "",
-    "topic": "기관지내시경"
-   },
-   "topics": [
-    "기관지내시경"
-   ],
-   "frequency": 2,
-   "score": 1.812,
-   "status": "refused: no accepted source has the instrument 'bronchoscope': BodyParts3D is anatomy only; Smithsonian Open Access (CC0 3-D) returned 0 records; NIH 3D has no search endpoint that answered (GET 3d.nih.gov/api"
-  },
-  {
-   "key": "instrument:dental_implant",
-   "need": {
-    "kind": "instrument",
-    "name": "dental_implant",
-    "label_ko": "치과 임플란트",
-    "terms": [
-     "dental implant",
-     "tooth implant",
-     "implant fixture"
-    ],
-    "family": "none",
-    "draws": "",
-    "topic": "임플란트"
-   },
-   "topics": [
-    "임플란트",
-    "상악동거상술"
-   ],
-   "frequency": 2,
-   "score": 1.796,
-   "status": "refused: no accepted source has the instrument 'dental_implant': BodyParts3D is anatomy only; Smithsonian Open Access (CC0 3-D) returned 0 records; NIH 3D has no search endpoint that answered (GET 3d.nih.gov/a"
+   "score": 1.847,
+   "status": "render-side miss: not a part; listed for the composer and the bar"
   },
   {
    "key": "subject:anorectal_junction",
    "need": {
     "kind": "subject",
     "name": "anorectal_junction",
-    "label_ko": "항문관",
+    "label_ko": "항문직장 접합부",
     "terms": [
-     "anal canal",
-     "rectum"
+     "rectum",
+     "anal canal"
     ],
     "family": "none",
     "draws": "",
@@ -237,54 +93,68 @@
    ],
    "frequency": 2,
    "score": 1.767,
-   "status": "refused: only 1 of the 2 structures of 'anorectal_junction' are in an accepted source; no accepted source has 'anal canal' (nearest BodyParts3D names: ['external anal sphincter', 'central canal of spinal cord'"
-  },
-  {
-   "key": "action:swell_anal_cushion",
-   "need": {
-    "kind": "action",
-    "name": "swell_anal_cushion",
-    "label_ko": "항문쿠션 팽창",
-    "terms": [],
-    "family": "swell",
-    "draws": "The vascular cushion inside the anal canal swells outward and stays swollen.",
-    "topic": "치질"
-   },
-   "topics": [
-    "치질"
-   ],
-   "frequency": 2,
-   "score": 1.767,
    "status": "on shelf"
   },
   {
-   "key": "action:bleed_hemorrhoid",
-   "need": {
-    "kind": "action",
-    "name": "bleed_hemorrhoid",
-    "label_ko": "치핵 출혈",
-    "terms": [],
-    "family": "flow",
-    "draws": "Blood streams out from the swollen cushion and keeps moving along the anal canal.",
-    "topic": "치질"
-   },
-   "topics": [
-    "치질"
-   ],
-   "frequency": 2,
-   "score": 1.767,
-   "status": "on shelf"
-  },
-  {
-   "key": "subject:colon_rectum_site",
+   "key": "subject:aortic_valve_site",
    "need": {
     "kind": "subject",
-    "name": "colon_rectum_site",
-    "label_ko": "대장과 직장",
+    "name": "aortic_valve_site",
+    "label_ko": "대동맥판막",
     "terms": [
-     "large intestine",
-     "rectum",
-     "anal canal"
+     "heart",
+     "aortic valve",
+     "ascending aorta",
+     "left ventricle"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "심장판막 수술"
+   },
+   "topics": [
+    "심장판막 수술",
+    "심장 수술"
+   ],
+   "frequency": 2,
+   "score": 1.754,
+   "status": "refused: only 1 of the 4 structures of 'aortic_valve_site' are in an accepted source; no accepted source has 'heart' (nearest BodyParts3D names: ['region of wall of heart']); 'aortic valve' (nearest BodyParts3"
+  },
+  {
+   "key": "instrument:prosthetic_valve",
+   "need": {
+    "kind": "instrument",
+    "name": "prosthetic_valve",
+    "label_ko": "인공판막",
+    "terms": [
+     "prosthetic heart valve",
+     "artificial valve",
+     "mechanical valve",
+     "bioprosthetic valve"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "심장판막 수술"
+   },
+   "topics": [
+    "심장판막 수술",
+    "심장 수술"
+   ],
+   "frequency": 2,
+   "score": 1.754,
+   "status": "on shelf"
+  },
+  {
+   "key": "subject:colon_site",
+   "need": {
+    "kind": "subject",
+    "name": "colon_site",
+    "label_ko": "대장",
+    "terms": [
+     "ascending colon",
+     "transverse colon",
+     "descending colon",
+     "sigmoid colon",
+     "rectum"
     ],
     "family": "none",
     "draws": "",
@@ -295,7 +165,7 @@
    ],
    "frequency": 2,
    "score": 1.723,
-   "status": "refused: only 1 of the 3 structures of 'colon_rectum_site' are in an accepted source; no accepted source has 'large intestine' (nearest BodyParts3D names: ['segment of large intestine', 'mesentery of large int"
+   "status": "on shelf"
   },
   {
    "key": "instrument:colonoscope",
@@ -305,7 +175,8 @@
     "label_ko": "대장내시경",
     "terms": [
      "colonoscope",
-     "endoscope"
+     "endoscope",
+     "scope"
     ],
     "family": "none",
     "draws": "",
@@ -316,7 +187,25 @@
    ],
    "frequency": 2,
    "score": 1.723,
-   "status": "refused: no accepted source has the instrument 'colonoscope': BodyParts3D is anatomy only; Smithsonian Open Access did not answer (HTTPError); NIH 3D has no search endpoint that answered (GET 3d.nih.gov/api/se"
+   "status": "on shelf"
+  },
+  {
+   "key": "action:advance_colonoscope",
+   "need": {
+    "kind": "action",
+    "name": "advance_colonoscope",
+    "label_ko": "내시경 진입",
+    "terms": [],
+    "family": "insert",
+    "draws": "The colonoscope shaft advances along the lumen of the colon.",
+    "topic": "대장내시경"
+   },
+   "topics": [
+    "대장내시경"
+   ],
+   "frequency": 2,
+   "score": 1.723,
+   "status": "refused: label '내시경 진입' already names 'advance_scope'; a label appears once (owner, 2026-11-29)"
   },
   {
    "key": "instrument:polyp_snare",
@@ -326,7 +215,8 @@
     "label_ko": "올가미",
     "terms": [
      "polyp snare",
-     "snare"
+     "snare",
+     "wire loop"
     ],
     "family": "none",
     "draws": "",
@@ -337,17 +227,17 @@
    ],
    "frequency": 2,
    "score": 1.723,
-   "status": "refused: no accepted source has the instrument 'polyp_snare': BodyParts3D is anatomy only; Smithsonian Open Access did not answer (HTTPError); NIH 3D has no search endpoint that answered (GET 3d.nih.gov/api/se"
+   "status": "on shelf"
   },
   {
-   "key": "action:advance_endoscope",
+   "key": "action:excise_polyp",
    "need": {
     "kind": "action",
-    "name": "advance_endoscope",
-    "label_ko": "내시경 전진",
+    "name": "excise_polyp",
+    "label_ko": "용종 절제",
     "terms": [],
-    "family": "none",
-    "draws": "The scope advances along the inside of the colon.",
+    "family": "excise",
+    "draws": "A polyp on the colon wall is cut free by the snare and removed.",
     "topic": "대장내시경"
    },
    "topics": [
@@ -355,25 +245,7 @@
    ],
    "frequency": 2,
    "score": 1.723,
-   "status": "refused: action 'advance_endoscope' fits none of the primitive families ['bore', 'constrict', 'deposit', 'erode', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing"
-  },
-  {
-   "key": "action:snare_polyp",
-   "need": {
-    "kind": "action",
-    "name": "snare_polyp",
-    "label_ko": "폴립 절제",
-    "terms": [],
-    "family": "none",
-    "draws": "A snare loops around a polyp and removes it from the colon wall.",
-    "topic": "대장내시경"
-   },
-   "topics": [
-    "대장내시경"
-   ],
-   "frequency": 2,
-   "score": 1.723,
-   "status": "refused: action 'snare_polyp' fits none of the primitive families ['bore', 'constrict', 'deposit', 'erode', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing"
+   "status": "on shelf"
   },
   {
    "key": "bar:width N outside {'min': N}: smaller picture than the published masters",
@@ -400,88 +272,48 @@
    "status": "render-side miss: not a part; listed for the composer and the bar"
   },
   {
-   "key": "instrument:scalpel",
+   "key": "instrument:surgical_suture",
    "need": {
     "kind": "instrument",
-    "name": "scalpel",
-    "label_ko": "수술용 메스",
+    "name": "surgical_suture",
+    "label_ko": "수술용 봉합사",
     "terms": [
-     "scalpel",
-     "surgical knife"
+     "surgical suture",
+     "suture thread",
+     "suture needle"
     ],
     "family": "none",
     "draws": "",
-    "topic": "제왕절개"
+    "topic": "thumb arthritis surgery"
    },
    "topics": [
+    "thumb arthritis surgery",
+    "코성형",
     "제왕절개",
-    "심장 수술"
+    "신장 이식",
+    "간이식"
    ],
    "frequency": 2,
-   "score": 1.671,
+   "score": 1.689,
    "status": "on shelf"
   },
   {
-   "key": "instrument:surgical_stapler",
+   "key": "action:insert_laparoscope",
    "need": {
-    "kind": "instrument",
-    "name": "surgical_stapler",
-    "label_ko": "절제 스테이플러",
-    "terms": [
-     "stapler",
-     "surgical stapler",
-     "linear stapler"
-    ],
-    "family": "none",
-    "draws": "",
-    "topic": "위소매절제"
+    "kind": "action",
+    "name": "insert_laparoscope",
+    "label_ko": "복강경 삽입",
+    "terms": [],
+    "family": "insert",
+    "draws": "A laparoscope shaft advances through a small port in the abdominal wall toward the target organ.",
+    "topic": "담낭절제술"
    },
    "topics": [
-    "위소매절제",
+    "담낭절제술",
     "맹장수술"
    ],
    "frequency": 2,
-   "score": 1.599,
-   "status": "refused: no accepted source has the instrument 'surgical_stapler': BodyParts3D is anatomy only; Smithsonian Open Access did not answer (HTTPError); NIH 3D has no search endpoint that answered (GET 3d.nih.gov/a"
-  },
-  {
-   "key": "subject:gallbladder_duct_site",
-   "need": {
-    "kind": "subject",
-    "name": "gallbladder_duct_site",
-    "label_ko": "담낭",
-    "terms": [
-     "gallbladder",
-     "cystic duct",
-     "bile duct"
-    ],
-    "family": "none",
-    "draws": "",
-    "topic": "담낭절제술"
-   },
-   "topics": [
-    "담낭절제술"
-   ],
-   "frequency": 2,
-   "score": 1.59,
-   "status": "on shelf"
-  },
-  {
-   "key": "action:deposit_gallstones",
-   "need": {
-    "kind": "action",
-    "name": "deposit_gallstones",
-    "label_ko": "담석 형성",
-    "terms": [],
-    "family": "deposit",
-    "draws": "Stones appear one after another inside the gallbladder and grow.",
-    "topic": "담낭절제술"
-   },
-   "topics": [
-    "담낭절제술"
-   ],
-   "frequency": 2,
-   "score": 1.59,
+   "score": 1.586,
    "status": "on shelf"
   },
   {
@@ -499,78 +331,12 @@
     "topic": "담낭절제술"
    },
    "topics": [
-    "담낭절제술"
+    "담낭절제술",
+    "맹장수술"
    ],
    "frequency": 2,
-   "score": 1.59,
-   "status": "refused: no accepted source has the instrument 'laparoscope': BodyParts3D is anatomy only; Smithsonian Open Access did not answer (HTTPError); NIH 3D has no search endpoint that answered (GET 3d.nih.gov/api/se"
-  },
-  {
-   "key": "instrument:surgical_clip",
-   "need": {
-    "kind": "instrument",
-    "name": "surgical_clip",
-    "label_ko": "수술 클립",
-    "terms": [
-     "surgical clip",
-     "clip applier"
-    ],
-    "family": "none",
-    "draws": "",
-    "topic": "담낭절제술"
-   },
-   "topics": [
-    "담낭절제술"
-   ],
-   "frequency": 2,
-   "score": 1.59,
-   "status": "refused: no accepted source has the instrument 'surgical_clip': BodyParts3D is anatomy only; Smithsonian Open Access did not answer (HTTPError); NIH 3D has no search endpoint that answered (GET 3d.nih.gov/api/"
-  },
-  {
-   "key": "action:remove_gallbladder",
-   "need": {
-    "kind": "action",
-    "name": "remove_gallbladder",
-    "label_ko": "담낭 적출",
-    "terms": [],
-    "family": "none",
-    "draws": "The cystic duct is clipped and cut, and the gallbladder is lifted away from the liver.",
-    "topic": "담낭절제술"
-   },
-   "topics": [
-    "담낭절제술"
-   ],
-   "frequency": 2,
-   "score": 1.59,
-   "status": "refused: action 'remove_gallbladder' fits none of the primitive families ['bore', 'constrict', 'deposit', 'erode', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing"
-  },
-  {
-   "key": "action:erode_enamel",
-   "need": {
-    "kind": "action",
-    "name": "erode_enamel",
-    "label_ko": "법랑질 탈회",
-    "terms": [],
-    "family": "erode",
-    "draws": "The enamel surface of the tooth is eaten away into a rough pit that deepens into a cavity.",
-    "topic": "충치"
-   },
-   "topics": [
-    "충치"
-   ],
-   "frequency": 1,
-   "score": 1.0,
+   "score": 1.586,
    "status": "on shelf"
-  },
-  {
-   "key": "bar:light N.N outside {'min': N.N, 'max': N.N, 'held_out_margin': N.N}: exposure outside the published range",
-   "need": null,
-   "topics": [
-    "역류성식도염"
-   ],
-   "frequency": 1,
-   "score": 0.988,
-   "status": "render-side miss: not a part; listed for the composer and the bar"
   },
   {
    "key": "bar:contrast N.N outside {'min': N.N, 'max': N.N, 'held_out_margin': N.N}: contrast outside the published range",
@@ -624,130 +390,14 @@
    "status": "on shelf"
   },
   {
-   "key": "action:deposit_urate_crystals",
-   "need": {
-    "kind": "action",
-    "name": "deposit_urate_crystals",
-    "label_ko": "요산 결정 침착",
-    "terms": [],
-    "family": "deposit",
-    "draws": "Urate crystals appear one after another on the surface around the big toe joint and grow.",
-    "topic": "통풍"
-   },
-   "topics": [
-    "통풍"
-   ],
-   "frequency": 1,
-   "score": 0.955,
-   "status": "on shelf"
-  },
-  {
-   "key": "action:inflame_joint",
-   "need": {
-    "kind": "action",
-    "name": "inflame_joint",
-    "label_ko": "관절 염증",
-    "terms": [],
-    "family": "swell",
-    "draws": "The joint lining at the big toe joint swells outward and stays swollen.",
-    "topic": "통풍"
-   },
-   "topics": [
-    "통풍"
-   ],
-   "frequency": 1,
-   "score": 0.955,
-   "status": "on shelf"
-  },
-  {
-   "key": "subject:jaw_implant_site",
-   "need": {
-    "kind": "subject",
-    "name": "jaw_implant_site",
-    "label_ko": "턱뼈 치아부위",
-    "terms": [
-     "mandible",
-     "gingiva",
-     "tooth"
-    ],
-    "family": "none",
-    "draws": "",
-    "topic": "임플란트"
-   },
-   "topics": [
-    "임플란트"
-   ],
-   "frequency": 1,
-   "score": 0.954,
-   "status": "refused: label '턱뼈 치아부위' already names 'jaw_tooth_site'; a label appears once (owner, 2026-11-29)"
-  },
-  {
-   "key": "action:drill_bone",
-   "need": {
-    "kind": "action",
-    "name": "drill_bone",
-    "label_ko": "뼈 드릴링",
-    "terms": [],
-    "family": "bore",
-    "draws": "A round hole sinks straight into the jaw bone at the implant site.",
-    "topic": "임플란트"
-   },
-   "topics": [
-    "임플란트"
-   ],
-   "frequency": 1,
-   "score": 0.954,
-   "status": "refused: action 'drill_bone' fits none of the primitive families ['constrict', 'deposit', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing"
-  },
-  {
-   "key": "action:place_implant",
-   "need": {
-    "kind": "action",
-    "name": "place_implant",
-    "label_ko": "임플란트 식립",
-    "terms": [],
-    "family": "none",
-    "draws": "A dental implant is seated into the drilled hole in the jaw bone.",
-    "topic": "임플란트"
-   },
-   "topics": [
-    "임플란트"
-   ],
-   "frequency": 1,
-   "score": 0.954,
-   "status": "refused: action 'place_implant' fits none of the primitive families ['constrict', 'deposit', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing"
-  },
-  {
-   "key": "subject:aortic_valve_site",
-   "need": {
-    "kind": "subject",
-    "name": "aortic_valve_site",
-    "label_ko": "대동맥판막",
-    "terms": [
-     "heart",
-     "aortic valve",
-     "ascending aorta"
-    ],
-    "family": "none",
-    "draws": "",
-    "topic": "심장판막 수술"
-   },
-   "topics": [
-    "심장판막 수술"
-   ],
-   "frequency": 1,
-   "score": 0.942,
-   "status": "refused: only 1 of the 4 structures of 'aortic_valve_site' are in an accepted source; no accepted source has 'heart' (nearest BodyParts3D names: ['region of wall of heart']); 'aortic valve' (nearest BodyParts3"
-  },
-  {
    "key": "action:replace_valve",
    "need": {
     "kind": "action",
     "name": "replace_valve",
     "label_ko": "판막 교체",
     "terms": [],
-    "family": "none",
-    "draws": "The diseased valve is removed and a prosthetic valve is seated in its place.",
+    "family": "deploy",
+    "draws": "A crimped prosthetic valve frame opens outward to its full radius in the aortic root.",
     "topic": "심장판막 수술"
    },
    "topics": [
@@ -755,320 +405,83 @@
    ],
    "frequency": 1,
    "score": 0.942,
-   "status": "refused: action 'replace_valve' fits none of the primitive families ['constrict', 'deposit', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing"
+   "status": "on shelf"
   },
   {
-   "key": "instrument:prosthetic_valve",
+   "key": "subject:airway_bifurcation",
    "need": {
-    "kind": "instrument",
-    "name": "prosthetic_valve",
-    "label_ko": "인공 판막",
+    "kind": "subject",
+    "name": "airway_bifurcation",
+    "label_ko": "기관과 기관지",
     "terms": [
-     "prosthetic heart valve",
-     "artificial heart valve",
-     "valve prosthesis",
-     "mechanical heart valve"
+     "trachea",
+     "left main bronchus",
+     "right main bronchus proper"
     ],
     "family": "none",
     "draws": "",
-    "topic": "심장판막 수술"
+    "topic": "기관지내시경"
    },
    "topics": [
-    "심장판막 수술"
+    "기관지내시경"
    ],
    "frequency": 1,
-   "score": 0.942,
-   "status": "refused: no accepted source has the instrument 'prosthetic_valve': BodyParts3D is anatomy only; Smithsonian Open Access did not answer (HTTPError); NIH 3D has no search endpoint that answered (GET 3d.nih.gov/a"
+   "score": 0.906,
+   "status": "on shelf"
   },
   {
-   "key": "subject:tooth_surface_site",
+   "key": "instrument:bronchoscope",
+   "need": {
+    "kind": "instrument",
+    "name": "bronchoscope",
+    "label_ko": "기관지내시경",
+    "terms": [
+     "bronchoscope",
+     "flexible bronchoscope",
+     "fiberoptic bronchoscope",
+     "endoscope"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "기관지내시경"
+   },
+   "topics": [
+    "기관지내시경"
+   ],
+   "frequency": 1,
+   "score": 0.906,
+   "status": "on shelf"
+  },
+  {
+   "key": "action:advance_scope",
+   "need": {
+    "kind": "action",
+    "name": "advance_scope",
+    "label_ko": "내시경 진입",
+    "terms": [],
+    "family": "insert",
+    "draws": "A bronchoscope shaft advances straight down the trachea toward the main bronchi.",
+    "topic": "기관지내시경"
+   },
+   "topics": [
+    "기관지내시경"
+   ],
+   "frequency": 1,
+   "score": 0.906,
+   "status": "on shelf"
+  },
+  {
+   "key": "subject:incisor_tooth_site",
    "need": {
     "kind": "subject",
-    "name": "tooth_surface_site",
-    "label_ko": "치아 표면",
+    "name": "incisor_tooth_site",
+    "label_ko": "앞니",
     "terms": [
-     "tooth",
+     "left upper central secondary incisor tooth",
      "gingiva"
     ],
     "family": "none",
     "draws": "",
-    "topic": "스케일링"
-   },
-   "topics": [
-    "스케일링"
-   ],
-   "frequency": 1,
-   "score": 0.931,
-   "status": "refused: only 1 of the 2 structures of 'tooth_surface_site' are in an accepted source; no accepted source has 'tooth' matches 'tooth', a class of 28 meshes; name the parts. A subject missing half of itself is "
-  },
-  {
-   "key": "action:remove_calculus",
-   "need": {
-    "kind": "action",
-    "name": "remove_calculus",
-    "label_ko": "치석 제거",
-    "terms": [],
-    "family": "none",
-    "draws": "A scaler scrapes the calculus off the tooth surface, leaving the surface clean.",
-    "topic": "스케일링"
-   },
-   "topics": [
-    "스케일링"
-   ],
-   "frequency": 1,
-   "score": 0.931,
-   "status": "refused: action 'remove_calculus' fits none of the primitive families ['constrict', 'deposit', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing"
-  },
-  {
-   "key": "instrument:dental_scaler",
-   "need": {
-    "kind": "instrument",
-    "name": "dental_scaler",
-    "label_ko": "치석 제거기",
-    "terms": [
-     "dental scaler",
-     "ultrasonic scaler",
-     "scaler"
-    ],
-    "family": "none",
-    "draws": "",
-    "topic": "스케일링"
-   },
-   "topics": [
-    "스케일링"
-   ],
-   "frequency": 1,
-   "score": 0.931,
-   "status": "refused: no accepted source has the instrument 'dental_scaler': BodyParts3D is anatomy only; Smithsonian Open Access did not answer (HTTPError); NIH 3D has no search endpoint that answered (GET 3d.nih.gov/api/"
-  },
-  {
-   "key": "subject:thumb_cmc_tendon_site",
-   "need": {
-    "kind": "subject",
-    "name": "thumb_cmc_tendon_site",
-    "label_ko": "엄지 CMC관절",
-    "terms": [
-     "left trapezium",
-     "left first metacarpal bone",
-     "tendon of left flexor carpi radialis"
-    ],
-    "family": "none",
-    "draws": "",
-    "topic": "thumb arthritis surgery"
-   },
-   "topics": [
-    "thumb arthritis surgery"
-   ],
-   "frequency": 1,
-   "score": 0.918,
-   "status": "refused: label '엄지 CMC관절' already names 'thumb_cmc_joint'; a label appears once (owner, 2026-11-29)"
-  },
-  {
-   "key": "action:remove_trapezium",
-   "need": {
-    "kind": "action",
-    "name": "remove_trapezium",
-    "label_ko": "대능형골 제거",
-    "terms": [],
-    "family": "none",
-    "draws": "The trapezium bone is lifted out, leaving a gap at the base of the thumb.",
-    "topic": "thumb arthritis surgery"
-   },
-   "topics": [
-    "thumb arthritis surgery"
-   ],
-   "frequency": 1,
-   "score": 0.918,
-   "status": "refused: action 'remove_trapezium' fits none of the primitive families ['constrict', 'deposit', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing"
-  },
-  {
-   "key": "action:reconstruct_ligament",
-   "need": {
-    "kind": "action",
-    "name": "reconstruct_ligament",
-    "label_ko": "인대 재건",
-    "terms": [],
-    "family": "none",
-    "draws": "A tendon strip is threaded through the first metacarpal and looped to rebuild the ligament.",
-    "topic": "thumb arthritis surgery"
-   },
-   "topics": [
-    "thumb arthritis surgery"
-   ],
-   "frequency": 1,
-   "score": 0.918,
-   "status": "refused: action 'reconstruct_ligament' fits none of the primitive families ['constrict', 'deposit', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing"
-  },
-  {
-   "key": "instrument:surgical_scalpel",
-   "need": {
-    "kind": "instrument",
-    "name": "surgical_scalpel",
-    "label_ko": "수술용 칼",
-    "terms": [
-     "scalpel",
-     "surgical knife",
-     "surgical blade"
-    ],
-    "family": "none",
-    "draws": "",
-    "topic": "thumb arthritis surgery"
-   },
-   "topics": [
-    "thumb arthritis surgery"
-   ],
-   "frequency": 1,
-   "score": 0.918,
-   "status": "on shelf"
-  },
-  {
-   "key": "subject:nose_septum_site",
-   "need": {
-    "kind": "subject",
-    "name": "nose_septum_site",
-    "label_ko": "코 비중격",
-    "terms": [
-     "left nasal bone",
-     "left lateral nasal cartilage",
-     "left major alar cartilage",
-     "septal nasal cartilage"
-    ],
-    "family": "none",
-    "draws": "",
-    "topic": "코성형"
-   },
-   "topics": [
-    "코성형"
-   ],
-   "frequency": 1,
-   "score": 0.909,
-   "status": "on shelf"
-  },
-  {
-   "key": "action:break_nasal_bone",
-   "need": {
-    "kind": "action",
-    "name": "break_nasal_bone",
-    "label_ko": "코뼈 절골",
-    "terms": [],
-    "family": "none",
-    "draws": "The nasal bone is cut and broken so it can be reshaped.",
-    "topic": "코성형"
-   },
-   "topics": [
-    "코성형"
-   ],
-   "frequency": 1,
-   "score": 0.909,
-   "status": "refused: action 'break_nasal_bone' fits none of the primitive families ['constrict', 'deposit', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing"
-  },
-  {
-   "key": "action:graft_cartilage",
-   "need": {
-    "kind": "action",
-    "name": "graft_cartilage",
-    "label_ko": "연골 이식",
-    "terms": [],
-    "family": "none",
-    "draws": "A piece of cartilage is placed onto the nose frame and fixed there.",
-    "topic": "코성형"
-   },
-   "topics": [
-    "코성형"
-   ],
-   "frequency": 1,
-   "score": 0.909,
-   "status": "refused: action 'graft_cartilage' fits none of the primitive families ['constrict', 'deposit', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing"
-  },
-  {
-   "key": "instrument:bone_rasp",
-   "need": {
-    "kind": "instrument",
-    "name": "bone_rasp",
-    "label_ko": "뼈 줄",
-    "terms": [
-     "bone rasp",
-     "rasp",
-     "nasal rasp"
-    ],
-    "family": "none",
-    "draws": "",
-    "topic": "코성형"
-   },
-   "topics": [
-    "코성형"
-   ],
-   "frequency": 1,
-   "score": 0.909,
-   "status": "refused: no accepted source has the instrument 'bone_rasp': BodyParts3D is anatomy only; Smithsonian Open Access did not answer (HTTPError); NIH 3D has no search endpoint that answered (GET 3d.nih.gov/api/sear"
-  },
-  {
-   "key": "subject:urinary_tract",
-   "need": {
-    "kind": "subject",
-    "name": "urinary_tract",
-    "label_ko": "요로",
-    "terms": [
-     "left kidney",
-     "left ureter",
-     "urinary bladder"
-    ],
-    "family": "none",
-    "draws": "",
-    "topic": "요로결석"
-   },
-   "topics": [
-    "요로결석"
-   ],
-   "frequency": 1,
-   "score": 0.88,
-   "status": "on shelf"
-  },
-  {
-   "key": "action:deposit_urinary_stone",
-   "need": {
-    "kind": "action",
-    "name": "deposit_urinary_stone",
-    "label_ko": "결석 형성",
-    "terms": [],
-    "family": "deposit",
-    "draws": "Solid stone pieces appear one after another on the surface inside the kidney and grow.",
-    "topic": "요로결석"
-   },
-   "topics": [
-    "요로결석"
-   ],
-   "frequency": 1,
-   "score": 0.88,
-   "status": "on shelf"
-  },
-  {
-   "key": "action:constrict_ureter",
-   "need": {
-    "kind": "action",
-    "name": "constrict_ureter",
-    "label_ko": "요관 폐색",
-    "terms": [],
-    "family": "constrict",
-    "draws": "A stretch of the ureter narrows around the landmark where the stone lodges.",
-    "topic": "요로결석"
-   },
-   "topics": [
-    "요로결석"
-   ],
-   "frequency": 1,
-   "score": 0.88,
-   "status": "on shelf"
-  },
-  {
-   "key": "action:bond_veneer",
-   "need": {
-    "kind": "action",
-    "name": "bond_veneer",
-    "label_ko": "비니어 부착",
-    "terms": [],
-    "family": "none",
-    "draws": "A thin ceramic shell is placed and bonded onto the front surface of the tooth.",
     "topic": "라미네이트"
    },
    "topics": [
@@ -1076,18 +489,18 @@
    ],
    "frequency": 1,
    "score": 0.875,
-   "status": "refused: action 'bond_veneer' fits none of the primitive families ['bore', 'constrict', 'deposit', 'erode', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing"
+   "status": "on shelf"
   },
   {
    "key": "instrument:porcelain_veneer",
    "need": {
     "kind": "instrument",
     "name": "porcelain_veneer",
-    "label_ko": "세라믹 비니어",
+    "label_ko": "세라믹 셸",
     "terms": [
      "porcelain veneer",
-     "porcelain laminate veneer",
-     "ceramic veneer"
+     "dental laminate",
+     "laminate veneer"
     ],
     "family": "none",
     "draws": "",
@@ -1098,20 +511,17 @@
    ],
    "frequency": 1,
    "score": 0.875,
-   "status": "refused: no accepted source has the instrument 'porcelain_veneer': BodyParts3D is anatomy only; Smithsonian Open Access did not answer (HTTPError); NIH 3D has no search endpoint that answered (GET 3d.nih.gov/a"
+   "status": "refused: no generator in instruments.py is a 'porcelain_veneer' (terms ['porcelain veneer', 'dental laminate', 'laminate veneer']); it has ['arthroscope', 'balloon_catheter', 'bone_drill', 'bone_rasp', 'bone_s"
   },
   {
-   "key": "instrument:dental_bur",
+   "key": "action:bond_veneer",
    "need": {
-    "kind": "instrument",
-    "name": "dental_bur",
-    "label_ko": "치과 버",
-    "terms": [
-     "dental bur",
-     "dental drill bit"
-    ],
+    "kind": "action",
+    "name": "bond_veneer",
+    "label_ko": "라미네이트 부착",
+    "terms": [],
     "family": "none",
-    "draws": "",
+    "draws": "A thin porcelain shell is set onto the front of the prepared tooth and bonded in place.",
     "topic": "라미네이트"
    },
    "topics": [
@@ -1119,18 +529,60 @@
    ],
    "frequency": 1,
    "score": 0.875,
+   "status": "refused: action 'bond_veneer' fits none of the primitive families ['ablate', 'bore', 'constrict', 'deploy', 'deposit', 'erode', 'excise', 'flow', 'incise', 'insert', 'rupture', 'staple', 'suture', 'swell']; no"
+  },
+  {
+   "key": "action:wear_cartilage",
+   "need": {
+    "kind": "action",
+    "name": "wear_cartilage",
+    "label_ko": "연골 마모",
+    "terms": [],
+    "family": "erode",
+    "draws": "The cartilage at the thumb base joint surface wears into a rough pit that deepens.",
+    "topic": "thumb arthritis surgery"
+   },
+   "topics": [
+    "thumb arthritis surgery",
+    "인공관절"
+   ],
+   "frequency": 1,
+   "score": 0.866,
    "status": "on shelf"
   },
   {
-   "key": "subject:knee_joint",
+   "key": "instrument:bone_saw",
    "need": {
-    "kind": "subject",
-    "name": "knee_joint",
-    "label_ko": "무릎 관절",
+    "kind": "instrument",
+    "name": "bone_saw",
+    "label_ko": "뼈 톱",
     "terms": [
-     "femur",
-     "tibia",
-     "patella"
+     "bone saw",
+     "oscillating saw",
+     "surgical saw"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "thumb arthritis surgery"
+   },
+   "topics": [
+    "thumb arthritis surgery",
+    "인공관절"
+   ],
+   "frequency": 1,
+   "score": 0.866,
+   "status": "on shelf"
+  },
+  {
+   "key": "instrument:joint_prosthesis",
+   "need": {
+    "kind": "instrument",
+    "name": "joint_prosthesis",
+    "label_ko": "인공관절",
+    "terms": [
+     "joint prosthesis",
+     "artificial joint",
+     "knee implant"
     ],
     "family": "none",
     "draws": "",
@@ -1148,10 +600,10 @@
    "need": {
     "kind": "action",
     "name": "replace_joint",
-    "label_ko": "관절 치환",
+    "label_ko": "관절 교체",
     "terms": [],
     "family": "none",
-    "draws": "The worn joint surfaces are removed and a prosthesis is seated on the bone ends.",
+    "draws": "The worn joint ends are replaced by the prosthesis fitted onto the cut bones.",
     "topic": "인공관절"
    },
    "topics": [
@@ -1159,50 +611,7 @@
    ],
    "frequency": 1,
    "score": 0.866,
-   "status": "refused: action 'replace_joint' fits none of the primitive families ['bore', 'constrict', 'deposit', 'erode', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing"
-  },
-  {
-   "key": "instrument:joint_prosthesis",
-   "need": {
-    "kind": "instrument",
-    "name": "joint_prosthesis",
-    "label_ko": "인공관절",
-    "terms": [
-     "joint prosthesis",
-     "knee prosthesis",
-     "joint implant"
-    ],
-    "family": "none",
-    "draws": "",
-    "topic": "인공관절"
-   },
-   "topics": [
-    "인공관절"
-   ],
-   "frequency": 1,
-   "score": 0.866,
-   "status": "refused: no accepted source has the instrument 'joint_prosthesis': BodyParts3D is anatomy only; Smithsonian Open Access did not answer (HTTPError); NIH 3D has no search endpoint that answered (GET 3d.nih.gov/a"
-  },
-  {
-   "key": "instrument:bone_saw",
-   "need": {
-    "kind": "instrument",
-    "name": "bone_saw",
-    "label_ko": "뼈 톱",
-    "terms": [
-     "bone saw",
-     "oscillating saw"
-    ],
-    "family": "none",
-    "draws": "",
-    "topic": "인공관절"
-   },
-   "topics": [
-    "인공관절"
-   ],
-   "frequency": 1,
-   "score": 0.866,
-   "status": "refused: no accepted source has the instrument 'bone_saw': BodyParts3D is anatomy only; Smithsonian Open Access did not answer (HTTPError); NIH 3D has no search endpoint that answered (GET 3d.nih.gov/api/searc"
+   "status": "refused: action 'replace_joint' fits none of the primitive families ['ablate', 'bore', 'constrict', 'deploy', 'deposit', 'erode', 'excise', 'flow', 'incise', 'insert', 'rupture', 'staple', 'suture', 'swell']; "
   },
   {
    "key": "subject:uterus_abdomen_site",
@@ -1212,9 +621,7 @@
     "label_ko": "자궁과 복벽",
     "terms": [
      "uterus",
-     "anterior abdominal wall",
-     "placenta",
-     "fetus"
+     "anterior abdominal wall"
     ],
     "family": "none",
     "draws": "",
@@ -1228,50 +635,14 @@
    "status": "refused: no accepted source has 'uterus' (nearest BodyParts3D names: []); 'anterior abdominal wall' (nearest BodyParts3D names: ['muscle of anterior abdominal wall', 'wall of atrium', 'abdominal aorta', 'wall "
   },
   {
-   "key": "action:incise_abdominal_wall",
-   "need": {
-    "kind": "action",
-    "name": "incise_abdominal_wall",
-    "label_ko": "복벽 절개",
-    "terms": [],
-    "family": "incise",
-    "draws": "A straight cut opens along the lower abdominal wall and deepens.",
-    "topic": "제왕절개"
-   },
-   "topics": [
-    "제왕절개"
-   ],
-   "frequency": 1,
-   "score": 0.859,
-   "status": "on shelf"
-  },
-  {
-   "key": "action:incise_uterine_wall",
-   "need": {
-    "kind": "action",
-    "name": "incise_uterine_wall",
-    "label_ko": "자궁 절개",
-    "terms": [],
-    "family": "incise",
-    "draws": "A straight cut opens along the uterine wall and deepens.",
-    "topic": "제왕절개"
-   },
-   "topics": [
-    "제왕절개"
-   ],
-   "frequency": 1,
-   "score": 0.859,
-   "status": "on shelf"
-  },
-  {
    "key": "action:deliver_fetus",
    "need": {
     "kind": "action",
     "name": "deliver_fetus",
-    "label_ko": "태아 분만",
+    "label_ko": "태아 꺼내기",
     "terms": [],
     "family": "none",
-    "draws": "The fetus is lifted out through the uterine incision.",
+    "draws": "The fetus is lifted out through the opening in the uterus.",
     "topic": "제왕절개"
    },
    "topics": [
@@ -1279,15 +650,25 @@
    ],
    "frequency": 1,
    "score": 0.859,
-   "status": "refused: action 'deliver_fetus' fits none of the primitive families ['bore', 'constrict', 'deposit', 'erode', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing"
+   "status": "refused: action 'deliver_fetus' fits none of the primitive families ['ablate', 'bore', 'constrict', 'deploy', 'deposit', 'erode', 'excise', 'flow', 'incise', 'insert', 'rupture', 'staple', 'suture', 'swell']; "
   },
   {
-   "key": "bar:cuts: undeclared one-frame change at fN: something appears, vanishes or changes surface inside a shot",
-   "need": null,
-   "topics": [],
+   "key": "action:suture_uterine_wall",
+   "need": {
+    "kind": "action",
+    "name": "suture_uterine_wall",
+    "label_ko": "자궁 봉합",
+    "terms": [],
+    "family": "suture",
+    "draws": "Stitches appear one after another across the cut in the uterine wall, closing it.",
+    "topic": "제왕절개"
+   },
+   "topics": [
+    "제왕절개"
+   ],
    "frequency": 1,
    "score": 0.859,
-   "status": "render-side miss: not a part; listed for the composer and the bar"
+   "status": "on shelf"
   },
   {
    "key": "bar:blocked by a template gate: Caption schedule is not allowed on screen: caption '잇몸을|젖힌다' holds N.N s at full opacity from frame N (minimum N.N s); caption '남은 뿌",
@@ -1367,71 +748,15 @@
    "status": "refused: no accepted source has 'scalp' (nearest BodyParts3D names: []); 'hair follicle' (nearest BodyParts3D names: ['hair', 'pubic hair', 'hair of head', 'hair of trunk']). Z-Anatomy (CC-BY-SA) is not accept"
   },
   {
-   "key": "action:extract_follicle",
-   "need": {
-    "kind": "action",
-    "name": "extract_follicle",
-    "label_ko": "모낭 채취",
-    "terms": [],
-    "family": "none",
-    "draws": "A follicular unit is lifted out of the scalp.",
-    "topic": "모발이식 수술"
-   },
-   "topics": [
-    "모발이식 수술"
-   ],
-   "frequency": 1,
-   "score": 0.849,
-   "status": "refused: action 'extract_follicle' fits none of the primitive families ['bore', 'constrict', 'deposit', 'erode', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing"
-  },
-  {
-   "key": "action:implant_follicle",
-   "need": {
-    "kind": "action",
-    "name": "implant_follicle",
-    "label_ko": "모낭 식모",
-    "terms": [],
-    "family": "none",
-    "draws": "A follicular unit is placed into a small site in the balding scalp.",
-    "topic": "모발이식 수술"
-   },
-   "topics": [
-    "모발이식 수술"
-   ],
-   "frequency": 1,
-   "score": 0.849,
-   "status": "refused: action 'implant_follicle' fits none of the primitive families ['bore', 'constrict', 'deposit', 'erode', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing"
-  },
-  {
    "key": "instrument:follicle_punch",
    "need": {
     "kind": "instrument",
     "name": "follicle_punch",
-    "label_ko": "펀치",
+    "label_ko": "모낭 펀치",
     "terms": [
-     "follicular unit punch",
-     "punch"
-    ],
-    "family": "none",
-    "draws": "",
-    "topic": "모발이식 수술"
-   },
-   "topics": [
-    "모발이식 수술"
-   ],
-   "frequency": 1,
-   "score": 0.849,
-   "status": "refused: no accepted source has the instrument 'follicle_punch': BodyParts3D is anatomy only; Smithsonian Open Access did not answer (HTTPError); NIH 3D has no search endpoint that answered (GET 3d.nih.gov/api"
-  },
-  {
-   "key": "instrument:fine_forceps",
-   "need": {
-    "kind": "instrument",
-    "name": "fine_forceps",
-    "label_ko": "핀셋",
-    "terms": [
-     "forceps",
-     "tweezers"
+     "follicle punch",
+     "punch extractor",
+     "hair transplant punch"
     ],
     "family": "none",
     "draws": "",
@@ -1443,6 +768,42 @@
    "frequency": 1,
    "score": 0.849,
    "status": "on shelf"
+  },
+  {
+   "key": "action:extract_follicle",
+   "need": {
+    "kind": "action",
+    "name": "extract_follicle",
+    "label_ko": "모낭 채취",
+    "terms": [],
+    "family": "excise",
+    "draws": "A follicular unit in the donor area is cut free and lifted out of the scalp.",
+    "topic": "모발이식 수술"
+   },
+   "topics": [
+    "모발이식 수술"
+   ],
+   "frequency": 1,
+   "score": 0.849,
+   "status": "on shelf"
+  },
+  {
+   "key": "action:implant_follicle",
+   "need": {
+    "kind": "action",
+    "name": "implant_follicle",
+    "label_ko": "모낭 식립",
+    "terms": [],
+    "family": "none",
+    "draws": "Follicular units are placed one by one into small slits in the recipient scalp.",
+    "topic": "모발이식 수술"
+   },
+   "topics": [
+    "모발이식 수술"
+   ],
+   "frequency": 1,
+   "score": 0.849,
+   "status": "refused: action 'implant_follicle' fits none of the primitive families ['ablate', 'bore', 'constrict', 'deploy', 'deposit', 'erode', 'excise', 'flow', 'incise', 'insert', 'rupture', 'staple', 'suture', 'swell'"
   },
   {
    "key": "subject:ear_canal_site",
@@ -1463,17 +824,18 @@
    ],
    "frequency": 1,
    "score": 0.848,
-   "status": "refused: no accepted source has 'external acoustic meatus' (nearest BodyParts3D names: ['external ear', 'external oblique', 'external iliac vein', 'left external oblique', 'external iliac artery', 'right exter"
+   "status": "on shelf"
   },
   {
-   "key": "texture:earwax",
+   "key": "instrument:ear_curette",
    "need": {
-    "kind": "texture",
-    "name": "earwax",
-    "label_ko": "귀지",
+    "kind": "instrument",
+    "name": "ear_curette",
+    "label_ko": "귀지 제거기",
     "terms": [
-     "cerumen",
-     "earwax"
+     "ear curette",
+     "cerumen curette",
+     "ear spoon"
     ],
     "family": "none",
     "draws": "",
@@ -1484,7 +846,7 @@
    ],
    "frequency": 1,
    "score": 0.848,
-   "status": "refused: no accepted texture for 'earwax': polyhaven has nothing tagged 'cerumen'; ambientcg has nothing tagged 'cerumen'; polyhaven has nothing tagged 'earwax'; ambientcg has nothing tagged 'earwax'"
+   "status": "on shelf"
   },
   {
    "key": "action:remove_earwax",
@@ -1493,8 +855,8 @@
     "name": "remove_earwax",
     "label_ko": "귀지 제거",
     "terms": [],
-    "family": "none",
-    "draws": "The earwax is cleared out of the ear canal.",
+    "family": "excise",
+    "draws": "A plug of earwax in the ear canal is taken out and gone, leaving the canal clear.",
     "topic": "귀지 제거"
    },
    "topics": [
@@ -1502,60 +864,36 @@
    ],
    "frequency": 1,
    "score": 0.848,
-   "status": "refused: action 'remove_earwax' fits none of the primitive families ['bore', 'constrict', 'deposit', 'erode', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing"
+   "status": "on shelf"
   },
   {
-   "key": "instrument:ear_curette",
+   "key": "action:opacify_lens",
+   "need": {
+    "kind": "action",
+    "name": "opacify_lens",
+    "label_ko": "수정체 혼탁",
+    "terms": [],
+    "family": "none",
+    "draws": "The clear lens gradually turns cloudy and white.",
+    "topic": "백내장"
+   },
+   "topics": [
+    "백내장"
+   ],
+   "frequency": 1,
+   "score": 0.843,
+   "status": "refused: action 'opacify_lens' fits none of the primitive families ['ablate', 'bore', 'constrict', 'deploy', 'deposit', 'erode', 'excise', 'flow', 'incise', 'insert', 'rupture', 'staple', 'suture', 'swell']; n"
+  },
+  {
+   "key": "instrument:phaco_probe",
    "need": {
     "kind": "instrument",
-    "name": "ear_curette",
-    "label_ko": "귀 큐렛",
+    "name": "phaco_probe",
+    "label_ko": "초음파 팁",
     "terms": [
-     "ear curette",
-     "cerumen curette"
-    ],
-    "family": "none",
-    "draws": "",
-    "topic": "귀지 제거"
-   },
-   "topics": [
-    "귀지 제거"
-   ],
-   "frequency": 1,
-   "score": 0.848,
-   "status": "refused: no accepted source has the instrument 'ear_curette': BodyParts3D is anatomy only; Smithsonian Open Access did not answer (HTTPError); NIH 3D has no search endpoint that answered (GET 3d.nih.gov/api/se"
-  },
-  {
-   "key": "instrument:ear_syringe",
-   "need": {
-    "kind": "instrument",
-    "name": "ear_syringe",
-    "label_ko": "귀 세척기",
-    "terms": [
-     "ear irrigation syringe",
-     "ear syringe"
-    ],
-    "family": "none",
-    "draws": "",
-    "topic": "귀지 제거"
-   },
-   "topics": [
-    "귀지 제거"
-   ],
-   "frequency": 1,
-   "score": 0.848,
-   "status": "refused: no accepted source has the instrument 'ear_syringe': BodyParts3D is anatomy only; Smithsonian Open Access did not answer (HTTPError); NIH 3D has no search endpoint that answered (GET 3d.nih.gov/api/se"
-  },
-  {
-   "key": "subject:eye_lens_site",
-   "need": {
-    "kind": "subject",
-    "name": "eye_lens_site",
-    "label_ko": "눈 수정체",
-    "terms": [
-     "lens",
-     "cornea",
-     "iris"
+     "phaco probe",
+     "phacoemulsification probe",
+     "ultrasonic tip"
     ],
     "family": "none",
     "draws": "",
@@ -1569,45 +907,6 @@
    "status": "on shelf"
   },
   {
-   "key": "action:opacify_lens",
-   "need": {
-    "kind": "action",
-    "name": "opacify_lens",
-    "label_ko": "수정체 혼탁",
-    "terms": [],
-    "family": "none",
-    "draws": "The clear lens turns cloudy and opaque.",
-    "topic": "백내장"
-   },
-   "topics": [
-    "백내장"
-   ],
-   "frequency": 1,
-   "score": 0.843,
-   "status": "refused: action 'opacify_lens' fits none of the primitive families ['bore', 'constrict', 'deposit', 'erode', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing"
-  },
-  {
-   "key": "instrument:phaco_probe",
-   "need": {
-    "kind": "instrument",
-    "name": "phaco_probe",
-    "label_ko": "초음파 유화기",
-    "terms": [
-     "phacoemulsification probe",
-     "phaco handpiece"
-    ],
-    "family": "none",
-    "draws": "",
-    "topic": "백내장"
-   },
-   "topics": [
-    "백내장"
-   ],
-   "frequency": 1,
-   "score": 0.843,
-   "status": "refused: no accepted source has the instrument 'phaco_probe': BodyParts3D is anatomy only; Smithsonian Open Access did not answer (HTTPError); NIH 3D has no search endpoint that answered (GET 3d.nih.gov/api/se"
-  },
-  {
    "key": "instrument:intraocular_lens",
    "need": {
     "kind": "instrument",
@@ -1615,7 +914,8 @@
     "label_ko": "인공수정체",
     "terms": [
      "intraocular lens",
-     "IOL"
+     "IOL",
+     "artificial lens"
     ],
     "family": "none",
     "draws": "",
@@ -1626,18 +926,42 @@
    ],
    "frequency": 1,
    "score": 0.843,
-   "status": "refused: no accepted source has the instrument 'intraocular_lens': BodyParts3D is anatomy only; Smithsonian Open Access did not answer (HTTPError); NIH 3D has no search endpoint that answered (GET 3d.nih.gov/a"
+   "status": "on shelf"
   },
   {
-   "key": "subject:maxillary_sinus_floor",
+   "key": "instrument:dental_implant",
+   "need": {
+    "kind": "instrument",
+    "name": "dental_implant",
+    "label_ko": "임플란트",
+    "terms": [
+     "dental implant",
+     "implant fixture",
+     "titanium implant",
+     "implant screw"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "임플란트"
+   },
+   "topics": [
+    "임플란트",
+    "상악동거상술"
+   ],
+   "frequency": 1,
+   "score": 0.842,
+   "status": "on shelf"
+  },
+  {
+   "key": "subject:maxillary_sinus_site",
    "need": {
     "kind": "subject",
-    "name": "maxillary_sinus_floor",
-    "label_ko": "상악동 바닥",
+    "name": "maxillary_sinus_site",
+    "label_ko": "상악동",
     "terms": [
      "maxillary sinus",
-     "alveolar process of maxilla",
-     "mucosa of maxillary sinus"
+     "maxilla",
+     "alveolar process of maxilla"
     ],
     "family": "none",
     "draws": "",
@@ -1648,17 +972,17 @@
    ],
    "frequency": 1,
    "score": 0.842,
-   "status": "refused: no accepted source has 'maxillary sinus' (nearest BodyParts3D names: ['coronary sinus']); 'alveolar process of maxilla' (nearest BodyParts3D names: ['maxilla', 'left maxilla', 'right maxilla', 'xiphoi"
+   "status": "refused: only 1 of the 3 structures of 'maxillary_sinus_site' are in an accepted source; no accepted source has 'maxillary sinus' (nearest BodyParts3D names: ['coronary sinus']); 'alveolar process of maxilla' "
   },
   {
-   "key": "action:elevate_sinus_membrane",
+   "key": "action:bore_sinus_window",
    "need": {
     "kind": "action",
-    "name": "elevate_sinus_membrane",
-    "label_ko": "상악동막 거상",
+    "name": "bore_sinus_window",
+    "label_ko": "상악동 창 형성",
     "terms": [],
-    "family": "none",
-    "draws": "The sinus membrane is lifted up off the floor of the sinus.",
+    "family": "bore",
+    "draws": "A round window is drilled into the jaw bone wall over the maxillary sinus.",
     "topic": "상악동거상술"
    },
    "topics": [
@@ -1666,17 +990,35 @@
    ],
    "frequency": 1,
    "score": 0.842,
-   "status": "refused: action 'elevate_sinus_membrane' fits none of the primitive families ['bore', 'constrict', 'deposit', 'erode', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays mis"
+   "status": "on shelf"
+  },
+  {
+   "key": "action:lift_sinus_membrane",
+   "need": {
+    "kind": "action",
+    "name": "lift_sinus_membrane",
+    "label_ko": "점막 거상",
+    "terms": [],
+    "family": "none",
+    "draws": "The thin sinus membrane is lifted upward off the floor of the sinus.",
+    "topic": "상악동거상술"
+   },
+   "topics": [
+    "상악동거상술"
+   ],
+   "frequency": 1,
+   "score": 0.842,
+   "status": "refused: action 'lift_sinus_membrane' fits none of the primitive families ['ablate', 'bore', 'constrict', 'deploy', 'deposit', 'erode', 'excise', 'flow', 'incise', 'insert', 'rupture', 'staple', 'suture', 'swe"
   },
   {
    "key": "action:pack_bone_graft",
    "need": {
     "kind": "action",
     "name": "pack_bone_graft",
-    "label_ko": "골이식재 충전",
+    "label_ko": "뼈이식재 충전",
     "terms": [],
     "family": "none",
-    "draws": "Graft material is packed into the space under the lifted membrane.",
+    "draws": "Bone graft granules are packed into the space under the lifted membrane.",
     "topic": "상악동거상술"
    },
    "topics": [
@@ -1684,20 +1026,17 @@
    ],
    "frequency": 1,
    "score": 0.842,
-   "status": "refused: action 'pack_bone_graft' fits none of the primitive families ['bore', 'constrict', 'deposit', 'erode', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing"
+   "status": "refused: action 'pack_bone_graft' fits none of the primitive families ['ablate', 'bore', 'constrict', 'deploy', 'deposit', 'erode', 'excise', 'flow', 'incise', 'insert', 'rupture', 'staple', 'suture', 'swell']"
   },
   {
-   "key": "instrument:osteotome",
+   "key": "action:insert_dental_implant",
    "need": {
-    "kind": "instrument",
-    "name": "osteotome",
-    "label_ko": "골절삭기",
-    "terms": [
-     "osteotome",
-     "sinus lift osteotome"
-    ],
-    "family": "none",
-    "draws": "",
+    "kind": "action",
+    "name": "insert_dental_implant",
+    "label_ko": "임플란트 식립",
+    "terms": [],
+    "family": "insert",
+    "draws": "The implant fixture advances straight down into the jaw bone.",
     "topic": "상악동거상술"
    },
    "topics": [
@@ -1705,7 +1044,7 @@
    ],
    "frequency": 1,
    "score": 0.842,
-   "status": "refused: no accepted source has the instrument 'osteotome': BodyParts3D is anatomy only; Smithsonian Open Access did not answer (HTTPError); NIH 3D has no search endpoint that answered (GET 3d.nih.gov/api/sear"
+   "status": "refused: label '임플란트 식립' already names 'place_implant'; a label appears once (owner, 2026-11-29)"
   },
   {
    "key": "action:suture_anastomosis",
@@ -1724,19 +1063,19 @@
    ],
    "frequency": 1,
    "score": 0.83,
-   "status": "refused: action 'suture_anastomosis' fits none of the primitive families ['bore', 'constrict', 'deposit', 'erode', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing"
+   "status": "refused: action 'suture_anastomosis' fits none of the primitive families ['ablate', 'bore', 'constrict', 'deploy', 'deposit', 'erode', 'excise', 'flow', 'incise', 'insert', 'rupture', 'staple', 'suture', 'swel"
   },
   {
-   "key": "subject:liver_hilum_site",
+   "key": "subject:liver_transplant_site",
    "need": {
     "kind": "subject",
-    "name": "liver_hilum_site",
-    "label_ko": "간과 연결 혈관",
+    "name": "liver_transplant_site",
+    "label_ko": "간과 혈관",
     "terms": [
      "liver",
-     "portal vein",
-     "proper hepatic artery",
-     "hepatic vein",
+     "left portal vein",
+     "hepatic artery proper",
+     "left hepatic vein",
      "bile duct"
     ],
     "family": "none",
@@ -1755,10 +1094,10 @@
    "need": {
     "kind": "action",
     "name": "remove_liver",
-    "label_ko": "병든 간 제거",
+    "label_ko": "간 적출",
     "terms": [],
-    "family": "none",
-    "draws": "The diseased liver is lifted out of the abdomen.",
+    "family": "excise",
+    "draws": "The diseased liver is cut free from its vessels and removed.",
     "topic": "간이식"
    },
    "topics": [
@@ -1766,7 +1105,7 @@
    ],
    "frequency": 1,
    "score": 0.83,
-   "status": "refused: action 'remove_liver' fits none of the primitive families ['bore', 'constrict', 'deposit', 'erode', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing"
+   "status": "on shelf"
   },
   {
    "key": "action:implant_liver",
@@ -1776,7 +1115,7 @@
     "label_ko": "간 이식",
     "terms": [],
     "family": "none",
-    "draws": "The graft liver is placed into the empty liver bed.",
+    "draws": "The donor liver graft is lowered into the empty space and set in place.",
     "topic": "간이식"
    },
    "topics": [
@@ -1784,137 +1123,17 @@
    ],
    "frequency": 1,
    "score": 0.83,
-   "status": "refused: action 'implant_liver' fits none of the primitive families ['bore', 'constrict', 'deposit', 'erode', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing"
+   "status": "refused: action 'implant_liver' fits none of the primitive families ['ablate', 'bore', 'constrict', 'deploy', 'deposit', 'erode', 'excise', 'flow', 'incise', 'insert', 'rupture', 'staple', 'suture', 'swell']; "
   },
   {
-   "key": "subject:coronary_artery_site",
+   "key": "subject:abdominal_fat_site",
    "need": {
     "kind": "subject",
-    "name": "coronary_artery_site",
-    "label_ko": "관상동맥",
+    "name": "abdominal_fat_site",
+    "label_ko": "복부 지방층",
     "terms": [
-     "coronary artery"
-    ],
-    "family": "none",
-    "draws": "",
-    "topic": "혈관성형술(스텐트)"
-   },
-   "topics": [
-    "혈관성형술(스텐트)"
-   ],
-   "frequency": 1,
-   "score": 0.825,
-   "status": "refused: no accepted source has 'coronary artery' matches 'coronary artery', a class of 56 meshes; name the parts. Z-Anatomy (CC-BY-SA) is not accepted. Nothing was modelled in its place."
-  },
-  {
-   "key": "action:deposit_plaque",
-   "need": {
-    "kind": "action",
-    "name": "deposit_plaque",
-    "label_ko": "플라크 침착",
-    "terms": [],
-    "family": "deposit",
-    "draws": "Plaque pieces appear one after another on the artery wall and grow, narrowing the lumen.",
-    "topic": "혈관성형술(스텐트)"
-   },
-   "topics": [
-    "혈관성형술(스텐트)"
-   ],
-   "frequency": 1,
-   "score": 0.825,
-   "status": "on shelf"
-  },
-  {
-   "key": "instrument:guidewire_catheter",
-   "need": {
-    "kind": "instrument",
-    "name": "guidewire_catheter",
-    "label_ko": "카테터",
-    "terms": [
-     "catheter",
-     "guidewire",
-     "guide catheter"
-    ],
-    "family": "none",
-    "draws": "",
-    "topic": "혈관성형술(스텐트)"
-   },
-   "topics": [
-    "혈관성형술(스텐트)"
-   ],
-   "frequency": 1,
-   "score": 0.825,
-   "status": "refused: no accepted source has the instrument 'guidewire_catheter': BodyParts3D is anatomy only; Smithsonian Open Access did not answer (HTTPError); NIH 3D has no search endpoint that answered (GET 3d.nih.gov"
-  },
-  {
-   "key": "instrument:angioplasty_balloon",
-   "need": {
-    "kind": "instrument",
-    "name": "angioplasty_balloon",
-    "label_ko": "풍선",
-    "terms": [
-     "angioplasty balloon",
-     "balloon catheter"
-    ],
-    "family": "none",
-    "draws": "",
-    "topic": "혈관성형술(스텐트)"
-   },
-   "topics": [
-    "혈관성형술(스텐트)"
-   ],
-   "frequency": 1,
-   "score": 0.825,
-   "status": "refused: no accepted source has the instrument 'angioplasty_balloon': BodyParts3D is anatomy only; Smithsonian Open Access did not answer (HTTPError); NIH 3D has no search endpoint that answered (GET 3d.nih.go"
-  },
-  {
-   "key": "instrument:coronary_stent",
-   "need": {
-    "kind": "instrument",
-    "name": "coronary_stent",
-    "label_ko": "스텐트",
-    "terms": [
-     "stent",
-     "coronary stent"
-    ],
-    "family": "none",
-    "draws": "",
-    "topic": "혈관성형술(스텐트)"
-   },
-   "topics": [
-    "혈관성형술(스텐트)"
-   ],
-   "frequency": 1,
-   "score": 0.825,
-   "status": "refused: no accepted source has the instrument 'coronary_stent': BodyParts3D is anatomy only; Smithsonian Open Access did not answer (HTTPError); NIH 3D has no search endpoint that answered (GET 3d.nih.gov/api"
-  },
-  {
-   "key": "action:expand_stent",
-   "need": {
-    "kind": "action",
-    "name": "expand_stent",
-    "label_ko": "스텐트 확장",
-    "terms": [],
-    "family": "none",
-    "draws": "The balloon inflates and the stent opens against the artery wall, widening the narrowed lumen.",
-    "topic": "혈관성형술(스텐트)"
-   },
-   "topics": [
-    "혈관성형술(스텐트)"
-   ],
-   "frequency": 1,
-   "score": 0.825,
-   "status": "refused: action 'expand_stent' fits none of the primitive families ['bore', 'constrict', 'deposit', 'erode', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing"
-  },
-  {
-   "key": "subject:subcutaneous_fat_site",
-   "need": {
-    "kind": "subject",
-    "name": "subcutaneous_fat_site",
-    "label_ko": "피하지방",
-    "terms": [
-     "skin",
-     "subcutaneous tissue"
+     "skin of abdomen",
+     "subcutaneous tissue of abdomen"
     ],
     "family": "none",
     "draws": "",
@@ -1925,17 +1144,53 @@
    ],
    "frequency": 1,
    "score": 0.817,
-   "status": "refused: only 1 of the 2 structures of 'subcutaneous_fat_site' are in an accepted source; no accepted source has 'subcutaneous tissue' (nearest BodyParts3D names: ['mucoid tissue', 'portion of tissue', 'cardin"
+   "status": "refused: no accepted source has 'skin of abdomen' (nearest BodyParts3D names: ['skin', 'skin appendage', 'muscle of abdomen']); 'subcutaneous tissue of abdomen' (nearest BodyParts3D names: ['mucoid tissue', 'p"
+  },
+  {
+   "key": "action:insert_cannula",
+   "need": {
+    "kind": "action",
+    "name": "insert_cannula",
+    "label_ko": "캐뉼라 삽입",
+    "terms": [],
+    "family": "insert",
+    "draws": "A thin cannula advances through the skin into the subcutaneous fat layer.",
+    "topic": "지방흡입"
+   },
+   "topics": [
+    "지방흡입"
+   ],
+   "frequency": 1,
+   "score": 0.817,
+   "status": "on shelf"
+  },
+  {
+   "key": "action:ablate_subcutaneous_fat",
+   "need": {
+    "kind": "action",
+    "name": "ablate_subcutaneous_fat",
+    "label_ko": "지방 흡입",
+    "terms": [],
+    "family": "ablate",
+    "draws": "Fat is suctioned away along the cannula track, leaving a groove in the fat layer that lengthens.",
+    "topic": "지방흡입"
+   },
+   "topics": [
+    "지방흡입"
+   ],
+   "frequency": 1,
+   "score": 0.817,
+   "status": "on shelf"
   },
   {
    "key": "instrument:liposuction_cannula",
    "need": {
     "kind": "instrument",
     "name": "liposuction_cannula",
-    "label_ko": "흡입 캐뉼라",
+    "label_ko": "지방흡입 캐뉼라",
     "terms": [
-     "cannula",
      "liposuction cannula",
+     "cannula",
      "aspirator"
     ],
     "family": "none",
@@ -1947,77 +1202,17 @@
    ],
    "frequency": 1,
    "score": 0.817,
-   "status": "refused: no accepted source has the instrument 'liposuction_cannula': BodyParts3D is anatomy only; Smithsonian Open Access did not answer (HTTPError); NIH 3D has no search endpoint that answered (GET 3d.nih.go"
-  },
-  {
-   "key": "action:remove_fat",
-   "need": {
-    "kind": "action",
-    "name": "remove_fat",
-    "label_ko": "지방 제거",
-    "terms": [],
-    "family": "none",
-    "draws": "A cannula moves under the skin and suctions out fat, leaving a thinner fat layer.",
-    "topic": "지방흡입"
-   },
-   "topics": [
-    "지방흡입"
-   ],
-   "frequency": 1,
-   "score": 0.817,
-   "status": "refused: action 'remove_fat' fits none of the primitive families ['bore', 'constrict', 'deposit', 'erode', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing"
-  },
-  {
-   "key": "subject:heart_site",
-   "need": {
-    "kind": "subject",
-    "name": "heart_site",
-    "label_ko": "심장",
-    "terms": [
-     "heart",
-     "aorta"
-    ],
-    "family": "none",
-    "draws": "",
-    "topic": "심장 수술"
-   },
-   "topics": [
-    "심장 수술"
-   ],
-   "frequency": 1,
-   "score": 0.812,
-   "status": "refused: no accepted source has 'heart' (nearest BodyParts3D names: ['region of wall of heart']); 'aorta' (nearest BodyParts3D names: ['arch of aorta', 'ascending aorta', 'abdominal aorta', 'segment of aorta',"
-  },
-  {
-   "key": "instrument:vascular_graft",
-   "need": {
-    "kind": "instrument",
-    "name": "vascular_graft",
-    "label_ko": "우회 혈관",
-    "terms": [
-     "graft",
-     "bypass graft"
-    ],
-    "family": "none",
-    "draws": "",
-    "topic": "심장 수술"
-   },
-   "topics": [
-    "심장 수술"
-   ],
-   "frequency": 1,
-   "score": 0.812,
-   "status": "refused: no accepted source has the instrument 'vascular_graft': BodyParts3D is anatomy only; Smithsonian Open Access did not answer (HTTPError); NIH 3D has no search endpoint that answered (GET 3d.nih.gov/api"
+   "status": "on shelf"
   },
   {
    "key": "action:incise_chest_wall",
    "need": {
     "kind": "action",
     "name": "incise_chest_wall",
-    "label_ko": "흉부 절개",
+    "label_ko": "흉벽 절개",
     "terms": [],
     "family": "incise",
-    "draws": "A straight cut opens along the chest and deepens to expose the heart.",
+    "draws": "A straight cut opens along the chest wall over the heart and deepens.",
     "topic": "심장 수술"
    },
    "topics": [
@@ -2028,14 +1223,14 @@
    "status": "on shelf"
   },
   {
-   "key": "action:sew_graft",
+   "key": "action:deploy_valve",
    "need": {
     "kind": "action",
-    "name": "sew_graft",
-    "label_ko": "혈관 문합",
+    "name": "deploy_valve",
+    "label_ko": "인공판막 전개",
     "terms": [],
-    "family": "none",
-    "draws": "A graft is stitched onto the vessel to carry blood around the blockage.",
+    "family": "deploy",
+    "draws": "A crimped prosthetic valve frame opens outward to full radius at the aortic valve.",
     "topic": "심장 수술"
    },
    "topics": [
@@ -2043,25 +1238,47 @@
    ],
    "frequency": 1,
    "score": 0.812,
-   "status": "refused: action 'sew_graft' fits none of the primitive families ['bore', 'constrict', 'deposit', 'erode', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing"
+   "status": "on shelf"
   },
   {
-   "key": "action:resect_stomach",
+   "key": "action:suture_graft",
    "need": {
     "kind": "action",
-    "name": "resect_stomach",
-    "label_ko": "위 절제",
+    "name": "suture_graft",
+    "label_ko": "혈관 이식편 봉합",
     "terms": [],
-    "family": "none",
-    "draws": "A stapler runs along the stomach and the outer part is cut off, leaving a narrow sleeve.",
-    "topic": "위소매절제"
+    "family": "suture",
+    "draws": "Stitches of thread appear one after another joining a vascular graft to the vessel wall.",
+    "topic": "심장 수술"
    },
    "topics": [
-    "위소매절제"
+    "심장 수술"
    ],
    "frequency": 1,
-   "score": 0.808,
-   "status": "refused: action 'resect_stomach' fits none of the primitive families ['bore', 'constrict', 'deposit', 'erode', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing"
+   "score": 0.812,
+   "status": "on shelf"
+  },
+  {
+   "key": "instrument:vascular_graft",
+   "need": {
+    "kind": "instrument",
+    "name": "vascular_graft",
+    "label_ko": "혈관 이식편",
+    "terms": [
+     "vascular graft",
+     "bypass graft",
+     "graft"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "심장 수술"
+   },
+   "topics": [
+    "심장 수술"
+   ],
+   "frequency": 1,
+   "score": 0.812,
+   "status": "refused: no generator in instruments.py is a 'vascular_graft' (terms ['vascular graft', 'bypass graft', 'graft']); it has ['arthroscope', 'balloon_catheter', 'bone_drill', 'bone_rasp', 'bone_saw', 'bone_screw_"
   },
   {
    "key": "subject:lumbar_disc_site",
@@ -2073,7 +1290,7 @@
      "fourth lumbar vertebra",
      "fifth lumbar vertebra",
      "intervertebral disk",
-     "lumbar spinal nerve"
+     "fifth lumbar spinal nerve"
     ],
     "family": "none",
     "draws": "",
@@ -2094,7 +1311,7 @@
     "label_ko": "디스크 탈출",
     "terms": [],
     "family": "swell",
-    "draws": "The disc nucleus bulges out through the back of the disc toward the nerve root and stays bulged.",
+    "draws": "The back of the disc bulges outward toward the spinal nerve root and stays bulged.",
     "topic": "허리디스크"
    },
    "topics": [
@@ -2109,11 +1326,9 @@
    "need": {
     "kind": "subject",
     "name": "paranasal_sinus_site",
-    "label_ko": "부비동",
+    "label_ko": "부비동 부위",
     "terms": [
      "maxillary sinus",
-     "frontal sinus",
-     "ethmoidal sinus",
      "nasal cavity"
     ],
     "family": "none",
@@ -2125,17 +1340,17 @@
    ],
    "frequency": 1,
    "score": 0.804,
-   "status": "refused: no accepted source has 'maxillary sinus' (nearest BodyParts3D names: ['coronary sinus']); 'frontal sinus' (nearest BodyParts3D names: ['frontal bone', 'frontal nerve', 'coronary sinus', 'left frontal "
+   "status": "refused: no accepted source has 'maxillary sinus' (nearest BodyParts3D names: ['coronary sinus']); 'nasal cavity' (nearest BodyParts3D names: ['nasal bone', 'nasal cartilage', 'left nasal bone', 'right nasal b"
   },
   {
    "key": "action:swell_sinus_mucosa",
    "need": {
     "kind": "action",
     "name": "swell_sinus_mucosa",
-    "label_ko": "점막 부종",
+    "label_ko": "부비동 점막 부종",
     "terms": [],
     "family": "swell",
-    "draws": "The sinus lining swells inward and narrows the opening into the nasal cavity.",
+    "draws": "The sinus lining swells inward and stays swollen.",
     "topic": "축농증"
    },
    "topics": [
@@ -2150,10 +1365,10 @@
    "need": {
     "kind": "action",
     "name": "pool_sinus_pus",
-    "label_ko": "고름 고임",
+    "label_ko": "부비동 고름",
     "terms": [],
     "family": "flow",
-    "draws": "Pus flows into the sinus cavity and keeps filling it.",
+    "draws": "Pus gathers and advances inside the sinus cavity and keeps moving toward its opening.",
     "topic": "축농증"
    },
    "topics": [
@@ -2164,111 +1379,114 @@
    "status": "on shelf"
   },
   {
-   "key": "subject:shoulder_joint",
+   "key": "subject:gallbladder_duct_site",
    "need": {
     "kind": "subject",
-    "name": "shoulder_joint",
-    "label_ko": "어깨 관절",
+    "name": "gallbladder_duct_site",
+    "label_ko": "담낭 담관 부위",
     "terms": [
-     "left humerus",
-     "left scapula",
-     "tendon of left supraspinatus"
+     "gallbladder",
+     "cystic duct",
+     "bile duct"
     ],
     "family": "none",
     "draws": "",
-    "topic": "회전근개 수술"
+    "topic": "담낭절제술"
    },
    "topics": [
-    "회전근개 수술"
+    "담낭절제술"
    ],
    "frequency": 1,
-   "score": 0.798,
+   "score": 0.795,
    "status": "on shelf"
   },
   {
-   "key": "action:rupture_rotator_tendon",
+   "key": "action:clip_cystic_duct",
    "need": {
     "kind": "action",
-    "name": "rupture_rotator_tendon",
-    "label_ko": "힘줄 파열",
+    "name": "clip_cystic_duct",
+    "label_ko": "담낭관 결찰",
     "terms": [],
-    "family": "rupture",
-    "draws": "The supraspinatus tendon tears at its attachment with a ragged edge that widens.",
-    "topic": "회전근개 수술"
+    "family": "staple",
+    "draws": "Flat metal clips appear across the cystic duct, sealing it before it is divided.",
+    "topic": "담낭절제술"
    },
    "topics": [
-    "회전근개 수술"
+    "담낭절제술"
    ],
    "frequency": 1,
-   "score": 0.798,
+   "score": 0.795,
    "status": "on shelf"
   },
   {
-   "key": "instrument:arthroscope",
-   "need": {
-    "kind": "instrument",
-    "name": "arthroscope",
-    "label_ko": "관절내시경",
-    "terms": [
-     "arthroscope",
-     "arthroscopic camera"
-    ],
-    "family": "none",
-    "draws": "",
-    "topic": "회전근개 수술"
-   },
-   "topics": [
-    "회전근개 수술"
-   ],
-   "frequency": 1,
-   "score": 0.798,
-   "status": "refused: no accepted source has the instrument 'arthroscope': BodyParts3D is anatomy only; Smithsonian Open Access did not answer (HTTPError); NIH 3D has no search endpoint that answered (GET 3d.nih.gov/api/se"
-  },
-  {
-   "key": "instrument:suture_anchor",
-   "need": {
-    "kind": "instrument",
-    "name": "suture_anchor",
-    "label_ko": "봉합 앵커",
-    "terms": [
-     "suture anchor",
-     "bone anchor"
-    ],
-    "family": "none",
-    "draws": "",
-    "topic": "회전근개 수술"
-   },
-   "topics": [
-    "회전근개 수술"
-   ],
-   "frequency": 1,
-   "score": 0.798,
-   "status": "refused: no accepted source has the instrument 'suture_anchor': BodyParts3D is anatomy only; Smithsonian Open Access did not answer (HTTPError); NIH 3D has no search endpoint that answered (GET 3d.nih.gov/api/"
-  },
-  {
-   "key": "action:reattach_tendon",
+   "key": "action:excise_gallbladder",
    "need": {
     "kind": "action",
-    "name": "reattach_tendon",
-    "label_ko": "힘줄 봉합",
+    "name": "excise_gallbladder",
+    "label_ko": "담낭 적출",
     "terms": [],
-    "family": "none",
-    "draws": "The torn tendon is pulled back to the bone and fixed with an anchor and suture.",
-    "topic": "회전근개 수술"
+    "family": "excise",
+    "draws": "The gallbladder is cut free from the duct and is gone.",
+    "topic": "담낭절제술"
    },
    "topics": [
-    "회전근개 수술"
+    "담낭절제술"
    ],
    "frequency": 1,
-   "score": 0.798,
-   "status": "refused: action 'reattach_tendon' fits none of the primitive families ['bore', 'constrict', 'deposit', 'erode', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing"
+   "score": 0.795,
+   "status": "on shelf"
+  },
+  {
+   "key": "instrument:surgical_clip",
+   "need": {
+    "kind": "instrument",
+    "name": "surgical_clip",
+    "label_ko": "수술용 클립",
+    "terms": [
+     "surgical clip",
+     "hemostatic clip",
+     "clip applier"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "담낭절제술"
+   },
+   "topics": [
+    "담낭절제술"
+   ],
+   "frequency": 1,
+   "score": 0.795,
+   "status": "on shelf"
+  },
+  {
+   "key": "instrument:surgical_stapler",
+   "need": {
+    "kind": "instrument",
+    "name": "surgical_stapler",
+    "label_ko": "수술용 스테이플러",
+    "terms": [
+     "surgical stapler",
+     "linear stapler",
+     "stapler"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "위소매절제"
+   },
+   "topics": [
+    "위소매절제",
+    "맹장수술"
+   ],
+   "frequency": 1,
+   "score": 0.791,
+   "status": "on shelf"
   },
   {
    "key": "subject:appendix_cecum_site",
    "need": {
     "kind": "subject",
     "name": "appendix_cecum_site",
-    "label_ko": "충수-맹장",
+    "label_ko": "충수 맹장 부위",
     "terms": [
      "appendix",
      "cecum"
@@ -2285,14 +1503,14 @@
    "status": "refused: only 1 of the 2 structures of 'appendix_cecum_site' are in an accepted source; no accepted source has 'cecum' (nearest BodyParts3D names: []). A subject missing half of itself is not registered and no"
   },
   {
-   "key": "action:swell_appendix",
+   "key": "action:staple_appendix_stump",
    "need": {
     "kind": "action",
-    "name": "swell_appendix",
-    "label_ko": "충수 부종",
+    "name": "staple_appendix_stump",
+    "label_ko": "충수 근부 봉합",
     "terms": [],
-    "family": "swell",
-    "draws": "The appendix swells outward and stays swollen.",
+    "family": "staple",
+    "draws": "A row of flat metal staples appears across the base of the appendix where it meets the cecum.",
     "topic": "맹장수술"
    },
    "topics": [
@@ -2303,14 +1521,14 @@
    "status": "on shelf"
   },
   {
-   "key": "action:incise_abdominal_skin",
+   "key": "action:excise_appendix",
    "need": {
     "kind": "action",
-    "name": "incise_abdominal_skin",
-    "label_ko": "복부 절개",
+    "name": "excise_appendix",
+    "label_ko": "충수 절제",
     "terms": [],
-    "family": "incise",
-    "draws": "A straight cut opens along the lower right abdomen and deepens.",
+    "family": "excise",
+    "draws": "The appendix is cut free from the cecum and is gone.",
     "topic": "맹장수술"
    },
    "topics": [
@@ -2321,22 +1539,300 @@
    "status": "on shelf"
   },
   {
-   "key": "action:remove_appendix",
+   "key": "subject:tooth_crown_site",
+   "need": {
+    "kind": "subject",
+    "name": "tooth_crown_site",
+    "label_ko": "치아 크라운",
+    "terms": [
+     "molar tooth",
+     "enamel of tooth",
+     "gingiva"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "충치"
+   },
+   "topics": [
+    "충치"
+   ],
+   "frequency": 0,
+   "score": 0.0,
+   "status": "on shelf"
+  },
+  {
+   "key": "action:demineralise_enamel",
    "need": {
     "kind": "action",
-    "name": "remove_appendix",
-    "label_ko": "충수 제거",
+    "name": "demineralise_enamel",
+    "label_ko": "법랑질 탈회",
     "terms": [],
     "family": "none",
-    "draws": "The appendix is cut off at the cecum and lifted out.",
-    "topic": "맹장수술"
+    "draws": "The enamel surface turns chalky and dull as its mineral dissolves, before any cavity forms.",
+    "topic": "충치"
    },
    "topics": [
-    "맹장수술"
+    "충치"
    ],
-   "frequency": 1,
-   "score": 0.791,
-   "status": "refused: action 'remove_appendix' fits none of the primitive families ['bore', 'constrict', 'deposit', 'erode', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing"
+   "frequency": 0,
+   "score": 0.0,
+   "status": "refused: label '법랑질 탈회' already names 'erode_enamel'; a label appears once (owner, 2026-11-29)"
+  },
+  {
+   "key": "subject:molar_tooth_site",
+   "need": {
+    "kind": "subject",
+    "name": "molar_tooth_site",
+    "label_ko": "어금니 부위",
+    "terms": [
+     "molar tooth",
+     "gingiva",
+     "mandible"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "임플란트"
+   },
+   "topics": [
+    "임플란트",
+    "스케일링"
+   ],
+   "frequency": 0,
+   "score": 0.0,
+   "status": "on shelf"
+  },
+  {
+   "key": "action:drill_bone",
+   "need": {
+    "kind": "action",
+    "name": "drill_bone",
+    "label_ko": "뼈 드릴링",
+    "terms": [],
+    "family": "bore",
+    "draws": "A round socket sinks straight down into the jaw bone at the tooth site.",
+    "topic": "임플란트"
+   },
+   "topics": [
+    "임플란트"
+   ],
+   "frequency": 0,
+   "score": 0.0,
+   "status": "on shelf"
+  },
+  {
+   "key": "action:place_implant",
+   "need": {
+    "kind": "action",
+    "name": "place_implant",
+    "label_ko": "임플란트 식립",
+    "terms": [],
+    "family": "insert",
+    "draws": "A dental implant screw advances straight into the drilled socket in the jaw bone.",
+    "topic": "임플란트"
+   },
+   "topics": [
+    "임플란트"
+   ],
+   "frequency": 0,
+   "score": 0.0,
+   "status": "on shelf"
+  },
+  {
+   "key": "instrument:dental_scaler",
+   "need": {
+    "kind": "instrument",
+    "name": "dental_scaler",
+    "label_ko": "치석 제거기",
+    "terms": [
+     "dental scaler",
+     "ultrasonic scaler",
+     "scaler",
+     "dental curette"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "스케일링"
+   },
+   "topics": [
+    "스케일링"
+   ],
+   "frequency": 0,
+   "score": 0.0,
+   "status": "on shelf"
+  },
+  {
+   "key": "action:remove_calculus",
+   "need": {
+    "kind": "action",
+    "name": "remove_calculus",
+    "label_ko": "치석 제거",
+    "terms": [],
+    "family": "ablate",
+    "draws": "Calculus is scraped off the tooth surface along a track by a scaler, leaving a clean groove that lengthens.",
+    "topic": "스케일링"
+   },
+   "topics": [
+    "스케일링"
+   ],
+   "frequency": 0,
+   "score": 0.0,
+   "status": "on shelf"
+  },
+  {
+   "key": "subject:thumb_cmc_joint",
+   "need": {
+    "kind": "subject",
+    "name": "thumb_cmc_joint",
+    "label_ko": "엄지 CMC관절",
+    "terms": [
+     "left trapezium",
+     "left first metacarpal bone"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "thumb arthritis surgery"
+   },
+   "topics": [
+    "thumb arthritis surgery"
+   ],
+   "frequency": 0,
+   "score": 0.0,
+   "status": "on shelf"
+  },
+  {
+   "key": "action:remove_trapezium",
+   "need": {
+    "kind": "action",
+    "name": "remove_trapezium",
+    "label_ko": "대능형골 제거",
+    "terms": [],
+    "family": "excise",
+    "draws": "The trapezium bone is cut free from the thumb base and removed.",
+    "topic": "thumb arthritis surgery"
+   },
+   "topics": [
+    "thumb arthritis surgery"
+   ],
+   "frequency": 0,
+   "score": 0.0,
+   "status": "on shelf"
+  },
+  {
+   "key": "action:reconstruct_ligament",
+   "need": {
+    "kind": "action",
+    "name": "reconstruct_ligament",
+    "label_ko": "인대 재건",
+    "terms": [],
+    "family": "none",
+    "draws": "A tendon strip is threaded through the first metacarpal to rebuild the joint ligament.",
+    "topic": "thumb arthritis surgery"
+   },
+   "topics": [
+    "thumb arthritis surgery"
+   ],
+   "frequency": 0,
+   "score": 0.0,
+   "status": "refused: action 'reconstruct_ligament' fits none of the primitive families ['ablate', 'bore', 'constrict', 'deploy', 'deposit', 'erode', 'excise', 'flow', 'incise', 'insert', 'rupture', 'staple', 'suture', 'sw"
+  },
+  {
+   "key": "subject:nose_septum_site",
+   "need": {
+    "kind": "subject",
+    "name": "nose_septum_site",
+    "label_ko": "코 중격 부위",
+    "terms": [
+     "left nasal bone",
+     "left lateral nasal cartilage",
+     "left major alar cartilage",
+     "septal nasal cartilage"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "코성형"
+   },
+   "topics": [
+    "코성형"
+   ],
+   "frequency": 0,
+   "score": 0.0,
+   "status": "on shelf"
+  },
+  {
+   "key": "action:cut_nasal_bone",
+   "need": {
+    "kind": "action",
+    "name": "cut_nasal_bone",
+    "label_ko": "비골 절골",
+    "terms": [],
+    "family": "incise",
+    "draws": "A straight cut opens along the nasal bone from the landmark and deepens through it.",
+    "topic": "코성형"
+   },
+   "topics": [
+    "코성형"
+   ],
+   "frequency": 0,
+   "score": 0.0,
+   "status": "on shelf"
+  },
+  {
+   "key": "action:rasp_nasal_bone",
+   "need": {
+    "kind": "action",
+    "name": "rasp_nasal_bone",
+    "label_ko": "비골 다듬기",
+    "terms": [],
+    "family": "ablate",
+    "draws": "A rasp wears a groove along the nasal bone and cartilage that lengthens as the hump is smoothed.",
+    "topic": "코성형"
+   },
+   "topics": [
+    "코성형"
+   ],
+   "frequency": 0,
+   "score": 0.0,
+   "status": "on shelf"
+  },
+  {
+   "key": "action:graft_cartilage",
+   "need": {
+    "kind": "action",
+    "name": "graft_cartilage",
+    "label_ko": "연골 이식",
+    "terms": [],
+    "family": "none",
+    "draws": "A shaped piece of cartilage is placed onto the nasal dorsum and stays there.",
+    "topic": "코성형"
+   },
+   "topics": [
+    "코성형"
+   ],
+   "frequency": 0,
+   "score": 0.0,
+   "status": "refused: action 'graft_cartilage' fits none of the primitive families ['ablate', 'bore', 'constrict', 'deploy', 'deposit', 'erode', 'excise', 'flow', 'incise', 'insert', 'rupture', 'staple', 'suture', 'swell']"
+  },
+  {
+   "key": "instrument:bone_rasp",
+   "need": {
+    "kind": "instrument",
+    "name": "bone_rasp",
+    "label_ko": "뼈 줄",
+    "terms": [
+     "bone rasp",
+     "nasal rasp",
+     "rasp"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "코성형"
+   },
+   "topics": [
+    "코성형"
+   ],
+   "frequency": 0,
+   "score": 0.0,
+   "status": "on shelf"
   },
   {
    "key": "subject:kidney_graft_site",
@@ -2378,7 +1874,7 @@
    ],
    "frequency": 0,
    "score": 0.0,
-   "status": "refused: action 'implant_kidney' fits none of the primitive families ['bore', 'constrict', 'deposit', 'erode', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing"
+   "status": "refused: action 'implant_kidney' fits none of the primitive families ['ablate', 'bore', 'constrict', 'deploy', 'deposit', 'erode', 'excise', 'flow', 'incise', 'insert', 'rupture', 'staple', 'suture', 'swell'];"
   },
   {
    "key": "action:reperfuse_graft",
@@ -2393,6 +1889,281 @@
    },
    "topics": [
     "신장 이식"
+   ],
+   "frequency": 0,
+   "score": 0.0,
+   "status": "on shelf"
+  },
+  {
+   "key": "subject:coronary_artery_site",
+   "need": {
+    "kind": "subject",
+    "name": "coronary_artery_site",
+    "label_ko": "관상동맥 부위",
+    "terms": [
+     "trunk of left coronary artery"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "혈관성형술(스텐트)"
+   },
+   "topics": [
+    "혈관성형술(스텐트)"
+   ],
+   "frequency": 0,
+   "score": 0.0,
+   "status": "on shelf"
+  },
+  {
+   "key": "action:deposit_plaque",
+   "need": {
+    "kind": "action",
+    "name": "deposit_plaque",
+    "label_ko": "플라크 침착",
+    "terms": [],
+    "family": "deposit",
+    "draws": "Yellow plaque pieces appear one after another on the artery wall and narrow the lumen.",
+    "topic": "혈관성형술(스텐트)"
+   },
+   "topics": [
+    "혈관성형술(스텐트)"
+   ],
+   "frequency": 0,
+   "score": 0.0,
+   "status": "on shelf"
+  },
+  {
+   "key": "action:insert_catheter",
+   "need": {
+    "kind": "action",
+    "name": "insert_catheter",
+    "label_ko": "카테터 삽입",
+    "terms": [],
+    "family": "insert",
+    "draws": "A catheter carrying a guidewire advances along the artery lumen to the narrowed segment.",
+    "topic": "혈관성형술(스텐트)"
+   },
+   "topics": [
+    "혈관성형술(스텐트)"
+   ],
+   "frequency": 0,
+   "score": 0.0,
+   "status": "on shelf"
+  },
+  {
+   "key": "action:deploy_stent",
+   "need": {
+    "kind": "action",
+    "name": "deploy_stent",
+    "label_ko": "스텐트 확장",
+    "terms": [],
+    "family": "deploy",
+    "draws": "A crimped stent on a balloon opens outward to full radius and holds the narrowed artery open.",
+    "topic": "혈관성형술(스텐트)"
+   },
+   "topics": [
+    "혈관성형술(스텐트)"
+   ],
+   "frequency": 0,
+   "score": 0.0,
+   "status": "on shelf"
+  },
+  {
+   "key": "instrument:balloon_catheter",
+   "need": {
+    "kind": "instrument",
+    "name": "balloon_catheter",
+    "label_ko": "풍선 카테터",
+    "terms": [
+     "balloon catheter",
+     "angioplasty balloon",
+     "guidewire catheter"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "혈관성형술(스텐트)"
+   },
+   "topics": [
+    "혈관성형술(스텐트)"
+   ],
+   "frequency": 0,
+   "score": 0.0,
+   "status": "on shelf"
+  },
+  {
+   "key": "instrument:coronary_stent",
+   "need": {
+    "kind": "instrument",
+    "name": "coronary_stent",
+    "label_ko": "관상동맥 스텐트",
+    "terms": [
+     "coronary stent",
+     "stent",
+     "metal stent"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "혈관성형술(스텐트)"
+   },
+   "topics": [
+    "혈관성형술(스텐트)"
+   ],
+   "frequency": 0,
+   "score": 0.0,
+   "status": "on shelf"
+  },
+  {
+   "key": "subject:gastroesophageal_junction",
+   "need": {
+    "kind": "subject",
+    "name": "gastroesophageal_junction",
+    "label_ko": "위식도 접합부",
+    "terms": [
+     "esophagus",
+     "stomach"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "위소매절제"
+   },
+   "topics": [
+    "위소매절제"
+   ],
+   "frequency": 0,
+   "score": 0.0,
+   "status": "on shelf"
+  },
+  {
+   "key": "action:staple_stomach",
+   "need": {
+    "kind": "action",
+    "name": "staple_stomach",
+    "label_ko": "위 스테이플링",
+    "terms": [],
+    "family": "staple",
+    "draws": "A row of flat metal staples appears one after another along the stomach wall, closing the cut edge.",
+    "topic": "위소매절제"
+   },
+   "topics": [
+    "위소매절제"
+   ],
+   "frequency": 0,
+   "score": 0.0,
+   "status": "on shelf"
+  },
+  {
+   "key": "action:excise_stomach_pouch",
+   "need": {
+    "kind": "action",
+    "name": "excise_stomach_pouch",
+    "label_ko": "위 절제",
+    "terms": [],
+    "family": "excise",
+    "draws": "The outer portion of the stomach is cut free and removed, leaving a narrow sleeve.",
+    "topic": "위소매절제"
+   },
+   "topics": [
+    "위소매절제"
+   ],
+   "frequency": 0,
+   "score": 0.0,
+   "status": "on shelf"
+  },
+  {
+   "key": "subject:rotator_cuff_site",
+   "need": {
+    "kind": "subject",
+    "name": "rotator_cuff_site",
+    "label_ko": "회전근개 부위",
+    "terms": [
+     "left humerus",
+     "left scapula",
+     "tendon of left supraspinatus"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "회전근개 수술"
+   },
+   "topics": [
+    "회전근개 수술"
+   ],
+   "frequency": 0,
+   "score": 0.0,
+   "status": "on shelf"
+  },
+  {
+   "key": "action:insert_arthroscope",
+   "need": {
+    "kind": "action",
+    "name": "insert_arthroscope",
+    "label_ko": "관절경 삽입",
+    "terms": [],
+    "family": "insert",
+    "draws": "An arthroscope shaft advances into the shoulder joint space.",
+    "topic": "회전근개 수술"
+   },
+   "topics": [
+    "회전근개 수술"
+   ],
+   "frequency": 0,
+   "score": 0.0,
+   "status": "on shelf"
+  },
+  {
+   "key": "action:suture_tendon",
+   "need": {
+    "kind": "action",
+    "name": "suture_tendon",
+    "label_ko": "힘줄 봉합",
+    "terms": [],
+    "family": "suture",
+    "draws": "Stitches of thread appear one after another across the torn supraspinatus tendon, fixing it back to the humerus.",
+    "topic": "회전근개 수술"
+   },
+   "topics": [
+    "회전근개 수술"
+   ],
+   "frequency": 0,
+   "score": 0.0,
+   "status": "on shelf"
+  },
+  {
+   "key": "instrument:arthroscope",
+   "need": {
+    "kind": "instrument",
+    "name": "arthroscope",
+    "label_ko": "관절경",
+    "terms": [
+     "arthroscope",
+     "arthroscopic camera"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "회전근개 수술"
+   },
+   "topics": [
+    "회전근개 수술"
+   ],
+   "frequency": 0,
+   "score": 0.0,
+   "status": "on shelf"
+  },
+  {
+   "key": "instrument:suture_anchor",
+   "need": {
+    "kind": "instrument",
+    "name": "suture_anchor",
+    "label_ko": "봉합 앵커",
+    "terms": [
+     "suture anchor",
+     "bone anchor"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "회전근개 수술"
+   },
+   "topics": [
+    "회전근개 수술"
    ],
    "frequency": 0,
    "score": 0.0,

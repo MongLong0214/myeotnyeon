@@ -2,7 +2,7 @@
 
 Same convention as the composer's own fields (composer/organs.py, sections.save): a float array on a grid given by three
 axes in millimetres, positive inside, meshed at 0. `u` runs 0 to 1 over the step. A primitive either changes a field it is
-given (swell, erode, constrict, incise, bore, rupture) or returns a new body beside it (deposit, flow) for its own material.
+given (swell, erode, constrict, incise, bore, rupture, ablate, excise) or returns a new body beside it (deposit, flow, suture, staple, insert, deploy) for its own material.
 
     field(family, base, axes, u, at, **params)
 
@@ -27,10 +27,23 @@ FAMILIES = {
     'deposit': dict(params={'count': '1-200: pieces at the end of the step', 'size_mm': '1-8: size of a piece', 'spread_mm': '2-40: radius they settle within',
                             'shape': ['needle', 'round']},
                     draws='solid pieces (crystals, stones, plaque) appear one after another on the surface around the landmark and grow'),
+    'suture': dict(params={'length_mm': '5-80: length of the closed line', 'count': '2-20: stitches at the end of the step', 'bite_mm': '2-8: width of a stitch'},
+                   draws='stitches of thread appear one after another across a cut, from the landmark along the line'),
+    'staple': dict(params={'length_mm': '5-80: length of the stapled line', 'count': '2-30: staples at the end of the step', 'bite_mm': '2-6: width of a staple'},
+                   draws='a row of flat metal staples appears one after another across the tissue edge'),
+    'insert': dict(params={'radius_mm': '1-8: radius of the shaft', 'depth_mm': '2-150: how far it goes in'},
+                   draws='the shaft of an instrument (scope, needle, implant, catheter, drill) advances straight into the tissue or lumen at the landmark; the plan names the instrument'),
+    'deploy': dict(params={'radius_mm': '1-20: radius when open', 'length_mm': '2-60: length of the device'},
+                   draws='a tubular device (stent, balloon, valve frame, port) opens outward from a crimped radius to its full radius at the landmark'),
+    'ablate': dict(params={'radius_mm': '1-10: radius of the removed track', 'length_mm': '1-60: length of the track'},
+                   draws='tissue is destroyed along a track from the landmark (laser, cautery, drill, rasp, scaler, liposuction), leaving a groove that lengthens'),
+    'excise': dict(params={'radius_mm': '2-40: radius of the piece taken out'},
+                   draws='a piece of tissue around the landmark is cut free and is gone, the cut sweeping across it (resection, removal, extraction)'),
     'flow': dict(params={'radius_mm': '1-12: thickness of the stream', 'ripples': '0-6: travelling bulges along it'},
                  draws='a stream of fluid (blood, urine, acid, pus) advances along the path from its start and keeps moving; never an instrument'),
 }
-DEFAULTS = dict(erode=dict(amount_mm=5, radius_mm=8), bore=dict(radius_mm=3, depth_mm=12), swell=dict(amount_mm=5, radius_mm=9), constrict=dict(amount_mm=5, length_mm=8), incise=dict(length_mm=22, depth_mm=7, gap_mm=2),
+DEFAULTS = dict(suture=dict(length_mm=24, count=6, bite_mm=5), staple=dict(length_mm=24, count=8, bite_mm=4), insert=dict(radius_mm=2, depth_mm=12), deploy=dict(radius_mm=6, length_mm=16),
+                ablate=dict(radius_mm=3, length_mm=16), excise=dict(radius_mm=7), erode=dict(amount_mm=5, radius_mm=8), bore=dict(radius_mm=3, depth_mm=12), swell=dict(amount_mm=5, radius_mm=9), constrict=dict(amount_mm=5, length_mm=8), incise=dict(length_mm=22, depth_mm=7, gap_mm=2),
                 rupture=dict(radius_mm=7), deposit=dict(count=40, size_mm=2, spread_mm=10, shape='needle'), flow=dict(radius_mm=3, ripples=3))
 
 
@@ -70,6 +83,29 @@ def field(family, base, axes, u, at, axis=(0, 0, 1), into=(1, 0, 0), seed=7, **p
     at = np.asarray(at, float)
     rx, ry, rz = x - at[0], y - at[1], z - at[2]
     r = np.sqrt(rx ** 2 + ry ** 2 + rz ** 2)
+    side = np.cross(axis, into)
+    along, down, across = (rx * d[0] + ry * d[1] + rz * d[2] for d in (axis, into, side))
+    if family in ('suture', 'staple'):
+        count = int(p['count']); out = np.full(shape, -1e3); half = p['bite_mm'] / 2
+        for i in range(count):
+            born = i / count
+            if u <= born:
+                break
+            grown = min(1.0, (u - born) * count); s0 = p['length_mm'] * (i + .5) / count
+            if family == 'suture':      # an arch of thread over the cut: a half ring in the plane across the line
+                ring = np.sqrt((np.sqrt(across ** 2 + down ** 2) - half) ** 2 + (along - s0) ** 2)
+                out = np.maximum(out, np.minimum(0.45 - ring, np.arctan2(-down, across) - np.pi * (1 - grown) + 0.4))
+            else:                       # a flat bar across the edge with two short legs
+                bar = np.minimum.reduce([half * grown - np.abs(across), 0.35 - np.abs(along - s0), 0.35 - np.abs(down + 0.3)])
+                legs = np.minimum.reduce([0.35 - np.abs(np.abs(across) - half * grown), 0.35 - np.abs(along - s0), 1.6 - np.abs(down - 1.0)])
+                out = np.maximum(out, np.maximum(bar, legs))
+        return np.broadcast_to(out, shape).astype('f')
+    if family == 'insert':
+        off = np.sqrt(np.maximum(r ** 2 - down ** 2, 0))
+        return np.minimum.reduce([p['radius_mm'] - off, p['depth_mm'] * u - down, down + 20.0]).astype('f')
+    if family == 'deploy':
+        off = np.sqrt(np.maximum(r ** 2 - along ** 2, 0)); now = p['radius_mm'] * (0.3 + 0.7 * u)
+        return np.minimum(0.8 - np.abs(off - now), p['length_mm'] * (0.8 + 0.2 * u) / 2 - np.abs(along)).astype('f')
     if family == 'deposit':
         rng = np.random.default_rng(seed); count = int(p['count']); out = np.full(shape, -1e3)
         offsets = rng.normal(size=(count, 3)); offsets *= (p['spread_mm'] * rng.random(count) ** .5 / (np.linalg.norm(offsets, axis=1) + 1e-9))[:, None]
@@ -97,6 +133,11 @@ def field(family, base, axes, u, at, axis=(0, 0, 1), into=(1, 0, 0), seed=7, **p
         return base.astype('f')
     if family == 'swell':
         return (base + p['amount_mm'] * u * np.exp(-(r / p['radius_mm']) ** 2)).astype('f')
+    if family == 'ablate':
+        d, _ = _segment(x, y, z, at, at + axis * p['length_mm'] * u)
+        return np.minimum(base, d - p['radius_mm'] * min(1.0, u * 8)).astype('f')
+    if family == 'excise':
+        return np.minimum(base, -np.minimum(p['radius_mm'] - r, p['radius_mm'] * (2 * u - 1) - along)).astype('f')
     if family == 'erode':
         rough = 1 + 0.3 * np.sin(1.3 * rx + 0.7 * rz) * np.sin(1.1 * ry - 0.9 * rz + 2.0)
         return (base - p['amount_mm'] * u * rough * np.exp(-(r / p['radius_mm']) ** 2)).astype('f')
@@ -117,7 +158,7 @@ def field(family, base, axes, u, at, axis=(0, 0, 1), into=(1, 0, 0), seed=7, **p
     return np.minimum(base, -slit).astype('f')
 
 
-def demo(family, u, h=0.5):
+def demo(family, u, h=0.5, alone=False):
     """A neutral test body with the primitive applied: (field to mesh, axes). A ball for surface changes, a rod for constrict."""
     axes = [np.arange(-24, 24 + h, h)] * 3
     x, y, z = np.ix_(*axes)
@@ -127,8 +168,11 @@ def demo(family, u, h=0.5):
     if family == 'flow':
         turn = np.linspace(0, 3 * np.pi, 40); path = np.stack([10 * np.cos(turn), 10 * np.sin(turn), np.linspace(-18, 18, 40)], 1)
         return field(family, None, axes, u, path), axes
-    if family == 'deposit':
-        return np.maximum(ball, field(family, ball, axes, u, (-14, 0, 0))), axes
+    if family in ('deposit', 'suture', 'staple', 'insert', 'deploy'):
+        added = field(family, ball, axes, u, (-14, 0, 0))
+        return (added if alone else np.maximum(ball, added)), axes
+    if family == 'ablate':
+        return field(family, ball, axes, u, (-12.5, 0, -8)), axes        # a track along the surface, not off it
     return field(family, ball, axes, u, (-14, 0, 0)), axes
 
 

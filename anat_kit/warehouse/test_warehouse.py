@@ -23,7 +23,7 @@ VOCABULARY = json.loads((HERE.parents[1] / 'planner/vocabulary.json').read_text(
 
 
 def volumes(family, steps=10, h=0.5):
-    return [float((primitives.demo(family, k / steps, h)[0] > 0).sum()) for k in range(steps + 1)]
+    return [float((primitives.demo(family, k / steps, h, alone=True)[0] > 0).sum()) for k in range(steps + 1)]      # a new body is counted by itself
 
 
 class Licences(unittest.TestCase):
@@ -66,7 +66,7 @@ class Shelf(unittest.TestCase):
     def test_smoke_pictures_are_whole(self):
         for name, part in PARTS.items():
             if 'smoke' in part:
-                self.assertIsNone(W.smoke_problem(W.measure(W.STORE / part['smoke']['pictures'][-1])), name)
+                self.assertIsNone(W.smoke_problem(W.measure(W.STORE / part['smoke']['pictures'][-1]), 0.001 if part['kind'] == 'instrument' else 0.03), name)      # a wire is thin
 
     def test_smoke_is_not_certified(self):
         self.assertFalse([n for n, p in PARTS.items() if p['status'] == 'certified'])
@@ -105,6 +105,31 @@ class Shelf(unittest.TestCase):
         self.assertIn('refuses', self.acquire_into_empty(dict(kind='action', name='deposit_case', family='deposit', label_ko='결석 한 사례')))
         self.assertFalse([n for n, p in PARTS.items() if any(b in p['label'] + p.get('draws', '') for b in W.BANNED)])
 
+    def test_every_instrument_builds_from_recorded_sizes(self):
+        import instruments
+        W.deps()
+        for name, (_, aliases, dims) in instruments.DIMS.items():
+            v, f, sources = instruments.build(name)
+            self.assertTrue(len(f) > 20 and np.isfinite(v).all() and dims and all(not s['verified'] for s in sources), name)
+            self.assertEqual(instruments.find(name.split('_')), name)
+        self.assertIsNone(instruments.find(['gamma', 'knife']))
+        for name, part in RECORD['assets'].items():
+            if part['kind'] == 'instrument' and part['status'] == 'smoke':
+                self.assertTrue(part['licence'] == 'original' and part['dimension_sources'], name)
+
+    def test_a_synthesised_sound_is_audible_and_says_so(self):
+        import sounds
+        name, samples = sounds.make(['heartbeat'])
+        self.assertTrue(name == 'heartbeat' and 0.5 < np.abs(samples).max() <= 1 and len(samples) > sounds.RATE)
+        self.assertIsNone(sounds.make(['violin']))
+        for name, part in RECORD['assets'].items():
+            if part['kind'] == 'sound':
+                self.assertTrue(part['licence'] == 'original' and 'Synthesised' in part['provenance'], name)
+
+    def test_an_unverified_part_is_not_offered(self):
+        record = dict(assets={'bur': dict(kind='instrument', label='버', status='unverified'), 'scope': dict(kind='instrument', label='내시경', status='smoke')}, primitives={}, refused={})
+        self.assertEqual(W.offer(VOCABULARY, record)['instruments'], {'scope': '내시경'})
+
     def test_an_action_no_family_draws_is_refused(self):
         self.assertIn('fits none', self.acquire_into_empty(dict(kind='action', name='osseointegrate', family='none', label_ko='골유착')))
 
@@ -128,7 +153,7 @@ class Shelf(unittest.TestCase):
         self.assertIsNone(W.bp3d_match('bronchoscope', names))
 
     def test_offer_keeps_the_vocabulary_shape(self):
-        record = dict(assets={'joint': dict(kind='subject', label='관절', objects=['a', 'b'], source=dict(parts=[dict(part='a', file='FJ1'), dict(part='b', file='FJ2')]))},
+        record = dict(assets={'joint': dict(kind='subject', label='관절', objects=['a', 'b'], source=dict(name='bodyparts3d', parts=[dict(part='a', file='FJ1'), dict(part='b', file='FJ2')]))},
                       primitives={'deposit_x': dict(params=primitives.FAMILIES['deposit']['params'], draws='pieces appear')},
                       refused={'instrument:scope': dict(need=dict(kind='instrument', name='scope'), reason='no accepted source')})
         merged = W.offer(VOCABULARY, record)
@@ -150,15 +175,17 @@ class Primitives(unittest.TestCase):
         axes = [np.arange(-20, 20.5, 1.0)] * 3
         x, y, z = np.ix_(*axes)
         ball = (12 - np.sqrt(x ** 2 + y ** 2 + z ** 2)).astype('f')
-        for family in ('swell', 'erode', 'constrict', 'incise', 'bore', 'rupture'):
+        for family in ('swell', 'erode', 'constrict', 'incise', 'bore', 'rupture', 'ablate', 'excise'):
             self.assertTrue(((primitives.field(family, ball, axes, 0, (-12, 0, 0)) > 0) == (ball > 0)).all(), family)      # the surface meshed at 0
-        self.assertFalse((primitives.field('deposit', ball, axes, 0, (-12, 0, 0)) > 0).any())
+        for family in ('deposit', 'suture', 'staple'):
+            self.assertFalse((primitives.field(family, ball, axes, 0, (-12, 0, 0)) > 0).any(), family)
         self.assertFalse((primitives.field('flow', None, axes, 0, [(0, 0, -10), (0, 0, 10)]) > 0).any())
 
     def test_directions(self):
         self.assertGreater(volumes('swell')[-1], volumes('swell')[0])
-        self.assertGreater(volumes('deposit')[-1], volumes('deposit')[0])
-        for family in ('erode', 'constrict', 'incise', 'bore', 'rupture'):
+        for family in ('deposit', 'suture', 'staple', 'insert', 'deploy'):
+            self.assertGreater(volumes(family)[-1], volumes(family)[0], family)
+        for family in ('erode', 'constrict', 'incise', 'bore', 'rupture', 'ablate', 'excise'):
             self.assertLess(volumes(family)[-1], volumes(family)[0], family)
 
     def test_parameters_are_written_like_the_vocabulary(self):
