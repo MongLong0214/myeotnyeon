@@ -2876,3 +2876,12 @@ research/raw*/
 
 # Imported SFX audio is local-only; restore with python -m factory.lib.sfx_fetch
 factory/assets/sfx/*.ogg
+
+# owner 2026-11-29: raw YouTube Analytics dumps and third-party YouTube subtitles are never committed
+channel/analytics/daily/
+channel/analytics/retention/
+research/format_v4/subs/
+research/format_v4/validation_deep/**/*.vtt
+research/refs/2026-10-26-raw/subs/
+research/refs/2026-10-26-raw/cases/*.vtt
+references/REF02/*.vtt
