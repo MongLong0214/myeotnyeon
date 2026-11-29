@@ -95,7 +95,8 @@ class RealMeshes(unittest.TestCase):
 class Deposits(unittest.TestCase):
     def test_plaque_on_a_tooth_is_a_crust_not_balls(self):
         got = pstate.deposit_limits(dict(count=90, size_mm=2, spread_mm=14, shape='round'), 12., 'tooth')       # the first 스케일링 plan's numbers
-        self.assertEqual((got['count'], got['size_mm'], got['spread_mm']), (60, .6, 5.4))
+        self.assertEqual((got['count'], got['size_mm'], got['spread_mm']), (90, .6, 5.4))
+        self.assertEqual(pstate.deposit_limits(dict(count=400, size_mm=2, spread_mm=14), 12., 'tooth')['count'], 140)
 
     def test_a_stone_in_a_kidney_keeps_a_stone_size(self):
         got = pstate.deposit_limits(dict(count=14, size_mm=3, spread_mm=16, shape='round'), 110., 'organ')

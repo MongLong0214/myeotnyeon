@@ -46,7 +46,9 @@ def mouth():
         data = np.load(W.TOOTH_CACHE / f'{file}.npz')
         if file == 'full':                      # the film's own first molar carries its cavity; the row is of sound teeth, so take the source tooth in the film's frame, as its neighbours are
             W.deps(); import sections
-            m = sections.source(1254); data = dict(v=np.array(m.vertices, 'f'), f=np.array(m.faces, 'i'))
+            import trimesh
+            m = sections.source(1254); trimesh.repair.fix_normals(m)       # faces outward: it rendered grey beside its neighbours with them as loaded
+            data = dict(v=np.array(m.vertices, 'f'), f=np.array(m.faces, 'i'))
         np.savez_compressed(folder / f'part{index}.npz', v=data['v'], f=data['f'])
         entries.append(dict(file=str(folder / f'part{index}.npz'), tissue=slot))
         parts.append(dict(part=part, file=file, slot=slot, bodyparts3d=source, faces=int(len(data['f'])), sha256=W.sha256(folder / f'part{index}.npz')))

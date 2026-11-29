@@ -420,6 +420,8 @@ def dynamic(plan, first, last):
             p = dict(primitives.DEFAULTS['swell'], **a['params']); bell = np.exp(-(r / p.get('radius_mm', p.get('length_mm', 9))) ** 2); outside = -job['base']
             make = lambda u: np.minimum(p['amount_mm'] * u * bell - outside, outside + .35).astype('f')      # a layer on the hard surface, thickest at the landmark
         cutface = plane_field(fr, job['axes']) if fr['cut'] and a['family'] in RESHAPE and not a.get('lining') else None
+        if first == 0 and a['family'] == 'deposit' and not a.get('lining'):          # where and when each piece is: read by the scene to throw shards from the piece that is coming off
+            (CACHE / f'act{k}_pieces.json').write_text(json.dumps([[born, centre.tolist()] for born, centre, _, _ in primitives.pieces(job['base'], job['axes'], where, seed=7 + k, **a['params'])]))
         if first == 0 and not (CACHE / f'act{k}_final.npz').exists():
             f = make(1.); save(f'act{k}_final', f if cutface is None else np.minimum(f, cutface), job['axes'], .5)
         for scene in range(first, last):

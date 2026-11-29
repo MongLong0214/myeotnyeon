@@ -212,13 +212,22 @@ for spec in ST.debris() + ST.shards():
     at, way = Vector(spec['at']), Vector(spec['dir']).normalized()
     tool = next((a for a in ST.actions if a['index'] == spec.get('tool')), None)
     path = [Vector(p) for p in spec.get('path', [])]
-    for i in range(spec['count']):
+    # Shards leave the very piece that is coming off, on the frame it goes: three for each piece of the deposit, from where parts.py put it.
+    known = CACHE / f"act{spec.get('deposit')}_pieces.json"
+    burst = []
+    if spec['kind'] == 'shard' and known.exists():
+        dep = ST.actions[spec['deposit']]
+        for born, centre in json.loads(known.read_text()):
+            gone = next((t for t in range(spec['start'], spec['end']) if (ST.progress(dep, t) or 0.) <= born), None)     # the first frame its share of the deposit is no longer drawn
+            if gone is not None: burst += [(gone, Vector(centre))] * 3
+    for i in range(len(burst) or spec['count']):
         f0 = rng.randint(spec['start'], max(spec['start'] + 1, spec['end'] - 10)); life = rng.randint(9, 20); r = spec['size'] * rng.uniform(.6, 1.5)
         shard = spec['kind'] == 'shard'
         if shard: f0 = rng.randint(spec['start'] + 14, max(spec['start'] + 15, spec['end'] - 13)); life = rng.randint(6, 12)      # while the tip is on the work
+        if burst: f0, at = burst[i][0], burst[i][1]
         side = (RIGHT * rng.uniform(-1, 1) + UP * rng.uniform(-.6, 1) + way * rng.uniform(.2, 1)).normalized()
         travel = spec['reach'] * rng.uniform(.3, 1.)
-        if tool is not None and ST.tool_pose(tool, f0) is not None: at = Vector(ST.tool_pose(tool, f0)[0])
+        if tool is not None and not burst and ST.tool_pose(tool, f0) is not None: at = Vector(ST.tool_pose(tool, f0)[0])
         if f0 < -30 or f0 + life > 899 or (ONLY and not any(f0 <= (g - 930 if g >= 900 else g) <= f0 + life for g in ONLY)): continue
         bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, location=at); o = bpy.context.object; o.name = 'Debris ' + spec['kind']; o.data.materials.append(mat)
         for q in o.data.polygons: q.use_smooth = spec['kind'] not in ('chip', 'shard')

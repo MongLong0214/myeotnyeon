@@ -59,6 +59,24 @@ def _segment(x, y, z, p, q):
     return np.sqrt((x - p[0] - s * d[0]) ** 2 + (y - p[1] - s * d[1]) ** 2 + (z - p[2] - s * d[2]) ** 2), s
 
 
+def pieces(base, axes, at, seed=7, **params):
+    """The pieces of a deposit, in the order they appear: [(born 0..1, centre mm, size factor, needle direction)]. field() draws exactly
+    these, so whatever must happen where and when a piece comes or goes (shards flying as it is scraped off) reads them from here."""
+    p = dict(DEFAULTS['deposit'], **params); rng = np.random.default_rng(seed); count = int(p['count']); at = np.asarray(at, float)
+    offsets = rng.normal(size=(count, 3)); offsets *= (p['spread_mm'] * rng.random(count) ** .5 / (np.linalg.norm(offsets, axis=1) + 1e-9))[:, None]
+    points = np.zeros((0, 3))
+    if base is not None:      # settle each piece on the surface: the grid point nearest its drawn position among those at the surface
+        surface = np.argwhere(np.abs(base) < 1.5 * float(axes[0][1] - axes[0][0]))
+        if len(surface): points = np.stack([np.asarray(axes[k], float)[surface[:, k]] for k in range(3)], 1)
+    out = []
+    for i in range(count):
+        centre = at + offsets[i]
+        if len(points): centre = points[np.argmin(((points - centre) ** 2).sum(1))]
+        scale = 0.6 + 0.8 * rng.random(); way = _unit(rng.normal(size=3)) if p['shape'] == 'needle' else np.array([0., 0., 1.])
+        out.append((i / count, np.asarray(centre, float), float(scale), way))
+    return out
+
+
 def field(family, base, axes, u, at, axis=(0, 0, 1), into=(1, 0, 0), seed=7, **params):
     if family not in FAMILIES:
         raise ValueError(f'{family!r} is not a primitive family {sorted(FAMILIES)}')
@@ -107,21 +125,13 @@ def field(family, base, axes, u, at, axis=(0, 0, 1), into=(1, 0, 0), seed=7, **p
         off = np.sqrt(np.maximum(r ** 2 - along ** 2, 0)); now = p['radius_mm'] * (0.3 + 0.7 * u)
         return np.minimum(0.8 - np.abs(off - now), p['length_mm'] * (0.8 + 0.2 * u) / 2 - np.abs(along)).astype('f')
     if family == 'deposit':
-        rng = np.random.default_rng(seed); count = int(p['count']); out = np.full(shape, -1e3)
-        offsets = rng.normal(size=(count, 3)); offsets *= (p['spread_mm'] * rng.random(count) ** .5 / (np.linalg.norm(offsets, axis=1) + 1e-9))[:, None]
-        if base is not None:      # settle each piece on the surface: the grid point nearest its drawn position among those at the surface
-            surface = np.argwhere(np.abs(base) < 1.5 * float(axes[0][1] - axes[0][0]))
-            points = np.stack([np.asarray(axes[k], float)[surface[:, k]] for k in range(3)], 1) if len(surface) else np.zeros((0, 3))
-        for i in range(count):
-            born = i / count
+        out = np.full(shape, -1e3)
+        for born, centre, scale, way in pieces(base, axes, at, seed=seed, **p):
             if u <= born:
                 break
-            centre = at + offsets[i]
-            if base is not None and len(points):
-                centre = points[np.argmin(((points - centre) ** 2).sum(1))]
-            size = p['size_mm'] * (0.6 + 0.8 * rng.random()) * min(1.0, (u - born) / 0.12)
+            size = p['size_mm'] * scale * min(1.0, (u - born) / 0.12)
             if p['shape'] == 'needle':
-                way = _unit(rng.normal(size=3)); d, _ = _segment(x, y, z, centre - way * size * 1.6, centre + way * size * 1.6)
+                d, _ = _segment(x, y, z, centre - way * size * 1.6, centre + way * size * 1.6)
                 out = np.maximum(out, size * 0.28 - d)
             else:
                 out = np.maximum(out, size * 0.5 - np.sqrt((x - centre[0]) ** 2 + (y - centre[1]) ** 2 + (z - centre[2]) ** 2))

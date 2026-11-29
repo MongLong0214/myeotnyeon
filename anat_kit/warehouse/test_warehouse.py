@@ -236,6 +236,21 @@ class Loop(unittest.TestCase):
             self.assertFalse([(a, b) for a, b in zip(rows, rows[1:]) if b['measured'] >= a['measured'] and b['rate'] > a['rate'] and not (b.get('correction') and b.get('corrects') == a['date'])], top)
 
 
+class Pieces(unittest.TestCase):
+    def test_the_pieces_a_deposit_reports_are_the_pieces_it_draws(self):
+        axes = [np.arange(-12, 12, .5)] * 3; x, y, z = np.ix_(*axes); ball = 8 - np.sqrt(x ** 2 + y ** 2 + z ** 2)
+        params = dict(count=12, size_mm=2, spread_mm=6, shape='round'); at = (-8, 0, 0)
+        listed = primitives.pieces(ball, axes, at, seed=9, **params)
+        self.assertEqual([round(b, 4) for b, *_ in listed], [round(i / 12, 4) for i in range(12)])
+        drawn = primitives.field('deposit', ball, axes, 1., at, seed=9, **params)
+        for born, centre, scale, _ in listed:                                    # each listed centre is inside the drawn body, on the ball's surface
+            i = tuple(int(round((c + 12) / .5)) for c in centre)
+            self.assertGreater(drawn[i], 0); self.assertLess(abs(ball[i]), .75)
+        half = primitives.field('deposit', ball, axes, .5, at, seed=9, **params)
+        late = tuple(int(round((c + 12) / .5)) for c in listed[9][1])
+        self.assertLess(half[late], 0)                                           # a piece born at 0.75 is not there at 0.5: so it is gone again when a removal runs the deposit backwards past 0.75
+
+
 class Identity(unittest.TestCase):
     """audit.py: a set is the anatomy it names, or it is not admitted."""
 

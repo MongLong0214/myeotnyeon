@@ -53,11 +53,11 @@ def working_end(v, tip=None):
 def deposit_limits(params, extent, slot):
     """A deposit's numbers held to the size of what it sits on: a piece is at most a twentieth of the target and at most 0.6 mm on a
     tooth (plaque and tartar are a film and a crust, not balls: the first 스케일링 probe buried a 10 mm tooth under 2 mm spheres), the
-    pieces stay within 0.45 of the target, and a tooth carries at most 60."""
+    pieces stay within 0.45 of the target, and a tooth carries at most 140 (60 specks of 0.6 mm read as a few dots, not a crust)."""
     out = dict(params)
     size = min(float(out.get('size_mm', 2)), .05 * extent, .6 if slot == 'tooth' else 1e9)
     out['size_mm'] = round(max(size, .12), 3); out['spread_mm'] = round(min(float(out.get('spread_mm', 10)), .45 * extent), 3)
-    if slot == 'tooth': out['count'] = int(min(out.get('count', 40), 60))
+    if slot == 'tooth': out['count'] = int(min(out.get('count', 40), 140))
     return out
 
 
@@ -274,7 +274,7 @@ class PartState(TubeState):
             for d in prior: d['removed_by'] = r['index']
             if not prior and r.get('on') is not None and any(w in r['words'].lower() for w in CRUST):
                 P = self.lm['parts'][r['on']]; extent = float(np.max(np.subtract(P['hi'], P['lo'])))
-                params = deposit_limits(dict(count=60, size_mm=.6, spread_mm=max(2. * self.radius(r), .25 * extent), shape='round'), extent, P['slot'])
+                params = deposit_limits(dict(count=130, size_mm=.6, spread_mm=max(2. * self.radius(r), .25 * extent), shape='round'), extent, P['slot'])
                 extra.append(dict(index=len(self.actions) + len(extra), step=r['step'], start=r['start'], end=r['start'], name='existing ' + r['name'], family='deposit', params=params,
                                   words=r['words'], instrument=None, at=r['at'], axis=r['axis'], into=r['into'], target=None, lining=False, on=r['on'], removed_by=r['index'], implicit=True))
         self.actions += extra
@@ -352,7 +352,7 @@ class PartState(TubeState):
                 out.append(dict(at=a['at'], dir=(-np.array(a['into'])).tolist(), start=start, end=a['end'], count=45, reach=1.6 * r + 4, size=max(.2, r * .07), kind='blood'))
                 out.append(dict(at=a['at'], dir=(-np.array(a['into'])).tolist(), start=start, end=a['end'], count=60, reach=3. * r + 6, size=max(.3, r * .11), kind='chip'))
             if a.get('instrument') and any(w in a['instrument'] for w in WET):       # a powered tip runs under water: a fine spray leaves it
-                out.append(dict(at=a['at'], dir=(-np.array(a['into'])).tolist(), start=start, end=a['end'], count=150, reach=3. * r + 10, size=max(.15, r * .05), kind='water', tool=a['index']))
+                out.append(dict(at=a['at'], dir=(-np.array(a['into'])).tolist(), start=start, end=a['end'], count=320, reach=3. * r + 10, size=max(.16, r * .06), kind='water', tool=a['index']))
             if a['family'] in WOUND: pass
             elif a['family'] == 'deposit':
                 out.append(dict(at=a['at'], dir=self.d0.tolist(), start=start, end=a['end'], count=240, reach=2.6 * r + 6, size=max(.12, a['params'].get('size_mm', 2) * .07), kind='grain', inward=True))
@@ -369,7 +369,7 @@ class PartState(TubeState):
             if d['family'] != 'deposit' or d.get('removed_by') is None: continue
             r = self.actions[d['removed_by']]; size = float(d['params'].get('size_mm', 2))
             out.append(dict(kind='shard', deposit=d['index'], tool=r['index'], at=r['at'], dir=(-np.array(r['into'])).tolist(), start=r['start'] - (PREROLL if r['step'] == 0 else 0), end=r['end'],
-                            count=int(min(240, 3 * int(d['params'].get('count', 40)))), size=max(.18, .55 * size), reach=7. * size + 5.))
+                            count=int(min(420, 3 * int(d['params'].get('count', 40)))), size=max(.18, .55 * size), reach=7. * size + 5.))
         return out
 
     def sound_cues(self):
