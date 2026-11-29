@@ -87,11 +87,11 @@ def candidates(ledger, now):
 SIGNALS = HERE / 'topic_signals.json'
 KINDS = HERE / 'kinds.json'
 KIND_SCHEMA = {'type': 'object', 'required': ['topics'], 'additionalProperties': False, 'properties': {'topics': {'type': 'array', 'items': {
-    'type': 'object', 'required': ['topic', 'kind'], 'additionalProperties': False, 'properties': {'topic': {'type': 'string'}, 'kind': {'enum': ['procedure', 'acute_event', 'explainer_only']}}}}}}
+    'type': 'object', 'required': ['topic', 'kind'], 'additionalProperties': False, 'properties': {'topic': {'type': 'string'}, 'kind': {'enum': ['acute_event', 'invasive_procedure', 'calm_procedure', 'explainer_only']}}}}}}
 
 
 def kinds(topics):
-    """{topic: procedure | acute_event | explainer_only}: what an episode on the topic can centre on. A topic not yet named is asked once and kept; an unnamed topic weighs 1."""
+    """{topic: acute_event | invasive_procedure | calm_procedure | explainer_only}: what an episode on the topic would centre on. A topic not yet named is asked once and kept; an unnamed topic weighs 1."""
     known = json.loads(KINDS.read_text()) if KINDS.exists() else {}
     new = [t for t in topics if t not in known]
     if new:

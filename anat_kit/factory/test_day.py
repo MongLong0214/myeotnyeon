@@ -40,10 +40,10 @@ class Pick(unittest.TestCase):
         self.assertNotIn('스케일링', day.candidates(day.rows(), 'later'))
 
     def test_a_topic_the_owner_refused_is_gone_and_its_kind_sinks(self):
-        day.SIGNALS.write_text(json.dumps(dict(_about='', verdicts=[dict(topic='역류성식도염', verdict='rejected')], weights=dict(explainer_only=.3)), ensure_ascii=False))
-        day.KINDS.write_text(json.dumps({'충치': 'procedure', '역류성식도염': 'explainer_only', '통풍': 'explainer_only', '임플란트': 'procedure', '포경수술': 'procedure', '요로결석': 'acute_event'}, ensure_ascii=False))
+        day.SIGNALS.write_text(json.dumps(dict(_about='', verdicts=[dict(topic='역류성식도염', verdict='rejected')], weights=dict(acute_event=1.3, invasive_procedure=1.0, calm_procedure=.45, explainer_only=.3)), ensure_ascii=False))
+        day.KINDS.write_text(json.dumps({'충치': 'invasive_procedure', '역류성식도염': 'explainer_only', '통풍': 'calm_procedure', '임플란트': 'invasive_procedure', '포경수술': 'invasive_procedure', '요로결석': 'acute_event'}, ensure_ascii=False))
         day.RANKING.write_text(json.dumps(dict(RANK, top=[dict(topic=t, pred_views=v) for t, v in (('역류성식도염', 3900), ('통풍', 3800), ('임플란트', 3700), ('요로결석', 3400))]), ensure_ascii=False))
-        self.assertEqual(day.candidates(day.rows(), 'now'), ['임플란트', '요로결석', '통풍'])
+        self.assertEqual(day.candidates(day.rows(), 'now'), ['요로결석', '임플란트', '통풍'])      # 3400 x 1.3 over 3700 x 1.0 over 3800 x 0.45: the acute event leads, the calm one trails
 
     def test_a_rejected_draft_frees_its_date_and_an_approved_one_is_the_only_way_to_a_master(self):
         day.record(date='2026-12-02', topic='통풍', status='draft_ready', capability='now', work=HOME, title='t', draft='d')
