@@ -288,6 +288,7 @@ RULES = """Rules, each one checked by a program after you answer:
 - Every step has at least one action marked "kinetic" in the vocabulary, so something is moving in every shot; a step that only changes colour or state is refused.
 - new_view is true exactly when the step's view string differs from the previous step's; at most 4 in the film.
 - caption: one or two Korean lines, each at most 14 characters, nothing promised or guaranteed, ending in the plain form the approved films use (…한다, …된다, …생긴다), never …요 or …니다. keyword is a word inside the caption.
+- Centre the film on something visible and physical: the procedure done for the topic (what is cut, drilled, removed, inserted, closed) or the acute event (what lodges, tears, blocks, bursts). A slow condition merely explained is refused by the owner (29 Nov); if the topic has a standard procedure, show the procedure.
 - A caption says what the picture is showing in that step, in the body, as it happens (what the action draws). Never a statistic, a percentage, a study result, a drug list or advice.
 - label: optional {text, at}; a Korean anatomical name of at most 10 characters; each label text once in the film.
 - target: the FJ id the step is about (tube_into_body: the subject's tube or body; part_set: the file id of one part of the set).

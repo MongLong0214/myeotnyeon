@@ -87,18 +87,18 @@ def candidates(ledger, now):
 SIGNALS = HERE / 'topic_signals.json'
 KINDS = HERE / 'kinds.json'
 KIND_SCHEMA = {'type': 'object', 'required': ['topics'], 'additionalProperties': False, 'properties': {'topics': {'type': 'array', 'items': {
-    'type': 'object', 'required': ['topic', 'kind'], 'additionalProperties': False, 'properties': {'topic': {'type': 'string'}, 'kind': {'enum': ['procedure', 'acute_event', 'chronic_condition']}}}}}}
+    'type': 'object', 'required': ['topic', 'kind'], 'additionalProperties': False, 'properties': {'topic': {'type': 'string'}, 'kind': {'enum': ['procedure', 'acute_event', 'explainer_only']}}}}}}
 
 
 def kinds(topics):
-    """{topic: procedure | acute_event | chronic_condition}; a topic not yet named is asked once and kept. Unnamed topics (the model did not answer) weigh 1."""
+    """{topic: procedure | acute_event | explainer_only}: what an episode on the topic can centre on. A topic not yet named is asked once and kept; an unnamed topic weighs 1."""
     known = json.loads(KINDS.read_text()) if KINDS.exists() else {}
     new = [t for t in topics if t not in known]
     if new:
         try:
             import plan
             about = json.loads(SIGNALS.read_text())['_about']
-            reply = plan.sonnet('Name the kind of each medical topic for a 30 s 3-D anatomy Short, by what the film would centrally show. ' + about + '\n\nTopics:\n' + '\n'.join('- ' + t for t in new), KIND_SCHEMA)
+            reply = plan.sonnet('For each medical topic, say what a 30 s 3-D anatomy Short on it can centre on. Judge by what can be shown, not by the disease category. ' + about + '\n\nTopics:\n' + '\n'.join('- ' + t for t in new), KIND_SCHEMA)
             known.update({r['topic']: r['kind'] for r in reply['topics'] if r['topic'] in new})
             KINDS.write_text(json.dumps(known, ensure_ascii=False, indent=1) + '\n')
         except Exception as error:
@@ -112,6 +112,18 @@ def weigh(entries):
     refused = {v['topic'] for v in signals['verdicts'] if v['verdict'] == 'rejected'}
     kept = [e for e in entries if e['topic'] not in refused]
     return sorted(kept, key=lambda e: -float(e.get('pred_views', 1)) * signals['weights'].get(named.get(e['topic']), 1.0))
+
+
+PROCEDURE = ('incise', 'bore', 'ablate', 'excise', 'suture', 'staple', 'insert', 'deploy')
+ACUTE = ('rupture', 'constrict', 'flow', 'deposit', 'surge')
+
+
+def shows(plan_path):
+    """What the plan itself puts on screen, from its action families: procedure, acute_event or explainer_only."""
+    import pstate
+    held = pstate.shelf()[1]; made = json.loads(Path(plan_path).read_text())
+    families = {held.get(a['do'], {}).get('family', a['do']) for s in made['steps'] for a in s['actions']}
+    return 'procedure' if families & set(PROCEDURE) else 'acute_event' if families & set(ACUTE) else 'explainer_only'
 
 
 def slug_of(topic, plan_path):
@@ -166,6 +178,7 @@ def run(day, topic=None, tries=3, log=print):
             plan_path = write_plan(topic, work / 'plan.json', log)
         except plan.Refused as refusal:
             record(status='refused', stage='plan', reasons=[str(refusal)[:600]], seconds=round(time.time() - started), **base); log(f'{topic}: plan refused: {str(refusal)[:200]}'); continue
+        base['shows'] = shows(plan_path)
         result = make.make(plan_path, work, draft=True)
         if not result['pass']:
             stage = 'compose' if result.get('refused') else 'probe' if result.get('blocked') == 'probe' else 'build' if result.get('blocked') else 'bar'

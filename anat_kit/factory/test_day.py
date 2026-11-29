@@ -40,8 +40,8 @@ class Pick(unittest.TestCase):
         self.assertNotIn('스케일링', day.candidates(day.rows(), 'later'))
 
     def test_a_topic_the_owner_refused_is_gone_and_its_kind_sinks(self):
-        day.SIGNALS.write_text(json.dumps(dict(_about='', verdicts=[dict(topic='역류성식도염', verdict='rejected')], weights=dict(chronic_condition=.3)), ensure_ascii=False))
-        day.KINDS.write_text(json.dumps({'충치': 'procedure', '역류성식도염': 'chronic_condition', '통풍': 'chronic_condition', '임플란트': 'procedure', '포경수술': 'procedure', '요로결석': 'acute_event'}, ensure_ascii=False))
+        day.SIGNALS.write_text(json.dumps(dict(_about='', verdicts=[dict(topic='역류성식도염', verdict='rejected')], weights=dict(explainer_only=.3)), ensure_ascii=False))
+        day.KINDS.write_text(json.dumps({'충치': 'procedure', '역류성식도염': 'explainer_only', '통풍': 'explainer_only', '임플란트': 'procedure', '포경수술': 'procedure', '요로결석': 'acute_event'}, ensure_ascii=False))
         day.RANKING.write_text(json.dumps(dict(RANK, top=[dict(topic=t, pred_views=v) for t, v in (('역류성식도염', 3900), ('통풍', 3800), ('임플란트', 3700), ('요로결석', 3400))]), ensure_ascii=False))
         self.assertEqual(day.candidates(day.rows(), 'now'), ['임플란트', '요로결석', '통풍'])
 

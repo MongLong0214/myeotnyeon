@@ -1,8 +1,27 @@
 {
- "_about": "What the owner said about a topic itself, and the rule each verdict became. day.py weighs the ranking with `weights`: a topic's kind is one of procedure (something is done to the body with instruments), acute_event (something physical happens fast and can be seen: a stone lodges, a tendon tears, a vessel blocks), chronic_condition (a slow state explained over time). kinds.json caches the kind of each ranked topic (named by the planner's model once).",
+ "_about": "What the owner said about a topic itself, and the rule each verdict became. The signal is what the episode shows, not the disease's category: 충치 was approved once it was shown as a procedure (decay drilled out and filled); 역류성식도염 was refused as a slow condition explained. kinds.json keeps, per ranked topic, what an episode on it can centre on: procedure (something is done to the body with instruments: surgery, removal, drilling, a scope, an injection), acute_event (something physical happens fast and can be seen: a stone lodges, a tendon tears, a vessel blocks, a disc ruptures), or explainer_only (neither exists for the topic; only a slow state could be explained). A disease with a standard operation or procedure is a procedure topic. day.py weighs predicted views by `weights`; the planner is told to centre the film on the procedure or event; each plan's own `shows` (from its action families) goes into episodes.jsonl so the 48 h results can re-fit the weight.",
  "verdicts": [
-  {"date": "2026-11-29", "topic": "역류성식도염", "verdict": "rejected", "owner": "주제자체가별로야 다른거해와", "kind": "chronic_condition",
-   "rule": "The draft passed the bar; the topic was refused. A slow, chronic condition explainer is not what the channel shows: pick acute, physical, painful, visible events and procedures."}
+  {
+   "date": "2026-11-29",
+   "topic": "역류성식도염",
+   "verdict": "rejected",
+   "owner": "주제자체가별로야 다른거해와",
+   "kind": "explainer_only",
+   "rule": "The draft passed the bar; the topic was refused. A slow, chronic condition explainer is not what the channel shows: pick acute, physical, painful, visible events and procedures."
+  },
+  {
+   "date": "2026-11-29",
+   "topic": "충치",
+   "verdict": "approved",
+   "owner": "approved once shown as a procedure: rotten decay drilled out and filled (relayed by the coordinator)",
+   "kind": "procedure",
+   "rule": "A chronic disease is a fine topic when the film shows its procedure. Classify by what is shown."
+  }
  ],
- "weights": {"procedure": 1.0, "acute_event": 1.0, "chronic_condition": 0.3}
+ "weights": {
+  "procedure": 1.0,
+  "acute_event": 1.0,
+  "explainer_only": 0.3
+ },
+ "weights_note": "0.3 rests on one refusal; re-fit from episodes.jsonl once 48 h results exist for both kinds."
 }
