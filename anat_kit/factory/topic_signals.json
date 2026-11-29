@@ -1,5 +1,5 @@
 {
- "_about": "What the owner said about a topic itself, and the rule each verdict became. The signal is what the episode shows, not the disease's category: 충치 was approved once it was shown as a procedure (decay drilled out and filled); 역류성식도염 was refused as a slow condition explained. kinds.json keeps, per ranked topic, what an episode on it can centre on: procedure (something is done to the body with instruments: surgery, removal, drilling, a scope, an injection), acute_event (something physical happens fast and can be seen: a stone lodges, a tendon tears, a vessel blocks, a disc ruptures), or explainer_only (neither exists for the topic; only a slow state could be explained). A disease with a standard operation or procedure is a procedure topic. day.py weighs predicted views by `weights`; the planner is told to centre the film on the procedure or event; each plan's own `shows` (from its action families) goes into episodes.jsonl so the 48 h results can re-fit the weight.",
+ "_about": "What the owner said about a topic itself, and the rule each verdict became. The signal is what the episode shows, not the disease's category: 역류성식도염 was refused as a slow condition explained; 충치 draft4, a procedure, was refused as too static and not provocative; 스케일링, a calm routine procedure, was thrown out whole. So a procedure is not enough: the film must show something acute and physical that moves. kinds.json keeps, per ranked topic, what an episode on it can centre on: procedure (something is done to the body with instruments: surgery, removal, drilling, a scope, an injection), acute_event (something physical happens fast and can be seen: a stone lodges, a tendon tears, a vessel blocks, a disc ruptures), or explainer_only (neither exists for the topic; only a slow state could be explained). A disease with a standard operation or procedure is a procedure topic. day.py weighs predicted views by `weights`; the planner is told to centre the film on the procedure or event; each plan's own `shows` (from its action families) goes into episodes.jsonl so the 48 h results can re-fit the weight.",
  "verdicts": [
   {
    "date": "2026-11-29",
@@ -12,10 +12,10 @@
   {
    "date": "2026-11-29",
    "topic": "충치",
-   "verdict": "approved",
-   "owner": "approved once shown as a procedure: rotten decay drilled out and filled (relayed by the coordinator)",
+   "verdict": "rejected",
+   "owner": "너무 정적이야 자극적이지않아 (draft4, 29 Nov)",
    "kind": "procedure",
-   "rule": "A chronic disease is a fine topic when the film shows its procedure. Classify by what is shown."
+   "rule": "Corrected 30 Nov: an earlier entry here said 충치 was approved once shown as a procedure. It never was; the coordinator had relayed it wrongly. A procedure topic shown statically is refused too."
   },
   {
    "date": "2026-11-30",
@@ -23,7 +23,7 @@
    "verdict": "rejected",
    "owner": "별로야, 폐기",
    "kind": "procedure",
-   "rule": "The draft passed the bar and the coordinator's sheet check and the owner still threw it out: topic, picture and flow (relayed). Passing the bar and fixing what was pointed out is not the owner's bar. Before a draft is shown, its sheet is put beside the approved 충치 film's and sent only if it matches or beats it on realism, drama and pace. A calm routine procedure is not a topic; pick an acute, painful event the viewer winces at."
+   "rule": "The draft passed the bar and the coordinator's sheet check and the owner still threw it out: topic, picture and flow (relayed). Passing the bar and fixing what was pointed out is not the owner's bar. Before a draft is shown, its sheet is put beside the two approved masters' (기관절개 trach_master_v1, 내성발톱 ingrown_master_v1) and sent only if it matches or beats them on realism, drama and pace. A calm routine procedure is not a topic; pick an acute, painful event the viewer winces at."
   }
  ],
  "weights": {
@@ -31,5 +31,9 @@
   "acute_event": 1.0,
   "explainer_only": 0.3
  },
- "weights_note": "0.3 rests on one refusal; re-fit from episodes.jsonl once 48 h results exist for both kinds."
+ "weights_note": "0.3 rests on one refusal; re-fit from episodes.jsonl once 48 h results exist for both kinds.",
+ "comparison_references": [
+  "anat_trach/trach_master_v1.mp4",
+  "anat_ingrown/ingrown_master_v1.mp4"
+ ]
 }
