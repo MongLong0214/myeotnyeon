@@ -27,7 +27,7 @@ GitHub `MongLong0214/myeotnyeon`(공개, 기본 브랜치 `dev`)이 SSOT다. 남
 uvx git-filter-repo --force --invert-paths --paths-from-file <work>/docs/publish_exclude.txt \
   --email-callback 'return b"97578200+MongLong0214@users.noreply.github.com" if email.endswith(b"@gmail.com") else email'
 ```
-입력 커밋과 옵션이 같으면 결과 SHA가 같으므로 다음 push도 fast-forward가 된다. 제외할 경로가 생기면 `docs/publish_exclude.txt`와 `.gitignore`에 함께 추가한다(목록을 바꾸면 SHA가 달라지니 새 이름으로 push). force-push는 하지 않는다.
+filter-repo가 메시지 속 커밋 해시도 바꾸므로 결과 SHA가 실행마다 달라질 수 있다. push가 거절되면 원격 tip 위에 새 커밋만 같은 tree로 다시 쌓는다(`git commit-tree <tree> -p <원격 tip>`). 제외할 경로가 생기면 `docs/publish_exclude.txt`와 `.gitignore`에 함께 추가한다(목록을 바꾸면 SHA가 달라지니 새 이름으로 push). force-push는 하지 않는다.
 
 ## 넣지 않는 것
 
