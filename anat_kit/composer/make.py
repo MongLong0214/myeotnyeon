@@ -97,7 +97,9 @@ def make(plan_path, work, draft, force=False):
             (cache / 'FLOW_DONE').write_text('ok')
         # Before any plate: a mesh that jumps between two frames is found here in seconds, not after the render (meshcheck.py).
         import meshcheck
-        jumped = meshcheck.check(cache)
+        import state
+        timeline = state.State(plan, json.loads((cache / 'landmarks.json').read_text()))      # the plan's own boundaries, from this plan: the environment of this process does not name it
+        jumped = meshcheck.check(cache, declared=sorted(set(timeline.starts) | set(timeline.ends) | {f for a, b in timeline.dissolves for f in (a, b)}))
         (cache / 'meshcheck.json').write_text(json.dumps(jumped))
         if jumped and not force:
             return dict(blocked='meshcheck', misses=[f"{j['mesh']} jumps at f{j['frame']} ({j['what']} {j['step']} against {j['around']} around it)" for j in jumped], **{'pass': False})
