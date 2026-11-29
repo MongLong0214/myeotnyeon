@@ -212,7 +212,11 @@ class PartState(TubeState):
                         into = axis * (-1 if axis @ self.up > 0 else 1) if wall else -(.8 * self.up + .6 * self.d0)
                         into = into / np.linalg.norm(into)
                     if family == 'constrict' and part is not None: point = np.array(self.lm['parts'][part]['centre'])   # a tube narrows around its own middle
-                    act.update(at=np.asarray(point, float).tolist(), axis=(axis if family in ('constrict', 'deploy') else flat).tolist(), into=into.tolist(), target=part if family in RESHAPE else None)
+                    hard = part is not None and self.lm['parts'][part]['slot'] in ('bone', 'tooth')
+                    # Bone and tooth do not swell or narrow: on a hard part the swelling is drawn as the soft lining over it (the joint capsule, the gum), an added body.
+                    lining = hard and family in ('swell', 'constrict')
+                    act.update(at=np.asarray(point, float).tolist(), axis=(axis if family in ('constrict', 'deploy') else flat).tolist(), into=into.tolist(),
+                               target=part if family in RESHAPE and not lining else None, lining=bool(lining))
                 self.actions.append(act)
 
     def progress(self, a, t):
@@ -254,10 +258,10 @@ class PartState(TubeState):
         for a in self.actions:
             start = a['start'] - (PREROLL if a['step'] == 0 else 0); r = self.radius(a)
             if a['family'] in WOUND:
-                out.append(dict(at=a['at'], dir=(-np.array(a['into'])).tolist(), start=start, end=a['end'], count=110, reach=3.5 * r + 8, size=max(.25, r * .09), kind='blood'))
+                out.append(dict(at=a['at'], dir=(-np.array(a['into'])).tolist(), start=start, end=a['end'], count=170, reach=3.5 * r + 8, size=max(.3, r * .1), kind='blood'))
                 out.append(dict(at=a['at'], dir=(-np.array(a['into'])).tolist(), start=start, end=a['end'], count=60, reach=3. * r + 6, size=max(.3, r * .11), kind='chip'))
             elif a['family'] == 'deposit':
-                out.append(dict(at=a['at'], dir=self.d0.tolist(), start=start, end=a['end'], count=70, reach=2.2 * r + 5, size=max(.2, a['params'].get('size_mm', 2) * .16), kind='grain', inward=True))
+                out.append(dict(at=a['at'], dir=self.d0.tolist(), start=start, end=a['end'], count=240, reach=2.6 * r + 6, size=max(.12, a['params'].get('size_mm', 2) * .07), kind='grain', inward=True))
             elif a['family'] == 'flow':
                 out.append(dict(at=a['path'][0], path=a['path'], dir=self.d0.tolist(), start=start, end=N, count=90, reach=2.5 * r + 3, size=max(.25, r * .22), kind='drop'))
         return out

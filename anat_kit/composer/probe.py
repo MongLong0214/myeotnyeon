@@ -90,7 +90,7 @@ def main():
         lacking = [f for f in frames if not (folder / f'{f:04d}.png').exists()]
         if lacking:
             with (cache / 'probe.log').open('a') as log:
-                subprocess.run([BLENDER, '-b', str(cache / 'scene.blend'), '-P', str(HERE / 'render.py'), '--', '0', '900', '--res', '270', '--spp', args.spp, '--fast', '--skip',
+                subprocess.run([BLENDER, '-b', str(cache / os.environ.get('COMPOSER_SCENE', 'scene.blend')), '-P', str(HERE / 'render.py'), '--', '0', '900', '--res', '270', '--spp', args.spp, '--fast', '--skip',
                                 '--out', str(folder), '--only', *map(str, lacking)], check=True, stdout=log, stderr=subprocess.STDOUT)
         program.base = folder
         return {f: cv2.cvtColor(np.asarray(program.frame(f)), cv2.COLOR_RGB2BGR) for f in frames}
@@ -126,8 +126,8 @@ def main():
             tune['travel'] = travel; (cache / 'tune.json').write_text(json.dumps(tune))
             if travel != TRAVEL[0]:
                 for q in out.glob('*.png'): q.unlink()
-                import importlib
-                importlib.reload(compose); program = compose.Program('draft')      # the state is read again with the new travel
+                compose.ST = compose.State(); compose.CUES = compose.ST.cues; compose.DISSOLVES = compose.ST.dissolves      # the state is read again with the new travel
+                program = compose.Program('draft')
                 before = measure(shots())
             trail.append(('travel', travel, before['motion'], before['busy'], before['replaced']))
             if before['motion'] >= LIMITS['motion']['min'] * MARGIN['motion'] * 1.04 and before['busy'] >= LIMITS['busy']['min'] * MARGIN['busy'] * 1.04: break

@@ -61,7 +61,7 @@ def shade(name, cols, rough, scale, relief=.3, coat=0, sss=0, imagefile=None, us
     ramp = nodes.new('ShaderNodeValToRGB'); c = ramp.color_ramp; c.elements[0].position = .23; c.elements[0].color = (*cols[0], 1); c.elements[1].position = .76; c.elements[1].color = (*cols[-1], 1)
     if len(cols) == 3: c.elements.new(.49).color = (*cols[1], 1)
     link(noise.outputs['Fac'], ramp.inputs[0]); colour = ramp.outputs[0]
-    bump = nodes.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = .3; bump.inputs['Distance'].default_value = relief * GRAIN
+    bump = nodes.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = .5; bump.inputs['Distance'].default_value = relief * GRAIN
     fine = nodes.new('ShaderNodeTexNoise'); fine.inputs['Scale'].default_value = scale * 5.2 / GRAIN; fine.inputs['Detail'].default_value = 2
     link(mp.outputs[0], fine.inputs[0]); link(fine.outputs[0], bump.inputs['Height']); link(bump.outputs[0], bs.inputs['Normal'])
     if imagefile:
@@ -71,9 +71,9 @@ def shade(name, cols, rough, scale, relief=.3, coat=0, sss=0, imagefile=None, us
         if usage == 'color':
             mix = nodes.new('ShaderNodeMixRGB'); mix.blend_type = 'MULTIPLY'; mix.inputs[0].default_value = .45; link(colour, mix.inputs[1]); link(tex.outputs[0], mix.inputs[2]); colour = mix.outputs[0]
         else:
-            tex.image.colorspace_settings.name = 'Non-Color'; extra = nodes.new('ShaderNodeBump'); extra.inputs['Distance'].default_value = relief * 1.1 * GRAIN; extra.inputs['Strength'].default_value = .45
+            tex.image.colorspace_settings.name = 'Non-Color'; extra = nodes.new('ShaderNodeBump'); extra.inputs['Distance'].default_value = relief * 1.1 * GRAIN; extra.inputs['Strength'].default_value = .8
             link(tex.outputs[0], extra.inputs['Height']); link(bump.outputs[0], extra.inputs['Normal']); link(extra.outputs[0], bs.inputs['Normal'])
-            dark = nodes.new('ShaderNodeMixRGB'); dark.blend_type = 'MULTIPLY'; dark.inputs[0].default_value = .5; link(colour, dark.inputs[1]); link(tex.outputs[0], dark.inputs[2]); colour = dark.outputs[0]
+            dark = nodes.new('ShaderNodeMixRGB'); dark.blend_type = 'MULTIPLY'; dark.inputs[0].default_value = .85; link(colour, dark.inputs[1]); link(tex.outputs[0], dark.inputs[2]); colour = dark.outputs[0]
     if warm:
         group = nodes.new('ShaderNodeGroup'); group.node_tree = heat; link(colour, group.inputs[0]); colour = group.outputs[0]
     link(colour, bs.inputs['Base Color'])
@@ -83,17 +83,17 @@ def shade(name, cols, rough, scale, relief=.3, coat=0, sss=0, imagefile=None, us
 
 
 TISSUE = dict(
-    bone=dict(cols=[(.56, .44, .28), (.74, .64, .46), (.86, .80, .64)], rough=.5, scale=.5, relief=.5, coat=.1, sss=.08, imagefile='coral_gravel_disp_1k.jpg'),
+    bone=dict(cols=[(.36, .26, .15), (.66, .55, .38), (.88, .82, .66)], rough=.32, scale=.9, relief=1.1, coat=.5, sss=.06, imagefile='coral_gravel_disp_1k.jpg'),
     tooth=dict(cols=[(.80, .76, .62), (.90, .87, .76), (.96, .94, .86)], rough=.2, scale=.4, relief=.1, coat=.5, sss=.2),
     cartilage=dict(cols=[(.62, .70, .74), (.76, .82, .85), (.88, .92, .93)], rough=.25, scale=.3, relief=.15, coat=.5, sss=.25),
     artery=dict(cols=[(.50, .04, .04), (.68, .09, .07), (.80, .16, .12)], rough=.3, scale=.4, relief=.2, coat=.4, sss=.2),
     vein=dict(cols=[(.13, .17, .38), (.20, .26, .52), (.30, .36, .60)], rough=.3, scale=.4, relief=.2, coat=.4, sss=.2),
     nerve=dict(cols=[(.74, .64, .30), (.86, .78, .44), (.93, .88, .60)], rough=.35, scale=.4, relief=.2, coat=.3, sss=.2),
-    muscle=dict(cols=[(.34, .08, .07), (.55, .17, .14), (.72, .32, .26)], rough=.42, scale=.16, relief=.5, coat=.15, sss=.2, imagefile='leather_red_02_disp_1k.jpg', stretch=(1, 1, .25)),
+    muscle=dict(cols=[(.34, .08, .07), (.55, .17, .14), (.72, .32, .26)], rough=.3, scale=.16, relief=.9, coat=.5, sss=.2, imagefile='leather_red_02_disp_1k.jpg', stretch=(1, 1, .25)),
     organ=dict(cols=[(.42, .13, .12), (.58, .24, .21), (.72, .36, .32)], rough=.25, scale=.22, relief=.35, coat=.5, sss=.3, imagefile='clinical_attached.png', usage='color'),
     valve=dict(cols=[(.72, .56, .50), (.84, .70, .64), (.92, .82, .78)], rough=.3, scale=.3, relief=.2, coat=.4, sss=.3),
-    fat=dict(cols=[(.62, .38, .10), (.78, .55, .20), (.88, .70, .34)], rough=.35, scale=.75, relief=.7, coat=.35, sss=.3, imagefile='coral_gravel_disp_1k.jpg'),
-    skin=dict(cols=[(.50, .28, .18), (.64, .40, .28), (.76, .52, .38)], rough=.5, scale=.9, relief=.15, coat=.05, sss=.35),
+    fat=dict(cols=[(.50, .28, .06), (.76, .52, .18), (.92, .76, .38)], rough=.2, scale=1.1, relief=1.2, coat=.75, sss=.25, imagefile='coral_gravel_disp_1k.jpg'),
+    skin=dict(cols=[(.42, .22, .14), (.62, .38, .26), (.78, .54, .40)], rough=.42, scale=1.6, relief=.4, coat=.25, sss=.3, imagefile='leather_red_02_disp_1k.jpg'),
 )
 tissues = {name: shade(name.capitalize(), **spec) for name, spec in TISSUE.items()}
 around = {name: shade('Around ' + name, **dict(spec, cols=[tuple(.78 * c for c in col) for col in spec['cols']])) for name, spec in TISSUE.items()}   # the surroundings sit a little under the subject
@@ -115,6 +115,7 @@ made = {}
 
 def added(a):
     """Material of an action's own body."""
+    if a.get('lining'): return tissues['organ']
     if a['family'] in ('insert', 'deploy', 'staple'): spec, key = METAL, 'Instrument steel'
     else:
         hit = next(((pattern, s) for pattern, s in ADDED if re.search(pattern, a['words'], re.I)), None)
@@ -204,7 +205,7 @@ for spec in ST.debris():
             else: p = at + side * travel * (u - .3 * u * u) - UP * travel * .35 * u * u
             key(o, 'location', frame, tuple(p)); key(o, 'scale', frame, (r * (1 - .45 * u),) * 3)
 # Drape behind, world and lights of the dental scenes, scaled to this subject and turned to this view.
-drape = shade('Backdrop', [(.03, .12, .16), (.06, .20, .25), (.10, .30, .36)], .7, .9, .8, warm=False, imagefile='leather_red_02_rough_1k.jpg')
+drape = shade('Backdrop', [(.02, .08, .11), (.06, .20, .25), (.14, .38, .44)], .55, .28, 3.5, coat=.15, warm=False, imagefile='leather_red_02_rough_1k.jpg')
 far = 1.6 * LM['extent'] + 60
 bpy.ops.mesh.primitive_plane_add(size=1); wall = bpy.context.object; wall.name = 'Drape'; wall.data.materials.append(drape)
 wall.matrix_world = Matrix.Translation(CENTRE - TOWARD * far) @ Matrix((RIGHT, UP, TOWARD)).transposed().to_4x4() @ Matrix.Scale(60 * K * 27, 4)

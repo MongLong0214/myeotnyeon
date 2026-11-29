@@ -334,6 +334,13 @@ def action_job(st, fr, parts, a):
     """What one action needs to be meshed on any frame: its grid, its base field, where it acts and which way."""
     import primitives
     job = dict(a=a)
+    if a.get('lining'):
+        reach = st.radius(a) * 1.8 + 6; h = float(np.clip(reach / 60, .25, .8)); at = np.array(a['at'])
+        axes = [np.arange(x - reach, x + reach, h, dtype='f') for x in at]
+        base = np.full(tuple(map(len, axes)), -1e3, 'f')
+        for hero in parts: paste(base, axes, hero['v'], hero['f'])
+        job.update(axes=axes, base=base)
+        return job
     if a['family'] in RESHAPE:
         d = np.load(CACHE / f"herofield{a['target']}.npz")
         job.update(axes=[d['x'], d['y'], d['z']], base=d['f'])
@@ -363,7 +370,7 @@ def dynamic(plan, first, last):
     jobs = []
     for a in st.actions:
         job = action_job(st, fr, parts, a)
-        if a['family'] in RESHAPE:
+        if a['family'] in RESHAPE and not a.get('lining'):
             if a['target'] in chain: job['base'] = chain[a['target']]
             done = primitives.field(a['family'], job['base'], job['axes'], 1., a['at'], axis=a['axis'], into=a['into'], **a['params'])
             chain[a['target']] = done
@@ -372,7 +379,11 @@ def dynamic(plan, first, last):
         a = job['a']; k = a['index']
         where = a['path'] if a['family'] == 'flow' else a['at']
         make = lambda u: primitives.field(a['family'], job['base'], job['axes'], u, where, axis=a['axis'], into=a['into'], seed=7 + k, **a['params'])
-        cutface = plane_field(fr, job['axes']) if fr['cut'] and a['family'] in RESHAPE else None
+        if a.get('lining'):
+            x, y, z = np.ix_(*job['axes']); r = np.sqrt((x - where[0]) ** 2 + (y - where[1]) ** 2 + (z - where[2]) ** 2)
+            p = dict(primitives.DEFAULTS['swell'], **a['params']); bell = np.exp(-(r / p.get('radius_mm', p.get('length_mm', 9))) ** 2); outside = -job['base']
+            make = lambda u: np.minimum(p['amount_mm'] * u * bell - outside, outside + .35).astype('f')      # a layer on the hard surface, thickest at the landmark
+        cutface = plane_field(fr, job['axes']) if fr['cut'] and a['family'] in RESHAPE and not a.get('lining') else None
         if first == 0 and not (CACHE / f'act{k}_final.npz').exists():
             f = make(1.); save(f'act{k}_final', f if cutface is None else np.minimum(f, cutface), job['axes'], .5)
         for scene in range(first, last):
