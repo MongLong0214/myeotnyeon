@@ -758,8 +758,19 @@ def fmt_hit(r, width=120):
     return f"{(r['created_at'] or '')[:10]} @{r['username']} [{tags}] {gist}\n  {r['url']}"
 
 
+def db_ro():
+    """Read-only connection for search paths (MCP, CLI search): no schema init, no writes."""
+    con = sqlite3.connect(f"file:{DB}?mode=ro", uri=True)
+    con.row_factory = sqlite3.Row
+    return con
+
+
 def search_text(query, n=8):
-    _, scored = rank(db(), query)
+    con = db_ro()
+    try:
+        _, scored = rank(con, query)
+    finally:
+        con.close()
     return "\n".join(fmt_hit(r) for _, _, r in scored[:n]) if scored else "no matching bookmarks"
 
 
