@@ -67,18 +67,43 @@ def run(root, edition, stills_only=False, delivery=True):
     swap = {(k, v[0]): authored['captions'][k] for k, v in CASE['captions'].items() if authored['captions'][k] != v[0]}
     spans, drawn = certify.caption_spans, set()
 
+    plan = CASE.get('caption_plan', {})
+    by_text = {v[0]: authored['captions'][k] for k, v in CASE['captions'].items()}
+
     def captioned(segments):
         # certify.build keeps the certified caption in its shot identity; only the drawn text changes.
+        # The swap goes by caption text, so a step's caption shown under another shot's frames changes with it.
         for i, (shot, start, end, caption, stage) in enumerate(segments):
             if (shot, caption) in swap:
                 drawn.add(shot)
-            segments[i] = (shot, start, end, swap.get((shot, caption), caption), stage)
+            segments[i] = (shot, start, end, by_text.get(caption, caption), stage)
+        # caption_plan: neighbouring captions too short to hold 1.5 s on their own are drawn as one.
+        shown = {shot: caption for shot, _, _, caption, _ in segments}
+        joined = {}
+        for pair in plan.get('pairs', []):
+            if all(k in shown for k in pair['shots']):
+                text = pair['captions']['+'.join(shown[k] for k in pair['shots'])]
+                joined.update({k: text for k in pair['shots']})
+        for i, (shot, start, end, caption, stage) in enumerate(segments):
+            segments[i] = (shot, start, end, joined.get(shot, plan.get('merge', {}).get(caption, caption)), stage)
         return spans(segments)
+
+    def relabelled(folder, tag, render_plan, *rest):
+        # caption_plan.labels: a label text is shown once; null drops a shot's label, a string renames it.
+        labels = plan.get('labels', {})
+        out = []
+        for step in render_plan:
+            shot, rows = step[0], step[-1]
+            if shot in labels:
+                rows = [dict(r, leader=(dict(r['leader'], label=labels[shot]) if labels[shot] and r['leader'] else None)) for r in rows]
+            out.append((*step[:-1], rows))
+        return assemble(folder, tag, out, *rest)
 
     def no_reviewer(*_):
         raise ReviewerNotRun
 
-    certify.caption_spans, certify.audit_once = captioned, no_reviewer
+    assemble = certify.assemble
+    certify.caption_spans, certify.audit_once, certify.assemble = captioned, no_reviewer, relabelled
     certify.FIELD_OF_VIEW = CASE.get('field_of_view', 1)
     certify.GROUP_CAMERAS = CASE.get('group_cameras', {})
     certify.STRETCH = CASE.get('stretch', {})
