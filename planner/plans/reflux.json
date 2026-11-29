@@ -1,0 +1,231 @@
+{
+ "topic": "역류성식도염",
+ "title": "위산이 역류할 때 식도에서 생기는 일 #역류성식도염 #식도",
+ "subject": {
+  "kind": "tube_into_body",
+  "tube": "FJ2563",
+  "body": "FJ2564"
+ },
+ "claims": [
+  {
+   "id": "C1",
+   "statement_ko": "위 내용물이 식도로 거꾸로 흘러 불편한 증상과 합병증을 일으키는 것이 위식도역류질환이다.",
+   "pmid": "40562014",
+   "quote": "Gastroesophageal reflux disease (GERD) is a prevalent gastrointestinal disorder caused by the retrograde flow of gastric contents into the esophagus, leading to bothersome symptoms and complications.",
+   "source": {
+    "title": "Pathophysiology of Gastroesophageal Reflux Disease.",
+    "journal": "Digestion",
+    "year": "2026"
+   }
+  },
+  {
+   "id": "C2",
+   "statement_ko": "하부식도조임근의 일시적 이완과 낮아진 조임근 압력이 역류의 주된 기전이다.",
+   "pmid": "28521699",
+   "quote": "Transient lower esophageal sphincter relaxation episodes and a decreased lower esophageal sphincter pressure are the main mechanisms involved.",
+   "source": {
+    "title": "Food and Gastroesophageal Reflux Disease.",
+    "journal": "Curr Med Chem",
+    "year": "2019"
+   }
+  },
+  {
+   "id": "C3",
+   "statement_ko": "역류한 위 내용물은 식도를 손상시키고 증상을 일으키는 해로운 물질이다.",
+   "pmid": "29037470",
+   "quote": "The gastric refluxate is a noxious material that injures the esophagus and elicits symptoms.",
+   "source": {
+    "title": "Pathophysiology of Gastroesophageal Reflux Disease.",
+    "journal": "Gastroenterology",
+    "year": "2018"
+   }
+  },
+  {
+   "id": "C4",
+   "statement_ko": "산과 담즙에 오래 노출되고 펩신이 작용하면 점막 손상이 심해진다.",
+   "pmid": "40562014",
+   "quote": "Mucosal damage is exacerbated by prolonged exposure to acid and bile, pepsin activity, and impaired esophageal volume and chemical clearance.",
+   "source": {
+    "title": "Pathophysiology of Gastroesophageal Reflux Disease.",
+    "journal": "Digestion",
+    "year": "2026"
+   }
+  },
+  {
+   "id": "C5",
+   "statement_ko": "역류성 식도염의 중증도(LA 분류 A-D)는 점막 결손이라 부르는 식도 병변의 범위로 나눈다.",
+   "pmid": "10780570",
+   "quote": "The \"L.A.\" (Los Angeles) classification describes four grades of esophagitis severity (A to D), based on the extent of esophageal lesions known as \"mucosal breaks,\"",
+   "source": {
+    "title": "Endoscopic evaluation of gastro-esophageal reflux disease.",
+    "journal": "Yale J Biol Med",
+    "year": "1999"
+   }
+  },
+  {
+   "id": "C6",
+   "statement_ko": "미란성 식도염이 있는 환자는 치유와 그 유지, 증상 조절을 위해 양성자펌프억제제(PPI)를 복용해야 한다는 권고가 있다.",
+   "pmid": "28257716",
+   "quote": "Patients with GERD and acid-related complications (ie, erosive esophagitis or peptic stricture) should take a PPI for short-term healing, maintenance of healing, and long-term symptom control.",
+   "source": {
+    "title": "The Risks and Benefits of Long-term Use of Proton Pump Inhibitors: Expert Review and Best Practice Advice From the American Gastroenterological Association.",
+    "journal": "Gastroenterology",
+    "year": "2017"
+   }
+  }
+ ],
+ "steps": [
+  {
+   "id": "hook",
+   "frames": 120,
+   "caption": [
+    "위 속 내용물이",
+    "식도로 솟구친다"
+   ],
+   "keyword": "솟구친다",
+   "stage": null,
+   "claim": "C1",
+   "pmid": "40562014",
+   "target": "FJ2563",
+   "view": "macro:junction",
+   "new_view": false,
+   "actions": [
+    {
+     "do": "surge",
+     "height_mm": 60,
+     "times": 2
+    }
+   ]
+  },
+  {
+   "id": "sphincter",
+   "frames": 150,
+   "caption": [
+    "조임근이 풀리면",
+    "문이 열린다"
+   ],
+   "keyword": "조임근",
+   "stage": null,
+   "claim": "C2",
+   "pmid": "28521699",
+   "target": "FJ2563",
+   "view": "macro:junction",
+   "new_view": false,
+   "actions": [
+    {
+     "do": "sphincter",
+     "state": "open"
+    }
+   ],
+   "label": {
+    "text": "하부식도조임근",
+    "at": "junction"
+   }
+  },
+  {
+   "id": "reflux",
+   "frames": 150,
+   "caption": [
+    "역류한 내용물이",
+    "식도를 상하게"
+   ],
+   "keyword": "역류",
+   "stage": null,
+   "claim": "C3",
+   "pmid": "29037470",
+   "target": "FJ2563",
+   "view": "mid:tube+40",
+   "new_view": true,
+   "actions": [
+    {
+     "do": "surge",
+     "height_mm": 90,
+     "times": 1
+    },
+    {
+     "do": "inflame",
+     "to_mm": 40
+    }
+   ],
+   "label": {
+    "text": "식도 점막",
+    "at": "tube+40"
+   }
+  },
+  {
+   "id": "exposure",
+   "frames": 150,
+   "caption": [
+    "산에 오래 닿으면",
+    "손상이 커진다"
+   ],
+   "keyword": "손상",
+   "stage": null,
+   "claim": "C4",
+   "pmid": "40562014",
+   "target": "FJ2563",
+   "view": "mid:tube+40",
+   "new_view": false,
+   "actions": [
+    {
+     "do": "inflame",
+     "to_mm": 80
+    }
+   ]
+  },
+  {
+   "id": "erosion",
+   "frames": 150,
+   "caption": [
+    "점막이 헐어",
+    "결손이 생긴다"
+   ],
+   "keyword": "결손",
+   "stage": null,
+   "claim": "C5",
+   "pmid": "10780570",
+   "target": "FJ2563",
+   "view": "macro:tube+20",
+   "new_view": true,
+   "actions": [
+    {
+     "do": "erode",
+     "to": 0.8
+    }
+   ],
+   "label": {
+    "text": "점막 결손",
+    "at": "tube+20"
+   }
+  },
+  {
+   "id": "acid_down",
+   "frames": 180,
+   "caption": [
+    "위산 억제제는",
+    "치유를 돕는다"
+   ],
+   "keyword": "위산 억제제",
+   "stage": null,
+   "claim": "C6",
+   "pmid": "28257716",
+   "target": "FJ2564",
+   "view": "wide:whole",
+   "new_view": true,
+   "actions": [
+    {
+     "do": "suppress_acid"
+    },
+    {
+     "do": "heal",
+     "inflame_to_mm": 20,
+     "erode_to": 0.1
+    }
+   ],
+   "label": {
+    "text": "위",
+    "at": "body"
+   }
+  }
+ ]
+}

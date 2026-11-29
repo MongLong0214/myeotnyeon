@@ -1,0 +1,353 @@
+"""Write and check a Body Inside shot plan.
+
+    python planner/plan.py '역류성식도염'                 # Sonnet writes planner/plans/<slug>.json, or the run refuses with a reason
+    python planner/plan.py --check planner/plans/reflux.json
+
+A plan names only words in the composer's vocabulary.json and only claims quoted from PubMed abstracts.
+The runner searches PubMed itself and hands Sonnet the abstracts; Sonnet never supplies a citation from memory.
+Every check is in `problems`; a plan that still fails after REPAIRS corrections is refused, never patched here.
+Exit 0 valid plan, 1 usage or environment, 2 refused.
+"""
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parent
+sys.path.insert(0, str(REPO / '.astra-work/kit-deps'))
+SHARED = Path(os.environ.get('ANAT_SHARED_WORK', '/Users/isaac/projects/verdict-kr/work'))
+MESH_INDEX = SHARED / 'research/anatomy3d/bodyparts3d_4.0/isa_element_parts.txt'
+MESH_DIR = SHARED / 'research/anatomy3d/bodyparts3d_4.0/obj/isa_BP3D_4.0_obj_99'
+CATALOG = REPO / 'anat_kit/library/catalog.json'
+EUTILS = 'https://eutils.ncbi.nlm.nih.gov/entrez/eutils/'
+REPAIRS = 2
+ABSTRACTS = 8
+BANNED = ('시간 압축', '한 사례', '과정', '무조건', '반드시', '완치', '100%')  # the first two are the renderer's; the rest promise or use the refused title word
+HEAL = {'inflame_to_mm': (None, '0', '100'), 'erode_to': (None, '0', '1')}  # composer, 2026-11-29: heal's ranges, not yet in the vocabulary text
+TITLE = re.compile(r'^[^#]*(할 때|하면|으면|되면|나면|오면|[가-힣]면)[^#]*생기는 일( #[0-9A-Za-z가-힣]+){1,3}$')
+
+
+class Refused(Exception):
+    pass
+
+
+def vocabulary():
+    """The composer's own file once it is in this checkout, else the copy taken when the words were agreed."""
+    for path in (REPO / 'anat_kit/composer/vocabulary.json', HERE / 'vocabulary.json'):
+        if path.exists():
+            return json.loads(path.read_text())
+    raise Refused('no vocabulary.json')
+
+
+def squeeze(text):
+    return ''.join(str(text).split())
+
+
+def loose(text):
+    return ' '.join(re.sub(r'[^a-z0-9]+', ' ', str(text).lower()).split())
+
+
+# ---- PubMed
+
+def _get(call, **params):
+    url = EUTILS + call + '?' + urllib.parse.urlencode(dict(params, db='pubmed', tool='plan_py'))
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(url, timeout=30) as reply:
+                return reply.read()
+        except Exception as error:  # NCBI answers 429 above three requests a second
+            last = error
+            time.sleep(1.5 * (attempt + 1))
+    raise Refused(f'PubMed did not answer ({last}); a plan is not written without checking its citations')
+
+
+def search(query, count):
+    reply = json.loads(_get('esearch.fcgi', term=f'({query}) AND hasabstract AND english[la]', retmax=count, sort='relevance', retmode='json'))
+    return reply['esearchresult'].get('idlist', [])
+
+
+def records(pmids):
+    """{pmid: {title, journal, year, abstract, retracted}} for the ids PubMed knows."""
+    pmids = sorted(set(pmids))
+    if not pmids:
+        return {}
+    root = ET.fromstring(_get('efetch.fcgi', id=','.join(pmids), retmode='xml'))
+    found = {}
+    for article in root.iter('PubmedArticle'):
+        text = lambda path: ''.join(article.find(path).itertext()).strip() if article.find(path) is not None else ''
+        year = text('.//JournalIssue/PubDate/Year') or text('.//JournalIssue/PubDate/MedlineDate')[:4] or text('.//ArticleDate/Year')
+        kinds = [''.join(k.itertext()) for k in article.iter('PublicationType')]
+        found[text('.//PMID')] = dict(
+            title=text('.//ArticleTitle'), journal=text('.//Journal/ISOAbbreviation') or text('.//Journal/Title'), year=year,
+            abstract=' '.join(''.join(part.itertext()).strip() for part in article.iter('AbstractText')),
+            retracted=any('Retract' in k for k in kinds))
+    return found
+
+
+# ---- checks
+
+def meshes():
+    if not MESH_INDEX.exists():
+        raise Refused(f'mesh index not found at {MESH_INDEX} (set ANAT_SHARED_WORK)')
+    index = {}
+    for line in MESH_INDEX.read_text().splitlines()[1:]:
+        cells = line.split('\t')
+        if len(cells) == 3:
+            index.setdefault(cells[2], cells[1])
+    return index
+
+
+def _param_problem(name, value, rule):
+    if isinstance(rule, list):
+        return None if value in rule else f'{name}={value!r} is not one of {rule}'
+    span = re.match(r'\s*(\d+)-(\d+)\b', str(rule)) or HEAL.get(name)
+    if not isinstance(value, (int, float)) or isinstance(value, bool):
+        return f'{name}={value!r} must be a number'
+    if span and not int(span[1]) <= value <= int(span[2]):
+        return f'{name}={value} is outside {span[1]}-{span[2]}'
+    return None
+
+
+def problems(plan, online=True):
+    """Every reason the plan may not go to the composer; an empty list means it may."""
+    import jsonschema
+    schema = json.loads((HERE / 'plan.schema.json').read_text())
+    found = [f"schema: {'/'.join(map(str, e.path))}: {e.message}"[:300] for e in jsonschema.Draft202012Validator(schema).iter_errors(plan)]
+    if found:
+        return found
+    vocab, steps, claims = vocabulary(), plan['steps'], {c['id']: c for c in plan['claims']}
+    film = vocab['film']
+
+    title = plan['title']
+    if '과정' in title:
+        found.append("title: 'X 과정' titles are refused")
+    if not TITLE.match(title):
+        found.append("title: must read '…할 때/하면 …에서 생기는 일' followed by one to three #hashtags")
+
+    subject = plan['subject']
+    kind = vocab['subjects'].get(subject['kind'])
+    landmarks = set()
+    if not kind:
+        found.append(f"subject: kind {subject['kind']!r} is not in the vocabulary {sorted(vocab['subjects'])}")
+    else:
+        landmarks = set(kind['landmarks'])
+        pairs = [(vocab['meshes'].get(p['tube']), vocab['meshes'].get(p['body'])) for p in kind['supported']]
+        if (subject['tube'], subject['body']) not in pairs:
+            found.append(f"subject: the composer makes {subject['kind']} only for {pairs}, not ({subject['tube']}, {subject['body']})")
+    index = meshes()
+    assets = set(json.loads(CATALOG.read_text())['assets']) if CATALOG.exists() else set()
+    for part in (subject['tube'], subject['body']):
+        if part.startswith('FJ'):
+            if part not in index:
+                found.append(f'subject: {part} is not in the BodyParts3D 4.0 index')
+            elif not (MESH_DIR / f'{part}.obj').exists():
+                found.append(f'subject: {part}.obj is not in {MESH_DIR}')
+        elif part not in assets:
+            found.append(f'subject: {part} is not an asset id in anat_kit/library/catalog.json')
+
+    def landmark_problem(mark):
+        if mark in landmarks and mark != 'tube+MM':
+            return None
+        up = re.fullmatch(r'tube\+(\d+)', mark)
+        if up and 'tube+MM' in landmarks:
+            return None if 5 <= int(up[1]) <= 110 else f'{mark} is outside tube+5 to tube+110'
+        return f'{mark!r} is not a landmark ({sorted(landmarks)})'
+
+    if sum(s['frames'] for s in steps) != film['frames']:
+        found.append(f"timing: steps sum to {sum(s['frames'] for s in steps)} frames, the film is {film['frames']}")
+    if len({s['id'] for s in steps}) != len(steps):
+        found.append('steps: ids repeat')
+    labels = [squeeze(s['label']['text']) for s in steps if 'label' in s]
+    if len(set(labels)) != len(labels):
+        found.append('labels: a label text appears once in a film')
+    if sum(s['new_view'] for s in steps) > film['max_new_views']:
+        found.append(f"views: more than {film['max_new_views']} new_view dissolves")
+    used = set()
+    for number, step in enumerate(steps):
+        where = f"step {step['id']}"
+        scale, mark = step['view'].split(':')
+        if scale not in vocab['views']['scales']:
+            found.append(f"{where}: scale {scale!r} is not one of {sorted(vocab['views']['scales'])}")
+        if landmark_problem(mark):
+            found.append(f'{where}: view {landmark_problem(mark)}')
+        if 'label' in step and landmark_problem(step['label']['at']):
+            found.append(f"{where}: label at {landmark_problem(step['label']['at'])}")
+        changed = number > 0 and step['view'] != steps[number - 1]['view']
+        if changed != step['new_view']:
+            found.append(f"{where}: new_view must be {str(changed).lower()} (true exactly when the view differs from the step before; false on the first step)")
+        for action in step['actions']:
+            rule = vocab['actions'].get(action['do'])
+            if not rule:
+                found.append(f"{where}: action {action['do']!r} is not in the vocabulary {sorted(vocab['actions'])}")
+                continue
+            given = {k: v for k, v in action.items() if k != 'do'}
+            if set(given) != set(rule['params']):
+                found.append(f"{where}: {action['do']} takes exactly {sorted(rule['params'])}, got {sorted(given)}")
+                continue
+            found += [f"{where}: {action['do']} {p}" for p in (_param_problem(k, v, rule['params'][k]) for k, v in given.items()) if p]
+        for text in step['caption'] + ([step['label']['text']] if 'label' in step else []):
+            if not re.search('[가-힣]', text):
+                found.append(f'{where}: {text!r} is not Korean')
+            found += [f'{where}: {text!r} contains the refused phrase {b!r}' for b in BANNED if squeeze(b) in squeeze(text)]
+        if squeeze(step['keyword']) not in squeeze(''.join(step['caption'])):
+            found.append(f"{where}: keyword {step['keyword']!r} is not in the caption")
+        if step['target'] not in (subject['tube'], subject['body']):
+            found.append(f"{where}: target {step['target']} is not the subject's tube or body")
+        claim = claims.get(step['claim'])
+        if not claim:
+            found.append(f"{where}: claim {step['claim']} is not in the claims table")
+        else:
+            used.add(claim['id'])
+            if claim['pmid'] != step['pmid']:
+                found.append(f"{where}: pmid {step['pmid']} is not claim {claim['id']}'s pmid {claim['pmid']}")
+    found += [f"step {s['id']}: a labelled step needs at least 71 frames" for s in steps if 'label' in s and s['frames'] < 71]
+    if steps[-1]['frames'] < 75:
+        found.append('last step: needs at least 75 frames; the title returns over its final 12')
+    first = steps[0]
+    if not first['view'].startswith('macro:') or not any(a['do'] == 'surge' for a in first['actions']):
+        found.append(f"first step: {vocab.get('first_step', 'must be in motion at frame 0')}")
+    if len(claims) != len(plan['claims']):
+        found.append('claims: ids repeat')
+    found += [f'claims: {c} is depicted by no step' for c in sorted(set(claims) - used)]
+
+    if online:
+        known = records([c['pmid'] for c in plan['claims']])
+        for claim in plan['claims']:
+            where, record = f"claim {claim['id']}", known.get(claim['pmid'])
+            if not record:
+                found.append(f"{where}: PubMed has no record {claim['pmid']}")
+            elif record['retracted']:
+                found.append(f"{where}: PMID {claim['pmid']} is retracted")
+            else:
+                if loose(claim['quote']) not in loose(record['abstract']):
+                    found.append(f"{where}: the quote is not in the abstract of PMID {claim['pmid']}; copy one sentence from it exactly")
+                if loose(claim['source']['title']) != loose(record['title']):
+                    found.append(f"{where}: source title is not PubMed's title for {claim['pmid']} ({record['title'][:80]!r})")
+    return found
+
+
+# ---- Sonnet
+
+def sonnet(prompt, schema):
+    run = subprocess.run(['claude', '-p', '--model', 'sonnet', '--output-format', 'json', '--tools', '', '--strict-mcp-config',
+                          '--disable-slash-commands', '--no-session-persistence', '--json-schema', json.dumps(schema)],
+                         input=prompt, capture_output=True, text=True, timeout=900, cwd=HERE)
+    if run.returncode:
+        raise Refused('claude -p failed: ' + (run.stderr or run.stdout)[-600:])
+    envelope = json.loads(run.stdout)
+    if envelope.get('is_error') or 'structured_output' not in envelope:
+        raise Refused('Sonnet gave no structured answer: ' + str(envelope.get('result'))[:600])
+    return envelope['structured_output']
+
+
+SCOUT = {'type': 'object', 'required': ['status', 'reason', 'slug', 'queries', 'subject'], 'additionalProperties': False, 'properties': {
+    'status': {'enum': ['ok', 'refuse']}, 'reason': {'type': 'string'}, 'slug': {'type': 'string', 'pattern': '^[a-z][a-z0-9_]{2,30}$'},
+    'queries': {'type': 'array', 'items': {'type': 'string'}, 'maxItems': 3},
+    'subject': {'type': 'object', 'required': ['kind', 'tube', 'body'], 'additionalProperties': False,
+                'properties': {'kind': {'type': 'string'}, 'tube': {'type': 'string'}, 'body': {'type': 'string'}}}}}
+
+RULES = """Rules, each one checked by a program after you answer:
+- Use only the views, landmarks, actions and parameters in the vocabulary. Never describe geometry, coordinates or motion outside it.
+- steps: 5 to 9, frames sum to exactly 900 (30 fps), each step at least 75 frames. Slow pacing: most steps 100-200 frames.
+- First step: a macro view with a surge, new_view false. It is the first second of the film: the most provocative true thing, already moving.
+- new_view is true exactly when the step's view string differs from the previous step's; at most 4 in the film.
+- caption: one or two Korean lines, each at most 14 characters, plain spoken Korean, nothing promised or guaranteed. keyword is a word inside the caption.
+- label: optional {text, at}; a Korean anatomical name of at most 10 characters; each label text once in the film.
+- target: the subject's tube or body FJ id the step is about.
+- Every step depicts exactly one claim; pmid repeats that claim's pmid. Every claim is used.
+- A claim's quote is one sentence copied character for character from the abstract of its pmid given below. statement_ko says no more than the quote does. A caption says no more than its claim.
+- Leave each claim's source as {"title": "", "journal": "", "year": "0000"}; the program fills it from PubMed.
+- title: '…할 때/하면 …에서 생기는 일' followed by one to three #hashtags, e.g. '충치를 때울 때 치아 속에서 생기는 일 #충치 #치과'. Never the word '과정'.
+- If the abstracts do not support a truthful 30 s film of this topic with this vocabulary, answer status refuse with the reason. Do not improvise."""
+
+
+def write(topic, out=None, log=print):
+    vocab = vocabulary()
+    scout = sonnet(
+        'You plan a 30 s 3-D anatomy Short. Decide whether the topic can be shown truthfully using ONLY the composer vocabulary below '
+        '(its subject kinds, supported mesh pairs and actions). If the central event of the topic needs an organ, instrument or action '
+        'the vocabulary lacks, answer status "refuse" and name exactly what is missing in reason. Otherwise answer status "ok" with: '
+        'slug (short ascii file name), subject (kind, and the FJ ids of tube and body from "meshes"), and up to three English PubMed '
+        'queries (plain keywords, no field tags) that would find review abstracts supporting what the actions can show.\n\n'
+        f'Topic: {topic}\n\nVocabulary:\n{json.dumps(vocab, ensure_ascii=False)}', SCOUT)
+    if scout['status'] == 'refuse':
+        raise Refused('the composer vocabulary cannot show this topic: ' + scout['reason'])
+    pmids = []
+    for query in scout['queries']:
+        for kind in (' AND review[pt]', ''):
+            pmids += [p for p in search(query + kind, 5) if p not in pmids]
+            time.sleep(0.4)
+    library = {p: r for p, r in records(pmids[:ABSTRACTS * 2]).items() if r['abstract'] and not r['retracted']}
+    library = dict(list(library.items())[:ABSTRACTS])
+    if len(library) < 2:
+        raise Refused(f'PubMed returned {len(library)} usable abstracts for {scout["queries"]}; a plan needs cited sources')
+    log(f'subject {scout["subject"]}; {len(library)} abstracts: {", ".join(library)}')
+
+    schema = json.loads((HERE / 'plan.schema.json').read_text())
+    answer = {'type': 'object', 'required': ['status', 'reason', 'plan'], 'properties': {'status': {'enum': ['ok', 'refuse']}, 'reason': {'type': 'string'}, 'plan': {}}}
+    brief = ('Write the shot plan for a 30 s vertical anatomy Short as JSON matching the plan schema. Answer {status, reason, plan}.\n\n'
+             f'Topic: {topic}\nSubject (fixed): {json.dumps(scout["subject"])}\n\n{RULES}\n\nVocabulary:\n{json.dumps(vocab, ensure_ascii=False)}\n\n'
+             f'Plan schema:\n{json.dumps(schema, ensure_ascii=False)}\n\nPubMed abstracts (the only allowed sources):\n'
+             + '\n\n'.join(f'PMID {p} | {r["title"]} | {r["journal"]} {r["year"]}\n{r["abstract"]}' for p, r in library.items()))
+    prompt, found = brief, []
+    for attempt in range(REPAIRS + 1):
+        reply = sonnet(prompt, answer)
+        if reply['status'] == 'refuse':
+            raise Refused('Sonnet refused: ' + reply['reason'])
+        plan = reply['plan']
+        if not isinstance(plan, dict):
+            found = ['plan is not an object']
+        else:
+            plan['topic'] = topic
+            for claim in plan.get('claims', []) if isinstance(plan.get('claims'), list) else []:
+                if isinstance(claim, dict):
+                    if claim.get('pmid') not in library:
+                        claim['source'] = {'title': '', 'journal': '', 'year': '0000'}
+                    else:
+                        record = library[claim['pmid']]
+                        claim['source'] = {'title': record['title'], 'journal': record['journal'], 'year': record['year']}
+            found = problems(plan)
+            found += [f"claim {c['id']}: PMID {c['pmid']} is not one of the abstracts you were given" for c in plan.get('claims', [])
+                      if isinstance(c, dict) and c.get('pmid') not in library]
+        log(f'attempt {attempt + 1}: {len(found)} problems')
+        if not found:
+            out = Path(out) if out else HERE / 'plans' / f'{scout["slug"]}.json'
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(json.dumps(plan, ensure_ascii=False, indent=1) + '\n')
+            return out
+        prompt = brief + '\n\nYour previous plan:\n' + json.dumps(plan, ensure_ascii=False) + '\n\nIt was refused for:\n- ' + '\n- '.join(found[:25]) + '\nCorrect exactly these and answer again.'
+    raise Refused(f'the plan still fails after {REPAIRS} corrections: ' + '; '.join(found[:8]))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    parser.add_argument('topic', nargs='?')
+    parser.add_argument('--check', metavar='PLAN.json', help='validate an existing plan instead of writing one')
+    parser.add_argument('--out', help='where to write the plan (default planner/plans/<slug>.json)')
+    parser.add_argument('--offline', action='store_true', help='with --check: skip the PubMed lookups (the result is then not a full validation)')
+    args = parser.parse_args()
+    try:
+        if args.check:
+            found = problems(json.loads(Path(args.check).read_text()), online=not args.offline)
+            if found:
+                raise Refused('\n- ' + '\n- '.join(found))
+            print('valid' + (' (PubMed not checked)' if args.offline else ''), args.check)
+        elif args.topic:
+            print('valid', write(args.topic, args.out))
+        else:
+            parser.error('give a topic or --check PLAN.json')
+    except Refused as refusal:
+        print('REFUSED:', refusal)
+        sys.exit(2)
+
+
+if __name__ == '__main__':
+    main()
