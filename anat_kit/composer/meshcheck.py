@@ -3,10 +3,15 @@
     COMPOSER_WORK=DIR python meshcheck.py            # exit 1 and one line per jump
 
 Every animated mesh family in cache (the surge column, the contents, the sphincter, each action's body) is read frame by frame
-in film order, pre-roll first. A frame is a jump when its change in volume or in bounding box stands alone: several times the
-change on the frames around it and above a floor. A mesh that arrives or leaves whole counts the same way (absent = volume 0).
-The meshes are remeshed every frame, so vertices are not matched; volume and extent carry the same information. Seconds, no
-plates. Three reflux drafts each lost a 25-minute render to one such frame (f95, f241, f277) before this existed.
+in film order, pre-roll first, as a series of volumes (absent = 0). Two things are a jump:
+  arrival   the mesh is there on one frame and not on the next (or the reverse) with more than ARRIVE of the family's largest
+            volume: it arrived or left whole instead of growing or shrinking away. Bar: reflux f277, f264, f890 (pre-roll -10).
+  lurch     one step of more than LURCH of the largest volume that is also ISOLATION times the median step around it. Bar: f95.
+Calibrated on meshcheck_fixtures.json, the real series of the four refused drafts: each of those frames is found and no other
+frame of their windows is. What it does not see: the bar's f241, where the column's volume changes by 5% in a frame like the
+frames beside it (the change was in its shape); and anything that is not a mesh (materials, droplets, plates gone black).
+Bounding boxes were tried and dropped: the rippled front of a column moves its box 4-9 mm on ordinary frames (64 false alarms).
+The meshes are remeshed every frame, so vertices cannot be matched. Seconds, no plates.
 """
 import json
 import re
@@ -15,8 +20,7 @@ from pathlib import Path
 
 import numpy as np
 
-ISOLATION, WINDOW = 3.5, 4          # times the median change of the frames around it, taken over this many frames each side
-FLOOR_VOLUME, FLOOR_BOX = .12, 4.0  # of the family's largest volume; millimetres of bounding-box travel
+ARRIVE, LURCH, ISOLATION, WINDOW = .04, .12, 3.5, 4
 
 
 def volume_box(path):
@@ -26,18 +30,14 @@ def volume_box(path):
     return abs(float(np.einsum('ij,ij->i', a, np.cross(b, c)).sum()) / 6), np.concatenate([v.min(0), v.max(0)])
 
 
-def jumps(volumes, boxes):
-    """Indices where the series changes in one step and not around it. volumes: floats (0 = absent); boxes: 6 numbers or None."""
+def jumps(volumes, boxes=None):
+    """[(index, kind, step, median step around)] where the series jumps into index. volumes: floats, 0 = absent."""
     volumes = np.asarray(volumes, float); top = float(volumes.max()) or 1.
-    dv = np.abs(np.diff(volumes))
-    db = np.array([0. if a is None and b is None else float(np.ptp(b[:3] - b[3:]) if a is None else np.ptp(a[:3] - a[3:])) if (a is None or b is None) else float(np.abs(np.asarray(b) - np.asarray(a)).max())
-                   for a, b in zip(boxes, boxes[1:])])
-    found = []
-    for series, floor, name in ((dv, FLOOR_VOLUME * top, 'volume'), (db, FLOOR_BOX, 'extent')):
-        for i, step in enumerate(series):
-            around = np.concatenate([series[max(0, i - WINDOW):i], series[i + 1:i + 1 + WINDOW]])
-            if step > floor and step > ISOLATION * max(float(np.median(around)) if len(around) else 0., floor / ISOLATION):
-                found.append((i + 1, name, round(float(step), 1), round(float(np.median(around)), 1)))
+    steps = np.abs(np.diff(volumes)); found = []
+    for i, step in enumerate(steps):
+        around = np.concatenate([steps[max(0, i - WINDOW):i], steps[i + 1:i + 1 + WINDOW]]); middle = float(np.median(around)) if len(around) else 0.
+        if (volumes[i] == 0) != (volumes[i + 1] == 0) and step > ARRIVE * top: found.append((i + 1, 'arrival', round(float(step), 1), round(middle, 1)))
+        elif step > LURCH * top and step > ISOLATION * middle: found.append((i + 1, 'lurch', round(float(step), 1), round(middle, 1)))
     return found
 
 
@@ -51,9 +51,8 @@ def check(cache):
         if len(frames) < 8: continue
         order = [s for s in list(range(900, 930)) + list(range(900))]          # the film's clock: pre-roll, then 0..899
         measured = [volume_box(frames[s]) if s in frames else (0., None) for s in order]
-        for i, kind, step, around in jumps([m[0] for m in measured], [m[1] for m in measured]):
+        for i, kind, step, around in jumps([m[0] for m in measured]):
             t = order[i] - 930 if order[i] >= 900 else order[i]
-            if t == 0 and order[i - 1] >= 900: pass
             out.append(dict(mesh=name, frame=t, what=kind, step=step, around=around))
     return out
 

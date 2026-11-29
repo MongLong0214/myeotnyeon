@@ -25,7 +25,8 @@ import paths
 
 BLENDER = os.environ.get('BLENDER', '/Applications/Blender.app/Contents/MacOS/Blender')
 LIMITS = json.loads((HERE.parent / 'gates/approved_bar.json').read_text())['limits']
-MARGIN = dict(motion=1.06, busy=.8)           # the probe keeps clear of dissolves, where the bar finds extra change, so it reads under the film (busy 0.0089 against 0.0117, 0.0242 against 0.0335 and 0.0372 against 0.0519 on the first three drafts)
+MARGIN = dict(motion=1.06, busy=1.0)           # no discount: on three drafts the probe's busy was 0.72, 1.08 and 1.20 of the film's (reflux, implant, gout), which is sampling noise, not a bias
+REACH = 1.12                                   # the travel loop stops only this far above the floors, so a noisy reading does not stop it early
 TRAVEL = (1.0, 1.7, 2.5, 3.3)                  # camera travel settings tried, in order, until the film moves enough
 
 
@@ -77,7 +78,7 @@ def misses(m):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    ap.add_argument('--samples', type=int, default=8); ap.add_argument('--keep-grade', action='store_true'); ap.add_argument('--spp', default='2')
+    ap.add_argument('--samples', type=int, default=20); ap.add_argument('--keep-grade', action='store_true'); ap.add_argument('--spp', default='2')
     args = ap.parse_args()
     cache = paths.CACHE; out = cache / 'probe'
     if not args.keep_grade:
@@ -130,7 +131,7 @@ def main():
                 program = compose.Program('draft')
                 before = measure(shots())
             trail.append(('travel', travel, before['motion'], before['busy'], before['replaced']))
-            if before['motion'] >= LIMITS['motion']['min'] * MARGIN['motion'] and before['busy'] >= LIMITS['busy']['min'] * MARGIN['busy']: break     # the least travel that is enough: more replaces the picture too often (implant draft, travel 3.3: 48 a minute against 42.5)
+            if before['motion'] >= LIMITS['motion']['min'] * MARGIN['motion'] * REACH and before['busy'] >= LIMITS['busy']['min'] * MARGIN['busy'] * REACH: break     # the least travel that is enough: more replaces the picture too often (implant draft, travel 3.3: 48 a minute against 42.5)
             if before['replaced'] > .1: break
     grade = compose.GRADE; m = before
     if not args.keep_grade:
