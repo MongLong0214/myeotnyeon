@@ -1,0 +1,26 @@
+# Body Inside · Top 20 photorealism assets
+
+Ranked by what each source can improve in the five queued shorts and how quickly it can be tested. IDs point to rights, credits and sizes in the [Round 2 catalogue](ASSETS_ROUND2.md).
+
+| Rank | Asset | Next action |
+| --- | --- | --- |
+| 1 | G30 [OdontoIQ segmented micro-CT tooth](https://odontoliq.com/explore) | Import the 0.4 MB tooth GLB, confirm the enamel, dentin and pulp surfaces can be isolated, and make a cutaway test at the recorded scale. Keep the upstream scan and derivative credits together. |
+| 2 | G08 [HRA segmented male trachea](https://3d.nih.gov/entries/3DPX-021021) and [larynx](https://3d.nih.gov/entries/3DPX-021006) | Import both GLBs into the neck scene and compare their shared origin, scale and ring contours before adding soft tissue. |
+| 3 | G27 [Dundee CT-derived permanent dentition](https://sketchfab.com/3d-models/permanent-dentition-2f69d7b59c3e4a6a8bcae041bd8e591b) | Split the visible teeth into separate scene objects as needed. Set origins for a crowding-to-alignment test. |
+| 4 | G25 [NasalSeg CT and sinus labels](https://zenodo.org/records/13893419) | Choose one case from the archive listing, extract one maxillary sinus and check its relationship to the floor and adjacent bone in the scan. |
+| 5 | G28 [Dundee maxilla and palatine](https://sketchfab.com/3d-models/maxilla-and-palatine-15695c339e1743ae982879462280687b) | Crop a posterior maxillary segment for the sinus-lift shot. Compare its outline with G25 before finalizing the cutaway. |
+| 6 | B01 [Blender Principled BSDF](https://docs.blender.org/manual/en/latest/render/shader_nodes/shader/principled.html) | Build a material swatch scene at anatomy scale with separate surfaces for enamel, dentin, gingiva, sinus lining, bone and a blood film. Render each under the same light before tuning the shot. |
+| 7 | M13 [Measured gum and dentin optics](https://fizika.sgu.ru/en/articles/measurement-of-optical-properties-of-human-gums-and-dentin-in-the-spectral-range-from-350) | Use the measurements to bracket tissue scattering in a render test. Compare edge transmission and reflected color at two thicknesses. |
+| 8 | C01 [Root-canal microscope photos](https://pmc.ncbi.nlm.nih.gov/articles/PMC10896276/#FIG6) | Add Figs. 6–7 to the internal look board and match field falloff, dam texture, tooth gloss and the size of the visible anatomy cues. |
+| 9 | C03 [Clinical sinus-lift photos](https://pmc.ncbi.nlm.nih.gov/articles/PMC12085366/#Fig10) | Build one still with separate looks for wet cortical bone, the translucent membrane and irregular graft grains. Compare against Figs. 6, 8 and 10–11. |
+| 10 | C04 [Clinical crown-lengthening photos](https://pmc.ncbi.nlm.nih.gov/articles/PMC12732787/#healthcare-13-03194-f003) | Use Figs. 3–4 and 7 to match the gingival margin. Render the same angle with the initial, immediate postoperative and healed appearances. |
+| 11 | I12 [Hoshi tracheal cannula](https://sketchfab.com/3d-models/tracheal-cannula-56ee63b3883e4cd894a7d3cbd9aeb55f) | Fit it to G08 and compare its external silhouette with the clinical photo in C08. Test a frost-to-clear roughness wedge for the polymer. |
+| 12 | I14 [Innerscene ceramic braces assembly](https://www.innerscene.com/tools/library/3d-parts/upper-and-lower-arches-with-ceramic-clear-braces-7f711ce3) | Transfer a bracket, ligature and archwire segment onto G27. Rework bracket optics and compare the bonding seam to C19. |
+| 13 | G01 [Root Canal Strain source micro-CT](https://zenodo.org/records/3877625) | Review the paired-scan metadata and select one tooth for full-resolution geometry when the small G30 mesh cannot support the shot. Select one pair on demand. |
+| 14 | I11 [Endodontic Rotary File](https://sketchfab.com/3d-models/endodontic-rotary-file-b4411b65ee73467da720dbbaa118d285) | Check the material and taper against I05. Set the rotation axis and render the file inside the cutaway at delivery scale. |
+| 15 | I01 [Virteasy Handpiece-2019](https://sketchfab.com/3d-models/handpiece-2019-830bf48c2c3e406688b7c3941132ddcb) | Import the handpiece, verify the bur seat and test a moving reflection on the barrel. |
+| 16 | M01 [ambientCG brushed steel](https://ambientcg.com/view?id=Metal009) | Use the 16 MB 2K set on the handpiece or retractor. Align the anisotropy and scratch orientation with the mesh before testing close-ups. |
+| 17 | M10 [Poly Haven Studio Small 03](https://polyhaven.com/a/studio_small_03) | Light a tooth and steel instrument turntable with this HDRI. Use the render to tune roughness before switching to the tighter operative light. |
+| 18 | A01 [Drill and suction field recording](https://freesound.org/people/fankitown/sounds/250323/) | Audition the 574 KB clip, isolate a clean cue and synchronize the sound’s onset and release with the animated tool. |
+| 19 | B03 [FLIP Fluids](https://flipfluids.com/faq/) | Test a short localized liquid pass for a shot with visible flow. Composite it over B01’s surface film and compare against the clinical reference. |
+| 20 | P01 [Open Image Denoise](https://www.openimagedenoise.org/) | Render adjacent frames with albedo and normal guides. Compare against a higher-sample crop to catch disappearing enamel edges and unstable wet highlights. |

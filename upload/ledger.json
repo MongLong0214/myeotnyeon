@@ -808,39 +808,42 @@
    "pkg": "bc004_B",
    "channel": "beastclash",
    "video_id": "h_63eLF2bPY",
-   "state": "scheduled",
+   "state": "replaced",
    "date": "2026-11-17T09:00:00+09:00",
    "publish_at": "2026-11-17T09:00:00+09:00",
    "evidence": [
     "readback private publishAt 2026-11-17T00:00:00Z processed; sha 7e49ff1e; CEO conditional PASS msg_174ae432"
    ],
-   "recorded_at": "2026-11-14T18:48:22+09:00"
+   "recorded_at": "2026-11-14T18:48:22+09:00",
+   "note": "replaced by brlWMPDsJgQ (bc004v2_B, sha256 b9396598d8417682f14e88ec0848cd791f11da10ba6aafceba633d866f29aaa2) on 2026-11-16 ~22:00 KST. readback after switch: private, publishAt null (unscheduled), processed; not deleted. restore: set brlWMPDsJgQ private/unscheduled, then reschedule h_63eLF2bPY for 2026-11-17 09:00 KST in Studio (visibility -> schedule) and queue.py record it."
   },
   {
    "qid": "bc005",
    "pkg": "bc005_B",
    "channel": "beastclash",
    "video_id": "WkPu82Hmzz4",
-   "state": "scheduled",
+   "state": "replaced",
    "date": "2026-11-18T09:00:00+09:00",
    "publish_at": "2026-11-18T09:00:00+09:00",
    "evidence": [
     "readback private publishAt 2026-11-18T00:00:00Z processed; sha 8761a0c16fa0; CEO conditional PASS msg_7e006f96"
    ],
-   "recorded_at": "2026-11-14T22:21:07+09:00"
+   "recorded_at": "2026-11-14T22:21:07+09:00",
+   "note": "replaced by 1sUtBnloBD8 (bc005v2_B, sha256 fea5ed6bfe772cc59e57692a0db57864abea8010c7bba31e54f52c44d7c6953a) on 2026-11-16 ~23:10 KST. readback after switch: private, publishAt null (unscheduled), processed; not deleted. restore: set 1sUtBnloBD8 private/unscheduled, then reschedule WkPu82Hmzz4 for 2026-11-18 09:00 KST in Studio and queue.py record it."
   },
   {
    "qid": "bc006",
    "pkg": "bc006_B",
    "channel": "beastclash",
    "video_id": "bbRk40AnzsI",
-   "state": "scheduled",
+   "state": "replaced",
    "date": "2026-11-19T09:00:00+09:00",
    "publish_at": "2026-11-19T09:00:00+09:00",
    "evidence": [
     "readback private publishAt 2026-11-19T00:00:00Z processed; sha 094b143cda00; CEO conditional PASS msg_be3f1e8e"
    ],
-   "recorded_at": "2026-11-15T00:35:05+09:00"
+   "recorded_at": "2026-11-15T00:35:05+09:00",
+   "note": "replaced by N1nrc5av6YU (bc006v2_B @d219a63, sha256 c37e1a4c784c215146f6b68019954fb8975a849fae8fb219683aaee545c1278a) on 2026-11-17 ~00:40 KST. readback after switch: private, publishAt null (unscheduled), processed; not deleted. restore: set N1nrc5av6YU private/unscheduled, then reschedule bbRk40AnzsI for 2026-11-19 09:00 KST in Studio and queue.py record it."
   },
   {
    "qid": "q049",
@@ -867,7 +870,244 @@
    "evidence": [
     "sha256 02a64bda4b977e9a65457e44a7fe5b0450e480b421ff280c5c8feb5a8656c68e; 원일 override of CEO hold (AskUserQuestion 2026-11-15 18:0x KST); dialog-bound id + resolve_upload --video-id exit 0; API readback"
    ],
-   "recorded_at": "2026-11-15T18:27:10+09:00"
+   "recorded_at": "2026-11-15T18:27:10+09:00",
+   "archive_path": "upload/archive/cqSEQhz3A9M.mp4",
+   "archive_sha256": "02a64bda4b977e9a65457e44a7fe5b0450e480b421ff280c5c8feb5a8656c68e"
+  },
+  {
+   "qid": "upload/pkg/q056",
+   "pkg": "upload/pkg/q056_B",
+   "channel": "myeotnyeon",
+   "video_id": "r4u8BNkdGk4",
+   "state": "scheduled",
+   "date": "2026-11-16T19:00:00+09:00",
+   "publish_at": "2026-11-16T19:00:00+09:00",
+   "evidence": [],
+   "recorded_at": "2026-11-16T13:29:25+09:00"
+  },
+  {
+   "qid": "upload/pkg/bc004v2",
+   "pkg": "upload/pkg/bc004v2_B",
+   "channel": "beastclash",
+   "video_id": "brlWMPDsJgQ",
+   "state": "scheduled",
+   "date": "2026-11-17T09:00:00+09:00",
+   "publish_at": "2026-11-17T09:00:00+09:00",
+   "evidence": [
+    "bc004 replacement (owner approval 2026-11-16T12:46:16Z msg 9b7d27f5; CEO Buzz 37ab0cce, bc004 only). sha256 b9396598d8417682f14e88ec0848cd791f11da10ba6aafceba633d866f29aaa2. readback: private, publishAt 2026-11-17T00:00:00Z, channel UC7oNve8s4AOcQokpnvZUjtA, processed/succeeded, madeForKids false, Studio altered-content YES. replaces h_63eLF2bPY. only video in slot 11-17 09:00 KST."
+   ],
+   "recorded_at": "2026-11-16T21:58:50+09:00",
+   "archive_path": "upload/archive/brlWMPDsJgQ.mp4",
+   "archive_sha256": "b9396598d8417682f14e88ec0848cd791f11da10ba6aafceba633d866f29aaa2"
+  },
+  {
+   "qid": "upload/pkg/bc005v2",
+   "pkg": "upload/pkg/bc005v2_B",
+   "channel": "beastclash",
+   "video_id": "1sUtBnloBD8",
+   "state": "replaced",
+   "date": "2026-11-20T09:00:00+09:00",
+   "publish_at": "2026-11-20T09:00:00+09:00",
+   "evidence": [
+    "bc005 replacement (CEO Buzz 37ab0cce per CTO, owner 9b7d27f5; CTO_PASS present). sha256 fea5ed6bfe772cc59e57692a0db57864abea8010c7bba31e54f52c44d7c6953a. readback: private, publishAt 2026-11-18T00:00:00Z, channel UC7oNve8s4AOcQokpnvZUjtA, processed/succeeded, madeForKids false, Studio altered-content YES. replaces WkPu82Hmzz4. only video in slot 11-18 09:00 KST. no pinned comment (CEO).",
+    "2026-11-17T20:56:17+09:00 reschedule 2026-11-18T09:00:00+09:00 -> 2026-11-20T09:00:00+09:00 (authority: CTO, channel ops; Studio schedule-only change). bc005v2 failed CTO review (animals too small); moved 11-18 -> 11-20 09:00 KST. readback: private, publishAt 2026-11-20T00:00:00Z."
+   ],
+   "recorded_at": "2026-11-16T23:09:27+09:00",
+   "archive_path": "upload/archive/1sUtBnloBD8.mp4",
+   "archive_sha256": "fea5ed6bfe772cc59e57692a0db57864abea8010c7bba31e54f52c44d7c6953a",
+   "note": "replaced by cjeIw4WmPQw (bc005v3_B, sha256 c3cd205fd3d8be7a317b2663715498c55af1c06519a550daeeac95b649a327cd) at 2026-11-22 09:00 KST. 1sUtBnloBD8 untouched: private, publishAt null (API readback 2026-11-21); not deleted."
+  },
+  {
+   "qid": "upload/pkg/bc006v2",
+   "pkg": "upload/pkg/bc006v2_B",
+   "channel": "beastclash",
+   "video_id": "N1nrc5av6YU",
+   "state": "replaced",
+   "date": "2026-11-19T09:00:00+09:00",
+   "publish_at": "2026-11-19T09:00:00+09:00",
+   "evidence": [
+    "bc006 replacement (CEO Buzz 01a7c729, owner 3e9f3764; CTO_PASS present; commit d219a63). sha256 c37e1a4c784c215146f6b68019954fb8975a849fae8fb219683aaee545c1278a. readback: private, publishAt 2026-11-19T00:00:00Z, channel UC7oNve8s4AOcQokpnvZUjtA, processed/succeeded, madeForKids false, Studio altered-content YES. replaces bbRk40AnzsI (readback private, publishAt null). only video in slot 11-19 09:00 KST. no pinned comment."
+   ],
+   "recorded_at": "2026-11-17T00:39:58+09:00",
+   "note": "replaced by 30pqPxHoP-k (bc006v3_B, sha256 df135f2e4623b3540a92e7d17c0196ba071fdd855ccc6fb25477242fa57184e9) on 2026-11-17 ~23:40 KST (authority: CTO, channel ops). readback after switch: private, publishAt null (unscheduled), processed; not deleted. restore: set 30pqPxHoP-k private/unscheduled, then reschedule N1nrc5av6YU for 2026-11-19 09:00 KST in Studio and update its ledger row."
+  },
+  {
+   "qid": "upload/pkg/bc007",
+   "pkg": "upload/pkg/bc007_B",
+   "channel": "beastclash",
+   "video_id": "nRqy5UhfbB4",
+   "state": "scheduled",
+   "date": "2026-11-18T09:00:00+09:00",
+   "publish_at": "2026-11-18T09:00:00+09:00",
+   "evidence": [
+    "new upload (CEO Buzz 38a55260; owner cb6176f4, 3e9f3764; CTO_PASS present). sha256 d83c20285e30878349af8882a1da95a8c982704ecfb2b36a0c2f186d09e632de. slot empty before upload. readback: private, publishAt 2026-11-20T00:00:00Z, channel UC7oNve8s4AOcQokpnvZUjtA, processed/succeeded, madeForKids false, Studio altered-content YES; only video in slot 11-20 09:00 KST. no pinned comment.",
+    "2026-11-17T20:56:17+09:00 reschedule 2026-11-20T09:00:00+09:00 -> 2026-11-18T09:00:00+09:00 (authority: CTO, channel ops; Studio schedule-only change). moved up 11-20 -> 11-18 09:00 KST in place of bc005v2. readback: private, publishAt 2026-11-18T00:00:00Z; only video in slot 11-18 09:00 KST."
+   ],
+   "recorded_at": "2026-11-17T01:17:09+09:00",
+   "archive_path": "upload/archive/nRqy5UhfbB4.mp4",
+   "archive_sha256": "d83c20285e30878349af8882a1da95a8c982704ecfb2b36a0c2f186d09e632de"
+  },
+  {
+   "qid": "upload/pkg/bc008",
+   "pkg": "upload/pkg/bc008_B",
+   "channel": "beastclash",
+   "video_id": "F1FELE3_5ww",
+   "state": "scheduled",
+   "date": "2026-11-20T09:00:00+09:00",
+   "publish_at": "2026-11-20T09:00:00+09:00",
+   "evidence": [
+    "new upload (CEO Buzz 38a55260; owner cb6176f4, 3e9f3764; CTO_PASS present). sha256 d951388686a1e54b41b93c6adb4be5d6da6063cabca37f5400a0e623af61c49b. slot empty before upload. readback: private, publishAt 2026-11-21T00:00:00Z, channel UC7oNve8s4AOcQokpnvZUjtA, processed/succeeded, madeForKids false, Studio altered-content YES; only video in slot 11-21 09:00 KST. no pinned comment.",
+    "2026-11-20T07:00:08+09:00 rescheduled 2026-11-21T09:00:00+09:00 -> 2026-11-20T09:00:00+09:00 by owner instruction \"9시에 올려야돼\" (bc005v2 held; bc008 passed CTO review). readback (API OAuth): private, publishAt 2026-11-20T00:00:00Z, only video in slot. 11-21 09:00 KST now empty, to be filled after the resume."
+   ],
+   "recorded_at": "2026-11-17T01:36:03+09:00",
+   "archive_path": "upload/archive/F1FELE3_5ww.mp4",
+   "archive_sha256": "d951388686a1e54b41b93c6adb4be5d6da6063cabca37f5400a0e623af61c49b"
+  },
+  {
+   "qid": "upload/pkg/bc009",
+   "pkg": "upload/pkg/bc009_B",
+   "channel": "beastclash",
+   "video_id": "jkm930UiQpI",
+   "state": "replaced",
+   "date": "2026-11-22T09:00:00+09:00",
+   "publish_at": "2026-11-22T09:00:00+09:00",
+   "evidence": [
+    "new upload (CEO Buzz 38a55260; CTO_PASS present). sha256 2ad29515d0c2bee754bc7e2dd210bf200e99caa538d7af3417aeb3c0ec3fab5f. slot empty before upload. readback: private, publishAt 2026-11-22T00:00:00Z, channel UC7oNve8s4AOcQokpnvZUjtA, processed/succeeded, madeForKids false, Studio altered-content YES; only video in slot 11-22 09:00 KST. no pinned comment."
+   ],
+   "recorded_at": "2026-11-17T01:48:58+09:00",
+   "note": "replaced by Hd13Y99JkgQ (bc009v2_B, sha256 b285cce06a6acc5527dce67c474b53b11f30f98dc80bedb6c813e1c3a344ccae) on 2026-11-17 ~02:20 KST (CEO Buzz c4e5cbad). readback after switch: private, publishAt null (unscheduled), processed; not deleted. restore: set Hd13Y99JkgQ private/unscheduled, then reschedule jkm930UiQpI for 2026-11-22 09:00 KST in Studio and queue.py record it."
+  },
+  {
+   "qid": "upload/pkg/bc009v2",
+   "pkg": "upload/pkg/bc009v2_B",
+   "channel": "beastclash",
+   "video_id": "Hd13Y99JkgQ",
+   "state": "replaced",
+   "date": "2026-11-22T09:00:00+09:00",
+   "publish_at": "2026-11-22T09:00:00+09:00",
+   "evidence": [
+    "bc009 replacement (CEO Buzz c4e5cbad; CTO_PASS present). sha256 b285cce06a6acc5527dce67c474b53b11f30f98dc80bedb6c813e1c3a344ccae. description = corrected live description of jkm930UiQpI incl. hypothetical/Panthera note (CEO b611ef95), API readback identical (1833 chars). readback: private, publishAt 2026-11-22T00:00:00Z, channel UC7oNve8s4AOcQokpnvZUjtA, processed/succeeded, madeForKids false, Studio altered-content YES. replaces jkm930UiQpI (readback private, publishAt null). only video in slot 11-22 09:00 KST. no pinned comment."
+   ],
+   "recorded_at": "2026-11-17T02:19:57+09:00",
+   "archive_path": "upload/archive/Hd13Y99JkgQ.mp4",
+   "archive_sha256": "b285cce06a6acc5527dce67c474b53b11f30f98dc80bedb6c813e1c3a344ccae",
+   "note": "replaced by R3hAUf6MSjY (bc009v3_B, sha256 9be8efb63a8ab852bf1de8d86ac60eb2a5e4a3a734e20d163c32090025b1c823), which takes 11-21 09:00 KST; 11-22 09:00 left empty for the next rebuild. readback after switch: private, publishAt null, processed; not deleted. restore: reschedule Hd13Y99JkgQ in Studio and update this row."
+  },
+  {
+   "qid": "upload/pkg/bc006v3",
+   "pkg": "upload/pkg/bc006v3_B",
+   "channel": "beastclash",
+   "video_id": "30pqPxHoP-k",
+   "state": "scheduled",
+   "date": "2026-11-19T09:00:00+09:00",
+   "publish_at": "2026-11-19T09:00:00+09:00",
+   "evidence": [
+    "bc006 replacement (authority: CTO, channel ops; CTO_PASS present). sha256 df135f2e4623b3540a92e7d17c0196ba071fdd855ccc6fb25477242fa57184e9. description from bc006v3_B/meta.txt, API readback identical. readback: private, publishAt 2026-11-19T00:00:00Z, channel UC7oNve8s4AOcQokpnvZUjtA, processed/succeeded, madeForKids false, Studio altered-content YES, video + title/description language English (API defaultLanguage/defaultAudioLanguage en). replaces N1nrc5av6YU (readback private, publishAt null). only video in slot 11-19 09:00 KST. no pinned comment. note: upM stopped at its language check after the file was attached; the same dialog/draft was completed with finishUp (no second upload).",
+    "2026-11-18T01:28:11+09:00 archive: original uploaded file lost (no archive_path). Package upload/pkg/bc006v3_B/video.mp4 was overwritten on 2026-11-18 (now sha256 ea96398e..., not the upload) and the REPL session copy was deleted with its idle-closed session; build guard 9d076d7 now prevents overwriting an uploaded package. The uploaded version was CTO-passed by sheet at sha256 df135f2e4623b3540a92e7d17c0196ba071fdd855ccc6fb25477242fa57184e9."
+   ],
+   "recorded_at": "2026-11-17T23:26:59+09:00"
+  },
+  {
+   "qid": "upload/pkg/en006",
+   "pkg": "upload/pkg/en006_B",
+   "channel": "guessthesentence",
+   "video_id": "3XsgWKTivRs",
+   "state": "scheduled",
+   "date": "2026-11-18T09:00:00+09:00",
+   "publish_at": "2026-11-18T09:00:00+09:00",
+   "evidence": [
+    "new upload (authority: CTO, channel ops; EN experiment per registry kill rule; CEO e7215893 fill earliest slots; CTO_PASS present). sha256 b562fe88592067d53389efd7ecd14492d922e3cee093d91fd54cf27fc8c813b0. slot empty before upload. readback: private, publishAt 2026-11-18T00:00:00Z, channel UCSCDifMQsFnajHCOrr5YITg, processed/succeeded, madeForKids false, Studio altered-content YES; langcheck.py en/en ok; only video in slot 11-18 09:00 KST. description from meta.txt [설명]. no pinned comment."
+   ],
+   "recorded_at": "2026-11-17T23:34:46+09:00",
+   "experiment": {
+    "variable": "opening_shot",
+    "value": "reenactment_action",
+    "baseline": "en001-003 opening"
+   },
+   "archive_path": "upload/archive/3XsgWKTivRs.mp4",
+   "archive_sha256": "b562fe88592067d53389efd7ecd14492d922e3cee093d91fd54cf27fc8c813b0"
+  },
+  {
+   "qid": "upload/pkg/bc009v3",
+   "pkg": "upload/pkg/bc009v3_B",
+   "channel": "beastclash",
+   "video_id": "R3hAUf6MSjY",
+   "state": "scheduled",
+   "date": "2026-11-21T09:00:00+09:00",
+   "publish_at": "2026-11-21T09:00:00+09:00",
+   "evidence": [
+    "bc009 replacement (authority: CTO, channel ops; CTO_PASS present). sha256 9be8efb63a8ab852bf1de8d86ac60eb2a5e4a3a734e20d163c32090025b1c823. description = corrected bc009 description incl. hypothetical/Panthera note (CEO b611ef95); v3 meta lacked the note and was synced from bc009v2_B. readback: private, publishAt 2026-11-21T00:00:00Z, channel UC7oNve8s4AOcQokpnvZUjtA, processed/succeeded, madeForKids false, Studio altered-content YES, langcheck en/en. only video in slot 11-21 09:00 KST. replaces Hd13Y99JkgQ."
+   ],
+   "recorded_at": "2026-11-20T11:09:22+09:00",
+   "archive_path": "upload/archive/R3hAUf6MSjY.mp4",
+   "archive_sha256": "9be8efb63a8ab852bf1de8d86ac60eb2a5e4a3a734e20d163c32090025b1c823"
+  },
+  {
+   "qid": "upload/pkg/bc005v3",
+   "pkg": "upload/pkg/bc005v3_B",
+   "channel": "beastclash",
+   "video_id": "cjeIw4WmPQw",
+   "state": "scheduled",
+   "date": "2026-11-22T09:00:00+09:00",
+   "publish_at": "2026-11-22T09:00:00+09:00",
+   "evidence": [
+    "bc005 replacement (authority: CTO, channel ops; owner decision uploads not blocked by token; CTO_PASS present). sha256 c3cd205fd3d8be7a317b2663715498c55af1c06519a550daeeac95b649a327cd. slot empty before upload (Studio list + API). readback API (token renewed): private, publishAt 2026-11-22T00:00:00Z, channel UC7oNve8s4AOcQokpnvZUjtA, processed/succeeded, madeForKids false; langcheck en/en; description == meta.txt. Studio: scheduled, not made for kids, altered content YES; screenshots upload/pkg/bc005v3_B/readback/. only video in slot 11-22 09:00 KST. replaces held 1sUtBnloBD8."
+   ],
+   "recorded_at": "2026-11-21T08:38:43+09:00",
+   "archive_path": "upload/archive/cjeIw4WmPQw.mp4",
+   "archive_sha256": "c3cd205fd3d8be7a317b2663715498c55af1c06519a550daeeac95b649a327cd"
+  },
+  {
+   "qid": "episodes/anat_wisdom",
+   "pkg": "episodes/anat_wisdom",
+   "channel": "anatomy",
+   "video_id": "XmNY6122AhA",
+   "state": "held",
+   "date": "2026-11-21T19:00:00+09:00",
+   "publish_at": "2026-11-21T19:00:00+09:00",
+   "evidence": [
+    "first upload on new channel 몸속 3D 해부도 UCla8gYyh62a2g8UYTxkSV1w (owner-approved). file episodes/anat_wisdom/final_loud.mp4 sha256 5172f1b23c772958c5f9eff84ef90e31bf7542f6945120f06101c921d41acb4e. readback: Studio (no API token for this channel yet): scheduled 2026. 11. 21. 오후 7:00 (GMT+0900 in upload dialog), private until publish, channel header 몸속 3D 해부도/UCla8gYyh62a2g8UYTxkSV1w, not made for kids, altered content YES, video + title/description language Korean; only video on channel. Z-Anatomy CC BY-SA attribution in description. screenshots episodes/anat_wisdom/readback/. no custom thumbnail.",
+    "2026-11-21T10:41:57+09:00 uploaded file = episodes/anat_wisdom/final_loud.mp4, sha256 5172f1b23c772958c5f9eff84ef90e31bf7542f6945120f06101c921d41acb4e (archived upload/archive/XmNY6122AhA.mp4). final_v3 and final_v4 are later caption revisions and were NOT uploaded. Description set to empty by owner instruction (no description or credit line on videos); CC BY-SA credits moved to the channel About section. Channel renamed Body Inside (@bodyinside_kr). Video stays private, no schedule; no re-upload, link access not widened."
+   ],
+   "recorded_at": "2026-11-21T09:30:58+09:00",
+   "archive_path": "upload/archive/XmNY6122AhA.mp4",
+   "archive_sha256": "5172f1b23c772958c5f9eff84ef90e31bf7542f6945120f06101c921d41acb4e",
+   "note": "2026-11-21 09:37 KST held by owner instruction (urgent): do not publish the wisdom-tooth video. Set private, schedule removed (was 2026-11-21 19:00 KST); Studio readback: visibility 비공개, no scheduled date (episodes/anat_wisdom/readback/06_held_private.png, 07_held_content_list.png). Not deleted."
+  },
+  {
+   "qid": "episodes/anat_neck",
+   "pkg": "episodes/anat_neck",
+   "channel": "anatomy",
+   "video_id": "7M9n7uRsue8",
+   "state": "held",
+   "date": "2026-11-22T12:00:00+09:00",
+   "publish_at": "2026-11-22T12:00:00+09:00",
+   "evidence": [
+    "Body Inside first public episode (CTO decision; CEO 3-point check). file episodes/anat_neck/final.mp4 sha256 9f53eb5972e3af620e5d462379365da9e8a70aca71d668bcbe9cd77ca649e513. Studio readback: title ok, description == description.txt (DBCLS CC BY line present), not made for kids, altered content YES, category 교육, Standard YouTube licence, languages Korean."
+   ],
+   "recorded_at": "2026-11-22T01:27:15+09:00",
+   "note": "2026-11-22 01:27 KST HOLD by coordinator (final listen check pending): upload had already scheduled 2026-11-22 12:00 KST; set private and unscheduled. Studio readback: 비공개, no scheduled date (episodes/anat_neck/readback/01_hold_private.png). Reschedule for 12:00 only after confirmation.",
+   "archive_path": "upload/archive/7M9n7uRsue8.mp4",
+   "archive_sha256": "9f53eb5972e3af620e5d462379365da9e8a70aca71d668bcbe9cd77ca649e513"
+  },
+  {
+   "qid": "episodes/anat_wisdom/surgery_v3",
+   "pkg": "episodes/anat_wisdom/surgery_v3",
+   "channel": "anatomy",
+   "video_id": "2tbYSlfD1DA",
+   "state": "scheduled",
+   "date": "2026-11-23T12:00:00+09:00",
+   "publish_at": "2026-11-23T12:00:00+09:00",
+   "evidence": [
+    "STEP 1 private upload only (upload and scheduling are separate). file episodes/anat_wisdom/final_surgery_v3.mp4 sha256 13f66a753f3d2a063874b2531d457f4acdae6540b4a801ecf4b7ad35b72777bd. Studio readback: private, schedule empty, title 매복 사랑니 수술, description == description.txt (Z-Anatomy and BodyParts3D DBCLS lines present), not made for kids, altered content YES, languages Korean, SD+HD processed. No custom thumbnail: Studio requires verification (인증을 완료하세요). Target slot 12:00 KST pending step 2.",
+    "2026-11-23T11:12:30+09:00 STEP 2 (owner+CEO conditions closed: phone check 'ㅇㅇ통과', licence audit done): held -> scheduled 2026-11-23 12:00 KST. Studio readback after reload: 예약됨, 2026. 11. 23. 오후 12:00, timezone 현지 시간(GMT+0900); title 매복 사랑니 수술; description unchanged (== description.txt). Thumbnail: frame picker offers only 3 fixed auto frames (03 drilling, 05 root, 07 suture), no scrubber and no 01 마취 frame, so none chosen; YouTube auto thumbnail remains. Custom upload needs verification.",
+    "2026-11-23T11:29:25+09:00 custom thumbnail set: thumb_candidates/02-local-anaesthesia.jpg (sha256 a423886b1bf7bd5d..., '01 먼저 국소 마취를 한다', needle, no blood; CEO no-blood condition) after owner finished channel verification. Studio readback after reload: thumbnail shows the 마취 frame (details + sidebar), visibility 예약됨, 2026. 11. 23. 오후 12:00 (GMT+0900), title unchanged, no unsaved changes. Screenshots readback/surgery_v3/09-11. 11:45 unschedule fallback not needed.",
+    "2026-11-23T11:31:36+09:00 thumbnail 04 by owner directive ('치아에 홈을 낸다 이 장면 썸네일로 활용해', overrides CEO no-blood ruling): thumb_candidates/04-drill-groove.jpg (sha256 9cc813d3be02641f...) replaces 02. Studio readback after reload: thumbnail shows '04 치아에 홈을 낸다' (details + sidebar), visibility 예약됨, 2026. 11. 23. 오후 12:00, title unchanged, no unsaved changes. Screenshot readback/surgery_v3/12_thumbnail_04.png."
+   ],
+   "recorded_at": "2026-11-23T11:09:55+09:00",
+   "note": "private, no schedule; awaiting step 2 (schedule 2026-11-23 12:00 KST) confirmation.",
+   "archive_path": "upload/archive/2tbYSlfD1DA.mp4",
+   "archive_sha256": "13f66a753f3d2a063874b2531d457f4acdae6540b4a801ecf4b7ad35b72777bd"
   }
  ],
  "protected_slots": [

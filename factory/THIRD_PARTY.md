@@ -343,3 +343,20 @@ unlicensed audio. Files already in Ogg Vorbis were copied byte for byte; WAV/FLA
 (48 kHz, q5) — registry `converted` marks them, which counts as a change for CC-BY credit purposes.
 Credits for a finished video: `python -m factory.lib.sfx_credits cues.json` (only the CC-BY items used);
 `assets/sfx/CREDITS_YOUTUBE.md` lists every CC-BY item. No uploader or description builder calls it yet.
+
+## Beast Clash engine v3 motion — 2026-11-16
+Source of the ideas: `research/animation_absorb_2026-11-16.md` (items 1, 2, 3, 6, 8). Code was written here; nothing copied.
+
+| Item | Licence | Where | Notes |
+|---|---|---|---|
+| `@remotion/noise` 4.0.538 (npm, pinned exact in `production/compositor/package.json`) | MIT | `episodes/beastclash/Film.tsx` `shakeAt` | `noise2D(seed, x, y)` is seeded and frame-pure |
+| Hit-stop / hitlag timing (SmashWiki "Hitlag" community formula, scaled to 30 fps) | technique | `Film.tsx` `hitWarp`, `stopFrames` | 3–8 frames per contact |
+| Trauma camera shake (Squirrel Eiserloh, GDC 2016 "Juicing Your Cameras With Math") | technique | `Film.tsx` `trauma`, `shakeAt` | shake = trauma² × noise |
+| Second-order dynamics with response r (t3ssel8r; gist Andicraft/ab605dda…) | technique (gist, no code copied) | `Film.tsx` `follow2` | fixed-window re-integration |
+| Back easing (Penner easeInBack/easeOutBack, c1 = 1.70158) | technique | `Film.tsx` `inBack`, `outBack` | |
+| Quadruped gait phase/duty tables (sharira `gait.rs` values, reimplemented) | technique | `Rig.tsx` `gaitFoot` | gallop leg order unverified against footage |
+
+Opt-in: only cases with `engine >= 3` (Beast Clash `format: "fight"` specs) use any of it; older cases render as v2.
+The same cases draw the art v3 bodies (`episodes/beastclash/art`, own code); skeleton and gait math has one copy in `art/skel.ts` + `art/core.tsx`.
+Checked: bc001, bc004, bc005, bc006 stills (v2 cases) are pixel-identical before and after (max abs diff 0).
+Not adopted this pass: `@remotion/motion-blur` (render-time cost not measured), Kenney particle/smoke packs (not downloaded).

@@ -1,0 +1,159 @@
+{
+ "topic": "충치",
+ "title": "충치를 때울 때 치아 속에서 생기는 일 #충치 #치과",
+ "duration_s": 30,
+ "duration_source": "episode.json",
+ "slot": null,
+ "pred_views": 2649,
+ "lo": 377,
+ "hi": 18599,
+ "p_breakout": 0.28,
+ "pred_engaged_share": 0.425,
+ "engaged_sd": 0.08,
+ "choices": {
+  "title": {
+   "planned": "충치를 때울 때 치아 속에서 생기는 일 #충치 #치과",
+   "best_variant": "충치 과정 #충치 #치과",
+   "model_gain_x": 1.5,
+   "all": {
+    "충치 과정 #충치 #치과": 1.5,
+    "충치 과정": 1.15,
+    "충치 수술 과정 #충치 #치과": 1.48,
+    "충치, 몸속에서 생기는 일 #충치 #치과": 1.03,
+    "충치 과정 30초 #충치 #치과": 1.32,
+    "충치은 어떻게 할까? #충치 #치과": 1.08
+   },
+   "act": "switch"
+  },
+  "duration": {
+   "planned_s": 30,
+   "model_gain_x_by_length": {
+    "15": 1.43,
+    "20": 1.23,
+    "45": 0.81
+   },
+   "market_levers": {
+    "duration <= 25 s (vs longer)": {
+     "channels": 8,
+     "videos_with": 1113,
+     "lift_x": 1.25,
+     "sign_agreement": 0.5,
+     "verdict": "no reliable effect"
+    },
+    "duration 26-40 s (vs other)": {
+     "channels": 9,
+     "videos_with": 1377,
+     "lift_x": 1.26,
+     "sign_agreement": 0.56,
+     "verdict": "no reliable effect"
+    },
+    "duration > 60 s (vs shorter)": {
+     "channels": 9,
+     "videos_with": 683,
+     "lift_x": 0.21,
+     "sign_agreement": 0.89,
+     "verdict": "avoid"
+    }
+   }
+  },
+  "slot": {
+   "planned": null,
+   "act": "own data cannot rank slots yet; keep noon and evening balanced so they can be compared",
+   "own_count_incl_planned": {
+    "noon": 3,
+    "evening": 2
+   }
+  },
+  "market_levers": {
+   "duration > 60 s (vs shorter)": {
+    "channels": 9,
+    "videos_with": 683,
+    "lift_x": 0.21,
+    "sign_agreement": 0.89,
+    "verdict": "avoid"
+   },
+   "title is a question": {
+    "channels": 8,
+    "videos_with": 342,
+    "lift_x": 1.12,
+    "sign_agreement": 0.75,
+    "verdict": "do"
+   },
+   "no hashtags in title": {
+    "channels": 6,
+    "videos_with": 1085,
+    "lift_x": 0.69,
+    "sign_agreement": 1.0,
+    "verdict": "avoid"
+   },
+   "title names a known procedure": {
+    "channels": 9,
+    "videos_with": 608,
+    "lift_x": 2.55,
+    "sign_agreement": 1.0,
+    "verdict": "do"
+   }
+  },
+  "own_levers": {
+   "noon slot (vs evening)": {
+    "n_with": 1,
+    "n_without": 1,
+    "verdict": "insufficient: need 3 per side, have 1/1"
+   },
+   "duration <= 25 s": {
+    "n_with": 0,
+    "n_without": 2,
+    "verdict": "insufficient: need 3 per side, have 0/2"
+   },
+   "title has a process word": {
+    "n_with": 1,
+    "n_without": 1,
+    "verdict": "insufficient: need 3 per side, have 1/1"
+   },
+   "dental topic": {
+    "n_with": 2,
+    "n_without": 0,
+    "verdict": "insufficient: need 3 per side, have 2/0"
+   },
+   "hashtags in title": {
+    "n_with": 1,
+    "n_without": 1,
+    "verdict": "insufficient: need 3 per side, have 1/1"
+   }
+  },
+  "first_second": {
+   "measured_on": "cavity_master_v1.mp4",
+   "yours": null,
+   "reference_top_quartile_median": {
+    "bright": 0.4722,
+    "sat": 0.1667,
+    "red": 0.1502,
+    "detail": 0.0421,
+    "motion05": 0.064,
+    "motion1": 0.0977,
+    "motion2": 0.1307,
+    "loud1": 0.6717
+   },
+   "reference_bottom_quartile_median": {
+    "bright": 0.4625,
+    "sat": 0.1717,
+    "red": 0.1228,
+    "detail": 0.0399,
+    "motion05": 0.0516,
+    "motion1": 0.0762,
+    "motion2": 0.0987,
+    "loud1": 0.6783
+   },
+   "reliable_levers": {
+    "bright": {
+     "channels": 11,
+     "lift_x_high_vs_low": 1.64,
+     "sign_agreement": 0.73,
+     "verdict": "higher is better"
+    }
+   },
+   "in_prediction": false,
+   "model_term_x": 1.0
+  }
+ }
+}

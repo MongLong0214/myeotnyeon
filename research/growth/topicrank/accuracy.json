@@ -1,0 +1,435 @@
+{
+ "date": "2026-11-29",
+ "backtest_market": {
+  "method": "leave-one-channel-out over reference Shorts; target = log(views / rolling channel median)",
+  "n_videos": 3881,
+  "n_channels": 11,
+  "spearman_all": 0.182,
+  "breakout_base_rate": 0.221,
+  "breakout_rate_top_quintile": 0.303,
+  "breakout_rate_bottom_quintile": 0.174,
+  "named_procedure_videos": {
+   "n": 611,
+   "breakout_rate": 0.362,
+   "breakout_rate_other_videos": 0.194,
+   "spearman_within": 0.157
+  },
+  "topic_signal": {
+   "named_videos": 611,
+   "topics": 62,
+   "between_topic_sd_log": 0.0,
+   "permutation_p": 0.64,
+   "reading": "p > 0.05: topic identity explains no measurable share of views"
+  },
+  "mae_log": 1.249,
+  "sigma_log_named": 1.949,
+  "per_channel": {
+   "UC8HIBsF9U3vKSztA8lbSgUQ": {
+    "n": 71,
+    "spearman": 0.118
+   },
+   "UCI4mU2O8gVUTf5Vi5ioZdJg": {
+    "n": 88,
+    "spearman": 0.409
+   },
+   "UCKrhMusj_HSDx24Svalhs5Q": {
+    "n": 381,
+    "spearman": -0.164
+   },
+   "UCPAtCitq_7Al95AWv5yMAwg": {
+    "n": 485,
+    "spearman": 0.371
+   },
+   "UCSQHo1bdyZ8OK1mk7uU7LbQ": {
+    "n": 1193,
+    "spearman": 0.294
+   },
+   "UCTMfbTN1xD0ArmpbVo918nA": {
+    "n": 68,
+    "spearman": 0.543
+   },
+   "UCbvHC7HP2hJ4zcIVfelTtZg": {
+    "n": 204,
+    "spearman": 0.142
+   },
+   "UCiIuHqGT1XwSZxGtn5t-1qw": {
+    "n": 425,
+    "spearman": -0.017
+   },
+   "UCoXkSUe6C7y5FzZySgzm3Xg": {
+    "n": 398,
+    "spearman": 0.144
+   },
+   "UCpBRZ6j0oAkjyd3FLr4yPtA": {
+    "n": 400,
+    "spearman": -0.181
+   },
+   "UCz7NbsN0VlrXzfE4GsCtFzA": {
+    "n": 168,
+    "spearman": 0.486
+   }
+  }
+ },
+ "forward_own": {
+  "n": 0,
+  "note": "only videos published after a logged prediction count"
+ },
+ "own_videos": [
+  {
+   "id": "pC7AKOn8K5A",
+   "topic": "신경치료",
+   "title": "신경치료를 할 때 치아 속에서 생기는 일 #신경치료 #3D",
+   "published": "2026-11-24T09:00:17Z",
+   "views": 3600,
+   "age_d": 4.7,
+   "dur": 28,
+   "slot_kst": "evening",
+   "engaged_share": 0.4205,
+   "avg_view_pct": 85.64,
+   "analytics_views": 2561,
+   "subs_gained": 2,
+   "subs_lost": 0,
+   "subs_per_1k": 0.781,
+   "first_second": {
+    "bright": 0.1516,
+    "sat": 0.0668,
+    "red": 0.1211,
+    "detail": 0.0348,
+    "motion05": 0.0055,
+    "motion1": 0.0111,
+    "motion2": 0.0213,
+    "loud1": 0.6783
+   },
+   "forward": null
+  },
+  {
+   "id": "2tbYSlfD1DA",
+   "topic": "사랑니",
+   "title": "매복 사랑니 수술",
+   "published": "2026-11-23T03:00:40Z",
+   "views": 1884,
+   "age_d": 5.9,
+   "dur": 45,
+   "slot_kst": "noon",
+   "views_48h": 1386,
+   "retention": {
+    "25": 0.7818,
+    "50": 0.6495,
+    "75": 0.622
+   },
+   "engaged_share": 0.4301,
+   "avg_view_pct": 71.95,
+   "analytics_views": 1881,
+   "subs_gained": 0,
+   "subs_lost": 0,
+   "subs_per_1k": 0.0,
+   "first_second": {
+    "bright": 0.3874,
+    "sat": 0.2935,
+    "red": 0.8524,
+    "detail": 0.0402,
+    "motion05": 0.0385,
+    "motion1": 0.063,
+    "motion2": 0.1854,
+    "loud1": 0.6533
+   },
+   "forward": null
+  },
+  {
+   "id": "xRWSdThIg_0",
+   "topic": "기관절개술",
+   "title": "기관절개술 과정 #기관절개술 #수술",
+   "published": "2026-11-28T03:00:12Z",
+   "views": 899,
+   "age_d": 0.9,
+   "dur": 31,
+   "slot_kst": "noon"
+  }
+ ],
+ "model": {
+  "weights_standardised": {
+   "tok": 0.094,
+   "named": 0.241,
+   "lift": -0.01,
+   "kr": 0.021,
+   "kr_missing": 0.019,
+   "dental": 0.013,
+   "ldur": -0.321,
+   "tlen": -0.078,
+   "nhash": 0.186,
+   "num": -0.046,
+   "question": 0.01,
+   "proc": 0.162,
+   "emoji": 0.05
+  },
+  "own_intercept_views": 840,
+  "own_slope": 1.003,
+  "sigma_log": 1.949,
+  "own_median_views": 2742,
+  "own_measured": 2,
+  "market_videos": 3881,
+  "named_videos": 611,
+  "topics": 64,
+  "cn_topics": 24,
+  "cn_items": 169
+ },
+ "levers_market": {
+  "duration <= 25 s (vs longer)": {
+   "channels": 8,
+   "videos_with": 1113,
+   "lift_x": 1.25,
+   "sign_agreement": 0.5,
+   "verdict": "no reliable effect"
+  },
+  "duration 26-40 s (vs other)": {
+   "channels": 9,
+   "videos_with": 1377,
+   "lift_x": 1.26,
+   "sign_agreement": 0.56,
+   "verdict": "no reliable effect"
+  },
+  "duration > 60 s (vs shorter)": {
+   "channels": 9,
+   "videos_with": 683,
+   "lift_x": 0.21,
+   "sign_agreement": 0.89,
+   "verdict": "avoid"
+  },
+  "title has a number": {
+   "channels": 10,
+   "videos_with": 903,
+   "lift_x": 1.09,
+   "sign_agreement": 0.3,
+   "verdict": "no reliable effect"
+  },
+  "title is a question": {
+   "channels": 8,
+   "videos_with": 342,
+   "lift_x": 1.12,
+   "sign_agreement": 0.75,
+   "verdict": "do"
+  },
+  "title has a process word (과정/수술/removal/how..works)": {
+   "channels": 9,
+   "videos_with": 1312,
+   "lift_x": 1.34,
+   "sign_agreement": 0.67,
+   "verdict": "no reliable effect"
+  },
+  "title has emoji": {
+   "channels": 3,
+   "videos_with": 511,
+   "lift_x": 1.47,
+   "sign_agreement": 1.0,
+   "verdict": "no reliable effect"
+  },
+  "no hashtags in title": {
+   "channels": 6,
+   "videos_with": 1085,
+   "lift_x": 0.69,
+   "sign_agreement": 1.0,
+   "verdict": "avoid"
+  },
+  "3+ hashtags in title": {
+   "channels": 4,
+   "videos_with": 425,
+   "lift_x": 1.91,
+   "sign_agreement": 1.0,
+   "verdict": "no reliable effect"
+  },
+  "bare title <= 25 chars": {
+   "channels": 8,
+   "videos_with": 1385,
+   "lift_x": 0.73,
+   "sign_agreement": 0.62,
+   "verdict": "no reliable effect"
+  },
+  "title names a known procedure": {
+   "channels": 9,
+   "videos_with": 608,
+   "lift_x": 2.55,
+   "sign_agreement": 1.0,
+   "verdict": "do"
+  }
+ },
+ "levers_own": {
+  "noon slot (vs evening)": {
+   "n_with": 1,
+   "n_without": 1,
+   "verdict": "insufficient: need 3 per side, have 1/1"
+  },
+  "duration <= 25 s": {
+   "n_with": 0,
+   "n_without": 2,
+   "verdict": "insufficient: need 3 per side, have 0/2"
+  },
+  "title has a process word": {
+   "n_with": 1,
+   "n_without": 1,
+   "verdict": "insufficient: need 3 per side, have 1/1"
+  },
+  "dental topic": {
+   "n_with": 2,
+   "n_without": 0,
+   "verdict": "insufficient: need 3 per side, have 2/0"
+  },
+  "hashtags in title": {
+   "n_with": 1,
+   "n_without": 1,
+   "verdict": "insufficient: need 3 per side, have 1/1"
+  }
+ },
+ "first_second": {
+  "n_videos": 330,
+  "n_channels": 11,
+  "features": {
+   "bright": "mean brightness of frame 0 (0-1)",
+   "sat": "mean colour saturation of frame 0",
+   "red": "share of red/flesh pixels in frame 0",
+   "detail": "edge density of frame 0",
+   "motion05": "pixel change 0.0->0.5 s",
+   "motion1": "pixel change 0.0->1.0 s",
+   "motion2": "pixel change 0.0->2.0 s",
+   "loud1": "mean audio level of the first second (0 = silent, 1 = 0 dB)"
+  },
+  "applied_to_predictions": false,
+  "spearman_loco": -0.065,
+  "weights_standardised": {
+   "bright": 0.131,
+   "sat": -0.079,
+   "red": 0.086,
+   "detail": -0.074,
+   "motion05": 0.21,
+   "motion1": -0.066,
+   "motion2": 0.087,
+   "loud1": -0.091
+  },
+  "levers": {
+   "bright": {
+    "channels": 11,
+    "lift_x_high_vs_low": 1.64,
+    "sign_agreement": 0.73,
+    "verdict": "higher is better"
+   },
+   "sat": {
+    "channels": 11,
+    "lift_x_high_vs_low": 1.09,
+    "sign_agreement": 0.64,
+    "verdict": "no reliable effect"
+   },
+   "red": {
+    "channels": 11,
+    "lift_x_high_vs_low": 1.31,
+    "sign_agreement": 0.55,
+    "verdict": "no reliable effect"
+   },
+   "detail": {
+    "channels": 11,
+    "lift_x_high_vs_low": 1.06,
+    "sign_agreement": 0.64,
+    "verdict": "no reliable effect"
+   },
+   "motion05": {
+    "channels": 11,
+    "lift_x_high_vs_low": 1.58,
+    "sign_agreement": 0.64,
+    "verdict": "no reliable effect"
+   },
+   "motion1": {
+    "channels": 11,
+    "lift_x_high_vs_low": 1.32,
+    "sign_agreement": 0.55,
+    "verdict": "no reliable effect"
+   },
+   "motion2": {
+    "channels": 11,
+    "lift_x_high_vs_low": 1.22,
+    "sign_agreement": 0.64,
+    "verdict": "no reliable effect"
+   },
+   "loud1": {
+    "channels": 11,
+    "lift_x_high_vs_low": 0.88,
+    "sign_agreement": 0.45,
+    "verdict": "no reliable effect"
+   }
+  },
+  "median_top_quartile": {
+   "bright": 0.4722,
+   "sat": 0.1667,
+   "red": 0.1502,
+   "detail": 0.0421,
+   "motion05": 0.064,
+   "motion1": 0.0977,
+   "motion2": 0.1307,
+   "loud1": 0.6717
+  },
+  "median_bottom_quartile": {
+   "bright": 0.4625,
+   "sat": 0.1717,
+   "red": 0.1228,
+   "detail": 0.0399,
+   "motion05": 0.0516,
+   "motion1": 0.0762,
+   "motion2": 0.0987,
+   "loud1": 0.6783
+  },
+  "rule": "the first-second term is added to predictions only with 200+ measured videos and leave-one-channel-out Spearman above 0.05"
+ },
+ "cn": {
+  "built": "2026-11-29",
+  "items": 1043,
+  "animation_items": 169,
+  "by_platform": {
+   "douyin": 1039,
+   "bilibili": 4
+  },
+  "pages_ok": 145,
+  "pages_failed": 0,
+  "access": {
+   "douyin": "keyword pages /shipin and /zhuanti only; search, single-video and share pages need a script challenge (not solved)",
+   "xiaohongshu": "not fetched: robots.txt disallows every path for unnamed agents",
+   "bilibili": "video pages (with related list); search and API hosts are disallowed by robots.txt"
+  },
+  "limits": "seed pages come from a web search, so a topic with no seed page reads as \"no CN data\", not as \"no CN demand\"; likes are lifetime counts on the day seen; hook = caption wording class, the first second of video was not measured",
+  "length_s": {
+   "douyin_animation_10k+_likes": {
+    "n": 16,
+    "median": 66.0,
+    "share_<=30s": 0.12,
+    "share_31-60s": 0.38,
+    "share_>60s": 0.5
+   },
+   "douyin_animation_all": {
+    "n": 165,
+    "median": 42.0
+   }
+  },
+  "hooks_douyin_animation": {
+   "question": {
+    "n": 32,
+    "median_likes": 643.0
+   },
+   "plain-statement": {
+    "n": 61,
+    "median_likes": 594
+   },
+   "process-promise": {
+    "n": 48,
+    "median_likes": 390.5
+   },
+   "you-stake": {
+    "n": 10,
+    "median_likes": 292.5
+   },
+   "format-label": {
+    "n": 48,
+    "median_likes": 291.0
+   },
+   "shock": {
+    "n": 8,
+    "median_likes": 181.5
+   }
+  }
+ }
+}

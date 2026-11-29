@@ -53,6 +53,14 @@ var finishUp = async (channelId, T, dateStr, timeStr, lang) => {
   const pre = await st.evaluate(() => { const d = document.querySelector("ytcp-uploads-dialog"); return { title: d.querySelector("#title-textarea #textbox").innerText, descLen: d.querySelector("#description-textarea #textbox").innerText.length, mfk: d.querySelector("[name=VIDEO_MADE_FOR_KIDS_NOT_MFK]").getAttribute("aria-checked"), ai: d.querySelector("[name=VIDEO_HAS_ALTERED_CONTENT_YES]").getAttribute("aria-checked"), limit: /업로드 한도|upload limit|アップロード.*上限/i.test(d.innerText), ch: document.querySelector("#entity-name")?.innerText?.trim() }; });
   if (pre.limit || pre.mfk !== "true" || pre.ai !== "true" || pre.title !== T || pre.ch !== CHANNELS[channelId]) return { stop: "pre-check failed", pre, lang };
   for (let i = 0; i < 3; i++) { await st.locator("ytcp-uploads-dialog #next-button").click(); await sleep(2500); }
+  // dateStr "PRIVATE": upload only, no schedule (upload and scheduling are separate steps); verify Private and a "저장" done button.
+  if (dateStr === "PRIVATE") {
+    await st.locator("ytcp-uploads-dialog tp-yt-paper-radio-button[name=PRIVATE]").first().click(); await sleep(1500);
+    const pv = await st.evaluate(() => { const d = document.querySelector("ytcp-uploads-dialog"); return { priv: d.querySelector("tp-yt-paper-radio-button[name=PRIVATE]")?.getAttribute("aria-checked"), schedOpen: !!d.querySelector("ytcp-visibility-scheduler #datepicker-trigger")?.offsetParent, done: d.querySelector("#done-button")?.innerText?.trim() }; });
+    if (pv.priv !== "true" || pv.schedOpen || !/^(저장|Save|保存)$/.test(pv.done || "")) return { stop: "private check failed", pv };
+    await st.locator("ytcp-uploads-dialog #done-button").click(); await sleep(9000);
+    return { pre, sch: { private: true, ...pv }, lang };
+  }
   await st.locator("ytcp-uploads-dialog #second-container-expand-button").first().click(); await sleep(2000);
   await st.locator("ytcp-visibility-scheduler #datepicker-trigger").click(); await sleep(1500);
   const di = st.locator("ytcp-date-picker input").first(); await di.fill(dateStr); await di.press("Enter"); await sleep(1500);
@@ -64,7 +72,7 @@ var finishUp = async (channelId, T, dateStr, timeStr, lang) => {
   return { pre, sch, lang };
 };
 var upM = async (channelId, file, cover, T, D, dateStr, timeStr) => {
-  if (!channelId || !file || !cover || !T || !dateStr || !timeStr) return { stop: "missing argument" };
+  if (!channelId || !file || !cover || !T || !dateStr || (!timeStr && dateStr !== "PRIVATE")) return { stop: "missing argument" };
   const started_at = new Date().toISOString();
   await st.goto("https://studio.youtube.com/channel/" + channelId + "/videos/short?d=ud");
   await sleep(8000);
