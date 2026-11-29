@@ -180,9 +180,9 @@ def extract(reasons, record):
         '(a joint is both bones; a duct is the organ it leaves and the one it enters), each as a singular English anatomical name in Foundational Model of '
         'Anatomy style, e.g. "first metatarsal bone", "proximal phalanx of big toe", "urinary bladder", "trachea". family "none", draws "".\n'
         '- kind "action": a motion or change over time. name = ascii verb_object. family = the ONE primitive family that draws it, or "none" if no family does. '
-        'draws = one English sentence of what is seen. terms []. A tool moving, being placed or removing tissue is NOT drawn by any family: family "none".\n'
+        'draws = one English sentence of what is seen. terms []. A tool going in is "insert"; a device opening is "deploy"; tissue destroyed along a track is "ablate"; a piece taken out is "excise"; closing is "suture" or "staple".\n'
         '- kind "instrument": a tool (endoscope, scaler, implant, prosthetic valve). terms = its common English names. family "none".\n'
-        '- kind "texture" or "sound" only if the refusal text asks for one.\n'
+        '- kind "texture" or "sound" only if the refusal text asks for one. A sound: terms = plain words for it (heartbeat, drill, suction, click, wet, beep).\n'
         '- label_ko: the Korean name, at most 10 characters, no word "과정".\n'
         '- If something on the shelf already is the part, reuse its exact name instead of a new one.\n\n'
         f'Primitive families: {json.dumps(families)}\n\nOn the shelf: {json.dumps(shelf, ensure_ascii=False)}\n\nRefusals:\n'
@@ -230,7 +230,7 @@ def backlog(names, weights, scouts, needs, record):
             item['status'] = 'render-side miss: not a part; listed for the composer and the bar'
         elif W.has(item['need'], record):
             item['status'] = 'on shelf'
-        elif item['key'] in record['refused']:
+        elif item['key'] in record['refused'] and record['refused'][item['key']].get('capability') == W.capability():
             item['status'] = 'refused: ' + record['refused'][item['key']]['reason'][:200]
         else:
             item['status'] = 'open'
@@ -252,7 +252,7 @@ def run(top=30, fill=8, offline=False, log=print):
 
     record = W.manifest()
     stale = {t: '; '.join(filter(None, [scouts[t]['refused']] + needs_md().get(t, []))) for t in names if t in scouts}
-    stale = {t: r for t, r in stale.items() if r and needs.get(t, {}).get('reason') != sha(r)}
+    stale = {t: r for t, r in stale.items() if r and needs.get(t, {}).get('reason') != sha([r, W.capability()])}
     if stale and not offline:
         log(f'naming the missing parts of {len(stale)} topics')
         import plan
@@ -262,7 +262,7 @@ def run(top=30, fill=8, offline=False, log=print):
             except (plan.Refused, OSError, ValueError, KeyError) as error:      # the model call failed: these topics are named on the next run
                 log(f'naming did not run: {str(error)[:120]}'); continue
             for topic, group in named.items():
-                needs[topic] = dict(reason=sha(stale[topic]), needs=group)
+                needs[topic] = dict(reason=sha([stale[topic], W.capability()]), needs=group)
         dump(NEEDS, needs)
 
     filled, touched = 0, set()

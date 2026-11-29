@@ -1,14 +1,14 @@
 {
  "충치": {
-  "reason": "ce2f6f717f70",
+  "reason": "5a06ba6995dc",
   "needs": [
    {
     "kind": "subject",
     "name": "tooth_crown_site",
-    "label_ko": "치아 법랑질",
+    "label_ko": "치아 크라운",
     "terms": [
+     "molar tooth",
      "enamel of tooth",
-     "dentin",
      "gingiva"
     ],
     "family": "none",
@@ -17,21 +17,21 @@
    },
    {
     "kind": "action",
-    "name": "erode_enamel",
+    "name": "demineralise_enamel",
     "label_ko": "법랑질 탈회",
     "terms": [],
-    "family": "erode",
-    "draws": "The enamel surface of the tooth is eaten away into a rough pit that deepens into a cavity.",
+    "family": "none",
+    "draws": "The enamel surface turns chalky and dull as its mineral dissolves, before any cavity forms.",
     "topic": "충치"
    }
   ]
  },
  "역류성식도염": {
-  "reason": "5f4204d865d5",
+  "reason": "0b3455cfc432",
   "needs": [
    {
     "kind": "subject",
-    "name": "gastroesophageal_junction",
+    "name": "gej_crus_site",
     "label_ko": "식도위접합부",
     "terms": [
      "esophagus",
@@ -41,20 +41,11 @@
     "family": "none",
     "draws": "",
     "topic": "역류성식도염"
-   },
-   {
-    "kind": "action",
-    "name": "clear_refluxate",
-    "label_ko": "역류물 청소",
-    "terms": [],
-    "family": "flow",
-    "draws": "A swallow wave pushes the refluxed acid back down the oesophagus into the stomach.",
-    "topic": "역류성식도염"
    }
   ]
  },
  "통풍": {
-  "reason": "d9979b39190b",
+  "reason": "9027df562425",
   "needs": [
    {
     "kind": "subject",
@@ -67,38 +58,34 @@
     "family": "none",
     "draws": "",
     "topic": "통풍"
-   },
-   {
-    "kind": "action",
-    "name": "deposit_urate_crystals",
-    "label_ko": "요산 결정 침착",
-    "terms": [],
-    "family": "deposit",
-    "draws": "Urate crystals appear one after another on the surface around the big toe joint and grow.",
-    "topic": "통풍"
-   },
-   {
-    "kind": "action",
-    "name": "inflame_joint",
-    "label_ko": "관절 염증",
-    "terms": [],
-    "family": "swell",
-    "draws": "The joint lining at the big toe joint swells outward and stays swollen.",
-    "topic": "통풍"
    }
   ]
  },
  "임플란트": {
-  "reason": "505e27e472f5",
+  "reason": "4672790553b0",
   "needs": [
    {
     "kind": "subject",
-    "name": "jaw_implant_site",
-    "label_ko": "턱뼈 치아부위",
+    "name": "molar_tooth_site",
+    "label_ko": "어금니 부위",
     "terms": [
-     "mandible",
+     "molar tooth",
      "gingiva",
-     "tooth"
+     "mandible"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "임플란트"
+   },
+   {
+    "kind": "instrument",
+    "name": "dental_implant",
+    "label_ko": "임플란트",
+    "terms": [
+     "dental implant",
+     "implant fixture",
+     "titanium implant",
+     "implant screw"
     ],
     "family": "none",
     "draws": "",
@@ -110,7 +97,7 @@
     "label_ko": "뼈 드릴링",
     "terms": [],
     "family": "bore",
-    "draws": "A round hole sinks straight into the jaw bone at the implant site.",
+    "draws": "A round socket sinks straight down into the jaw bone at the tooth site.",
     "topic": "임플란트"
    },
    {
@@ -118,27 +105,14 @@
     "name": "place_implant",
     "label_ko": "임플란트 식립",
     "terms": [],
-    "family": "none",
-    "draws": "A dental implant is seated into the drilled hole in the jaw bone.",
-    "topic": "임플란트"
-   },
-   {
-    "kind": "instrument",
-    "name": "dental_implant",
-    "label_ko": "치과 임플란트",
-    "terms": [
-     "dental implant",
-     "tooth implant",
-     "implant fixture"
-    ],
-    "family": "none",
-    "draws": "",
+    "family": "insert",
+    "draws": "A dental implant screw advances straight into the drilled socket in the jaw bone.",
     "topic": "임플란트"
    }
   ]
  },
  "심장판막 수술": {
-  "reason": "009debdb0455",
+  "reason": "8c236047f1ff",
   "needs": [
    {
     "kind": "subject",
@@ -147,7 +121,22 @@
     "terms": [
      "heart",
      "aortic valve",
-     "ascending aorta"
+     "ascending aorta",
+     "left ventricle"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "심장판막 수술"
+   },
+   {
+    "kind": "instrument",
+    "name": "prosthetic_valve",
+    "label_ko": "인공판막",
+    "terms": [
+     "prosthetic heart valve",
+     "artificial valve",
+     "mechanical valve",
+     "bioprosthetic valve"
     ],
     "family": "none",
     "draws": "",
@@ -158,36 +147,37 @@
     "name": "replace_valve",
     "label_ko": "판막 교체",
     "terms": [],
-    "family": "none",
-    "draws": "The diseased valve is removed and a prosthetic valve is seated in its place.",
-    "topic": "심장판막 수술"
-   },
-   {
-    "kind": "instrument",
-    "name": "prosthetic_valve",
-    "label_ko": "인공 판막",
-    "terms": [
-     "prosthetic heart valve",
-     "artificial heart valve",
-     "valve prosthesis",
-     "mechanical heart valve"
-    ],
-    "family": "none",
-    "draws": "",
+    "family": "deploy",
+    "draws": "A crimped prosthetic valve frame opens outward to its full radius in the aortic root.",
     "topic": "심장판막 수술"
    }
   ]
  },
  "스케일링": {
-  "reason": "796961027eff",
+  "reason": "5e8e4a2e48a2",
   "needs": [
    {
     "kind": "subject",
-    "name": "tooth_surface_site",
-    "label_ko": "치아 표면",
+    "name": "molar_tooth_site",
+    "label_ko": "어금니 부위",
     "terms": [
-     "tooth",
-     "gingiva"
+     "molar tooth",
+     "gingiva",
+     "mandible"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "스케일링"
+   },
+   {
+    "kind": "instrument",
+    "name": "dental_scaler",
+    "label_ko": "치석 제거기",
+    "terms": [
+     "dental scaler",
+     "ultrasonic scaler",
+     "scaler",
+     "dental curette"
     ],
     "family": "none",
     "draws": "",
@@ -198,36 +188,22 @@
     "name": "remove_calculus",
     "label_ko": "치석 제거",
     "terms": [],
-    "family": "none",
-    "draws": "A scaler scrapes the calculus off the tooth surface, leaving the surface clean.",
-    "topic": "스케일링"
-   },
-   {
-    "kind": "instrument",
-    "name": "dental_scaler",
-    "label_ko": "치석 제거기",
-    "terms": [
-     "dental scaler",
-     "ultrasonic scaler",
-     "scaler"
-    ],
-    "family": "none",
-    "draws": "",
+    "family": "ablate",
+    "draws": "Calculus is scraped off the tooth surface along a track by a scaler, leaving a clean groove that lengthens.",
     "topic": "스케일링"
    }
   ]
  },
  "thumb arthritis surgery": {
-  "reason": "e8b54d4fa68b",
+  "reason": "0f53e964b714",
   "needs": [
    {
     "kind": "subject",
-    "name": "thumb_cmc_tendon_site",
+    "name": "thumb_cmc_joint",
     "label_ko": "엄지 CMC관절",
     "terms": [
      "left trapezium",
-     "left first metacarpal bone",
-     "tendon of left flexor carpi radialis"
+     "left first metacarpal bone"
     ],
     "family": "none",
     "draws": "",
@@ -235,11 +211,20 @@
    },
    {
     "kind": "action",
+    "name": "wear_cartilage",
+    "label_ko": "연골 마모",
+    "terms": [],
+    "family": "erode",
+    "draws": "The cartilage at the thumb base joint surface wears into a rough pit that deepens.",
+    "topic": "thumb arthritis surgery"
+   },
+   {
+    "kind": "action",
     "name": "remove_trapezium",
     "label_ko": "대능형골 제거",
     "terms": [],
-    "family": "none",
-    "draws": "The trapezium bone is lifted out, leaving a gap at the base of the thumb.",
+    "family": "excise",
+    "draws": "The trapezium bone is cut free from the thumb base and removed.",
     "topic": "thumb arthritis surgery"
    },
    {
@@ -248,17 +233,30 @@
     "label_ko": "인대 재건",
     "terms": [],
     "family": "none",
-    "draws": "A tendon strip is threaded through the first metacarpal and looped to rebuild the ligament.",
+    "draws": "A tendon strip is threaded through the first metacarpal to rebuild the joint ligament.",
     "topic": "thumb arthritis surgery"
    },
    {
     "kind": "instrument",
-    "name": "surgical_scalpel",
-    "label_ko": "수술용 칼",
+    "name": "bone_saw",
+    "label_ko": "뼈 톱",
     "terms": [
-     "scalpel",
-     "surgical knife",
-     "surgical blade"
+     "bone saw",
+     "oscillating saw",
+     "surgical saw"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "thumb arthritis surgery"
+   },
+   {
+    "kind": "instrument",
+    "name": "surgical_suture",
+    "label_ko": "수술용 봉합사",
+    "terms": [
+     "surgical suture",
+     "suture thread",
+     "suture needle"
     ],
     "family": "none",
     "draws": "",
@@ -267,12 +265,12 @@
   ]
  },
  "코성형": {
-  "reason": "33d0e80d2687",
+  "reason": "fae1d0c821f2",
   "needs": [
    {
     "kind": "subject",
     "name": "nose_septum_site",
-    "label_ko": "코 비중격",
+    "label_ko": "코 중격 부위",
     "terms": [
      "left nasal bone",
      "left lateral nasal cartilage",
@@ -285,11 +283,20 @@
    },
    {
     "kind": "action",
-    "name": "break_nasal_bone",
-    "label_ko": "코뼈 절골",
+    "name": "cut_nasal_bone",
+    "label_ko": "비골 절골",
     "terms": [],
-    "family": "none",
-    "draws": "The nasal bone is cut and broken so it can be reshaped.",
+    "family": "incise",
+    "draws": "A straight cut opens along the nasal bone from the landmark and deepens through it.",
+    "topic": "코성형"
+   },
+   {
+    "kind": "action",
+    "name": "rasp_nasal_bone",
+    "label_ko": "비골 다듬기",
+    "terms": [],
+    "family": "ablate",
+    "draws": "A rasp wears a groove along the nasal bone and cartilage that lengthens as the hump is smoothed.",
     "topic": "코성형"
    },
    {
@@ -298,7 +305,7 @@
     "label_ko": "연골 이식",
     "terms": [],
     "family": "none",
-    "draws": "A piece of cartilage is placed onto the nose frame and fixed there.",
+    "draws": "A shaped piece of cartilage is placed onto the nasal dorsum and stays there.",
     "topic": "코성형"
    },
    {
@@ -307,8 +314,21 @@
     "label_ko": "뼈 줄",
     "terms": [
      "bone rasp",
-     "rasp",
-     "nasal rasp"
+     "nasal rasp",
+     "rasp"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "코성형"
+   },
+   {
+    "kind": "instrument",
+    "name": "surgical_suture",
+    "label_ko": "수술용 봉합사",
+    "terms": [
+     "surgical suture",
+     "suture thread",
+     "suture needle"
     ],
     "family": "none",
     "draws": "",
@@ -317,7 +337,7 @@
   ]
  },
  "기관지내시경": {
-  "reason": "802892e72484",
+  "reason": "75ba4baa70ab",
   "needs": [
    {
     "kind": "subject",
@@ -333,15 +353,6 @@
     "topic": "기관지내시경"
    },
    {
-    "kind": "action",
-    "name": "advance_scope",
-    "label_ko": "내시경 전진",
-    "terms": [],
-    "family": "none",
-    "draws": "A bronchoscope moves down the trachea and into a main bronchus.",
-    "topic": "기관지내시경"
-   },
-   {
     "kind": "instrument",
     "name": "bronchoscope",
     "label_ko": "기관지내시경",
@@ -349,96 +360,67 @@
      "bronchoscope",
      "flexible bronchoscope",
      "fiberoptic bronchoscope",
-     "bronchofiberscope"
+     "endoscope"
     ],
     "family": "none",
     "draws": "",
+    "topic": "기관지내시경"
+   },
+   {
+    "kind": "action",
+    "name": "advance_scope",
+    "label_ko": "내시경 진입",
+    "terms": [],
+    "family": "insert",
+    "draws": "A bronchoscope shaft advances straight down the trachea toward the main bronchi.",
     "topic": "기관지내시경"
    }
   ]
  },
  "치질": {
-  "reason": "5ee7c6f4f3a1",
+  "reason": "78801268f40f",
   "needs": [
    {
     "kind": "subject",
     "name": "anorectal_junction",
-    "label_ko": "항문관",
+    "label_ko": "항문직장 접합부",
     "terms": [
-     "anal canal",
-     "rectum"
+     "rectum",
+     "anal canal"
     ],
     "family": "none",
     "draws": "",
-    "topic": "치질"
-   },
-   {
-    "kind": "action",
-    "name": "swell_anal_cushion",
-    "label_ko": "항문쿠션 팽창",
-    "terms": [],
-    "family": "swell",
-    "draws": "The vascular cushion inside the anal canal swells outward and stays swollen.",
-    "topic": "치질"
-   },
-   {
-    "kind": "action",
-    "name": "bleed_hemorrhoid",
-    "label_ko": "치핵 출혈",
-    "terms": [],
-    "family": "flow",
-    "draws": "Blood streams out from the swollen cushion and keeps moving along the anal canal.",
     "topic": "치질"
    }
   ]
  },
  "요로결석": {
-  "reason": "428453c5a837",
+  "reason": "f281cae73607",
+  "needs": []
+ },
+ "라미네이트": {
+  "reason": "73c63619b802",
   "needs": [
    {
     "kind": "subject",
-    "name": "urinary_tract",
-    "label_ko": "요로",
+    "name": "incisor_tooth_site",
+    "label_ko": "앞니",
     "terms": [
-     "left kidney",
-     "left ureter",
-     "urinary bladder"
+     "left upper central secondary incisor tooth",
+     "gingiva"
     ],
     "family": "none",
     "draws": "",
-    "topic": "요로결석"
+    "topic": "라미네이트"
    },
    {
-    "kind": "action",
-    "name": "deposit_urinary_stone",
-    "label_ko": "결석 형성",
-    "terms": [],
-    "family": "deposit",
-    "draws": "Solid stone pieces appear one after another on the surface inside the kidney and grow.",
-    "topic": "요로결석"
-   },
-   {
-    "kind": "action",
-    "name": "constrict_ureter",
-    "label_ko": "요관 폐색",
-    "terms": [],
-    "family": "constrict",
-    "draws": "A stretch of the ureter narrows around the landmark where the stone lodges.",
-    "topic": "요로결석"
-   }
-  ]
- },
- "라미네이트": {
-  "reason": "f9d590ccacf9",
-  "needs": [
-   {
-    "kind": "subject",
-    "name": "tooth_crown_site",
-    "label_ko": "치아 앞면",
+    "kind": "instrument",
+    "name": "porcelain_veneer",
+    "label_ko": "세라믹 셸",
     "terms": [
-     "crown of tooth",
-     "enamel",
-     "gingiva"
+     "porcelain veneer",
+     "dental laminate",
+     "laminate veneer"
     ],
     "family": "none",
     "draws": "",
@@ -447,62 +429,37 @@
    {
     "kind": "action",
     "name": "bond_veneer",
-    "label_ko": "비니어 부착",
+    "label_ko": "라미네이트 부착",
     "terms": [],
     "family": "none",
-    "draws": "A thin ceramic shell is placed and bonded onto the front surface of the tooth.",
-    "topic": "라미네이트"
-   },
-   {
-    "kind": "instrument",
-    "name": "porcelain_veneer",
-    "label_ko": "세라믹 비니어",
-    "terms": [
-     "porcelain veneer",
-     "porcelain laminate veneer",
-     "ceramic veneer"
-    ],
-    "family": "none",
-    "draws": "",
-    "topic": "라미네이트"
-   },
-   {
-    "kind": "instrument",
-    "name": "dental_bur",
-    "label_ko": "치과 버",
-    "terms": [
-     "dental bur",
-     "dental drill bit"
-    ],
-    "family": "none",
-    "draws": "",
+    "draws": "A thin porcelain shell is set onto the front of the prepared tooth and bonded in place.",
     "topic": "라미네이트"
    }
   ]
  },
  "인공관절": {
-  "reason": "1b274968e9a0",
+  "reason": "9f6d3e8479e0",
   "needs": [
    {
-    "kind": "subject",
-    "name": "knee_joint",
-    "label_ko": "무릎 관절",
-    "terms": [
-     "femur",
-     "tibia",
-     "patella"
-    ],
-    "family": "none",
-    "draws": "",
+    "kind": "action",
+    "name": "wear_cartilage",
+    "label_ko": "연골 마모",
+    "terms": [],
+    "family": "erode",
+    "draws": "The cartilage surface of the joint wears away into a rough, deepening pit.",
     "topic": "인공관절"
    },
    {
-    "kind": "action",
-    "name": "replace_joint",
-    "label_ko": "관절 치환",
-    "terms": [],
+    "kind": "instrument",
+    "name": "bone_saw",
+    "label_ko": "뼈톱",
+    "terms": [
+     "bone saw",
+     "oscillating saw",
+     "surgical saw"
+    ],
     "family": "none",
-    "draws": "The worn joint surfaces are removed and a prosthesis is seated on the bone ends.",
+    "draws": "",
     "topic": "인공관절"
    },
    {
@@ -511,38 +468,37 @@
     "label_ko": "인공관절",
     "terms": [
      "joint prosthesis",
-     "knee prosthesis",
-     "joint implant"
+     "artificial joint",
+     "knee implant"
     ],
     "family": "none",
     "draws": "",
     "topic": "인공관절"
    },
    {
-    "kind": "instrument",
-    "name": "bone_saw",
-    "label_ko": "뼈 톱",
-    "terms": [
-     "bone saw",
-     "oscillating saw"
-    ],
+    "kind": "action",
+    "name": "replace_joint",
+    "label_ko": "관절 교체",
+    "terms": [],
     "family": "none",
-    "draws": "",
+    "draws": "The worn joint ends are replaced by the prosthesis fitted onto the cut bones.",
     "topic": "인공관절"
    }
   ]
  },
  "대장내시경": {
-  "reason": "12552afe73d5",
+  "reason": "a0362050f20e",
   "needs": [
    {
     "kind": "subject",
-    "name": "colon_rectum_site",
-    "label_ko": "대장과 직장",
+    "name": "colon_site",
+    "label_ko": "대장",
     "terms": [
-     "large intestine",
-     "rectum",
-     "anal canal"
+     "ascending colon",
+     "transverse colon",
+     "descending colon",
+     "sigmoid colon",
+     "rectum"
     ],
     "family": "none",
     "draws": "",
@@ -554,10 +510,20 @@
     "label_ko": "대장내시경",
     "terms": [
      "colonoscope",
-     "endoscope"
+     "endoscope",
+     "scope"
     ],
     "family": "none",
     "draws": "",
+    "topic": "대장내시경"
+   },
+   {
+    "kind": "action",
+    "name": "advance_colonoscope",
+    "label_ko": "내시경 진입",
+    "terms": [],
+    "family": "insert",
+    "draws": "The colonoscope shaft advances along the lumen of the colon.",
     "topic": "대장내시경"
    },
    {
@@ -566,7 +532,8 @@
     "label_ko": "올가미",
     "terms": [
      "polyp snare",
-     "snare"
+     "snare",
+     "wire loop"
     ],
     "family": "none",
     "draws": "",
@@ -574,26 +541,17 @@
    },
    {
     "kind": "action",
-    "name": "advance_endoscope",
-    "label_ko": "내시경 전진",
+    "name": "excise_polyp",
+    "label_ko": "용종 절제",
     "terms": [],
-    "family": "none",
-    "draws": "The scope advances along the inside of the colon.",
-    "topic": "대장내시경"
-   },
-   {
-    "kind": "action",
-    "name": "snare_polyp",
-    "label_ko": "폴립 절제",
-    "terms": [],
-    "family": "none",
-    "draws": "A snare loops around a polyp and removes it from the colon wall.",
+    "family": "excise",
+    "draws": "A polyp on the colon wall is cut free by the snare and removed.",
     "topic": "대장내시경"
    }
   ]
  },
  "제왕절개": {
-  "reason": "9189c34488c3",
+  "reason": "0dd0516b3f44",
   "needs": [
    {
     "kind": "subject",
@@ -601,57 +559,47 @@
     "label_ko": "자궁과 복벽",
     "terms": [
      "uterus",
-     "anterior abdominal wall",
-     "placenta",
-     "fetus"
+     "anterior abdominal wall"
     ],
     "family": "none",
     "draws": "",
-    "topic": "제왕절개"
-   },
-   {
-    "kind": "action",
-    "name": "incise_abdominal_wall",
-    "label_ko": "복벽 절개",
-    "terms": [],
-    "family": "incise",
-    "draws": "A straight cut opens along the lower abdominal wall and deepens.",
-    "topic": "제왕절개"
-   },
-   {
-    "kind": "action",
-    "name": "incise_uterine_wall",
-    "label_ko": "자궁 절개",
-    "terms": [],
-    "family": "incise",
-    "draws": "A straight cut opens along the uterine wall and deepens.",
     "topic": "제왕절개"
    },
    {
     "kind": "action",
     "name": "deliver_fetus",
-    "label_ko": "태아 분만",
+    "label_ko": "태아 꺼내기",
     "terms": [],
     "family": "none",
-    "draws": "The fetus is lifted out through the uterine incision.",
+    "draws": "The fetus is lifted out through the opening in the uterus.",
     "topic": "제왕절개"
    },
    {
     "kind": "instrument",
-    "name": "scalpel",
-    "label_ko": "수술용 메스",
+    "name": "surgical_suture",
+    "label_ko": "봉합사",
     "terms": [
-     "scalpel",
-     "surgical knife"
+     "surgical suture",
+     "suture thread",
+     "stitch"
     ],
     "family": "none",
     "draws": "",
+    "topic": "제왕절개"
+   },
+   {
+    "kind": "action",
+    "name": "suture_uterine_wall",
+    "label_ko": "자궁 봉합",
+    "terms": [],
+    "family": "suture",
+    "draws": "Stitches appear one after another across the cut in the uterine wall, closing it.",
     "topic": "제왕절개"
    }
   ]
  },
  "모발이식 수술": {
-  "reason": "58a1ab7694d4",
+  "reason": "e3a2df9687dd",
   "needs": [
    {
     "kind": "subject",
@@ -666,51 +614,40 @@
     "topic": "모발이식 수술"
    },
    {
+    "kind": "instrument",
+    "name": "follicle_punch",
+    "label_ko": "모낭 펀치",
+    "terms": [
+     "follicle punch",
+     "punch extractor",
+     "hair transplant punch"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "모발이식 수술"
+   },
+   {
     "kind": "action",
     "name": "extract_follicle",
     "label_ko": "모낭 채취",
     "terms": [],
-    "family": "none",
-    "draws": "A follicular unit is lifted out of the scalp.",
+    "family": "excise",
+    "draws": "A follicular unit in the donor area is cut free and lifted out of the scalp.",
     "topic": "모발이식 수술"
    },
    {
     "kind": "action",
     "name": "implant_follicle",
-    "label_ko": "모낭 식모",
+    "label_ko": "모낭 식립",
     "terms": [],
     "family": "none",
-    "draws": "A follicular unit is placed into a small site in the balding scalp.",
-    "topic": "모발이식 수술"
-   },
-   {
-    "kind": "instrument",
-    "name": "follicle_punch",
-    "label_ko": "펀치",
-    "terms": [
-     "follicular unit punch",
-     "punch"
-    ],
-    "family": "none",
-    "draws": "",
-    "topic": "모발이식 수술"
-   },
-   {
-    "kind": "instrument",
-    "name": "fine_forceps",
-    "label_ko": "핀셋",
-    "terms": [
-     "forceps",
-     "tweezers"
-    ],
-    "family": "none",
-    "draws": "",
+    "draws": "Follicular units are placed one by one into small slits in the recipient scalp.",
     "topic": "모발이식 수술"
    }
   ]
  },
  "귀지 제거": {
-  "reason": "e3342394ed24",
+  "reason": "46ae421178ee",
   "needs": [
    {
     "kind": "subject",
@@ -725,12 +662,13 @@
     "topic": "귀지 제거"
    },
    {
-    "kind": "texture",
-    "name": "earwax",
-    "label_ko": "귀지",
+    "kind": "instrument",
+    "name": "ear_curette",
+    "label_ko": "귀지 제거기",
     "terms": [
-     "cerumen",
-     "earwax"
+     "ear curette",
+     "cerumen curette",
+     "ear spoon"
     ],
     "family": "none",
     "draws": "",
@@ -741,68 +679,32 @@
     "name": "remove_earwax",
     "label_ko": "귀지 제거",
     "terms": [],
-    "family": "none",
-    "draws": "The earwax is cleared out of the ear canal.",
-    "topic": "귀지 제거"
-   },
-   {
-    "kind": "instrument",
-    "name": "ear_curette",
-    "label_ko": "귀 큐렛",
-    "terms": [
-     "ear curette",
-     "cerumen curette"
-    ],
-    "family": "none",
-    "draws": "",
-    "topic": "귀지 제거"
-   },
-   {
-    "kind": "instrument",
-    "name": "ear_syringe",
-    "label_ko": "귀 세척기",
-    "terms": [
-     "ear irrigation syringe",
-     "ear syringe"
-    ],
-    "family": "none",
-    "draws": "",
+    "family": "excise",
+    "draws": "A plug of earwax in the ear canal is taken out and gone, leaving the canal clear.",
     "topic": "귀지 제거"
    }
   ]
  },
  "백내장": {
-  "reason": "5e7ccc7ffeaf",
+  "reason": "9b35d3f9ebba",
   "needs": [
-   {
-    "kind": "subject",
-    "name": "eye_lens_site",
-    "label_ko": "눈 수정체",
-    "terms": [
-     "lens",
-     "cornea",
-     "iris"
-    ],
-    "family": "none",
-    "draws": "",
-    "topic": "백내장"
-   },
    {
     "kind": "action",
     "name": "opacify_lens",
     "label_ko": "수정체 혼탁",
     "terms": [],
     "family": "none",
-    "draws": "The clear lens turns cloudy and opaque.",
+    "draws": "The clear lens gradually turns cloudy and white.",
     "topic": "백내장"
    },
    {
     "kind": "instrument",
     "name": "phaco_probe",
-    "label_ko": "초음파 유화기",
+    "label_ko": "초음파 팁",
     "terms": [
+     "phaco probe",
      "phacoemulsification probe",
-     "phaco handpiece"
+     "ultrasonic tip"
     ],
     "family": "none",
     "draws": "",
@@ -814,7 +716,8 @@
     "label_ko": "인공수정체",
     "terms": [
      "intraocular lens",
-     "IOL"
+     "IOL",
+     "artificial lens"
     ],
     "family": "none",
     "draws": "",
@@ -823,16 +726,16 @@
   ]
  },
  "상악동거상술": {
-  "reason": "cec17cd7c56c",
+  "reason": "7c53494681e8",
   "needs": [
    {
     "kind": "subject",
-    "name": "maxillary_sinus_floor",
-    "label_ko": "상악동 바닥",
+    "name": "maxillary_sinus_site",
+    "label_ko": "상악동",
     "terms": [
      "maxillary sinus",
-     "alveolar process of maxilla",
-     "mucosa of maxillary sinus"
+     "maxilla",
+     "alveolar process of maxilla"
     ],
     "family": "none",
     "draws": "",
@@ -840,20 +743,29 @@
    },
    {
     "kind": "action",
-    "name": "elevate_sinus_membrane",
-    "label_ko": "상악동막 거상",
+    "name": "bore_sinus_window",
+    "label_ko": "상악동 창 형성",
+    "terms": [],
+    "family": "bore",
+    "draws": "A round window is drilled into the jaw bone wall over the maxillary sinus.",
+    "topic": "상악동거상술"
+   },
+   {
+    "kind": "action",
+    "name": "lift_sinus_membrane",
+    "label_ko": "점막 거상",
     "terms": [],
     "family": "none",
-    "draws": "The sinus membrane is lifted up off the floor of the sinus.",
+    "draws": "The thin sinus membrane is lifted upward off the floor of the sinus.",
     "topic": "상악동거상술"
    },
    {
     "kind": "action",
     "name": "pack_bone_graft",
-    "label_ko": "골이식재 충전",
+    "label_ko": "뼈이식재 충전",
     "terms": [],
     "family": "none",
-    "draws": "Graft material is packed into the space under the lifted membrane.",
+    "draws": "Bone graft granules are packed into the space under the lifted membrane.",
     "topic": "상악동거상술"
    },
    {
@@ -862,22 +774,20 @@
     "label_ko": "임플란트",
     "terms": [
      "dental implant",
-     "implant fixture"
+     "implant fixture",
+     "titanium implant"
     ],
     "family": "none",
     "draws": "",
     "topic": "상악동거상술"
    },
    {
-    "kind": "instrument",
-    "name": "osteotome",
-    "label_ko": "골절삭기",
-    "terms": [
-     "osteotome",
-     "sinus lift osteotome"
-    ],
-    "family": "none",
-    "draws": "",
+    "kind": "action",
+    "name": "insert_dental_implant",
+    "label_ko": "임플란트 식립",
+    "terms": [],
+    "family": "insert",
+    "draws": "The implant fixture advances straight down into the jaw bone.",
     "topic": "상악동거상술"
    }
   ]
@@ -942,17 +852,17 @@
   ]
  },
  "간이식": {
-  "reason": "f01bd53e4b7a",
+  "reason": "fc33ef4bb3f1",
   "needs": [
    {
     "kind": "subject",
-    "name": "liver_hilum_site",
-    "label_ko": "간과 연결 혈관",
+    "name": "liver_transplant_site",
+    "label_ko": "간과 혈관",
     "terms": [
      "liver",
-     "portal vein",
-     "proper hepatic artery",
-     "hepatic vein",
+     "left portal vein",
+     "hepatic artery proper",
+     "left hepatic vein",
      "bile duct"
     ],
     "family": "none",
@@ -962,10 +872,10 @@
    {
     "kind": "action",
     "name": "remove_liver",
-    "label_ko": "병든 간 제거",
+    "label_ko": "간 적출",
     "terms": [],
-    "family": "none",
-    "draws": "The diseased liver is lifted out of the abdomen.",
+    "family": "excise",
+    "draws": "The diseased liver is cut free from its vessels and removed.",
     "topic": "간이식"
    },
    {
@@ -974,16 +884,7 @@
     "label_ko": "간 이식",
     "terms": [],
     "family": "none",
-    "draws": "The graft liver is placed into the empty liver bed.",
-    "topic": "간이식"
-   },
-   {
-    "kind": "action",
-    "name": "suture_anastomosis",
-    "label_ko": "혈관 문합",
-    "terms": [],
-    "family": "none",
-    "draws": "The graft vessels and bile duct are stitched to the recipient ends.",
+    "draws": "The donor liver graft is lowered into the empty space and set in place.",
     "topic": "간이식"
    },
    {
@@ -992,23 +893,33 @@
     "label_ko": "봉합사",
     "terms": [
      "surgical suture",
-     "suture needle"
+     "suture thread",
+     "stitch"
     ],
     "family": "none",
     "draws": "",
+    "topic": "간이식"
+   },
+   {
+    "kind": "action",
+    "name": "suture_anastomosis",
+    "label_ko": "혈관 문합",
+    "terms": [],
+    "family": "suture",
+    "draws": "Stitches appear one after another around the joined ends of a vessel or duct.",
     "topic": "간이식"
    }
   ]
  },
  "혈관성형술(스텐트)": {
-  "reason": "e4f18135f635",
+  "reason": "a6750faacede",
   "needs": [
    {
     "kind": "subject",
     "name": "coronary_artery_site",
-    "label_ko": "관상동맥",
+    "label_ko": "관상동맥 부위",
     "terms": [
-     "coronary artery"
+     "trunk of left coronary artery"
     ],
     "family": "none",
     "draws": "",
@@ -1020,29 +931,35 @@
     "label_ko": "플라크 침착",
     "terms": [],
     "family": "deposit",
-    "draws": "Plaque pieces appear one after another on the artery wall and grow, narrowing the lumen.",
+    "draws": "Yellow plaque pieces appear one after another on the artery wall and narrow the lumen.",
+    "topic": "혈관성형술(스텐트)"
+   },
+   {
+    "kind": "action",
+    "name": "insert_catheter",
+    "label_ko": "카테터 삽입",
+    "terms": [],
+    "family": "insert",
+    "draws": "A catheter carrying a guidewire advances along the artery lumen to the narrowed segment.",
+    "topic": "혈관성형술(스텐트)"
+   },
+   {
+    "kind": "action",
+    "name": "deploy_stent",
+    "label_ko": "스텐트 확장",
+    "terms": [],
+    "family": "deploy",
+    "draws": "A crimped stent on a balloon opens outward to full radius and holds the narrowed artery open.",
     "topic": "혈관성형술(스텐트)"
    },
    {
     "kind": "instrument",
-    "name": "guidewire_catheter",
-    "label_ko": "카테터",
+    "name": "balloon_catheter",
+    "label_ko": "풍선 카테터",
     "terms": [
-     "catheter",
-     "guidewire",
-     "guide catheter"
-    ],
-    "family": "none",
-    "draws": "",
-    "topic": "혈관성형술(스텐트)"
-   },
-   {
-    "kind": "instrument",
-    "name": "angioplasty_balloon",
-    "label_ko": "풍선",
-    "terms": [
+     "balloon catheter",
      "angioplasty balloon",
-     "balloon catheter"
+     "guidewire catheter"
     ],
     "family": "none",
     "draws": "",
@@ -1051,49 +968,28 @@
    {
     "kind": "instrument",
     "name": "coronary_stent",
-    "label_ko": "스텐트",
+    "label_ko": "관상동맥 스텐트",
     "terms": [
+     "coronary stent",
      "stent",
-     "coronary stent"
+     "metal stent"
     ],
     "family": "none",
     "draws": "",
-    "topic": "혈관성형술(스텐트)"
-   },
-   {
-    "kind": "action",
-    "name": "expand_stent",
-    "label_ko": "스텐트 확장",
-    "terms": [],
-    "family": "none",
-    "draws": "The balloon inflates and the stent opens against the artery wall, widening the narrowed lumen.",
     "topic": "혈관성형술(스텐트)"
    }
   ]
  },
  "지방흡입": {
-  "reason": "3ad0455746c8",
+  "reason": "568685b20b36",
   "needs": [
    {
     "kind": "subject",
-    "name": "subcutaneous_fat_site",
-    "label_ko": "피하지방",
+    "name": "abdominal_fat_site",
+    "label_ko": "복부 지방층",
     "terms": [
-     "skin",
-     "subcutaneous tissue"
-    ],
-    "family": "none",
-    "draws": "",
-    "topic": "지방흡입"
-   },
-   {
-    "kind": "instrument",
-    "name": "liposuction_cannula",
-    "label_ko": "흡입 캐뉼라",
-    "terms": [
-     "cannula",
-     "liposuction cannula",
-     "aspirator"
+     "skin of abdomen",
+     "subcutaneous tissue of abdomen"
     ],
     "family": "none",
     "draws": "",
@@ -1101,61 +997,47 @@
    },
    {
     "kind": "action",
-    "name": "remove_fat",
-    "label_ko": "지방 제거",
+    "name": "insert_cannula",
+    "label_ko": "캐뉼라 삽입",
     "terms": [],
+    "family": "insert",
+    "draws": "A thin cannula advances through the skin into the subcutaneous fat layer.",
+    "topic": "지방흡입"
+   },
+   {
+    "kind": "action",
+    "name": "ablate_subcutaneous_fat",
+    "label_ko": "지방 흡입",
+    "terms": [],
+    "family": "ablate",
+    "draws": "Fat is suctioned away along the cannula track, leaving a groove in the fat layer that lengthens.",
+    "topic": "지방흡입"
+   },
+   {
+    "kind": "instrument",
+    "name": "liposuction_cannula",
+    "label_ko": "지방흡입 캐뉼라",
+    "terms": [
+     "liposuction cannula",
+     "cannula",
+     "aspirator"
+    ],
     "family": "none",
-    "draws": "A cannula moves under the skin and suctions out fat, leaving a thinner fat layer.",
+    "draws": "",
     "topic": "지방흡입"
    }
   ]
  },
  "심장 수술": {
-  "reason": "6aed757fbffc",
+  "reason": "8a0311e2250e",
   "needs": [
    {
     "kind": "subject",
-    "name": "heart_site",
-    "label_ko": "심장",
+    "name": "aortic_valve_site",
+    "label_ko": "대동맥판 부위",
     "terms": [
      "heart",
-     "aorta"
-    ],
-    "family": "none",
-    "draws": "",
-    "topic": "심장 수술"
-   },
-   {
-    "kind": "instrument",
-    "name": "scalpel",
-    "label_ko": "수술용 칼",
-    "terms": [
-     "scalpel",
-     "surgical knife"
-    ],
-    "family": "none",
-    "draws": "",
-    "topic": "심장 수술"
-   },
-   {
-    "kind": "instrument",
-    "name": "surgical_suture",
-    "label_ko": "봉합사",
-    "terms": [
-     "suture",
-     "surgical thread"
-    ],
-    "family": "none",
-    "draws": "",
-    "topic": "심장 수술"
-   },
-   {
-    "kind": "instrument",
-    "name": "vascular_graft",
-    "label_ko": "우회 혈관",
-    "terms": [
-     "graft",
-     "bypass graft"
+     "ascending aorta"
     ],
     "family": "none",
     "draws": "",
@@ -1164,30 +1046,65 @@
    {
     "kind": "action",
     "name": "incise_chest_wall",
-    "label_ko": "흉부 절개",
+    "label_ko": "흉벽 절개",
     "terms": [],
     "family": "incise",
-    "draws": "A straight cut opens along the chest and deepens to expose the heart.",
+    "draws": "A straight cut opens along the chest wall over the heart and deepens.",
     "topic": "심장 수술"
    },
    {
     "kind": "action",
-    "name": "sew_graft",
-    "label_ko": "혈관 문합",
+    "name": "deploy_valve",
+    "label_ko": "인공판막 전개",
     "terms": [],
+    "family": "deploy",
+    "draws": "A crimped prosthetic valve frame opens outward to full radius at the aortic valve.",
+    "topic": "심장 수술"
+   },
+   {
+    "kind": "action",
+    "name": "suture_graft",
+    "label_ko": "혈관 이식편 봉합",
+    "terms": [],
+    "family": "suture",
+    "draws": "Stitches of thread appear one after another joining a vascular graft to the vessel wall.",
+    "topic": "심장 수술"
+   },
+   {
+    "kind": "instrument",
+    "name": "prosthetic_valve",
+    "label_ko": "인공 판막",
+    "terms": [
+     "prosthetic valve",
+     "artificial heart valve",
+     "valve prosthesis"
+    ],
     "family": "none",
-    "draws": "A graft is stitched onto the vessel to carry blood around the blockage.",
+    "draws": "",
+    "topic": "심장 수술"
+   },
+   {
+    "kind": "instrument",
+    "name": "vascular_graft",
+    "label_ko": "혈관 이식편",
+    "terms": [
+     "vascular graft",
+     "bypass graft",
+     "graft"
+    ],
+    "family": "none",
+    "draws": "",
     "topic": "심장 수술"
    }
   ]
  },
  "위소매절제": {
-  "reason": "e511a6f03de6",
+  "reason": "2fef4e98c1a4",
   "needs": [
    {
     "kind": "subject",
     "name": "gastroesophageal_junction",
-    "label_ko": "식도-위",
+    "label_ko": "위식도 접합부",
     "terms": [
      "esophagus",
      "stomach"
@@ -1197,31 +1114,40 @@
     "topic": "위소매절제"
    },
    {
-    "kind": "instrument",
-    "name": "surgical_stapler",
-    "label_ko": "절제 스테이플러",
-    "terms": [
-     "stapler",
-     "surgical stapler",
-     "linear stapler"
-    ],
-    "family": "none",
-    "draws": "",
+    "kind": "action",
+    "name": "staple_stomach",
+    "label_ko": "위 스테이플링",
+    "terms": [],
+    "family": "staple",
+    "draws": "A row of flat metal staples appears one after another along the stomach wall, closing the cut edge.",
     "topic": "위소매절제"
    },
    {
     "kind": "action",
-    "name": "resect_stomach",
+    "name": "excise_stomach_pouch",
     "label_ko": "위 절제",
     "terms": [],
+    "family": "excise",
+    "draws": "The outer portion of the stomach is cut free and removed, leaving a narrow sleeve.",
+    "topic": "위소매절제"
+   },
+   {
+    "kind": "instrument",
+    "name": "surgical_stapler",
+    "label_ko": "수술용 스테이플러",
+    "terms": [
+     "surgical stapler",
+     "linear stapler",
+     "stapler"
+    ],
     "family": "none",
-    "draws": "A stapler runs along the stomach and the outer part is cut off, leaving a narrow sleeve.",
+    "draws": "",
     "topic": "위소매절제"
    }
   ]
  },
  "허리디스크": {
-  "reason": "44ccbb8d8ee9",
+  "reason": "2631b3692045",
   "needs": [
    {
     "kind": "subject",
@@ -1231,7 +1157,7 @@
      "fourth lumbar vertebra",
      "fifth lumbar vertebra",
      "intervertebral disk",
-     "lumbar spinal nerve"
+     "fifth lumbar spinal nerve"
     ],
     "family": "none",
     "draws": "",
@@ -1243,22 +1169,20 @@
     "label_ko": "디스크 탈출",
     "terms": [],
     "family": "swell",
-    "draws": "The disc nucleus bulges out through the back of the disc toward the nerve root and stays bulged.",
+    "draws": "The back of the disc bulges outward toward the spinal nerve root and stays bulged.",
     "topic": "허리디스크"
    }
   ]
  },
  "축농증": {
-  "reason": "9a4be6e1c290",
+  "reason": "035cbdbf95ff",
   "needs": [
    {
     "kind": "subject",
     "name": "paranasal_sinus_site",
-    "label_ko": "부비동",
+    "label_ko": "부비동 부위",
     "terms": [
      "maxillary sinus",
-     "frontal sinus",
-     "ethmoidal sinus",
      "nasal cavity"
     ],
     "family": "none",
@@ -1268,30 +1192,30 @@
    {
     "kind": "action",
     "name": "swell_sinus_mucosa",
-    "label_ko": "점막 부종",
+    "label_ko": "부비동 점막 부종",
     "terms": [],
     "family": "swell",
-    "draws": "The sinus lining swells inward and narrows the opening into the nasal cavity.",
+    "draws": "The sinus lining swells inward and stays swollen.",
     "topic": "축농증"
    },
    {
     "kind": "action",
     "name": "pool_sinus_pus",
-    "label_ko": "고름 고임",
+    "label_ko": "부비동 고름",
     "terms": [],
     "family": "flow",
-    "draws": "Pus flows into the sinus cavity and keeps filling it.",
+    "draws": "Pus gathers and advances inside the sinus cavity and keeps moving toward its opening.",
     "topic": "축농증"
    }
   ]
  },
  "회전근개 수술": {
-  "reason": "ded799c71b3a",
+  "reason": "fa209c505336",
   "needs": [
    {
     "kind": "subject",
-    "name": "shoulder_joint",
-    "label_ko": "어깨 관절",
+    "name": "rotator_cuff_site",
+    "label_ko": "회전근개 부위",
     "terms": [
      "left humerus",
      "left scapula",
@@ -1303,17 +1227,26 @@
    },
    {
     "kind": "action",
-    "name": "rupture_rotator_tendon",
-    "label_ko": "힘줄 파열",
+    "name": "insert_arthroscope",
+    "label_ko": "관절경 삽입",
     "terms": [],
-    "family": "rupture",
-    "draws": "The supraspinatus tendon tears at its attachment with a ragged edge that widens.",
+    "family": "insert",
+    "draws": "An arthroscope shaft advances into the shoulder joint space.",
+    "topic": "회전근개 수술"
+   },
+   {
+    "kind": "action",
+    "name": "suture_tendon",
+    "label_ko": "힘줄 봉합",
+    "terms": [],
+    "family": "suture",
+    "draws": "Stitches of thread appear one after another across the torn supraspinatus tendon, fixing it back to the humerus.",
     "topic": "회전근개 수술"
    },
    {
     "kind": "instrument",
     "name": "arthroscope",
-    "label_ko": "관절내시경",
+    "label_ko": "관절경",
     "terms": [
      "arthroscope",
      "arthroscopic camera"
@@ -1333,37 +1266,16 @@
     "family": "none",
     "draws": "",
     "topic": "회전근개 수술"
-   },
-   {
-    "kind": "instrument",
-    "name": "surgical_suture",
-    "label_ko": "봉합사",
-    "terms": [
-     "suture",
-     "surgical thread"
-    ],
-    "family": "none",
-    "draws": "",
-    "topic": "회전근개 수술"
-   },
-   {
-    "kind": "action",
-    "name": "reattach_tendon",
-    "label_ko": "힘줄 봉합",
-    "terms": [],
-    "family": "none",
-    "draws": "The torn tendon is pulled back to the bone and fixed with an anchor and suture.",
-    "topic": "회전근개 수술"
    }
   ]
  },
  "담낭절제술": {
-  "reason": "fa7d67d9ac9b",
+  "reason": "762d8299a3d2",
   "needs": [
    {
     "kind": "subject",
     "name": "gallbladder_duct_site",
-    "label_ko": "담낭",
+    "label_ko": "담낭 담관 부위",
     "terms": [
      "gallbladder",
      "cystic duct",
@@ -1375,11 +1287,29 @@
    },
    {
     "kind": "action",
-    "name": "deposit_gallstones",
-    "label_ko": "담석 형성",
+    "name": "insert_laparoscope",
+    "label_ko": "복강경 삽입",
     "terms": [],
-    "family": "deposit",
-    "draws": "Stones appear one after another inside the gallbladder and grow.",
+    "family": "insert",
+    "draws": "A laparoscope shaft advances through a small port in the abdominal wall toward the target organ.",
+    "topic": "담낭절제술"
+   },
+   {
+    "kind": "action",
+    "name": "clip_cystic_duct",
+    "label_ko": "담낭관 결찰",
+    "terms": [],
+    "family": "staple",
+    "draws": "Flat metal clips appear across the cystic duct, sealing it before it is divided.",
+    "topic": "담낭절제술"
+   },
+   {
+    "kind": "action",
+    "name": "excise_gallbladder",
+    "label_ko": "담낭 적출",
+    "terms": [],
+    "family": "excise",
+    "draws": "The gallbladder is cut free from the duct and is gone.",
     "topic": "담낭절제술"
    },
    {
@@ -1397,33 +1327,25 @@
    {
     "kind": "instrument",
     "name": "surgical_clip",
-    "label_ko": "수술 클립",
+    "label_ko": "수술용 클립",
     "terms": [
      "surgical clip",
+     "hemostatic clip",
      "clip applier"
     ],
     "family": "none",
     "draws": "",
     "topic": "담낭절제술"
-   },
-   {
-    "kind": "action",
-    "name": "remove_gallbladder",
-    "label_ko": "담낭 적출",
-    "terms": [],
-    "family": "none",
-    "draws": "The cystic duct is clipped and cut, and the gallbladder is lifted away from the liver.",
-    "topic": "담낭절제술"
    }
   ]
  },
  "맹장수술": {
-  "reason": "6ca78535e582",
+  "reason": "22bc095e2708",
   "needs": [
    {
     "kind": "subject",
     "name": "appendix_cecum_site",
-    "label_ko": "충수-맹장",
+    "label_ko": "충수 맹장 부위",
     "terms": [
      "appendix",
      "cecum"
@@ -1434,20 +1356,41 @@
    },
    {
     "kind": "action",
-    "name": "swell_appendix",
-    "label_ko": "충수 부종",
+    "name": "insert_laparoscope",
+    "label_ko": "복강경 삽입",
     "terms": [],
-    "family": "swell",
-    "draws": "The appendix swells outward and stays swollen.",
+    "family": "insert",
+    "draws": "A laparoscope shaft advances through a small port in the abdominal wall toward the target organ.",
     "topic": "맹장수술"
    },
    {
     "kind": "action",
-    "name": "incise_abdominal_skin",
-    "label_ko": "복부 절개",
+    "name": "staple_appendix_stump",
+    "label_ko": "충수 근부 봉합",
     "terms": [],
-    "family": "incise",
-    "draws": "A straight cut opens along the lower right abdomen and deepens.",
+    "family": "staple",
+    "draws": "A row of flat metal staples appears across the base of the appendix where it meets the cecum.",
+    "topic": "맹장수술"
+   },
+   {
+    "kind": "action",
+    "name": "excise_appendix",
+    "label_ko": "충수 절제",
+    "terms": [],
+    "family": "excise",
+    "draws": "The appendix is cut free from the cecum and is gone.",
+    "topic": "맹장수술"
+   },
+   {
+    "kind": "instrument",
+    "name": "laparoscope",
+    "label_ko": "복강경",
+    "terms": [
+     "laparoscope",
+     "laparoscopic camera"
+    ],
+    "family": "none",
+    "draws": "",
     "topic": "맹장수술"
    },
    {
@@ -1455,20 +1398,12 @@
     "name": "surgical_stapler",
     "label_ko": "수술용 스테이플러",
     "terms": [
-     "stapler",
-     "surgical stapler"
+     "surgical stapler",
+     "linear stapler",
+     "stapler"
     ],
     "family": "none",
     "draws": "",
-    "topic": "맹장수술"
-   },
-   {
-    "kind": "action",
-    "name": "remove_appendix",
-    "label_ko": "충수 제거",
-    "terms": [],
-    "family": "none",
-    "draws": "The appendix is cut off at the cecum and lifted out.",
     "topic": "맹장수술"
    }
   ]
