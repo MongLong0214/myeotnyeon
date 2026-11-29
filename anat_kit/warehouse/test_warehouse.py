@@ -163,7 +163,7 @@ class Shelf(unittest.TestCase):
         self.assertEqual(merged['meshes']['a'], 'FJ1')
         self.assertEqual(merged['subjects']['part_set']['supported'][0]['set'], 'joint')
         self.assertIn('instrument scope', merged['could_not_source'][0])
-        self.assertNotIn('part_set', VOCABULARY['subjects'])
+        self.assertEqual(VOCABULARY['subjects'].get('part_set', {}).get('supported', []), [])      # the composer's own file now describes part_set; offer fills a copy and leaves it alone
 
 
 class Primitives(unittest.TestCase):
