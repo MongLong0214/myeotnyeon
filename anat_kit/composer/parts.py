@@ -404,7 +404,7 @@ def dynamic(plan, first, last):
     chain = {}                                                 # a part reshaped twice: the later action starts from the earlier one's end
     jobs = []
     for a in st.actions:
-        job = action_job(st, fr, parts, a)
+        job = dict(a=a) if a.get('spares') or (a['family'] == 'insert' and a.get('instrument')) else action_job(st, fr, parts, a)
         if a['family'] in RESHAPE and not a.get('lining'):
             if a['target'] in chain: job['base'] = chain[a['target']]
             done = primitives.field(a['family'], job['base'], job['axes'], 1., a['at'], axis=a['axis'], into=a['into'], **a['params'])
@@ -413,6 +413,7 @@ def dynamic(plan, first, last):
     for job in jobs:
         a = job['a']; k = a['index']
         if a['family'] == 'insert' and a.get('instrument'): continue      # the instrument's own mesh goes in; no bare shaft is made
+        if a.get('spares'): continue                                      # a removal that only takes a crust off makes no mesh of its own
         where = a['path'] if a['family'] == 'flow' else a['at']
         make = lambda u: primitives.field(a['family'], job['base'], job['axes'], u, where, axis=a['axis'], into=a['into'], seed=7 + k, **a['params'])
         if a.get('lining'):

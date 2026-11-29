@@ -198,6 +198,11 @@ class PartState(TubeState):
             keys = []; sign = 1 if n % 2 == 0 else -1; g = self.travel; push = min(g, 1.7)
             for j, i in enumerate(group):
                 x = self.steps[i]; scale, _, where = x['view'].partition(':'); f0, f1 = self.scales[scale]; p = np.array(self.landmark(where))
+                kind, _, rest = where.partition(':')
+                if scale != 'wide' and kind in ('part', 'between'):      # a close view is sized to the part it is of, not to the whole set: three teeth in a wide jaw were framed tiny (premolar shot, 29 Nov)
+                    sizes = [float(np.max(np.subtract(self.lm['parts'][j]['hi'], self.lm['parts'][j]['lo']))) for j in (part_index(self.names, n) for n in rest.split(':')) if j is not None]
+                    if sizes:
+                        fit = min(sizes) * (2.3 if scale == 'macro' else 3.8); f0, f1 = min(f0, 1.18 * fit), min(f1, .8 * fit)
                 if x.get('label'):
                     q = np.array(self.landmark(x['label']['at'])); off = q - p; flat = float(np.linalg.norm(off - (off @ self.d0) * self.d0))
                     if flat > .16 * f1:
@@ -272,6 +277,8 @@ class PartState(TubeState):
             if r['family'] not in ('ablate', 'excise') or not r.get('instrument'): continue
             prior = [d for d in self.actions if d['family'] == 'deposit' and d.get('on') == r.get('on') and d['step'] < r['step'] and 'removed_by' not in d]
             for d in prior: d['removed_by'] = r['index']
+            crusted = bool(prior) or (r.get('on') is not None and any(w in r['words'].lower() for w in CRUST))
+            if crusted: r['target'] = None; r['spares'] = True      # scaling takes the crust, not the enamel: the tooth under it keeps its own mesh (it was carved into grey grooves, 29 Nov)
             if not prior and r.get('on') is not None and any(w in r['words'].lower() for w in CRUST):
                 P = self.lm['parts'][r['on']]; extent = float(np.max(np.subtract(P['hi'], P['lo'])))
                 params = deposit_limits(dict(count=130, size_mm=.6, spread_mm=max(2. * self.radius(r), .25 * extent), shape='round'), extent, P['slot'])
@@ -369,7 +376,7 @@ class PartState(TubeState):
             if d['family'] != 'deposit' or d.get('removed_by') is None: continue
             r = self.actions[d['removed_by']]; size = float(d['params'].get('size_mm', 2))
             out.append(dict(kind='shard', deposit=d['index'], tool=r['index'], at=r['at'], dir=(-np.array(r['into'])).tolist(), start=r['start'] - (PREROLL if r['step'] == 0 else 0), end=r['end'],
-                            count=int(min(420, 3 * int(d['params'].get('count', 40)))), size=max(.18, .55 * size), reach=7. * size + 5.))
+                            count=int(min(560, 4 * int(d['params'].get('count', 40)))), size=max(.3, .9 * size), reach=12. * size + 8.))
         return out
 
     def sound_cues(self):

@@ -4602,14 +4602,6 @@
       "bodyparts3d": "FJ1253",
       "faces": 26912,
       "sha256": "48ac2f217bbb02e4644fde63ab4e093805423400f99f1e14b91c04fb9dc5d6cc"
-     },
-     {
-      "part": "mandible",
-      "file": "jaw_full",
-      "slot": "bone",
-      "bodyparts3d": "FJ3289",
-      "faces": 30000,
-      "sha256": "b9a45469eef25021fdddbd765444eca3516ca9070cf844bc40591769bcec2682"
      }
     ]
    },
@@ -4617,8 +4609,7 @@
     "lower first molar",
     "lower second molar",
     "lower second premolar",
-    "gingiva",
-    "mandible"
+    "gingiva"
    ],
    "normalised": {
     "units": "mm",
@@ -4633,8 +4624,7 @@
      "full": "tooth",
      "m2": "tooth",
      "p2": "tooth",
-     "gingiva_full": "organ",
-     "jaw_full": "bone"
+     "gingiva_full": "organ"
     },
     "nearest_gap_mm": []
    },
@@ -4658,25 +4648,20 @@
      "path": "assets/mouth_molar_row/part3.npz",
      "sha256": "48ac2f217bbb02e4644fde63ab4e093805423400f99f1e14b91c04fb9dc5d6cc",
      "bytes": 259054
-    },
-    {
-     "path": "assets/mouth_molar_row/part4.npz",
-     "sha256": "b9a45469eef25021fdddbd765444eca3516ca9070cf844bc40591769bcec2682",
-     "bytes": 288976
     }
    ],
    "smoke": {
     "pictures": [
      "smoke/mouth_molar_row/0000.png"
     ],
-    "sha256": "93166fea27555ed3e2789449a7227abaa2824c82385e73c0dcb461676059624d",
+    "sha256": "803f51530855b7ac850f97417e0bc26ef00508f23f694f97cb73c616c6fd55c8",
     "size": [
      270,
      480
     ],
-    "coverage": 0.1784,
+    "coverage": 0.1236,
     "edge_pixels": 0,
-    "contrast": 20.24
+    "contrast": 31.48
    },
    "status": "smoke",
    "acquired": "2026-11-29"

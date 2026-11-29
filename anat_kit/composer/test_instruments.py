@@ -68,6 +68,7 @@ class Removal(unittest.TestCase):
         (thrown,) = st.shards()                                                # and what it breaks into flies from the scaler's tip
         self.assertEqual((thrown['kind'], thrown['tool'], thrown['deposit']), ('shard', 0, 1))
         self.assertTrue(2 * crust['params']['count'] <= thrown['count'] <= 5 * crust['params']['count'])     # two to five shards a piece
+        self.assertTrue(scaler['spares'] and scaler['target'] is None)         # the scaler takes the crust and leaves the tooth's own mesh alone
         self.assertEqual((thrown['start'], thrown['end']), (100, 200))
 
 

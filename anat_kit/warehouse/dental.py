@@ -1,6 +1,6 @@
 """Shelf parts taken from the approved cavity film, so every dental topic starts from the mouth the owner approved.
 
-    python anat_kit/warehouse/dental.py mouth        # set mouth_molar_row: three lower teeth in their gum and jaw, uncut
+    python anat_kit/warehouse/dental.py mouth        # set mouth_molar_row: three lower teeth in their gum, uncut
     python anat_kit/warehouse/dental.py handpiece    # instrument dental_handpiece: the film's high-speed handpiece with its bur
 
 These are library parts, not a template: the composer places the set and calls the instrument like any other on the shelf.
@@ -19,7 +19,7 @@ sys.path.insert(0, str(HERE))
 import warehouse as W
 
 ROW = (('full', 'lower first molar', 'tooth', 'FJ1254'), ('m2', 'lower second molar', 'tooth', 'FJ1256'), ('p2', 'lower second premolar', 'tooth', 'FJ1257'),
-       ('gingiva_full', 'gingiva', 'organ', 'FJ1253'), ('jaw_full', 'mandible', 'bone', 'FJ3289'))
+       ('gingiva_full', 'gingiva', 'organ', 'FJ1253'))      # the mandible is left out: below the gum it showed as a raw rough block (29 Nov); a topic that works in bone needs a variant with it
 EXPORT = """
 import bpy, numpy as np
 root = bpy.data.objects['High-speed handpiece']; inv = root.matrix_world.inverted(); deps = bpy.context.evaluated_depsgraph_get()
