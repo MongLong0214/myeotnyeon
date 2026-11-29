@@ -1,0 +1,69 @@
+"""Render plates of cache/scene.blend. The plan state (camera, burn, acidity) is applied per frame.
+
+    Blender -b scene.blend -P render.py -- A B [--alt] [--res 270] [--spp 4] [--skip] [--out DIR] [--cpu] [--only F F ...]
+
+--alt renders, for every dissolve frame in [A, B), the incoming shot; compose.py blends it over the outgoing plate.
+"""
+import argparse, json, math, sys, time
+from pathlib import Path
+import bpy
+from mathutils import Vector
+from bpy_extras.object_utils import world_to_camera_view
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import paths
+from state import State, DIST
+ST = State()
+
+ap = argparse.ArgumentParser()
+ap.add_argument('a', type=int); ap.add_argument('b', type=int); ap.add_argument('--alt', action='store_true'); ap.add_argument('--res', type=int, default=270)
+ap.add_argument('--spp', type=int, default=4); ap.add_argument('--skip', action='store_true'); ap.add_argument('--out'); ap.add_argument('--cpu', action='store_true')
+ap.add_argument('--only', type=int, nargs='*'); ap.add_argument('--nodof', action='store_true')
+ap.add_argument('--fast', action='store_true', help='draft preset (owner, 29 Nov): fewest bounces, no subsurface')
+args = ap.parse_args(sys.argv[sys.argv.index('--') + 1:])
+S = bpy.context.scene; D = bpy.data; cam = S.camera
+out = Path(args.out) if args.out else paths.CACHE / ('draft_alt' if args.alt else 'draft'); out.mkdir(parents=True, exist_ok=True)
+if not args.cpu:
+    prefs = bpy.context.preferences.addons['cycles'].preferences; prefs.compute_device_type = 'METAL'; prefs.refresh_devices()
+    for d in prefs.devices: d.use = d.type == 'METAL'
+    S.cycles.device = 'GPU'
+else: S.cycles.device = 'CPU'
+S.cycles.samples = args.spp; S.cycles.use_adaptive_sampling = args.spp > 8; S.cycles.adaptive_min_samples = 6
+S.cycles.use_denoising = True; S.cycles.denoiser = 'OPENIMAGEDENOISE'
+S.render.resolution_x, S.render.resolution_y, S.render.resolution_percentage = args.res, args.res * 16 // 9, 100
+S.render.image_settings.file_format = 'PNG'; S.render.image_settings.color_mode = 'RGB'; S.render.image_settings.compression = 15
+S.render.use_persistent_data = True; cam.data.dof.use_dof = not args.nodof
+S.render.use_motion_blur = False
+if args.fast:
+    S.cycles.max_bounces = 3; S.cycles.diffuse_bounces = 1; S.cycles.glossy_bounces = 2; S.cycles.transmission_bounces = 2; S.cycles.use_adaptive_sampling = False
+    for m in D.materials:
+        b = m.node_tree.nodes.get('Principled BSDF') if m.use_nodes else None
+        if b: b.inputs['Subsurface Weight'].default_value = 0
+
+burn = D.materials['Mucosa'].node_tree.nodes; acid = D.materials['Gastric acid'].node_tree.nodes
+
+
+def apply(f, alt):
+    shot, t = ST.shot_of(f, alt)
+    S.frame_set(ST.scene_frame(t))
+    burn['reach'].outputs[0].default_value, burn['erosion'].outputs[0].default_value = ST.burn(t)
+    acid['acidity'].outputs[0].default_value = ST.acidity(t)
+    aim, d, height = ST.camera(shot, t)
+    aim, d = Vector(aim), Vector(d)
+    cam.location = aim + DIST * d; cam.rotation_euler = (-d).to_track_quat('-Z', 'Y').to_euler()
+    cam.data.lens = 32 * DIST / height; cam.data.dof.focus_distance = DIST - 2
+    bpy.context.view_layer.update()
+    return 'shot %d' % shot
+
+
+frames = args.only if args.only else range(args.a, args.b)
+if args.alt and not args.only: frames = [f for f in frames if any(a <= f < b for a, b in ST.dissolves)]
+S.render.filepath = str(out / 'writing.png')
+for f in frames:
+    dest = out / f'{f:04d}.png'
+    if args.skip and dest.exists(): continue
+    start = time.monotonic(); name = apply(f, args.alt)
+    bpy.ops.render.render(write_still=True)
+    (out / 'writing.png').replace(dest)
+    print('PLATE', f, name, round(time.monotonic() - start, 2), flush=True)
+print('RENDERDONE', args.a, args.b, 'alt' if args.alt else 'main', flush=True)

@@ -161,3 +161,7 @@ Meshes are BodyParts3D Release 4.0 (CC BY 4.0) in `$ANAT_SHARED_WORK/research/an
 | hyoid bone | 2772, 3201 | skin | 2810 | lower first molar | 1254 |
 
 Heart, lungs, liver, brain, larynx, pharynx, small intestine and uterus have no single mesh: they are split into named parts (grep the organ name) or absent, so check before choosing a topic that needs them.
+
+## Drafts are ultra-low and fast (owner, 29 November 2026)
+
+Every draft is 270 × 480, 2 samples with OpenImageDenoise, no motion blur, three bounces, no subsurface (`composer/render.py --fast`; `composer/make.py --draft` uses it). `approved_bar.py judge --draft MOVIE` (and `judge(movie, draft=True)`) leaves out `width`, `height`, `detail` and `stable` and lists them under `skipped`; cuts, replacement rate, holds and labels, motion, busy, contrast, loudness and undeclared changes are judged as on a master. The four skipped checks are judged on the master only. The upload title is checked by `make.py` before anything is built.

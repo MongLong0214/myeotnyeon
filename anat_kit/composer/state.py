@@ -1,0 +1,200 @@
+"""The plan as numbers: cues, dissolves, surges, burn, acidity, camera and labels, frame by frame. No Blender import.
+
+A plan names steps, views, actions and landmarks from vocabulary.json; everything timed or placed is derived here, the same
+way for every plan. `problems(plan)` lists why a plan cannot be composed; make.py refuses before any geometry is made.
+"""
+import json
+import math
+import re
+import numpy as np
+import paths
+
+VOC = json.loads((paths.HERE / 'vocabulary.json').read_text())
+N, FPS, DIST, FADE = 900, 30, 700., 16
+SCALES = dict(macro=(66., 44.), mid=(175., 112.), wide=(300., 215.))     # field height at the start and the end of a step, mm
+HOLD = 63                                                             # frames: 1.5 s at full opacity plus the caption fades
+LOOP = (880, 898); TITLE_BACK = 888
+
+
+def problems(plan):
+    """Every reason this plan cannot be composed, in the planner's words."""
+    out = []; steps = plan.get('steps') or []
+    if not steps: return ['the plan has no steps']
+    import organs
+    sub = organs.subject(plan)
+    if sub.get('kind') not in VOC['subjects']: out.append(f"subject.kind {sub.get('kind')!r} is not in the vocabulary: {list(VOC['subjects'])}")
+    elif not organs.supported(plan): out.append(f"subject {sub} has no meshes in the library: {VOC['subjects'][sub['kind']]['supported']}")
+    if sum(s.get('frames', 0) for s in steps) != N: out.append(f"steps sum to {sum(s.get('frames', 0) for s in steps)} frames, the film is {N}")
+    if sum(bool(s.get('new_view')) for s in steps[1:]) > VOC['film']['max_new_views']: out.append('more than 4 new_view dissolves')
+    labels, ids = [], []
+    for i, s in enumerate(steps):
+        w = f"step {s.get('id', i)}"
+        ids.append(s.get('id'))
+        length = s.get('frames', 0) - (N - TITLE_BACK if i == len(steps) - 1 else 0)
+        if length < HOLD: out.append(f"{w}: {length} frames on screen, a caption needs {HOLD} (the last step loses {N - TITLE_BACK} to the returning title)")
+        cap = s.get('caption') or []
+        if not 1 <= len(cap) <= 2 or not all(isinstance(c, str) and c.strip() for c in cap): out.append(f"{w}: caption must be one or two lines")
+        elif s.get('keyword') not in ' '.join(cap): out.append(f"{w}: keyword {s.get('keyword')!r} is not in the caption")
+        m = re.fullmatch(r'(macro|mid|wide):(junction|body|fluid|whole|tube\+(\d+))', s.get('view', ''))
+        if not m or (m[3] and not 5 <= int(m[3]) <= 110): out.append(f"{w}: view {s.get('view')!r} is not SCALE:LANDMARK from the vocabulary")
+        for a in s.get('actions', []):
+            if a.get('do') not in VOC['actions']: out.append(f"{w}: action {a.get('do')!r} is not in the library: {list(VOC['actions'])}")
+            extra = set(a) - {'do'} - set(VOC['actions'].get(a.get('do'), {}).get('params', {}))
+            if extra: out.append(f"{w}: action {a.get('do')} has unknown parameters {sorted(extra)}")
+        claims = any(a.get('do') in ('surge', 'inflame', 'erode', 'heal', 'suppress_acid') for a in s.get('actions', []))
+        if claims and i and not re.fullmatch(r'\d{6,9}', str(s.get('pmid', ''))): out.append(f"{w}: shows a process and cites no pmid")
+        if s.get('label'):
+            labels.append(s['label'].get('text'))
+            if not re.fullmatch(r'junction|body|fluid|whole|tube\+\d+', s['label'].get('at', '')): out.append(f"{w}: label.at {s['label'].get('at')!r} is not a landmark")
+            if s.get('frames', 0) < 71: out.append(f"{w}: a labelled step needs 71 frames")
+    if len(set(ids)) != len(ids): out.append('step ids repeat')
+    out += [f"label {t!r} is used {labels.count(t)} times; a label is shown once" for t in sorted(set(labels)) if labels.count(t) > 1]
+    first = steps[0]
+    if not first.get('view', '').startswith('macro:') or not any(a.get('do') == 'surge' for a in first.get('actions', [])): out.append('the first step must be a macro view with a surge (the hook is already in motion at frame 0)')
+    if first.get('new_view') is False and False: pass
+    return out
+
+
+class State:
+    def __init__(self, plan=None, lm=None):
+        self.plan = plan or json.loads(paths.PLAN.read_text())
+        self.lm = lm or json.loads((paths.CACHE / 'landmarks.json').read_text())
+        s = self.steps = self.plan['steps']
+        self.starts = [int(v) for v in np.cumsum([0] + [x['frames'] for x in s])[:-1]]; self.ends = self.starts[1:] + [N]
+        self.Z0 = self.lm['junction'][2]
+        # Captions: one cue per step, and the title again where the film dissolves back to its opening.
+        stage = lambda x: tuple(x['stage']) if x.get('stage') else None
+        self.cues = [(a, x['caption'], x['keyword'], stage(x)) for a, x in zip(self.starts, s)] + [(TITLE_BACK, s[0]['caption'], s[0]['keyword'], stage(s[0]))]
+        news = [i for i, x in enumerate(s) if i and x.get('new_view')]
+        self.dissolves = [(self.starts[i] - FADE, self.starts[i]) for i in news] + [LOOP]
+        self.shot_steps = [list(range(a, b)) for a, b in zip([0] + news, news + [len(s)])]
+        # Surges: (opens, peak, closed, height). The first one is already rising at frame 0.
+        self.episodes, self.held_open = [], []
+        for i, x in enumerate(s):
+            for a in x.get('actions', []):
+                if a['do'] == 'surge':
+                    times = int(a.get('times', 1)); span = x['frames'] / times
+                    for k in range(times):
+                        a0 = self.starts[i] + round(k * span) + (6 if (i or k) else -14)
+                        close = min(self.starts[i] + round((k + 1) * span) - 8, N - 34)
+                        self.episodes.append((a0, a0 + min(46, round(.5 * (close - a0))), close, float(a.get('height_mm', 60))))
+                if a['do'] == 'sphincter' and a.get('state') == 'open': self.held_open.append((self.starts[i], self.ends[i]))
+
+        def ramp(start, keyed):
+            keys = [(0, start)]
+            for i, x in enumerate(s):
+                v = keyed(x)
+                if v is not None: keys += [(self.starts[i], keys[-1][1]), (self.ends[i], float(v))]
+            return np.array(keys + [(N, keys[-1][1])], float)
+        act = lambda x, name, *params: next((next((a[p] for p in params if p in a), None) for a in x.get('actions', []) if a['do'] == name), None)
+        self.reach = ramp(18., lambda x: act(x, 'inflame', 'to_mm') if act(x, 'inflame', 'to_mm') is not None else act(x, 'heal', 'inflame_to_mm'))
+        self.erode = ramp(0., lambda x: act(x, 'erode', 'to') if act(x, 'erode', 'to') is not None else act(x, 'heal', 'erode_to'))
+        self.acid = ramp(1., lambda x: .2 if any(a['do'] == 'suppress_acid' for a in x.get('actions', [])) else None)
+        self._shots()
+        self.callouts = []
+        for i, x in enumerate(s):
+            if x.get('label'):
+                a = self.starts[i] + max(8, (x['frames'] - 61) // 2); p = self.landmark(x['label']['at'])
+                px = self.project(p, a + 30)[0]
+                self.callouts.append((a, a + 60, x['label']['text'], tuple(p), 'right' if px < 300 else 'left'))
+
+    # --- anatomy -------------------------------------------------------------------------------------------------
+    def cut_y(self, x, z):
+        import organs
+        return float(organs.cut_y(self.lm, x, z))
+
+    def landmark(self, name):
+        """World point of a vocabulary landmark, on the cut face."""
+        lm = self.lm
+        if name == 'junction': p = lm['junction']
+        elif name.startswith('tube+'):
+            c = np.array(lm['centreline']); z = self.Z0 + float(name[5:]); p = [float(np.interp(z, c[:, 0], c[:, 1])), 0, z]
+        elif name == 'body': p = [lm['body'][0], 0, lm['body'][2]]
+        elif name == 'fluid': p = [lm['body'][0], 0, lm['level'] - 6]
+        else:
+            c = np.array(lm['centreline']); z = self.Z0 + 55; p = [(float(np.interp(z, c[:, 0], c[:, 1])) + lm['body'][0]) / 2 + 8, 0, (z + lm['body'][2]) / 2]
+        return [p[0], self.cut_y(p[0], p[2]) - .8, p[2]]
+
+    # --- what moves ----------------------------------------------------------------------------------------------
+    @staticmethod
+    def ease(u): u = min(1., max(0., u)); return u * u * (3 - 2 * u)
+
+    def opening(self, f):
+        """0 = sphincter closed, 1 = relaxed. Before frame 0 the film is in its opening surge (the loop joins there)."""
+        out = 0.
+        for a, p, c, h in self.episodes:
+            if a <= f <= c: out = max(out, self.ease((f - a) / 10.) * (1 - self.ease((f - (c - 14)) / 14.)))
+        for a, b in self.held_open:
+            if a <= f < b: out = max(out, self.ease((f - a) / 12.) * (1 - self.ease((f - (b - 14)) / 12.)))
+        return out
+
+    def climb(self, f):
+        """Height of the surge above the junction, mm."""
+        out = 0.
+        for a, p, c, h in self.episodes:
+            if a + 4 <= f <= c - 12:                       # the column is back in the body before the sphincter starts to close
+                up = self.ease((f - a - 4) / max(1, p - a - 4)); down = 1 - self.ease((f - p) / max(1, c - 12 - p))
+                out = max(out, h * (up if f <= p else down) * (1 + .06 * math.sin(f * .9)))
+        return out
+
+    def level(self, f): return self.lm['level']
+
+    def burn(self, f):
+        f = max(0, f); return float(np.interp(f, self.reach[:, 0], self.reach[:, 1])), float(np.interp(f, self.erode[:, 0], self.erode[:, 1]))
+
+    def acidity(self, f): return float(np.interp(max(0, f), self.acid[:, 0], self.acid[:, 1]))
+
+    # --- camera --------------------------------------------------------------------------------------------------
+    def _shots(self):
+        self.shots = []
+        for n, group in enumerate(self.shot_steps):
+            keys = []; sign = 1 if n % 2 == 0 else -1
+            for j, i in enumerate(group):
+                x = self.steps[i]; scale, where = x['view'].split(':'); f0, f1 = SCALES[scale]; p = np.array(self.landmark(where))
+                u0, u1 = j / len(group), (j + 1) / len(group)
+                lift = lambda field: np.array([0, 0, .06 * field])            # the subject sits a little below the middle, under the caption
+                start = (self.starts[i], f0, *(p + lift(f0)), sign * (.24 - .46 * u0), .06 + .09 * u0)
+                end = (self.ends[i], f1, *(p + lift(f1)), sign * (.24 - .46 * u1), .06 + .09 * u1)
+                if keys:                                                   # steps that share a camera meet half-way
+                    start = (start[0], *[(a + b) / 2 for a, b in zip(keys[-1][1:], start[1:])]); keys[-1] = start
+                else: keys.append(start)
+                surge = [e for e in self.episodes if self.starts[i] <= e[1] < self.ends[i]] if scale != 'wide' else []
+                for a, pk, c, h in surge[:1]:                              # follow the surge up the tube and come back
+                    if self.starts[i] + 12 < pk < self.ends[i] - 12:
+                        u = (pk - self.starts[i]) / x['frames']; mid = [a_ + (b_ - a_) * u for a_, b_ in zip(keys[-1][1:], end[1:])]
+                        mid[3] += .32 * h * (f0 / 62.) ** .0; keys.append((pk, *mid))
+                keys.append(end)
+            k = np.array(keys, float)
+            head = k[0] - (k[1] - k[0]) / (k[1, 0] - k[0, 0]) * 26; tail = k[-1] + (k[-1] - k[-2]) / (k[-1, 0] - k[-2, 0]) * 26   # the move runs on under the dissolves
+            self.shots.append(np.vstack([head, k, tail]))
+
+    def shot_of(self, f, alt=False):
+        """(shot index, frame on that shot's own clock). `alt` asks for the incoming shot during a dissolve."""
+        k = sum(1 for a, b in self.dissolves if f >= b)
+        if alt: k = next(i for i, (a, b) in enumerate(self.dissolves) if a <= f < b) + 1
+        return (0, f - N) if k == len(self.shots) else (k, f)
+
+    def camera(self, shot, t):
+        """Aim point, unit direction from the aim to the camera, field height; Catmull-Rom through the shot's keys."""
+        keys = self.shots[shot]; T = keys[:, 0]
+        f = float(min(max(t, T[0]), T[-1])); i = int(min(max(np.searchsorted(T, f, side='right') - 1, 0), len(T) - 2))
+        u = (f - T[i]) / (T[i + 1] - T[i]); v = []
+        for c in range(1, keys.shape[1]):
+            col = keys[:, c]; p1, p2 = col[i], col[i + 1]; h = T[i + 1] - T[i]
+            m1 = (p2 - col[i - 1]) / (T[i + 1] - T[i - 1]) * h if i > 0 else p2 - p1
+            m2 = (col[i + 2] - p1) / (T[i + 2] - T[i]) * h if i + 2 < len(T) else p2 - p1
+            v.append(float((2 * u ** 3 - 3 * u ** 2 + 1) * p1 + (u ** 3 - 2 * u ** 2 + u) * m1 + (-2 * u ** 3 + 3 * u ** 2) * p2 + (u ** 3 - u ** 2) * m2))
+        height, x, y, z, ang, el = v
+        return np.array([x, y, z]), np.array([math.sin(ang) * math.cos(el), -math.cos(ang) * math.cos(el), math.sin(el)]), height
+
+    def project(self, point, f):
+        """Design-pixel position (540 x 960) of a world point on frame f."""
+        aim, d, height = self.camera(*self.shot_of(f))
+        forward = -d; right = np.cross(forward, [0, 0, 1.]); right /= np.linalg.norm(right); up = np.cross(right, forward)
+        v = np.asarray(point, float) - (aim + DIST * d); depth = float(v @ forward)
+        return 270 + 960 * float(v @ right) / (depth * height / DIST), 480 - 960 * float(v @ up) / (depth * height / DIST)
+
+    @staticmethod
+    def scene_frame(t):
+        """Scene frame that holds this moment's meshes: the loop pre-roll -30..-1 is stored on 900..929."""
+        return N + 30 + t if t < 0 else t
