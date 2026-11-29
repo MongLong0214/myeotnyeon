@@ -5635,3 +5635,53 @@
   enforcement:
     type: alias
     of: single-frame-pop-or-flash
+- id: approved-bar-cut-rate-24-03-outside-9e628f
+  description: 'Approved bar: cut_rate 24.03 outside {max'
+  sources:
+  - /Users/isaac/worktrees/verdict-kr/anat-kit-pipeline/.astra-work/operative/omit_run1/bar.json
+  enforcement:
+    type: unenforced
+  recurrence:
+    episodes:
+    - omit_run1
+    - slow_run1
+    preflight: visual_review
+    template_fix: not due
+- id: approved-bar-replace-rate-50-06-outside-9a0f85
+  description: 'Approved bar: replace_rate 50.06 outside {max'
+  sources:
+  - /Users/isaac/worktrees/verdict-kr/anat-kit-pipeline/.astra-work/operative/slow_run1/bar.json
+  enforcement:
+    type: unenforced
+  recurrence:
+    episodes:
+    - slow_run1
+    - slow_run2
+    - calm_run1
+    - wide_draft1
+    preflight: visual_review
+    template_fix: required
+- id: approved-bar-width-360-outside-min-58f45d
+  description: 'Approved bar: width 360 outside {min'
+  sources:
+  - /Users/isaac/worktrees/verdict-kr/anat-kit-pipeline/.astra-work/operative/wide_draft1/bar.json
+  enforcement:
+    type: unenforced
+- id: approved-bar-height-640-outside-min-8f467f
+  description: 'Approved bar: height 640 outside {min'
+  sources:
+  - /Users/isaac/worktrees/verdict-kr/anat-kit-pipeline/.astra-work/operative/wide_draft1/bar.json
+  enforcement:
+    type: unenforced
+- id: approved-bar-detail-3-973-outside-min-84c06a
+  description: 'Approved bar: detail 3.973 outside {min'
+  sources:
+  - /Users/isaac/worktrees/verdict-kr/anat-kit-pipeline/.astra-work/operative/wide_draft1/bar.json
+  enforcement:
+    type: unenforced
+- id: approved-bar-cuts-23b158
+  description: 'Approved bar: cuts'
+  sources:
+  - /Users/isaac/worktrees/verdict-kr/anat-kit-pipeline/.astra-work/operative/wide_draft1/bar.json
+  enforcement:
+    type: unenforced
