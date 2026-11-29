@@ -427,6 +427,9 @@ def nightly(pull=True):
         bar = subprocess.run([sys.executable, KIT / "gates/approved_bar.py", "sync"], capture_output=True, text=True)
         lines.append(bar.stdout.strip().splitlines()[-1] if bar.returncode == 0 and bar.stdout.strip()
                      else "Approved bar: sync failed (" + (bar.stderr.strip().splitlines() or ["no output"])[-1] + ").")
+        shelf = subprocess.run([sys.executable, KIT / "warehouse/daily.py"], capture_output=True, text=True)  # exit 3: refusal rate rose or an owner line has no test
+        lines.append("Parts warehouse: " + ((shelf.stdout.strip().splitlines() or ["no output"])[-1] if shelf.returncode in (0, 3)
+                                            else "run failed (" + (shelf.stderr.strip().splitlines() or ["no output"])[-1] + ")"))
         atomic(FACTORY / "IMPROVE_LOG.md", "\n".join(lines) + "\n")
     print("\n".join(lines))
     if failure:

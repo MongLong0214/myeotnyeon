@@ -1,0 +1,170 @@
+{
+ "_about": "Every dated line of the owner's review memory (ids = first 10 hex of the SHA-256 of the line, see daily.owner_lines), in our words, with where it is enforced. scope parts = a test in test_warehouse.py; render/bar = enforced outside the warehouse and listed so it is not lost; directive = no defect. A new owner line makes daily.py exit 3 until it is added here.",
+ "lines": {
+  "f0ba04d35e": {
+   "date": "2026-11-20",
+   "about": "Anatomy Shorts must look photoreal, above the reference programme.",
+   "scope": "bar",
+   "enforced": "quality bar judged on the film; the shelf never calls a part certified",
+   "tests": [
+    "test_smoke_is_not_certified"
+   ]
+  },
+  "878743026d": {
+   "date": "2026-11-20",
+   "about": "First draft rejected: tooth floating with no bone around it, fake cut, scene jumps, 25 fps judder.",
+   "scope": "parts",
+   "enforced": "a part further than 12 mm from every other part of its set is refused",
+   "tests": [
+    "test_parts_of_a_subject_adjoin",
+    "test_unknown_structure_is_refused_not_modelled"
+   ]
+  },
+  "46bdb8f9f9": {
+   "date": "2026-11-20",
+   "about": "Do not claim quality from one still; check anatomical contact and distance by geometry.",
+   "scope": "parts",
+   "enforced": "adjacency is measured; smoke status is not a quality claim",
+   "tests": [
+    "test_parts_of_a_subject_adjoin",
+    "test_smoke_is_not_certified"
+   ]
+  },
+  "32f699bc58": {
+   "date": "2026-11-21",
+   "about": "Worker self-reports were repeatedly wrong; verification by measured crops was needed.",
+   "scope": "parts",
+   "enforced": "smoke pictures are re-measured from the files, not taken from the record",
+   "tests": [
+    "test_smoke_pictures_are_whole"
+   ]
+  },
+  "117bba8838": {
+   "date": "2026-11-21",
+   "about": "Channel name and factory goal; a 10 s film is too short.",
+   "scope": "directive",
+   "enforced": "not a defect of a part",
+   "tests": []
+  },
+  "45c1cd42a0": {
+   "date": "2026-11-21",
+   "about": "Films using share-alike Z-Anatomy models must themselves be CC BY-SA.",
+   "scope": "parts",
+   "enforced": "share-alike sources are refused, so no new film inherits the duty",
+   "tests": [
+    "test_share_alike_is_refused"
+   ]
+  },
+  "447e843b08": {
+   "date": "2026-11-21",
+   "about": "Target raised to 9.5.",
+   "scope": "directive",
+   "enforced": "not a defect of a part",
+   "tests": []
+  },
+  "57b32a49fa": {
+   "date": "2026-11-21",
+   "about": "Factory must reach 9.5 with a small model within five drafts.",
+   "scope": "directive",
+   "enforced": "not a defect of a part",
+   "tests": []
+  },
+  "fa7510a057": {
+   "date": "2026-11-21",
+   "about": "Scoring model for the factory loop.",
+   "scope": "directive",
+   "enforced": "not a defect of a part",
+   "tests": []
+  },
+  "a6049b4d9d": {
+   "date": "2026-11-28",
+   "about": "Cuts still too fast; transitions only at natural pauses.",
+   "scope": "render",
+   "enforced": "cut tempo is the composer's and the bar's",
+   "tests": []
+  },
+  "5dde7b59da": {
+   "date": "2026-11-28",
+   "about": "Tempo of group_draft5 approved.",
+   "scope": "directive",
+   "enforced": "an approval, not a defect",
+   "tests": []
+  },
+  "8bdc6f6368": {
+   "date": "2026-11-29",
+   "about": "Too static, not provocative; the caption phrase 'one case' reads badly.",
+   "scope": "parts",
+   "enforced": "a primitive changes the picture through its whole step; refused screen phrases cannot label a part",
+   "tests": [
+    "test_primitives_never_stand_still",
+    "test_banned_phrases_refused"
+   ]
+  },
+  "cf2540aab7": {
+   "date": "2026-11-01",
+   "about": "List every review omission and check them mechanically.",
+   "scope": "process",
+   "enforced": "every dated owner line must be classified here or the daily run fails",
+   "tests": [
+    "test_every_owner_line_is_classified"
+   ]
+  },
+  "2e4d1a4a39": {
+   "date": "2026-11-06",
+   "about": "Nothing pointed out may happen again.",
+   "scope": "process",
+   "enforced": "same",
+   "tests": [
+    "test_every_owner_line_is_classified"
+   ]
+  },
+  "aec7d9d6c5": {
+   "date": "2026-11-08",
+   "about": "Subtitle cues cut mid-number, stick arms, a pose static for over 2 s.",
+   "scope": "render",
+   "enforced": "captions and figures are not parts; the static-picture half is covered for primitives",
+   "tests": [
+    "test_primitives_never_stand_still"
+   ]
+  },
+  "6b9c05bef0": {
+   "date": "2026-11-15",
+   "about": "Text overflowing its box.",
+   "scope": "render",
+   "enforced": "layout is the renderer's",
+   "tests": []
+  },
+  "f17e804e59": {
+   "date": "2026-11-15",
+   "about": "Every subject fully inside the frame, nothing cut off.",
+   "scope": "parts",
+   "enforced": "a smoke picture with the part on the frame edge is refused",
+   "tests": [
+    "test_smoke_refuses_a_part_cut_by_the_frame"
+   ]
+  },
+  "f379538be9": {
+   "date": "2026-11-15",
+   "about": "No repeated compositions.",
+   "scope": "render",
+   "enforced": "shot list is the composer's",
+   "tests": []
+  },
+  "3628733a53": {
+   "date": "2026-11-15",
+   "about": "Vary the angles.",
+   "scope": "render",
+   "enforced": "shot list is the composer's",
+   "tests": []
+  },
+  "cf5741cf64": {
+   "date": "2026-11-29",
+   "about": "The same label shown twice, the second flashing under a second.",
+   "scope": "parts",
+   "enforced": "a label names one part on the shelf; on-screen hold time is the bar's",
+   "tests": [
+    "test_a_label_names_one_part"
+   ]
+  }
+ }
+}

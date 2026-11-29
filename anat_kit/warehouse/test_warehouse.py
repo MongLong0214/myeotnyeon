@@ -1,0 +1,210 @@
+"""The warehouse's rules, and one test for every owner rejection that a part can cause (owner_defects.json). No network, no model.
+
+    python -m unittest discover -s anat_kit/warehouse
+"""
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import daily
+import primitives
+import warehouse as W
+
+RECORD = W.manifest()
+PARTS = {**RECORD['assets'], **RECORD['primitives']}
+ON_DISK = W.STORE.exists() and W.BP3D.exists()
+VOCABULARY = json.loads((HERE.parents[1] / 'planner/vocabulary.json').read_text())
+
+
+def volumes(family, steps=10, h=0.5):
+    return [float((primitives.demo(family, k / steps, h)[0] > 0).sum()) for k in range(steps + 1)]
+
+
+class Licences(unittest.TestCase):
+    def test_every_part_records_licence_and_provenance(self):
+        for name, part in PARTS.items():
+            self.assertIn(part['licence'], {'CC0-1.0', 'CC-BY-4.0', 'CC-BY-3.0', 'original'}, name)
+            self.assertGreater(len(part['provenance']), 40, name)
+            if part['licence'] in W.NEEDS_CREDIT:
+                self.assertTrue(part.get('credit'), name)
+
+    def test_share_alike_is_refused(self):
+        for text in ('CC BY-SA 4.0', 'Creative Commons Attribution-ShareAlike 4.0', 'https://creativecommons.org/licenses/by-sa/2.1/jp/'):
+            for source in W.ACCEPTS:
+                self.assertTrue(W.licence_problem(source, W.licence_id(text), 'credit'), (source, text))
+        self.assertEqual(W.ACCEPTS['zanatomy'], set())
+        self.assertFalse([n for n, p in PARTS.items() if 'SA' in p['licence'] or p.get('source', {}).get('name') == 'zanatomy'])
+
+    def test_unclear_and_non_commercial_licences_are_refused(self):
+        for text in ('all rights reserved', '', 'CC BY-NC 4.0', 'CC BY-ND 4.0', 'free for personal use'):
+            self.assertTrue(W.licence_problem('nih3d', W.licence_id(text), 'credit'), text)
+        self.assertTrue(W.licence_problem('smithsonian', 'CC-BY-4.0', 'credit'))
+        self.assertTrue(W.licence_problem('freesound', 'CC-BY-4.0', ''))
+        self.assertIsNone(W.licence_problem('freesound', 'CC-BY-4.0', '"x" by y'))
+
+    @unittest.skipUnless(W.BP3D.exists(), 'BodyParts3D is not on this machine')
+    def test_bodyparts3d_licence_is_read_from_its_page(self):
+        licence, credit, _ = W.bp3d_licence()
+        self.assertEqual(licence, 'CC-BY-4.0')
+        self.assertIn('BodyParts3D', credit)
+
+
+class Shelf(unittest.TestCase):
+    @unittest.skipUnless(ON_DISK, 'the store is not on this machine')
+    def test_files_on_disk_match_the_manifest(self):
+        for name, part in PARTS.items():
+            for item in part.get('files', []):
+                self.assertEqual(W.sha256(W.STORE / item['path']), item['sha256'], name)
+
+    @unittest.skipUnless(ON_DISK, 'the store is not on this machine')
+    def test_smoke_pictures_are_whole(self):
+        for name, part in PARTS.items():
+            if 'smoke' in part:
+                self.assertIsNone(W.smoke_problem(W.measure(W.STORE / part['smoke']['pictures'][-1])), name)
+
+    def test_smoke_is_not_certified(self):
+        self.assertFalse([n for n, p in PARTS.items() if p['status'] == 'certified'])
+
+    def test_smoke_refuses_a_part_cut_by_the_frame(self):
+        from PIL import Image
+        picture = np.zeros((480, 270, 4), 'uint8'); picture[100:300, 200:270] = (200, 150, 120, 255); picture[150:200, 210:240, :3] = 60
+        with tempfile.TemporaryDirectory() as folder:
+            Image.fromarray(picture).save(Path(folder) / 'cut.png')
+            self.assertIn('cut by the frame', W.smoke_problem(W.measure(Path(folder) / 'cut.png')))
+            picture[:, 262:] = 0
+            Image.fromarray(picture).save(Path(folder) / 'whole.png')
+            self.assertIsNone(W.smoke_problem(W.measure(Path(folder) / 'whole.png')))
+        self.assertIn('covers', W.smoke_problem(dict(size=[270, 480], coverage=0.0, edge_pixels=0, contrast=0)))
+
+    def acquire_into_empty(self, need, seed=None):
+        with tempfile.TemporaryDirectory() as folder:
+            old, W.MANIFEST = W.MANIFEST, Path(folder) / 'manifest.json'
+            try:
+                if seed:
+                    W.save(dict(W.manifest(), assets=seed))
+                with self.assertRaises(W.Refused) as refusal:
+                    W.acquire(need, log=lambda *_: None)
+                self.assertIn(W.key_of(need), W.manifest()['refused'])
+                return str(refusal.exception)
+            finally:
+                W.MANIFEST = old
+
+    def test_a_label_names_one_part(self):
+        labels = [p['label'] for p in PARTS.values()]
+        self.assertEqual(len(labels), len(set(labels)))
+        reason = self.acquire_into_empty(dict(kind='action', name='swell_again', family='swell', label_ko='부기'), seed={'swell_first': dict(kind='action', label='부기')})
+        self.assertIn('already names', reason)
+
+    def test_banned_phrases_refused(self):
+        self.assertIn('refuses', self.acquire_into_empty(dict(kind='action', name='deposit_case', family='deposit', label_ko='결석 한 사례')))
+        self.assertFalse([n for n, p in PARTS.items() if any(b in p['label'] + p.get('draws', '') for b in W.BANNED)])
+
+    def test_an_action_no_family_draws_is_refused(self):
+        self.assertIn('fits none', self.acquire_into_empty(dict(kind='action', name='osseointegrate', family='none', label_ko='골유착')))
+
+    @unittest.skipUnless(W.BP3D.exists(), 'BodyParts3D is not on this machine')
+    def test_parts_of_a_subject_adjoin(self):
+        reason = self.acquire_into_empty(dict(kind='subject', name='toe_and_kidney', terms=['first metatarsal bone', 'left kidney']))
+        self.assertIn('floats', reason)
+        for name, part in RECORD['assets'].items():
+            self.assertFalse([g for g in part.get('normalised', {}).get('nearest_gap_mm', []) if g > W.ADJACENT_MM], name)
+
+    @unittest.skipUnless(W.BP3D.exists(), 'BodyParts3D is not on this machine')
+    def test_unknown_structure_is_refused_not_modelled(self):
+        reason = self.acquire_into_empty(dict(kind='subject', name='cushion', terms=['hemorrhoidal cushion']))
+        self.assertIn('Nothing was modelled', reason)
+
+    @unittest.skipUnless(W.BP3D.exists(), 'BodyParts3D is not on this machine')
+    def test_a_term_resolves_to_the_left_part_only(self):
+        names = W.bp3d_index()
+        self.assertEqual(W.bp3d_match('first metatarsal bone', names), 'left first metatarsal bone')
+        self.assertEqual(W.bp3d_match('proximal phalanx of big toe', names), 'proximal phalanx of left big toe')
+        self.assertIsNone(W.bp3d_match('bronchoscope', names))
+
+    def test_offer_keeps_the_vocabulary_shape(self):
+        record = dict(assets={'joint': dict(kind='subject', label='관절', objects=['a', 'b'], source=dict(parts=[dict(part='a', file='FJ1'), dict(part='b', file='FJ2')]))},
+                      primitives={'deposit_x': dict(params=primitives.FAMILIES['deposit']['params'], draws='pieces appear')},
+                      refused={'instrument:scope': dict(need=dict(kind='instrument', name='scope'), reason='no accepted source')})
+        merged = W.offer(VOCABULARY, record)
+        self.assertEqual(merged['actions']['surge'], VOCABULARY['actions']['surge'])
+        self.assertEqual(set(merged['actions']['deposit_x']), {'params', 'draws'})
+        self.assertEqual(merged['meshes']['a'], 'FJ1')
+        self.assertEqual(merged['subjects']['part_set']['supported'][0]['set'], 'joint')
+        self.assertIn('instrument scope', merged['could_not_source'][0])
+        self.assertNotIn('part_set', VOCABULARY['subjects'])
+
+
+class Primitives(unittest.TestCase):
+    def test_primitives_never_stand_still(self):
+        for family in primitives.FAMILIES:
+            seen = volumes(family)
+            self.assertTrue(all(a != b for a, b in zip(seen, seen[1:])), (family, seen))
+
+    def test_a_primitive_starts_from_the_untouched_body(self):
+        axes = [np.arange(-20, 20.5, 1.0)] * 3
+        x, y, z = np.ix_(*axes)
+        ball = (12 - np.sqrt(x ** 2 + y ** 2 + z ** 2)).astype('f')
+        for family in ('swell', 'erode', 'constrict', 'incise', 'bore', 'rupture'):
+            self.assertTrue(((primitives.field(family, ball, axes, 0, (-12, 0, 0)) > 0) == (ball > 0)).all(), family)      # the surface meshed at 0
+        self.assertFalse((primitives.field('deposit', ball, axes, 0, (-12, 0, 0)) > 0).any())
+        self.assertFalse((primitives.field('flow', None, axes, 0, [(0, 0, -10), (0, 0, 10)]) > 0).any())
+
+    def test_directions(self):
+        self.assertGreater(volumes('swell')[-1], volumes('swell')[0])
+        self.assertGreater(volumes('deposit')[-1], volumes('deposit')[0])
+        for family in ('erode', 'constrict', 'incise', 'bore', 'rupture'):
+            self.assertLess(volumes(family)[-1], volumes(family)[0], family)
+
+    def test_parameters_are_written_like_the_vocabulary(self):
+        for family, entry in primitives.FAMILIES.items():
+            self.assertEqual(set(entry), {'params', 'draws'})
+            self.assertEqual(set(primitives.DEFAULTS[family]), set(entry['params']), family)
+            for rule in entry['params'].values():
+                self.assertTrue(isinstance(rule, list) or __import__('re').match(r'\d+-\d+: ', rule), rule)
+        with self.assertRaises(ValueError):
+            primitives.field('swell', np.zeros((2, 2, 2)), [np.arange(2.0)] * 3, 1, (0, 0, 0), speed=3)
+
+
+class Loop(unittest.TestCase):
+    @unittest.skipUnless(daily.MEMORY.exists(), "the owner's memory folder is not on this machine")
+    def test_every_owner_line_is_classified(self):
+        self.assertEqual(daily.unmapped_owner_lines(), {})
+
+    def test_every_parts_defect_names_tests_that_exist(self):
+        mine = {n for case in (Licences, Shelf, Primitives, Loop) for n in dir(case) if n.startswith('test_')}
+        for line, entry in daily.load(daily.DEFECTS, {})['lines'].items():
+            self.assertIn(entry['scope'], {'parts', 'process', 'render', 'bar', 'directive'}, line)
+            self.assertTrue(entry['tests'] or entry['scope'] not in ('parts', 'process'), line)
+            self.assertFalse(set(entry['tests']) - mine, line)
+
+    def test_backlog_ranks_by_topic_weight_times_frequency(self):
+        saved = daily.needs_md, daily.bar_misses, daily.unmapped_owner_lines, daily.performance
+        daily.needs_md, daily.bar_misses, daily.unmapped_owner_lines, daily.performance = (lambda: {'low': ['row', 'row']}), (lambda: [('high', 'label flashes', 'f')]), dict, (lambda: {'low': 2.0})
+        try:
+            need = lambda name: dict(kind='action', name=name, family='swell')
+            items = daily.backlog(['high', 'low', 'both'], {'high': 1.0, 'low': 0.2, 'both': 0.5}, {t: dict(refused='x') for t in ('high', 'low', 'both')},
+                                  {'high': dict(needs=[need('a')]), 'low': dict(needs=[need('b')]), 'both': dict(needs=[need('a')])}, dict(assets={}, primitives={'b': {}}, refused={}))
+        finally:
+            daily.needs_md, daily.bar_misses, daily.unmapped_owner_lines, daily.performance = saved
+        ranked = {i['key']: i for i in items}
+        self.assertEqual([i['key'] for i in items][0], 'action:a')
+        self.assertEqual(ranked['action:a']['score'], 1.5)                       # asked once by each of two topics: 1.0 + 0.5
+        self.assertEqual(ranked['action:b']['score'], 1.2)                       # asked three times by a 0.2 topic that performed 2x
+        self.assertEqual(ranked['action:b']['status'], 'on shelf')
+        self.assertTrue(ranked['bar:label flashes']['status'].startswith('render-side'))
+
+    def test_refusal_rate_never_rose(self):
+        history = [json.loads(l) for l in daily.RATE.read_text().splitlines()] if daily.RATE.exists() else []
+        for top in {h['top'] for h in history}:
+            rows = [h for h in history if h['top'] == top]
+            self.assertFalse([(a, b) for a, b in zip(rows, rows[1:]) if b['measured'] >= a['measured'] and b['rate'] > a['rate']], top)
+
+
+if __name__ == '__main__':
+    unittest.main()

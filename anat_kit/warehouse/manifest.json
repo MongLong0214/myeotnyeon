@@ -1,0 +1,4021 @@
+{
+ "_about": "Parts the warehouse acquired. Files are under STORE (see warehouse.py), not in git. status \"smoke\" = licensed, normalised and smoke-rendered; it is not the catalogue's \"certified\" (gates/realism.py has not judged it).",
+ "assets": {
+  "gastroesophageal_junction": {
+   "kind": "subject",
+   "label": "식도위접합부",
+   "tags": [
+    "organ",
+    "역류성식도염"
+   ],
+   "licence": "CC-BY-4.0",
+   "credit": "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International",
+   "provenance": "BodyParts3D Release 4.0, The Database Center for Life Science (DBCLS), isa_BP3D_4.0_obj_99, downloaded 2026-11-21T01:55:41Z. lic.html (last updated 2025/02/25) states Creative Commons Attribution 4.0 International; README_e.html carries one stale link to by-sa/2.1/jp next to the same CC BY 4.0 text. The licence page is the record used. Changes: decimated to at most 30000 faces a part, recentred, no reshaping.",
+   "source": {
+    "name": "bodyparts3d",
+    "release": "4.0",
+    "licence_page_sha256": "3769e8473417021089670c7a98dcfd5668480378215436f7e9aea79c8e4b029d",
+    "parts": [
+     {
+      "part": "esophagus",
+      "fma": "FMA7131",
+      "file": "FJ2563",
+      "sha256": "d81ae7fe6b1dbf7bccbbb7cb1fa37e1681c05d2475a49e137f9d72b5297f6858",
+      "faces_source": 578,
+      "watertight": false,
+      "faces": 578,
+      "slot": "organ"
+     },
+     {
+      "part": "stomach",
+      "fma": "FMA7148",
+      "file": "FJ2564",
+      "sha256": "b11689fa42e28706ddeecb6ccbf1e70769d8b91ad4158e51d77613870c049f6d",
+      "faces_source": 1810,
+      "watertight": false,
+      "faces": 1810,
+      "slot": "organ"
+     }
+    ]
+   },
+   "objects": [
+    "esophagus",
+    "stomach"
+   ],
+   "normalised": {
+    "units": "mm",
+    "scale": 1.0,
+    "up": "+Z",
+    "origin_mm": [
+     38.286,
+     -130.379,
+     1215.135
+    ],
+    "size_mm": [
+     134.5,
+     128.0,
+     350.5
+    ],
+    "slots": {
+     "FJ2563": "organ",
+     "FJ2564": "organ"
+    },
+    "nearest_gap_mm": [
+     0.84,
+     0.84
+    ]
+   },
+   "files": [
+    {
+     "path": "assets/gastroesophageal_junction/gastroesophageal_junction.obj",
+     "sha256": "2c480833f1f9a41f9828835e8c7d6c9a9d5a5912923b80ce0979ae9b42bad2cc",
+     "bytes": 69580
+    }
+   ],
+   "smoke": {
+    "pictures": [
+     "smoke/gastroesophageal_junction/0000.png"
+    ],
+    "sha256": "178fe5b7e41a49df588f36d3c11f6f28a92f689cdb08c3e21baa9d8e976bd2ea",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.1174,
+    "edge_pixels": 0,
+    "contrast": 25.34
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "subject",
+    "name": "gastroesophageal_junction",
+    "label_ko": "식도위접합부",
+    "terms": [
+     "esophagus",
+     "stomach",
+     "crus of diaphragm"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "역류성식도염"
+   },
+   "acquired": "2026-11-29"
+  },
+  "first_mtp_joint": {
+   "kind": "subject",
+   "label": "엄지발가락관절",
+   "tags": [
+    "bone",
+    "통풍"
+   ],
+   "licence": "CC-BY-4.0",
+   "credit": "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International",
+   "provenance": "BodyParts3D Release 4.0, The Database Center for Life Science (DBCLS), isa_BP3D_4.0_obj_99, downloaded 2026-11-21T01:55:41Z. lic.html (last updated 2025/02/25) states Creative Commons Attribution 4.0 International; README_e.html carries one stale link to by-sa/2.1/jp next to the same CC BY 4.0 text. The licence page is the record used. Changes: decimated to at most 30000 faces a part, recentred, no reshaping.",
+   "source": {
+    "name": "bodyparts3d",
+    "release": "4.0",
+    "licence_page_sha256": "3769e8473417021089670c7a98dcfd5668480378215436f7e9aea79c8e4b029d",
+    "parts": [
+     {
+      "part": "left first metatarsal bone",
+      "fma": "FMA24508",
+      "file": "FJ3241",
+      "sha256": "1bb41c84fddb65d6394a55c1f534102794942541212702008a6316f93ba08e16",
+      "faces_source": 1172,
+      "watertight": false,
+      "faces": 1172,
+      "slot": "bone"
+     },
+     {
+      "part": "proximal phalanx of left big toe",
+      "fma": "FMA43254",
+      "file": "FJ3329",
+      "sha256": "3b6770f4dd2bfc54fea30468a90eafd63c21aea8381688ce0912f85502f86f25",
+      "faces_source": 516,
+      "watertight": false,
+      "faces": 516,
+      "slot": "bone"
+     }
+    ]
+   },
+   "objects": [
+    "left first metatarsal bone",
+    "proximal phalanx of left big toe"
+   ],
+   "normalised": {
+    "units": "mm",
+    "scale": 1.0,
+    "up": "+Z",
+    "origin_mm": [
+     95.96,
+     -174.621,
+     -45.278
+    ],
+    "size_mm": [
+     42.2,
+     89.3,
+     46.3
+    ],
+    "slots": {
+     "FJ3241": "bone",
+     "FJ3329": "bone"
+    },
+    "nearest_gap_mm": [
+     0.62,
+     0.62
+    ]
+   },
+   "files": [
+    {
+     "path": "assets/first_mtp_joint/first_mtp_joint.obj",
+     "sha256": "4169cff6235602fab54908b91880237458986fcfee3408902cf5cdb8b4354707",
+     "bytes": 48202
+    }
+   ],
+   "smoke": {
+    "pictures": [
+     "smoke/first_mtp_joint/0000.png"
+    ],
+    "sha256": "6c2022cfd89bafb61d24fcd6863d96ed2eb956354a1c910fe40432154e81e9db",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.0597,
+    "edge_pixels": 0,
+    "contrast": 28.66
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "subject",
+    "name": "first_mtp_joint",
+    "label_ko": "엄지발가락관절",
+    "terms": [
+     "first metatarsal bone",
+     "proximal phalanx of big toe"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "통풍"
+   },
+   "acquired": "2026-11-29"
+  },
+  "airway_bifurcation": {
+   "kind": "subject",
+   "label": "기관과 기관지",
+   "tags": [
+    "organ",
+    "기관지내시경"
+   ],
+   "licence": "CC-BY-4.0",
+   "credit": "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International",
+   "provenance": "BodyParts3D Release 4.0, The Database Center for Life Science (DBCLS), isa_BP3D_4.0_obj_99, downloaded 2026-11-21T01:55:41Z. lic.html (last updated 2025/02/25) states Creative Commons Attribution 4.0 International; README_e.html carries one stale link to by-sa/2.1/jp next to the same CC BY 4.0 text. The licence page is the record used. Changes: decimated to at most 30000 faces a part, recentred, no reshaping.",
+   "source": {
+    "name": "bodyparts3d",
+    "release": "4.0",
+    "licence_page_sha256": "3769e8473417021089670c7a98dcfd5668480378215436f7e9aea79c8e4b029d",
+    "parts": [
+     {
+      "part": "trachea",
+      "fma": "FMA7394",
+      "file": "FJ2541",
+      "sha256": "eb8c075b6601f2d543532f4a2eb4a39b03430af858da225ba7887e52182272ed",
+      "faces_source": 4996,
+      "watertight": false,
+      "faces": 4996,
+      "slot": "organ"
+     },
+     {
+      "part": "left main bronchus",
+      "fma": "FMA7396",
+      "file": "FJ2450",
+      "sha256": "7c4ac571448fb3d0c3c1095874bf17a60853bf12457d842a11dd2c62c0994946",
+      "faces_source": 4136,
+      "watertight": false,
+      "faces": 4136,
+      "slot": "organ"
+     },
+     {
+      "part": "right main bronchus proper",
+      "fma": "FMA68418",
+      "file": "FJ2539",
+      "sha256": "76b37e620e01b344b3f7019c8332b006d1a9f1b0af440ab8f7636e9d6fafa333",
+      "faces_source": 4468,
+      "watertight": false,
+      "faces": 4468,
+      "slot": "organ"
+     }
+    ]
+   },
+   "objects": [
+    "trachea",
+    "left main bronchus",
+    "right main bronchus proper"
+   ],
+   "normalised": {
+    "units": "mm",
+    "scale": 1.0,
+    "up": "+Z",
+    "origin_mm": [
+     10.964,
+     -85.566,
+     1299.735
+    ],
+    "size_mm": [
+     122.8,
+     49.1,
+     191.4
+    ],
+    "slots": {
+     "FJ2541": "organ",
+     "FJ2450": "organ",
+     "FJ2539": "organ"
+    },
+    "nearest_gap_mm": [
+     0.14,
+     0.14,
+     0.27
+    ]
+   },
+   "files": [
+    {
+     "path": "assets/airway_bifurcation/airway_bifurcation.obj",
+     "sha256": "75e2b296740e89de77f8fcaaebe188b08a7c324433464faa375a6453bf84d62d",
+     "bytes": 426173
+    }
+   ],
+   "smoke": {
+    "pictures": [
+     "smoke/airway_bifurcation/0000.png"
+    ],
+    "sha256": "9644ae2cd1749a5e33e5568998ba81891e82f47c763aae07033b4b435599b828",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.1146,
+    "edge_pixels": 0,
+    "contrast": 26.71
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "subject",
+    "name": "airway_bifurcation",
+    "label_ko": "기관과 기관지",
+    "terms": [
+     "trachea",
+     "left main bronchus",
+     "right main bronchus proper"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "기관지내시경"
+   },
+   "acquired": "2026-11-29"
+  },
+  "jaw_tooth_site": {
+   "kind": "subject",
+   "label": "턱뼈 치아부위",
+   "tags": [
+    "bone",
+    "organ",
+    "임플란트"
+   ],
+   "licence": "CC-BY-4.0",
+   "credit": "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International",
+   "provenance": "BodyParts3D Release 4.0, The Database Center for Life Science (DBCLS), isa_BP3D_4.0_obj_99, downloaded 2026-11-21T01:55:41Z. lic.html (last updated 2025/02/25) states Creative Commons Attribution 4.0 International; README_e.html carries one stale link to by-sa/2.1/jp next to the same CC BY 4.0 text. The licence page is the record used. Changes: decimated to at most 30000 faces a part, recentred, no reshaping.",
+   "source": {
+    "name": "bodyparts3d",
+    "release": "4.0",
+    "licence_page_sha256": "3769e8473417021089670c7a98dcfd5668480378215436f7e9aea79c8e4b029d",
+    "parts": [
+     {
+      "part": "mandible",
+      "fma": "FMA52748",
+      "file": "FJ3289",
+      "sha256": "c38102c34660e2b767a7b95a341380bf4a52c754c6235fcd322be5c7b8cb1745",
+      "faces_source": 5576,
+      "watertight": false,
+      "faces": 5576,
+      "slot": "bone"
+     },
+     {
+      "part": "gingiva",
+      "fma": "FMA59762",
+      "file": "FJ1252",
+      "sha256": "f183027cd4512a5886d307aeb33737f0f2b20c841eac18583b332cc716c155b9",
+      "faces_source": 1848,
+      "watertight": false,
+      "faces": 1848,
+      "slot": "organ"
+     },
+     {
+      "part": "gingiva",
+      "fma": "FMA59762",
+      "file": "FJ1253",
+      "sha256": "da17256397f8e2667ed76557aa49e48a57806e12d9cbb8109a3404a76dcc6a08",
+      "faces_source": 1918,
+      "watertight": false,
+      "faces": 1918,
+      "slot": "organ"
+     }
+    ]
+   },
+   "objects": [
+    "mandible",
+    "gingiva",
+    "gingiva"
+   ],
+   "normalised": {
+    "units": "mm",
+    "scale": 1.0,
+    "up": "+Z",
+    "origin_mm": [
+     -0.646,
+     -135.748,
+     1463.865
+    ],
+    "size_mm": [
+     106.4,
+     91.8,
+     84.5
+    ],
+    "slots": {
+     "FJ3289": "bone",
+     "FJ1252": "organ",
+     "FJ1253": "organ"
+    },
+    "nearest_gap_mm": [
+     0.12,
+     7.44,
+     0.12
+    ]
+   },
+   "files": [
+    {
+     "path": "assets/jaw_tooth_site/jaw_tooth_site.obj",
+     "sha256": "9b5c0ada9cec35af3d0e51515b201dcd53e86f492a404a7508fae1f22ef340a7",
+     "bytes": 286710
+    }
+   ],
+   "smoke": {
+    "pictures": [
+     "smoke/jaw_tooth_site/0000.png"
+    ],
+    "sha256": "02e89159cea676ca6d99782fed2639ecfb3a368977299f0bbb5887dd2f0da8fb",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.1451,
+    "edge_pixels": 0,
+    "contrast": 28.03
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "subject",
+    "name": "jaw_tooth_site",
+    "label_ko": "턱뼈 치아부위",
+    "terms": [
+     "mandible",
+     "tooth",
+     "gingiva"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "임플란트"
+   },
+   "acquired": "2026-11-29"
+  },
+  "thumb_cmc_joint": {
+   "kind": "subject",
+   "label": "엄지 CMC관절",
+   "tags": [
+    "bone",
+    "thumb arthritis surgery"
+   ],
+   "licence": "CC-BY-4.0",
+   "credit": "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International",
+   "provenance": "BodyParts3D Release 4.0, The Database Center for Life Science (DBCLS), isa_BP3D_4.0_obj_99, downloaded 2026-11-21T01:55:41Z. lic.html (last updated 2025/02/25) states Creative Commons Attribution 4.0 International; README_e.html carries one stale link to by-sa/2.1/jp next to the same CC BY 4.0 text. The licence page is the record used. Changes: decimated to at most 30000 faces a part, recentred, no reshaping.",
+   "source": {
+    "name": "bodyparts3d",
+    "release": "4.0",
+    "licence_page_sha256": "3769e8473417021089670c7a98dcfd5668480378215436f7e9aea79c8e4b029d",
+    "parts": [
+     {
+      "part": "left trapezium",
+      "fma": "FMA24444",
+      "file": "FJ3283",
+      "sha256": "50006736c04d10ad0af5c94054c9cf64eac6e55fb0cdde25eefcad1170492f93",
+      "faces_source": 356,
+      "watertight": false,
+      "faces": 356,
+      "slot": "bone"
+     },
+     {
+      "part": "left first metacarpal bone",
+      "fma": "FMA24465",
+      "file": "FJ3240",
+      "sha256": "f512f1433a67003297c3ca0fca775c94372313cf3c3de28774a1cd7556e08362",
+      "faces_source": 578,
+      "watertight": false,
+      "faces": 578,
+      "slot": "bone"
+     }
+    ]
+   },
+   "objects": [
+    "left trapezium",
+    "left first metacarpal bone"
+   ],
+   "normalised": {
+    "units": "mm",
+    "scale": 1.0,
+    "up": "+Z",
+    "origin_mm": [
+     287.203,
+     -135.746,
+     783.044
+    ],
+    "size_mm": [
+     44.8,
+     36.1,
+     45.5
+    ],
+    "slots": {
+     "FJ3283": "bone",
+     "FJ3240": "bone"
+    },
+    "nearest_gap_mm": [
+     0.15,
+     0.15
+    ]
+   },
+   "files": [
+    {
+     "path": "assets/thumb_cmc_joint/thumb_cmc_joint.obj",
+     "sha256": "6880f6f2473928f68ee77d17891607ace2a24fd0ed5f4d96904a961fc407c750",
+     "bytes": 26672
+    }
+   ],
+   "smoke": {
+    "pictures": [
+     "smoke/thumb_cmc_joint/0000.png"
+    ],
+    "sha256": "c2c3097a606c9335ed8bc7b725ebbbc2c786c15fb34102400b37ee4c383d5002",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.112,
+    "edge_pixels": 0,
+    "contrast": 23.6
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "subject",
+    "name": "thumb_cmc_joint",
+    "label_ko": "엄지 CMC관절",
+    "terms": [
+     "trapezium",
+     "first metacarpal bone"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "thumb arthritis surgery"
+   },
+   "acquired": "2026-11-29"
+  },
+  "nose": {
+   "kind": "subject",
+   "label": "코",
+   "tags": [
+    "bone",
+    "cartilage",
+    "코성형"
+   ],
+   "licence": "CC-BY-4.0",
+   "credit": "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International",
+   "provenance": "BodyParts3D Release 4.0, The Database Center for Life Science (DBCLS), isa_BP3D_4.0_obj_99, downloaded 2026-11-21T01:55:41Z. lic.html (last updated 2025/02/25) states Creative Commons Attribution 4.0 International; README_e.html carries one stale link to by-sa/2.1/jp next to the same CC BY 4.0 text. The licence page is the record used. Changes: decimated to at most 30000 faces a part, recentred, no reshaping.",
+   "source": {
+    "name": "bodyparts3d",
+    "release": "4.0",
+    "licence_page_sha256": "3769e8473417021089670c7a98dcfd5668480378215436f7e9aea79c8e4b029d",
+    "parts": [
+     {
+      "part": "left nasal bone",
+      "fma": "FMA53648",
+      "file": "FJ3272",
+      "sha256": "43a73088376ae4179e8edd2f5d296d5c573cd1078379a0e3e8eeb90920ba9dc5",
+      "faces_source": 438,
+      "watertight": false,
+      "faces": 438,
+      "slot": "bone"
+     },
+     {
+      "part": "left lateral nasal cartilage",
+      "fma": "FMA59513",
+      "file": "FJ2556",
+      "sha256": "dfcca2bf9fb59f17b1c2a03029b42715220200297693933e9499e677ed4adeed",
+      "faces_source": 424,
+      "watertight": false,
+      "faces": 424,
+      "slot": "cartilage"
+     },
+     {
+      "part": "left major alar cartilage",
+      "fma": "FMA59506",
+      "file": "FJ2555",
+      "sha256": "9081a3ad6f43ddff941b329382300d5a07284123f76e516f523f7d79b3dbd7ea",
+      "faces_source": 414,
+      "watertight": false,
+      "faces": 414,
+      "slot": "cartilage"
+     }
+    ]
+   },
+   "objects": [
+    "left nasal bone",
+    "left lateral nasal cartilage",
+    "left major alar cartilage"
+   ],
+   "normalised": {
+    "units": "mm",
+    "scale": 1.0,
+    "up": "+Z",
+    "origin_mm": [
+     5.745,
+     -188.871,
+     1504.715
+    ],
+    "size_mm": [
+     16.5,
+     39.2,
+     57.6
+    ],
+    "slots": {
+     "FJ3272": "bone",
+     "FJ2556": "cartilage",
+     "FJ2555": "cartilage"
+    },
+    "nearest_gap_mm": [
+     0.33,
+     0.02,
+     0.02
+    ]
+   },
+   "files": [
+    {
+     "path": "assets/nose/nose.obj",
+     "sha256": "c17354a3d64241e84fe9acf1bcafb179c635c0c1241afeb6430c1ece9a5370c8",
+     "bytes": 39352
+    }
+   ],
+   "smoke": {
+    "pictures": [
+     "smoke/nose/0000.png"
+    ],
+    "sha256": "35483a63c0147d7862aefec98f71d30d23b4ba5b43824af5175c6979e5270d39",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.2143,
+    "edge_pixels": 0,
+    "contrast": 16.98
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "subject",
+    "name": "nose",
+    "label_ko": "코",
+    "terms": [
+     "nasal bone",
+     "lateral nasal cartilage",
+     "major alar cartilage",
+     "nasal septum"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "코성형"
+   },
+   "acquired": "2026-11-29"
+  },
+  "urinary_tract": {
+   "kind": "subject",
+   "label": "요로",
+   "tags": [
+    "organ",
+    "요로결석"
+   ],
+   "licence": "CC-BY-4.0",
+   "credit": "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International",
+   "provenance": "BodyParts3D Release 4.0, The Database Center for Life Science (DBCLS), isa_BP3D_4.0_obj_99, downloaded 2026-11-21T01:55:41Z. lic.html (last updated 2025/02/25) states Creative Commons Attribution 4.0 International; README_e.html carries one stale link to by-sa/2.1/jp next to the same CC BY 4.0 text. The licence page is the record used. Changes: decimated to at most 30000 faces a part, recentred, no reshaping.",
+   "source": {
+    "name": "bodyparts3d",
+    "release": "4.0",
+    "licence_page_sha256": "3769e8473417021089670c7a98dcfd5668480378215436f7e9aea79c8e4b029d",
+    "parts": [
+     {
+      "part": "left kidney",
+      "fma": "FMA7205",
+      "file": "FJ3145",
+      "sha256": "7d60d27da6d4d5d3e9fd78dde04a8401cb55d998a31f05cc9c8968955d83add9",
+      "faces_source": 2982,
+      "watertight": false,
+      "faces": 2982,
+      "slot": "organ"
+     },
+     {
+      "part": "left ureter",
+      "fma": "FMA15572",
+      "file": "FJ3144",
+      "sha256": "4a9bf3ad57ef2ea82c3f3cfb4f07efe3eb6feffe9d44cb8f0d178691f6489b04",
+      "faces_source": 2062,
+      "watertight": false,
+      "faces": 2062,
+      "slot": "organ"
+     },
+     {
+      "part": "urinary bladder",
+      "fma": "FMA15900",
+      "file": "FJ3149",
+      "sha256": "d0940ffe991c3421964e44beb37ea258b47df797f099a1734169ae14d09426ed",
+      "faces_source": 226,
+      "watertight": false,
+      "faces": 226,
+      "slot": "organ"
+     }
+    ]
+   },
+   "objects": [
+    "left kidney",
+    "left ureter",
+    "urinary bladder"
+   ],
+   "normalised": {
+    "units": "mm",
+    "scale": 1.0,
+    "up": "+Z",
+    "origin_mm": [
+     28.118,
+     -92.383,
+     940.086
+    ],
+    "size_mm": [
+     124.5,
+     71.7,
+     300.7
+    ],
+    "slots": {
+     "FJ3145": "organ",
+     "FJ3144": "organ",
+     "FJ3149": "organ"
+    },
+    "nearest_gap_mm": [
+     0.15,
+     0.15,
+     1.58
+    ]
+   },
+   "files": [
+    {
+     "path": "assets/urinary_tract/urinary_tract.obj",
+     "sha256": "7cb8579019a8b940306853debf1aeb85aa65b202092ebb9db927daafc1591e2d",
+     "bytes": 155455
+    }
+   ],
+   "smoke": {
+    "pictures": [
+     "smoke/urinary_tract/0000.png"
+    ],
+    "sha256": "02d2c698d6671bee556a09e8c2588d9bcfc6400c9a08e224c3c71c131e0a74c4",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.0922,
+    "edge_pixels": 0,
+    "contrast": 28.49
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "subject",
+    "name": "urinary_tract",
+    "label_ko": "요로",
+    "terms": [
+     "left kidney",
+     "left ureter",
+     "urinary bladder"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "요로결석"
+   },
+   "acquired": "2026-11-29"
+  },
+  "scalpel": {
+   "kind": "instrument",
+   "label": "수술용 메스",
+   "tags": [
+    "제왕절개"
+   ],
+   "licence": "original",
+   "provenance": "Already in anat_kit/library/catalog.json as 'scalpel_15' (status candidate): Original parametric model authored in this repository (anat_kit/library/instruments.py). No third-party geometry.",
+   "objects": [
+    "Scalpel No. 15 on No. 3 handle"
+   ],
+   "catalog_id": "scalpel_15",
+   "status": "in_catalog",
+   "need": {
+    "kind": "instrument",
+    "name": "scalpel",
+    "label_ko": "수술용 메스",
+    "terms": [
+     "scalpel",
+     "surgical knife"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "제왕절개"
+   },
+   "acquired": "2026-11-29"
+  },
+  "gallbladder_duct_site": {
+   "kind": "subject",
+   "label": "담낭",
+   "tags": [
+    "organ",
+    "담낭절제술"
+   ],
+   "licence": "CC-BY-4.0",
+   "credit": "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International",
+   "provenance": "BodyParts3D Release 4.0, The Database Center for Life Science (DBCLS), isa_BP3D_4.0_obj_99, downloaded 2026-11-21T01:55:41Z. lic.html (last updated 2025/02/25) states Creative Commons Attribution 4.0 International; README_e.html carries one stale link to by-sa/2.1/jp next to the same CC BY 4.0 text. The licence page is the record used. Changes: decimated to at most 30000 faces a part, recentred, no reshaping.",
+   "source": {
+    "name": "bodyparts3d",
+    "release": "4.0",
+    "licence_page_sha256": "3769e8473417021089670c7a98dcfd5668480378215436f7e9aea79c8e4b029d",
+    "parts": [
+     {
+      "part": "gallbladder",
+      "fma": "FMA7202",
+      "file": "FJ2817",
+      "sha256": "6ac50f710bc24344ce81bf63bcf2bb1250b2c765bd3d3feb6a893840c1434918",
+      "faces_source": 2396,
+      "watertight": false,
+      "faces": 2396,
+      "slot": "organ"
+     },
+     {
+      "part": "cystic duct",
+      "fma": "FMA14539",
+      "file": "FJ3080",
+      "sha256": "8f7a2604f762392129842c1a7251be006b00bfe9211698d48d0e6dd2bd512d28",
+      "faces_source": 278,
+      "watertight": false,
+      "faces": 278,
+      "slot": "organ"
+     },
+     {
+      "part": "bile duct",
+      "fma": "FMA9706",
+      "file": "FJ3079",
+      "sha256": "31a8cf303123987ddd1a3092b9a7c5ceb092fc10afce61193f40e1fe43af845f",
+      "faces_source": 1364,
+      "watertight": true,
+      "faces": 1364,
+      "slot": "organ"
+     },
+     {
+      "part": "bile duct",
+      "fma": "FMA9706",
+      "file": "FJ3096",
+      "sha256": "11a5891a14162d16c8f919d5a8da6d1e7ca243f7c0d8697f6f10aceed587e97a",
+      "faces_source": 848,
+      "watertight": false,
+      "faces": 848,
+      "slot": "organ"
+     },
+     {
+      "part": "bile duct",
+      "fma": "FMA9706",
+      "file": "FJ3123",
+      "sha256": "5a14237d388e8c716a56c54e51dcccc3f89d187f1cf0d4eb4e0e04c1a7aac405",
+      "faces_source": 226,
+      "watertight": true,
+      "faces": 226,
+      "slot": "organ"
+     }
+    ]
+   },
+   "objects": [
+    "gallbladder",
+    "cystic duct",
+    "bile duct",
+    "bile duct",
+    "bile duct"
+   ],
+   "normalised": {
+    "units": "mm",
+    "scale": 1.0,
+    "up": "+Z",
+    "origin_mm": [
+     -27.944,
+     -142.798,
+     1074.79
+    ],
+    "size_mm": [
+     70.7,
+     71.5,
+     110.4
+    ],
+    "slots": {
+     "FJ2817": "organ",
+     "FJ3080": "organ",
+     "FJ3079": "organ",
+     "FJ3096": "organ",
+     "FJ3123": "organ"
+    },
+    "nearest_gap_mm": [
+     0.08,
+     0.08,
+     0.14,
+     0.05,
+     0.05
+    ]
+   },
+   "files": [
+    {
+     "path": "assets/gallbladder_duct_site/gallbladder_duct_site.obj",
+     "sha256": "9cd291775528455815b5240ca9ec6558a85cac4c76119870754e9f974d18a481",
+     "bytes": 148779
+    }
+   ],
+   "smoke": {
+    "pictures": [
+     "smoke/gallbladder_duct_site/0000.png"
+    ],
+    "sha256": "3cb00c05646578ea2929ea9afbf76ef82706e863d8f2f9ad1f2d62babd2098d3",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.1265,
+    "edge_pixels": 0,
+    "contrast": 26.22
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "subject",
+    "name": "gallbladder_duct_site",
+    "label_ko": "담낭",
+    "terms": [
+     "gallbladder",
+     "cystic duct",
+     "bile duct"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "담낭절제술"
+   },
+   "acquired": "2026-11-29"
+  },
+  "surgical_scalpel": {
+   "kind": "instrument",
+   "label": "수술용 칼",
+   "tags": [
+    "thumb arthritis surgery"
+   ],
+   "licence": "original",
+   "provenance": "Already in anat_kit/library/catalog.json as 'scalpel_15' (status candidate): Original parametric model authored in this repository (anat_kit/library/instruments.py). No third-party geometry.",
+   "objects": [
+    "Scalpel No. 15 on No. 3 handle"
+   ],
+   "catalog_id": "scalpel_15",
+   "status": "in_catalog",
+   "need": {
+    "kind": "instrument",
+    "name": "surgical_scalpel",
+    "label_ko": "수술용 칼",
+    "terms": [
+     "scalpel",
+     "surgical knife",
+     "surgical blade"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "thumb arthritis surgery"
+   },
+   "acquired": "2026-11-29"
+  },
+  "nose_septum_site": {
+   "kind": "subject",
+   "label": "코 비중격",
+   "tags": [
+    "bone",
+    "cartilage",
+    "코성형"
+   ],
+   "licence": "CC-BY-4.0",
+   "credit": "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International",
+   "provenance": "BodyParts3D Release 4.0, The Database Center for Life Science (DBCLS), isa_BP3D_4.0_obj_99, downloaded 2026-11-21T01:55:41Z. lic.html (last updated 2025/02/25) states Creative Commons Attribution 4.0 International; README_e.html carries one stale link to by-sa/2.1/jp next to the same CC BY 4.0 text. The licence page is the record used. Changes: decimated to at most 30000 faces a part, recentred, no reshaping.",
+   "source": {
+    "name": "bodyparts3d",
+    "release": "4.0",
+    "licence_page_sha256": "3769e8473417021089670c7a98dcfd5668480378215436f7e9aea79c8e4b029d",
+    "parts": [
+     {
+      "part": "left nasal bone",
+      "fma": "FMA53648",
+      "file": "FJ3272",
+      "sha256": "43a73088376ae4179e8edd2f5d296d5c573cd1078379a0e3e8eeb90920ba9dc5",
+      "faces_source": 438,
+      "watertight": false,
+      "faces": 438,
+      "slot": "bone"
+     },
+     {
+      "part": "left lateral nasal cartilage",
+      "fma": "FMA59513",
+      "file": "FJ2556",
+      "sha256": "dfcca2bf9fb59f17b1c2a03029b42715220200297693933e9499e677ed4adeed",
+      "faces_source": 424,
+      "watertight": false,
+      "faces": 424,
+      "slot": "cartilage"
+     },
+     {
+      "part": "left major alar cartilage",
+      "fma": "FMA59506",
+      "file": "FJ2555",
+      "sha256": "9081a3ad6f43ddff941b329382300d5a07284123f76e516f523f7d79b3dbd7ea",
+      "faces_source": 414,
+      "watertight": false,
+      "faces": 414,
+      "slot": "cartilage"
+     },
+     {
+      "part": "septal nasal cartilage",
+      "fma": "FMA59503",
+      "file": "FJ2557",
+      "sha256": "07467dd4a7dff1c1769db72feb3a22e4682e6777294d04d19d8a425a8b3bc59d",
+      "faces_source": 414,
+      "watertight": false,
+      "faces": 414,
+      "slot": "cartilage"
+     }
+    ]
+   },
+   "objects": [
+    "left nasal bone",
+    "left lateral nasal cartilage",
+    "left major alar cartilage",
+    "septal nasal cartilage"
+   ],
+   "normalised": {
+    "units": "mm",
+    "scale": 1.0,
+    "up": "+Z",
+    "origin_mm": [
+     5.533,
+     -186.742,
+     1504.715
+    ],
+    "size_mm": [
+     17.0,
+     43.4,
+     57.6
+    ],
+    "slots": {
+     "FJ3272": "bone",
+     "FJ2556": "cartilage",
+     "FJ2555": "cartilage",
+     "FJ2557": "cartilage"
+    },
+    "nearest_gap_mm": [
+     0.33,
+     0.02,
+     0.02,
+     0.15
+    ]
+   },
+   "files": [
+    {
+     "path": "assets/nose_septum_site/nose_septum_site.obj",
+     "sha256": "9f98b25c89fc786b910146717641595a1b72d9b1afb76114297e46f2e47c1a74",
+     "bytes": 53600
+    }
+   ],
+   "smoke": {
+    "pictures": [
+     "smoke/nose_septum_site/0000.png"
+    ],
+    "sha256": "dc5aaf30eb41cd0f22dca96ca3ab7d3774f4a0c09a9c6bf3bafcce62aae6c316",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.1882,
+    "edge_pixels": 0,
+    "contrast": 17.29
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "subject",
+    "name": "nose_septum_site",
+    "label_ko": "코 비중격",
+    "terms": [
+     "left nasal bone",
+     "left lateral nasal cartilage",
+     "left major alar cartilage",
+     "septal nasal cartilage"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "코성형"
+   },
+   "acquired": "2026-11-29"
+  },
+  "dental_bur": {
+   "kind": "instrument",
+   "label": "치과 버",
+   "tags": [
+    "라미네이트"
+   ],
+   "licence": "original",
+   "provenance": "Already in anat_kit/library/catalog.json as 'handpiece_highspeed' (status candidate): Original parametric model authored in this repository (anat_kit/library/instruments.py). No third-party geometry.",
+   "objects": [
+    "High-speed handpiece with FG bur"
+   ],
+   "catalog_id": "handpiece_highspeed",
+   "status": "in_catalog",
+   "need": {
+    "kind": "instrument",
+    "name": "dental_bur",
+    "label_ko": "치과 버",
+    "terms": [
+     "dental bur",
+     "dental drill bit"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "라미네이트"
+   },
+   "acquired": "2026-11-29"
+  },
+  "knee_joint": {
+   "kind": "subject",
+   "label": "무릎 관절",
+   "tags": [
+    "bone",
+    "인공관절"
+   ],
+   "licence": "CC-BY-4.0",
+   "credit": "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International",
+   "provenance": "BodyParts3D Release 4.0, The Database Center for Life Science (DBCLS), isa_BP3D_4.0_obj_99, downloaded 2026-11-21T01:55:41Z. lic.html (last updated 2025/02/25) states Creative Commons Attribution 4.0 International; README_e.html carries one stale link to by-sa/2.1/jp next to the same CC BY 4.0 text. The licence page is the record used. Changes: decimated to at most 30000 faces a part, recentred, no reshaping.",
+   "source": {
+    "name": "bodyparts3d",
+    "release": "4.0",
+    "licence_page_sha256": "3769e8473417021089670c7a98dcfd5668480378215436f7e9aea79c8e4b029d",
+    "parts": [
+     {
+      "part": "left femur",
+      "fma": "FMA24475",
+      "file": "FJ3259",
+      "sha256": "d291cc3619c32c68edb9d29e0b755634c2cb85e3db89f0d0b63a316f879ef86d",
+      "faces_source": 3204,
+      "watertight": false,
+      "faces": 3204,
+      "slot": "bone"
+     },
+     {
+      "part": "left tibia",
+      "fma": "FMA24478",
+      "file": "FJ3282",
+      "sha256": "40e55d7d28f060be61815603ee5eb1c0ba4c2e93af6fed6b5db7ca88d4ed82ef",
+      "faces_source": 1692,
+      "watertight": false,
+      "faces": 1692,
+      "slot": "bone"
+     },
+     {
+      "part": "left patella",
+      "fma": "FMA24487",
+      "file": "FJ3275",
+      "sha256": "768362d04f0f91cea9a28f4aeae9d9f63f3c82450b68d185fa4afefe75d75cc1",
+      "faces_source": 310,
+      "watertight": false,
+      "faces": 310,
+      "slot": "bone"
+     }
+    ]
+   },
+   "objects": [
+    "left femur",
+    "left tibia",
+    "left patella"
+   ],
+   "normalised": {
+    "units": "mm",
+    "scale": 1.0,
+    "up": "+Z",
+    "origin_mm": [
+     91.102,
+     -86.117,
+     414.072
+    ],
+    "size_mm": [
+     118.3,
+     73.3,
+     840.3
+    ],
+    "slots": {
+     "FJ3259": "bone",
+     "FJ3282": "bone",
+     "FJ3275": "bone"
+    },
+    "nearest_gap_mm": [
+     1.07,
+     1.14,
+     1.07
+    ]
+   },
+   "files": [
+    {
+     "path": "assets/knee_joint/knee_joint.obj",
+     "sha256": "87f67b1bccfe96e01578c30e98df7940bd24cf71e3fa9f41638b4ab022660ccd",
+     "bytes": 155682
+    }
+   ],
+   "smoke": {
+    "pictures": [
+     "smoke/knee_joint/0000.png"
+    ],
+    "sha256": "f5cce9c32641fe50fe58911422924cc9e20e66f2196ab590e0526e09f8f4b903",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.0492,
+    "edge_pixels": 0,
+    "contrast": 15.93
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "subject",
+    "name": "knee_joint",
+    "label_ko": "무릎 관절",
+    "terms": [
+     "femur",
+     "tibia",
+     "patella"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "인공관절"
+   },
+   "acquired": "2026-11-29"
+  },
+  "fine_forceps": {
+   "kind": "instrument",
+   "label": "핀셋",
+   "tags": [
+    "모발이식 수술"
+   ],
+   "licence": "original",
+   "provenance": "Already in anat_kit/library/catalog.json as 'tissue_forceps_adson' (status candidate): Original parametric model authored in this repository (anat_kit/library/instruments.py). No third-party geometry.",
+   "objects": [
+    "Adson tissue forceps near leaf",
+    "Adson tissue forceps far leaf"
+   ],
+   "catalog_id": "tissue_forceps_adson",
+   "status": "in_catalog",
+   "need": {
+    "kind": "instrument",
+    "name": "fine_forceps",
+    "label_ko": "핀셋",
+    "terms": [
+     "forceps",
+     "tweezers"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "모발이식 수술"
+   },
+   "acquired": "2026-11-29"
+  },
+  "eye_lens_site": {
+   "kind": "subject",
+   "label": "눈 수정체",
+   "tags": [
+    "organ",
+    "백내장"
+   ],
+   "licence": "CC-BY-4.0",
+   "credit": "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International",
+   "provenance": "BodyParts3D Release 4.0, The Database Center for Life Science (DBCLS), isa_BP3D_4.0_obj_99, downloaded 2026-11-21T01:55:41Z. lic.html (last updated 2025/02/25) states Creative Commons Attribution 4.0 International; README_e.html carries one stale link to by-sa/2.1/jp next to the same CC BY 4.0 text. The licence page is the record used. Changes: decimated to at most 30000 faces a part, recentred, no reshaping.",
+   "source": {
+    "name": "bodyparts3d",
+    "release": "4.0",
+    "licence_page_sha256": "3769e8473417021089670c7a98dcfd5668480378215436f7e9aea79c8e4b029d",
+    "parts": [
+     {
+      "part": "left lens",
+      "fma": "FMA58243",
+      "file": "FJ1305",
+      "sha256": "3e8ca31d6e284af6ea990eb528ba6c31420339802ea5da94ee32dc0ddac8708f",
+      "faces_source": 1606,
+      "watertight": true,
+      "faces": 1606,
+      "slot": "organ"
+     },
+     {
+      "part": "left cornea",
+      "fma": "FMA58240",
+      "file": "FJ1289",
+      "sha256": "90f935efed26a091bae9b209349b65bee7fe12ef6974d68bfab5a8d5838ed203",
+      "faces_source": 4602,
+      "watertight": false,
+      "faces": 4602,
+      "slot": "organ"
+     },
+     {
+      "part": "left iris",
+      "fma": "FMA58237",
+      "file": "FJ1297",
+      "sha256": "65ba07bbbe87b39d5d9cb95fd91c8819f04635bb8f03f281d72f78a0d45dcb2e",
+      "faces_source": 3286,
+      "watertight": false,
+      "faces": 3286,
+      "slot": "organ"
+     }
+    ]
+   },
+   "objects": [
+    "left lens",
+    "left cornea",
+    "left iris"
+   ],
+   "normalised": {
+    "units": "mm",
+    "scale": 1.0,
+    "up": "+Z",
+    "origin_mm": [
+     29.797,
+     -161.436,
+     1517.765
+    ],
+    "size_mm": [
+     14.1,
+     9.2,
+     14.1
+    ],
+    "slots": {
+     "FJ1305": "organ",
+     "FJ1289": "organ",
+     "FJ1297": "organ"
+    },
+    "nearest_gap_mm": [
+     0.04,
+     0.52,
+     0.04
+    ]
+   },
+   "files": [
+    {
+     "path": "assets/eye_lens_site/eye_lens_site.obj",
+     "sha256": "fef664cfbf176d3c4e47e802110b752e2cdd8237475aa5dabbc6d826fdf03826",
+     "bytes": 287158
+    }
+   ],
+   "smoke": {
+    "pictures": [
+     "smoke/eye_lens_site/0000.png"
+    ],
+    "sha256": "c2ae3b3a2dc7d949989a8fcc3d9db3327ef1a42bd148e224ae6eaf772ec7f2e5",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.2593,
+    "edge_pixels": 0,
+    "contrast": 26.76
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "subject",
+    "name": "eye_lens_site",
+    "label_ko": "눈 수정체",
+    "terms": [
+     "lens",
+     "cornea",
+     "iris"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "백내장"
+   },
+   "acquired": "2026-11-29"
+  },
+  "kidney_graft_site": {
+   "kind": "subject",
+   "label": "이식 신장 부위",
+   "tags": [
+    "artery",
+    "organ",
+    "vein",
+    "신장 이식"
+   ],
+   "licence": "CC-BY-4.0",
+   "credit": "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International",
+   "provenance": "BodyParts3D Release 4.0, The Database Center for Life Science (DBCLS), isa_BP3D_4.0_obj_99, downloaded 2026-11-21T01:55:41Z. lic.html (last updated 2025/02/25) states Creative Commons Attribution 4.0 International; README_e.html carries one stale link to by-sa/2.1/jp next to the same CC BY 4.0 text. The licence page is the record used. Changes: decimated to at most 30000 faces a part, recentred, no reshaping.",
+   "source": {
+    "name": "bodyparts3d",
+    "release": "4.0",
+    "licence_page_sha256": "3769e8473417021089670c7a98dcfd5668480378215436f7e9aea79c8e4b029d",
+    "parts": [
+     {
+      "part": "left kidney",
+      "fma": "FMA7205",
+      "file": "FJ3145",
+      "sha256": "7d60d27da6d4d5d3e9fd78dde04a8401cb55d998a31f05cc9c8968955d83add9",
+      "faces_source": 2982,
+      "watertight": false,
+      "faces": 2982,
+      "slot": "organ"
+     },
+     {
+      "part": "urinary bladder",
+      "fma": "FMA15900",
+      "file": "FJ3149",
+      "sha256": "d0940ffe991c3421964e44beb37ea258b47df797f099a1734169ae14d09426ed",
+      "faces_source": 226,
+      "watertight": false,
+      "faces": 226,
+      "slot": "organ"
+     },
+     {
+      "part": "left ureter",
+      "fma": "FMA15572",
+      "file": "FJ3144",
+      "sha256": "4a9bf3ad57ef2ea82c3f3cfb4f07efe3eb6feffe9d44cb8f0d178691f6489b04",
+      "faces_source": 2062,
+      "watertight": false,
+      "faces": 2062,
+      "slot": "organ"
+     },
+     {
+      "part": "left external iliac artery",
+      "fma": "FMA18807",
+      "file": "FJ3466",
+      "sha256": "bba53b19cab2fb7e5c8f9461a21a2250d59e152585e58a9275207d5f51dc491b",
+      "faces_source": 462,
+      "watertight": false,
+      "faces": 462,
+      "slot": "artery"
+     },
+     {
+      "part": "left external iliac vein",
+      "fma": "FMA18886",
+      "file": "FJ3484",
+      "sha256": "bf0ca81768bb8f1d42837f43ccd41bc0f006da1a9703517b298edeb9af525c00",
+      "faces_source": 670,
+      "watertight": false,
+      "faces": 670,
+      "slot": "vein"
+     },
+     {
+      "part": "left external iliac vein",
+      "fma": "FMA18886",
+      "file": "FJ3522",
+      "sha256": "2d1d33f168089521c707408b80f229d6b8f8302fde1f31ddad22e63238c4da7a",
+      "faces_source": 168,
+      "watertight": false,
+      "faces": 168,
+      "slot": "vein"
+     },
+     {
+      "part": "left external iliac vein",
+      "fma": "FMA18886",
+      "file": "FJ3523",
+      "sha256": "a26bb4b9261de25955ac8a6669391cb588a1546267db5c8c9865d10c426bc402",
+      "faces_source": 186,
+      "watertight": false,
+      "faces": 186,
+      "slot": "vein"
+     },
+     {
+      "part": "left external iliac vein",
+      "fma": "FMA18886",
+      "file": "FJ3524",
+      "sha256": "006c8cb0cc53fb2b5f388979adccff45430ba16dfd9d06ffa67a36f5bd946f27",
+      "faces_source": 112,
+      "watertight": false,
+      "faces": 112,
+      "slot": "vein"
+     }
+    ]
+   },
+   "objects": [
+    "left kidney",
+    "urinary bladder",
+    "left ureter",
+    "left external iliac artery",
+    "left external iliac vein",
+    "left external iliac vein",
+    "left external iliac vein",
+    "left external iliac vein"
+   ],
+   "normalised": {
+    "units": "mm",
+    "scale": 1.0,
+    "up": "+Z",
+    "origin_mm": [
+     28.118,
+     -101.781,
+     940.086
+    ],
+    "size_mm": [
+     124.5,
+     102.3,
+     300.7
+    ],
+    "slots": {
+     "FJ3145": "organ",
+     "FJ3149": "organ",
+     "FJ3144": "organ",
+     "FJ3466": "artery",
+     "FJ3484": "vein",
+     "FJ3522": "vein",
+     "FJ3523": "vein",
+     "FJ3524": "vein"
+    },
+    "nearest_gap_mm": [
+     0.15,
+     1.58,
+     0.15,
+     1.15,
+     0.66,
+     0.51,
+     0.32,
+     0.32
+    ]
+   },
+   "files": [
+    {
+     "path": "assets/kidney_graft_site/kidney_graft_site.obj",
+     "sha256": "4e5618b338bb64017cf952e9e9e7f9b78b27fe196632e759f3806225c9e66904",
+     "bytes": 208131
+    }
+   ],
+   "smoke": {
+    "pictures": [
+     "smoke/kidney_graft_site/0000.png"
+    ],
+    "sha256": "d8f04004374aa147171473b999877b335dc1c4cd6a413cd2f18a44073c65bd91",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.1141,
+    "edge_pixels": 0,
+    "contrast": 36.27
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "subject",
+    "name": "kidney_graft_site",
+    "label_ko": "이식 신장 부위",
+    "terms": [
+     "kidney",
+     "urinary bladder",
+     "ureter",
+     "external iliac artery",
+     "external iliac vein"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "신장 이식"
+   },
+   "acquired": "2026-11-29"
+  },
+  "liver_hilum_site": {
+   "kind": "subject",
+   "label": "간과 연결 혈관",
+   "tags": [
+    "artery",
+    "organ",
+    "vein",
+    "간이식"
+   ],
+   "licence": "CC-BY-4.0",
+   "credit": "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International",
+   "provenance": "BodyParts3D Release 4.0, The Database Center for Life Science (DBCLS), isa_BP3D_4.0_obj_99, downloaded 2026-11-21T01:55:41Z. lic.html (last updated 2025/02/25) states Creative Commons Attribution 4.0 International; README_e.html carries one stale link to by-sa/2.1/jp next to the same CC BY 4.0 text. The licence page is the record used. Changes: decimated to at most 30000 faces a part, recentred, no reshaping.",
+   "source": {
+    "name": "bodyparts3d",
+    "release": "4.0",
+    "licence_page_sha256": "3769e8473417021089670c7a98dcfd5668480378215436f7e9aea79c8e4b029d",
+    "parts": [
+     {
+      "part": "left portal vein",
+      "fma": "FMA15415",
+      "file": "FJ1893",
+      "sha256": "6feb8f567af7332f25a489990a4ae24ad92fc740d0d78a110b52954149a6d2fc",
+      "faces_source": 1354,
+      "watertight": false,
+      "faces": 1354,
+      "slot": "vein"
+     },
+     {
+      "part": "left portal vein",
+      "fma": "FMA15415",
+      "file": "FJ2404",
+      "sha256": "907b048e5f08e8f546427173996d76d7844d7b57fe3576d9ade854d8e5875534",
+      "faces_source": 6706,
+      "watertight": false,
+      "faces": 6706,
+      "slot": "vein"
+     },
+     {
+      "part": "hepatic artery proper",
+      "fma": "FMA14772",
+      "file": "FJ3081",
+      "sha256": "bd4cff9e5fc6feb0d0f742a91d8a67e1fa4cda96e455e5a21a638b064d195da6",
+      "faces_source": 358,
+      "watertight": true,
+      "faces": 358,
+      "slot": "artery"
+     },
+     {
+      "part": "left hepatic vein",
+      "fma": "FMA14339",
+      "file": "FJ2415",
+      "sha256": "dced2210d0b4b725e40c2e63791023fdcf7ee8aadd2f6718fd442c0e7654107f",
+      "faces_source": 1386,
+      "watertight": false,
+      "faces": 1386,
+      "slot": "vein"
+     },
+     {
+      "part": "bile duct",
+      "fma": "FMA9706",
+      "file": "FJ3079",
+      "sha256": "31a8cf303123987ddd1a3092b9a7c5ceb092fc10afce61193f40e1fe43af845f",
+      "faces_source": 1364,
+      "watertight": true,
+      "faces": 1364,
+      "slot": "organ"
+     },
+     {
+      "part": "bile duct",
+      "fma": "FMA9706",
+      "file": "FJ3080",
+      "sha256": "8f7a2604f762392129842c1a7251be006b00bfe9211698d48d0e6dd2bd512d28",
+      "faces_source": 278,
+      "watertight": false,
+      "faces": 278,
+      "slot": "organ"
+     },
+     {
+      "part": "bile duct",
+      "fma": "FMA9706",
+      "file": "FJ3096",
+      "sha256": "11a5891a14162d16c8f919d5a8da6d1e7ca243f7c0d8697f6f10aceed587e97a",
+      "faces_source": 848,
+      "watertight": false,
+      "faces": 848,
+      "slot": "organ"
+     },
+     {
+      "part": "bile duct",
+      "fma": "FMA9706",
+      "file": "FJ3123",
+      "sha256": "5a14237d388e8c716a56c54e51dcccc3f89d187f1cf0d4eb4e0e04c1a7aac405",
+      "faces_source": 226,
+      "watertight": true,
+      "faces": 226,
+      "slot": "organ"
+     }
+    ]
+   },
+   "objects": [
+    "left portal vein",
+    "left portal vein",
+    "hepatic artery proper",
+    "left hepatic vein",
+    "bile duct",
+    "bile duct",
+    "bile duct",
+    "bile duct"
+   ],
+   "normalised": {
+    "units": "mm",
+    "scale": 1.0,
+    "up": "+Z",
+    "origin_mm": [
+     -15.308,
+     -153.271,
+     1091.955
+    ],
+    "size_mm": [
+     143.5,
+     92.5,
+     144.7
+    ],
+    "slots": {
+     "FJ1893": "vein",
+     "FJ2404": "vein",
+     "FJ3081": "artery",
+     "FJ2415": "vein",
+     "FJ3079": "organ",
+     "FJ3080": "organ",
+     "FJ3096": "organ",
+     "FJ3123": "organ"
+    },
+    "nearest_gap_mm": [
+     0.17,
+     0.15,
+     0.41,
+     2.15,
+     0.14,
+     0.2,
+     0.05,
+     0.05
+    ]
+   },
+   "files": [
+    {
+     "path": "assets/liver_hilum_site/liver_hilum_site.obj",
+     "sha256": "2aa8462b35eb5b0817617765c94b38c4d4ccefe160270549f05994cec9a29708",
+     "bytes": 421647
+    }
+   ],
+   "smoke": {
+    "pictures": [
+     "smoke/liver_hilum_site/0000.png"
+    ],
+    "sha256": "26dfcc04e19081151a77ce80c5ef8b4c23111a60372288b8a495926c628fd6e6",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.0564,
+    "edge_pixels": 0,
+    "contrast": 34.31
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "subject",
+    "name": "liver_hilum_site",
+    "label_ko": "간과 연결 혈관",
+    "terms": [
+     "liver",
+     "portal vein",
+     "proper hepatic artery",
+     "hepatic vein",
+     "bile duct"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "간이식"
+   },
+   "acquired": "2026-11-29"
+  },
+  "shoulder_joint": {
+   "kind": "subject",
+   "label": "어깨 관절",
+   "tags": [
+    "bone",
+    "회전근개 수술"
+   ],
+   "licence": "CC-BY-4.0",
+   "credit": "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International",
+   "provenance": "BodyParts3D Release 4.0, The Database Center for Life Science (DBCLS), isa_BP3D_4.0_obj_99, downloaded 2026-11-21T01:55:41Z. lic.html (last updated 2025/02/25) states Creative Commons Attribution 4.0 International; README_e.html carries one stale link to by-sa/2.1/jp next to the same CC BY 4.0 text. The licence page is the record used. Changes: decimated to at most 30000 faces a part, recentred, no reshaping.",
+   "source": {
+    "name": "bodyparts3d",
+    "release": "4.0",
+    "licence_page_sha256": "3769e8473417021089670c7a98dcfd5668480378215436f7e9aea79c8e4b029d",
+    "parts": [
+     {
+      "part": "left humerus",
+      "fma": "FMA23131",
+      "file": "FJ3262",
+      "sha256": "4a07066d7c7f17dfeb61797dc31c529d0d6fd3fda8136912ebd8a92ccc1ac6fc",
+      "faces_source": 3844,
+      "watertight": false,
+      "faces": 3844,
+      "slot": "bone"
+     },
+     {
+      "part": "left scapula",
+      "fma": "FMA13396",
+      "file": "FJ3279",
+      "sha256": "e63a5675c6cdbe942322305920241b4a63762d7a65879572400f444fa3d42739",
+      "faces_source": 28106,
+      "watertight": false,
+      "faces": 28106,
+      "slot": "bone"
+     }
+    ]
+   },
+   "objects": [
+    "left humerus",
+    "left scapula"
+   ],
+   "normalised": {
+    "units": "mm",
+    "scale": 1.0,
+    "up": "+Z",
+    "origin_mm": [
+     148.911,
+     -48.884,
+     1189.535
+    ],
+    "size_mm": [
+     183.7,
+     107.9,
+     320.7
+    ],
+    "slots": {
+     "FJ3262": "bone",
+     "FJ3279": "bone"
+    },
+    "nearest_gap_mm": [
+     0.98,
+     1.1
+    ]
+   },
+   "files": [
+    {
+     "path": "assets/shoulder_joint/shoulder_joint.obj",
+     "sha256": "77a18f2fc463251854e45228e70a08228862fef83b98b3de78f31a7bde0196b5",
+     "bytes": 1021296
+    }
+   ],
+   "smoke": {
+    "pictures": [
+     "smoke/shoulder_joint/0000.png"
+    ],
+    "sha256": "7ffd071b5067c01f80abaa8f6e281d249a87f3be24083f4deda9f794618f0ddc",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.1695,
+    "edge_pixels": 0,
+    "contrast": 20.65
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "subject",
+    "name": "shoulder_joint",
+    "label_ko": "어깨 관절",
+    "terms": [
+     "left humerus",
+     "left scapula",
+     "tendon of left supraspinatus"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "회전근개 수술"
+   },
+   "acquired": "2026-11-29"
+  }
+ },
+ "primitives": {
+  "clear_refluxate": {
+   "kind": "action",
+   "family": "flow",
+   "params": {
+    "radius_mm": "1-12: thickness of the stream",
+    "ripples": "0-6: travelling bulges along it"
+   },
+   "draws": "A swallow wave pushes the refluxed acid back down the oesophagus into the stomach.",
+   "label": "역류물 청소",
+   "tags": [
+    "역류성식도염"
+   ],
+   "licence": "original",
+   "provenance": "Parametric distance-field primitive authored in this repository (anat_kit/warehouse/primitives.py); no third-party geometry. Sizes and rates come from the plan, which cites them.",
+   "call": "primitives.field('flow', base, axes, u, at, **params)",
+   "smoke": {
+    "pictures": [
+     "smoke/clear_refluxate/0000.png",
+     "smoke/clear_refluxate/0001.png",
+     "smoke/clear_refluxate/0002.png"
+    ],
+    "sha256": "ecd5320ba2048016229e5b6019e0755a32819ff35b9f4be604b3f9fe8244cf9e",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.2161,
+    "edge_pixels": 0,
+    "contrast": 31.32
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "action",
+    "name": "clear_refluxate",
+    "label_ko": "역류물 청소",
+    "terms": [],
+    "family": "flow",
+    "draws": "A swallow wave pushes the refluxed acid back down the oesophagus into the stomach.",
+    "topic": "역류성식도염"
+   },
+   "acquired": "2026-11-29"
+  },
+  "deposit_plaque": {
+   "kind": "action",
+   "family": "deposit",
+   "params": {
+    "count": "1-200: pieces at the end of the step",
+    "size_mm": "1-8: size of a piece",
+    "spread_mm": "2-40: radius they settle within",
+    "shape": [
+     "needle",
+     "round"
+    ]
+   },
+   "draws": "Plaque deposits appear one after another on the tooth surface and grow.",
+   "label": "치태 침착",
+   "tags": [
+    "충치"
+   ],
+   "licence": "original",
+   "provenance": "Parametric distance-field primitive authored in this repository (anat_kit/warehouse/primitives.py); no third-party geometry. Sizes and rates come from the plan, which cites them.",
+   "call": "primitives.field('deposit', base, axes, u, at, **params)",
+   "smoke": {
+    "pictures": [
+     "smoke/deposit_plaque/0000.png",
+     "smoke/deposit_plaque/0001.png",
+     "smoke/deposit_plaque/0002.png"
+    ],
+    "sha256": "b9520e594bc78a0f9b4737bb5aa5ff6aaf8b00a8cfe5c133518f0a79ae03d27b",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.2073,
+    "edge_pixels": 0,
+    "contrast": 30.13
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "action",
+    "name": "deposit_plaque",
+    "label_ko": "치태 침착",
+    "terms": [],
+    "family": "deposit",
+    "draws": "Plaque deposits appear one after another on the tooth surface and grow.",
+    "topic": "충치"
+   },
+   "acquired": "2026-11-29"
+  },
+  "deposit_urate_crystals": {
+   "kind": "action",
+   "family": "deposit",
+   "params": {
+    "count": "1-200: pieces at the end of the step",
+    "size_mm": "1-8: size of a piece",
+    "spread_mm": "2-40: radius they settle within",
+    "shape": [
+     "needle",
+     "round"
+    ]
+   },
+   "draws": "Urate crystals appear one after another on the joint surface and grow.",
+   "label": "요산결정 침착",
+   "tags": [
+    "통풍"
+   ],
+   "licence": "original",
+   "provenance": "Parametric distance-field primitive authored in this repository (anat_kit/warehouse/primitives.py); no third-party geometry. Sizes and rates come from the plan, which cites them.",
+   "call": "primitives.field('deposit', base, axes, u, at, **params)",
+   "smoke": {
+    "pictures": [
+     "smoke/deposit_urate_crystals/0000.png",
+     "smoke/deposit_urate_crystals/0001.png",
+     "smoke/deposit_urate_crystals/0002.png"
+    ],
+    "sha256": "8c0e67fbe623597f10395ab687154d8f959b57b9c47966cf99d947547b7d82a2",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.2073,
+    "edge_pixels": 0,
+    "contrast": 30.13
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "action",
+    "name": "deposit_urate_crystals",
+    "label_ko": "요산결정 침착",
+    "terms": [],
+    "family": "deposit",
+    "draws": "Urate crystals appear one after another on the joint surface and grow.",
+    "topic": "통풍"
+   },
+   "acquired": "2026-11-29"
+  },
+  "inflame_joint": {
+   "kind": "action",
+   "family": "swell",
+   "params": {
+    "amount_mm": "0-8: how far the surface bulges at the landmark",
+    "radius_mm": "3-40: how wide the bulge is"
+   },
+   "draws": "The tissue lining the joint swells outward and stays swollen.",
+   "label": "관절 염증",
+   "tags": [
+    "통풍"
+   ],
+   "licence": "original",
+   "provenance": "Parametric distance-field primitive authored in this repository (anat_kit/warehouse/primitives.py); no third-party geometry. Sizes and rates come from the plan, which cites them.",
+   "call": "primitives.field('swell', base, axes, u, at, **params)",
+   "smoke": {
+    "pictures": [
+     "smoke/inflame_joint/0000.png",
+     "smoke/inflame_joint/0001.png",
+     "smoke/inflame_joint/0002.png"
+    ],
+    "sha256": "d5fa42ca222c23d4fa623194abc0a965028b10721a53749e0fe88aa72551d22e",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.2263,
+    "edge_pixels": 0,
+    "contrast": 29.08
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "action",
+    "name": "inflame_joint",
+    "label_ko": "관절 염증",
+    "terms": [],
+    "family": "swell",
+    "draws": "The tissue lining the joint swells outward and stays swollen.",
+    "topic": "통풍"
+   },
+   "acquired": "2026-11-29"
+  },
+  "swell_anal_cushion": {
+   "kind": "action",
+   "family": "swell",
+   "params": {
+    "amount_mm": "0-8: how far the surface bulges at the landmark",
+    "radius_mm": "3-40: how wide the bulge is"
+   },
+   "draws": "The vascular cushion tissue in the anal canal swells outward and stays swollen.",
+   "label": "치핵 부풀음",
+   "tags": [
+    "치질"
+   ],
+   "licence": "original",
+   "provenance": "Parametric distance-field primitive authored in this repository (anat_kit/warehouse/primitives.py); no third-party geometry. Sizes and rates come from the plan, which cites them.",
+   "call": "primitives.field('swell', base, axes, u, at, **params)",
+   "smoke": {
+    "pictures": [
+     "smoke/swell_anal_cushion/0000.png",
+     "smoke/swell_anal_cushion/0001.png",
+     "smoke/swell_anal_cushion/0002.png"
+    ],
+    "sha256": "407497605e6d68f11b56117fd37b1214cff33ab80f5993d688923c2facef35f4",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.2263,
+    "edge_pixels": 0,
+    "contrast": 29.08
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "action",
+    "name": "swell_anal_cushion",
+    "label_ko": "치핵 부풀음",
+    "terms": [],
+    "family": "swell",
+    "draws": "The vascular cushion tissue in the anal canal swells outward and stays swollen.",
+    "topic": "치질"
+   },
+   "acquired": "2026-11-29"
+  },
+  "bleed_hemorrhoid": {
+   "kind": "action",
+   "family": "flow",
+   "params": {
+    "radius_mm": "1-12: thickness of the stream",
+    "ripples": "0-6: travelling bulges along it"
+   },
+   "draws": "Blood runs from the swollen anal cushion along the anal canal wall.",
+   "label": "치질 출혈",
+   "tags": [
+    "치질"
+   ],
+   "licence": "original",
+   "provenance": "Parametric distance-field primitive authored in this repository (anat_kit/warehouse/primitives.py); no third-party geometry. Sizes and rates come from the plan, which cites them.",
+   "call": "primitives.field('flow', base, axes, u, at, **params)",
+   "smoke": {
+    "pictures": [
+     "smoke/bleed_hemorrhoid/0000.png",
+     "smoke/bleed_hemorrhoid/0001.png",
+     "smoke/bleed_hemorrhoid/0002.png"
+    ],
+    "sha256": "4f6e9da3b20daa815f1aeb1bb5d0987a32fdc873234bc0a23f940c155fa1353e",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.2161,
+    "edge_pixels": 0,
+    "contrast": 31.32
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "action",
+    "name": "bleed_hemorrhoid",
+    "label_ko": "치질 출혈",
+    "terms": [],
+    "family": "flow",
+    "draws": "Blood runs from the swollen anal cushion along the anal canal wall.",
+    "topic": "치질"
+   },
+   "acquired": "2026-11-29"
+  },
+  "incise_aorta": {
+   "kind": "action",
+   "family": "incise",
+   "params": {
+    "length_mm": "2-60: length of the cut",
+    "depth_mm": "1-20: depth of the cut",
+    "gap_mm": "1-3: how far the edges part"
+   },
+   "draws": "A straight cut opens along the aortic wall and deepens.",
+   "label": "대동맥 절개",
+   "tags": [
+    "심장판막 수술"
+   ],
+   "licence": "original",
+   "provenance": "Parametric distance-field primitive authored in this repository (anat_kit/warehouse/primitives.py); no third-party geometry. Sizes and rates come from the plan, which cites them.",
+   "call": "primitives.field('incise', base, axes, u, at, **params)",
+   "smoke": {
+    "pictures": [
+     "smoke/incise_aorta/0000.png",
+     "smoke/incise_aorta/0001.png",
+     "smoke/incise_aorta/0002.png"
+    ],
+    "sha256": "c126794f7c6a2e9a54a9ed8bffbe28a5906d1bc74305477d6ea28eff8d2f5aeb",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.264,
+    "edge_pixels": 0,
+    "contrast": 32.35
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "action",
+    "name": "incise_aorta",
+    "label_ko": "대동맥 절개",
+    "terms": [],
+    "family": "incise",
+    "draws": "A straight cut opens along the aortic wall and deepens.",
+    "topic": "심장판막 수술"
+   },
+   "acquired": "2026-11-29"
+  },
+  "incise_nasal_skin": {
+   "kind": "action",
+   "family": "incise",
+   "params": {
+    "length_mm": "2-60: length of the cut",
+    "depth_mm": "1-20: depth of the cut",
+    "gap_mm": "1-3: how far the edges part"
+   },
+   "draws": "A straight cut opens along the nasal skin and deepens.",
+   "label": "코 피부 절개",
+   "tags": [
+    "코성형"
+   ],
+   "licence": "original",
+   "provenance": "Parametric distance-field primitive authored in this repository (anat_kit/warehouse/primitives.py); no third-party geometry. Sizes and rates come from the plan, which cites them.",
+   "call": "primitives.field('incise', base, axes, u, at, **params)",
+   "smoke": {
+    "pictures": [
+     "smoke/incise_nasal_skin/0000.png",
+     "smoke/incise_nasal_skin/0001.png",
+     "smoke/incise_nasal_skin/0002.png"
+    ],
+    "sha256": "5232b6ba637d54bacb800213344c91c6b1ba967b4612f94a2671a55f78d564b3",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.264,
+    "edge_pixels": 0,
+    "contrast": 32.35
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "action",
+    "name": "incise_nasal_skin",
+    "label_ko": "코 피부 절개",
+    "terms": [],
+    "family": "incise",
+    "draws": "A straight cut opens along the nasal skin and deepens.",
+    "topic": "코성형"
+   },
+   "acquired": "2026-11-29"
+  },
+  "deposit_urinary_stone": {
+   "kind": "action",
+   "family": "deposit",
+   "params": {
+    "count": "1-200: pieces at the end of the step",
+    "size_mm": "1-8: size of a piece",
+    "spread_mm": "2-40: radius they settle within",
+    "shape": [
+     "needle",
+     "round"
+    ]
+   },
+   "draws": "Solid stone pieces appear one after another on the surface inside the kidney and grow.",
+   "label": "결석 형성",
+   "tags": [
+    "요로결석"
+   ],
+   "licence": "original",
+   "provenance": "Parametric distance-field primitive authored in this repository (anat_kit/warehouse/primitives.py); no third-party geometry. Sizes and rates come from the plan, which cites them.",
+   "call": "primitives.field('deposit', base, axes, u, at, **params)",
+   "smoke": {
+    "pictures": [
+     "smoke/deposit_urinary_stone/0000.png",
+     "smoke/deposit_urinary_stone/0001.png",
+     "smoke/deposit_urinary_stone/0002.png"
+    ],
+    "sha256": "e85b4200e3f5d134eac2d5c1a606b0e94d1b198340bc35c83f4f91aa46fb64ee",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.2073,
+    "edge_pixels": 0,
+    "contrast": 30.13
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "action",
+    "name": "deposit_urinary_stone",
+    "label_ko": "결석 형성",
+    "terms": [],
+    "family": "deposit",
+    "draws": "Solid stone pieces appear one after another on the surface inside the kidney and grow.",
+    "topic": "요로결석"
+   },
+   "acquired": "2026-11-29"
+  },
+  "constrict_ureter": {
+   "kind": "action",
+   "family": "constrict",
+   "params": {
+    "amount_mm": "0-8: how far the wall closes in",
+    "length_mm": "3-40: length of the narrowed stretch"
+   },
+   "draws": "A stretch of the ureter narrows around the landmark where the stone lodges.",
+   "label": "요관 폐색",
+   "tags": [
+    "요로결석"
+   ],
+   "licence": "original",
+   "provenance": "Parametric distance-field primitive authored in this repository (anat_kit/warehouse/primitives.py); no third-party geometry. Sizes and rates come from the plan, which cites them.",
+   "call": "primitives.field('constrict', base, axes, u, at, **params)",
+   "smoke": {
+    "pictures": [
+     "smoke/constrict_ureter/0000.png",
+     "smoke/constrict_ureter/0001.png",
+     "smoke/constrict_ureter/0002.png"
+    ],
+    "sha256": "ae783c829f5bb8b351acff1f6617bf0c196b3bb9d2ec0e2d39916350aa5e2ac8",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.2642,
+    "edge_pixels": 0,
+    "contrast": 23.82
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "action",
+    "name": "constrict_ureter",
+    "label_ko": "요관 폐색",
+    "terms": [],
+    "family": "constrict",
+    "draws": "A stretch of the ureter narrows around the landmark where the stone lodges.",
+    "topic": "요로결석"
+   },
+   "acquired": "2026-11-29"
+  },
+  "deposit_gallstones": {
+   "kind": "action",
+   "family": "deposit",
+   "params": {
+    "count": "1-200: pieces at the end of the step",
+    "size_mm": "1-8: size of a piece",
+    "spread_mm": "2-40: radius they settle within",
+    "shape": [
+     "needle",
+     "round"
+    ]
+   },
+   "draws": "Stones appear one after another inside the gallbladder and grow.",
+   "label": "담석 형성",
+   "tags": [
+    "담낭절제술"
+   ],
+   "licence": "original",
+   "provenance": "Parametric distance-field primitive authored in this repository (anat_kit/warehouse/primitives.py); no third-party geometry. Sizes and rates come from the plan, which cites them.",
+   "call": "primitives.field('deposit', base, axes, u, at, **params)",
+   "smoke": {
+    "pictures": [
+     "smoke/deposit_gallstones/0000.png",
+     "smoke/deposit_gallstones/0001.png",
+     "smoke/deposit_gallstones/0002.png"
+    ],
+    "sha256": "e0bb0823f997fa80996867415018098e425c5138212a0aa92c56e9d9bfbae78f",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.2073,
+    "edge_pixels": 0,
+    "contrast": 30.13
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "action",
+    "name": "deposit_gallstones",
+    "label_ko": "담석 형성",
+    "terms": [],
+    "family": "deposit",
+    "draws": "Stones appear one after another inside the gallbladder and grow.",
+    "topic": "담낭절제술"
+   },
+   "acquired": "2026-11-29"
+  },
+  "erode_enamel": {
+   "kind": "action",
+   "family": "erode",
+   "params": {
+    "amount_mm": "0-8: how deep the surface is eaten away",
+    "radius_mm": "3-40: how wide the eaten patch is"
+   },
+   "draws": "The enamel surface of the tooth is eaten away into a rough pit that deepens into a cavity.",
+   "label": "법랑질 탈회",
+   "tags": [
+    "충치"
+   ],
+   "licence": "original",
+   "provenance": "Parametric distance-field primitive authored in this repository (anat_kit/warehouse/primitives.py); no third-party geometry. Sizes and rates come from the plan, which cites them.",
+   "call": "primitives.field('erode', base, axes, u, at, **params)",
+   "smoke": {
+    "pictures": [
+     "smoke/erode_enamel/0000.png",
+     "smoke/erode_enamel/0001.png",
+     "smoke/erode_enamel/0002.png"
+    ],
+    "sha256": "58ed151e0bee9ac3faaa458f4188330d7069b95cd8ace3ab9bf774e66e248082",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.2634,
+    "edge_pixels": 0,
+    "contrast": 27.97
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "action",
+    "name": "erode_enamel",
+    "label_ko": "법랑질 탈회",
+    "terms": [],
+    "family": "erode",
+    "draws": "The enamel surface of the tooth is eaten away into a rough pit that deepens into a cavity.",
+    "topic": "충치"
+   },
+   "acquired": "2026-11-29"
+  },
+  "incise_abdominal_wall": {
+   "kind": "action",
+   "family": "incise",
+   "params": {
+    "length_mm": "2-60: length of the cut",
+    "depth_mm": "1-20: depth of the cut",
+    "gap_mm": "1-3: how far the edges part"
+   },
+   "draws": "A straight cut opens along the lower abdominal wall and deepens.",
+   "label": "복벽 절개",
+   "tags": [
+    "제왕절개"
+   ],
+   "licence": "original",
+   "provenance": "Parametric distance-field primitive authored in this repository (anat_kit/warehouse/primitives.py); no third-party geometry. Sizes and rates come from the plan, which cites them.",
+   "call": "primitives.field('incise', base, axes, u, at, **params)",
+   "smoke": {
+    "pictures": [
+     "smoke/incise_abdominal_wall/0000.png",
+     "smoke/incise_abdominal_wall/0001.png",
+     "smoke/incise_abdominal_wall/0002.png"
+    ],
+    "sha256": "dcc5b45b8ebd2a8191c714832768cd3b526408075d93b04bc4deb2afb9593cae",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.264,
+    "edge_pixels": 0,
+    "contrast": 36.68
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "action",
+    "name": "incise_abdominal_wall",
+    "label_ko": "복벽 절개",
+    "terms": [],
+    "family": "incise",
+    "draws": "A straight cut opens along the lower abdominal wall and deepens.",
+    "topic": "제왕절개"
+   },
+   "acquired": "2026-11-29"
+  },
+  "incise_uterine_wall": {
+   "kind": "action",
+   "family": "incise",
+   "params": {
+    "length_mm": "2-60: length of the cut",
+    "depth_mm": "1-20: depth of the cut",
+    "gap_mm": "1-3: how far the edges part"
+   },
+   "draws": "A straight cut opens along the uterine wall and deepens.",
+   "label": "자궁 절개",
+   "tags": [
+    "제왕절개"
+   ],
+   "licence": "original",
+   "provenance": "Parametric distance-field primitive authored in this repository (anat_kit/warehouse/primitives.py); no third-party geometry. Sizes and rates come from the plan, which cites them.",
+   "call": "primitives.field('incise', base, axes, u, at, **params)",
+   "smoke": {
+    "pictures": [
+     "smoke/incise_uterine_wall/0000.png",
+     "smoke/incise_uterine_wall/0001.png",
+     "smoke/incise_uterine_wall/0002.png"
+    ],
+    "sha256": "367b85abc4772992e462fb07120c4023ea6d031338669b68d0210a817f4c5b9b",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.264,
+    "edge_pixels": 0,
+    "contrast": 36.68
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "action",
+    "name": "incise_uterine_wall",
+    "label_ko": "자궁 절개",
+    "terms": [],
+    "family": "incise",
+    "draws": "A straight cut opens along the uterine wall and deepens.",
+    "topic": "제왕절개"
+   },
+   "acquired": "2026-11-29"
+  },
+  "reperfuse_graft": {
+   "kind": "action",
+   "family": "flow",
+   "params": {
+    "radius_mm": "1-12: thickness of the stream",
+    "ripples": "0-6: travelling bulges along it"
+   },
+   "draws": "Blood advances from the iliac vessels into the graft kidney and keeps moving.",
+   "label": "혈류 재개",
+   "tags": [
+    "신장 이식"
+   ],
+   "licence": "original",
+   "provenance": "Parametric distance-field primitive authored in this repository (anat_kit/warehouse/primitives.py); no third-party geometry. Sizes and rates come from the plan, which cites them.",
+   "call": "primitives.field('flow', base, axes, u, at, **params)",
+   "smoke": {
+    "pictures": [
+     "smoke/reperfuse_graft/0000.png",
+     "smoke/reperfuse_graft/0001.png",
+     "smoke/reperfuse_graft/0002.png"
+    ],
+    "sha256": "af6ce96d90942ba73a470d65d5b2d0fc6cbac4e78ba08263bf935d50b65bccf5",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.2161,
+    "edge_pixels": 0,
+    "contrast": 31.32
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "action",
+    "name": "reperfuse_graft",
+    "label_ko": "혈류 재개",
+    "terms": [],
+    "family": "flow",
+    "draws": "Blood advances from the iliac vessels into the graft kidney and keeps moving.",
+    "topic": "신장 이식"
+   },
+   "acquired": "2026-11-29"
+  },
+  "incise_chest_wall": {
+   "kind": "action",
+   "family": "incise",
+   "params": {
+    "length_mm": "2-60: length of the cut",
+    "depth_mm": "1-20: depth of the cut",
+    "gap_mm": "1-3: how far the edges part"
+   },
+   "draws": "A straight cut opens along the chest and deepens to expose the heart.",
+   "label": "흉부 절개",
+   "tags": [
+    "심장 수술"
+   ],
+   "licence": "original",
+   "provenance": "Parametric distance-field primitive authored in this repository (anat_kit/warehouse/primitives.py); no third-party geometry. Sizes and rates come from the plan, which cites them.",
+   "call": "primitives.field('incise', base, axes, u, at, **params)",
+   "smoke": {
+    "pictures": [
+     "smoke/incise_chest_wall/0000.png",
+     "smoke/incise_chest_wall/0001.png",
+     "smoke/incise_chest_wall/0002.png"
+    ],
+    "sha256": "6cc18e31719ddd38caff92d5f87d7b5ce9c8cba12ad60270ef975f8e175cc171",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.264,
+    "edge_pixels": 0,
+    "contrast": 36.68
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "action",
+    "name": "incise_chest_wall",
+    "label_ko": "흉부 절개",
+    "terms": [],
+    "family": "incise",
+    "draws": "A straight cut opens along the chest and deepens to expose the heart.",
+    "topic": "심장 수술"
+   },
+   "acquired": "2026-11-29"
+  },
+  "herniate_disc": {
+   "kind": "action",
+   "family": "swell",
+   "params": {
+    "amount_mm": "0-8: how far the surface bulges at the landmark",
+    "radius_mm": "3-40: how wide the bulge is"
+   },
+   "draws": "The disc nucleus bulges out through the back of the disc toward the nerve root and stays bulged.",
+   "label": "디스크 탈출",
+   "tags": [
+    "허리디스크"
+   ],
+   "licence": "original",
+   "provenance": "Parametric distance-field primitive authored in this repository (anat_kit/warehouse/primitives.py); no third-party geometry. Sizes and rates come from the plan, which cites them.",
+   "call": "primitives.field('swell', base, axes, u, at, **params)",
+   "smoke": {
+    "pictures": [
+     "smoke/herniate_disc/0000.png",
+     "smoke/herniate_disc/0001.png",
+     "smoke/herniate_disc/0002.png"
+    ],
+    "sha256": "fa3f1c1e5f418ff20632b502dbe83545ab2308f60220461df175809a103efa8a",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.2263,
+    "edge_pixels": 0,
+    "contrast": 29.08
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "action",
+    "name": "herniate_disc",
+    "label_ko": "디스크 탈출",
+    "terms": [],
+    "family": "swell",
+    "draws": "The disc nucleus bulges out through the back of the disc toward the nerve root and stays bulged.",
+    "topic": "허리디스크"
+   },
+   "acquired": "2026-11-29"
+  },
+  "swell_sinus_mucosa": {
+   "kind": "action",
+   "family": "swell",
+   "params": {
+    "amount_mm": "0-8: how far the surface bulges at the landmark",
+    "radius_mm": "3-40: how wide the bulge is"
+   },
+   "draws": "The sinus lining swells inward and narrows the opening into the nasal cavity.",
+   "label": "점막 부종",
+   "tags": [
+    "축농증"
+   ],
+   "licence": "original",
+   "provenance": "Parametric distance-field primitive authored in this repository (anat_kit/warehouse/primitives.py); no third-party geometry. Sizes and rates come from the plan, which cites them.",
+   "call": "primitives.field('swell', base, axes, u, at, **params)",
+   "smoke": {
+    "pictures": [
+     "smoke/swell_sinus_mucosa/0000.png",
+     "smoke/swell_sinus_mucosa/0001.png",
+     "smoke/swell_sinus_mucosa/0002.png"
+    ],
+    "sha256": "1004a21e217bb315a86500ae2e30a30e2dab4e8ba848b58d1f1c98b683bf8225",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.2263,
+    "edge_pixels": 0,
+    "contrast": 29.08
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "action",
+    "name": "swell_sinus_mucosa",
+    "label_ko": "점막 부종",
+    "terms": [],
+    "family": "swell",
+    "draws": "The sinus lining swells inward and narrows the opening into the nasal cavity.",
+    "topic": "축농증"
+   },
+   "acquired": "2026-11-29"
+  },
+  "pool_sinus_pus": {
+   "kind": "action",
+   "family": "flow",
+   "params": {
+    "radius_mm": "1-12: thickness of the stream",
+    "ripples": "0-6: travelling bulges along it"
+   },
+   "draws": "Pus flows into the sinus cavity and keeps filling it.",
+   "label": "고름 고임",
+   "tags": [
+    "축농증"
+   ],
+   "licence": "original",
+   "provenance": "Parametric distance-field primitive authored in this repository (anat_kit/warehouse/primitives.py); no third-party geometry. Sizes and rates come from the plan, which cites them.",
+   "call": "primitives.field('flow', base, axes, u, at, **params)",
+   "smoke": {
+    "pictures": [
+     "smoke/pool_sinus_pus/0000.png",
+     "smoke/pool_sinus_pus/0001.png",
+     "smoke/pool_sinus_pus/0002.png"
+    ],
+    "sha256": "18d938385eca38171b405db9896d653b35a9ee4b728b8f73e92bcc50e58d4bd6",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.2161,
+    "edge_pixels": 0,
+    "contrast": 31.32
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "action",
+    "name": "pool_sinus_pus",
+    "label_ko": "고름 고임",
+    "terms": [],
+    "family": "flow",
+    "draws": "Pus flows into the sinus cavity and keeps filling it.",
+    "topic": "축농증"
+   },
+   "acquired": "2026-11-29"
+  },
+  "rupture_rotator_tendon": {
+   "kind": "action",
+   "family": "rupture",
+   "params": {
+    "radius_mm": "1-20: size of the tear"
+   },
+   "draws": "The supraspinatus tendon tears at its attachment with a ragged edge that widens.",
+   "label": "힘줄 파열",
+   "tags": [
+    "회전근개 수술"
+   ],
+   "licence": "original",
+   "provenance": "Parametric distance-field primitive authored in this repository (anat_kit/warehouse/primitives.py); no third-party geometry. Sizes and rates come from the plan, which cites them.",
+   "call": "primitives.field('rupture', base, axes, u, at, **params)",
+   "smoke": {
+    "pictures": [
+     "smoke/rupture_rotator_tendon/0000.png",
+     "smoke/rupture_rotator_tendon/0001.png",
+     "smoke/rupture_rotator_tendon/0002.png"
+    ],
+    "sha256": "f4af57517a642bb016052157c6741da09af298563f8bbdcb8f38a1210d1356de",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.2641,
+    "edge_pixels": 0,
+    "contrast": 35.0
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "action",
+    "name": "rupture_rotator_tendon",
+    "label_ko": "힘줄 파열",
+    "terms": [],
+    "family": "rupture",
+    "draws": "The supraspinatus tendon tears at its attachment with a ragged edge that widens.",
+    "topic": "회전근개 수술"
+   },
+   "acquired": "2026-11-29"
+  },
+  "swell_appendix": {
+   "kind": "action",
+   "family": "swell",
+   "params": {
+    "amount_mm": "0-8: how far the surface bulges at the landmark",
+    "radius_mm": "3-40: how wide the bulge is"
+   },
+   "draws": "The appendix swells outward and stays swollen.",
+   "label": "충수 부종",
+   "tags": [
+    "맹장수술"
+   ],
+   "licence": "original",
+   "provenance": "Parametric distance-field primitive authored in this repository (anat_kit/warehouse/primitives.py); no third-party geometry. Sizes and rates come from the plan, which cites them.",
+   "call": "primitives.field('swell', base, axes, u, at, **params)",
+   "smoke": {
+    "pictures": [
+     "smoke/swell_appendix/0000.png",
+     "smoke/swell_appendix/0001.png",
+     "smoke/swell_appendix/0002.png"
+    ],
+    "sha256": "c29cea9a9ea064244ad1a1c6a17c415ad01a0010822af6db66ade56139ed3ec1",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.2263,
+    "edge_pixels": 0,
+    "contrast": 29.08
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "action",
+    "name": "swell_appendix",
+    "label_ko": "충수 부종",
+    "terms": [],
+    "family": "swell",
+    "draws": "The appendix swells outward and stays swollen.",
+    "topic": "맹장수술"
+   },
+   "acquired": "2026-11-29"
+  },
+  "incise_abdominal_skin": {
+   "kind": "action",
+   "family": "incise",
+   "params": {
+    "length_mm": "2-60: length of the cut",
+    "depth_mm": "1-20: depth of the cut",
+    "gap_mm": "1-3: how far the edges part"
+   },
+   "draws": "A straight cut opens along the lower right abdomen and deepens.",
+   "label": "복부 절개",
+   "tags": [
+    "맹장수술"
+   ],
+   "licence": "original",
+   "provenance": "Parametric distance-field primitive authored in this repository (anat_kit/warehouse/primitives.py); no third-party geometry. Sizes and rates come from the plan, which cites them.",
+   "call": "primitives.field('incise', base, axes, u, at, **params)",
+   "smoke": {
+    "pictures": [
+     "smoke/incise_abdominal_skin/0000.png",
+     "smoke/incise_abdominal_skin/0001.png",
+     "smoke/incise_abdominal_skin/0002.png"
+    ],
+    "sha256": "1dd3e181313feec5838b74ee6f9018ff39e10ab71ecde74c8ed2d7e741e96daa",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.264,
+    "edge_pixels": 0,
+    "contrast": 36.68
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "action",
+    "name": "incise_abdominal_skin",
+    "label_ko": "복부 절개",
+    "terms": [],
+    "family": "incise",
+    "draws": "A straight cut opens along the lower right abdomen and deepens.",
+    "topic": "맹장수술"
+   },
+   "acquired": "2026-11-29"
+  }
+ },
+ "refused": {
+  "subject:gastroesophageal_junction/0": {
+   "need": {
+    "kind": "subject",
+    "name": "gastroesophageal_junction part"
+   },
+   "reason": "no accepted source has 'crus of diaphragm' (nearest BodyParts3D names: ['diaphragm']); the set was registered without it and nothing was modelled in its place",
+   "date": "2026-11-29"
+  },
+  "instrument:bronchoscope": {
+   "need": {
+    "kind": "instrument",
+    "name": "bronchoscope",
+    "label_ko": "기관지내시경",
+    "terms": [
+     "bronchoscope",
+     "endoscope",
+     "flexible bronchoscope"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "기관지내시경"
+   },
+   "reason": "no accepted source has the instrument 'bronchoscope': BodyParts3D is anatomy only; Smithsonian Open Access (CC0 3-D) returned 0 records; NIH 3D has no search endpoint that answered (GET 3d.nih.gov/api/search returned 404 on 2026-11-29). It needs an original parametric model with cited maker dimensions (the anat_kit/library/instruments.py pattern); none was improvised.",
+   "date": "2026-11-29"
+  },
+  "action:advance_scope": {
+   "need": {
+    "kind": "action",
+    "name": "advance_scope",
+    "label_ko": "내시경 전진",
+    "terms": [],
+    "family": "none",
+    "draws": "The bronchoscope advances down the trachea and into a main bronchus.",
+    "topic": "기관지내시경"
+   },
+   "reason": "action 'advance_scope' fits none of the primitive families ['constrict', 'deposit', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing",
+   "date": "2026-11-29"
+  },
+  "subject:anorectal_junction": {
+   "need": {
+    "kind": "subject",
+    "name": "anorectal_junction",
+    "label_ko": "항문과 직장",
+    "terms": [
+     "anal canal",
+     "rectum"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "치질"
+   },
+   "reason": "only 1 of the 2 structures of 'anorectal_junction' are in an accepted source; no accepted source has 'anal canal' (nearest BodyParts3D names: ['external anal sphincter', 'central canal of spinal cord']). A subject missing half of itself is not registered and nothing was modelled in its place.",
+   "date": "2026-11-29"
+  },
+  "subject:tooth_crown": {
+   "need": {
+    "kind": "subject",
+    "name": "tooth_crown",
+    "label_ko": "치아",
+    "terms": [
+     "enamel of tooth",
+     "dentin",
+     "pulp of tooth"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "충치"
+   },
+   "reason": "no accepted source has 'enamel of tooth' (nearest BodyParts3D names: ['tooth', 'molar tooth', 'canine tooth', 'incisor tooth', 'premolar tooth', 'secondary molar tooth']); 'dentin' (nearest BodyParts3D names: []); 'pulp of tooth' (nearest BodyParts3D names: ['tooth', 'molar tooth', 'canine tooth', 'incisor tooth', 'premolar tooth', 'secondary molar tooth']). Z-Anatomy (CC-BY-SA) is not accepted. Nothing was modelled in its place.",
+   "date": "2026-11-29"
+  },
+  "action:demineralise_enamel": {
+   "need": {
+    "kind": "action",
+    "name": "demineralise_enamel",
+    "label_ko": "법랑질 탈회",
+    "terms": [],
+    "family": "none",
+    "draws": "The enamel loses mineral and a cavity forms and deepens into the dentine.",
+    "topic": "충치"
+   },
+   "reason": "action 'demineralise_enamel' fits none of the primitive families ['constrict', 'deposit', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing",
+   "date": "2026-11-29"
+  },
+  "subject:jaw_tooth_site/0": {
+   "need": {
+    "kind": "subject",
+    "name": "jaw_tooth_site part"
+   },
+   "reason": "no accepted source has 'tooth' matches 'tooth', a class of 28 meshes; name the parts; the set was registered without it and nothing was modelled in its place",
+   "date": "2026-11-29"
+  },
+  "instrument:dental_implant": {
+   "need": {
+    "kind": "instrument",
+    "name": "dental_implant",
+    "label_ko": "임플란트",
+    "terms": [
+     "dental implant",
+     "implant fixture",
+     "titanium implant"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "임플란트"
+   },
+   "reason": "no accepted source has the instrument 'dental_implant': BodyParts3D is anatomy only; Smithsonian Open Access (CC0 3-D) returned 0 records; NIH 3D has no search endpoint that answered (GET 3d.nih.gov/api/search returned 404 on 2026-11-29). It needs an original parametric model with cited maker dimensions (the anat_kit/library/instruments.py pattern); none was improvised.",
+   "date": "2026-11-29"
+  },
+  "action:drill_bone": {
+   "need": {
+    "kind": "action",
+    "name": "drill_bone",
+    "label_ko": "뼈 드릴링",
+    "terms": [],
+    "family": "none",
+    "draws": "A drill bores a socket into the jawbone.",
+    "topic": "임플란트"
+   },
+   "reason": "action 'drill_bone' fits none of the primitive families ['constrict', 'deposit', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing",
+   "date": "2026-11-29"
+  },
+  "action:place_implant": {
+   "need": {
+    "kind": "action",
+    "name": "place_implant",
+    "label_ko": "고정체 식립",
+    "terms": [],
+    "family": "none",
+    "draws": "The implant fixture is placed into the drilled socket in the jawbone.",
+    "topic": "임플란트"
+   },
+   "reason": "action 'place_implant' fits none of the primitive families ['constrict', 'deposit', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing",
+   "date": "2026-11-29"
+  },
+  "subject:aortic_valve_site": {
+   "need": {
+    "kind": "subject",
+    "name": "aortic_valve_site",
+    "label_ko": "대동맥판막",
+    "terms": [
+     "heart",
+     "aortic valve",
+     "mitral valve",
+     "ascending aorta"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "심장판막 수술"
+   },
+   "reason": "only 1 of the 4 structures of 'aortic_valve_site' are in an accepted source; no accepted source has 'heart' (nearest BodyParts3D names: ['region of wall of heart']); 'aortic valve' (nearest BodyParts3D names: ['cusp of aortic valve', 'anterior cusp of aortic valve', 'left posterior cusp of aortic valve', 'right posterior cusp of aortic valve', 'leaf of cardiac valve', 'cusp of cardiac valve']); 'mitral valve' (nearest BodyParts3D names: ['leaflet of mitral valve', 'anterior leaflet of mitral valve', 'posterior leaflet of mitral valve', 'cusp of aortic valve', 'leaf of cardiac valve', 'cusp of cardiac valve']). A subject missing half of itself is not registered and nothing was modelled in its place.",
+   "date": "2026-11-29"
+  },
+  "instrument:prosthetic_valve": {
+   "need": {
+    "kind": "instrument",
+    "name": "prosthetic_valve",
+    "label_ko": "인공판막",
+    "terms": [
+     "prosthetic heart valve",
+     "artificial valve",
+     "valve prosthesis"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "심장판막 수술"
+   },
+   "reason": "no accepted source has the instrument 'prosthetic_valve': BodyParts3D is anatomy only; Smithsonian Open Access did not answer (HTTPError); NIH 3D has no search endpoint that answered (GET 3d.nih.gov/api/search returned 404 on 2026-11-29). It needs an original parametric model with cited maker dimensions (the anat_kit/library/instruments.py pattern); none was improvised.",
+   "date": "2026-11-29"
+  },
+  "action:replace_valve": {
+   "need": {
+    "kind": "action",
+    "name": "replace_valve",
+    "label_ko": "판막 교체",
+    "terms": [],
+    "family": "none",
+    "draws": "The diseased valve is removed and the prosthetic valve is seated in its place.",
+    "topic": "심장판막 수술"
+   },
+   "reason": "action 'replace_valve' fits none of the primitive families ['constrict', 'deposit', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing",
+   "date": "2026-11-29"
+  },
+  "subject:tooth_gum_margin": {
+   "need": {
+    "kind": "subject",
+    "name": "tooth_gum_margin",
+    "label_ko": "치아와 잇몸",
+    "terms": [
+     "tooth",
+     "gingiva"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "스케일링"
+   },
+   "reason": "only 1 of the 2 structures of 'tooth_gum_margin' are in an accepted source; no accepted source has 'tooth' matches 'tooth', a class of 28 meshes; name the parts. A subject missing half of itself is not registered and nothing was modelled in its place.",
+   "date": "2026-11-29"
+  },
+  "instrument:dental_scaler": {
+   "need": {
+    "kind": "instrument",
+    "name": "dental_scaler",
+    "label_ko": "스케일러",
+    "terms": [
+     "dental scaler",
+     "ultrasonic scaler",
+     "hand scaler"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "스케일링"
+   },
+   "reason": "no accepted source has the instrument 'dental_scaler': BodyParts3D is anatomy only; Smithsonian Open Access did not answer (HTTPError); NIH 3D has no search endpoint that answered (GET 3d.nih.gov/api/search returned 404 on 2026-11-29). It needs an original parametric model with cited maker dimensions (the anat_kit/library/instruments.py pattern); none was improvised.",
+   "date": "2026-11-29"
+  },
+  "action:remove_calculus": {
+   "need": {
+    "kind": "action",
+    "name": "remove_calculus",
+    "label_ko": "치석 제거",
+    "terms": [],
+    "family": "none",
+    "draws": "The scaler moves along the tooth and the calculus is scraped off.",
+    "topic": "스케일링"
+   },
+   "reason": "action 'remove_calculus' fits none of the primitive families ['constrict', 'deposit', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing",
+   "date": "2026-11-29"
+  },
+  "action:wear_cartilage": {
+   "need": {
+    "kind": "action",
+    "name": "wear_cartilage",
+    "label_ko": "연골 마모",
+    "terms": [],
+    "family": "none",
+    "draws": "The articular cartilage between the trapezium and metacarpal thins and wears away.",
+    "topic": "thumb arthritis surgery"
+   },
+   "reason": "action 'wear_cartilage' fits none of the primitive families ['constrict', 'deposit', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing",
+   "date": "2026-11-29"
+  },
+  "action:remove_trapezium": {
+   "need": {
+    "kind": "action",
+    "name": "remove_trapezium",
+    "label_ko": "대능형골 제거",
+    "terms": [],
+    "family": "none",
+    "draws": "The trapezium bone is lifted out of the joint.",
+    "topic": "thumb arthritis surgery"
+   },
+   "reason": "action 'remove_trapezium' fits none of the primitive families ['constrict', 'deposit', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing",
+   "date": "2026-11-29"
+  },
+  "action:reconstruct_ligament": {
+   "need": {
+    "kind": "action",
+    "name": "reconstruct_ligament",
+    "label_ko": "인대 재건",
+    "terms": [],
+    "family": "none",
+    "draws": "A tendon graft is threaded and anchored to stabilise the thumb metacarpal.",
+    "topic": "thumb arthritis surgery"
+   },
+   "reason": "action 'reconstruct_ligament' fits none of the primitive families ['constrict', 'deposit', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing",
+   "date": "2026-11-29"
+  },
+  "subject:nose/0": {
+   "need": {
+    "kind": "subject",
+    "name": "nose part"
+   },
+   "reason": "no accepted source has 'nasal septum' (nearest BodyParts3D names: ['nasal bone', 'nasal cartilage', 'left nasal bone', 'right nasal bone', 'septum of neuraxis', 'inferior nasal concha']); the set was registered without it and nothing was modelled in its place",
+   "date": "2026-11-29"
+  },
+  "action:break_nasal_bone": {
+   "need": {
+    "kind": "action",
+    "name": "break_nasal_bone",
+    "label_ko": "비골 절골",
+    "terms": [],
+    "family": "none",
+    "draws": "The nasal bone is cut and moved to a new position.",
+    "topic": "코성형"
+   },
+   "reason": "action 'break_nasal_bone' fits none of the primitive families ['constrict', 'deposit', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing",
+   "date": "2026-11-29"
+  },
+  "action:graft_cartilage": {
+   "need": {
+    "kind": "action",
+    "name": "graft_cartilage",
+    "label_ko": "연골 이식",
+    "terms": [],
+    "family": "none",
+    "draws": "A piece of cartilage is placed and shaped on the nasal framework.",
+    "topic": "코성형"
+   },
+   "reason": "action 'graft_cartilage' fits none of the primitive families ['constrict', 'deposit', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing",
+   "date": "2026-11-29"
+  },
+  "instrument:bone_rasp": {
+   "need": {
+    "kind": "instrument",
+    "name": "bone_rasp",
+    "label_ko": "뼈 줄",
+    "terms": [
+     "rasp",
+     "nasal rasp"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "코성형"
+   },
+   "reason": "no accepted source has the instrument 'bone_rasp': BodyParts3D is anatomy only; Smithsonian Open Access did not answer (HTTPError); NIH 3D has no search endpoint that answered (GET 3d.nih.gov/api/search returned 404 on 2026-11-29). It needs an original parametric model with cited maker dimensions (the anat_kit/library/instruments.py pattern); none was improvised.",
+   "date": "2026-11-29"
+  },
+  "instrument:surgical_suture": {
+   "need": {
+    "kind": "instrument",
+    "name": "surgical_suture",
+    "label_ko": "봉합사",
+    "terms": [
+     "surgical suture",
+     "suture needle"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "신장 이식"
+   },
+   "reason": "no accepted source has the instrument 'surgical_suture': BodyParts3D is anatomy only; Smithsonian Open Access did not answer (HTTPError); NIH 3D has no search endpoint that answered (GET 3d.nih.gov/api/search returned 404 on 2026-11-29). It needs an original parametric model with cited maker dimensions (the anat_kit/library/instruments.py pattern); none was improvised.",
+   "date": "2026-11-29"
+  },
+  "subject:tooth_crown_site": {
+   "need": {
+    "kind": "subject",
+    "name": "tooth_crown_site",
+    "label_ko": "치아 법랑질",
+    "terms": [
+     "enamel of tooth",
+     "dentin",
+     "gingiva"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "충치"
+   },
+   "reason": "only 1 of the 3 structures of 'tooth_crown_site' are in an accepted source; no accepted source has 'enamel of tooth' (nearest BodyParts3D names: ['tooth', 'molar tooth', 'canine tooth', 'incisor tooth', 'premolar tooth', 'secondary molar tooth']); 'dentin' (nearest BodyParts3D names: []). A subject missing half of itself is not registered and nothing was modelled in its place.",
+   "date": "2026-11-29"
+  },
+  "subject:colon_rectum_site": {
+   "need": {
+    "kind": "subject",
+    "name": "colon_rectum_site",
+    "label_ko": "대장과 직장",
+    "terms": [
+     "large intestine",
+     "rectum",
+     "anal canal"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "대장내시경"
+   },
+   "reason": "only 1 of the 3 structures of 'colon_rectum_site' are in an accepted source; no accepted source has 'large intestine' (nearest BodyParts3D names: ['segment of large intestine', 'mesentery of large intestine', 'zone of small intestine', 'mesentery of small intestine']); 'anal canal' (nearest BodyParts3D names: ['external anal sphincter', 'central canal of spinal cord']). A subject missing half of itself is not registered and nothing was modelled in its place.",
+   "date": "2026-11-29"
+  },
+  "instrument:colonoscope": {
+   "need": {
+    "kind": "instrument",
+    "name": "colonoscope",
+    "label_ko": "대장내시경",
+    "terms": [
+     "colonoscope",
+     "endoscope"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "대장내시경"
+   },
+   "reason": "no accepted source has the instrument 'colonoscope': BodyParts3D is anatomy only; Smithsonian Open Access did not answer (HTTPError); NIH 3D has no search endpoint that answered (GET 3d.nih.gov/api/search returned 404 on 2026-11-29). It needs an original parametric model with cited maker dimensions (the anat_kit/library/instruments.py pattern); none was improvised.",
+   "date": "2026-11-29"
+  },
+  "instrument:polyp_snare": {
+   "need": {
+    "kind": "instrument",
+    "name": "polyp_snare",
+    "label_ko": "올가미",
+    "terms": [
+     "polyp snare",
+     "snare"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "대장내시경"
+   },
+   "reason": "no accepted source has the instrument 'polyp_snare': BodyParts3D is anatomy only; Smithsonian Open Access did not answer (HTTPError); NIH 3D has no search endpoint that answered (GET 3d.nih.gov/api/search returned 404 on 2026-11-29). It needs an original parametric model with cited maker dimensions (the anat_kit/library/instruments.py pattern); none was improvised.",
+   "date": "2026-11-29"
+  },
+  "action:advance_endoscope": {
+   "need": {
+    "kind": "action",
+    "name": "advance_endoscope",
+    "label_ko": "내시경 전진",
+    "terms": [],
+    "family": "none",
+    "draws": "The scope advances along the inside of the colon.",
+    "topic": "대장내시경"
+   },
+   "reason": "action 'advance_endoscope' fits none of the primitive families ['bore', 'constrict', 'deposit', 'erode', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing",
+   "date": "2026-11-29"
+  },
+  "action:snare_polyp": {
+   "need": {
+    "kind": "action",
+    "name": "snare_polyp",
+    "label_ko": "폴립 절제",
+    "terms": [],
+    "family": "none",
+    "draws": "A snare loops around a polyp and removes it from the colon wall.",
+    "topic": "대장내시경"
+   },
+   "reason": "action 'snare_polyp' fits none of the primitive families ['bore', 'constrict', 'deposit', 'erode', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing",
+   "date": "2026-11-29"
+  },
+  "action:suture_anastomosis": {
+   "need": {
+    "kind": "action",
+    "name": "suture_anastomosis",
+    "label_ko": "혈관 문합",
+    "terms": [],
+    "family": "none",
+    "draws": "The graft vessels are stitched to the recipient iliac vessels.",
+    "topic": "신장 이식"
+   },
+   "reason": "action 'suture_anastomosis' fits none of the primitive families ['bore', 'constrict', 'deposit', 'erode', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing",
+   "date": "2026-11-29"
+  },
+  "instrument:surgical_stapler": {
+   "need": {
+    "kind": "instrument",
+    "name": "surgical_stapler",
+    "label_ko": "절제 스테이플러",
+    "terms": [
+     "stapler",
+     "surgical stapler",
+     "linear stapler"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "위소매절제"
+   },
+   "reason": "no accepted source has the instrument 'surgical_stapler': BodyParts3D is anatomy only; Smithsonian Open Access did not answer (HTTPError); NIH 3D has no search endpoint that answered (GET 3d.nih.gov/api/search returned 404 on 2026-11-29). It needs an original parametric model with cited maker dimensions (the anat_kit/library/instruments.py pattern); none was improvised.",
+   "date": "2026-11-29"
+  },
+  "instrument:laparoscope": {
+   "need": {
+    "kind": "instrument",
+    "name": "laparoscope",
+    "label_ko": "복강경",
+    "terms": [
+     "laparoscope",
+     "laparoscopic camera"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "담낭절제술"
+   },
+   "reason": "no accepted source has the instrument 'laparoscope': BodyParts3D is anatomy only; Smithsonian Open Access did not answer (HTTPError); NIH 3D has no search endpoint that answered (GET 3d.nih.gov/api/search returned 404 on 2026-11-29). It needs an original parametric model with cited maker dimensions (the anat_kit/library/instruments.py pattern); none was improvised.",
+   "date": "2026-11-29"
+  },
+  "instrument:surgical_clip": {
+   "need": {
+    "kind": "instrument",
+    "name": "surgical_clip",
+    "label_ko": "수술 클립",
+    "terms": [
+     "surgical clip",
+     "clip applier"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "담낭절제술"
+   },
+   "reason": "no accepted source has the instrument 'surgical_clip': BodyParts3D is anatomy only; Smithsonian Open Access did not answer (HTTPError); NIH 3D has no search endpoint that answered (GET 3d.nih.gov/api/search returned 404 on 2026-11-29). It needs an original parametric model with cited maker dimensions (the anat_kit/library/instruments.py pattern); none was improvised.",
+   "date": "2026-11-29"
+  },
+  "action:remove_gallbladder": {
+   "need": {
+    "kind": "action",
+    "name": "remove_gallbladder",
+    "label_ko": "담낭 적출",
+    "terms": [],
+    "family": "none",
+    "draws": "The cystic duct is clipped and cut, and the gallbladder is lifted away from the liver.",
+    "topic": "담낭절제술"
+   },
+   "reason": "action 'remove_gallbladder' fits none of the primitive families ['bore', 'constrict', 'deposit', 'erode', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing",
+   "date": "2026-11-29"
+  },
+  "subject:jaw_implant_site": {
+   "need": {
+    "kind": "subject",
+    "name": "jaw_implant_site",
+    "label_ko": "턱뼈 치아부위",
+    "terms": [
+     "mandible",
+     "gingiva",
+     "tooth"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "임플란트"
+   },
+   "reason": "label '턱뼈 치아부위' already names 'jaw_tooth_site'; a label appears once (owner, 2026-11-29)",
+   "date": "2026-11-29"
+  },
+  "subject:tooth_surface_site": {
+   "need": {
+    "kind": "subject",
+    "name": "tooth_surface_site",
+    "label_ko": "치아 표면",
+    "terms": [
+     "tooth",
+     "gingiva"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "스케일링"
+   },
+   "reason": "only 1 of the 2 structures of 'tooth_surface_site' are in an accepted source; no accepted source has 'tooth' matches 'tooth', a class of 28 meshes; name the parts. A subject missing half of itself is not registered and nothing was modelled in its place.",
+   "date": "2026-11-29"
+  },
+  "subject:thumb_cmc_tendon_site": {
+   "need": {
+    "kind": "subject",
+    "name": "thumb_cmc_tendon_site",
+    "label_ko": "엄지 CMC관절",
+    "terms": [
+     "left trapezium",
+     "left first metacarpal bone",
+     "tendon of left flexor carpi radialis"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "thumb arthritis surgery"
+   },
+   "reason": "label '엄지 CMC관절' already names 'thumb_cmc_joint'; a label appears once (owner, 2026-11-29)",
+   "date": "2026-11-29"
+  },
+  "action:bond_veneer": {
+   "need": {
+    "kind": "action",
+    "name": "bond_veneer",
+    "label_ko": "비니어 부착",
+    "terms": [],
+    "family": "none",
+    "draws": "A thin ceramic shell is placed and bonded onto the front surface of the tooth.",
+    "topic": "라미네이트"
+   },
+   "reason": "action 'bond_veneer' fits none of the primitive families ['bore', 'constrict', 'deposit', 'erode', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing",
+   "date": "2026-11-29"
+  },
+  "instrument:porcelain_veneer": {
+   "need": {
+    "kind": "instrument",
+    "name": "porcelain_veneer",
+    "label_ko": "세라믹 비니어",
+    "terms": [
+     "porcelain veneer",
+     "porcelain laminate veneer",
+     "ceramic veneer"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "라미네이트"
+   },
+   "reason": "no accepted source has the instrument 'porcelain_veneer': BodyParts3D is anatomy only; Smithsonian Open Access did not answer (HTTPError); NIH 3D has no search endpoint that answered (GET 3d.nih.gov/api/search returned 404 on 2026-11-29). It needs an original parametric model with cited maker dimensions (the anat_kit/library/instruments.py pattern); none was improvised.",
+   "date": "2026-11-29"
+  },
+  "action:replace_joint": {
+   "need": {
+    "kind": "action",
+    "name": "replace_joint",
+    "label_ko": "관절 치환",
+    "terms": [],
+    "family": "none",
+    "draws": "The worn joint surfaces are removed and a prosthesis is seated on the bone ends.",
+    "topic": "인공관절"
+   },
+   "reason": "action 'replace_joint' fits none of the primitive families ['bore', 'constrict', 'deposit', 'erode', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing",
+   "date": "2026-11-29"
+  },
+  "instrument:joint_prosthesis": {
+   "need": {
+    "kind": "instrument",
+    "name": "joint_prosthesis",
+    "label_ko": "인공관절",
+    "terms": [
+     "joint prosthesis",
+     "knee prosthesis",
+     "joint implant"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "인공관절"
+   },
+   "reason": "no accepted source has the instrument 'joint_prosthesis': BodyParts3D is anatomy only; Smithsonian Open Access did not answer (HTTPError); NIH 3D has no search endpoint that answered (GET 3d.nih.gov/api/search returned 404 on 2026-11-29). It needs an original parametric model with cited maker dimensions (the anat_kit/library/instruments.py pattern); none was improvised.",
+   "date": "2026-11-29"
+  },
+  "instrument:bone_saw": {
+   "need": {
+    "kind": "instrument",
+    "name": "bone_saw",
+    "label_ko": "뼈 톱",
+    "terms": [
+     "bone saw",
+     "oscillating saw"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "인공관절"
+   },
+   "reason": "no accepted source has the instrument 'bone_saw': BodyParts3D is anatomy only; Smithsonian Open Access did not answer (HTTPError); NIH 3D has no search endpoint that answered (GET 3d.nih.gov/api/search returned 404 on 2026-11-29). It needs an original parametric model with cited maker dimensions (the anat_kit/library/instruments.py pattern); none was improvised.",
+   "date": "2026-11-29"
+  },
+  "subject:uterus_abdomen_site": {
+   "need": {
+    "kind": "subject",
+    "name": "uterus_abdomen_site",
+    "label_ko": "자궁과 복벽",
+    "terms": [
+     "uterus",
+     "anterior abdominal wall",
+     "placenta",
+     "fetus"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "제왕절개"
+   },
+   "reason": "no accepted source has 'uterus' (nearest BodyParts3D names: []); 'anterior abdominal wall' (nearest BodyParts3D names: ['muscle of anterior abdominal wall', 'wall of atrium', 'abdominal aorta', 'wall of ventricle', 'tibialis anterior', 'serratus anterior']); 'placenta' (nearest BodyParts3D names: []); 'fetus' (nearest BodyParts3D names: []). Z-Anatomy (CC-BY-SA) is not accepted. Nothing was modelled in its place.",
+   "date": "2026-11-29"
+  },
+  "action:deliver_fetus": {
+   "need": {
+    "kind": "action",
+    "name": "deliver_fetus",
+    "label_ko": "태아 분만",
+    "terms": [],
+    "family": "none",
+    "draws": "The fetus is lifted out through the uterine incision.",
+    "topic": "제왕절개"
+   },
+   "reason": "action 'deliver_fetus' fits none of the primitive families ['bore', 'constrict', 'deposit', 'erode', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing",
+   "date": "2026-11-29"
+  },
+  "subject:scalp_follicle_site": {
+   "need": {
+    "kind": "subject",
+    "name": "scalp_follicle_site",
+    "label_ko": "두피 모낭",
+    "terms": [
+     "scalp",
+     "hair follicle"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "모발이식 수술"
+   },
+   "reason": "no accepted source has 'scalp' (nearest BodyParts3D names: []); 'hair follicle' (nearest BodyParts3D names: ['hair', 'pubic hair', 'hair of head', 'hair of trunk']). Z-Anatomy (CC-BY-SA) is not accepted. Nothing was modelled in its place.",
+   "date": "2026-11-29"
+  },
+  "action:extract_follicle": {
+   "need": {
+    "kind": "action",
+    "name": "extract_follicle",
+    "label_ko": "모낭 채취",
+    "terms": [],
+    "family": "none",
+    "draws": "A follicular unit is lifted out of the scalp.",
+    "topic": "모발이식 수술"
+   },
+   "reason": "action 'extract_follicle' fits none of the primitive families ['bore', 'constrict', 'deposit', 'erode', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing",
+   "date": "2026-11-29"
+  },
+  "action:implant_follicle": {
+   "need": {
+    "kind": "action",
+    "name": "implant_follicle",
+    "label_ko": "모낭 식모",
+    "terms": [],
+    "family": "none",
+    "draws": "A follicular unit is placed into a small site in the balding scalp.",
+    "topic": "모발이식 수술"
+   },
+   "reason": "action 'implant_follicle' fits none of the primitive families ['bore', 'constrict', 'deposit', 'erode', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing",
+   "date": "2026-11-29"
+  },
+  "instrument:follicle_punch": {
+   "need": {
+    "kind": "instrument",
+    "name": "follicle_punch",
+    "label_ko": "펀치",
+    "terms": [
+     "follicular unit punch",
+     "punch"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "모발이식 수술"
+   },
+   "reason": "no accepted source has the instrument 'follicle_punch': BodyParts3D is anatomy only; Smithsonian Open Access did not answer (HTTPError); NIH 3D has no search endpoint that answered (GET 3d.nih.gov/api/search returned 404 on 2026-11-29). It needs an original parametric model with cited maker dimensions (the anat_kit/library/instruments.py pattern); none was improvised.",
+   "date": "2026-11-29"
+  },
+  "subject:ear_canal_site": {
+   "need": {
+    "kind": "subject",
+    "name": "ear_canal_site",
+    "label_ko": "외이도",
+    "terms": [
+     "external acoustic meatus",
+     "tympanic membrane"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "귀지 제거"
+   },
+   "reason": "no accepted source has 'external acoustic meatus' (nearest BodyParts3D names: ['external ear', 'external oblique', 'external iliac vein', 'left external oblique', 'external iliac artery', 'right external oblique']); 'tympanic membrane' (nearest BodyParts3D names: ['membrane organ', 'thyrohyoid membrane', 'interosseous membrane', 'membrane organ component', 'left thyrohyoid membrane', 'right thyrohyoid membrane']). Z-Anatomy (CC-BY-SA) is not accepted. Nothing was modelled in its place.",
+   "date": "2026-11-29"
+  },
+  "texture:earwax": {
+   "need": {
+    "kind": "texture",
+    "name": "earwax",
+    "label_ko": "귀지",
+    "terms": [
+     "cerumen",
+     "earwax"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "귀지 제거"
+   },
+   "reason": "no accepted texture for 'earwax': polyhaven has nothing tagged 'cerumen'; ambientcg has nothing tagged 'cerumen'; polyhaven has nothing tagged 'earwax'; ambientcg has nothing tagged 'earwax'",
+   "date": "2026-11-29"
+  },
+  "action:remove_earwax": {
+   "need": {
+    "kind": "action",
+    "name": "remove_earwax",
+    "label_ko": "귀지 제거",
+    "terms": [],
+    "family": "none",
+    "draws": "The earwax is cleared out of the ear canal.",
+    "topic": "귀지 제거"
+   },
+   "reason": "action 'remove_earwax' fits none of the primitive families ['bore', 'constrict', 'deposit', 'erode', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing",
+   "date": "2026-11-29"
+  },
+  "instrument:ear_curette": {
+   "need": {
+    "kind": "instrument",
+    "name": "ear_curette",
+    "label_ko": "귀 큐렛",
+    "terms": [
+     "ear curette",
+     "cerumen curette"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "귀지 제거"
+   },
+   "reason": "no accepted source has the instrument 'ear_curette': BodyParts3D is anatomy only; Smithsonian Open Access did not answer (HTTPError); NIH 3D has no search endpoint that answered (GET 3d.nih.gov/api/search returned 404 on 2026-11-29). It needs an original parametric model with cited maker dimensions (the anat_kit/library/instruments.py pattern); none was improvised.",
+   "date": "2026-11-29"
+  },
+  "instrument:ear_syringe": {
+   "need": {
+    "kind": "instrument",
+    "name": "ear_syringe",
+    "label_ko": "귀 세척기",
+    "terms": [
+     "ear irrigation syringe",
+     "ear syringe"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "귀지 제거"
+   },
+   "reason": "no accepted source has the instrument 'ear_syringe': BodyParts3D is anatomy only; Smithsonian Open Access did not answer (HTTPError); NIH 3D has no search endpoint that answered (GET 3d.nih.gov/api/search returned 404 on 2026-11-29). It needs an original parametric model with cited maker dimensions (the anat_kit/library/instruments.py pattern); none was improvised.",
+   "date": "2026-11-29"
+  },
+  "action:opacify_lens": {
+   "need": {
+    "kind": "action",
+    "name": "opacify_lens",
+    "label_ko": "수정체 혼탁",
+    "terms": [],
+    "family": "none",
+    "draws": "The clear lens turns cloudy and opaque.",
+    "topic": "백내장"
+   },
+   "reason": "action 'opacify_lens' fits none of the primitive families ['bore', 'constrict', 'deposit', 'erode', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing",
+   "date": "2026-11-29"
+  },
+  "instrument:phaco_probe": {
+   "need": {
+    "kind": "instrument",
+    "name": "phaco_probe",
+    "label_ko": "초음파 유화기",
+    "terms": [
+     "phacoemulsification probe",
+     "phaco handpiece"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "백내장"
+   },
+   "reason": "no accepted source has the instrument 'phaco_probe': BodyParts3D is anatomy only; Smithsonian Open Access did not answer (HTTPError); NIH 3D has no search endpoint that answered (GET 3d.nih.gov/api/search returned 404 on 2026-11-29). It needs an original parametric model with cited maker dimensions (the anat_kit/library/instruments.py pattern); none was improvised.",
+   "date": "2026-11-29"
+  },
+  "instrument:intraocular_lens": {
+   "need": {
+    "kind": "instrument",
+    "name": "intraocular_lens",
+    "label_ko": "인공수정체",
+    "terms": [
+     "intraocular lens",
+     "IOL"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "백내장"
+   },
+   "reason": "no accepted source has the instrument 'intraocular_lens': BodyParts3D is anatomy only; Smithsonian Open Access did not answer (HTTPError); NIH 3D has no search endpoint that answered (GET 3d.nih.gov/api/search returned 404 on 2026-11-29). It needs an original parametric model with cited maker dimensions (the anat_kit/library/instruments.py pattern); none was improvised.",
+   "date": "2026-11-29"
+  },
+  "subject:maxillary_sinus_floor": {
+   "need": {
+    "kind": "subject",
+    "name": "maxillary_sinus_floor",
+    "label_ko": "상악동 바닥",
+    "terms": [
+     "maxillary sinus",
+     "alveolar process of maxilla",
+     "mucosa of maxillary sinus"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "상악동거상술"
+   },
+   "reason": "no accepted source has 'maxillary sinus' (nearest BodyParts3D names: ['coronary sinus']); 'alveolar process of maxilla' (nearest BodyParts3D names: ['maxilla', 'left maxilla', 'right maxilla', 'xiphoid process', 'process of organ']); 'mucosa of maxillary sinus' (nearest BodyParts3D names: ['coronary sinus']). Z-Anatomy (CC-BY-SA) is not accepted. Nothing was modelled in its place.",
+   "date": "2026-11-29"
+  },
+  "action:elevate_sinus_membrane": {
+   "need": {
+    "kind": "action",
+    "name": "elevate_sinus_membrane",
+    "label_ko": "상악동막 거상",
+    "terms": [],
+    "family": "none",
+    "draws": "The sinus membrane is lifted up off the floor of the sinus.",
+    "topic": "상악동거상술"
+   },
+   "reason": "action 'elevate_sinus_membrane' fits none of the primitive families ['bore', 'constrict', 'deposit', 'erode', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing",
+   "date": "2026-11-29"
+  },
+  "action:pack_bone_graft": {
+   "need": {
+    "kind": "action",
+    "name": "pack_bone_graft",
+    "label_ko": "골이식재 충전",
+    "terms": [],
+    "family": "none",
+    "draws": "Graft material is packed into the space under the lifted membrane.",
+    "topic": "상악동거상술"
+   },
+   "reason": "action 'pack_bone_graft' fits none of the primitive families ['bore', 'constrict', 'deposit', 'erode', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing",
+   "date": "2026-11-29"
+  },
+  "instrument:osteotome": {
+   "need": {
+    "kind": "instrument",
+    "name": "osteotome",
+    "label_ko": "골절삭기",
+    "terms": [
+     "osteotome",
+     "sinus lift osteotome"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "상악동거상술"
+   },
+   "reason": "no accepted source has the instrument 'osteotome': BodyParts3D is anatomy only; Smithsonian Open Access did not answer (HTTPError); NIH 3D has no search endpoint that answered (GET 3d.nih.gov/api/search returned 404 on 2026-11-29). It needs an original parametric model with cited maker dimensions (the anat_kit/library/instruments.py pattern); none was improvised.",
+   "date": "2026-11-29"
+  },
+  "action:implant_kidney": {
+   "need": {
+    "kind": "action",
+    "name": "implant_kidney",
+    "label_ko": "신장 이식",
+    "terms": [],
+    "family": "none",
+    "draws": "The donor kidney is placed into the lower abdomen of the recipient.",
+    "topic": "신장 이식"
+   },
+   "reason": "action 'implant_kidney' fits none of the primitive families ['bore', 'constrict', 'deposit', 'erode', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing",
+   "date": "2026-11-29"
+  },
+  "subject:liver_hilum_site/0": {
+   "need": {
+    "kind": "subject",
+    "name": "liver_hilum_site part"
+   },
+   "reason": "no accepted source has 'liver' (nearest BodyParts3D names: ['segment of liver', 'caudate lobe of liver', 'left duct of caudate lobe of liver', 'region of anterior sector of left liver (in-vivo)', 'region of anterior sector of right liver (in-vivo)', 'region of posterior sector of right liver (in-vivo)']); the set was registered without it and nothing was modelled in its place",
+   "date": "2026-11-29"
+  },
+  "action:remove_liver": {
+   "need": {
+    "kind": "action",
+    "name": "remove_liver",
+    "label_ko": "병든 간 제거",
+    "terms": [],
+    "family": "none",
+    "draws": "The diseased liver is lifted out of the abdomen.",
+    "topic": "간이식"
+   },
+   "reason": "action 'remove_liver' fits none of the primitive families ['bore', 'constrict', 'deposit', 'erode', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing",
+   "date": "2026-11-29"
+  },
+  "action:implant_liver": {
+   "need": {
+    "kind": "action",
+    "name": "implant_liver",
+    "label_ko": "간 이식",
+    "terms": [],
+    "family": "none",
+    "draws": "The graft liver is placed into the empty liver bed.",
+    "topic": "간이식"
+   },
+   "reason": "action 'implant_liver' fits none of the primitive families ['bore', 'constrict', 'deposit', 'erode', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing",
+   "date": "2026-11-29"
+  },
+  "subject:coronary_artery_site": {
+   "need": {
+    "kind": "subject",
+    "name": "coronary_artery_site",
+    "label_ko": "관상동맥",
+    "terms": [
+     "coronary artery"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "혈관성형술(스텐트)"
+   },
+   "reason": "no accepted source has 'coronary artery' matches 'coronary artery', a class of 56 meshes; name the parts. Z-Anatomy (CC-BY-SA) is not accepted. Nothing was modelled in its place.",
+   "date": "2026-11-29"
+  },
+  "instrument:guidewire_catheter": {
+   "need": {
+    "kind": "instrument",
+    "name": "guidewire_catheter",
+    "label_ko": "카테터",
+    "terms": [
+     "catheter",
+     "guidewire",
+     "guide catheter"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "혈관성형술(스텐트)"
+   },
+   "reason": "no accepted source has the instrument 'guidewire_catheter': BodyParts3D is anatomy only; Smithsonian Open Access did not answer (HTTPError); NIH 3D has no search endpoint that answered (GET 3d.nih.gov/api/search returned 404 on 2026-11-29). It needs an original parametric model with cited maker dimensions (the anat_kit/library/instruments.py pattern); none was improvised.",
+   "date": "2026-11-29"
+  },
+  "instrument:angioplasty_balloon": {
+   "need": {
+    "kind": "instrument",
+    "name": "angioplasty_balloon",
+    "label_ko": "풍선",
+    "terms": [
+     "angioplasty balloon",
+     "balloon catheter"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "혈관성형술(스텐트)"
+   },
+   "reason": "no accepted source has the instrument 'angioplasty_balloon': BodyParts3D is anatomy only; Smithsonian Open Access did not answer (HTTPError); NIH 3D has no search endpoint that answered (GET 3d.nih.gov/api/search returned 404 on 2026-11-29). It needs an original parametric model with cited maker dimensions (the anat_kit/library/instruments.py pattern); none was improvised.",
+   "date": "2026-11-29"
+  },
+  "instrument:coronary_stent": {
+   "need": {
+    "kind": "instrument",
+    "name": "coronary_stent",
+    "label_ko": "스텐트",
+    "terms": [
+     "stent",
+     "coronary stent"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "혈관성형술(스텐트)"
+   },
+   "reason": "no accepted source has the instrument 'coronary_stent': BodyParts3D is anatomy only; Smithsonian Open Access did not answer (HTTPError); NIH 3D has no search endpoint that answered (GET 3d.nih.gov/api/search returned 404 on 2026-11-29). It needs an original parametric model with cited maker dimensions (the anat_kit/library/instruments.py pattern); none was improvised.",
+   "date": "2026-11-29"
+  },
+  "action:expand_stent": {
+   "need": {
+    "kind": "action",
+    "name": "expand_stent",
+    "label_ko": "스텐트 확장",
+    "terms": [],
+    "family": "none",
+    "draws": "The balloon inflates and the stent opens against the artery wall, widening the narrowed lumen.",
+    "topic": "혈관성형술(스텐트)"
+   },
+   "reason": "action 'expand_stent' fits none of the primitive families ['bore', 'constrict', 'deposit', 'erode', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing",
+   "date": "2026-11-29"
+  },
+  "subject:subcutaneous_fat_site": {
+   "need": {
+    "kind": "subject",
+    "name": "subcutaneous_fat_site",
+    "label_ko": "피하지방",
+    "terms": [
+     "skin",
+     "subcutaneous tissue"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "지방흡입"
+   },
+   "reason": "only 1 of the 2 structures of 'subcutaneous_fat_site' are in an accepted source; no accepted source has 'subcutaneous tissue' (nearest BodyParts3D names: ['mucoid tissue', 'portion of tissue', 'cardinal tissue part', 'loose connective tissue', 'irregular connective tissue', 'portion of connective tissue']). A subject missing half of itself is not registered and nothing was modelled in its place.",
+   "date": "2026-11-29"
+  },
+  "instrument:liposuction_cannula": {
+   "need": {
+    "kind": "instrument",
+    "name": "liposuction_cannula",
+    "label_ko": "흡입 캐뉼라",
+    "terms": [
+     "cannula",
+     "liposuction cannula",
+     "aspirator"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "지방흡입"
+   },
+   "reason": "no accepted source has the instrument 'liposuction_cannula': BodyParts3D is anatomy only; Smithsonian Open Access did not answer (HTTPError); NIH 3D has no search endpoint that answered (GET 3d.nih.gov/api/search returned 404 on 2026-11-29). It needs an original parametric model with cited maker dimensions (the anat_kit/library/instruments.py pattern); none was improvised.",
+   "date": "2026-11-29"
+  },
+  "action:remove_fat": {
+   "need": {
+    "kind": "action",
+    "name": "remove_fat",
+    "label_ko": "지방 제거",
+    "terms": [],
+    "family": "none",
+    "draws": "A cannula moves under the skin and suctions out fat, leaving a thinner fat layer.",
+    "topic": "지방흡입"
+   },
+   "reason": "action 'remove_fat' fits none of the primitive families ['bore', 'constrict', 'deposit', 'erode', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing",
+   "date": "2026-11-29"
+  },
+  "subject:heart_site": {
+   "need": {
+    "kind": "subject",
+    "name": "heart_site",
+    "label_ko": "심장",
+    "terms": [
+     "heart",
+     "aorta"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "심장 수술"
+   },
+   "reason": "no accepted source has 'heart' (nearest BodyParts3D names: ['region of wall of heart']); 'aorta' (nearest BodyParts3D names: ['arch of aorta', 'ascending aorta', 'abdominal aorta', 'segment of aorta', 'descending aorta', 'segment of thoracic aorta']). Z-Anatomy (CC-BY-SA) is not accepted. Nothing was modelled in its place.",
+   "date": "2026-11-29"
+  },
+  "instrument:vascular_graft": {
+   "need": {
+    "kind": "instrument",
+    "name": "vascular_graft",
+    "label_ko": "우회 혈관",
+    "terms": [
+     "graft",
+     "bypass graft"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "심장 수술"
+   },
+   "reason": "no accepted source has the instrument 'vascular_graft': BodyParts3D is anatomy only; Smithsonian Open Access did not answer (HTTPError); NIH 3D has no search endpoint that answered (GET 3d.nih.gov/api/search returned 404 on 2026-11-29). It needs an original parametric model with cited maker dimensions (the anat_kit/library/instruments.py pattern); none was improvised.",
+   "date": "2026-11-29"
+  },
+  "action:sew_graft": {
+   "need": {
+    "kind": "action",
+    "name": "sew_graft",
+    "label_ko": "혈관 문합",
+    "terms": [],
+    "family": "none",
+    "draws": "A graft is stitched onto the vessel to carry blood around the blockage.",
+    "topic": "심장 수술"
+   },
+   "reason": "action 'sew_graft' fits none of the primitive families ['bore', 'constrict', 'deposit', 'erode', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing",
+   "date": "2026-11-29"
+  },
+  "action:resect_stomach": {
+   "need": {
+    "kind": "action",
+    "name": "resect_stomach",
+    "label_ko": "위 절제",
+    "terms": [],
+    "family": "none",
+    "draws": "A stapler runs along the stomach and the outer part is cut off, leaving a narrow sleeve.",
+    "topic": "위소매절제"
+   },
+   "reason": "action 'resect_stomach' fits none of the primitive families ['bore', 'constrict', 'deposit', 'erode', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing",
+   "date": "2026-11-29"
+  },
+  "subject:lumbar_disc_site": {
+   "need": {
+    "kind": "subject",
+    "name": "lumbar_disc_site",
+    "label_ko": "요추 디스크",
+    "terms": [
+     "fourth lumbar vertebra",
+     "fifth lumbar vertebra",
+     "intervertebral disk",
+     "lumbar spinal nerve"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "허리디스크"
+   },
+   "reason": "parts of one subject must touch or adjoin in the source: ['intervertebral disk (15.5 mm)', 'intervertebral disk (16.1 mm)', 'intervertebral disk (16.1 mm)', 'intervertebral disk (16.6 mm)', 'intervertebral disk (16.6 mm)', 'intervertebral disk (17.8 mm)', 'intervertebral disk (19.5 mm)', 'intervertebral disk (20.7 mm)', 'intervertebral disk (21.1 mm)', 'intervertebral disk (21.1 mm)', 'intervertebral disk (21.6 mm)', 'intervertebral disk (12.1 mm)', 'intervertebral disk (14.0 mm)', 'intervertebral disk (14.0 mm)'] are further than 12.0 mm from every other part; a part shown without its neighbour floats (owner, 2026-11-20). Name the structure between them.",
+   "date": "2026-11-29"
+  },
+  "subject:paranasal_sinus_site": {
+   "need": {
+    "kind": "subject",
+    "name": "paranasal_sinus_site",
+    "label_ko": "부비동",
+    "terms": [
+     "maxillary sinus",
+     "frontal sinus",
+     "ethmoidal sinus",
+     "nasal cavity"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "축농증"
+   },
+   "reason": "no accepted source has 'maxillary sinus' (nearest BodyParts3D names: ['coronary sinus']); 'frontal sinus' (nearest BodyParts3D names: ['frontal bone', 'frontal nerve', 'coronary sinus', 'left frontal nerve', 'right frontal nerve', 'middle frontal gyrus']); 'ethmoidal sinus' (nearest BodyParts3D names: ['coronary sinus', 'anterior ethmoidal nerve', 'posterior ethmoidal nerve', 'left anterior ethmoidal nerve', 'right anterior ethmoidal nerve', 'left posterior ethmoidal nerve']); 'nasal cavity' (nearest BodyParts3D names: ['nasal bone', 'nasal cartilage', 'left nasal bone', 'right nasal bone', 'cavity of atrium', 'anatomical cavity']). Z-Anatomy (CC-BY-SA) is not accepted. Nothing was modelled in its place.",
+   "date": "2026-11-29"
+  },
+  "subject:shoulder_joint/0": {
+   "need": {
+    "kind": "subject",
+    "name": "shoulder_joint part"
+   },
+   "reason": "no accepted source has 'tendon of left supraspinatus' (nearest BodyParts3D names: ['tendon', 'supraspinatus', 'calcaneal tendon', 'left supraspinatus', 'right supraspinatus', 'intermediate tendon']); the set was registered without it and nothing was modelled in its place",
+   "date": "2026-11-29"
+  },
+  "instrument:arthroscope": {
+   "need": {
+    "kind": "instrument",
+    "name": "arthroscope",
+    "label_ko": "관절내시경",
+    "terms": [
+     "arthroscope",
+     "arthroscopic camera"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "회전근개 수술"
+   },
+   "reason": "no accepted source has the instrument 'arthroscope': BodyParts3D is anatomy only; Smithsonian Open Access did not answer (HTTPError); NIH 3D has no search endpoint that answered (GET 3d.nih.gov/api/search returned 404 on 2026-11-29). It needs an original parametric model with cited maker dimensions (the anat_kit/library/instruments.py pattern); none was improvised.",
+   "date": "2026-11-29"
+  },
+  "instrument:suture_anchor": {
+   "need": {
+    "kind": "instrument",
+    "name": "suture_anchor",
+    "label_ko": "봉합 앵커",
+    "terms": [
+     "suture anchor",
+     "bone anchor"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "회전근개 수술"
+   },
+   "reason": "no accepted source has the instrument 'suture_anchor': BodyParts3D is anatomy only; Smithsonian Open Access did not answer (HTTPError); NIH 3D has no search endpoint that answered (GET 3d.nih.gov/api/search returned 404 on 2026-11-29). It needs an original parametric model with cited maker dimensions (the anat_kit/library/instruments.py pattern); none was improvised.",
+   "date": "2026-11-29"
+  },
+  "action:reattach_tendon": {
+   "need": {
+    "kind": "action",
+    "name": "reattach_tendon",
+    "label_ko": "힘줄 봉합",
+    "terms": [],
+    "family": "none",
+    "draws": "The torn tendon is pulled back to the bone and fixed with an anchor and suture.",
+    "topic": "회전근개 수술"
+   },
+   "reason": "action 'reattach_tendon' fits none of the primitive families ['bore', 'constrict', 'deposit', 'erode', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing",
+   "date": "2026-11-29"
+  },
+  "subject:appendix_cecum_site": {
+   "need": {
+    "kind": "subject",
+    "name": "appendix_cecum_site",
+    "label_ko": "충수-맹장",
+    "terms": [
+     "appendix",
+     "cecum"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "맹장수술"
+   },
+   "reason": "only 1 of the 2 structures of 'appendix_cecum_site' are in an accepted source; no accepted source has 'cecum' (nearest BodyParts3D names: []). A subject missing half of itself is not registered and nothing was modelled in its place.",
+   "date": "2026-11-29"
+  },
+  "action:remove_appendix": {
+   "need": {
+    "kind": "action",
+    "name": "remove_appendix",
+    "label_ko": "충수 제거",
+    "terms": [],
+    "family": "none",
+    "draws": "The appendix is cut off at the cecum and lifted out.",
+    "topic": "맹장수술"
+   },
+   "reason": "action 'remove_appendix' fits none of the primitive families ['bore', 'constrict', 'deposit', 'erode', 'flow', 'incise', 'rupture', 'swell']; no asset can stand in for a motion, so it stays missing",
+   "date": "2026-11-29"
+  }
+ }
+}
