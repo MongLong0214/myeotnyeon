@@ -31,6 +31,7 @@ def static():
 
 
 def flow(a, b):
+    # The channel term fades in over 5-13 mm from the junction: a step there made the falling column change shape in one frame (bar, f95 and f241).
     lm = organs.landmarks(PLAN); st = State(PLAN, lm); J = np.array(lm['junction']); bc = np.array(lm['body']); p2 = np.array(lm['p2'])
     body = grid(1.0, [(bc[0] - 80, bc[0] + 60), (bc[1] - 75, bc[1] + 50), (bc[2] - 80, lm['level'] + 22)]); x, y, z = np.ix_(*body)
     F = organs.fields(PLAN, body)
@@ -47,7 +48,7 @@ def flow(a, b):
         r_in = 2.35 * o + (2.9 - 2.35 * o) * np.clip(np.abs((cz - J[2]) / up) / 9., 0, 1) ** 2      # closed in the middle, flaring into the channel wall
         if o > .02:
             front = J[2] + st.climb(t) + 1.6 * np.sin(.55 * cx + .45 * t) + 1.0 * np.sin(.8 * cy - .3 * t) - cz
-            S.save('surge%04d' % f, np.minimum.reduce([tube, front, r_in - .15 - G['path'] + 50 * (np.abs(cz - J[2]) > 9)]), col, .6)
+            S.save('surge%04d' % f, np.minimum.reduce([tube, front, r_in - .15 - G['path'] + 50 * np.clip((np.abs(cz - J[2]) - 5) / 8, 0, 1)]), col, .6)
         S.save('sphincter%04d' % f, np.minimum.reduce([G['face'] + .12, 3.0 - G['path'], G['path'] - r_in, 9.5 - np.abs(cz - J[2]) / up + 0 * G['path']]), col, .6)
     print('flow', a, b, flush=True)
 

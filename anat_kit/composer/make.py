@@ -113,6 +113,21 @@ def make(plan_path, work, draft, force=False):
             for a in ((0,) if alt else range(0, 900, 150)):
                 run(['nice', '-n', '10', BLENDER, '-b', cache / 'scene.blend', '-P', HERE / 'render.py', '--', a, 900 if alt else a + 150, '--res', res, '--spp', spp, '--skip', '--out', out]
                     + (['--alt'] if alt else []) + (['--fast'] if draft else []), env, log)
+        # A long GPU session now and then returns a run of plates with a surface gone black (reflux draft, 29 Nov: 852-864). A plate far from
+        # the frames either side of its run, while those agree with each other, is rendered again in a fresh Blender.
+        import numpy as np
+        from PIL import Image
+        base = cache / name
+        mean = np.array([np.asarray(Image.open(base / f'{f:04d}.png').convert('L').resize((54, 96)), float) for f in range(900)])
+        step = np.abs(np.diff(mean, axis=0)).mean((1, 2)); limit = 4 * float(np.median(step)) + 2
+        jumps = [i + 1 for i in range(899) if step[i] > limit]
+        redo = []
+        for a, b in zip(jumps, jumps[1:]):
+            if b - a <= 40 and np.abs(mean[a - 1] - mean[min(b, 899)]).mean() < limit: redo += range(a, b)       # out and back: a glitch, not a change of view
+        if redo:
+            for f in redo: (base / f'{f:04d}.png').unlink()
+            run(['nice', '-n', '10', BLENDER, '-b', cache / 'scene.blend', '-P', HERE / 'render.py', '--', 0, 900, '--res', res, '--spp', spp, '--skip', '--out', base, '--only', *redo]
+                + (['--fast'] if draft else []), env, log)
         render_seconds = round(time.time() - rendering)
         if not (cache / 'audio.m4a').exists(): run([PY, HERE / 'audio.py'], env, log)
         run([PY, HERE / 'compose.py', 'draft' if draft else 'final'], env, log)

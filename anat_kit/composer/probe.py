@@ -25,7 +25,7 @@ import paths
 
 BLENDER = os.environ.get('BLENDER', '/Applications/Blender.app/Contents/MacOS/Blender')
 LIMITS = json.loads((HERE.parent / 'gates/approved_bar.json').read_text())['limits']
-MARGIN = dict(motion=1.06, busy=1.0)           # the probe keeps clear of dissolves, where the bar finds extra change, so it reads a little under the film (0.0089 against 0.0117 on the first reflux draft)
+MARGIN = dict(motion=1.06, busy=.88)           # the probe keeps clear of dissolves, where the bar finds extra change, so it reads under the film (busy 0.0089 against 0.0117, 0.0242 against 0.0335 and 0.0372 against 0.0519 on the first three drafts)
 TRAVEL = (1.0, 1.7, 2.5, 3.3)                  # camera travel settings tried, in order, until the film moves enough
 
 
@@ -130,8 +130,8 @@ def main():
                 program = compose.Program('draft')
                 before = measure(shots())
             trail.append(('travel', travel, before['motion'], before['busy'], before['replaced']))
-            if before['motion'] >= LIMITS['motion']['min'] * MARGIN['motion'] * 1.04 and before['busy'] >= LIMITS['busy']['min'] * MARGIN['busy'] * 1.04: break
-            if before['replaced'] > .3: break
+            if before['motion'] >= LIMITS['motion']['min'] * MARGIN['motion'] and before['busy'] >= LIMITS['busy']['min'] * MARGIN['busy']: break     # the least travel that is enough: more replaces the picture too often (implant draft, travel 3.3: 48 a minute against 42.5)
+            if before['replaced'] > .1: break
     grade = compose.GRADE; m = before
     if not args.keep_grade:
         for _ in range(7):                            # gamma moves light, the S-curve moves contrast; they interact a little, so alternate
