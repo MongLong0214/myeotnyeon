@@ -142,3 +142,22 @@ A different tooth procedure needs its own geometry, scene steps and case file; t
 ## Caption and label holds (29 November 2026)
 
 Owner, on a label that came back for under a second: "이런건 절대 허용하면안돼". `layout/operative_captions.py` now refuses, before a frame is painted, any caption or label that holds less than 1.5 s at full opacity and any label text shown more than once (`refuse_schedule`; `CaptionTrack`, the operative assembler and the restorative compositor all call it). The maker writes the schedule into `MOVIE.cuts.json`; `gates/approved_bar.py judge` fails a movie without one or with a miss in it. The four approved masters predate the rule and do not meet it (label holds of 0.57-1.43 s; `치근` twice in the wisdom-tooth cut); the limit stays at 1.5 s and applies to every new movie.
+
+## A new topic (29 November 2026)
+
+Check the topic first: `"$PY" anat_kit/topics.py 'TOPIC'` prints the template that makes it and the command, or exits 1 with the supported list. `solo.py` runs the same check before its first model call. A topic no template makes needs geometry, shots, sources and a case file of its own, and a row in `templates/topics.json` once it is certified; `templates/restorative` is the smallest worked example.
+
+Meshes are BodyParts3D Release 4.0 (CC BY 4.0) in `$ANAT_SHARED_WORK/research/anatomy3d/bodyparts3d_4.0/obj/isa_BP3D_4.0_obj_99/FJ<id>.obj`, millimetres, body coordinates; `isa_element_parts.txt` beside it maps every FMA name to its FJ ids (2,905 names; `grep -i 'name' isa_element_parts.txt`). Organs that are one mesh:
+
+| Organ | FJ | Organ | FJ | Organ | FJ |
+|---|---|---|---|---|---|
+| esophagus | 2563 | stomach | 2564 | duodenum | 2573 |
+| ascending colon | 2566 | transverse colon | 2572 | descending colon | 2567 |
+| rectum | 2571 | gallbladder | 2817 | pancreas | 1895 |
+| spleen | 2561 | right / left kidney | 3147 / 3145 | right / left ureter | 3146 / 3144 |
+| urinary bladder | 3149 | urethra | 3148 | prostate | 3139 |
+| trachea | 2541 | left main bronchus | 2450 | epiglottis | 2770 |
+| diaphragm | 3131 | tongue | 2761 | mandible | 3289 |
+| hyoid bone | 2772, 3201 | skin | 2810 | lower first molar | 1254 |
+
+Heart, lungs, liver, brain, larynx, pharynx, small intestine and uterus have no single mesh: they are split into named parts (grep the organ name) or absent, so check before choosing a topic that needs them.

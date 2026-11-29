@@ -333,4 +333,6 @@ if __name__ == "__main__":
     parser.add_argument("folder", type=Path)
     parser.add_argument("topic")
     args = parser.parse_args()
+    import topics
+    topics.require(args.template, args.topic)   # refuse an unsupported topic before the first model call
     trial(args.folder.resolve(), args.template, args.topic)

@@ -132,5 +132,24 @@ class AuditTest(unittest.TestCase):
                 self.assertEqual(call.call_count, 1)
 
 
+
+class TopicCatalog(unittest.TestCase):
+    """A cold Sonnet run on 2026-11-29 spent two model calls learning that no template made its topic."""
+
+    def test_an_unsupported_topic_is_refused_before_any_model_call(self):
+        import topics
+        self.assertIsNone(topics.template_for('통풍이 생길 때 관절에서 생기는 일'))
+        with self.assertRaisesRegex(ValueError, 'no template makes it'):
+            topics.require('wisdom', '통풍이 생길 때 관절에서 생기는 일')
+
+    def test_a_topic_goes_to_the_template_that_makes_it(self):
+        import topics
+        self.assertEqual(topics.template_for('충치를 때울 때 치아 속에서 생기는 일'), 'restorative')
+        self.assertEqual(topics.template_for('거북목이 계속되면 목뼈에 생기는 일'), 'neck_v3')
+        with self.assertRaisesRegex(ValueError, "gives it to 'restorative'"):
+            topics.require('wisdom', '충치 치료')
+        topics.require('neck_v3', '거북목')
+
+
 if __name__ == "__main__":
     unittest.main()
