@@ -41,11 +41,8 @@ else:
     from fieldkit import finger_meshes, finger as FG
     finger_meshes.finger('Finger', 'FIELD'); finger_meshes.nail('Finger nail', 'FIELD'); finger_meshes.section('Finger section', 'SECT')
     meshes.drape(); bpy.data.objects['Surgical drape'].location.y = 4.2 * .001      # the toe's drape, lifted to the finger's underside
-    for n in M['drape'].node_tree.nodes:      # a deeper teal than the toe's slate, so the frame's colour holds against the pale finger
-        if n.type == 'VALTORGB':
-            for e in n.color_ramp.elements: e.color = (e.color[0] * .3, e.color[1] * .95, e.color[2] * 1.6, 1)
 tools.tools(M, LIB, COL)
-if FIELD != 'great_toe_nail_unit': tools.fishhook(M, COL); tools.wire_cutter(M, COL)
+if FIELD != 'great_toe_nail_unit': tools.fishhook(M, COL); tools.wire_cutter(M, COL); tools.droplets(M, COL)
 rig.build(S, COL, HDRI)
 bpy.context.preferences.filepaths.save_version = 0
 paths.CACHE.mkdir(parents=True, exist_ok=True)

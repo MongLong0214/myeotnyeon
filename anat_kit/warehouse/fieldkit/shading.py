@@ -274,6 +274,7 @@ def build_materials(library):
     M['rod'] = material('Plunger rod', (.86, .87, .86), rough=.35, sss=.3, sss_radius=(1, 1, 1))
     M['rubber'] = material('Plunger stopper', (.025, .025, .03), rough=.5)
     M['bronze'] = material('Hook bronze', (.34, .24, .11), rough=.30, metal=1., spec=.6)
+    M['blooddrop'] = material('Blood drop', (.30, .006, .01), rough=.10, coat=.6, coat_rough=.05, spec=.6)
     M['grip'] = material('Cutter grip', (.50, .035, .04), rough=.5, sss=.2, sss_radius=(1, .4, .3))
     with bpy.data.libraries.load(str(library)) as (src, dst):
         dst.materials = ['Library satin steel']

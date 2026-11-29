@@ -73,14 +73,16 @@ def nail_top(x, z): return bed_y(x, z) + NAIL_T * (1 - .3 * sstep(-5, Z_ROOT, z)
 def outline(ys=ZS, zmin=-42., n=220):
     """Closed (x, z) outline of the finger in the horizontal plane at height ys; a section polygon."""
     zs = np.concatenate([np.linspace(zmin, 8.5, n), 8.5 + (Z_TIP - 8.5) * np.sin(np.linspace(0, math.pi / 2, 60)[1:-1]) ** 1.0, [Z_TIP - 1e-3]])
-    r = np.stack([skin_x(zs, ys), zs], 1)
+    tip = np.array([2.04])
+    r = np.stack([skin_x(zs, ys) + .75 * np.exp(-((zs - 2.0) / 1.5) ** 2) + .45 * np.exp(-((zs - .5) / 2.2) ** 2), zs], 1)      # the skin tented over the lodged barb
     return np.vstack([r, (r[::-1] * [-1, 1])[1:]])
 
 def bone():
-    """Distal phalanx in the horizontal plane (x, z): base, narrow shaft and the tuft that carries the pulp. Authored here after the usual anatomy plate; not from a scan."""
-    zs = np.linspace(-15., 6.6, 90)
-    w = 2.55 + 2.7 * np.exp(-((zs + 14.6) / 2.3) ** 2) + .95 * np.exp(-((zs - 2.6) / 2.4) ** 2)
-    w = w * (1 - sstep(4.2, 6.7, zs) ** 2 * .93)
+    """Distal phalanx in the horizontal plane (x, z): flared base at the joint, a waisted shaft and the spade-shaped tuft that carries the pulp. Authored here after the usual anatomy plate; not from a scan."""
+    zs = np.linspace(-17., 6.8, 120)
+    w = 2.55 + 3.2 * sstep(-12., -16.5, zs) + .75 * np.exp(-((zs - 2.2) / 2.6) ** 2)
+    w = w * np.sqrt(np.clip(1 - sstep(3.0, 6.9, zs) ** 3, 0, 1)) * (1 - .1 * sstep(-17, -17.2, zs))
+    w = np.maximum(w, .05)
     return np.vstack([np.stack([w, zs], 1), np.stack([-w, zs], 1)[::-1]])
 
 
@@ -159,8 +161,8 @@ def tent(Z, Y, phi, cut=False):
     lift = np.zeros_like(Z, float)
     for p, thick in tent_samples(phi, cut):
         out = -HOOK.depth(p)
-        a = max(0., out + thick) * (1 - float(sstep(.05, .55, out)))
-        if a > 0: lift = np.maximum(lift, a * np.exp(-(((Z - p[2]) / 1.15) ** 2 + ((Y - p[1]) / 1.0) ** 2)))
+        a = max(0., out + thick + .35) * (1 - float(sstep(.15, .75, out)))
+        if a > 0: lift = np.maximum(lift, 1.5 * a * np.exp(-(((Z - p[2]) / 1.7) ** 2 + ((Y - p[1]) / 1.5) ** 2)))
     return lift
 
 def crossings(phi, upto=ALPHA_TIP, n=90):

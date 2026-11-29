@@ -93,7 +93,16 @@ def wire_cutter(M, collections):
     for nm, sgn in (('a', 1), ('b', -1)):
         piv = rig('Cutter jaw ' + nm); piv.parent = r; piv.location = (0, 0, 24 * MM)
         for part, rr, mat in (('jaw', rows, st), ('grip', grip, M['grip'])):
-            ob = I.loft(f'Cutter {part} {nm}', [(sgn * a, b, c, d, e) for a, b, c, d, e in rr], mat, bevel=.05)
+            ob = I.loft(f'Cutter {part} {nm}', [(sgn * a, b, c, d, e) for a, b, c, d, e in rr], mat, bevel=.14)
             for q in ob.data.polygons: q.use_smooth = True
             adopt(ob, piv); ob.location = (0, 0, -24 * MM)
+    H.COL = COL
+    H.lathe('Cutter rivet', [(-3.3, .1), (-3.3, 2.5), (-2.9, 2.8), (2.9, 2.8), (3.3, 2.5), (3.3, .1)], (0, 0, 24), st, 'TOOLS', n=24, parent=r, ax='y')
     return r
+
+def droplets(M, collections, n=12):
+    """Blood drops (rigs 'Drop 0'..): the spray at the moment the point breaks the skin; the caller flies them."""
+    COL.update(collections); H.COL = COL
+    for k in range(n):
+        d = rig('Drop %d' % k)
+        H.lathe('Drop %d body' % k, [(-1, .05), (-.8, .5), (0, .75), (.8, .5), (1, .05)], (0, 0, 0), M['blooddrop'], 'TOOLS', n=12, parent=d, ax='z')

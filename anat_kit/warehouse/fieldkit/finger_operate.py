@@ -10,7 +10,7 @@ import numpy as np
 from mathutils import Matrix, Vector as V
 from . import finger as F
 from .geo import sstep
-from .finger_timeline import tl, slits, SITES, D_NEEDLE, T_CUT
+from .finger_timeline import tl, slits, SITES, D_NEEDLE, T_CUT, T_PIERCE
 from .timeline import ramp, path, L, unit
 from .operate import MM, pose, hide, set_coll, nodeval
 
@@ -32,6 +32,10 @@ def skin(f, t):
     lift = F.tent(Z, Y, t['phi'], cut=bool(t['cut'])) if f < 700 else np.zeros(len(lat))
     for (z0, y0), k in zip(SITES, (t['wheal1'], t['wheal2'])):
         lift = lift + .55 * k * t['wheal_keep'] * np.exp(-(((Z - z0) / 2.1) ** 2 + ((Y - y0) / 2.4) ** 2))
+    (j0, j1), jx = slits(f)
+    sw = ramp(f, 330, 460) * (1 - .4 * ramp(f, 700, 790))      # the entry and exit swell as the tissue is worked
+    lift = lift + .55 * sw * np.exp(-(((Z - .5 * (j0 + j1)) / 2.6) ** 2 + ((Y - F.Y_HOOK) / 2.4) ** 2))
+    if jx: lift = lift + .6 * ramp(f, T_PIERCE, T_PIERCE + 40) * np.exp(-(((Z - jx[0]) / 2.2) ** 2 + ((Y - F.Y_HOOK) / 2.2) ** 2))
     Q[lat, 0] += lift
     Y = Y - F.Y_HOOK      # from here on, height above the hook's plane
     me = O['Finger'].data; me.vertices.foreach_set('co', (Q * MM).astype('f').ravel()); me.update()
@@ -53,9 +57,9 @@ def skin(f, t):
     bead = band(i0, i1, .22) * np.exp(-(Y / .32) ** 2)
     if ex: bead = np.maximum(bead, np.exp(-(((Z - ex[0]) / .36) ** 2 + (Y / .36) ** 2)))
     ooze[lat] = np.clip(np.maximum(m * (1 - .97 * t['clean']), .9 * bead * hole), 0, 1)      # a bead stays in each puncture after the wipe
-    crust[lat] = c * hole * 1.0
-    h = .34 * band(i0, i1, 1.4) * np.exp(-(Y / 2.2) ** 2) * (.5 + .5 * ramp(f, 330, 700)) 
-    if ex: h = np.maximum(h + 0, .38 * np.exp(-(((Z - ex[0]) / 1.5) ** 2 + (Y / 2.0) ** 2)) * ramp(f, 392, 430))
+    crust[lat] = np.maximum(c * hole, (np.exp(-(((Z - ex[0]) / .5) ** 2 + (Y / .4) ** 2)) * ramp(f, T_PIERCE, T_PIERCE + 6) * .85) if ex else 0)
+    h = .62 * band(i0, i1, 1.8) * np.exp(-(Y / 2.6) ** 2) * (.5 + .5 * ramp(f, 330, 700))
+    if ex: h = np.maximum(h + 0, .7 * np.exp(-(((Z - ex[0]) / 1.9) ** 2 + (Y / 2.4) ** 2)) * ramp(f, 392, 420))
     infl[lat] = np.clip(h * 1.2, 0, 1)
     sk = O['Finger']
     setattr_(sk, 'oozem', ooze); setattr_(sk, 'crust', crust); setattr_(sk, 'inflam', infl)
@@ -84,13 +88,20 @@ def apply(f, mode):
             spin = Matrix.Translation(V(tuple(p0))) @ Matrix.Rotation(26 * s, 4, 'Y') @ Matrix.Rotation(40 * s, 4, 'X') @ Matrix.Translation(V(tuple(-p0)))
             tp.matrix_world = Matrix.Translation(off) @ spin @ hook_matrix(ph0)
             if off.y * 1000 > -26: hide(tp, False)
+    # spray: drops thrown from the exit when the point breaks the skin, flying under gravity
+    ex = slits(f)[1]
+    if ex and T_PIERCE <= f < T_PIERCE + 16 and mode in ('ext', 'surg'):
+        rng = np.random.RandomState(7); s_ = (f - T_PIERCE) / 30.; p0 = np.array([float(F.skin_x(ex[0])), F.Y_HOOK, ex[0]])
+        for k in range(12):
+            v = np.array([60 + 70 * rng.rand(), 30 * rng.randn() + 25, 40 * rng.randn() - 25]); q = p0 + v * s_ + np.array([0, -4200., 0]) * s_ * s_
+            dr = O['Drop %d' % k]; dr.matrix_world = Matrix.Translation(V(tuple(q * MM))) @ Matrix.Scale(.22 + .15 * rng.rand(), 4); hide(dr, False)
     # cutters
     if 468 <= f < 586:
         p = F.HOOK.cut_point(ph); tg = F.HOOK.cut_direction(ph)
         n = np.array([tg[1], 0., -tg[0]]); n = n if n[0] > 0 else -n
         zd = unit(n + np.array([0, .55, 0])); xd = np.array([tg[0], 0., tg[1]])
         tip = p + zd * (80 * (1 - t['cut_in']) + 95 * t['cut_out']) + np.array([0, .0, 0])
-        ct = O['Cutter']; ct.matrix_world = pose(tip, zd, xdir=xd); hide(ct, False)
+        ct = O['Cutter']; ct.matrix_world = pose(tip, zd, xdir=xd) @ Matrix.Scale(.62, 4); hide(ct, False)
         for nm, sg in (('a', -1), ('b', 1)):
             O['Cutter jaw ' + nm].matrix_local = Matrix.Translation((0, 0, 24 * MM)) @ Matrix.Rotation(sg * math.radians(t['cut_open'] / 2), 4, 'Y')
     # syringe: a stick at each wheal
@@ -109,3 +120,9 @@ def apply(f, mode):
         tip = np.array([float(F.skin_x(z)) + .15, -.4, z]) + d * 95 * t['ap_in']
         ap = O['Applicator']; ap.matrix_world = pose(tip, d, spin=math.radians(4.5 * max(0, f - 722))); hide(ap, False)
     return t
+
+
+def after_place(mode):
+    """Called after rig.place: the section is lit from straight above, so the master's three lights are lowered to keep the fat orange rather than cream."""
+    if mode in ('sect', 'sect2'):
+        for n in ('Key', 'Rim', 'Fill'): O[n].data.energy *= .5

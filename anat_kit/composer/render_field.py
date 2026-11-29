@@ -52,6 +52,7 @@ def apply(f, alt):
     aim, d, height = ST.camera(shot, t)
     forward = -d; right = np.cross(forward, ST.basis[2]); right /= np.linalg.norm(right); up = np.cross(right, forward)
     rig.place(mode, aim, right, up, d, ST.dist, height, nodof=args.nodof or True)
+    getattr(operate, 'after_place', lambda m: None)(mode)
     bpy.context.view_layer.update()
     return f'shot {shot} {mode}'
 

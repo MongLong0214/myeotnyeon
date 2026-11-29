@@ -24,7 +24,7 @@ def phi(f):
     if f < 84: return 1.1 * math.sin(f * .21)
     if f < 196: return 2.4 * (.5 - .5 * math.cos(math.tau * (f - 96) / 34)) * ramp(f, 90, 104) * (1 - ramp(f, 186, 196))      # the hook is tugged: the barb drags on the tissue
     if f < 296: return 0.
-    if f < 468: return float(path(f, [(296, 0.), (322, 5.), (372, k - 3.), (T_PIERCE - 4, k - .5), (T_PIERCE + 4, k + 7.), (416, F.PUSH_PHI - 6.), (440, F.PUSH_PHI), (462, F.CUT_PHI)]))
+    if f < 468: return float(path(f, [(296, 0.), (322, 5.), (366, k - 3.), (T_PIERCE - 10, k - 1.6), (T_PIERCE - 3, k - 1.2), (T_PIERCE + 4, k + 7.), (416, F.PUSH_PHI - 6.), (440, F.PUSH_PHI), (462, F.CUT_PHI)]))
     if f < 586: return F.CUT_PHI + .5 * math.sin(f * .4) * ramp(f, 480, 500) * (1 - ramp(f, 520, 540))
     if f < 700: return float(path(f, [(586, F.CUT_PHI), (604, F.CUT_PHI - 4.), (690, F.OUT_PHI)]))
     return F.OUT_PHI
@@ -57,8 +57,8 @@ def tl(f):
     t['plunger'] = 12 * ramp(f, 224, 250) + 12 * ramp(f, 274, 288)
     t['wheal_keep'] = 1 - ramp(f, 640, 780)
     # S2 the point is driven through: blood at the entry from the first lever, at the exit from the pop
-    t['bl_in'] = .30 * ramp(f, 330, 380) + .25 * ramp(f, 400, 470) + .30 * ramp(f, 596, 690) + .15 * ramp(f, 690, 706)
-    t['bl_out'] = ramp(f, T_PIERCE + 2, T_PIERCE + 34) * .8 + .2 * ramp(f, 596, 690)
+    t['bl_in'] = .40 * ramp(f, 330, 380) + .30 * ramp(f, 400, 470) + .30 * ramp(f, 596, 690) + .15 * ramp(f, 690, 706)
+    t['bl_out'] = ramp(f, T_PIERCE, T_PIERCE + 14) * .95 + .05 * ramp(f, 596, 690)
     t['drip'] = ramp(f, 408, 600) * .5 + .5 * ramp(f, 596, 700)
     t['clean'] = ramp(f, 722, 790)           # how much of the blood the cotton has taken up
     # S3 cutters 468-586
