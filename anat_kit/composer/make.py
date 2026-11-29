@@ -154,9 +154,14 @@ def make(plan_path, work, draft, force=False):
     import approved_bar
     movie = work / ('draft.mp4' if draft else 'master.mp4')
     verdict = approved_bar.judge(movie, draft=draft)
+    send = None
+    if draft:
+        # The copy that is sent for review: 270 x 480, small enough for any message limit (the judged draft is a 540-wide near-lossless file of 70 MB or more).
+        send = work / 'draft_send.mp4'
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(movie), '-vf', 'scale=270:480', '-c:v', 'libx264', '-crf', '30', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '64k', '-movflags', '+faststart', str(send)], check=True)
     import blood
     tagged = json.loads((cache / 'blood.json').read_text()); verdict['misses'] += blood.tag_misses(tagged); verdict['row'].update(blood_share=tagged['share'], blood_peak=tagged['peak'])
-    out = dict(movie=str(movie), bar=verdict['row'], misses=verdict['misses'], skipped_until_master=verdict.get('skipped', []), render_seconds=render_seconds, probe=probe['graded'], tune=probe.get('tune'), grade=probe['grade'],
+    out = dict(movie=str(movie), send=str(send) if send else None, bar=verdict['row'], misses=verdict['misses'], skipped_until_master=verdict.get('skipped', []), render_seconds=render_seconds, probe=probe['graded'], tune=probe.get('tune'), grade=probe['grade'],
                seconds=round(time.time() - started), **{'pass': not verdict['misses']})
     (work / 'bar.json').write_text(json.dumps(out, ensure_ascii=False, indent=1))
     return out

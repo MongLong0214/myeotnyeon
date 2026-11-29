@@ -192,7 +192,7 @@ def run(day, topic=None, tries=3, log=print, force=False):
             reasons = result.get('refused') or result.get('misses') or [result.get('blocked', ''), result.get('tail', '')[-300:]]
             record(status='missed', stage=stage, reasons=reasons, bar=result.get('bar'), seconds=round(time.time() - started), **base); log(f'{topic}: {stage}: {reasons}'); continue
         made = json.loads(Path(plan_path).read_text())
-        episode = dict(base, status='draft_ready', title=made['title'], draft=result['movie'], sheet=str(work / 'sheet_draft.png'), bar=result['bar'], skipped_until_master=result['skipped_until_master'],
+        episode = dict(base, status='draft_ready', title=made['title'], draft=result['movie'], send=result.get('send'), sheet=str(work / 'sheet_draft.png'), bar=result['bar'], skipped_until_master=result['skipped_until_master'],
                        description=description(made, work), pmids=sorted({c['pmid'] for c in made['claims']}), seconds=round(time.time() - started),
                        experiment=dict(variable='topic', value=topic, hypothesis='engagedViews/views >= 0.42 (channel best) on a topic the factory made cold'))
         (work / 'episode.json').write_text(json.dumps(episode, ensure_ascii=False, indent=1))
