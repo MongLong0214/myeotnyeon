@@ -1,0 +1,297 @@
+{
+ "qid": "en004",
+ "locale": "en",
+ "variant": "B3",
+ "b3": true,
+ "look": "full2",
+ "grave": false,
+ "kind": "speed",
+ "number_label": "",
+ "stage": "speed",
+ "cover_text": "100 MPH CHASE\nHow long?",
+ "defendant": "hoodie",
+ "choices": [
+  "Probation and a fine",
+  "18 months in jail",
+  "5 years in prison"
+ ],
+ "correct": 2,
+ "answer": "5 years in prison",
+ "answer_label": "District Court",
+ "opinion": "This sentence:\nToo light / Fair / Too harsh?",
+ "format": "quiz",
+ "option_offsets": [
+  0.0,
+  0.33,
+  0.66
+ ],
+ "hook_text": [
+  "Hid under a porch",
+  "IN HIS UNDERWEAR"
+ ],
+ "sfx": [
+  [
+   "speed",
+   0,
+   "thud"
+  ],
+  [
+   "twist",
+   0,
+   "clank"
+  ]
+ ],
+ "pops": [],
+ "lines": [
+  {
+   "id": "L01",
+   "mode": "speed",
+   "tts": "He drove his car at a deputy.",
+   "shown": "He drove his car at a deputy.",
+   "chunks": [
+    "He drove his car",
+    "at a deputy."
+   ],
+   "fact": "F3",
+   "shots": [
+    {
+     "s": "act",
+     "kit": true,
+     "set": "road",
+     "action": "drive",
+     "cam": "close",
+     "who": "hoodie"
+    }
+   ]
+  },
+  {
+   "id": "L02",
+   "mode": "hook",
+   "tts": "How long did he get for the car chase?",
+   "shown": "How long did he get for the car chase?",
+   "chunks": [
+    "How long did he get",
+    "for the car chase?"
+   ],
+   "fact": "F1",
+   "actor": "hoodie",
+   "shots": [
+    {
+     "s": "act",
+     "kit": true,
+     "set": "road",
+     "action": "drive",
+     "cam": "close",
+     "who": "hoodie"
+    }
+   ]
+  },
+  {
+   "id": "L03",
+   "mode": "guess",
+   "tts": "Over one hundred miles an hour in his car, down the street,",
+   "shown": "Over 100 mph in his car, down the street,",
+   "chunks": [
+    "Over 100 mph in his car,",
+    "down the street,"
+   ],
+   "fact": "F4",
+   "actor": "hoodie",
+   "shots": [
+    {
+     "s": "act",
+     "kit": true,
+     "set": "road",
+     "action": "drive",
+     "cam": "close",
+     "who": "hoodie"
+    },
+    {
+     "s": "act",
+     "kit": true,
+     "set": "street",
+     "action": "walk",
+     "cam": "push",
+     "who": "hoodie"
+    }
+   ]
+  },
+  {
+   "id": "L04",
+   "mode": "twist",
+   "tts": "He crashed his car on the street and left his passenger.",
+   "shown": "he crashed his car on the street and left his passenger.",
+   "chunks": [
+    "he crashed his car",
+    "on the street and left",
+    "his passenger."
+   ],
+   "fact": "F5",
+   "actor": "hoodie",
+   "shots": [
+    {
+     "s": "act",
+     "kit": true,
+     "set": "road",
+     "action": "drive",
+     "cam": "close",
+     "who": "hoodie"
+    },
+    {
+     "s": "act",
+     "kit": true,
+     "set": "street",
+     "action": "walk",
+     "cam": "low",
+     "who": "hoodie"
+    }
+   ]
+  },
+  {
+   "id": "L05",
+   "mode": "fact1",
+   "tts": "Police, drones and a Knine team tracked him on the street.",
+   "shown": "Police, drones and a K9 team tracked him on the street.",
+   "chunks": [
+    "Police, drones and a K9 team",
+    "tracked him on the street."
+   ],
+   "fact": "F7",
+   "actor": "hoodie",
+   "shots": [
+    {
+     "s": "act",
+     "kit": true,
+     "set": "street",
+     "action": "sneak",
+     "cam": "pov",
+     "who": "hoodie"
+    },
+    {
+     "s": "act",
+     "kit": true,
+     "set": "street",
+     "action": "arrest",
+     "cam": "close",
+     "other": "cop",
+     "who": "hoodie"
+    }
+   ]
+  },
+  {
+   "id": "L06",
+   "mode": "fact2",
+   "tts": "The DA said he should have been locked up.",
+   "shown": "The DA said he should have been locked up.",
+   "chunks": [
+    "The DA said he should",
+    "have been locked up."
+   ],
+   "fact": "F9",
+   "actor": "hoodie",
+   "shots": [
+    {
+     "s": "act",
+     "kit": true,
+     "set": "court",
+     "action": "plead",
+     "cam": "push",
+     "who": "hoodie"
+    }
+   ]
+  },
+  {
+   "id": "L09",
+   "mode": "choices",
+   "tts": "The sentence?",
+   "shown": "The sentence?",
+   "chunks": [
+    "The sentence?"
+   ],
+   "fact": "Q",
+   "shots": []
+  },
+  {
+   "id": "L10",
+   "mode": "options",
+   "tts": "Probation and a fine, eighteen months in jail, or five years in prison?",
+   "shown": null,
+   "chunks": null,
+   "fact": "Q",
+   "shots": [],
+   "hold_after": 0.45
+  },
+  {
+   "id": "L11",
+   "mode": "answer",
+   "tts": "Answer C. Five years in prison.",
+   "shown": "Answer C. 5 years in prison.",
+   "chunks": [
+    "Answer C. 5 years in prison."
+   ],
+   "fact": "Q",
+   "shots": [],
+   "emphasis": "5 years in prison"
+  },
+  {
+   "id": "L12",
+   "mode": "answer2",
+   "tts": "The sentence was five years in prison.",
+   "shown": "The sentence was 5 years in prison.",
+   "chunks": [
+    "The sentence",
+    "was 5 years in prison."
+   ],
+   "fact": "F1",
+   "actor": "hoodie",
+   "shots": [
+    {
+     "s": "act",
+     "kit": true,
+     "set": "court",
+     "action": "sentence",
+     "cam": "snap",
+     "who": "hoodie"
+    }
+   ]
+  },
+  {
+   "id": "L13",
+   "mode": "opinion",
+   "tts": "Too light, fair, or too harsh?",
+   "shown": null,
+   "chunks": null,
+   "fact": "Q",
+   "shots": [
+    {
+     "s": "react",
+     "look": "hoodie",
+     "expr": "concern",
+     "move": "shrug",
+     "y": 2450
+    }
+   ],
+   "actor": "hoodie",
+   "hold_after": 0.3
+  },
+  {
+   "id": "L14",
+   "mode": "loop",
+   "tts": "And it started with a car",
+   "shown": "And it started with a car",
+   "chunks": [
+    "And it started with a car"
+   ],
+   "fact": "F3",
+   "shots": []
+  }
+ ],
+ "source_spec": "episodes/specs/en004.json",
+ "engine": "Kokoro-82M v1.0 (Apache-2.0, local, offline)",
+ "voice": "af_heart",
+ "kokoro_speeds": [
+  1.0,
+  1.1,
+  1.2
+ ]
+}
