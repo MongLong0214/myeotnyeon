@@ -23,12 +23,10 @@ GitHub `MongLong0214/myeotnyeon`(공개, 기본 브랜치 `dev`)이 SSOT다. 남
 ## 공개 이력은 정리본이다
 
 로컬 옛 커밋에는 기사 원문, 기사 인용 QA 덤프, X 캡처, BodyParts3D 라이선스 페이지가 들어 있다. 그래서 로컬 브랜치를 그대로 push하지 않는다. 임시 bare clone(`git clone --bare --no-local`)에서 다음을 돌리고 결과를 `work/*`로 push한다.
-
 ```sh
 uvx git-filter-repo --force --invert-paths --paths-from-file <work>/docs/publish_exclude.txt \
   --email-callback 'return b"97578200+MongLong0214@users.noreply.github.com" if email.endswith(b"@gmail.com") else email'
 ```
-
 입력 커밋과 옵션이 같으면 결과 SHA가 같으므로 다음 push도 fast-forward가 된다. 제외할 경로가 생기면 `docs/publish_exclude.txt`와 `.gitignore`에 함께 추가한다(목록을 바꾸면 SHA가 달라지니 새 이름으로 push). force-push는 하지 않는다.
 
 ## 넣지 않는 것
@@ -36,3 +34,6 @@ uvx git-filter-repo --force --invert-paths --paths-from-file <work>/docs/publish
 미디어(mp4·wav·png 렌더·blend·exr), 1,000,000바이트를 넘는 파일, 비밀값, `.env`, Freesound 페이지, X 북마크, 원시 YouTube Analytics 덤프(`channel/analytics/daily/`), GitHub 지원 요청 초안은 모두 `.gitignore`로 막는다. LFS는 쓰지 않는다(repo check가 이미지 형식을 거부한다).
 
 커밋 전에 `python3 repo_check.py screen`을 실행한다. pre-commit 훅이 staged 내용을 검사한다. 커밋은 `commitlore commit -m "..."`로 한다(트레일러는 `X-Claude-Session`).
+
+## 알려진 노출 (삭제는 원일 승인 필요)
+이력 재작성 없이 남겨 둔 것: 원격 옛 커밋 속 원시 Analytics 덤프 26개와 제3자 YouTube 자막(현재 tip에서는 삭제, PR #24), 원격 커밋 13개의 개인 gmail 작성자 정보, PR #23의 미참조 커밋 3개(BodyParts3D HTML).
