@@ -866,11 +866,31 @@ def hook_hits(con, prompt):
                 and m_idf / total >= 0.2):
             out.append((sum(idf[t] * min(sc, 6) for t, sc in matched.items()), r))
     out.sort(key=lambda x: x[0], reverse=True)
-    return [r for _, r in out[:3]]
+    # How many: no fixed count. Keep posts whose weight is close to the best one, so a clear single
+    # match attaches one post and several equally strong ones attach several; HOOK_MAX bounds context.
+    keep = [x for x in out if x[0] >= HOOK_RELATIVE * out[0][0]][:HOOK_MAX] if out else []
+    hook_hits.last = {"terms": len(terms), "passed": len(out), "kept": len(keep),
+                      "weights": [round(w, 1) for w, _ in out[:HOOK_MAX + 2]]}
+    return [r for _, r in keep]
+
+
+HOOK_RELATIVE = float(os.environ.get("XB_HOOK_RELATIVE", "0.5"))  # share of the best weight a post must reach
+HOOK_MAX = int(os.environ.get("XB_HOOK_MAX", "5"))
+HOOK_LOG = DATA / "hook_log.jsonl"  # local only; ids and counts, never the prompt text
+
+
+def log_hook(hits):
+    try:
+        rec = {"at": dt.datetime.now().isoformat(timespec="seconds"), **getattr(hook_hits, "last", {}),
+               "ids": [r["id"] for r in hits]}
+        with open(HOOK_LOG, "a") as f:
+            f.write(json.dumps(rec) + "\n")
+    except OSError:
+        pass
 
 
 def cmd_hook(args):
-    """UserPromptSubmit hook (same JSON on both CLIs that run it): add up to 3 relevant bookmarks.
+    """UserPromptSubmit hook (same JSON on both CLIs that run it): add the relevant bookmarks, if any.
     Silent unless the match is solid, and never blocks or fails the prompt."""
     try:
         prompt = json.load(sys.stdin).get("prompt", "") or ""
@@ -878,7 +898,9 @@ def cmd_hook(args):
             return
         con = sqlite3.connect(f"file:{DB}?mode=ro", uri=True)
         con.row_factory = sqlite3.Row
+        hook_hits.last = {}
         hits = hook_hits(con, prompt)
+        log_hook(hits)
         if not hits:
             return
         ctx = ("X 북마크 DB에서 이 지시와 관련된 글 (참고용, `xb search`로 더 찾기):\n"
@@ -988,6 +1010,33 @@ def cmd_tags(args):
     print(f"tags ({len(tc)}): " + ", ".join(f"{k} {v}" for k, v in tc[: args.n]))
 
 
+def cmd_hook_review(args):
+    """What the hook did in real use: how often it attached, how many, and how close the cut was.
+    The numbers to retune HOOK_RELATIVE / HOOK_MAX and the gate from, instead of guessing."""
+    if not HOOK_LOG.exists():
+        print("no hook activity logged yet"); return
+    rows = [json.loads(l) for l in HOOK_LOG.read_text().splitlines() if l.strip()][-args.n:]
+    if not rows:
+        print("no hook activity logged yet"); return
+    fired = [r for r in rows if r.get("kept")]
+    sizes = {}
+    for r in fired:
+        sizes[r["kept"]] = sizes.get(r["kept"], 0) + 1
+    cut = sum(1 for r in fired if r.get("passed", 0) > r["kept"])
+    seen = {}
+    for r in fired:
+        for i in r["ids"]:
+            seen[i] = seen.get(i, 0) + 1
+    print(f"prompts {len(rows)}, attached on {len(fired)} ({100 * len(fired) // len(rows)}%), "
+          f"count distribution {dict(sorted(sizes.items()))}, trimmed by relative cut {cut}")
+    repeat = sorted(((n, i) for i, n in seen.items() if n >= 3), reverse=True)[:5]
+    if repeat:
+        con = db_ro()
+        for n, i in repeat:
+            r = con.execute("SELECT username, summary FROM tweets WHERE id=?", (i,)).fetchone()
+            print(f"  attached {n}x: @{r['username'] if r else '?'} {(r['summary'] if r else '')[:60]}")
+
+
 def cmd_stats(args):
     con = db()
     total, done = con.execute("SELECT count(*), count(classified_at) FROM tweets").fetchone()
@@ -1004,6 +1053,10 @@ def cmd_daily(args):
     cmd_export(args)
     problems = vault_check()
     print(f"vault check: {len(problems)} problem(s)" + (": " + "; ".join(problems[:5]) if problems else ""))
+    try:
+        cmd_hook_review(argparse.Namespace(n=500))
+    except Exception as e:  # the review is a report; it never fails the sync
+        print(f"hook review skipped: {e}", file=sys.stderr)
 
 
 def single_run():
@@ -1028,6 +1081,8 @@ def main():
     s = sub.add_parser("search"); s.add_argument("query"); s.add_argument("-n", type=int, default=8); s.set_defaults(f=cmd_search)
     s = sub.add_parser("stats"); s.set_defaults(f=cmd_stats)
     s = sub.add_parser("hook", help="UserPromptSubmit hook: reads hook JSON on stdin"); s.set_defaults(f=cmd_hook)
+    s = sub.add_parser("hook-review", help="summarize what the hook attached in real use")
+    s.add_argument("-n", type=int, default=500); s.set_defaults(f=cmd_hook_review)
     s = sub.add_parser("mcp", help="stdio MCP server exposing xb_search"); s.set_defaults(f=cmd_mcp)
     s = sub.add_parser("check", help="vault health: unresolved links, orphans, missing categories")
     s.add_argument("--strict", action="store_true"); s.set_defaults(f=cmd_check)

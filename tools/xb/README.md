@@ -6,6 +6,7 @@ xb daily                     # fetch new bookmarks → classify locally → expo
 xb fetch [--full]            # incremental; stops at the first page with nothing new
 xb classify [--all|--limit N]
 xb export | xb check | xb stats | xb import <capture.json>
+xb hook-review [-n 500]      # what the prompt hook attached in real use (local log, no prompt text)
 xb tags [--merge OLD NEW]    # category/tag counts; fold a duplicate tag into another
 ```
 
