@@ -22,6 +22,8 @@ class Pick(unittest.TestCase):
         day.LEDGER.write_text('')
         day.RANKING = Path(HOME) / 'ranking.json'; day.RANKING.write_text(json.dumps(RANK, ensure_ascii=False))
         day.EXPERIMENTS = Path(HOME) / 'none.jsonl'
+        day.SIGNALS = Path(HOME) / 'signals.json'; day.SIGNALS.unlink(missing_ok=True)
+        day.KINDS = Path(HOME) / 'kinds.json'
 
     def test_walks_the_ranking_and_leaves_out_what_was_made_and_what_is_never_made(self):
         self.assertEqual(day.candidates(day.rows(), 'now'), ['역류성식도염', '통풍', '임플란트', '요로결석'])
@@ -36,6 +38,12 @@ class Pick(unittest.TestCase):
         self.assertEqual(day.candidates(day.rows(), 'later'), ['역류성식도염', '통풍', '요로결석'])
         RANK2 = dict(RANK, top=RANK['top'] + [dict(topic='스케일링')]); day.RANKING.write_text(json.dumps(RANK2, ensure_ascii=False))
         self.assertNotIn('스케일링', day.candidates(day.rows(), 'later'))
+
+    def test_a_topic_the_owner_refused_is_gone_and_its_kind_sinks(self):
+        day.SIGNALS.write_text(json.dumps(dict(_about='', verdicts=[dict(topic='역류성식도염', verdict='rejected')], weights=dict(chronic_condition=.3)), ensure_ascii=False))
+        day.KINDS.write_text(json.dumps({'충치': 'procedure', '역류성식도염': 'chronic_condition', '통풍': 'chronic_condition', '임플란트': 'procedure', '포경수술': 'procedure', '요로결석': 'acute_event'}, ensure_ascii=False))
+        day.RANKING.write_text(json.dumps(dict(RANK, top=[dict(topic=t, pred_views=v) for t, v in (('역류성식도염', 3900), ('통풍', 3800), ('임플란트', 3700), ('요로결석', 3400))]), ensure_ascii=False))
+        self.assertEqual(day.candidates(day.rows(), 'now'), ['임플란트', '요로결석', '통풍'])
 
     def test_a_rejected_draft_frees_its_date_and_an_approved_one_is_the_only_way_to_a_master(self):
         day.record(date='2026-12-02', topic='통풍', status='draft_ready', capability='now', work=HOME, title='t', draft='d')

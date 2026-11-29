@@ -75,13 +75,43 @@ def candidates(ledger, now):
     # The episode before this one: the factory's latest, else the latest upload on record.
     previous = next((r['topic'] for r in reversed(ledger) if r['status'] in QUEUED + ('published', 'in_work')), None) or (uploads[-1] if uploads else '')
     out = []
-    for entry in ranking['top']:
+    for entry in (weigh(ranking['top']) if SIGNALS.exists() else ranking['top']):
         topic = entry['topic']; last = by_topic.get(topic)
         if topic in made or any(word in topic for word in NEVER): continue
         if last and (last['status'] in QUEUED + ('published', 'in_work') or last.get('capability') == now): continue      # made, queued, being made by hand, or already failed with this factory
         if any(w in topic for w in DENTAL) and any(w in previous for w in DENTAL): continue
         out.append(topic)
     return out
+
+
+SIGNALS = HERE / 'topic_signals.json'
+KINDS = HERE / 'kinds.json'
+KIND_SCHEMA = {'type': 'object', 'required': ['topics'], 'additionalProperties': False, 'properties': {'topics': {'type': 'array', 'items': {
+    'type': 'object', 'required': ['topic', 'kind'], 'additionalProperties': False, 'properties': {'topic': {'type': 'string'}, 'kind': {'enum': ['procedure', 'acute_event', 'chronic_condition']}}}}}}
+
+
+def kinds(topics):
+    """{topic: procedure | acute_event | chronic_condition}; a topic not yet named is asked once and kept. Unnamed topics (the model did not answer) weigh 1."""
+    known = json.loads(KINDS.read_text()) if KINDS.exists() else {}
+    new = [t for t in topics if t not in known]
+    if new:
+        try:
+            import plan
+            about = json.loads(SIGNALS.read_text())['_about']
+            reply = plan.sonnet('Name the kind of each medical topic for a 30 s 3-D anatomy Short, by what the film would centrally show. ' + about + '\n\nTopics:\n' + '\n'.join('- ' + t for t in new), KIND_SCHEMA)
+            known.update({r['topic']: r['kind'] for r in reply['topics'] if r['topic'] in new})
+            KINDS.write_text(json.dumps(known, ensure_ascii=False, indent=1) + '\n')
+        except Exception as error:
+            print(f'topic kinds not named: {str(error)[:120]}')
+    return known
+
+
+def weigh(entries):
+    """Ranking entries re-ordered by predicted views times the weight the owner's topic verdicts gave their kind."""
+    signals = json.loads(SIGNALS.read_text()); named = kinds([e['topic'] for e in entries])
+    refused = {v['topic'] for v in signals['verdicts'] if v['verdict'] == 'rejected'}
+    kept = [e for e in entries if e['topic'] not in refused]
+    return sorted(kept, key=lambda e: -float(e.get('pred_views', 1)) * signals['weights'].get(named.get(e['topic']), 1.0))
 
 
 def slug_of(topic, plan_path):

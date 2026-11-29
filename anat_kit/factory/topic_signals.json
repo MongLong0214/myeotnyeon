@@ -1,0 +1,8 @@
+{
+ "_about": "What the owner said about a topic itself, and the rule each verdict became. day.py weighs the ranking with `weights`: a topic's kind is one of procedure (something is done to the body with instruments), acute_event (something physical happens fast and can be seen: a stone lodges, a tendon tears, a vessel blocks), chronic_condition (a slow state explained over time). kinds.json caches the kind of each ranked topic (named by the planner's model once).",
+ "verdicts": [
+  {"date": "2026-11-29", "topic": "역류성식도염", "verdict": "rejected", "owner": "주제자체가별로야 다른거해와", "kind": "chronic_condition",
+   "rule": "The draft passed the bar; the topic was refused. A slow, chronic condition explainer is not what the channel shows: pick acute, physical, painful, visible events and procedures."}
+ ],
+ "weights": {"procedure": 1.0, "acute_event": 1.0, "chronic_condition": 0.3}
+}

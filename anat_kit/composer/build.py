@@ -103,6 +103,8 @@ an.links.new(tint.outputs[0], ab.inputs['Base Color']); an.links.new(tint.output
 glow = an.nodes.new('ShaderNodeMath'); glow.operation = 'MULTIPLY_ADD'; an.links.new(acidity.outputs[0], glow.inputs[0]); glow.inputs[1].default_value = .07; glow.inputs[2].default_value = .02; an.links.new(glow.outputs[0], ab.inputs['Emission Strength'])
 ab.inputs['Roughness'].default_value = .07; ab.inputs['Transmission Weight'].default_value = .55; ab.inputs['IOR'].default_value = 1.34; ab.inputs['Coat Weight'].default_value = .6
 ab.inputs['Subsurface Weight'].default_value = .35; ab.inputs['Subsurface Scale'].default_value = 3.
+import fluids
+fluids.body(acid)                                          # depth, ripples and rim: the surge read as a flat green sheet in the first draft
 bubble = shade('Gas bubble', [(.80, .86, .45), (.97, 1., .80)], .05, .5, .02, coat=.8)
 bubble.node_tree.nodes.get('Principled BSDF').inputs['Transmission Weight'].default_value = .8
 oral = shade('Body cavity', [(.16, .05, .05), (.34, .12, .11), (.52, .22, .19)], .38, .035, 2.2, coat=.2, sss=.15, imagefile='leather_red_02_rough_1k.jpg')

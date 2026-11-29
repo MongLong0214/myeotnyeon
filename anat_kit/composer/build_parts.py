@@ -110,6 +110,7 @@ METAL = dict(cols=[(.52, .54, .58), (.66, .68, .72), (.80, .82, .85)], rough=.22
 PLAIN = dict(deposit=dict(cols=[(.78, .74, .60), (.88, .85, .72), (.95, .93, .84)], rough=.3, scale=1., relief=.3, coat=.4, warm=False),
              flow=dict(cols=[(.78, .66, .40), (.86, .78, .54), (.93, .88, .70)], rough=.06, scale=.3, relief=.05, coat=.9, warm=False, glass=.5))
 import re
+import fluids
 made = {}
 
 
@@ -120,7 +121,9 @@ def added(a):
     else:
         hit = next(((pattern, s) for pattern, s in ADDED if re.search(pattern, a['words'], re.I)), None)
         spec, key = (hit[1], 'Added ' + hit[0].split('|')[0]) if hit else (PLAIN['flow' if a['family'] == 'flow' else 'deposit'], 'Added ' + a['family'])
-    if key not in made: made[key] = shade(key, **spec)
+    if key not in made:
+        made[key] = shade(key, **spec)
+        if spec.get('glass'): fluids.body(made[key], GRAIN)          # every fluid goes through fluids.body: never a flat sheet
     return made[key]
 
 
@@ -181,7 +184,8 @@ for a in ST.actions:
             o = stored(f'act{k}_{s:04d}', f"{a['name']} {s:04d}", mat)
             if o: visible(o, [s])
 # Debris: blood and chips leave an opened tissue, grains gather where a deposit forms, drops ride a stream.
-blood = shade('Blood', **ADDED[4][1]); chip = shade('Chip', **dict(TISSUE['organ'], warm=False)); grain = shade('Grain', **ADDED[0][1])
+import fluids
+blood = fluids.body(shade('Blood', **ADDED[4][1]), GRAIN); chip = shade('Chip', **dict(TISSUE['organ'], warm=False)); grain = shade('Grain', **ADDED[0][1])
 scene_of = lambda t: int(t) + 930 if t < 0 else int(t)
 for spec in ST.debris():
     mat = dict(blood=blood, chip=chip, grain=grain).get(spec['kind']) or added(next(a for a in ST.actions if a['family'] == 'flow' and a['path'][0] == spec['at']))

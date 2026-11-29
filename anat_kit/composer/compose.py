@@ -23,13 +23,17 @@ from finish import camera_finish
 FONTS = WORK / 'branding/_src/public/fonts'
 from operative_captions import S as SS, WHITE, AMBER, INK, refuse_banned, refuse_schedule, caption_alpha
 
+LEAD, EDGE = 70, 36      # design px (540 wide): a label's distance from its point, and its least distance from the picture's sides
+
 class Captions(OperativeCaptions):
     """Kit style with callout text at 25 design px (50 px at 1080 x 1920)."""
     def callout(self, img, spec):
         x, y = spec['x'], spec['y']; label = spec['label']; side = spec['side']
         high = Image.new('RGBA', (540 * SS, 960 * SS)); d = ImageDraw.Draw(high)
         font = self.font(25); w = round(font.getlength(label) / SS) + 26
-        left = 24 if side == 'left' else 516 - w
+        # The box sits beside its point, not at the edge of the picture: within LEAD of it and at least EDGE from either side (owner's draft, 29 Nov: a label hugging the left edge).
+        left = max(EDGE, min(x - LEAD - w, 540 - EDGE - w)) if side == 'left' else min(540 - EDGE - w, max(x + LEAD, EDGE))
+        if not EDGE <= left <= 540 - EDGE - w: raise ValueError(('label box outside the safe area', label, left, w))
         inner = left + w if side == 'left' else left
         if abs(inner - x) < 32: raise ValueError(('label box too close to its point; it must not jump sides', label, x))   # owner, 29 Nov: a label that jumps reads as a second label
         ty = round(max(318, min(690, y - 64))); sign = 1 if x > inner else -1
