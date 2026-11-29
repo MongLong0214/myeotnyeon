@@ -715,13 +715,79 @@ KO_SUFFIX = ("에서는", "으로는", "에서", "으로", "에게", "까지", "
              "을", "를", "이", "가", "은", "는", "에", "로", "와", "과", "의", "도", "만", "랑")
 STOPWORDS = {"the", "and", "for", "with", "this", "that", "how", "what", "about", "please", "make", "use",
              "지금", "이거", "그거", "저거", "너가", "너는", "그리고", "해줘", "해봐", "확인", "작업", "다시", "어떻게",
-             "무슨", "뭐야", "하는", "있는", "없는", "같은", "관련", "정도", "진짜", "그냥", "직접", "알아서",
-             "도구", "검증", "요청", "결과", "요약", "호출", "연결", "메시지", "정리", "사용", "방법", "기능", "설정",
-             "파일", "코드", "보내", "다른", "실행", "만들", "수정", "추가", "문제", "상태", "보고", "남은", "한번",
-             "같은", "스레드", "이벤트", "세션", "답해", "짧게", "하지", "그것", "이것", "여기", "거기"}
+             "무슨", "뭐야", "하는", "있는", "없는", "같은", "관련", "정도", "진짜", "그냥", "직접", "알아서"}
 
 
 def query_terms(q):
+    out = []
+    for t in re.findall(r"[0-9A-Za-z가-힣][0-9A-Za-z가-힣.+#_-]*", q.lower()):
+        if re.search(r"[가-힣]", t) and len(t) > 2:
+            for suf in KO_SUFFIX:
+                if t.endswith(suf) and len(t) - len(suf) >= 2:
+                    t = t[: -len(suf)]
+                    break
+        if len(t) >= 2 and t not in STOPWORDS and t not in out:
+            out.append(t)
+    return out[:12]
+
+
+def rank(con, query):
+    """[(hit_terms, score, row)] best first. Tags/keywords weigh more than raw text."""
+    terms = query_terms(query)
+    scored = []
+    for r in con.execute("SELECT * FROM tweets"):
+        fields = (
+            (" ".join(json.loads(r["tags"] or "[]")).replace("-", " "), 4),
+            (" ".join(json.loads(r["keywords"] or "[]")).lower(), 3),
+            ((r["summary"] or "").lower(), 2),
+            (((r["text"] or "") + " " + (r["username"] or "") + " " + (r["links"] or "")).lower(), 1),
+        )
+        score = hit = 0
+        for t in terms:
+            s = sum(w * min(v.count(t), 3) for v, w in fields)
+            score += s
+            hit += s > 0
+        if score:
+            scored.append((hit, score, r))
+    scored.sort(key=lambda x: (x[0], x[1]), reverse=True)
+    return terms, scored
+
+
+def fmt_hit(r, width=120):
+    tags = ",".join(json.loads(r["tags"] or "[]"))
+    gist = r["summary"] or re.sub(r"\s+", " ", r["text"] or "")[:width]
+    return f"{(r['created_at'] or '')[:10]} @{r['username']} [{tags}] {gist}\n  {r['url']}"
+
+
+def db_ro():
+    """Read-only connection for search paths (MCP, CLI search): no schema init, no writes."""
+    con = sqlite3.connect(f"file:{DB}?mode=ro", uri=True)
+    con.row_factory = sqlite3.Row
+    return con
+
+
+def search_text(query, n=8):
+    con = db_ro()
+    try:
+        _, scored = rank(con, query)
+    finally:
+        con.close()
+    return "\n".join(fmt_hit(r) for _, _, r in scored[:n]) if scored else "no matching bookmarks"
+
+
+def cmd_search(args):
+    print(search_text(args.query, args.n))
+
+
+# ---- hook-only matching (UserPromptSubmit). Nothing here is used by search_text / xb search / xb_search. ----
+
+HOOK_STOPWORDS = STOPWORDS | {
+    "도구", "검증", "요청", "결과", "요약", "호출", "연결", "메시지", "정리", "사용", "방법", "기능", "설정",
+    "파일", "코드", "보내", "다른", "실행", "만들", "수정", "추가", "문제", "상태", "보고", "남은", "한번",
+    "같은", "스레드", "이벤트", "세션", "답해", "짧게", "하지", "그것", "이것", "여기", "거기"}
+
+
+def hook_terms(q):
     out = []
     for t in re.findall(r"[0-9A-Za-z가-힣][0-9A-Za-z가-힣.+#_-]*", q.lower()):
         t = t.rstrip(".-_")
@@ -731,7 +797,7 @@ def query_terms(q):
                     t = t[: -len(suf)]
                     break
         latin = not re.search(r"[가-힣]", t)
-        if len(t) >= (3 if latin else 2) and t not in STOPWORDS and t not in out:
+        if len(t) >= (3 if latin else 2) and t not in HOOK_STOPWORDS and t not in out:
             out.append(t)
     return out[:12]
 
@@ -757,10 +823,10 @@ def _matcher(t):
     return lambda v: min(len(rx.findall(v)), 3)
 
 
-def rank(con, query):
-    """(terms, [(hit_terms, score, row, matched_terms)]) best first, plus document frequency per term
-    in `rank.df`. Tags/keywords weigh more than raw text."""
-    terms = query_terms(query)
+def hook_rank(con, query):
+    """(terms, [(hit_terms, score, row, matched_terms)], df) best first; df = document frequency per term.
+    Tags/keywords weigh more than raw text."""
+    terms = hook_terms(query)
     match = {t: _matcher(t) for t in terms}
     df = dict.fromkeys(terms, 0)
     scored = []
@@ -781,43 +847,16 @@ def rank(con, query):
         if score:
             scored.append((len(matched), score, r, matched))
     scored.sort(key=lambda x: (x[0], x[1]), reverse=True)
-    rank.df = df
-    return terms, scored
-
-
-def fmt_hit(r, width=120):
-    tags = ",".join(json.loads(r["tags"] or "[]"))
-    gist = r["summary"] or re.sub(r"\s+", " ", r["text"] or "")[:width]
-    return f"{(r['created_at'] or '')[:10]} @{r['username']} [{tags}] {gist}\n  {r['url']}"
-
-
-def db_ro():
-    """Read-only connection for search paths (MCP, CLI search): no schema init, no writes."""
-    con = sqlite3.connect(f"file:{DB}?mode=ro", uri=True)
-    con.row_factory = sqlite3.Row
-    return con
-
-
-def search_text(query, n=8):
-    con = db_ro()
-    try:
-        _, scored = rank(con, query)
-    finally:
-        con.close()
-    return "\n".join(fmt_hit(x[2]) for x in scored[:n]) if scored else "no matching bookmarks"
-
-
-def cmd_search(args):
-    print(search_text(args.query, args.n))
+    return terms, scored, df
 
 
 def hook_hits(con, prompt):
     """Bookmarks worth injecting. Words are weighted by rarity (idf) so common ones (도구, agent, claude)
     cannot carry a match alone, and the matched words must cover a fair share of the prompt, so one
     stray name in a long operational message does not pull in a post (11-30: an ACP relay prompt did)."""
-    terms, scored = rank(con, prompt)
+    terms, scored, df = hook_rank(con, prompt)
     n = max(con.execute("SELECT count(*) FROM tweets").fetchone()[0], 1)
-    idf = {t: math.log(n / max(d, 1)) for t, d in rank.df.items()}
+    idf = {t: math.log(n / max(d, 1)) for t, d in df.items()}
     total = sum(idf.values()) or 1
     need = 1 if len(terms) <= 2 else 2
     out = []
