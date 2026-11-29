@@ -40,18 +40,34 @@ if args.fast:
         b = m.node_tree.nodes.get('Principled BSDF') if m.use_nodes else None
         if b: b.inputs['Subsurface Weight'].default_value = 0
 
-burn = D.materials['Mucosa'].node_tree.nodes; acid = D.materials['Gastric acid'].node_tree.nodes
+# cache/tune.json holds this film's scene settings found by the probe: {backdrop: value factor of the surroundings, world: strength factor, lights: {name: energy factor}}.
+TUNE = json.loads((paths.CACHE / 'tune.json').read_text()) if (paths.CACHE / 'tune.json').exists() else {}
+for m in D.materials:
+    if m.name in ('Body cavity', 'Backdrop') and TUNE.get('backdrop', 1) != 1:
+        for n in m.node_tree.nodes:
+            if n.type == 'VALTORGB':
+                for e in n.color_ramp.elements: e.color = (*[c * TUNE['backdrop'] for c in e.color[:3]], 1)
+if S.world and TUNE.get('world', 1) != 1: S.world.node_tree.nodes['Background'].inputs[1].default_value *= TUNE['world']
+for o in D.objects:
+    if o.type == 'LIGHT' and o.name in TUNE.get('lights', {}): o.data.energy *= TUNE['lights'][o.name]
+
+from mathutils import Matrix
 
 
 def apply(f, alt):
     shot, t = ST.shot_of(f, alt)
     S.frame_set(ST.scene_frame(t))
-    burn['reach'].outputs[0].default_value, burn['erosion'].outputs[0].default_value = ST.burn(t)
-    acid['acidity'].outputs[0].default_value = ST.acidity(t)
+    for material, values in ST.drive(t).items():
+        nodes = D.node_groups[material[1:]].nodes if material.startswith('@') else D.materials[material].node_tree.nodes     # '@Name' is a node group shared by materials
+        for name, value in values.items():
+            if hasattr(value, '__len__'):                      # a point: the three sockets of a Combine XYZ node
+                for k in range(3): nodes[name].inputs[k].default_value = value[k]
+            else: nodes[name].outputs[0].default_value = value
     aim, d, height = ST.camera(shot, t)
-    aim, d = Vector(aim), Vector(d)
-    cam.location = aim + DIST * d; cam.rotation_euler = (-d).to_track_quat('-Z', 'Y').to_euler()
-    cam.data.lens = 32 * DIST / height; cam.data.dof.focus_distance = DIST - 2
+    aim, d = Vector(aim), Vector(d).normalized()
+    right = (-d).cross(Vector(ST.basis[2])).normalized(); up = right.cross(-d)
+    cam.matrix_world = Matrix.Translation(aim + ST.dist * d) @ Matrix((right, up, d)).transposed().to_4x4()
+    cam.data.lens = 32 * ST.dist / height; cam.data.dof.focus_distance = ST.dist - 2
     bpy.context.view_layer.update()
     return 'shot %d' % shot
 

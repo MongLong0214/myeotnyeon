@@ -57,6 +57,7 @@ SAFE = (16, 180, 1064, 1500)   # kit safe area at 1080 x 1920
 BOXES = {}
 GRADE = dict(gain=1.0, gamma=1.10, contrast=0.05, sat=.95, sharp=.75)   # tone and sharpening of the finish; grade.json holds the values measured for the master
 if (Path(__file__).with_name('grade.json')).exists(): GRADE.update(json.loads(Path(__file__).with_name('grade.json').read_text()))
+if (CACHE / 'grade.json').exists(): GRADE.update(json.loads((CACHE / 'grade.json').read_text()))   # this film's own tone, measured by probe.py on sample plates
 
 OPEN_LIFT = 1.0   # exposure lift of the opening second (1 = none); eases back to the film's level over frames 30-54
 

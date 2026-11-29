@@ -83,12 +83,7 @@ def room_tone():
 TREAT = {'gurgle': ('209576', -18, (120, 6000), .03, .12), 'rush': ('680616', -19, (300, 7200), .06, .12), 'fizz': ('212178', -24, (1500, 12000), .1, .2),
          'wet': ('211605', -22, (135, 5100), .02, .08)}
 # Cues from the plan: each surge is a rush with a gurgle under it and a fizz as it falls back; quiet gurgles while the contents only slosh.
-CUES = []
-for a0, pk, c, h in ST.episodes:
-    lo = max(0, a0)
-    CUES += [(lo, min(899, pk + 8), 'rush'), (lo, min(899, lo + 18), 'gurgle'), (min(880, pk), min(899, c), 'fizz'), (min(880, pk + 4), min(899, pk + 16), 'wet')]
-busy = [(x, y) for x, y, _ in CUES]
-CUES += [(f, f + 20, 'gurgle') for f in range(40, 870, 75) if not any(x - 20 < f < y for x, y in busy)]
+CUES = ST.sound_cues()
 
 def window(clip, dur, k):
     """Pick the k-th loudest non-overlapping window of the recording."""

@@ -1,25 +1,106 @@
 {
- "_about": "Everything a plan may name. The composer (composer/make.py) refuses any other word with the reason; a plan never carries coordinates, frame-level animation or geometry. Version 1 covers one subject kind: a tube opening into a hollow body, cut lengthwise (oesophagus into stomach).",
- "version": 1,
- "film": {"frames": 900, "fps": 30, "loop": "the last view dissolves back to the first step's view, so the first step must already be in motion at frame 0", "max_new_views": 4},
- "subjects": {
-  "tube_into_body": {"needs": {"tube": "a tubular organ mesh", "body": "a hollow organ mesh the tube opens into"},
-   "supported": [{"tube": "esophagus", "body": "stomach"}],
-   "landmarks": {"junction": "the sphincter where the tube meets the body", "tube+MM": "MM millimetres up the tube from the junction, 5-110", "body": "middle of the body's lumen on the cut face", "fluid": "the surface of the body's contents", "whole": "both organs"}}
+ "_about": "Everything a plan may name. The composer (composer/make.py) refuses any other word with the reason; a plan never carries coordinates, frame-level animation or geometry. Two subject kinds: tube_into_body (a tube opening into a hollow body, cut lengthwise: oesophagus into stomach) and part_set (any mesh set on the parts warehouse shelf, shown inside the body around it, with the shelf's action primitives).",
+ "version": 2,
+ "film": {
+  "frames": 900,
+  "fps": 30,
+  "loop": "the last view dissolves back to the first step's view, so the first step must already be in motion at frame 0",
+  "max_new_views": 4
  },
- "meshes": {"esophagus": "FJ2563", "stomach": "FJ2564"},
+ "subjects": {
+  "tube_into_body": {
+   "needs": {
+    "tube": "a tubular organ mesh",
+    "body": "a hollow organ mesh the tube opens into"
+   },
+   "supported": [
+    {
+     "tube": "esophagus",
+     "body": "stomach"
+    }
+   ],
+   "landmarks": {
+    "junction": "the sphincter where the tube meets the body",
+    "tube+MM": "MM millimetres up the tube from the junction, 5-110",
+    "body": "middle of the body's lumen on the cut face",
+    "fluid": "the surface of the body's contents",
+    "whole": "both organs"
+   }
+  },
+  "part_set": {
+   "needs": {
+    "set": "the id of one supported set",
+    "cut": "optional true: the set and the body around it are cut by one plane facing the camera, and a hollow organ of the set shows its wall and lumen; false (default) shows the set whole, standing out of the cut body behind it"
+   },
+   "supported": [],
+   "shows": "the set's parts in their real positions with every neighbouring BodyParts3D structure (bones, muscles, vessels, organs, fat, skin) in section behind them; the camera picks its own side",
+   "landmarks": {
+    "whole": "the whole set (views only)",
+    "part:NAME": "the surface of the named part that faces the camera (in section: its middle on the cut); NAME is copied exactly from the set's parts",
+    "between:A:B": "the narrowest gap between two parts of the set (a joint space, a junction)",
+    "along:NAME": "only for a flow's at: the path down the length of the named part (reverse: true runs it upward)"
+   },
+   "views": "SCALE:LANDMARK with the scales macro, mid, wide sized to the set (wide shows the whole set); the first step is macro or mid",
+   "actions": "only the shelf actions listed under actions with a family; each takes at: LANDMARK (never whole) and the numbers it lists; a flow takes at: along:NAME or from: LANDMARK and to: LANDMARK. Every shelf action is kinetic. An action that opens, swells or wears tissue also reddens it and throws debris; the plan does not ask for that separately."
+  }
+ },
+ "meshes": {
+  "esophagus": "FJ2563",
+  "stomach": "FJ2564"
+ },
  "views": {
   "_grammar": "view = SCALE:LANDMARK. Every view is a longitudinal cutaway with a slow push-in and drift; consecutive steps with the same view string share one continuous camera move. A step with new_view=true starts with a 16-frame dissolve (at most 4 in a film). The camera follows a surge when the step has one.",
-  "scales": {"macro": "44-62 mm of field height", "mid": "110-170 mm", "wide": "230-300 mm"}
+  "scales": {
+   "macro": "44-62 mm of field height",
+   "mid": "110-170 mm",
+   "wide": "230-300 mm"
+  }
  },
  "actions": {
-  "sphincter": {"params": {"state": ["closed", "open"]}, "draws": "the junction held shut or relaxed for the whole step (default: closed unless a surge opens it)"},
-  "surge": {"params": {"height_mm": "20-100: how far above the junction the contents climb", "times": "1-2 surges in the step"}, "draws": "the sphincter relaxes, the body's contents rise through the junction and up the tube with droplets, then fall back; the sphincter closes before the step ends"},
-  "inflame": {"params": {"to_mm": "20-100: reddened mucosa reaches this far above the junction by the end of the step"}, "draws": "tube mucosa turns red upward from the junction"},
-  "erode": {"params": {"to": "0-1: 0 none, 1 confluent breaks"}, "draws": "longitudinal breaks with pale floors in the reddened mucosa"},
-  "heal": {"params": {"inflame_to_mm": "reach at the end of the step", "erode_to": "0-1 at the end of the step"}, "draws": "redness and breaks recede"},
-  "suppress_acid": {"params": {}, "draws": "the contents turn from strong yellow-green to pale by the end of the step and stay so"},
-  "slosh": {"params": {}, "draws": "always on: the contents move and gas bubbles rise; naming it is optional"}
+  "sphincter": {
+   "params": {
+    "state": [
+     "closed",
+     "open"
+    ]
+   },
+   "draws": "the junction held shut or relaxed for the whole step (default: closed unless a surge opens it)"
+  },
+  "surge": {
+   "params": {
+    "height_mm": "20-100: how far above the junction the contents climb",
+    "times": "1-2 surges in the step"
+   },
+   "draws": "the sphincter relaxes, the body's contents rise through the junction and up the tube with droplets, then fall back; the sphincter closes before the step ends",
+   "kinetic": true
+  },
+  "inflame": {
+   "params": {
+    "to_mm": "20-100: reddened mucosa reaches this far above the junction by the end of the step"
+   },
+   "draws": "tube mucosa turns red upward from the junction"
+  },
+  "erode": {
+   "params": {
+    "to": "0-1: 0 none, 1 confluent breaks"
+   },
+   "draws": "longitudinal breaks with pale floors in the reddened mucosa"
+  },
+  "heal": {
+   "params": {
+    "inflame_to_mm": "reach at the end of the step",
+    "erode_to": "0-1 at the end of the step"
+   },
+   "draws": "redness and breaks recede"
+  },
+  "suppress_acid": {
+   "params": {},
+   "draws": "the contents turn from strong yellow-green to pale by the end of the step and stay so"
+  },
+  "slosh": {
+   "params": {},
+   "draws": "always on: the contents move and gas bubbles rise; naming it is optional"
+  }
  },
  "step": {
   "id": "short ascii name, unique",
@@ -28,11 +109,16 @@
   "keyword": "a word inside the caption, drawn in the accent colour",
   "stage": "null, or [number, total, short Korean name] for the pill above the caption",
   "pmid": "PubMed id of the source of the step's claim; required unless the caption only names what is on screen",
-  "view": "SCALE:LANDMARK", "new_view": "true starts the step with a dissolve",
-  "actions": "list of {do: ACTION, ...params}",
+  "view": "SCALE:LANDMARK",
+  "new_view": "true starts the step with a dissolve",
+  "actions": "list of {do: ACTION, ...params}; every step has at least one action marked kinetic (something visibly moves through the whole step: owner, 29 Nov, '너무 정적이야')",
   "label": "optional {text, at: LANDMARK}; a label text is used once in a film and is held 1.5 s"
  },
  "title": "upload title in the approved form '…할 때/하면 …에서 생기는 일' plus hashtags; channel/experiments.py refuses 'X 과정'",
  "first_step": "the hook: a macro view with a surge already rising at frame 0",
- "not_yet": ["instruments (endoscope, drill, suture)", "solid organs and stones", "exterior (uncut) views", "dental subjects (they are still templates/restorative and templates/operative)"]
+ "not_yet": [
+  "instrument meshes (an insert action draws a plain steel shaft; scopes, drills and forceps on the shelf are not drawn yet)",
+  "solid organs' inner structure (a kidney in section is uniform)",
+  "exterior (uncut skin) views"
+ ]
 }

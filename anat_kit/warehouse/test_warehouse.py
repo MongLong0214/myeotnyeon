@@ -158,7 +158,7 @@ class Shelf(unittest.TestCase):
                       refused={'instrument:scope': dict(need=dict(kind='instrument', name='scope'), reason='no accepted source')})
         merged = W.offer(VOCABULARY, record)
         self.assertEqual(merged['actions']['surge'], VOCABULARY['actions']['surge'])
-        self.assertEqual(set(merged['actions']['deposit_x']), {'params', 'draws'})
+        self.assertEqual(set(merged['actions']['deposit_x']), {'params', 'draws', 'for', 'family', 'kinetic'})      # a shelf action says which subject kind takes it and that it moves
         self.assertEqual(merged['meshes']['a'], 'FJ1')
         self.assertEqual(merged['subjects']['part_set']['supported'][0]['set'], 'joint')
         self.assertIn('instrument scope', merged['could_not_source'][0])

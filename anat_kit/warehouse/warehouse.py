@@ -536,19 +536,16 @@ def offer(vocabulary, record=None):
     merged['_about'] += ' Plus the parts warehouse (anat_kit/warehouse/manifest.json): licensed mesh sets, instruments and action primitives that exist on disk.'
     sets = [(i, a) for i, a in record['assets'].items() if a['kind'] == 'subject']
     if sets:
-        merged['subjects']['part_set'] = {
+        entry = merged['subjects'].setdefault('part_set', {
             'needs': {'set': 'one registered set of adjoining meshes, shown whole or cut lengthwise'},
-            'supported': [{'set': i, 'label': a['label'], 'parts': a['objects']} for i, a in sets],
-            'landmarks': {'whole': 'the whole set', 'part:NAME': 'the middle of the named part', 'between:A:B': 'the gap or junction between two parts of the set'}}
-        for i, a in sets:
-            merged['meshes'].update({p['part']: p['file'] for p in a['source']['parts'] if a['source']['name'] == 'bodyparts3d'})
+            'landmarks': {'whole': 'the whole set', 'part:NAME': 'the middle of the named part', 'between:A:B': 'the gap or junction between two parts of the set'}})
+        entry['supported'] = [{'set': i, 'label': a['label'], 'parts': a['objects']} for i, a in sets]
     for kind in ('instrument', 'texture', 'sound'):
         held = {i: a['label'] for i, a in record['assets'].items() if a['kind'] == kind and a['status'] != 'unverified'}
         if held:
             merged[kind + 's'] = held
     for name, primitive in record['primitives'].items():
-        merged['actions'][name] = {'params': {k: v for k, v in primitive['params'].items()}, 'draws': primitive['draws']}
-    merged['not_yet'] = [n for n in vocabulary.get('not_yet', []) if 'view' in n]
+        merged['actions'][name] = {'for': 'part_set', 'family': primitive.get('family'), 'kinetic': True, 'params': {k: v for k, v in primitive['params'].items()}, 'draws': primitive['draws']}
     merged['could_not_source'] = [f"{r['need'].get('kind')} {r['need'].get('name')}: {r['reason'][:160]}" for r in record['refused'].values()]
     return merged
 

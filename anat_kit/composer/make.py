@@ -20,6 +20,13 @@ PY = sys.executable
 BLENDER = os.environ.get('BLENDER', '/Applications/Blender.app/Contents/MacOS/Blender')
 
 
+# What each subject kind runs: the code its per-frame meshes rest on, the program that makes them, and the scene builder.
+PIPES = {
+    'tube_into_body': dict(code=('state.py', 'geometry.py', 'organs.py'), geometry='geometry.py', flow='flow', build='build.py', frames=('contents*.npz', 'surge*.npz', 'sphincter*.npz')),
+    'part_set': dict(code=('state.py', 'pstate.py', 'parts.py', '../warehouse/primitives.py'), geometry='parts.py', flow='dynamic', build='build_parts.py', frames=('act*.npz', 'hero*.npz')),
+}
+
+
 def run(cmd, env, log):
     with log.open('a') as out:
         out.write('\n$ ' + ' '.join(map(str, cmd)) + '\n'); out.flush()
@@ -42,7 +49,7 @@ def refuse(plan):
     return found
 
 
-def make(plan_path, work, draft):
+def make(plan_path, work, draft, force=False):
     started = time.time()
     plan = json.loads(Path(plan_path).read_text())
     found = refuse(plan)
@@ -52,24 +59,49 @@ def make(plan_path, work, draft):
     env = dict(os.environ, COMPOSER_WORK=str(work), COMPOSER_PLAN=str(work / 'plan.json'), COMPOSER_PLATES='draft' if draft else 'final')
     log = work / 'make.log'
     # The subject's meshes are kept across plans; everything that depends on the plan's timing is rebuilt when the plan changes.
-    import organs
-    subject = hashlib.sha256(json.dumps(organs.subject(plan), sort_keys=True).encode()).hexdigest()
-    code = ''.join(hashlib.sha256((HERE / f).read_bytes()).hexdigest() for f in ('state.py', 'geometry.py', 'organs.py', 'build.py', 'render.py'))   # a library change rebuilds too
-    timing = hashlib.sha256(json.dumps([code] + [[s['frames'], s['view'], s.get('new_view'), s.get('actions'), (s.get('label') or {}).get('at')] for s in plan['steps']], sort_keys=True).encode()).hexdigest()
+    kind = plan['subject']['kind']; pipe = PIPES[kind]
+    digest = lambda *files: ''.join(hashlib.sha256((HERE / f).read_bytes()).hexdigest() for f in files)
+    if kind == 'part_set':
+        import parts
+        subject = hashlib.sha256(json.dumps([plan['subject'], parts.record(plan)['files']], sort_keys=True).encode()).hexdigest()
+    else:
+        import organs
+        subject = hashlib.sha256(json.dumps(organs.subject(plan), sort_keys=True).encode()).hexdigest()
+    steps = [[s['frames'], s['view'], s.get('new_view'), s.get('actions'), (s.get('label') or {}).get('at')] for s in plan['steps']]
+    # Three stamps, each resting on the one before: per-frame meshes, the scene file, the plates. A change is paid for from where it lands.
+    stamps = dict(geometry=[digest(*pipe['code']), steps])
+    stamps['scene'] = [stamps['geometry'], digest(pipe['build'])]
+    stamps['plates'] = [stamps['scene'], digest('render.py')]
+    stamps = {k: hashlib.sha256(json.dumps(v, sort_keys=True).encode()).hexdigest() for k, v in stamps.items()}
     if (cache / 'subject.sha').exists() and (cache / 'subject.sha').read_text() != subject: shutil.rmtree(cache); cache.mkdir()
     (cache / 'subject.sha').write_text(subject)
-    if not (cache / 'timing.sha').exists() or (cache / 'timing.sha').read_text() != timing:
-        for p in list(cache.glob('contents*.npz')) + list(cache.glob('surge*.npz')) + list(cache.glob('sphincter*.npz')) + [cache / 'scene.blend', cache / 'audio.m4a', cache / 'FLOW_DONE']: p.unlink(missing_ok=True)
+    stale = lambda name: not (cache / f'{name}.sha').exists() or (cache / f'{name}.sha').read_text() != stamps[name]
+    if stale('geometry'):
+        for pattern in pipe['frames']:
+            for p in cache.glob(pattern): p.unlink()
+        (cache / 'FLOW_DONE').unlink(missing_ok=True)
+        if kind == 'part_set': (cache / 'STATIC_DONE').unlink(missing_ok=True)      # which parts are kept as fields depends on the plan's actions; the surroundings do not and stay
+    if stale('scene'):
+        for p in (cache / 'scene.blend', cache / 'audio.m4a', cache / 'tune.json', cache / 'grade.json', cache / 'probe.json'): p.unlink(missing_ok=True)
+        shutil.rmtree(cache / 'probe', ignore_errors=True)
+    if stale('plates'):
         for d in ('draft', 'draft_alt', 'final', 'final_alt'): shutil.rmtree(cache / d, ignore_errors=True)
-        (cache / 'timing.sha').write_text(timing)
+    for name in stamps: (cache / f'{name}.sha').write_text(stamps[name])
+    (cache / 'timing.sha').unlink(missing_ok=True)
     try:
-        if not (cache / 'landmarks.json').exists(): run([PY, '-c', 'import json, paths, organs; organs.landmarks(json.loads(paths.PLAN.read_text()))'], dict(env, PYTHONPATH=str(HERE)), log)
-        if not (cache / 'STATIC_DONE').exists(): run([PY, HERE / 'geometry.py', 'static'], env, log)
+        if kind != 'part_set' and not (cache / 'landmarks.json').exists(): run([PY, '-c', 'import json, paths, organs; organs.landmarks(json.loads(paths.PLAN.read_text()))'], dict(env, PYTHONPATH=str(HERE)), log)
+        if not (cache / 'STATIC_DONE').exists(): run([PY, HERE / pipe['geometry'], 'static'], env, log)
         if not (cache / 'FLOW_DONE').exists():
-            jobs = [subprocess.Popen([PY, str(HERE / 'geometry.py'), 'flow', str(a), str(b)], env=env, stdout=log.open('a'), stderr=subprocess.STDOUT) for a, b in ((0, 233), (233, 466), (466, 699), (699, 930))]
-            if any(j.wait() for j in jobs): raise subprocess.CalledProcessError(1, 'geometry.py flow')
+            jobs = [subprocess.Popen([PY, str(HERE / pipe['geometry']), pipe['flow'], str(a), str(b)], env=env, stdout=log.open('a'), stderr=subprocess.STDOUT) for a, b in ((0, 233), (233, 466), (466, 699), (699, 930))]
+            if any(j.wait() for j in jobs): raise subprocess.CalledProcessError(1, pipe['geometry'] + ' ' + pipe['flow'])
             (cache / 'FLOW_DONE').write_text('ok')
-        if not (cache / 'scene.blend').exists(): run(['nice', '-n', '10', BLENDER, '-b', '--factory-startup', '-P', HERE / 'build.py'], env, log)
+        if not (cache / 'scene.blend').exists(): run(['nice', '-n', '10', BLENDER, '-b', '--factory-startup', '-P', HERE / pipe['build']], env, log)
+        # Sample plates first: the probe sets the surroundings and the tone so light and contrast land inside the bar, and says in two minutes
+        # whether the film moves enough. A film the probe finds too still is not rendered (force=True renders it anyway).
+        if not (cache / 'probe.json').exists(): run([PY, HERE / 'probe.py'], env, log)
+        probe = json.loads((cache / 'probe.json').read_text())
+        if probe['misses'] and not force:
+            return dict(blocked='probe', probe=probe['graded'], misses=probe['misses'], **{'pass': False})
         name, res, spp = ('draft', '270', '2') if draft else ('final', '1080', '24')   # draft preset: 270 x 480, 2 samples + denoise, no motion blur, --fast
         rendering = time.time()
         import state
@@ -90,7 +122,7 @@ def make(plan_path, work, draft):
     import approved_bar
     movie = work / ('draft.mp4' if draft else 'master.mp4')
     verdict = approved_bar.judge(movie, draft=draft)
-    out = dict(movie=str(movie), bar=verdict['row'], misses=verdict['misses'], skipped_until_master=verdict.get('skipped', []), render_seconds=render_seconds,
+    out = dict(movie=str(movie), bar=verdict['row'], misses=verdict['misses'], skipped_until_master=verdict.get('skipped', []), render_seconds=render_seconds, probe=probe['graded'], tune=probe.get('tune'), grade=probe['grade'],
                seconds=round(time.time() - started), **{'pass': not verdict['misses']})
     (work / 'bar.json').write_text(json.dumps(out, ensure_ascii=False, indent=1))
     return out
@@ -99,10 +131,11 @@ def make(plan_path, work, draft):
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('plan', type=Path); ap.add_argument('--work', type=Path, required=True); ap.add_argument('--draft', action='store_true'); ap.add_argument('--check', action='store_true')
+    ap.add_argument('--force', action='store_true', help='render even when the probe predicts a bar miss')
     args = ap.parse_args()
     if args.check:
         found = refuse(json.loads(args.plan.read_text()))
         print(json.dumps(dict(refused=found), ensure_ascii=False, indent=1)); sys.exit(2 if found else 0)
-    result = make(args.plan, args.work.resolve(), args.draft)
+    result = make(args.plan, args.work.resolve(), args.draft, args.force)
     print(json.dumps({k: v for k, v in result.items() if k != 'bar'}, ensure_ascii=False, indent=1))
     sys.exit(2 if result.get('refused') else 0 if result['pass'] else 1)

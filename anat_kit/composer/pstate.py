@@ -1,0 +1,231 @@
+"""The plan of a part_set film as numbers: timeline, camera, landmarks, the progress of each action, redness, debris and sound cues.
+
+A part_set plan names a mesh set and action primitives held by the parts warehouse (anat_kit/warehouse/manifest.json). No Blender
+import. `problems(plan)` lists why a plan cannot be composed, in the planner's words, without building any geometry.
+"""
+import json
+import math
+import re
+import sys
+
+import numpy as np
+
+import paths
+from state import TubeState, N, HOLD, TITLE_BACK, FADE, LOOP
+
+sys.path.insert(0, str(paths.KIT / 'warehouse'))
+SCALES = ('macro', 'mid', 'wide')
+RESHAPE = ('swell', 'constrict', 'incise', 'rupture', 'erode', 'bore', 'ablate', 'excise')
+WOUND = ('incise', 'rupture', 'erode', 'bore', 'ablate', 'excise')           # tissue is opened: debris and blood leave the landmark
+PREROLL = 30                                                                # the first step's action starts this many frames before the film
+# Sound: recorded cues the mix already holds (audio.TREAT), by what the action does.
+SOUND = dict(deposit=('fizz', 'wet'), flow=('rush', 'gurgle'), swell=('wet',), constrict=('wet',), erode=('fizz', 'wet'), incise=('wet', 'rush'), rupture=('wet', 'rush'),
+             excise=('wet', 'rush'), bore=('fizz', 'rush'), ablate=('fizz', 'rush'), insert=('wet',), deploy=('wet',), suture=('wet',), staple=('wet',))
+
+
+def shelf():
+    """(mesh sets, action primitives, primitive families) the warehouse holds."""
+    import primitives
+    import warehouse as W
+    held = W.manifest()
+    sets = {k: v for k, v in held['assets'].items() if v['kind'] == 'subject' and v.get('status') != 'unverified'}
+    return sets, held['primitives'], primitives.FAMILIES
+
+
+def part_index(names, name):
+    key = str(name).strip().lower()
+    exact = [i for i, n in enumerate(names) if key in (n[0].lower(), n[1].lower())]
+    if exact: return exact[0]
+    loose = [i for i, n in enumerate(names) if key and all(w in n[0].lower() for w in key.replace('_', ' ').split())]
+    return loose[0] if len(loose) == 1 else None
+
+
+def landmark_problem(mark, names, path=False):
+    """None when the landmark names something in the set."""
+    kind, _, rest = str(mark).partition(':')
+    if kind == 'whole' and not rest: return None
+    if kind == 'part' or (path and kind == 'along'):
+        return None if part_index(names, rest) is not None else f'{mark!r}: {rest!r} is not one part of the set {[n[0] for n in names]}'
+    if kind == 'between':
+        a, _, b = rest.partition(':')
+        if part_index(names, a) is None or part_index(names, b) is None or part_index(names, a) == part_index(names, b):
+            return f'{mark!r}: between:A:B needs two different parts of the set {[n[0] for n in names]}'
+        return None
+    return f"{mark!r} is not a landmark (whole, part:NAME, between:A:B{', along:NAME' if path else ''})"
+
+
+def param_problem(name, value, rule):
+    if isinstance(rule, list): return None if value in rule else f'{name}={value!r} is not one of {rule}'
+    if not isinstance(value, (int, float)) or isinstance(value, bool): return f'{name}={value!r} must be a number'
+    span = re.match(r'\s*(\d+)-(\d+)\b', str(rule))
+    return f'{name}={value} is outside {span[1]}-{span[2]}' if span and not int(span[1]) <= value <= int(span[2]) else None
+
+
+def problems(plan):
+    out = []; steps = plan.get('steps') or []; sub = plan.get('subject') or {}
+    sets, primitives, families = shelf()
+    if sub.get('set') not in sets: return [f"subject.set {sub.get('set')!r} is not a mesh set on the shelf: {sorted(sets)}"]
+    names = [(p['part'], p['file']) for p in sets[sub['set']]['source']['parts']]
+    if sum(s.get('frames', 0) for s in steps) != N: out.append(f"steps sum to {sum(s.get('frames', 0) for s in steps)} frames, the film is {N}")
+    if sum(bool(s.get('new_view')) for s in steps[1:]) > 4: out.append('more than 4 new_view dissolves')
+    labels, ids = [], []
+    for i, s in enumerate(steps):
+        w = f"step {s.get('id', i)}"; ids.append(s.get('id'))
+        length = s.get('frames', 0) - (N - TITLE_BACK if i == len(steps) - 1 else 0)
+        if length < HOLD: out.append(f"{w}: {length} frames on screen, a caption needs {HOLD} (the last step loses {N - TITLE_BACK} to the returning title)")
+        cap = s.get('caption') or []
+        if not 1 <= len(cap) <= 2 or not all(isinstance(c, str) and c.strip() for c in cap): out.append(f"{w}: caption must be one or two lines")
+        elif s.get('keyword') not in ' '.join(cap): out.append(f"{w}: keyword {s.get('keyword')!r} is not in the caption")
+        scale, _, where = str(s.get('view', '')).partition(':')
+        if scale not in SCALES: out.append(f"{w}: view scale {scale!r} is not one of {list(SCALES)}")
+        elif landmark_problem(where, names): out.append(f"{w}: view {landmark_problem(where, names)}")
+        if not s.get('actions'): out.append(f"{w}: nothing moves; a step needs an action")
+        for a in s.get('actions', []):
+            held = primitives.get(a.get('do'))
+            if not held: out.append(f"{w}: action {a.get('do')!r} is not on the shelf: {sorted(primitives)}"); continue
+            family = held['family']; rules = families[family]['params']
+            given = {k: v for k, v in a.items() if k not in ('do', 'at', 'from', 'to', 'reverse')}
+            if set(given) - set(rules): out.append(f"{w}: {a['do']} takes {sorted(rules)}, got {sorted(set(given) - set(rules))}")
+            out += [f"{w}: {a['do']} {p}" for p in (param_problem(k, v, rules[k]) for k, v in given.items() if k in rules) if p]
+            if family == 'flow':
+                marks = [a['at']] if 'at' in a else [a.get('from'), a.get('to')]
+                if None in marks: out.append(f"{w}: {a['do']} is a flow: give at: along:NAME, or from and to landmarks")
+                else: out += [f"{w}: {a['do']} {p}" for p in (landmark_problem(m, names, path=True) for m in marks) if p]
+                if 'at' in a and not str(a['at']).startswith('along:'): out.append(f"{w}: {a['do']} is a flow: at must be along:NAME")
+            elif landmark_problem(a.get('at'), names) or a.get('at') == 'whole': out.append(f"{w}: {a['do']} at {landmark_problem(a.get('at'), names) or 'whole is not a place; name a part or the gap between two'}")
+        if not re.fullmatch(r'\d{6,9}', str(s.get('pmid', ''))): out.append(f"{w}: cites no pmid")
+        if s.get('label'):
+            labels.append(s['label'].get('text'))
+            if landmark_problem(s['label'].get('at'), names): out.append(f"{w}: label at {landmark_problem(s['label'].get('at'), names)}")
+            if s.get('frames', 0) < 71: out.append(f"{w}: a labelled step needs 71 frames")
+    if len(set(ids)) != len(ids): out.append('step ids repeat')
+    out += [f"label {t!r} is used {labels.count(t)} times; a label is shown once" for t in sorted(set(labels)) if labels.count(t) > 1]
+    if steps and str(steps[0].get('view', '')).partition(':')[0] == 'wide': out.append('the first step must be a macro or mid view of the action (the hook is already in motion at frame 0)')
+    return out
+
+
+class PartState(TubeState):
+    def __init__(self, plan=None, lm=None):
+        s = self._timeline(plan, lm)
+        lm = self.lm
+        self.d0, self.up, self.right = (np.array(lm[k], float) for k in ('d', 'up', 'right'))
+        self.basis = (self.right, -self.d0, self.up)
+        self.scales = {k: tuple(v) for k, v in lm['scales'].items()}
+        self.dist = max(700., 2.6 * self.scales['wide'][0])
+        self.names = [(p['name'], p['file']) for p in lm['parts']]
+        stage = lambda x: tuple(x['stage']) if x.get('stage') else None
+        self.cues = [(a, x['caption'], x['keyword'], stage(x)) for a, x in zip(self.starts, s)] + [(TITLE_BACK, s[0]['caption'], s[0]['keyword'], stage(s[0]))]
+        news = [i for i, x in enumerate(s) if i and x.get('new_view')]
+        self.dissolves = [(self.starts[i] - FADE, self.starts[i]) for i in news] + [LOOP]
+        self.shot_steps = [list(range(a, b)) for a, b in zip([0] + news, news + [len(s)])]
+        self.episodes = []
+        self._between = {}
+        self._actions()
+        self._shots()
+        self._callouts()
+
+    # --- places --------------------------------------------------------------------------------------------------
+    def _gap(self, a, b):
+        if (a, b) not in self._between:
+            cached = self.lm.setdefault('between', {})
+            if f'{a}:{b}' not in cached:
+                import parts
+                heroes = parts.heroes(self.plan); point, way = parts.between(heroes, a, b)
+                cached[f'{a}:{b}'] = [point.tolist(), way.tolist()]
+                (paths.CACHE / 'landmarks.json').write_text(json.dumps(self.lm))
+            self._between[(a, b)] = tuple(np.array(v) for v in cached[f'{a}:{b}'])
+        return self._between[(a, b)]
+
+    def place(self, mark):
+        """(point, axis, part index or None) of a landmark."""
+        kind, _, rest = str(mark).partition(':'); P = self.lm['parts']
+        if kind == 'whole': return np.array(self.lm['centre']), self.up, None
+        if kind in ('part', 'along'):
+            i = part_index(self.names, rest); return np.array(P[i]['face']), np.array(P[i]['axis']), i
+        a, _, b = rest.partition(':'); i, j = part_index(self.names, a), part_index(self.names, b)
+        point, way = self._gap(i, j)
+        return point, way, i
+
+    def landmark(self, name): return self.place(name)[0].tolist()
+
+    # --- actions -------------------------------------------------------------------------------------------------
+    def _actions(self):
+        _, held, families = shelf()
+        self.actions = []
+        for i, x in enumerate(self.steps):
+            for a in x.get('actions', []):
+                family = held[a['do']]['family']; params = {k: v for k, v in a.items() if k in families[family]['params']}
+                act = dict(index=len(self.actions), step=i, start=self.starts[i], end=self.ends[i], name=a['do'], family=family, params=params, words=a['do'] + ' ' + held[a['do']].get('draws', ''))
+                if family == 'flow':
+                    if 'at' in a:
+                        _, _, part = self.place(a['at']); line = np.array(self.lm['parts'][part]['line'])
+                    else:
+                        line = np.array([self.place(a['from'])[0], self.place(a['to'])[0]])
+                    if a.get('reverse'): line = line[::-1]
+                    act.update(path=line.tolist(), at=line[0].tolist(), axis=self.up.tolist(), into=(-self.d0).tolist(), target=None)
+                else:
+                    point, axis, part = self.place(a['at'])
+                    wall = self.lm['parts'][part].get('wall') if part is not None else None
+                    flat = axis - (axis @ self.d0) * self.d0; flat = flat / (np.linalg.norm(flat) + 1e-9)
+                    into = -self.d0
+                    if family in ('insert', 'deploy'):
+                        into = axis * (-1 if axis @ self.up > 0 else 1) if wall else -(.8 * self.up + .6 * self.d0)
+                        into = into / np.linalg.norm(into)
+                    if family == 'constrict' and part is not None: point = np.array(self.lm['parts'][part]['centre'])   # a tube narrows around its own middle
+                    act.update(at=np.asarray(point, float).tolist(), axis=(axis if family in ('constrict', 'deploy') else flat).tolist(), into=into.tolist(), target=part if family in RESHAPE else None)
+                self.actions.append(act)
+
+    def progress(self, a, t):
+        """How far the action has run on film frame t (0..1), or None outside its step. The first step's action is already under way at frame 0."""
+        start = a['start'] - (PREROLL if a['step'] == 0 else 0)
+        if not start <= t < a['end']: return None
+        u = (t - start + 1) / (a['end'] - start)
+        if a['family'] == 'swell': u *= 1 + .07 * math.sin(t * .42) * (1 - u)         # inflamed tissue throbs as it swells
+        return float(min(1., max(0., u)))
+
+    def shown(self, a, scene):
+        """Which mesh of action `a` a scene frame shows: 'frame', 'final' or None."""
+        t = scene - 930 if scene >= 900 else scene
+        if self.progress(a, t) is not None: return 'frame'
+        return 'final' if t >= a['end'] else None
+
+    def radius(self, a):
+        p = a['params']
+        return float(p.get('radius_mm', p.get('spread_mm', p.get('length_mm', 10) / 2)))
+
+    def heat(self, t):
+        """(point, radius, amount 0..1): the reddened spot on film frame t; tissue that is swollen or opened stays red."""
+        best = None
+        for a in self.actions:
+            if a['family'] not in WOUND + ('swell', 'deposit', 'constrict'): continue
+            u = self.progress(a, t)
+            amount = (1. if t >= a['end'] else 0.) if u is None else min(1., u * 1.6)
+            if a['family'] == 'swell' and u is not None: amount *= 1 + .12 * math.sin(t * .42)
+            if amount > 0 and (best is None or a['start'] >= best[3]): best = (a['at'], 1.7 * self.radius(a) + 4, min(1., amount) * (.55 if a['family'] in ('deposit', 'constrict') else 1.), a['start'])
+        return best[:3] if best else ([0., 0, 0], 1., 0.)
+
+    def drive(self, t):
+        at, radius, amount = self.heat(t)
+        return {'@Heat': dict(heat_at=list(at), heat_radius=radius, heat_amount=amount)}
+
+    def debris(self):
+        """Particles the scene throws from each action: [{at, dir, start, end, count, reach, size, kind}] on the film clock."""
+        out = []
+        for a in self.actions:
+            start = a['start'] - (PREROLL if a['step'] == 0 else 0); r = self.radius(a)
+            if a['family'] in WOUND:
+                out.append(dict(at=a['at'], dir=(-np.array(a['into'])).tolist(), start=start, end=a['end'], count=110, reach=3.5 * r + 8, size=max(.25, r * .09), kind='blood'))
+                out.append(dict(at=a['at'], dir=(-np.array(a['into'])).tolist(), start=start, end=a['end'], count=60, reach=3. * r + 6, size=max(.3, r * .11), kind='chip'))
+            elif a['family'] == 'deposit':
+                out.append(dict(at=a['at'], dir=self.d0.tolist(), start=start, end=a['end'], count=70, reach=2.2 * r + 5, size=max(.2, a['params'].get('size_mm', 2) * .16), kind='grain', inward=True))
+            elif a['family'] == 'flow':
+                out.append(dict(at=a['path'][0], path=a['path'], dir=self.d0.tolist(), start=start, end=N, count=90, reach=2.5 * r + 3, size=max(.25, r * .22), kind='drop'))
+        return out
+
+    def sound_cues(self):
+        cues = []
+        for a in self.actions:
+            names = SOUND.get(a['family'], ('wet',)); lo = max(0, a['start']); hi = min(899, a['end'] - 1)
+            cues.append((lo, min(hi, lo + 26), names[-1]))
+            cues += [(f, min(hi, f + 16), names[0]) for f in range(lo + 8, hi - 10, 34)]
+        return sorted(cues)

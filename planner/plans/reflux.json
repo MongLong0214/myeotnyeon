@@ -113,6 +113,11 @@
    "new_view": false,
    "actions": [
     {
+     "do": "surge",
+     "height_mm": 30,
+     "times": 2
+    },
+    {
      "do": "sphincter",
      "state": "open"
     }
@@ -168,6 +173,11 @@
    "new_view": false,
    "actions": [
     {
+     "do": "surge",
+     "height_mm": 70,
+     "times": 2
+    },
+    {
      "do": "inflame",
      "to_mm": 80
     }
@@ -188,6 +198,11 @@
    "view": "macro:tube+20",
    "new_view": true,
    "actions": [
+    {
+     "do": "surge",
+     "height_mm": 40,
+     "times": 2
+    },
     {
      "do": "erode",
      "to": 0.8
@@ -213,6 +228,11 @@
    "view": "wide:whole",
    "new_view": true,
    "actions": [
+    {
+     "do": "surge",
+     "height_mm": 50,
+     "times": 2
+    },
     {
      "do": "suppress_acid"
     },

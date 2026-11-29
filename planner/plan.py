@@ -40,10 +40,15 @@ class Refused(Exception):
 
 
 def vocabulary():
-    """The composer's own file once it is in this checkout, else the copy taken when the words were agreed."""
+    """The composer's words (its own file once it is in this checkout, else the copy taken when they were agreed) plus the parts on the warehouse shelf."""
     for path in (REPO / 'anat_kit/composer/vocabulary.json', HERE / 'vocabulary.json'):
         if path.exists():
-            return json.loads(path.read_text())
+            words = json.loads(path.read_text())
+            if (REPO / 'anat_kit/warehouse/warehouse.py').exists():
+                sys.path.insert(0, str(REPO / 'anat_kit/warehouse'))
+                import warehouse
+                words = warehouse.offer(words)
+            return words
     raise Refused('no vocabulary.json')
 
 
@@ -116,22 +121,9 @@ def _param_problem(name, value, rule):
     return None
 
 
-def problems(plan, online=True):
-    """Every reason the plan may not go to the composer; an empty list means it may."""
-    import jsonschema
-    schema = json.loads((HERE / 'plan.schema.json').read_text())
-    found = [f"schema: {'/'.join(map(str, e.path))}: {e.message}"[:300] for e in jsonschema.Draft202012Validator(schema).iter_errors(plan)]
-    if found:
-        return found
-    vocab, steps, claims = vocabulary(), plan['steps'], {c['id']: c for c in plan['claims']}
-    film = vocab['film']
-
-    title = plan['title']
-    if '과정' in title:
-        found.append("title: 'X 과정' titles are refused")
-    if not TITLE.match(title):
-        found.append("title: must read '…할 때/하면 …에서 생기는 일' followed by one to three #hashtags")
-
+def tube_problems(plan, vocab):
+    """Checks of the subject kind tube_into_body."""
+    found, steps, film = [], plan['steps'], vocab['film']
     subject = plan['subject']
     kind = vocab['subjects'].get(subject['kind'])
     landmarks = set()
@@ -161,8 +153,6 @@ def problems(plan, online=True):
             return None if 5 <= int(up[1]) <= 110 else f'{mark} is outside tube+5 to tube+110'
         return f'{mark!r} is not a landmark ({sorted(landmarks)})'
 
-    if sum(s['frames'] for s in steps) != film['frames']:
-        found.append(f"timing: steps sum to {sum(s['frames'] for s in steps)} frames, the film is {film['frames']}")
     if len({s['id'] for s in steps}) != len(steps):
         found.append('steps: ids repeat')
     labels = [squeeze(s['label']['text']) for s in steps if 'label' in s]
@@ -170,7 +160,6 @@ def problems(plan, online=True):
         found.append('labels: a label text appears once in a film')
     if sum(s['new_view'] for s in steps) > film['max_new_views']:
         found.append(f"views: more than {film['max_new_views']} new_view dissolves")
-    used = set()
     for number, step in enumerate(steps):
         where = f"step {step['id']}"
         scale, mark = step['view'].split(':')
@@ -180,9 +169,6 @@ def problems(plan, online=True):
             found.append(f'{where}: view {landmark_problem(mark)}')
         if 'label' in step and landmark_problem(step['label']['at']):
             found.append(f"{where}: label at {landmark_problem(step['label']['at'])}")
-        changed = number > 0 and step['view'] != steps[number - 1]['view']
-        if changed != step['new_view']:
-            found.append(f"{where}: new_view must be {str(changed).lower()} (true exactly when the view differs from the step before; false on the first step)")
         for action in step['actions']:
             rule = vocab['actions'].get(action['do'])
             if not rule:
@@ -193,14 +179,48 @@ def problems(plan, online=True):
                 found.append(f"{where}: {action['do']} takes exactly {sorted(rule['params'])}, got {sorted(given)}")
                 continue
             found += [f"{where}: {action['do']} {p}" for p in (_param_problem(k, v, rule['params'][k]) for k, v in given.items()) if p]
-        for text in step['caption'] + ([step['label']['text']] if 'label' in step else []):
-            if not re.search('[가-힣]', text):
-                found.append(f'{where}: {text!r} is not Korean')
-            found += [f'{where}: {text!r} contains the refused phrase {b!r}' for b in BANNED if squeeze(b) in squeeze(text)]
+        if not any(vocab['actions'].get(a['do'], {}).get('kinetic') for a in step['actions']):
+            found.append(f"{where}: nothing moves; add an action marked kinetic in the vocabulary (a still step is refused)")
         if squeeze(step['keyword']) not in squeeze(''.join(step['caption'])):
             found.append(f"{where}: keyword {step['keyword']!r} is not in the caption")
         if step['target'] not in (subject['tube'], subject['body']):
             found.append(f"{where}: target {step['target']} is not the subject's tube or body")
+    found += [f"step {s['id']}: a labelled step needs at least 71 frames" for s in steps if 'label' in s and s['frames'] < 71]
+    first = steps[0]
+    if not first['view'].startswith('macro:') or not any(a['do'] == 'surge' for a in first['actions']):
+        found.append(f"first step: {vocab.get('first_step', 'must be in motion at frame 0')}")
+    return found
+
+
+def problems(plan, online=True):
+    """Every reason the plan may not go to the composer; an empty list means it may."""
+    import jsonschema
+    schema = json.loads((HERE / 'plan.schema.json').read_text())
+    found = [f"schema: {'/'.join(map(str, e.path))}: {e.message}"[:300] for e in jsonschema.Draft202012Validator(schema).iter_errors(plan)]
+    if found:
+        return found
+    vocab, steps, claims = vocabulary(), plan['steps'], {c['id']: c for c in plan['claims']}
+    film = vocab['film']
+
+    title = plan['title']
+    if '과정' in title:
+        found.append("title: 'X 과정' titles are refused")
+    if not TITLE.match(title):
+        found.append("title: must read '…할 때/하면 …에서 생기는 일' followed by one to three #hashtags")
+
+    subject = plan['subject']
+    if sum(s['frames'] for s in steps) != film['frames']:
+        found.append(f"timing: steps sum to {sum(s['frames'] for s in steps)} frames, the film is {film['frames']}")
+    used = set()
+    for number, step in enumerate(steps):
+        where = f"step {step['id']}"
+        changed = number > 0 and step['view'] != steps[number - 1]['view']
+        if changed != step['new_view']:
+            found.append(f"{where}: new_view must be {str(changed).lower()} (true exactly when the view differs from the step before; false on the first step)")
+        for text in step['caption'] + ([step['label']['text']] if 'label' in step else []):
+            if not re.search('[가-힣]', text):
+                found.append(f'{where}: {text!r} is not Korean')
+            found += [f'{where}: {text!r} contains the refused phrase {b!r}' for b in BANNED if squeeze(b) in squeeze(text)]
         claim = claims.get(step['claim'])
         if not claim:
             found.append(f"{where}: claim {step['claim']} is not in the claims table")
@@ -208,12 +228,15 @@ def problems(plan, online=True):
             used.add(claim['id'])
             if claim['pmid'] != step['pmid']:
                 found.append(f"{where}: pmid {step['pmid']} is not claim {claim['id']}'s pmid {claim['pmid']}")
-    found += [f"step {s['id']}: a labelled step needs at least 71 frames" for s in steps if 'label' in s and s['frames'] < 71]
     if steps[-1]['frames'] < 75:
         found.append('last step: needs at least 75 frames; the title returns over its final 12')
-    first = steps[0]
-    if not first['view'].startswith('macro:') or not any(a['do'] == 'surge' for a in first['actions']):
-        found.append(f"first step: {vocab.get('first_step', 'must be in motion at frame 0')}")
+    if subject['kind'] == 'part_set':
+        # The composer says what it can make of a shelf set: views, landmarks, actions, their numbers, holds and labels.
+        sys.path.insert(0, str(REPO / 'anat_kit/composer'))
+        import pstate
+        found += ['composer: ' + reason for reason in pstate.problems(plan)]
+    else:
+        found += tube_problems(plan, vocab)
     if len(claims) != len(plan['claims']):
         found.append('claims: ids repeat')
     found += [f'claims: {c} is depicted by no step' for c in sorted(set(claims) - used)]
@@ -251,17 +274,19 @@ def sonnet(prompt, schema):
 SCOUT = {'type': 'object', 'required': ['status', 'reason', 'slug', 'queries', 'subject'], 'additionalProperties': False, 'properties': {
     'status': {'enum': ['ok', 'refuse']}, 'reason': {'type': 'string'}, 'slug': {'type': 'string', 'pattern': '^[a-z][a-z0-9_]{2,30}$'},
     'queries': {'type': 'array', 'items': {'type': 'string'}, 'maxItems': 3},
-    'subject': {'type': 'object', 'required': ['kind', 'tube', 'body'], 'additionalProperties': False,
-                'properties': {'kind': {'type': 'string'}, 'tube': {'type': 'string'}, 'body': {'type': 'string'}}}}}
+    'subject': {'type': 'object', 'required': ['kind'], 'additionalProperties': False,
+                'properties': {'kind': {'type': 'string'}, 'tube': {'type': 'string'}, 'body': {'type': 'string'}, 'set': {'type': 'string'}, 'cut': {'type': 'boolean'}}}}}
 
 RULES = """Rules, each one checked by a program after you answer:
 - Use only the views, landmarks, actions and parameters in the vocabulary. Never describe geometry, coordinates or motion outside it.
 - steps: 5 to 9, frames sum to exactly 900 (30 fps), each step at least 75 frames. Slow pacing: most steps 100-200 frames.
-- First step: a macro view with a surge, new_view false. It is the first second of the film: the most provocative true thing, already moving.
+- First step: new_view false. It is the first second of the film: the most provocative true thing, already moving, seen close (tube_into_body: a macro view with a surge; part_set: a macro or mid view of the topic's central action).
+- Every step has at least one action marked "kinetic" in the vocabulary, so something is moving in every shot; a step that only changes colour or state is refused.
 - new_view is true exactly when the step's view string differs from the previous step's; at most 4 in the film.
 - caption: one or two Korean lines, each at most 14 characters, plain spoken Korean, nothing promised or guaranteed. keyword is a word inside the caption.
 - label: optional {text, at}; a Korean anatomical name of at most 10 characters; each label text once in the film.
-- target: the subject's tube or body FJ id the step is about.
+- target: the FJ id the step is about (tube_into_body: the subject's tube or body; part_set: the file id of one part of the set).
+- part_set: every action is a shelf action and takes "at": a landmark of the set (part:NAME or between:A:B, NAME copied exactly from the set's parts); a flow takes at: along:NAME, or from and to. Give every number the action lists. Use an action only for what its "draws" text says.
 - Every step depicts exactly one claim; pmid repeats that claim's pmid. Every claim is used.
 - A claim's quote is one sentence copied character for character from the abstract of its pmid given below. statement_ko says no more than the quote does. A caption says no more than its claim.
 - Leave each claim's source as {"title": "", "journal": "", "year": "0000"}; the program fills it from PubMed.
@@ -273,9 +298,9 @@ def write(topic, out=None, log=print):
     vocab = vocabulary()
     scout = sonnet(
         'You plan a 30 s 3-D anatomy Short. Decide whether the topic can be shown truthfully using ONLY the composer vocabulary below '
-        '(its subject kinds, supported mesh pairs and actions). If the central event of the topic needs an organ, instrument or action '
+        '(its subject kinds, supported mesh pairs and sets, and actions). If the central event of the topic needs an organ, instrument or action '
         'the vocabulary lacks, answer status "refuse" and name exactly what is missing in reason. Otherwise answer status "ok" with: '
-        'slug (short ascii file name), subject (kind, and the FJ ids of tube and body from "meshes"), and up to three English PubMed '
+        'slug (short ascii file name), subject (tube_into_body: kind, and the FJ ids of tube and body from "meshes"; part_set: kind, set = the id of one supported set, cut = true only to open a hollow organ), and up to three English PubMed '
         'queries (plain keywords, no field tags) that would find review abstracts supporting what the actions can show.\n\n'
         f'Topic: {topic}\n\nVocabulary:\n{json.dumps(vocab, ensure_ascii=False)}', SCOUT)
     if scout['status'] == 'refuse':

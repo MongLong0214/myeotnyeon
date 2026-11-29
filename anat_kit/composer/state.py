@@ -20,6 +20,9 @@ def problems(plan):
     """Every reason this plan cannot be composed, in the planner's words."""
     out = []; steps = plan.get('steps') or []
     if not steps: return ['the plan has no steps']
+    if (plan.get('subject') or {}).get('kind') == 'part_set':
+        import pstate
+        return pstate.problems(plan)
     import organs
     sub = organs.subject(plan)
     if sub.get('kind') not in VOC['subjects']: out.append(f"subject.kind {sub.get('kind')!r} is not in the vocabulary: {list(VOC['subjects'])}")
@@ -41,6 +44,7 @@ def problems(plan):
             if a.get('do') not in VOC['actions']: out.append(f"{w}: action {a.get('do')!r} is not in the library: {list(VOC['actions'])}")
             extra = set(a) - {'do'} - set(VOC['actions'].get(a.get('do'), {}).get('params', {}))
             if extra: out.append(f"{w}: action {a.get('do')} has unknown parameters {sorted(extra)}")
+        if not any(VOC['actions'].get(a.get('do'), {}).get('kinetic') for a in s.get('actions', [])): out.append(f"{w}: nothing moves; a step needs an action marked kinetic in the vocabulary")
         claims = any(a.get('do') in ('surge', 'inflame', 'erode', 'heal', 'suppress_acid') for a in s.get('actions', []))
         if claims and i and not re.fullmatch(r'\d{6,9}', str(s.get('pmid', ''))): out.append(f"{w}: shows a process and cites no pmid")
         if s.get('label'):
@@ -55,12 +59,32 @@ def problems(plan):
     return out
 
 
-class State:
-    def __init__(self, plan=None, lm=None):
+def State(plan=None, lm=None):
+    """The state class of the plan's subject kind."""
+    plan = plan or json.loads(paths.PLAN.read_text())
+    if (plan.get('subject') or {}).get('kind') == 'part_set':
+        import pstate
+        return pstate.PartState(plan, lm)
+    return TubeState(plan, lm)
+
+
+class TubeState:
+    basis = (np.array([1., 0, 0]), np.array([0, 1., 0]), np.array([0, 0, 1.]))   # right, forward (the way the camera looks), up
+    dist = DIST
+    scales = SCALES
+    travel = 1.0          # how far the camera swings round the subject within a shot; the probe raises it for a film that reads too still
+
+    def _timeline(self, plan, lm):
         self.plan = plan or json.loads(paths.PLAN.read_text())
         self.lm = lm or json.loads((paths.CACHE / 'landmarks.json').read_text())
+        tune = paths.CACHE / 'tune.json'
+        if tune.exists(): self.travel = float(json.loads(tune.read_text()).get('travel', 1.0))
         s = self.steps = self.plan['steps']
         self.starts = [int(v) for v in np.cumsum([0] + [x['frames'] for x in s])[:-1]]; self.ends = self.starts[1:] + [N]
+        return s
+
+    def __init__(self, plan=None, lm=None):
+        s = self._timeline(plan, lm)
         self.Z0 = self.lm['junction'][2]
         # Captions: one cue per step, and the title again where the film dissolves back to its opening.
         stage = lambda x: tuple(x['stage']) if x.get('stage') else None
@@ -77,7 +101,7 @@ class State:
                     for k in range(times):
                         a0 = self.starts[i] + round(k * span) + (6 if (i or k) else -14)
                         close = min(self.starts[i] + round((k + 1) * span) - 8, N - 34)
-                        self.episodes.append((a0, a0 + min(46, round(.5 * (close - a0))), close, float(a.get('height_mm', 60))))
+                        self.episodes.append((a0, a0 + min(46, round(.36 * (close - a0))), close, float(a.get('height_mm', 60))))   # up fast, down over the longer part: a column that drops in ten frames reads as a one-frame change (bar, 29 Nov)
                 if a['do'] == 'sphincter' and a.get('state') == 'open': self.held_open.append((self.starts[i], self.ends[i]))
 
         def ramp(start, keyed):
@@ -91,7 +115,10 @@ class State:
         self.erode = ramp(0., lambda x: act(x, 'erode', 'to') if act(x, 'erode', 'to') is not None else act(x, 'heal', 'erode_to'))
         self.acid = ramp(1., lambda x: .2 if any(a['do'] == 'suppress_acid' for a in x.get('actions', [])) else None)
         self._shots()
-        self.callouts = []
+        self._callouts()
+
+    def _callouts(self):
+        s = self.steps; self.callouts = []
         for i, x in enumerate(s):
             if x.get('label'):
                 a = self.starts[i] + max(8, (x['frames'] - 61) // 2); p = self.landmark(x['label']['at'])
@@ -150,11 +177,14 @@ class State:
         for n, group in enumerate(self.shot_steps):
             keys = []; sign = 1 if n % 2 == 0 else -1
             for j, i in enumerate(group):
-                x = self.steps[i]; scale, where = x['view'].split(':'); f0, f1 = SCALES[scale]; p = np.array(self.landmark(where))
+                x = self.steps[i]; scale, where = x['view'].split(':', 1); f0, f1 = self.scales[scale]; p = np.array(self.landmark(where))
                 u0, u1 = j / len(group), (j + 1) / len(group)
-                lift = lambda field: np.array([0, 0, .06 * field])            # the subject sits a little below the middle, under the caption
-                start = (self.starts[i], f0, *(p + lift(f0)), sign * (.24 - .46 * u0), .06 + .09 * u0)
-                end = (self.ends[i], f1, *(p + lift(f1)), sign * (.24 - .46 * u1), .06 + .09 * u1)
+                g = self.travel; mean = (f0 + f1) / 2; push = min(g, 1.7)
+                f0, f1 = mean + (f0 - mean) * push, mean + (f1 - mean) * push       # a livelier film pushes in further,
+                # the subject sits a little below the middle, under the caption, and the frame drifts across it (travel 1 = no drift: the first films' move)
+                lift = lambda field, u: .06 * field * self.basis[2] + sign * (g - 1) * .11 * field * (u - .5) * self.basis[0]
+                start = (self.starts[i], f0, *(p + lift(f0, u0)), sign * g * (.24 - .46 * u0), .06 + .09 * u0 * min(g, 2.))
+                end = (self.ends[i], f1, *(p + lift(f1, u1)), sign * g * (.24 - .46 * u1), .06 + .09 * u1 * min(g, 2.))
                 if keys:                                                   # steps that share a camera meet half-way
                     start = (start[0], *[(a + b) / 2 for a, b in zip(keys[-1][1:], start[1:])]); keys[-1] = start
                 else: keys.append(start)
@@ -185,16 +215,32 @@ class State:
             m2 = (col[i + 2] - p1) / (T[i + 2] - T[i]) * h if i + 2 < len(T) else p2 - p1
             v.append(float((2 * u ** 3 - 3 * u ** 2 + 1) * p1 + (u ** 3 - 2 * u ** 2 + u) * m1 + (-2 * u ** 3 + 3 * u ** 2) * p2 + (u ** 3 - u ** 2) * m2))
         height, x, y, z, ang, el = v
-        return np.array([x, y, z]), np.array([math.sin(ang) * math.cos(el), -math.cos(ang) * math.cos(el), math.sin(el)]), height
+        R, Fw, U = self.basis
+        return np.array([x, y, z]), math.sin(ang) * math.cos(el) * R - math.cos(ang) * math.cos(el) * Fw + math.sin(el) * U, height
 
     def project(self, point, f):
         """Design-pixel position (540 x 960) of a world point on frame f."""
         aim, d, height = self.camera(*self.shot_of(f))
-        forward = -d; right = np.cross(forward, [0, 0, 1.]); right /= np.linalg.norm(right); up = np.cross(right, forward)
-        v = np.asarray(point, float) - (aim + DIST * d); depth = float(v @ forward)
-        return 270 + 960 * float(v @ right) / (depth * height / DIST), 480 - 960 * float(v @ up) / (depth * height / DIST)
+        forward = -d; right = np.cross(forward, self.basis[2]); right /= np.linalg.norm(right); up = np.cross(right, forward)
+        v = np.asarray(point, float) - (aim + self.dist * d); depth = float(v @ forward)
+        return 270 + 960 * float(v @ right) / (depth * height / self.dist), 480 - 960 * float(v @ up) / (depth * height / self.dist)
 
     @staticmethod
     def scene_frame(t):
         """Scene frame that holds this moment's meshes: the loop pre-roll -30..-1 is stored on 900..929."""
         return N + 30 + t if t < 0 else t
+
+    # --- what the renderer and the sound mix read ----------------------------------------------------------------
+    def drive(self, t):
+        """{material: {value node: number}} on film frame t."""
+        reach, erosion = self.burn(t)
+        return {'Mucosa': dict(reach=reach, erosion=erosion), 'Gastric acid': dict(acidity=self.acidity(t))}
+
+    def sound_cues(self):
+        """(first frame, last frame, cue) for the mix: each surge is a rush with a gurgle under it and a fizz as it falls back; quiet gurgles while the contents only slosh."""
+        cues = []
+        for a0, pk, c, h in self.episodes:
+            lo = max(0, a0)
+            cues += [(lo, min(899, pk + 8), 'rush'), (lo, min(899, lo + 18), 'gurgle'), (min(880, pk), min(899, c), 'fizz'), (min(880, pk + 4), min(899, pk + 16), 'wet')]
+        busy = [(x, y) for x, y, _ in cues]
+        return cues + [(f, f + 20, 'gurgle') for f in range(40, 870, 75) if not any(x - 20 < f < y for x, y in busy)]
