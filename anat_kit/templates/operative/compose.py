@@ -353,7 +353,8 @@ def assemble(folder,tag,plan,shots,settings,audio):
             if other:
                 edge=other['end']-1 if other is before else other['start']
                 shots.load(other['shot'],other['count'],'render',range(edge,edge+1))
-        key=chunk_key(start,end,caption,stage,style)
+        # The labels drawn are part of the picture: a relabelled range must not reuse the chunk painted with the old label.
+        key=chunk_key(start,end,caption,stage,style|{'labels':[(e['rows'][f]['leader'] or {}).get('label') for f in range(start,end)]})
         chunk=path/(key+'.mp4')
         with chunk.with_suffix('.lock').open('a') as lock:
             fcntl.flock(lock,fcntl.LOCK_EX)
