@@ -35,7 +35,10 @@ def measure(movie):
     return dict(share=round(float(np.mean(shares)), 4), peak=round(float(np.max(shares)), 4)) if shares else dict(share=None, peak=None)
 
 
-CAP = dict(share=.01, peak=.03)       # of the picture: on average, and on any sampled frame
+# Owner, 29 Nov 2026: "내성발톱정도 수준의 붉은피는 괜찮아." The approved ingrown-toenail master has no blood material to tag (its red is
+# painted into the skin and section shaders), so its level is its hue reading, 6.73% on average and 19.06% at its reddest frame, plus a
+# tenth. Tagged blood may cover up to that; the hue reading counts red tissue too, so this is the generous side of the owner's line.
+CAP = dict(share=.074, peak=.21)      # of the picture: on average, and on any sampled frame
 
 
 def tag_misses(measured):

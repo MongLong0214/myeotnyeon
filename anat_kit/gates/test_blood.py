@@ -40,12 +40,16 @@ class Tag(unittest.TestCase):
             got = json.loads(out.read_text())
         self.assertEqual(got['tagged'], ['Blood'])
         self.assertAlmostEqual(got['share'], .2, delta=.02)
-        self.assertEqual(len(blood.tag_misses(got)), 2)                                  # a fifth of the picture is far over both caps
+        self.assertEqual(len(blood.tag_misses(got)), 1)                                  # a fifth of the picture as blood on every frame is over the average cap
 
-    def test_caps(self):
+    def test_the_cap_is_the_ingrown_master_level_the_owner_allowed(self):
+        ref = json.loads(blood.REFERENCE.read_text()); ingrown = ref['masters']['anat_ingrown/ingrown_master_v1.mp4']
+        self.assertIn('내성발톱', ref['owner']['said'])
+        self.assertAlmostEqual(blood.CAP['share'], ingrown['share'] * 1.1, delta=.001); self.assertAlmostEqual(blood.CAP['peak'], ingrown['peak'] * 1.1, delta=.001)
+        self.assertEqual(blood.tag_misses(dict(share=ingrown['share'], peak=ingrown['peak'])), [])      # blood at that level passes
         self.assertEqual(blood.tag_misses(dict(share=0., peak=0.)), [])
-        self.assertEqual(blood.tag_misses(dict(share=.004, peak=.02)), [])
-        self.assertEqual(len(blood.tag_misses(dict(share=.004, peak=.05))), 1)
+        self.assertEqual(len(blood.tag_misses(dict(share=.03, peak=.30))), 1)                           # a spray: one frame far over
+        self.assertEqual(len(blood.tag_misses(dict(share=.12, peak=.30))), 2)                           # a pool: the trach master's level of red, as blood
 
 
 class Hue(unittest.TestCase):

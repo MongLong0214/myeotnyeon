@@ -31,5 +31,11 @@
    "share": 0.0225,
    "peak": 0.1713
   }
+ },
+ "owner": {
+  "date": "2026-11-29",
+  "said": "내성발톱정도 수준의 붉은피는 괜찮아",
+  "cap": "blood.CAP = the hue reading of anat_ingrown/ingrown_master_v1.mp4 (share 0.0673, peak 0.1906) plus 10%, applied to the exact tagged-blood share from composer/tagpass.py",
+  "why_hue": "production/ingrown.blend has no blood material (13 materials, none of them blood), so it cannot be measured by tag"
  }
 }
