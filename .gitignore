@@ -2877,3 +2877,20 @@ research/raw*/
 # Imported SFX audio is local-only; restore with python -m factory.lib.sfx_fetch
 factory/assets/sfx/*.ogg
 /upload/archive/
+
+# Local only, never published (public repo, 2026-11-29):
+# Freesound page captures and download URLs (licence-restricted, carry page tokens)
+**/sfx_real/**/*.html
+**/sfx_real/**/recordings/
+# BodyParts3D licence/readme page copies (removed from the public tree on 2026-11-23)
+**/bodyparts3d*/*.html
+# X bookmark captures, raw YouTube Analytics API dumps, private GitHub support drafts
+research/x_bookmarks/
+channel/analytics/daily/
+research/ssot_verify/
+# symlinks to sibling files; the pre-commit check accepts regular files only
+episodes/anat_wisdom/main/REFERENCES.txt
+episodes/anat_wisdom/main/SOURCES.md
+episodes/anat_wisdom/main/description.txt
+# BodyParts3D parts table, third-party data over the 1 MB text limit
+research/anatomy3d/bodyparts3d_4.0/isa_element_parts.txt
