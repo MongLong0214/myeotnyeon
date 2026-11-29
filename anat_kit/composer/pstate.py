@@ -37,6 +37,29 @@ def missing_instruments(actions, drawn):
             for a in actions if a['family'] in TOOLED and str(a['index']) not in {str(k) for k in drawn}]
 
 
+def working_end(v, tip=None):
+    """An instrument's vertices with its working end at the origin and the tool running up +Z. The working end is the end that is
+    thinner sideways (scaler: tip 2.1 mm against a 9.5 mm handle); a tool the same at both ends keeps its low end."""
+    v = np.asarray(v, float); z = v[:, 2]; span = np.ptp(z)
+    if tip is not None: return v - np.asarray(tip, float)        # its record says where the working end is (the exported handpiece: bur tip at its origin)
+    ends = [v[z < z.min() + .06 * span], v[z > z.max() - .06 * span]]
+    width = [float(np.sort(np.ptp(e[:, :2], axis=0))[0]) for e in ends]
+    if width[1] < width[0]: v = v * [1, -1, -1]
+    tip = v[v[:, 2] < v[:, 2].min() + .01 * span + 1e-6].mean(0)
+    return v - tip
+
+
+def deposit_limits(params, extent, slot):
+    """A deposit's numbers held to the size of what it sits on: a piece is at most a twentieth of the target and at most 0.6 mm on a
+    tooth (plaque and tartar are a film and a crust, not balls: the first 스케일링 probe buried a 10 mm tooth under 2 mm spheres), the
+    pieces stay within 0.45 of the target, and a tooth carries at most 60."""
+    out = dict(params)
+    size = min(float(out.get('size_mm', 2)), .05 * extent, .6 if slot == 'tooth' else 1e9)
+    out['size_mm'] = round(max(size, .12), 3); out['spread_mm'] = round(min(float(out.get('spread_mm', 10)), .45 * extent), 3)
+    if slot == 'tooth': out['count'] = int(min(out.get('count', 40), 60))
+    return out
+
+
 def shelf():
     """(mesh sets, action primitives, primitive families) the warehouse holds."""
     import primitives
@@ -227,6 +250,8 @@ class PartState(TubeState):
                         into = axis * (-1 if axis @ self.up > 0 else 1) if wall else -(.8 * self.up + .6 * self.d0)
                         into = into / np.linalg.norm(into)
                     if family == 'constrict' and part is not None: point = np.array(self.lm['parts'][part]['centre'])   # a tube narrows around its own middle
+                    if family == 'deposit' and part is not None:
+                        P = self.lm['parts'][part]; act['params'] = deposit_limits(act['params'], float(np.max(np.subtract(P['hi'], P['lo']))), P['slot'])
                     hard = part is not None and self.lm['parts'][part]['slot'] in ('bone', 'tooth')
                     # Bone and tooth do not swell or narrow: on a hard part the swelling is drawn as the soft lining over it (the joint capsule, the gum), an added body.
                     lining = hard and family in ('swell', 'constrict')

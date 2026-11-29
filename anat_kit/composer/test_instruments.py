@@ -40,5 +40,25 @@ class Pose(unittest.TestCase):
         self.assertAlmostEqual(float(np.linalg.norm(st.tool_pose(a, 150)[1])), 1.)
 
 
+class RealMeshes(unittest.TestCase):
+    def test_the_scaler_meets_the_work_with_its_tip_not_its_handle(self):
+        import warehouse as W
+        v = pstate.working_end(np.load(W.STORE / 'assets/dental_scaler/part0.npz')['v'])
+        low = v[v[:, 2] < v[:, 2].min() + .06 * np.ptp(v[:, 2])]; high = v[v[:, 2] > v[:, 2].max() - .06 * np.ptp(v[:, 2])]
+        self.assertLess(np.sort(np.ptp(low[:, :2], axis=0))[0], 3.)                 # the curved tip, 2.1 mm
+        self.assertGreater(np.sort(np.ptp(high[:, :2], axis=0))[0], 9.)             # the handle, 9.5 mm
+        self.assertLess(float(np.linalg.norm(v[v[:, 2].argmin()])), 1.)             # and the tip is the origin the pose moves
+
+
+class Deposits(unittest.TestCase):
+    def test_plaque_on_a_tooth_is_a_crust_not_balls(self):
+        got = pstate.deposit_limits(dict(count=90, size_mm=2, spread_mm=14, shape='round'), 12., 'tooth')       # the first 스케일링 plan's numbers
+        self.assertEqual((got['count'], got['size_mm'], got['spread_mm']), (60, .6, 5.4))
+
+    def test_a_stone_in_a_kidney_keeps_a_stone_size(self):
+        got = pstate.deposit_limits(dict(count=14, size_mm=3, spread_mm=16, shape='round'), 110., 'organ')
+        self.assertEqual((got['count'], got['size_mm'], got['spread_mm']), (14, 3., 16.))
+
+
 if __name__ == '__main__':
     unittest.main()

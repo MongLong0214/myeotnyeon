@@ -209,6 +209,10 @@ def frame(plan):
             if abs(up[2]) > .3: up *= np.sign(up[2])
             elif abs(up[1]) > .3: up *= -np.sign(up[1])
     elif d @ np.array([0, -1., .2]) < 0: d = -d
+    if not in_body:                                        # a set in its own frame (the mouth, a tooth) stands the way its record says: +Z up
+        up = np.array([0, 0, 1.]) - d[2] * d
+        if np.linalg.norm(up) > .3: up /= np.linalg.norm(up)
+        else: up = axes3[0] - (axes3[0] @ d) * d; up /= np.linalg.norm(up)
     right = np.cross(-d, up); right /= np.linalg.norm(right)
     rel = cloud - centre
     tall, wide = float(np.ptp(rel @ up)), float(np.ptp(rel @ right))

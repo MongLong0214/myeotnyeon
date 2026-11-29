@@ -1,0 +1,76 @@
+"""Shelf parts taken from the approved cavity film, so every dental topic starts from the mouth the owner approved.
+
+    python anat_kit/warehouse/dental.py mouth        # set mouth_molar_row: three lower teeth in their gum and jaw, uncut
+    python anat_kit/warehouse/dental.py handpiece    # instrument dental_handpiece: the film's high-speed handpiece with its bur
+
+These are library parts, not a template: the composer places the set and calls the instrument like any other on the shelf.
+The meshes come from the cavity template's cache (anat_kit/templates/restorative/geometry.py and build.py); nothing is modelled here.
+"""
+import json
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import warehouse as W
+
+ROW = (('full', 'lower first molar', 'tooth', 'FJ1254'), ('m2', 'lower second molar', 'tooth', 'FJ1256'), ('p2', 'lower second premolar', 'tooth', 'FJ1257'),
+       ('gingiva_full', 'gingiva', 'organ', 'FJ1253'), ('jaw_full', 'mandible', 'bone', 'FJ3289'))
+EXPORT = """
+import bpy, numpy as np
+root = bpy.data.objects['High-speed handpiece']; inv = root.matrix_world.inverted(); deps = bpy.context.evaluated_depsgraph_get()
+def under(o):
+    while o: 
+        if o == root: return True
+        o = o.parent
+    return False
+vs, fs, n = [], [], 0
+for o in bpy.data.objects:
+    if o.type != 'MESH' or not under(o) or 'jet' in o.name.lower() or 'droplet' in o.name.lower(): continue
+    me = o.evaluated_get(deps).to_mesh(); me.calc_loop_triangles(); m = inv @ o.matrix_world
+    v = np.array([m @ p.co for p in me.vertices]); f = np.array([t.vertices[:] for t in me.loop_triangles])
+    if len(f): vs.append(v); fs.append(f + n); n += len(v)
+np.savez_compressed(%r, v=np.concatenate(vs).astype('f'), f=np.concatenate(fs).astype('i'))
+print('EXPORTED', n)
+"""
+
+
+def mouth():
+    licence, credit, note = W.bp3d_licence(); name = 'mouth_molar_row'; folder = W.STORE / 'assets' / name; folder.mkdir(parents=True, exist_ok=True)
+    parts, entries = [], []
+    for index, (file, part, slot, source) in enumerate(ROW):
+        data = np.load(W.TOOTH_CACHE / f'{file}.npz'); np.savez_compressed(folder / f'part{index}.npz', v=data['v'], f=data['f'])
+        entries.append(dict(file=str(folder / f'part{index}.npz'), tissue=slot))
+        parts.append(dict(part=part, file=file, slot=slot, bodyparts3d=source, faces=int(len(data['f'])), sha256=W.sha256(folder / f'part{index}.npz')))
+    record = W.manifest()
+    record['assets'][name] = dict(
+        kind='subject', label='아래 어금니 치열', tags=['tooth', '스케일링', '임플란트', '신경치료', '충치'], licence=licence, credit=credit,
+        provenance='The mouth of the approved cavity film (anat_kit/templates/restorative/geometry.py surroundings and hero), uncut: BodyParts3D 4.0 lower first molar FJ1254, '
+                   f'second molar FJ1256, second premolar FJ1257, gingiva FJ1253 and mandible FJ3289 (DBCLS). {note} Copied unchanged from the template cache, in its millimetre frame (z = occlusal axis, -y = cheek side).',
+        source=dict(name='factory_template', template='restorative', parts=parts), objects=[p['part'] for p in parts],
+        normalised=dict(units='mm', scale=1.0, up='+Z (occlusal)', origin_mm=[0, 0, 0], slots={p['file']: p['slot'] for p in parts}, nearest_gap_mm=[]),
+        files=[dict(path=str((folder / f'part{i}.npz').relative_to(W.STORE)), sha256=p['sha256'], bytes=(folder / f'part{i}.npz').stat().st_size) for i, p in enumerate(parts)],
+        smoke=W.smoke_render(name, [entries]), status='smoke', acquired=time.strftime('%Y-%m-%d'))
+    W.save(record); print('registered', name, [p['part'] for p in parts])
+
+
+def handpiece():
+    name = 'dental_handpiece'; folder = W.STORE / 'assets' / name; folder.mkdir(parents=True, exist_ok=True); out = folder / 'part0.npz'
+    run = subprocess.run([W.BLENDER, '-b', str(W.TOOTH_CACHE / 'cavity.blend'), '--python-expr', EXPORT % str(out)], capture_output=True, text=True)
+    if 'EXPORTED' not in run.stdout: sys.exit('export failed: ' + (run.stdout + run.stderr)[-600:])
+    v = np.load(out)['v']; record = W.manifest()
+    record['assets'][name] = dict(
+        kind='instrument', label='치과 핸드피스', tags=['스케일링', '충치', '임플란트'], licence='original',
+        provenance='The high-speed handpiece and FG bur of the approved cavity film (anat_kit/templates/restorative/build.py, parametric, authored in this repository; no third-party geometry), '
+                   "exported from that film's scene in the handpiece's own frame: bur tip at the origin, bur along +Z.",
+        objects=['High-speed handpiece with FG bur'], normalised=dict(units='mm', scale=1.0, up='+Z (working end at z=0)', tip_mm=[0, 0, 0], size_mm=[round(float(c), 2) for c in np.ptp(v, axis=0)]),
+        files=[dict(path=str(out.relative_to(W.STORE)), sha256=W.sha256(out), bytes=out.stat().st_size)], status='exported', acquired=time.strftime('%Y-%m-%d'))
+    W.save(record); print('registered', name, record['assets'][name]['normalised']['size_mm'])
+
+
+if __name__ == '__main__':
+    {'mouth': mouth, 'handpiece': handpiece}[sys.argv[1]]()
