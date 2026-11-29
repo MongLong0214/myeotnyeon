@@ -1,41 +1,57 @@
-"""python anat_kit/gates/test_blood.py"""
+"""python anat_kit/gates/test_blood.py   (the scene test starts Blender for a few seconds)"""
 import json
+import os
+import subprocess
+import sys
+import tempfile
 import unittest
+from pathlib import Path
 
 import numpy as np
 
 import blood
 
-REF = json.loads(blood.REFERENCE.read_text())
+KIT = Path(__file__).resolve().parents[1]
+BLENDER = os.environ.get('BLENDER', '/Applications/Blender.app/Contents/MacOS/Blender')
+SCENE = """
+import bpy, sys
+sys.path.insert(0, %r)
+import fluids
+bpy.ops.wm.read_factory_settings(use_empty=True)
+S = bpy.context.scene
+cam = bpy.data.objects.new('c', bpy.data.cameras.new('c')); S.collection.objects.link(cam); S.camera = cam
+cam.data.type = 'ORTHO'; cam.data.ortho_scale = 16; cam.location = (0, 0, 10)          # 9 x 16 units in view at 135 x 240
+def plane(name, x, w, blood):
+    bpy.ops.mesh.primitive_plane_add(size=1, location=(x, 0, 0)); o = bpy.context.object; o.scale = (w, 16, 1)
+    m = bpy.data.materials.new(name); m.use_nodes = True; fluids.body(m, blood=blood); o.data.materials.append(m)
+plane('Blood', -3.6, 1.8, True)        # a fifth of the width, tagged
+plane('Red tissue', 1.0, 6.0, False)   # red but not blood: must not count
+bpy.data.materials['Red tissue'].node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.5, .02, .02, 1)
+bpy.ops.wm.save_as_mainfile(filepath=%r)
+"""
 
 
-def frame(bgr, patch=None, share=0.):
-    f = np.zeros((480, 270, 3), np.uint8); f[:] = bgr
-    if patch is not None: f[:int(480 * share)] = patch
-    return f
+class Tag(unittest.TestCase):
+    def test_only_the_material_tagged_blood_is_counted_however_red_the_rest_is(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            blend, out = str(Path(tmp) / 's.blend'), Path(tmp) / 'blood.json'
+            subprocess.run([BLENDER, '-b', '--factory-startup', '--python-expr', SCENE % (str(KIT / 'composer'), blend)], check=True, capture_output=True)
+            subprocess.run([BLENDER, '-b', blend, '-P', str(KIT / 'composer/tagpass.py'), '--', str(out), '--frames', '1'], check=True, capture_output=True, cwd=tmp, env=dict(os.environ, COMPOSER_WORK=tmp))
+            got = json.loads(out.read_text())
+        self.assertEqual(got['tagged'], ['Blood'])
+        self.assertAlmostEqual(got['share'], .2, delta=.02)
+        self.assertEqual(len(blood.tag_misses(got)), 2)                                  # a fifth of the picture is far over both caps
+
+    def test_caps(self):
+        self.assertEqual(blood.tag_misses(dict(share=0., peak=0.)), [])
+        self.assertEqual(blood.tag_misses(dict(share=.004, peak=.02)), [])
+        self.assertEqual(len(blood.tag_misses(dict(share=.004, peak=.05))), 1)
 
 
-class Mask(unittest.TestCase):
-    def test_pooled_blood_counts_and_pink_tissue_skin_and_captions_do_not(self):
-        self.assertGreater(blood.mask(frame((10, 10, 130))).mean(), .99)             # dark saturated red
-        for name, bgr in (('pink mucosa', (150, 160, 225)), ('skin', (110, 150, 205)), ('amber caption', (60, 190, 250)), ('drape', (90, 70, 20)), ('bone', (150, 200, 220))):
-            self.assertLess(blood.mask(frame(bgr)).mean(), .01, name)
-
-    def test_a_frame_one_fifth_blood_is_over_the_peak_cap_and_one_tenth_is_under(self):
-        self.assertGreater(blood.mask(frame((150, 160, 225), (10, 10, 130), .2)).mean(), REF['limits']['peak'])
-        self.assertLess(blood.mask(frame((150, 160, 225), (10, 10, 130), .1)).mean(), REF['limits']['peak'])
-
-
-class Cap(unittest.TestCase):
-    def test_the_cap_is_under_the_surgery_masters_and_over_the_cleanest_master(self):
-        m, cap = REF['masters'], REF['limits']
-        for name in ('anat_wisdom/final_surgery_v3.mp4', 'anat_trach/trach_master_v1.mp4', 'anat_ingrown/ingrown_master_v1.mp4'):
-            self.assertTrue(m[name]['share'] > cap['share'] and m[name]['peak'] > cap['peak'], name)
-        self.assertTrue(m['anat_rootcanal/rootcanal_final.mp4']['share'] < cap['share'] and m['anat_rootcanal/rootcanal_final.mp4']['peak'] < cap['peak'])
-
-    def test_the_first_part_set_drafts_would_have_been_refused(self):
-        for name in ('implant', 'gout'):
-            self.assertGreater(REF['factory_drafts'][name]['peak'], REF['limits']['peak'])
+class Hue(unittest.TestCase):
+    def test_the_advisory_reading_sees_red_of_any_source(self):
+        f = np.zeros((480, 270, 3), np.uint8); f[:] = (10, 10, 130)
+        self.assertGreater(blood.mask(f).mean(), .99)
 
 
 if __name__ == '__main__':

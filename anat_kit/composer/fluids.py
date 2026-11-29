@@ -3,11 +3,12 @@
     body(material, scale)   depth mottling in the colour, ripples that catch the lights, and a pale rim where the surface turns away
 
 Both scene builders pass every fluid they make through here; a fluid made any other way is the defect.
+A fluid that is blood is made with blood=True and carries material['blood'], which the blood gate (tagpass.py, gates/blood.py) measures.
 """
 import bpy
 
 
-def body(mat, scale=1., mottle=.45, ripple=.5, rim=.38):
+def body(mat, scale=1., mottle=.45, ripple=.5, rim=.38, blood=False):
     nt = mat.node_tree; nodes = nt.nodes; link = nt.links.new
     bs = nodes.get('Principled BSDF')
     colour = bs.inputs['Base Color'].links[0].from_socket if bs.inputs['Base Color'].is_linked else None
@@ -30,4 +31,5 @@ def body(mat, scale=1., mottle=.45, ripple=.5, rim=.38):
     link(bump.outputs[0], bs.inputs['Normal'])
     bs.inputs['Coat Weight'].default_value = max(bs.inputs['Coat Weight'].default_value, .9); bs.inputs['Roughness'].default_value = min(bs.inputs['Roughness'].default_value, .08)
     mat['fluid_body'] = True
+    if blood: mat['blood'] = True        # read by tagpass.py: the screen share of blood is measured from this tag, not from colour
     return mat

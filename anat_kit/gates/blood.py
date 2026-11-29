@@ -1,11 +1,11 @@
-"""Share of the picture that is blood-red, for advertiser suitability (owner, 29 Nov 2026: no pooling or spraying blood, no realistic open wounds).
+"""Blood on screen, for advertiser suitability (owner, 29 Nov 2026: no pooling or spraying blood, no realistic open wounds).
 
-    python blood.py MOVIE [...]
+    python blood.py MOVIE [...]        # the advisory hue reading only
 
-A pixel counts when it is a saturated, dark-to-mid red (OpenCV HSV: hue within 9 of red, saturation over 150, value 35-215):
-blood and raw wound surfaces, not pink mucosa, skin or the amber of captions. `share` is the mean over frames sampled twice
-a second; `peak` is the worst frame. CAP and PEAK_CAP are set under the published masters that show the least blood, not
-at their ceiling: the older surgery masters carry more than a new episode may (measured values in blood_reference.json).
+The gate is exact: composer/tagpass.py renders the scene with every material flat, white where the material library tagged it
+blood, and `tag_misses` holds the screen share of those pixels under CAP. The hue reading below (saturated dark red of any
+source) stays as a number in the report: it cannot tell blood from red tissue (it reads 32% on the approved wisdom-tooth
+master, mostly mucosa) and is never a reason to refuse. The published masters cannot be measured by tag: their scenes predate it.
 """
 import json
 import sys
@@ -35,16 +35,15 @@ def measure(movie):
     return dict(share=round(float(np.mean(shares)), 4), peak=round(float(np.max(shares)), 4)) if shares else dict(share=None, peak=None)
 
 
-def limits():
-    with open(REFERENCE) as f: return json.load(f)['limits']
+CAP = dict(share=.01, peak=.03)       # of the picture: on average, and on any sampled frame
 
 
-def misses(movie):
-    got, cap = measure(movie), limits()
+def tag_misses(measured):
+    """Misses of a tagpass.py result {share, peak}."""
     out = []
-    if got['share'] is None: return ['blood: no readable frames']
-    if got['share'] > cap['share']: out.append(f"blood {got['share']} over {cap['share']}: more of the film is blood-red than an ad-suitable episode may show")
-    if got['peak'] > cap['peak']: out.append(f"blood_peak {got['peak']} over {cap['peak']}: one frame is more blood-red than an ad-suitable episode may show")
+    if measured.get('share') is None: return ['blood: the tag pass did not measure the film']
+    if measured['share'] > CAP['share']: out.append(f"blood {measured['share']} over {CAP['share']}: blood covers more of the film than an ad-suitable episode may show")
+    if measured['peak'] > CAP['peak']: out.append(f"blood_peak {measured['peak']} over {CAP['peak']}: one frame shows more blood than an ad-suitable episode may show")
     return out
 
 

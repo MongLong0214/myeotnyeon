@@ -82,7 +82,7 @@ def make(plan_path, work, draft, force=False):
         (cache / 'FLOW_DONE').unlink(missing_ok=True)
         if kind == 'part_set': (cache / 'STATIC_DONE').unlink(missing_ok=True)      # which parts are kept as fields depends on the plan's actions; the surroundings do not and stay
     if stale('scene'):
-        for p in (cache / 'scene.blend', cache / 'audio.m4a', cache / 'tune.json', cache / 'grade.json', cache / 'probe.json'): p.unlink(missing_ok=True)
+        for p in (cache / 'scene.blend', cache / 'blood.json', cache / 'audio.m4a', cache / 'tune.json', cache / 'grade.json', cache / 'probe.json'): p.unlink(missing_ok=True)
         shutil.rmtree(cache / 'probe', ignore_errors=True)
     if stale('plates'):
         for d in ('draft', 'draft_alt', 'final', 'final_alt'): shutil.rmtree(cache / d, ignore_errors=True)
@@ -135,6 +135,8 @@ def make(plan_path, work, draft, force=False):
             run(['nice', '-n', '10', BLENDER, '-b', cache / 'scene.blend', '-P', HERE / 'render.py', '--', 0, 900, '--res', res, '--spp', spp, '--skip', '--out', base, '--only', *redo]
                 + (['--fast'] if draft else []), env, log)
         render_seconds = round(time.time() - rendering)
+        # Blood on screen, measured from the scene's own material tags (tagpass.py), not from colour.
+        if not (cache / 'blood.json').exists(): run([BLENDER, '-b', cache / 'scene.blend', '-P', HERE / 'tagpass.py', '--', cache / 'blood.json'], env, log)
         if not (cache / 'audio.m4a').exists(): run([PY, HERE / 'audio.py'], env, log)
         run([PY, HERE / 'compose.py', 'draft' if draft else 'final'], env, log)
     except subprocess.CalledProcessError as failed:
@@ -143,6 +145,8 @@ def make(plan_path, work, draft, force=False):
     import approved_bar
     movie = work / ('draft.mp4' if draft else 'master.mp4')
     verdict = approved_bar.judge(movie, draft=draft)
+    import blood
+    tagged = json.loads((cache / 'blood.json').read_text()); verdict['misses'] += blood.tag_misses(tagged); verdict['row'].update(blood_share=tagged['share'], blood_peak=tagged['peak'])
     out = dict(movie=str(movie), bar=verdict['row'], misses=verdict['misses'], skipped_until_master=verdict.get('skipped', []), render_seconds=render_seconds, probe=probe['graded'], tune=probe.get('tune'), grade=probe['grade'],
                seconds=round(time.time() - started), **{'pass': not verdict['misses']})
     (work / 'bar.json').write_text(json.dumps(out, ensure_ascii=False, indent=1))

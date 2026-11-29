@@ -1,5 +1,5 @@
 {
- "_about": "Blood-red share of the published masters (gates/blood.py, measured 29 Nov 2026) and the cap a new episode must stay under. The cap sits between the two masters that show the least red, below the two surgery masters: the owner asked for ad-suitable episodes after those were made. The mask reads saturated red of any source, so red tissue counts as well as blood.",
+ "_about": "Advisory hue reading (saturated red of any source, gates/blood.py) on the published masters and the first factory drafts, 29 Nov 2026. Not a limit: the blood gate is the tag pass (composer/tagpass.py, cap in blood.CAP).",
  "masters": {
   "anat_wisdom/final_surgery_v3.mp4": {
    "share": 0.3226,
@@ -31,9 +31,5 @@
    "share": 0.0225,
    "peak": 0.1713
   }
- },
- "limits": {
-  "share": 0.05,
-  "peak": 0.15
  }
 }

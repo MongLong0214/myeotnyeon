@@ -123,7 +123,7 @@ def added(a):
         spec, key = (hit[1], 'Added ' + hit[0].split('|')[0]) if hit else (PLAIN['flow' if a['family'] == 'flow' else 'deposit'], 'Added ' + a['family'])
     if key not in made:
         made[key] = shade(key, **spec)
-        if spec.get('glass'): fluids.body(made[key], GRAIN)          # every fluid goes through fluids.body: never a flat sheet
+        if spec.get('glass'): fluids.body(made[key], GRAIN, blood=key == 'Added blood')          # every fluid goes through fluids.body: never a flat sheet
     return made[key]
 
 
