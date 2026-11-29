@@ -1,0 +1,268 @@
+# anat_kit defect registry. One class per defect type ever flagged by a review. Every class MUST have an enforcement and (gate) a regression fixture that FAILS its check.
+# Maintained by the rule in RUNBOOK.md "Defect registry". Wisdom reviews 1-21 are back-filled from defects_classes_draft.yaml after draft06.
+- id: caption-claims-something-not-shown
+  description: A caption/label states a change the picture does not show (curve change, disc pressing a nerve).
+  sources: ["anat_neck/review/fable_review1.md P0-1, P0-2 (f315-465, f465-720)"]
+  enforcement: {type: gate, check: caption_truth, fixture: caption-claims-something-not-shown, note: "each beat declares evidence (pose_delta / object_scale / anchors_visible) measured from pose_dump.json, scene_dump.json, label_pos.json"}
+- id: ear-shoulder-not-in-frame
+  description: A caption about the ear/shoulder with neither in frame and no guide line.
+  sources: ["anat_neck/review/fable_review1.md P0-4 (f885-989)"]
+  enforcement: {type: gate, check: caption_truth, fixture: ear-shoulder-not-in-frame, note: "evidence type anchors_visible"}
+- id: subject-too-small
+  description: Declared subject covers too little of the band (neck < 150 px wide, black on both sides).
+  sources: ["anat_neck/review/fable_review1.md P0-5 (f90-f520, f880-f989)"]
+  enforcement: {type: gate, check: subject_size, fixture: subject-too-small, note: "alpha bbox area >= 0.40 and height >= 0.62 of the band, sampled every 15 frames"}
+- id: rigid-bend-where-anatomy-bends-segmentally
+  description: Posture moves as one rigid stick; the declared chain must share the rotation across joints.
+  sources: ["anat_neck/review/fable_review1.md P0-3 (f150-f350)"]
+  enforcement: {type: gate, check: rigid_bend, fixture: rigid-bend, note: "no joint carries > 45 % of the chain rotation on held poses (episode.json rigid_bend_check)"}
+- id: interpenetration-jaw-through-neck
+  description: One structure passes through another (mandible overlaps vertebrae).
+  sources: ["anat_neck/review/fable_review1.md P0-3 (f300-f340)", "anat_wisdom reviews: roots/nerve/jaw interpenetration"]
+  enforcement: {type: gate, check: penetration_gate, fixture: interpenetration-jaw-neck, note: "BVH overlap between episode.json no_overlap pairs on every 30th frame"}
+- id: leader-lines-crossing
+  description: Two callout leader lines cross so each label seems to point at the other structure.
+  sources: ["anat_neck/review/fable_review1.md P0-2 (f600)"]
+  enforcement: {type: gate, check: leaders_cross, fixture: leader-lines-crossing, note: "labels2d auto-lays callouts (left anchor -> left label, upper -> upper); checks.leaders_cross verifies per frame"}
+- id: unreadable-small-text
+  description: Overlay text too small for a phone.
+  sources: ["anat_neck/review/fable_review1.md P2-16", "wisdom reviews (callout >= 48 px rule)"]
+  enforcement: {type: gate, check: text_size, fixture: unreadable-small-text, note: "callout/load/plumb >= 48 px, note >= 34 px"}
+- id: dead-time-no-event
+  description: Seconds with no declared event and no large motion.
+  sources: ["anat_neck/review/fable_review1.md P1-11 (f117-f150, f470-f520, f700-f726)"]
+  enforcement: {type: gate, check: dead_time, fixture: dead-time-no-event, note: "mean motion < 0.9 over 2 s with no label/beat boundary"}
+
+# ---- neck review 2 (draft06, score 6)
+- id: herniation-not-visible
+  description: The disc/nerve contact the caption promises is a faint smudge; nothing in frame is red though the legend says so.
+  sources: ["anat_neck/review/fable_review2.md P0-1 (f560-f750, f640 at 630-680, 395-430)"]
+  enforcement: {type: gate, check: red_contact, fixture: herniation-not-visible, note: "episode.json contact_color_check: >= 150 saturated red px in the band during f610-f700"}
+- id: reversed-curve-weaker-than-c
+  description: The reversed curve is a straight incline; it must bow the other way at least as strongly as the C.
+  sources: ["anat_neck/review/fable_review2.md P0-2 (f465-f510)"]
+  enforcement: {type: gate, check: pose_ratio, fixture: reversed-curve-weak, note: "caption_truth evidence pose_ratio: opposite sign, >= 0.9x"}
+- id: plumb-landmarks-too-close-or-misplaced
+  description: Plumb line ends on the spine; ear not drawn, shoulder not under it.
+  sources: ["anat_neck/review/fable_review2.md P0-3 (f885-f975, f940 at 555,495)"]
+  enforcement: {type: gate, check: anchors_apart, fixture: plumb-landmarks-too-close, note: "ear and acromion anchors >= 0.2 of the band apart; ear anchored on the ghost skin's ear; marker on the acromion"}
+- id: object-visible-outside-its-beat
+  description: Arc on screen in every beat (and a lens-pass bar); clavicle sticking out of the neck in every shot.
+  sources: ["anat_neck/review/fable_review2.md P1-4 (f756-f771), P1-6 (f0)"]
+  enforcement: {type: gate, check: visibility_windows, fixture: arc-visible-outside-beats, note: "episode.json scene_visibility windows checked on scene_dump.json"}
+- id: effect-blinks-instead-of-steady
+  description: Muscle glow cycles red/peach three times and reads as flashing.
+  sources: ["anat_neck/review/fable_review2.md P1-5 (f798-f861)"]
+  enforcement: {type: gate, check: steady_glow, fixture: muscle-glow-blinks, note: "episode.json steady_glow window: <= 2 direction changes"}
+- id: load-arrow-ends-in-air
+  description: Load arrow does not land on the lower neck at 30 and 60 degrees.
+  sources: ["anat_neck/review/fable_review2.md P1-12 (f225, f300)"]
+  enforcement: {type: gate, check: labels_anchored, fixture: load-arrow-in-air, note: "every load/plumb label has anchor2; labels2d draws the arrow to that landmark"}
+- id: caption-and-label-overlap
+  description: A label from one beat stays visible while the next beat's caption is already shown.
+  sources: ["anat_neck/review/fable_review2.md P2-12 (f300-f336)"]
+  enforcement: {type: gate, check: label_beat_alignment, fixture: label-spans-caption-change, note: "no label active across a beat boundary (8-frame slack)"}
+- id: audio-unreviewed-or-poor-fit
+  description: Audio has never been reviewed; sounds must fit their description and the mix must meet loudness.
+  sources: ["CEO/owner 2026-11-21 (audio never reviewed in any round)"]
+  enforcement: {type: gate, check: audio_fit, fixture: audio-poor-fit, note: "earshot match z >= 2.0 per part (sfx_report.json); audio_gate.py: -14 LUFS +/- 1.5, true peak <= -1 dBTP, bed present, an event in every beat"}
+
+# ---- neck review 3 (draft07, score 6.5)
+- id: opening-subject-speck-no-event
+  description: The first second shows a speck (< 100 px) in a black band; no physical event by 0.5 s.
+  sources: ["anat_neck/review/fable_review3.md P0-1 (f0-f45), hook 5"]
+  enforcement: {type: gate, check: opening_event, fixture: opening-speck, note: "alpha bbox area >= 0.30 at f12 and motion >= 2.5 within f0-f15"}
+- id: graphics-cover-the-subject
+  description: Legend/magnifier sits on the disc and lobe they explain; the magnifier shows blur, not the lobe.
+  sources: ["anat_neck/review/fable_review3.md P0-2 (f585-f717), fable_review2.md P1-7"]
+  enforcement: {type: gate, check: labels_clear_of_anchors, fixture: graphics-cover-subject, note: "legend/inset rectangles must not contain A_Contact / A_C56 / A_Root on any active frame"}
+- id: landmark-not-drawn
+  description: Plumb line between an ear and a shoulder that are not drawn (dots on skull base and vertebra).
+  sources: ["anat_neck/review/fable_review3.md P0-3 (f885-f975)", "fable_review2.md P0-3"]
+  enforcement: {type: gate, check: marker_present, fixture: landmark-marker-missing, note: "evidence object_scale on EarMarker and AcromionMarker at the ending, plus anchors_apart"}
+- id: audio-bass-only-no-gaps
+  description: Pulse train over a zoom; most energy at 55-130 Hz (phones cannot reproduce it); no silence between events.
+  sources: ["anat_neck/review/fable_review3.md Audio"]
+  enforcement: {type: gate, check: audio_balance, fixture: audio-bass-only, note: "500 Hz-3 kHz share >= 12 % and loudness range >= 10 dB (p95-p10); audio_gate adds -14 LUFS / -1.5 dBTP"}
+- id: lobe-reads-as-glossy-bead
+  description: The herniation is a glossy sphere on top of the disc, and stays on screen in later beats.
+  sources: ["anat_neck/review/fable_review3.md P1-5 (f620, f756-f860)"]
+  enforcement: {type: runbook, crop_fixture: "verify crop of f620 (lobe continuous with the disc, irregular) and f780 (lobe hidden); visibility_windows covers the hiding", note: "RUNBOOK F5 crop verify; defect id lobe-reads-as-glossy-bead"}
+- id: material-reads-wrong-colour
+  description: Disc nuclei olive-brown ovals; muscles bleach to peach; ghost panels flat and orange.
+  sources: ["anat_neck/review/fable_review3.md P1-6, P1-7, P1-8 (f620, f795-f807, f40-f60)"]
+  enforcement: {type: runbook, crop_fixture: "verify crop of f620 nuclei, f810 muscles, f50 ghost head", note: "RUNBOOK F5 crop verify; defect id material-reads-wrong-colour"}
+- id: white-fragments-and-rod-leftovers
+  description: White fragments between lower spinous processes; clavicle rod in beats 3, 5, 6; cord skewer during the zoom.
+  sources: ["anat_neck/review/fable_review3.md P1-8, P1-9 (f490, f940, f30-f42)", "fable_review2.md P1-8"]
+  enforcement: {type: runbook, crop_fixture: "hide_test.py per suspect object; crops at f490 (420-520, 600-650) and f940", note: "RUNBOOK F5 hide test; defect id white-fragments-and-rod-leftovers; visibility_windows covers the shoulder girdle"}
+
+# ---- neck review 4 (draft08, score 7)
+- id: plumb-line-jog-and-wrong-shoulder
+  description: The shoulder dot sits on the spine at C7 and the plumb line needs a sideways jog to reach it; no shoulder tip drawn.
+  sources: ["anat_neck/review/fable_review4.md P0-1 (f891-f975)"]
+  enforcement: {type: gate, check: anchors_aligned, fixture: plumb-line-jog, note: "evidence anchors_aligned: ear and shoulder share a screen x (<= 0.04 band width); shoulder = acromion of the ghost body; head slide aligns the ear over it"}
+- id: hook-event-late
+  description: Nothing lights or pulses before the first label (f36); the hook needs an event by f12.
+  sources: ["anat_neck/review/fable_review4.md P1-3 (hook 6)"]
+  enforcement: {type: gate, check: dump_change, fixture: hook-event-late, note: "scene_dump VertebraTint changes >= 0.5 between f0 and f12"}
+- id: bottom-of-frame-unused
+  description: Empty bottom of the full frame; band too short.
+  sources: ["anat_neck/review/fable_review4.md P2-10", "fable_review3.md P2-14"]
+  enforcement: {type: gate, check: layout_uses_height, fixture: bottom-space-unused, note: "band_y + band_h >= 1340"}
+- id: ghost-mesh-panels-halo-neon-jagged
+  description: Flat angular panels on the ghost head; pink halo over the contact; neon muscle without fibre texture; jagged ghost neck edge; clavicle reads as a white knob.
+  sources: ["anat_neck/review/fable_review4.md P1-2, P1-4, P1-5, P1-7, P1-8"]
+  enforcement: {type: runbook, crop_fixture: "verify crops at f24 (ghost head), f630 (contact ring), f850 (muscle fibre), f900 (neck edge, clavicle)", note: "RUNBOOK F5 crop verify; defect id ghost-mesh-panels-halo-neon-jagged"}
+- id: audio-level-balance
+  description: One part 6 dB above the rest (groan); the load beat 10 dB quieter and lost on a phone.
+  sources: ["anat_neck/review/fable_review4.md Audio", "fable_review5.md Audio (load beat -22 dBFS)"]
+  enforcement: {type: gate, check: audio_beat_balance, fixture: audio-quiet-beat, note: "every beat's RMS within 6 dB of the median beat; integrated -14 +/- 0.5 LUFS (audio_gate)"}
+
+# ---- neck review 5 (draft09, score 7.5)
+- id: shoulder-dot-on-spine
+  description: The 어깨 dot is on a cervical vertebra, not on the ghost shoulder; the claim was asserted, not measured.
+  sources: ["anat_neck/review/fable_review5.md P0 (f950 at 605,437)", "fable_review4.md P0-1"]
+  enforcement: {type: gate, check: plumb_projected, fixture: shoulder-dot-on-spine, note: "labelpos.py projects the shoulder anchor: camera ray must hit the ghost skin (inside silhouette) and the dot must be outside the projected bbox of C1-C7, on every frame of the plumb label; shoulder = lateral end of the clavicle"}
+- id: plumb-pill-covers-dot-or-line-short
+  description: The line ends in empty space beside the dot during the ramp; the label covers the dot.
+  sources: ["anat_neck/review/fable_review5.md P0 (f897-f909, f900 at 560-700, 440-480)"]
+  enforcement: {type: gate, check: labels_clear_of_dots, fixture: plumb-pill-covers-dot, note: "pill half width + dot radius < pill_dx; labels2d draws the line at full length at every active frame (alpha ramps, not length)"}
+- id: hidden-object-renders-dark-marks
+  description: A faded-out (alpha 0) object still renders black scratch strokes; thin muscle tendons read as red wires.
+  sources: ["anat_neck/review/fable_review5.md New defects 1-2 (f630, f820)"]
+  enforcement: {type: gate, check: visibility_windows, fixture: hidden-object-renders-dark, note: "objects that fade out are also hide_render keyed (scene_dump SkinRender); thin tendons (semispinalis capitis) removed"}
+- id: arc-fade-patch-and-contact-disc
+  description: Speckled orange patch behind the arrow; pale disc over the touch point; white fragments.
+  sources: ["anat_neck/review/fable_review5.md New defect 3, P1-4, P1-6 (f120, f630, f490)"]
+  enforcement: {type: runbook, crop_fixture: "verify crops f112-f125 (arc gone before the arrow), f630 (thin ring), f490 lower-left (no white patches)", note: "RUNBOOK F5 crop verify; defect id arc-fade-patch-and-contact-disc"}
+
+# ---- neck review 6 (draft10, score 7.5)
+- id: plumb-dots-off-landmarks
+  description: The ending dots and labels are not on the landmarks they name (shoulder dot floats in front of the neck, "어깨" label on the cervical spine, ring on the sphenoid instead of an ear); open for three rounds because gates measured anchors, not what was drawn.
+  sources: ["anat_neck/review/fable_review6.md P0 (f894-f975, f900 at 707,563; f950 at 605,145)", "fable_review5.md P0", "fable_review4.md P0-1"]
+  enforcement: {type: gate, check: plumb_drawn, fixture: plumb-dots-off-landmarks, note: "plumb_draw.json (labels2d) vs label_pos _plumb (labelpos.py): per frame the ear dot is on the projected ghost-ear landmark and inside the drawn ear outline (hull of the skin's ear vertices), the shoulder dot is on the projected acromion (clavicle tip), inside the ghost silhouette and outside the exact projected bbox of C1-C7 by >= the dot radius, each label <= 40 px from its dot, the line ends are the two dots; composited frames are sampled for line, dot and outline pixels (k >= 0.9)"}
+- id: ghost-mesh-wires-and-fans-materials
+  description: Thin red nuchal strips zig-zag at the skull base (f780-f880); a pale cap disc covers the lobe/root touch point (f630); throat sheet shears into fans while the ghost dissolves (f9-f12); comb streaks on the ghost neck (f900); white facet bits and a speck between the lower spinous processes (f490); grey torso slab behind the cord in the ending; muscle bright orange without fibre or tendon.
+  sources: ["anat_neck/review/fable_review6.md items 2-5, 7 (f820 at 620-750,300-440; f630 at 480-520,360-400; f9-12; f900 at 430-510,290-350; f490 at 440-520,560-760)"]
+  enforcement: {type: runbook, crop_fixture: "verify11 crops at f820, f630, f12, f490, f900, f950; ray cast at the cited pixel and hide renders of suspects (build.py comments name each cause)", note: "RUNBOOK F11 review 6; defect id ghost-mesh-wires-and-fans-materials"}
+
+# ---- neck review 7 (draft11, score 8)
+- id: ear-not-over-jaw-joint
+  description: The ear is drawn over the cerebellum 130 px behind the jaw joint, as a yellow half-oval tag; the plumb line then runs down behind the neck.
+  sources: ["anat_neck/review/fable_review7.md Ending (f970 at 335-405,170-310), What remains 1"]
+  enforcement: {type: gate, check: plumb_drawn, fixture: ear-behind-jaw-joint, note: "plumb_draw.json 'tmj' (labelpos A_TMJ = mandibular condyle): the ear dot is 0-90 px behind and 8-100 px above the jaw joint on every frame; the ear shape (helix, antihelix, tragus) is drawn from build.py _ear_shape()"}
+- id: hook-spine-small-no-event
+  description: The spine is small in the frame at f9-f15 and nothing physical happens before the 5 kg label (f36).
+  sources: ["anat_neck/review/fable_review7.md Round-6 item 3, What remains 4"]
+  enforcement: {type: gate, check: opening_event, fixture: opening-speck, note: "subject bbox >= 30 % of the band at f12 and motion >= 2.5 between f0 and f15; the arc finishes drawing at f12 with an emission flash and the pulse sound"}
+- id: pose-step-at-caption-change
+  description: Pose and camera change in one frame at f884 (luma delta 6.25 against 0.54), one frame before the caption change.
+  sources: ["anat_neck/review/fable_review7.md Ending, What remains 2"]
+  enforcement: {type: runbook, crop_fixture: "video_gates flash on every frame (delta > 3x local median) must pass; verify11 compares f882-f886", note: "RUNBOOK F11 review 7; defect id pose-step-at-caption-change"}
+- id: shoulder-bones-brighter-than-spine
+  description: Clavicle and scapula are a brighter white than the vertebrae.
+  sources: ["anat_neck/review/fable_review7.md Ending, What remains 2"]
+  enforcement: {type: runbook, crop_fixture: "verify11 crop f950 full band: clavicle/scapula vs C5", note: "RUNBOOK F11 review 7; defect id shoulder-bones-brighter-than-spine"}
+- id: lobe-pale-touch-soft
+  description: The herniated lobe is a pale orange patch seen through the translucent cord; the touch point has no crisp edge and no ring.
+  sources: ["anat_neck/review/fable_review7.md Round-6 item 2b, What remains 3"]
+  enforcement: {type: runbook, crop_fixture: "verify11 crop f630 at 480-610,300-410; red_contact gate stays >= 150 px", note: "RUNBOOK F11 review 7; defect id lobe-pale-touch-soft (cord hidden f568-f742, saturated lobe, ContactRing torus)"}
+- id: materials-rim-annulus-tendon-missing
+  description: No cortical rim on cut vertebrae, discs opaque blue-grey, muscle without tendon ends.
+  sources: ["anat_neck/review/fable_review7.md Round-6 item 5, What remains 5"]
+  enforcement: {type: runbook, crop_fixture: "verify11 crops f630 (rim, annulus, nucleus) and f850 (tendon ends)", note: "RUNBOOK F11 review 7; defect id materials-rim-annulus-tendon-missing"}
+- id: cord-stick-and-muscle-tip-through-fade
+  description: The cord hangs out as a bare stick below the last vertebra at 27 kg (f270-f330); an orange muscle tip pokes through the bottom fade (f820); white fragments and a speck remain between the lower spinous processes (f490).
+  sources: ["anat_neck/review/fable_review7.md Round-6 items 4, 6, New defects 2, What remains 6"]
+  enforcement: {type: runbook, crop_fixture: "verify11 crops f300 (700-880), f820 (350,790), f490 (430-470,600-660)", note: "RUNBOOK F11 review 7; defect id cord-stick-and-muscle-tip-through-fade (cord and muscle fade with height like T2-T4; Rim_ curve loops < 6 mm removed)"}
+- id: full-frame-bottom-unchecked
+  description: The bottom of the full frame (y 1500-1920) was never checked or used.
+  sources: ["anat_neck/review/fable_review7.md Round-6 item 7"]
+  enforcement: {type: runbook, crop_fixture: "verify11 crop of y 1500-1920 of the composited frame", note: "RUNBOOK F11 review 7; defect id full-frame-bottom-unchecked"}
+
+
+# ---- neck review 8 (draft13, score 8.5)
+- id: hook-no-physical-motion
+  description: The hook is a held pose after a zoom that stops dead at f13-f14 (luma step 9.9 then 6.1); no physical event inside 0.5 s.
+  sources: ["anat_neck/review/fable_review8.md Hook, New defects 5"]
+  enforcement: {type: gate, check: opening_event, fixture: opening-speck, note: "motion >= 2.5 f0-f15 and subject >= 30 % at f12; build.py: head lifted at f0 settles onto the spine by f7 with the arc flash, zoom eased over f0-f20 (flash gate checks every step)"}
+- id: oval-beside-cerebellum-reads-as-ear
+  description: The cut tip of C2's spinous process with its rim loop overlaps the cerebellum at f15-f60, f490, f820 and reads as an ear outline leaking.
+  sources: ["anat_neck/review/fable_review8.md Round-7 item 1b (f30 at 740-810,350-420)"]
+  enforcement: {type: runbook, crop_fixture: "ray cast + hide test at f30 (Axis and Rim_Axis only); crops f30, f490, f820", note: "RUNBOOK F11 review 8; defect id oval-beside-cerebellum-reads-as-ear"}
+- id: mouth-smear-loops-scratches-kink
+  description: Brown smear in front of the ghost's lips (f890-f989), rim loops across C1-C2, brown scratch strokes on cut faces, red sliver at f820 (600,630), 1 px kink in the plumb line.
+  sources: ["anat_neck/review/fable_review8.md New defects 1-4"]
+  enforcement: {type: runbook, crop_fixture: "verify14 crops f900 (680-750,340-400), f630, f820 (600,630), f900 line at 433,465", note: "RUNBOOK F11 review 8; defect id mouth-smear-loops-scratches-kink (face front fades, Rim_Axis/Atlas back loops removed, trapezius tip fades, line drawn 4x supersampled as one segment)"}
+- id: bones-colour-and-disc-annulus
+  description: Clavicle and scapula whiter than the spine; discs flat blue-grey.
+  sources: ["anat_neck/review/fable_review8.md Materials"]
+  enforcement: {type: runbook, crop_fixture: "verify14 crops f950 and f630", note: "RUNBOOK F11 review 8; defect id bones-colour-and-disc-annulus"}
+- id: muscle-beat-held-pose
+  description: The muscle beat (f780-f880) is a held pose with a colour change; nothing shows the muscles holding.
+  sources: ["anat_neck/review/fable_review8.md What remains 4"]
+  enforcement: {type: runbook, crop_fixture: "pose_dump.json head-chain angles f786-f884 oscillate (tremor 1.4 deg at 5.6-frame period)", note: "RUNBOOK F11 review 8; defect id muscle-beat-held-pose"}
+
+# ---- neck review 9 (draft14, score 8.5)
+- id: judder-periodic-low-delta-frames
+  description: "From f792 to f876 every third frame barely changes (delta 0.9-1.9 against 4-5), a whole-frame judder from a tremor applied to the joints (camera-relative framing included)."
+  sources: ["anat_neck/review/fable_review9.md Muscle beat, New defects 1"]
+  enforcement: {type: gate, check: frame_cadence, fixture: judder-periodic-deltas, note: "checks.py frame_cadence: in every 48-frame window with median delta >= 1 fewer than 6 % of frames under half the local 7-frame median (draft14 f768-f852: 8-12 %, elsewhere 0); the tremor is muscle-only, 12-frame period, keyed every frame"}
+- id: disc-beat-loops-nucleus-strokes-beads
+  description: Skull rim loops over C1-C2 (f630 at 940-1080,100-200; f30), brown strokes from the nuclei across vertebral cut faces (f630 at 840-910,180-260), amber root/ganglion beads beside the upper neck (f900 at 485,440; f30 at 780,410), residual mouth smear.
+  sources: ["anat_neck/review/fable_review9.md New defects 2, Leftovers, What remains 2, 5"]
+  enforcement: {type: runbook, crop_fixture: "verify15 crops f630 (940-1080,100-200 and 840-910,180-260), f900 (485,440), f30 (780,410), f900 mouth; ray casts printed Rim_Skull/Cortex, Nuc_*/NucleusCut, SpinalRoots/RootMat", note: "RUNBOOK F11 review 9; defect id disc-beat-loops-nucleus-strokes-beads"}
+- id: hook-starts-small-held-pose
+  description: The figure is about 250 px tall at f0-f5 so the head tip does not read at phone size; f22-f35 is a held pose until the 5 kg label.
+  sources: ["anat_neck/review/fable_review9.md Hook"]
+  enforcement: {type: runbook, crop_fixture: "verify15 crops f3, f26", note: "RUNBOOK F11 review 9; defect id hook-starts-small-held-pose (start 0.80 m, second arc pulse f23-f35)"}
+
+# ---- owner changes (draft16 feedback): payoff beat, no jargon text, narration
+- id: payoff-shows-consequence
+  description: The clip ends on a normal neck; the viewer never sees what the posture can lead to.
+  sources: ["owner feedback on draft16 (coordinator message)"]
+  enforcement: {type: gate, check: caption_truth, fixture: caption-claims-something-not-shown, note: "episode.json beat 6 ('이런 자세가 굳어지면') declares evidence pose_delta >= 20 deg between f846 and f930 (head far forward and down, reversed curve), shown with a conditional caption; penetration gate (Mandible/TeethLower vs C3-C5) must pass on every frame of the caricature; the ear-shoulder gap is drawn as a dashed 'gap' label on true projected landmarks"}
+- id: on-screen-jargon-and-duplicate-text
+  description: "Tags and notes such as 도해, 과장된 도해, source qualifiers and labels that repeat the caption were on screen; viewers do not know the word."
+  sources: ["owner feedback (coordinator message)"]
+  enforcement: {type: runbook, crop_fixture: "sheet_draft17.png shows only caption, kg labels, 귀/어깨, legend, brand, 1 s credit", note: "RUNBOOK F11 owner round; defect id on-screen-jargon-and-duplicate-text (layout.tags false; qualifiers live in the narration wording)"}
+- id: on-screen-disclaimer-tag
+  description: The split-screen comparison carried the banned 비교 그림 disclaimer tag.
+  sources: ["anat_neck_v3/SOL_BRIEF_TAG.md (CEO ruling)"]
+  enforcement: {type: gate, check: caption_truth, fixture: on-screen-disclaimer-tag}
+- id: narration-misheard
+  description: The narration is not intelligible to a listener (whisper transcript differs from the script).
+  sources: ["owner feedback (coordinator message)"]
+  enforcement: {type: gate, check: narration_wer, fixture: narration-garbled, note: "narration_gate.py: local whisper transcript vs script, character error rate <= 8 %"}
+- id: narration-out-of-sync-or-wrong-pace
+  description: Narration starts late, runs past its beat or leaves the 6.2-6.6 syll/s pace (owner rule).
+  sources: ["owner feedback (coordinator message)", "memory pace-faster"]
+  enforcement: {type: gate, check: narration_sync, fixture: narration-out-of-sync, note: "each line starts within 0.6 s of its caption change, ends inside the beat, 5.6-7.2 syll/s; pauses inside a line <= 0.2 s (narration_gate.py)"}
+
+# ---- owner feedback on draft17 (second message)
+- id: human-figure-reads-as-human
+  description: The severe forward-head figure does not read as a person (ghost body at low opacity, torso blob, no arms or hips in silhouette).
+  sources: ["owner feedback on draft17 (coordinator message)"]
+  enforcement: {type: gate, check: human_reads_as_human, fixture: human-figure-reads-as-human, note: "gates/human_gate.py measures the MPFB person at f872-f968 + f1040: projected silhouette >= 50 % of the band height, head top above the shoulder dot, skull not below the shoulder line, ear 12-15 cm in front of the shoulder (owner instruction 기괴한 자세), gap <= 3 cm after the straightening. ENFORCED (owner round 3; rigged MPFB human + Mixamo mocap retarget)"}
+- id: establishing-shot-at-least-1-5-s
+  description: The opening full-body person dissolves within 0.3 s, before the viewer reads it as a person.
+  sources: ["owner feedback on draft17 (coordinator message)"]
+  enforcement: {type: gate, check: establishing_person, fixture: establishing-shot-at-least-1-5-s, note: "scene_dump HumanFade >= 0.6 for >= 60 consecutive frames from f0 (owner round 5: 2 s; opening beat = 60 frames + 24-frame dissolve); opening_event is redefined on the person: silhouette bbox >= 30 % of the band at f12 and the silhouette changed >= 1.5 % by f12 (slump started). ENFORCED (owner round 3)"}
+# ---- owner round 6 (20:0x KST)
+- id: model-estimate-chip-or-kg-on-screen
+  description: No on-screen model-estimate chip and no on-screen kg numbers (no load labels or arrows); the narration keeps the qualifier so a muted viewer is not told the loads are measured.
+  sources: ["owner instruction via coordinator: 컴퓨터 모델추정 이거빼 (remove the chip); CEO condition: muted, the kg values must not read as measured -> variant B, kg numbers off-screen"]
+  enforcement: {type: gate, check: no_kg_on_screen, fixture: model-estimate-chip-or-kg-on-screen, note: "episode labels: none of kind load, none with text matching N kg or 컴퓨터 모델 (episode_variantB.json)"}
+- id: skull-through-skin
+  description: Cervical anatomy protrudes under the chin in the opaque opening, and skull parts show at the opaque dissolve boundary.
+  sources: ["anat_neck/review/fable_review14.md P0-1", "anat_neck_v3/SOL_BRIEF_OWNER2.md (v3c f0-f60)"]
+  enforcement: {type: gate, check: opening_bone_leak, fixture: opening-bone-leak-v3c, note: "Compare the decoded face and neck region in every opaque final frame against the person-only render."}
+- id: cord-rod-below-last-vertebra
+  description: A long white rod (the spinal cord) sticks out below the last vertebra and runs off to the lower left in the muscle beat and the payoff transition (review 14 P0-2, again at 27.7 s of draft23).
+  sources: ["anat_neck/review/fable_review14.md P0-2", "coordinator frame check of draft23, 27.7 s"]
+  enforcement: {type: gate, check: cord_clipped, fixture: cord-rod-below-last-vertebra, note: "gates/human_gate.py: the SpinalCord material carries the height fade (SeparateXYZ node) that hides it below T1"}
+- id: lexicon-target-not-heard-in-final-mix
+  description: A lexicon word (씨짜, 하중, 눌린, 신경 쪽으로) is spoken in a way the recogniser does not hear in the FINAL MIX (the per-line wav alone looked fine; 씨짜 was heard as 신자 / 시자 in the final of 2026-11-22). Whisper disagreeing is a signal for a human listen, not a verdict.
+  sources: ["owner directive: C자 must be heard as 씨짜", "CEO guidance 2026-11-22: flag, do not loop re-synthesis"]
+  enforcement: {type: runbook, crop_fixture: "narration_gate.py <ep> <final.mp4> -> final_mix.listen_flags lists every lexicon target (episode.json lexicon_heard) not heard in its line at Whisper temperature 0 or 0.4; fixture: gates/draft/final transcripts of 2026-11-22 (line 0 heard as 휜 신자예요, line 2 as 시자가)", note: "RUNBOOK F11 final-mix listen flags; defect id lexicon-target-not-heard-in-final-mix. Flags go to a HUMAN LISTEN (listen_ssijja_AB.m4a style A/B clip), they never fail the gate."}

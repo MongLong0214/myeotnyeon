@@ -1,0 +1,2 @@
+# Body Inside asset library
+VERSION 1

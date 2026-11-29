@@ -1,1 +1,0 @@
-anat_kit/gates/fixtures/**/*.png filter=lfs diff=lfs merge=lfs -text

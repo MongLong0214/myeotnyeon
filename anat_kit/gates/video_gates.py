@@ -3,6 +3,7 @@ Checks: fps/duplicate-frame cadence, frozen stretches >= 0.5 s, single highlight
 hook readability at 0.5 s, text boxes inside Shorts safe area,
 flash frames (per-frame luma delta > 3x the local median on ALL band frames: a single-frame check missed f135/138/149 strobes)."""
 from noise_metric import frame_metrics
+from visual_regressions import opening_bone_leak, split_label_layout
 import sys, json, subprocess, re, glob, os
 import numpy as np
 from PIL import Image
@@ -60,7 +61,8 @@ R['safe_area'] = {'violations': bad, 'ok': not bad}
 allf = sorted(glob.glob(os.path.join(fdir, '*.png')))
 prev = None; dl = []
 for f in allf:
-    g = np.asarray(Image.open(f).convert('L').resize((270, 200))).astype(float)
+    _im = Image.open(f).convert('RGBA'); _bg = Image.new('RGBA', _im.size, (20, 20, 20, 255)); _bg.alpha_composite(_im)   # composite: straight-alpha RGB of faint layers is not what the viewer sees
+    g = np.asarray(_bg.convert('L').resize((270, 200))).astype(float)
     if prev is not None: dl.append(float(np.abs(g - prev).mean()))
     prev = g
 spikes = []
@@ -98,6 +100,37 @@ for c in layout.get('black_checks', []):
     a_ = np.asarray(im.crop((int(r_[0] * w_), int(r_[1] * h_), int(r_[2] * w_), int(r_[3] * h_)))).astype(float)
     blk = ((a_[..., :3].max(-1) < 14) | (a_[..., 3] < 20)).mean(); bk.append({'frame': c['frame'], 'black_frac': round(float(blk), 4), 'max': c['max_frac'], 'ok': blk <= c['max_frac']})
 R['black'] = {'checks': bk, 'ok': all(x['ok'] for x in bk)}
+# 11 attribution credit: any asset whose licence requires attribution (CC BY*) => episode.json "credits" present AND the final frame's credit band OCRs
+# (tesseract, English tokens only: the Korean part has no OCR model here). layout: {"assets_manifest": "assets.json", "episode_json": "episode.json"}
+if layout.get('assets_manifest'):
+    man = json.load(open(layout['assets_manifest'])); epj = json.load(open(layout['episode_json'])); need = [a['name'] for a in man if re.search(r'CC[ -]BY', a.get('licence', ''))]
+    cr = epj.get('credits'); toks = epj.get('credits', {}).get('ocr_tokens', ['BodyParts3D']); found = []; ok = True
+    if need:
+        ok = bool(cr)
+        if not cr:   # owner: no in-video credit; the attribution block must be in description.txt
+            import importlib.util as _iu; _sp = _iu.spec_from_file_location('description_gate', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'description_gate.py')); _m = _iu.module_from_spec(_sp); _sp.loader.exec_module(_m)
+            ok, _dr = _m.check_description(os.path.join(os.path.dirname(os.path.abspath(layout['episode_json'])), 'description.txt')); found = ['description.txt'] if ok else _dr.get('missing', [])
+        if cr:
+            import tempfile; tmp = tempfile.mkdtemp(); fr = os.path.join(tmp, 'last.png')
+            dur = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', mp4], capture_output=True, text=True).stdout)
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(dur - 0.15), '-i', mp4, '-frames:v', '1', fr])
+            im = Image.open(fr).convert('L').crop((0, 1425, 1080, 1500)); im = im.resize((im.width * 2, im.height * 2)); im.save(os.path.join(tmp, 'c.png'))
+            txt = subprocess.run(['tesseract', os.path.join(tmp, 'c.png'), '-', '--psm', '6'], capture_output=True, text=True).stdout
+            found = [t for t in toks if t.lower() in txt.lower()]; ok = len(found) >= 1
+    R['credits'] = {'attribution_assets': need, 'credit_declared': bool(cr), 'ocr_tokens_found': found, 'ok': ok}
+if layout.get('opening_bone_leak') and '--draft' not in sys.argv:
+    R['opening_bone_leak'] = opening_bone_leak(mp4, layout['opening_bone_leak'])
+if layout.get('episode_json'):
+    with open(layout['episode_json']) as episode_file:
+        episode = json.load(episode_file)
+    split = {label['id']: label for label in episode.get('labels', []) if 'split_half' in label}
+    if split:
+        boxes_path = os.path.join(os.path.dirname(sys.argv[3]), 'split_label_boxes.json')
+        boxes = {}
+        if os.path.exists(boxes_path):
+            with open(boxes_path) as boxes_file:
+                boxes = json.load(boxes_file)
+        R['split_label_layout'] = split_label_layout(split, boxes, episode['layout']['band_h'])
 for v in R.values():
     if isinstance(v, dict): v['ok'] = bool(v['ok'])
 R['noise']['blocking'] = '--draft' not in sys.argv

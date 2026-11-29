@@ -1,0 +1,32 @@
+{
+ "stabilityai/stable-diffusion-xl-base-1.0": {
+  "licence": "openrail++",
+  "sha": "462165984030d82259a11f4367a4eed129e94a7b",
+  "gated": false
+ },
+ "madebyollin/sdxl-vae-fp16-fix": {
+  "licence": "mit",
+  "sha": "207b116dae70ace3637169f1ddd2434b91b3a8cd",
+  "gated": false
+ },
+ "diffusers/controlnet-depth-sdxl-1.0-small": {
+  "licence": "openrail++",
+  "sha": "daf3835d036574dff7c158882e8e77b75b024ee5",
+  "gated": false
+ },
+ "diffusers/controlnet-canny-sdxl-1.0-small": {
+  "licence": "openrail++",
+  "sha": "edd85f64c5f87dfb6d73762949d9daca16389518",
+  "gated": false
+ },
+ "depth-anything/Depth-Anything-V2-Small-hf": {
+  "licence": "apache-2.0",
+  "sha": "5426e4f0f36572d16453bbda7a8389317b1bef99",
+  "gated": false
+ },
+ "facebook/dinov2-small": {
+  "licence": "apache-2.0",
+  "sha": "ed25f3a31f01632728cabb09d1542f84ab7b0056",
+  "gated": false
+ }
+}

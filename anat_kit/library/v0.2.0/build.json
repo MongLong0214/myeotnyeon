@@ -1,0 +1,98 @@
+{
+ "scalpel_15": {
+  "objects": [
+   "Scalpel No. 15 on No. 3 handle"
+  ],
+  "vertices": 10498,
+  "size_mm": [
+   9.6,
+   2.5,
+   139.0
+  ]
+ },
+ "tissue_forceps_adson": {
+  "objects": [
+   "Adson tissue forceps near leaf",
+   "Adson tissue forceps far leaf"
+  ],
+  "vertices": 15826,
+  "size_mm": [
+   9.0,
+   11.88,
+   120.0
+  ]
+ },
+ "elevator_straight": {
+  "objects": [
+   "Straight dental elevator"
+  ],
+  "vertices": 5306,
+  "size_mm": [
+   14.0,
+   14.0,
+   150.0
+  ]
+ },
+ "extraction_forceps_150": {
+  "objects": [
+   "Extraction forceps labial arm",
+   "Extraction forceps palatal arm"
+  ],
+  "vertices": 27937,
+  "size_mm": [
+   14.475,
+   30.5,
+   170.0
+  ]
+ },
+ "handpiece_highspeed": {
+  "objects": [
+   "High-speed handpiece with FG bur"
+  ],
+  "vertices": 28025,
+  "size_mm": [
+   14.56,
+   111.608,
+   45.36
+  ]
+ },
+ "needle_holder_crile_wood": {
+  "objects": [
+   "Needle holder near half",
+   "Needle holder far half"
+  ],
+  "vertices": 9114,
+  "size_mm": [
+   68.646,
+   5.0,
+   150.0
+  ]
+ },
+ "tooth_g30": {
+  "objects": [
+   "G30 enamel",
+   "G30 dentin",
+   "G30 pulp"
+  ],
+  "vertices": 57998,
+  "size_mm": [
+   6.207,
+   6.584,
+   21.0
+  ]
+ },
+ "_blend_sha256": "9444116fae3978721e0914a7c3f53020d56de3c3777bcff0327fa02cc9229c11",
+ "_version": "0.2.0",
+ "_diffusion_mm": {
+  "gingiva": [
+   3.253,
+   1.64,
+   1.128
+  ],
+  "dentin": [
+   19.642,
+   15.837,
+   8.969
+  ]
+ }
+}

@@ -1,0 +1,3 @@
+Wrote the [Body Inside public assets survey](/Users/isaac/projects/verdict-kr/work/anat_kit/research/public_assets_survey.md). It covers 65 entries across all six categories, with licence quotes, source links, credit wording, commercial-use verdicts, and Blender format and quality notes.
+
+The survey verifies public-domain NIH heart and skull meshes and CC BY downloads for plaque, fractures, dental anatomy, and stents. Unresolved rights are marked **UNVERIFIED**. Blender quality estimates are based on source descriptions and file metadata.
