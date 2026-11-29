@@ -2102,7 +2102,9 @@
     "draws": "",
     "topic": "임플란트"
    },
-   "acquired": "2026-11-29"
+   "acquired": "2026-11-29",
+   "superseded_by": "mouth_molar_row",
+   "use": "cross-section inserts only: a scene of the mouth is the set mouth_molar_row (coordinator, 29 Nov 2026)"
   },
   "bronchoscope": {
    "kind": "instrument",
@@ -2439,7 +2441,7 @@
     "edge_pixels": 0,
     "contrast": 17.24
    },
-   "status": "smoke",
+   "status": "unverified",
    "need": {
     "kind": "subject",
     "name": "anorectal_junction",
@@ -2452,7 +2454,8 @@
     "draws": "",
     "topic": "치질"
    },
-   "acquired": "2026-11-29"
+   "acquired": "2026-11-29",
+   "defect": "registered on 29 Nov 2026 as the sectioned lower first molar of the cavity film although the need was anal canal: the word \"canal\" (or a tooth word) sent it to the tooth wrapper. It is not that anatomy and is not offered."
   },
   "prosthetic_valve": {
    "kind": "instrument",
@@ -3062,7 +3065,9 @@
     "draws": "",
     "topic": "충치"
    },
-   "acquired": "2026-11-29"
+   "acquired": "2026-11-29",
+   "superseded_by": "mouth_molar_row",
+   "use": "cross-section inserts only: a scene of the mouth is the set mouth_molar_row (coordinator, 29 Nov 2026)"
   },
   "dental_scaler": {
    "kind": "instrument",
@@ -3332,7 +3337,7 @@
     "edge_pixels": 0,
     "contrast": 17.24
    },
-   "status": "smoke",
+   "status": "unverified",
    "need": {
     "kind": "subject",
     "name": "incisor_tooth_site",
@@ -3345,7 +3350,8 @@
     "draws": "",
     "topic": "라미네이트"
    },
-   "acquired": "2026-11-29"
+   "acquired": "2026-11-29",
+   "defect": "registered on 29 Nov 2026 as the sectioned lower first molar of the cavity film although the need was an incisor: the word \"canal\" (or a tooth word) sent it to the tooth wrapper. It is not that anatomy and is not offered."
   },
   "joint_prosthesis": {
    "kind": "instrument",
@@ -3609,7 +3615,7 @@
     "edge_pixels": 0,
     "contrast": 17.24
    },
-   "status": "smoke",
+   "status": "unverified",
    "need": {
     "kind": "subject",
     "name": "ear_canal_site",
@@ -3622,7 +3628,8 @@
     "draws": "",
     "topic": "귀지 제거"
    },
-   "acquired": "2026-11-29"
+   "acquired": "2026-11-29",
+   "defect": "registered on 29 Nov 2026 as the sectioned lower first molar of the cavity film although the need was ear canal: the word \"canal\" (or a tooth word) sent it to the tooth wrapper. It is not that anatomy and is not offered."
   },
   "ear_curette": {
    "kind": "instrument",

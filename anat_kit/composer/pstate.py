@@ -102,6 +102,7 @@ def problems(plan):
     out = []; steps = plan.get('steps') or []; sub = plan.get('subject') or {}
     sets, primitives, families = shelf(); tools = instruments()
     if sub.get('set') not in sets: return [f"subject.set {sub.get('set')!r} is not a mesh set on the shelf: {sorted(sets)}"]
+    if sets[sub['set']].get('superseded_by'): return [f"subject.set {sub['set']!r} is kept for cross-section inserts only; a scene uses {sets[sub['set']]['superseded_by']!r}"]
     names = [(p['part'], p['file']) for p in sets[sub['set']]['source']['parts']]
     if sum(s.get('frames', 0) for s in steps) != N: out.append(f"steps sum to {sum(s.get('frames', 0) for s in steps)} frames, the film is {N}")
     if sum(bool(s.get('new_view')) for s in steps[1:]) > 4: out.append('more than 4 new_view dissolves')

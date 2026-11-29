@@ -185,7 +185,7 @@ def nearest_gaps(clouds):
     return [min(float(trees[j].query(c[:: max(1, len(c) // 4000)])[0].min()) for j in range(len(clouds)) if j != i) for i, c in enumerate(clouds)]
 
 
-TOOTH_WORDS = {'tooth', 'teeth', 'enamel', 'dentin', 'dentine', 'pulp', 'molar', 'crown', 'canal', 'cementum'}
+TOOTH_WORDS = {'tooth', 'teeth', 'enamel', 'dentin', 'dentine', 'pulp', 'molar', 'cementum'}      # not 'canal' or 'crown': 'anal canal' and 'ear canal' were registered as a molar (29 Nov)
 TOOTH_CACHE = Path(os.environ.get('ANAT_TOOTH_CACHE', REPO.parent / 'anat-kit-pipeline/.astra-work/restorative/cache'))
 TOOTH_PARTS = (('m1', 'dentin of lower first molar, cut lengthwise', 'tooth'), ('enamel', 'enamel', 'tooth'), ('pulp', 'pulp chamber and root canals', 'nerve'),
                ('ligament', 'periodontal ligament', 'cartilage'), ('gingiva', 'gingiva', 'organ'), ('jaw', 'mandible around the socket', 'bone'))
@@ -534,7 +534,7 @@ def offer(vocabulary, record=None):
     record = record or manifest()
     merged = json.loads(json.dumps(vocabulary))
     merged['_about'] += ' Plus the parts warehouse (anat_kit/warehouse/manifest.json): licensed mesh sets, instruments and action primitives that exist on disk.'
-    sets = [(i, a) for i, a in record['assets'].items() if a['kind'] == 'subject']
+    sets = [(i, a) for i, a in record['assets'].items() if a['kind'] == 'subject' and a.get('status') != 'unverified' and not a.get('superseded_by')]     # a superseded set is not offered for scenes
     if sets:
         entry = merged['subjects'].setdefault('part_set', {
             'needs': {'set': 'one registered set of adjoining meshes, shown whole or cut lengthwise'},

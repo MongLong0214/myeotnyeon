@@ -18,7 +18,7 @@ class Gate(unittest.TestCase):
 
     def test_a_plan_whose_tooled_action_names_no_shelf_instrument_is_refused_before_anything_is_built(self):
         sets, primitives, _ = pstate.shelf()
-        name, held = next((k, v) for k, v in sets.items() if len(v['source']['parts']) >= 1)
+        name, held = next((k, v) for k, v in sets.items() if len(v['source']['parts']) >= 1 and not v.get('superseded_by'))
         tooled = next(k for k, v in primitives.items() if v['family'] in pstate.TOOLED)
         part = held['source']['parts'][0]['part']
         step = dict(id='a', frames=900, caption=['가', '나'], keyword='가', view=f'macro:part:{part}', pmid='12345678', actions=[dict(do=tooled, at=f'part:{part}')])
@@ -38,6 +38,17 @@ class Pose(unittest.TestCase):
         self.assertLess(abs(mid[0] - 10.2), 1.5); self.assertLess(np.linalg.norm(mid - [mid[0], 0, 0]), 1.5)   # half-way along the track, on the surface
         self.assertGreater(late[0], mid[0])
         self.assertAlmostEqual(float(np.linalg.norm(st.tool_pose(a, 150)[1])), 1.)
+
+
+class Shelf(unittest.TestCase):
+    def test_an_oral_scene_is_the_approved_mouth_and_the_single_tooth_is_refused(self):
+        sets, _, _ = pstate.shelf()
+        self.assertEqual(sets['molar_tooth_site']['superseded_by'], 'mouth_molar_row')
+        self.assertIn('mouth_molar_row', pstate.problems(dict(subject=dict(kind='part_set', set='molar_tooth_site'), steps=[dict(id='a')]))[0])
+        import warehouse as W
+        offered = {s['set'] for s in W.offer(W.composer_vocabulary())['subjects']['part_set']['supported']}
+        self.assertIn('mouth_molar_row', offered)
+        self.assertFalse(offered & {'molar_tooth_site', 'tooth_crown_site', 'anorectal_junction', 'ear_canal_site', 'incisor_tooth_site'})
 
 
 class RealMeshes(unittest.TestCase):
