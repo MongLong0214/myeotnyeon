@@ -1,0 +1,10 @@
+{
+ "_about": "Topic keywords each template can make. anat_kit/topics.py refuses anything else before a model is called. Add a row when a template is certified, not before.",
+ "templates": {
+  "neck_v3": {"topics": ["거북목", "일자목", "목뼈", "경추", "목 디스크", "문자 입력"], "run": "python anat_kit/solo.py neck_v3 FOLDER 'TOPIC'"},
+  "wisdom": {"topics": ["사랑니 위치", "사랑니는 어디", "매복 사랑니 위치"], "run": "python anat_kit/solo.py wisdom FOLDER 'TOPIC'"},
+  "operative": {"topics": ["사랑니 수술", "사랑니 발치", "매복 사랑니 수술", "치관 연장", "단순 발치"], "run": "python anat_kit/templates/operative/surgery_trial.py --work WORK --edition NAME"},
+  "restorative": {"topics": ["충치", "레진 충전", "때우"], "run": "python anat_kit/templates/restorative/trial.py --work WORK --edition NAME"},
+  "body": {"topics": ["피부 절개"], "run": "python anat_kit/templates/body/trial.py skin_incision --work WORK --measure"}
+ }
+}
