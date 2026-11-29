@@ -47,8 +47,10 @@ def flow(a, b):
         S.save('contents%04d' % f, np.minimum(contents, surface - z), body, .7)
         r_in = 2.35 * o + (2.9 - 2.35 * o) * np.clip(np.abs((cz - J[2]) / up) / 9., 0, 1) ** 2      # closed in the middle, flaring into the channel wall
         if o > .02:          # the column starts inside the body's contents and comes up as the sphincter gives way: appearing whole at the junction read as a one-frame change (f277)
-            front = J[2] + st.climb(t) - 14 * (1 - min(1., 3 * o)) + 1.6 * np.sin(.55 * cx + .45 * t) + 1.0 * np.sin(.8 * cy - .3 * t) - cz
-            column = np.minimum.reduce([tube, front, r_in - .15 - G['path'] + 50 * np.clip((np.abs(cz - J[2]) - 5) / 8, 0, 1)])
+            # The column grows out of the contents' surface as the sphincter gives way and sinks back into it as it closes: a column that
+            # arrives or leaves whole, even inside a dissolve, is a one-frame change (f277, f264, f890).
+            base = st.level(t) - 2.; front = base + (J[2] - base + st.climb(t)) * min(1., 1.25 * o) + 1.6 * np.sin(.55 * cx + .45 * t) + 1.0 * np.sin(.8 * cy - .3 * t) - cz
+            column = np.minimum(cz - base, np.minimum.reduce([tube, front, r_in - .15 - G['path'] + 50 * np.clip((np.abs(cz - J[2]) - 5) / 8, 0, 1)]))
             if (column > 0).any(): S.save('surge%04d' % f, column, col, .6)
         S.save('sphincter%04d' % f, np.minimum.reduce([G['face'] + .12, 3.0 - G['path'], G['path'] - r_in, 9.5 - np.abs(cz - J[2]) / up + 0 * G['path']]), col, .6)
     print('flow', a, b, flush=True)

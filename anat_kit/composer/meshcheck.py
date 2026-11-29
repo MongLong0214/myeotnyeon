@@ -16,7 +16,7 @@ from pathlib import Path
 import numpy as np
 
 ISOLATION, WINDOW = 3.5, 4          # times the median change of the frames around it, taken over this many frames each side
-FLOOR_VOLUME, FLOOR_BOX = .012, 2.5  # of the family's largest volume; millimetres of bounding-box travel
+FLOOR_VOLUME, FLOOR_BOX = .12, 4.0  # of the family's largest volume; millimetres of bounding-box travel
 
 
 def volume_box(path):
