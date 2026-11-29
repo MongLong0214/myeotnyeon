@@ -195,7 +195,7 @@ for a in ST.actions:
     if not name or name not in tools: continue
     d = np.load(_W.STORE / tools[name]['files'][0]['path']); v = d['v'].astype(float); z = v[:, 2]
     ends = [v[z < z.min() + .06 * np.ptp(z)], v[z > z.max() - .06 * np.ptp(z)]]
-    width = [float(np.sort(np.ptp(e, axis=0))[0]) for e in ends]     # thinnest way across each end: a curved scaler tip spreads sideways but stays thin (its spread read as wider than the handle, and the handle was put on the tooth: 29 Nov)
+    width = [float(np.sort(np.ptp(e[:, :2], axis=0))[0]) for e in ends]     # thinnest way across each end, sideways (measured: scaler 9.5 handle against 2.13 tip): a curved scaler tip spreads sideways but stays thin (its spread read as wider than the handle, and the handle was put on the tooth: 29 Nov)
     if width[1] < width[0]: v = v * [1, -1, -1]                       # the working end is the thinner one: put it at the low end
     tip = v[v[:, 2] < v[:, 2].min() + .01 * np.ptp(v[:, 2]) + 1e-6].mean(0); v = v - tip
     o = mesh(f"Instrument: {name} for {a['name']}", v, d['f'], steel); o.rotation_mode = 'QUATERNION'
