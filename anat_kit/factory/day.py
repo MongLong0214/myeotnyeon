@@ -164,7 +164,7 @@ def description(plan, work):
     return '\n'.join(lines)
 
 
-def run(day, topic=None, tries=3, log=print):
+def run(day, topic=None, tries=3, log=print, force=False):
     import make
     import plan
     ledger = rows(); now = capability()
@@ -184,7 +184,7 @@ def run(day, topic=None, tries=3, log=print):
             record(status='refused', stage='plan', reasons=[str(refusal)[:600]], seconds=round(time.time() - started), **base); log(f'{topic}: plan refused: {str(refusal)[:200]}'); continue
         base['shows'] = shows(plan_path)
         try:
-            result = make.make(plan_path, work, draft=True)
+            result = make.make(plan_path, work, draft=True, force=force)      # force: render although the probe predicts a miss; the bar still judges the film
         except Exception as crash:                      # a crash is a result too: it is written down, and the next topic is tried
             record(status='missed', stage='crash', reasons=[f'{type(crash).__name__}: {str(crash)[:400]}'], seconds=round(time.time() - started), **base); log(f'{topic}: crash: {crash}'); continue
         if not result['pass']:
@@ -256,13 +256,13 @@ def status():
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0]); sub = parser.add_subparsers(dest='cmd', required=True)
-    p = sub.add_parser('run'); p.add_argument('--date', default=str(date.today() + timedelta(days=2))); p.add_argument('--topic'); p.add_argument('--tries', type=int, default=3)
+    p = sub.add_parser('run'); p.add_argument('--date', default=str(date.today() + timedelta(days=2))); p.add_argument('--topic'); p.add_argument('--tries', type=int, default=3); p.add_argument('--force', action='store_true', help='render even when the probe predicts a bar miss (the probe reads within about a quarter of the film); the bar still decides')
     p = sub.add_parser('verdict'); p.add_argument('date'); p.add_argument('word', choices=['approved', 'rejected']); p.add_argument('said', nargs='?', default='')
     sub.add_parser('master').add_argument('date'); sub.add_parser('status'); sub.add_parser('wait').add_argument('date')
     args = parser.parse_args()
     os.environ['PATH'] += os.pathsep + str(Path.home() / '.local/bin')       # launchd's PATH lacks the claude CLI the planner calls
     if args.cmd == 'run':
-        sys.exit(0 if run(args.date, args.topic, args.tries) else 2)
+        sys.exit(0 if run(args.date, args.topic, args.tries, force=args.force) else 2)
     if args.cmd == 'wait':
         outcome = wait(args.date); print(json.dumps(outcome, ensure_ascii=False, indent=1)); sys.exit(0 if outcome['state'] == 'draft ready' else 3)
     if args.cmd == 'verdict': print(json.dumps(verdict(args.date, args.word, args.said), ensure_ascii=False))
