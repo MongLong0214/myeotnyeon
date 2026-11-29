@@ -65,6 +65,10 @@ class Removal(unittest.TestCase):
         self.assertEqual(st.shown(crust, 50), 'final')                         # whole before the scaler arrives
         self.assertEqual(st.shown(crust, 150), 'frame'); self.assertAlmostEqual(st.progress(crust, 150), 1 - st.progress(scaler, 150))
         self.assertIsNone(st.shown(crust, 250))                                # gone after
+        (thrown,) = st.shards()                                                # and what it breaks into flies from the scaler's tip
+        self.assertEqual((thrown['kind'], thrown['tool'], thrown['deposit']), ('shard', 0, 1))
+        self.assertTrue(2 * crust['params']['count'] <= thrown['count'] <= 5 * crust['params']['count'])     # two to five shards a piece
+        self.assertEqual((thrown['start'], thrown['end']), (100, 200))
 
 
 class Shelf(unittest.TestCase):

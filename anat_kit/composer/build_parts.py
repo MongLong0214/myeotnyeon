@@ -207,19 +207,23 @@ for a in ST.actions:
 water = fluids.body(shade('Water spray', [(.70, .80, .86), (.84, .91, .95), (.96, .98, 1.)], .03, .3, .03, coat=1., warm=False, glass=.9), GRAIN)
 blood = fluids.body(shade('Blood', **ADDED[4][1]), GRAIN, blood=True); chip = shade('Chip', **dict(TISSUE['organ'], warm=False)); grain = shade('Grain', **ADDED[0][1])
 scene_of = lambda t: int(t) + 930 if t < 0 else int(t)
-for spec in ST.debris():
-    mat = dict(blood=blood, chip=chip, grain=grain, water=water).get(spec['kind']) or added(next(a for a in ST.actions if a['family'] == 'flow' and a['path'][0] == spec['at']))
+for spec in ST.debris() + ST.shards():
+    mat = added(ST.actions[spec['deposit']]) if spec['kind'] == 'shard' else dict(blood=blood, chip=chip, grain=grain, water=water).get(spec['kind']) or added(next(a for a in ST.actions if a['family'] == 'flow' and a['path'][0] == spec['at']))
     at, way = Vector(spec['at']), Vector(spec['dir']).normalized()
     tool = next((a for a in ST.actions if a['index'] == spec.get('tool')), None)
     path = [Vector(p) for p in spec.get('path', [])]
     for i in range(spec['count']):
         f0 = rng.randint(spec['start'], max(spec['start'] + 1, spec['end'] - 10)); life = rng.randint(9, 20); r = spec['size'] * rng.uniform(.6, 1.5)
+        shard = spec['kind'] == 'shard'
+        if shard: f0 = rng.randint(spec['start'] + 14, max(spec['start'] + 15, spec['end'] - 13)); life = rng.randint(6, 12)      # while the tip is on the work
         side = (RIGHT * rng.uniform(-1, 1) + UP * rng.uniform(-.6, 1) + way * rng.uniform(.2, 1)).normalized()
         travel = spec['reach'] * rng.uniform(.3, 1.)
         if tool is not None and ST.tool_pose(tool, f0) is not None: at = Vector(ST.tool_pose(tool, f0)[0])
         if f0 < -30 or f0 + life > 899 or (ONLY and not any(f0 <= (g - 930 if g >= 900 else g) <= f0 + life for g in ONLY)): continue
         bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, location=at); o = bpy.context.object; o.name = 'Debris ' + spec['kind']; o.data.materials.append(mat)
-        for q in o.data.polygons: q.use_smooth = spec['kind'] != 'chip'
+        for q in o.data.polygons: q.use_smooth = spec['kind'] not in ('chip', 'shard')
+        squash = (1., rng.uniform(.45, .8), rng.uniform(.25, .5)) if shard else (1., 1., 1.)      # a flake, not a ball
+        spin = [rng.uniform(-9, 9) for _ in range(3)] if shard else None
         frames = [scene_of(f0 + round(life * u)) for u in (0., .5, 1.)]
         if frames != sorted(frames): bpy.data.objects.remove(o); continue            # a particle does not straddle the loop
         visible(o, range(frames[0], frames[-1] + 1))
@@ -229,7 +233,10 @@ for spec in ST.debris():
             if path: p = p0 + run * travel * u + side * spec['size'] * 2
             elif spec.get('inward'): p = at + side * travel * (1 - u) ** 1.5
             else: p = at + side * travel * (u - .3 * u * u) - UP * travel * .35 * u * u
-            key(o, 'location', frame, tuple(p)); key(o, 'scale', frame, (r * (1 - .45 * u),) * 3)
+            if shard:                                               # thrown from the tip, then falling: it leaves the picture or washes down, it does not blink out
+                p = at + side * travel * (u - .25 * u * u) - UP * travel * .9 * u * u
+                key(o, 'rotation_euler', frame, tuple(w * u for w in spin))
+            key(o, 'location', frame, tuple(p)); key(o, 'scale', frame, tuple(r * q * (1 - (.45 if not shard else .2) * u) for q in squash))
 # Drape behind, world and lights of the dental scenes, scaled to this subject and turned to this view.
 drape = shade('Backdrop', [(.02, .08, .11), (.06, .20, .25), (.14, .38, .44)], .55, .28, 3.5, coat=.15, warm=False, imagefile='leather_red_02_rough_1k.jpg')
 far = 1.6 * LM['extent'] + 60

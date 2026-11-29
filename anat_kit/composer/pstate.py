@@ -360,6 +360,18 @@ class PartState(TubeState):
                 out.append(dict(at=a['path'][0], path=a['path'], dir=self.d0.tolist(), start=start, end=N, count=90, reach=2.5 * r + 3, size=max(.25, r * .22), kind='drop'))
         return out
 
+    def shards(self):
+        """What flies when a removal breaks a deposit: [{deposit, tool, start, end, count, size, reach}]. Each piece of the crust cracks
+        into about three shards at the instrument's tip as it comes off; they are thrown away from the tip, tumble, and fall or wash away
+        over 6-12 frames (build_parts animates them). A crust that only vanished piece by piece is the static look the owner refused."""
+        out = []
+        for d in self.actions:
+            if d['family'] != 'deposit' or d.get('removed_by') is None: continue
+            r = self.actions[d['removed_by']]; size = float(d['params'].get('size_mm', 2))
+            out.append(dict(kind='shard', deposit=d['index'], tool=r['index'], at=r['at'], dir=(-np.array(r['into'])).tolist(), start=r['start'] - (PREROLL if r['step'] == 0 else 0), end=r['end'],
+                            count=int(min(240, 3 * int(d['params'].get('count', 40)))), size=max(.18, .55 * size), reach=7. * size + 5.))
+        return out
+
     def sound_cues(self):
         cues = []
         for a in self.actions:
