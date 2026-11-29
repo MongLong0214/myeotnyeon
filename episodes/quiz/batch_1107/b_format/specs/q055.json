@@ -1,0 +1,311 @@
+{
+ "qid": "q055",
+ "locale": "ko",
+ "variant": "B3",
+ "b3": true,
+ "look": "full2",
+ "grave": true,
+ "kind": "salt",
+ "number_label": "",
+ "stage": "salt",
+ "cover_text": "염전 업주가\n장애인 3명을 부렸다",
+ "defendant": "suit",
+ "choices": [
+  "징역 4년6개월"
+ ],
+ "correct": 0,
+ "answer": "징역 4년6개월",
+ "answer_label": "광주지법",
+ "opinion": "",
+ "format": "result_first",
+ "option_offsets": [
+  0.0,
+  0.33,
+  0.66
+ ],
+ "hook_text": [
+  "염전 업주, 장애인 3명 부려",
+  "징역 4년6개월"
+ ],
+ "sfx": [
+  [
+   "salt",
+   0,
+   "thud"
+  ],
+  [
+   "twist",
+   0,
+   "clank"
+  ]
+ ],
+ "pops": [],
+ "lines": [
+  {
+   "id": "L01",
+   "mode": "salt",
+   "tts": "염전 업주가, 장애인 세 명에게 하루 열일곱 시간 일을 시켰습니다.",
+   "shown": "염전 업주가, 장애인 3명에게 하루 17시간 일을 시켰습니다.",
+   "chunks": [
+    "염전 업주가,",
+    "장애인 3명에게",
+    "하루 17시간",
+    "일을 시켰습니다."
+   ],
+   "fact": "F1",
+   "actor": "suit",
+   "shots": [
+    {
+     "s": "act",
+     "kit": true,
+     "set": "saltfarm",
+     "action": "toil",
+     "cam": "wide",
+     "other": "suit",
+     "who": "hoodie"
+    },
+    {
+     "s": "act",
+     "kit": true,
+     "set": "saltfarm",
+     "action": "haul",
+     "cam": "wide",
+     "who": "hoodie"
+    },
+    {
+     "s": "act",
+     "kit": true,
+     "set": "saltfarm",
+     "action": "haul",
+     "cam": "close",
+     "who": "hoodie"
+    }
+   ]
+  },
+  {
+   "id": "L02",
+   "mode": "hook",
+   "tts": "조사 결과, 관계자들은 폭행했고,",
+   "shown": "조사 결과, 관계자들은 폭행했고,",
+   "chunks": [
+    "조사 결과,",
+    "관계자들은 폭행했고,"
+   ],
+   "fact": "F2",
+   "actor": "suit",
+   "shots": [
+    {
+     "s": "act",
+     "kit": true,
+     "set": "saltfarm",
+     "action": "beat",
+     "cam": "dutch",
+     "other": "hoodie",
+     "who": "attacker"
+    },
+    {
+     "s": "act",
+     "kit": true,
+     "set": "saltfarm",
+     "action": "flinch",
+     "cam": "close",
+     "night": true,
+     "who": "hoodie"
+    }
+   ]
+  },
+  {
+   "id": "L03",
+   "mode": "guess",
+   "tts": "손목을 빨랫줄로 묶어, 대들보에 매달았습니다.",
+   "shown": "손목을 빨랫줄로 묶어, 대들보에 매달았습니다.",
+   "chunks": [
+    "손목을 빨랫줄로 묶어,",
+    "대들보에 매달았습니다."
+   ],
+   "fact": "F2",
+   "actor": "suit",
+   "shots": [
+    {
+     "s": "act",
+     "kit": true,
+     "set": "saltfarm",
+     "action": "tie",
+     "cam": "push",
+     "other": "hoodie",
+     "who": "attacker"
+    },
+    {
+     "s": "act",
+     "kit": true,
+     "set": "storehouse",
+     "action": "hang",
+     "cam": "low",
+     "other": "hoodie",
+     "night": true,
+     "who": "attacker"
+    },
+    {
+     "s": "act",
+     "kit": true,
+     "set": "storehouse",
+     "action": "flinchl",
+     "cam": "wide",
+     "who": "hoodie"
+    }
+   ]
+  },
+  {
+   "id": "L04",
+   "mode": "twist",
+   "tts": "차량 트렁크에도, 가뒀습니다.",
+   "shown": "차량 트렁크에도, 가뒀습니다.",
+   "chunks": [
+    "차량 트렁크에도,",
+    "가뒀습니다."
+   ],
+   "fact": "F2",
+   "actor": "suit",
+   "shots": [
+    {
+     "s": "act",
+     "kit": true,
+     "set": "saltfarm",
+     "action": "trunk",
+     "cam": "wide",
+     "other": "hoodie",
+     "night": true,
+     "who": "attacker"
+    },
+    {
+     "s": "act",
+     "kit": true,
+     "set": "storehouse",
+     "action": "flinchr",
+     "cam": "dutch",
+     "who": "hoodie"
+    }
+   ]
+  },
+  {
+   "id": "L05",
+   "mode": "fact1",
+   "tts": "지난 오 월, 경찰에 신고가 접수됐습니다.",
+   "shown": "지난 5월, 경찰에 신고가 접수됐습니다.",
+   "chunks": [
+    "지난 5월,",
+    "경찰에 신고가",
+    "접수됐습니다."
+   ],
+   "fact": "F3",
+   "actor": "suit",
+   "shots": [
+    {
+     "s": "act",
+     "kit": true,
+     "set": "saltfarm",
+     "action": "call",
+     "cam": "dutch",
+     "other": "hoodie",
+     "who": "passenger"
+    },
+    {
+     "s": "act",
+     "kit": true,
+     "set": "saltfarm",
+     "action": "wander",
+     "cam": "close",
+     "night": true,
+     "who": "hoodie"
+    }
+   ]
+  },
+  {
+   "id": "L06",
+   "mode": "fact2",
+   "tts": "신고 내용은, 얼굴 부은 사람이 횡설수설하면서 다닌다는 것이었습니다.",
+   "shown": "신고 내용은, 얼굴 부은 사람이 횡설수설하면서 다닌다는 것이었습니다.",
+   "chunks": [
+    "신고 내용은,",
+    "얼굴 부은 사람이",
+    "횡설수설하면서",
+    "다닌다는 것이었습니다."
+   ],
+   "fact": "F3",
+   "actor": "suit",
+   "shots": [
+    {
+     "s": "act",
+     "kit": true,
+     "set": "saltfarm",
+     "action": "wanderl",
+     "cam": "wide",
+     "who": "hoodie"
+    },
+    {
+     "s": "act",
+     "kit": true,
+     "set": "storehouse",
+     "action": "wander",
+     "cam": "low",
+     "who": "hoodie"
+    },
+    {
+     "s": "act",
+     "kit": true,
+     "set": "saltfarm",
+     "action": "call",
+     "cam": "wide",
+     "other": "hoodie",
+     "night": true,
+     "who": "passenger"
+    }
+   ]
+  },
+  {
+   "id": "L12",
+   "mode": "answer2",
+   "tts": "징역 사 년여섯 개월이 선고됐습니다.",
+   "shown": "징역 4년6개월이 선고됐습니다.",
+   "chunks": [
+    "징역 4년6개월이",
+    "선고됐습니다."
+   ],
+   "fact": "F4",
+   "actor": "suit",
+   "shots": [
+    {
+     "s": "act",
+     "kit": true,
+     "set": "court",
+     "action": "sentence",
+     "cam": "push",
+     "who": "suit",
+     "text": "징역 4년6개월"
+    },
+    {
+     "s": "act",
+     "kit": true,
+     "set": "cell",
+     "action": "jailed",
+     "cam": "close",
+     "who": "suit"
+    }
+   ]
+  },
+  {
+   "id": "L14",
+   "mode": "loop",
+   "tts": "염전 업주가,",
+   "shown": "염전 업주가,",
+   "chunks": [
+    "염전 업주가,"
+   ],
+   "fact": "F1",
+   "shots": []
+  }
+ ],
+ "source_spec": "episodes/specs/q055.json",
+ "hook_first": true,
+ "hook_in_s": 0.8
+}

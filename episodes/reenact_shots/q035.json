@@ -1,0 +1,162 @@
+{
+ "L01": [
+  {
+   "scene": "act",
+   "set": "office",
+   "action": "grab",
+   "cam": "snap",
+   "who": "suit",
+   "item": "cash"
+  }
+ ],
+ "L02": [
+  {
+   "scene": "act",
+   "set": "street",
+   "action": "walk",
+   "cam": "push",
+   "who": "suit"
+  },
+  {
+   "scene": "act",
+   "set": "home",
+   "action": "walk",
+   "cam": "wide",
+   "who": "suit"
+  }
+ ],
+ "L03": [
+  {
+   "scene": "act",
+   "set": "office",
+   "action": "sneak",
+   "cam": "low",
+   "who": "suit"
+  },
+  {
+   "scene": "act",
+   "set": "court",
+   "action": "plead",
+   "cam": "close",
+   "who": "suit"
+  }
+ ],
+ "L04": [
+  {
+   "scene": "act",
+   "set": "home",
+   "action": "walk",
+   "cam": "wide",
+   "who": "suit"
+  },
+  {
+   "scene": "act",
+   "set": "court",
+   "action": "plead",
+   "cam": "close",
+   "who": "passenger"
+  }
+ ],
+ "L05": [
+  {
+   "scene": "act",
+   "set": "office",
+   "action": "grab",
+   "cam": "push",
+   "who": "suit",
+   "item": "document"
+  },
+  {
+   "scene": "act",
+   "set": "street",
+   "action": "walk",
+   "cam": "low",
+   "who": "suit"
+  }
+ ],
+ "L06": [
+  {
+   "scene": "act",
+   "set": "home",
+   "action": "grab",
+   "cam": "snap",
+   "who": "suit",
+   "item": "box",
+   "night": true
+  },
+  {
+   "scene": "act",
+   "set": "street",
+   "action": "walk",
+   "cam": "wide",
+   "who": "suit",
+   "night": true
+  }
+ ],
+ "L09": [
+  {
+   "scene": "act",
+   "set": "court",
+   "action": "plead",
+   "cam": "dutch",
+   "who": "suit"
+  }
+ ],
+ "L10": [
+  {
+   "scene": "act",
+   "set": "office",
+   "action": "walk",
+   "cam": "close",
+   "who": "suit"
+  },
+  {
+   "scene": "act",
+   "set": "street",
+   "action": "walk",
+   "cam": "wide",
+   "who": "passenger"
+  }
+ ],
+ "L11": [
+  {
+   "scene": "act",
+   "set": "court",
+   "action": "sentence",
+   "cam": "snap",
+   "who": "suit"
+  }
+ ],
+ "L12": [
+  {
+   "scene": "act",
+   "set": "gate",
+   "action": "walk",
+   "cam": "low",
+   "who": "passenger"
+  },
+  {
+   "scene": "act",
+   "set": "court",
+   "action": "plead",
+   "cam": "push",
+   "who": "woman"
+  },
+  {
+   "scene": "act",
+   "set": "home",
+   "action": "walk",
+   "cam": "wide",
+   "who": "suit"
+  }
+ ],
+ "L13": [
+  {
+   "scene": "act",
+   "set": "cell",
+   "action": "jailed",
+   "cam": "close",
+   "who": "suit"
+  }
+ ]
+}

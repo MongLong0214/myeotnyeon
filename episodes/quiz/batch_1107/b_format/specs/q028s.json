@@ -61,14 +61,15 @@
   {
    "id": "L01",
    "mode": "motel",
-   "tts": "모텔 투숙객을 살해한 남자가 말한 이유는, 숙박비 사만원, 시비였습니다.",
-   "shown": "모텔 투숙객을 살해한 남자가 말한 이유는, 숙박비 4만원 시비였습니다.",
+   "tts": "모텔 투숙객을 살해한 남자가 말한 이유는, 반말과 시비, 그리고 숙박비 사만원이었습니다.",
+   "shown": "모텔 투숙객을 살해한 남자가 말한 이유는, 반말과 시비, 그리고 숙박비 4만원이었습니다.",
    "chunks": [
     "모텔 투숙객을",
     "살해한 남자가",
     "말한 이유는,",
-    "숙박비 4만원",
-    "시비였습니다."
+    "반말과 시비,",
+    "그리고 숙박비",
+    "4만원이었습니다."
    ],
    "fact": "F1",
    "actor": "hoodie",
@@ -276,7 +277,13 @@
      "s": "story",
      "story": "q028s",
      "scene": "court",
-     "cut": "dock2"
+     "cut": "hands"
+    },
+    {
+     "s": "story",
+     "story": "q028s",
+     "scene": "court",
+     "cut": "gallery"
     }
    ]
   },
@@ -353,5 +360,6 @@
    "shots": []
   }
  ],
- "source_spec": "episodes/specs/q028s.json"
+ "source_spec": "episodes/specs/q028s.json",
+ "cue_floor": true
 }

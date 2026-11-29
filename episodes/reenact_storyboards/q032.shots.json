@@ -1,0 +1,178 @@
+{
+ "L01": [
+  {
+   "scene": "act",
+   "set": "street",
+   "action": "sneak",
+   "cam": "low",
+   "who": "hoodie"
+  },
+  {
+   "scene": "act",
+   "set": "street",
+   "action": "walk",
+   "cam": "wide",
+   "who": "passenger"
+  }
+ ],
+ "L02": [
+  {
+   "scene": "act",
+   "set": "street",
+   "action": "walk",
+   "cam": "whip",
+   "who": "driver",
+   "other": "passenger"
+  },
+  {
+   "scene": "act",
+   "set": "street",
+   "action": "sneak",
+   "cam": "snap",
+   "who": "hoodie"
+  }
+ ],
+ "L03": [
+  {
+   "scene": "act",
+   "set": "street",
+   "action": "give",
+   "cam": "push",
+   "who": "hoodie",
+   "other": "passenger",
+   "item": "cash"
+  },
+  {
+   "scene": "act",
+   "set": "street",
+   "action": "walk",
+   "cam": "wide",
+   "who": "driver"
+  }
+ ],
+ "L04": [
+  {
+   "scene": "act",
+   "set": "court",
+   "action": "plead",
+   "cam": "wide",
+   "who": "hoodie"
+  },
+  {
+   "scene": "act",
+   "set": "court",
+   "action": "plead",
+   "cam": "snap",
+   "who": "passenger"
+  }
+ ],
+ "L05": [
+  {
+   "scene": "act",
+   "set": "home",
+   "action": "walk",
+   "cam": "close",
+   "who": "passenger"
+  },
+  {
+   "scene": "act",
+   "set": "home",
+   "action": "sneak",
+   "cam": "wide",
+   "who": "driver"
+  }
+ ],
+ "L06": [
+  {
+   "scene": "act",
+   "set": "street",
+   "action": "walk",
+   "cam": "wide",
+   "who": "driver"
+  },
+  {
+   "scene": "act",
+   "set": "street",
+   "action": "walk",
+   "cam": "low",
+   "who": "passenger"
+  }
+ ],
+ "L07": [
+  {
+   "scene": "act",
+   "set": "court",
+   "action": "argue",
+   "cam": "low",
+   "who": "hoodie",
+   "other": "passenger"
+  },
+  {
+   "scene": "act",
+   "set": "court",
+   "action": "plead",
+   "cam": "close",
+   "who": "driver"
+  }
+ ],
+ "L09": [
+  {
+   "scene": "act",
+   "set": "court",
+   "action": "plead",
+   "cam": "dutch",
+   "who": "hoodie"
+  }
+ ],
+ "L10": [
+  {
+   "scene": "act",
+   "set": "court",
+   "action": "plead",
+   "cam": "pov",
+   "who": "passenger"
+  },
+  {
+   "scene": "act",
+   "set": "court",
+   "action": "argue",
+   "cam": "wide",
+   "who": "driver",
+   "other": "hoodie"
+  }
+ ],
+ "L11": [
+  {
+   "scene": "act",
+   "set": "court",
+   "action": "sentence",
+   "cam": "snap",
+   "who": "hoodie"
+  }
+ ],
+ "L12": [
+  {
+   "scene": "act",
+   "set": "court",
+   "action": "plead",
+   "cam": "push",
+   "who": "hoodie"
+  },
+  {
+   "scene": "act",
+   "set": "gate",
+   "action": "walk",
+   "cam": "wide",
+   "who": "passenger"
+  }
+ ],
+ "L13": [
+  {
+   "scene": "act",
+   "set": "gate",
+   "action": "walk",
+   "cam": "wide",
+   "who": "driver"
+  }
+ ]
+}

@@ -1,0 +1,220 @@
+{
+ "id": "bc006v4",
+ "voice": "af_bella",
+ "speed": 1.32,
+ "a": "elephant",
+ "b": "rhino",
+ "winner": "a",
+ "bg": "savanna",
+ "title": [
+  "ELEPHANT",
+  "WHITE RHINO"
+ ],
+ "tag": [
+  "24,000 LB",
+  "6,000 LB"
+ ],
+ "gap": 0.03,
+ "caps": "words",
+ "keep": [
+  "elephant",
+  "white rhino"
+ ],
+ "stats": [
+  {
+   "label": "WEIGHT",
+   "a": {
+    "big": "24,000 LB",
+    "small": "RECORD INDIVIDUAL · ≈11,000 kg",
+    "cond": "RECORD INDIVIDUAL",
+    "conv": "≈11,000 kg"
+   },
+   "b": {
+    "big": "6,000 LB",
+    "small": "HEAVIEST SPECIES · ≈2,700 kg",
+    "cond": "HEAVIEST SPECIES",
+    "conv": "≈2,700 kg"
+   },
+   "win": "a"
+  },
+  {
+   "label": "HEIGHT",
+   "a": {
+    "big": "13 FT",
+    "small": "RECORD SHOULDER HEIGHT · ≈4 m",
+    "cond": "RECORD SHOULDER HEIGHT",
+    "conv": "≈4 m"
+   },
+   "b": {
+    "big": "6 FT",
+    "small": "UP TO · ≈1.8 m",
+    "cond": "UP TO",
+    "conv": "≈1.8 m"
+   },
+   "win": "a"
+  },
+  {
+   "label": "LENGTH",
+   "b": {
+    "big": "13 FT",
+    "small": "UP TO · ≈4 m",
+    "cond": "UP TO",
+    "conv": "≈4 m"
+   },
+   "win": "b"
+  }
+ ],
+ "verdict": {
+  "note": "HYPOTHETICAL · RECORD BULL",
+  "note2": "BASED ON WEIGHT ONLY",
+  "pop1": "HEAVIER RECORD: ELEPHANT",
+  "pop2": "BASED ON WEIGHT ONLY",
+  "head": "HYPOTHETICAL WINNER",
+  "name": "ELEPHANT"
+ },
+ "lines": [
+  {
+   "id": "L01",
+   "mode": "face",
+   "tts": "Elephant versus rhino! A record elephant: twenty-four thousand pounds!",
+   "shown": "Elephant vs rhino! A record elephant: 24,000 pounds!",
+   "stat": 0,
+   "speed": 1.35
+  },
+  {
+   "id": "L02",
+   "mode": "clash",
+   "tts": "The rhino charges in, up to thirteen feet long!",
+   "shown": "The rhino charges in, up to 13 feet long!",
+   "stat": 2,
+   "comp": "chase",
+   "shots": [
+    {
+     "s": "charge",
+     "who": "b"
+    }
+   ],
+   "hold": 0.0,
+   "speed": 1.12
+  },
+  {
+   "id": "L03",
+   "mode": "clash",
+   "tts": "The elephant rears up, a record thirteen feet tall!",
+   "shown": "The elephant rears up, a record 13 feet tall!",
+   "stat": 1,
+   "comp": "low",
+   "shots": [
+    {
+     "s": "rear",
+     "who": "a"
+    },
+    {
+     "s": "strike",
+     "who": "a"
+    }
+   ],
+   "hold": 0.0,
+   "speed": 1.27
+  },
+  {
+   "id": "L04",
+   "mode": "clash",
+   "tts": "The rhino strikes first, but the elephant hits back hard!",
+   "shown": "The rhino strikes first, but the elephant hits back hard!",
+   "comp": "ecu",
+   "shots": [
+    {
+     "s": "impact",
+     "who": "b",
+     "tank": true
+    }
+   ],
+   "hold": 0.0,
+   "speed": 1.28
+  },
+  {
+   "id": "L05",
+   "mode": "clash",
+   "tts": "BAM! The elephant lands the big hit!",
+   "shown": "BAM! The elephant lands the big hit!",
+   "comp": "dive",
+   "shots": [
+    {
+     "s": "impact",
+     "who": "a"
+    }
+   ],
+   "hold": 0.0,
+   "speed": 1.14
+  },
+  {
+   "id": "L06",
+   "mode": "clash",
+   "tts": "The rhino backs off, and the elephant holds its ground!",
+   "shown": "The rhino backs off, and the elephant holds its ground!",
+   "comp": "diag",
+   "shots": [
+    {
+     "s": "retreat",
+     "who": "b"
+    }
+   ],
+   "hold": 0.12,
+   "speed": 1.23
+  },
+  {
+   "id": "L07",
+   "mode": "verdict",
+   "tts": "Heavier by far, the elephant wins.",
+   "shown": "Heavier by far, the elephant wins.",
+   "k": 0,
+   "comp": "ecu",
+   "speed": 1.12
+  },
+  {
+   "id": "L08",
+   "mode": "loop",
+   "tts": "Round two!",
+   "shown": "Round 2!"
+  }
+ ],
+ "long": [],
+ "format": "fight",
+ "engine": 4,
+ "sfx_palette": {
+  "hit": [
+   "kenney-impact-impact-punch-heavy-000",
+   "kenney-impact-impact-punch-heavy-002",
+   "kenney-impact-impact-punch-heavy-004"
+  ],
+  "slam": [
+   "kenney-impact-impact-soft-heavy-000",
+   "kenney-impact-impact-soft-heavy-002"
+  ],
+  "land": [
+   "kenney-impact-impact-soft-heavy-004"
+  ],
+  "step": [
+   "kenney-impact-footstep-grass-000",
+   "kenney-impact-footstep-grass-001",
+   "kenney-impact-footstep-grass-002",
+   "kenney-impact-footstep-grass-003"
+  ]
+ },
+ "keys": {
+  "a": [
+   "elephant",
+   "elephants"
+  ],
+  "b": [
+   "rhino",
+   "rhinos",
+   "white",
+   "white rhino",
+   "white rhinos",
+   "whites"
+  ]
+ },
+ "source_spec": "episodes/specs/bc006v4.json"
+}

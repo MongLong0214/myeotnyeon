@@ -1,0 +1,283 @@
+{
+ "spec_version": 1,
+ "locale": "en",
+ "variant": "BC",
+ "channel": "beastclash",
+ "format": "fight",
+ "id": "bc008",
+ "sources": [
+  {
+   "id": "S1",
+   "outlet": "NPS Yellowstone — Grizzly Bear Facts",
+   "url": "https://www.nps.gov/yell/learn/yellowstone-grizzly-bear-facts.htm"
+  },
+  {
+   "id": "S2",
+   "outlet": "US Fish & Wildlife — Grizzly Bear",
+   "url": "https://www.fws.gov/species/grizzly-bear-ursus-arctos-horribilis"
+  },
+  {
+   "id": "S3",
+   "outlet": "San Diego Zoo — Polar Bear",
+   "url": "https://animals.sandiegozoo.org/animals/polar-bear"
+  },
+  {
+   "id": "S4",
+   "outlet": "Polar Bears International — Facts",
+   "url": "https://polarbearsinternational.org/polar-bears/polar-bear-facts"
+  },
+  {
+   "id": "S5",
+   "outlet": "Polar Bears Intl — Adaptations",
+   "url": "https://polarbearsinternational.org/polar-bears/polar-bear-facts/adaptations-characteristics"
+  },
+  {
+   "id": "S6",
+   "outlet": "USFWS — Polar Bear Recovery Plan",
+   "url": "https://ecos.fws.gov/docs/recovery_plan/PBRT%20Recovery%20Plan%20Book.FINAL.signed.pdf"
+  }
+ ],
+ "facts": [
+  {
+   "id": "F1",
+   "claim": "The heaviest known adult male grizzly in the Greater Yellowstone Ecosystem weighed 715 lb.",
+   "quotes": [
+    {
+     "source": "S1",
+     "text": "Heaviest Known Weight in GYE: adult male = 715 lb (324 kg)"
+    }
+   ],
+   "values": {
+    "weight": {
+     "kind": "measure",
+     "text": "715 lb"
+    }
+   }
+  },
+  {
+   "id": "F2",
+   "claim": "Most male polar bears weigh 660 to 1,400 pounds.",
+   "quotes": [
+    {
+     "source": "S3",
+     "text": "males, most are 660 to 1,400 pounds (300 to 635 kilograms)"
+    }
+   ],
+   "values": {
+    "weight": {
+     "kind": "measure",
+     "text": "1,400 pounds"
+    }
+   }
+  },
+  {
+   "id": "F3",
+   "claim": "Yellowstone grizzly speed: 35-40 mph.",
+   "quotes": [
+    {
+     "source": "S1",
+     "text": "Speed: 35-40 mph"
+    }
+   ],
+   "values": {
+    "speed": {
+     "kind": "measure",
+     "text": "40 mph"
+    }
+   }
+  },
+  {
+   "id": "F4",
+   "claim": "Male polar bears may measure over 12 feet standing on their hind legs.",
+   "quotes": [
+    {
+     "source": "S3",
+     "text": "males may measure over 12 feet (3.7 meters) when standing on their hind legs"
+    }
+   ],
+   "values": {
+    "height": {
+     "kind": "measure",
+     "text": "12 feet"
+    }
+   }
+  },
+  {
+   "id": "F5",
+   "claim": "A 2005-2007 study (Miller et al. 2015) found brown bears socially dominant; they frequently displace polar bears.",
+   "quotes": [
+    {
+     "source": "S6",
+     "text": "Results from a study conducted in 2005–2007 (Miller et al. 2015) indicate that brown bears are socially dominant and frequently displace polar bears"
+    }
+   ]
+  }
+ ],
+ "title": "Grizzly vs Polar Bear — Who Wins?",
+ "description": "A grizzly against a polar bear. NPS: the heaviest known adult male grizzly in Greater Yellowstone weighed 715 lb; grizzly speed 35-40 mph. San Diego Zoo: most male polar bears weigh 660 to 1,400 pounds and may measure over 12 feet standing on their hind legs. USFWS Polar Bear Recovery Plan, citing a 2005–2007 study on Alaska's northern coast: brown bears are socially dominant and frequently displace polar bears. Hypothetical matchup.",
+ "hashtags": [
+  "#animals",
+  "#versus",
+  "#grizzly",
+  "#polarbear",
+  "#shorts"
+ ],
+ "bc": {
+  "a": "grizzly",
+  "b": "polar",
+  "winner": "a",
+  "bg": "ice",
+  "voice": "af_bella",
+  "stats": [
+   {
+    "label": "WEIGHT",
+    "a": "F1.weight",
+    "b": "F2.weight",
+    "win": "b",
+    "a_cond": "YELLOWSTONE RECORD",
+    "b_cond": "MOST MALES UP TO"
+   },
+   {
+    "label": "SPEED",
+    "a": "F3.speed",
+    "win": "a",
+    "a_cond": "UP TO"
+   },
+   {
+    "label": "STANDING",
+    "b": "F4.height",
+    "win": "b",
+    "b_cond": "OVER, ON HIND LEGS"
+   }
+  ],
+  "verdict": {
+   "note": "HYPOTHETICAL · REAL STUDY ON FOOD",
+   "note2": "GRIZZLIES OFTEN DISPLACE POLAR BEARS",
+   "pop1": "DOMINANT IN A STUDY: GRIZZLY",
+   "pop2": "POLAR BEARS ARE HEAVIER"
+  }
+ },
+ "sfx_cues": [
+  {
+   "sfx": "kenney-impact-impact-punch-heavy-000",
+   "role": "hit"
+  },
+  {
+   "sfx": "kenney-impact-impact-punch-heavy-002",
+   "role": "hit"
+  },
+  {
+   "sfx": "kenney-impact-impact-punch-heavy-004",
+   "role": "hit"
+  },
+  {
+   "sfx": "kenney-impact-impact-soft-heavy-000",
+   "role": "slam"
+  },
+  {
+   "sfx": "kenney-impact-impact-soft-heavy-002",
+   "role": "slam"
+  },
+  {
+   "sfx": "kenney-impact-impact-soft-heavy-004",
+   "role": "land"
+  },
+  {
+   "sfx": "kenney-impact-footstep-snow-000",
+   "role": "step"
+  },
+  {
+   "sfx": "kenney-impact-footstep-snow-001",
+   "role": "step"
+  },
+  {
+   "sfx": "kenney-impact-footstep-snow-002",
+   "role": "step"
+  },
+  {
+   "sfx": "kenney-impact-footstep-snow-003",
+   "role": "step"
+  }
+ ],
+ "lines": [
+  {
+   "beat": "face",
+   "text": "Grizzly vs polar bear! Most males top out at 1,400 pounds!",
+   "fact": "F2",
+   "stat": 0
+  },
+  {
+   "beat": "clash",
+   "text": "The grizzly charges in, at speeds up to 40 mph!",
+   "fact": "F3",
+   "shots": [
+    {
+     "scene": "charge",
+     "who": "a"
+    }
+   ],
+   "stat": 1
+  },
+  {
+   "beat": "clash",
+   "text": "The polar bear rears up, over 12 feet tall!",
+   "fact": "F4",
+   "shots": [
+    {
+     "scene": "rear",
+     "who": "b"
+    },
+    {
+     "scene": "strike",
+     "who": "b"
+    }
+   ],
+   "stat": 2
+  },
+  {
+   "beat": "clash",
+   "text": "The grizzly hits first, but the polar bear hits back!",
+   "fact": "F1",
+   "shots": [
+    {
+     "scene": "impact",
+     "who": "a",
+     "tank": true
+    }
+   ]
+  },
+  {
+   "beat": "clash",
+   "text": "BAM! The grizzly slams in again!",
+   "fact": "F1",
+   "shots": [
+    {
+     "scene": "impact",
+     "who": "a"
+    }
+   ]
+  },
+  {
+   "beat": "clash",
+   "text": "The polar bear backs off, and the grizzly holds!",
+   "fact": "F5",
+   "shots": [
+    {
+     "scene": "retreat",
+     "who": "b"
+    }
+   ]
+  },
+  {
+   "beat": "verdict",
+   "text": "In a real study, polar bears gave way to grizzlies.",
+   "fact": "F5"
+  },
+  {
+   "beat": "loop",
+   "text": "Round 2!",
+   "fact": "F2"
+  }
+ ],
+ "notes": "Fight-first format. Winner rests on F5 (USFWS recovery plan citing Miller et al. 2015: brown bears socially dominant, frequently displace polar bears). Polar bears are heavier (F2); stated on screen."
+}

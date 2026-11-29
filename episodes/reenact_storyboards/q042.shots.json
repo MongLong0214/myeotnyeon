@@ -1,0 +1,257 @@
+{
+"L01": [
+{
+"scene": "act",
+"set": "bus",
+"action": "walk",
+"cam": "low",
+"who": "prof"
+},
+{
+"scene": "act",
+"set": "bus",
+"action": "argue",
+"cam": "whip",
+"who": "prof",
+"other": "driver"
+}
+],
+"L02": [
+{
+"scene": "act",
+"set": "bus",
+"action": "walk",
+"cam": "push",
+"who": "prof"
+},
+{
+"scene": "act",
+"set": "bus",
+"action": "argue",
+"cam": "close",
+"who": "prof",
+"other": "driver"
+},
+{
+"scene": "act",
+"set": "bus",
+"action": "walk",
+"cam": "wide",
+"who": "prof"
+}
+],
+"L03": [
+{
+"scene": "act",
+"set": "bus",
+"action": "argue",
+"cam": "dutch",
+"who": "prof",
+"other": "driver"
+},
+{
+"scene": "act",
+"set": "bus",
+"action": "walk",
+"cam": "pov",
+"who": "prof"
+},
+{
+"scene": "act",
+"set": "bus",
+"action": "argue",
+"cam": "wide",
+"who": "prof",
+"other": "driver"
+},
+{
+"scene": "act",
+"set": "bus",
+"action": "argue",
+"cam": "push",
+"who": "prof",
+"other": "driver"
+}
+],
+"L04": [
+{
+"scene": "act",
+"set": "court",
+"action": "sentence",
+"cam": "low"
+},
+{
+"scene": "act",
+"set": "court",
+"action": "plead",
+"cam": "close",
+"who": "prof"
+},
+{
+"scene": "act",
+"set": "court",
+"action": "sentence",
+"cam": "wide"
+}
+],
+"L05": [
+{
+"scene": "act",
+"set": "bus",
+"action": "argue",
+"cam": "push",
+"who": "driver",
+"other": "prof"
+},
+{
+"scene": "act",
+"set": "bus",
+"action": "argue",
+"cam": "whip",
+"who": "driver",
+"other": "prof"
+},
+{
+"scene": "act",
+"set": "bus",
+"action": "give",
+"cam": "low",
+"who": "driver",
+"other": "prof",
+"item": "card"
+},
+{
+"scene": "act",
+"set": "bus",
+"action": "argue",
+"cam": "dutch",
+"who": "prof",
+"other": "driver"
+}
+],
+"L06": [
+{
+"scene": "act",
+"set": "bus",
+"action": "argue",
+"cam": "wide",
+"who": "prof",
+"other": "driver"
+},
+{
+"scene": "act",
+"set": "bus",
+"action": "argue",
+"cam": "snap",
+"who": "prof",
+"other": "driver"
+},
+{
+"scene": "act",
+"set": "bus",
+"action": "argue",
+"cam": "close",
+"who": "prof",
+"other": "driver"
+}
+],
+"L09": [
+{
+"scene": "act",
+"set": "court",
+"action": "plead",
+"cam": "push",
+"who": "prof"
+}
+],
+"L10": [
+{
+"scene": "act",
+"set": "court",
+"action": "plead",
+"cam": "wide",
+"who": "prof"
+},
+{
+"scene": "act",
+"set": "court",
+"action": "plead",
+"cam": "low",
+"who": "prof"
+},
+{
+"scene": "act",
+"set": "court",
+"action": "plead",
+"cam": "dutch",
+"who": "prof"
+},
+{
+"scene": "act",
+"set": "court",
+"action": "plead",
+"cam": "close",
+"who": "prof"
+}
+],
+"L11": [
+{
+"scene": "act",
+"set": "court",
+"action": "sentence",
+"cam": "low"
+},
+{
+"scene": "act",
+"set": "court",
+"action": "sentence",
+"cam": "snap"
+}
+],
+"L12": [
+{
+"scene": "act",
+"set": "bus",
+"action": "argue",
+"cam": "wide",
+"who": "prof",
+"other": "driver"
+},
+{
+"scene": "act",
+"set": "court",
+"action": "plead",
+"cam": "push",
+"who": "prof"
+},
+{
+"scene": "act",
+"set": "bus",
+"action": "walk",
+"cam": "dutch",
+"who": "prof"
+},
+{
+"scene": "act",
+"set": "court",
+"action": "sentence",
+"cam": "snap"
+}
+],
+"L13": [
+{
+"scene": "act",
+"set": "court",
+"action": "plead",
+"cam": "close",
+"who": "prof"
+},
+{
+"scene": "act",
+"set": "court",
+"action": "plead",
+"cam": "wide",
+"who": "prof"
+}
+]
+}

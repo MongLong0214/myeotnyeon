@@ -1,0 +1,214 @@
+{
+ "id": "bc009",
+ "voice": "af_bella",
+ "speed": 1.32,
+ "a": "tiger",
+ "b": "grizzly",
+ "winner": "a",
+ "bg": "river",
+ "title": [
+  "TIGER",
+  "GRIZZLY"
+ ],
+ "tag": [
+  "660 LB",
+  "715 LB"
+ ],
+ "gap": 0.03,
+ "caps": "words",
+ "keep": [
+  "brown bear",
+  "grizzly",
+  "grizzly bear",
+  "tiger"
+ ],
+ "stats": [
+  {
+   "label": "WEIGHT",
+   "a": {
+    "big": "660 LB",
+    "small": "AMUR, UP TO · ≈300 kg",
+    "cond": "AMUR, UP TO",
+    "conv": "≈300 kg"
+   },
+   "b": {
+    "big": "715 LB",
+    "small": "YELLOWSTONE RECORD · ≈320 kg",
+    "cond": "YELLOWSTONE RECORD",
+    "conv": "≈320 kg"
+   },
+   "win": "b"
+  },
+  {
+   "label": "SPEED",
+   "b": {
+    "big": "40 MPH",
+    "small": "UP TO · ≈64 km/h",
+    "cond": "UP TO",
+    "conv": "≈64 km/h"
+   },
+   "win": "b"
+  },
+  {
+   "label": "LEAP",
+   "a": {
+    "big": "13 FT",
+    "small": "UP TO, ON VIDEO · ≈4 m",
+    "cond": "UP TO, ON VIDEO",
+    "conv": "≈4 m"
+   },
+   "win": "a"
+  }
+ ],
+ "verdict": {
+  "note": "HYPOTHETICAL · TIGERS HUNT BEARS",
+  "note2": "BEARS SOMETIMES KILL TIGERS TOO",
+  "pop1": "ON RECORD: TIGERS HUNT BEARS",
+  "pop2": "BEARS SOMETIMES WIN TOO",
+  "head": "HYPOTHETICAL WINNER",
+  "name": "TIGER"
+ },
+ "lines": [
+  {
+   "id": "L01",
+   "mode": "face",
+   "tts": "Tiger versus grizzly! The bear hits first, with seven hundred fifteen pounds!",
+   "shown": "Tiger vs grizzly! The bear hits first, with 715 pounds!",
+   "stat": 0,
+   "speed": 1.35
+  },
+  {
+   "id": "L02",
+   "mode": "clash",
+   "tts": "The grizzly charges in, at speeds up to forty miles an hour!",
+   "shown": "The grizzly charges in, at speeds up to 40 mph!",
+   "stat": 1,
+   "comp": "chase",
+   "shots": [
+    {
+     "s": "charge",
+     "who": "b"
+    }
+   ],
+   "hold": 0.0
+  },
+  {
+   "id": "L03",
+   "mode": "clash",
+   "tts": "The tiger leaps! A tiger was filmed jumping thirteen feet!",
+   "shown": "The tiger leaps! A tiger was filmed jumping 13 feet!",
+   "stat": 2,
+   "comp": "low",
+   "shots": [
+    {
+     "s": "rear",
+     "who": "a"
+    },
+    {
+     "s": "strike",
+     "who": "a"
+    }
+   ],
+   "hold": 0.0
+  },
+  {
+   "id": "L04",
+   "mode": "clash",
+   "tts": "The bear swipes first, but the tiger strikes back!",
+   "shown": "The bear swipes first, but the tiger strikes back!",
+   "comp": "ecu",
+   "shots": [
+    {
+     "s": "impact",
+     "who": "b",
+     "tank": true
+    }
+   ],
+   "hold": 0.0,
+   "speed": 1.27
+  },
+  {
+   "id": "L05",
+   "mode": "clash",
+   "tts": "BAM! The tiger lands the big hit!",
+   "shown": "BAM! The tiger lands the big hit!",
+   "comp": "dive",
+   "shots": [
+    {
+     "s": "impact",
+     "who": "a"
+    }
+   ],
+   "hold": 0.0,
+   "speed": 1.09
+  },
+  {
+   "id": "L06",
+   "mode": "clash",
+   "tts": "The grizzly backs off, and the tiger holds!",
+   "shown": "The grizzly backs off, and the tiger holds!",
+   "comp": "diag",
+   "shots": [
+    {
+     "s": "retreat",
+     "who": "b"
+    }
+   ],
+   "hold": 0.12,
+   "speed": 1.23
+  },
+  {
+   "id": "L07",
+   "mode": "verdict",
+   "tts": "Edge: tiger. Tigers have preyed on bears.",
+   "shown": "Edge: tiger. Tigers have preyed on bears.",
+   "k": 0,
+   "comp": "ecu"
+  },
+  {
+   "id": "L08",
+   "mode": "loop",
+   "tts": "Round two!",
+   "shown": "Round 2!"
+  }
+ ],
+ "format": "fight",
+ "engine": 4,
+ "sfx_palette": {
+  "hit": [
+   "kenney-impact-impact-punch-heavy-000",
+   "kenney-impact-impact-punch-heavy-002",
+   "kenney-impact-impact-punch-heavy-004"
+  ],
+  "slam": [
+   "kenney-impact-impact-soft-heavy-000",
+   "kenney-impact-impact-soft-heavy-002"
+  ],
+  "land": [
+   "kenney-impact-impact-soft-heavy-004"
+  ],
+  "step": [
+   "kenney-impact-footstep-grass-000",
+   "kenney-impact-footstep-grass-001",
+   "kenney-impact-footstep-grass-002",
+   "kenney-impact-footstep-grass-003"
+  ]
+ },
+ "keys": {
+  "a": [
+   "tiger",
+   "tigers"
+  ],
+  "b": [
+   "bear",
+   "bears",
+   "brown bear",
+   "brown bears",
+   "grizzlies",
+   "grizzly",
+   "grizzly bear",
+   "grizzly bears"
+  ]
+ },
+ "source_spec": "episodes/specs/bc009.json"
+}

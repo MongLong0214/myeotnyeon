@@ -1,0 +1,11 @@
+{"L01":[{"scene":"act","set":"road","action":"argue","cam":"wide","other":"driver"},{"scene":"act","set":"road","action":"strike","cam":"snap","other":"driver"}],
+"L02":[{"scene":"act","set":"road","action":"drive","cam":"wide"},{"scene":"act","set":"road","action":"argue","cam":"whip","other":"driver"}],
+"L03":[{"scene":"act","set":"cell","action":"jailed","cam":"push"},{"scene":"act","set":"road","action":"drive","cam":"low"},{"scene":"act","set":"cell","action":"jailed","cam":"close"}],
+"L04":[{"scene":"act","set":"court","action":"plead","cam":"low"},{"scene":"act","set":"court","action":"sentence","cam":"snap"},{"scene":"act","set":"court","action":"plead","cam":"close"}],
+"L05":[{"scene":"act","set":"road","action":"drive","cam":"wide"},{"scene":"act","set":"road","action":"strike","cam":"pov","other":"driver"},{"scene":"act","set":"road","action":"strike","cam":"snap","other":"driver"}],
+"L06":[{"scene":"act","set":"road","action":"drive","cam":"low"},{"scene":"act","set":"road","action":"grab","item":"none","cam":"snap"}],
+"L09":[{"scene":"act","set":"court","action":"plead","cam":"wide"},{"scene":"act","set":"court","action":"plead","cam":"close"}],
+"L10":[{"scene":"act","set":"court","action":"plead","cam":"low"},{"scene":"act","set":"court","action":"plead","cam":"push"},{"scene":"act","set":"court","action":"plead","cam":"dutch"}],
+"L11":[{"scene":"act","set":"court","action":"sentence","cam":"snap"},{"scene":"act","set":"court","action":"plead","cam":"close"}],
+"L12":[{"scene":"act","set":"road","action":"give","item":"document","cam":"push","other":"driver"},{"scene":"act","set":"road","action":"walk","cam":"wide"},{"scene":"act","set":"road","action":"argue","cam":"low","other":"driver"}],
+"L13":[{"scene":"act","set":"court","action":"sentence","cam":"low"},{"scene":"act","set":"road","action":"drive","cam":"wide"}]}

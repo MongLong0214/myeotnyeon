@@ -1,0 +1,198 @@
+{
+ "L01": [
+  {
+   "scene": "act",
+   "set": "road",
+   "action": "drive",
+   "cam": "close",
+   "who": "woman",
+   "night": true
+  }
+ ],
+ "L02": [
+  {
+   "scene": "act",
+   "set": "road",
+   "action": "drive",
+   "cam": "wide",
+   "who": "woman",
+   "night": true
+  },
+  {
+   "scene": "act",
+   "set": "road",
+   "action": "drive",
+   "cam": "snap",
+   "who": "woman",
+   "night": true
+  }
+ ],
+ "L03": [
+  {
+   "scene": "act",
+   "set": "court",
+   "action": "give",
+   "cam": "push",
+   "who": "woman",
+   "other": "suit",
+   "item": "document"
+  },
+  {
+   "scene": "act",
+   "set": "court",
+   "action": "plead",
+   "cam": "close",
+   "who": "woman"
+  }
+ ],
+ "L04": [
+  {
+   "scene": "act",
+   "set": "road",
+   "action": "drive",
+   "cam": "whip",
+   "who": "woman",
+   "night": true
+  },
+  {
+   "scene": "act",
+   "set": "street",
+   "action": "walk",
+   "cam": "low",
+   "who": "woman",
+   "night": true
+  }
+ ],
+ "L05": [
+  {
+   "scene": "act",
+   "set": "street",
+   "action": "walk",
+   "cam": "wide",
+   "who": "passenger",
+   "night": true
+  },
+  {
+   "scene": "act",
+   "set": "home",
+   "action": "walk",
+   "cam": "close",
+   "who": "suit",
+   "night": true
+  }
+ ],
+ "L06": [
+  {
+   "scene": "act",
+   "set": "street",
+   "action": "give",
+   "cam": "push",
+   "who": "woman",
+   "other": "passenger",
+   "item": "envelope"
+  },
+  {
+   "scene": "act",
+   "set": "street",
+   "action": "walk",
+   "cam": "wide",
+   "who": "suit"
+  }
+ ],
+ "L07": [
+  {
+   "scene": "act",
+   "set": "court",
+   "action": "sentence",
+   "cam": "snap",
+   "who": "woman"
+  }
+ ],
+ "L08": [
+  {
+   "scene": "act",
+   "set": "street",
+   "action": "walk",
+   "cam": "low",
+   "who": "woman"
+  },
+  {
+   "scene": "act",
+   "set": "street",
+   "action": "give",
+   "cam": "whip",
+   "who": "woman",
+   "other": "suit",
+   "item": "document"
+  }
+ ],
+ "L09": [
+  {
+   "scene": "act",
+   "set": "court",
+   "action": "plead",
+   "cam": "dutch",
+   "who": "woman"
+  }
+ ],
+ "L10": [
+  {
+   "scene": "act",
+   "set": "court",
+   "action": "plead",
+   "cam": "close",
+   "who": "woman"
+  },
+  {
+   "scene": "act",
+   "set": "court",
+   "action": "plead",
+   "cam": "wide",
+   "who": "suit"
+  },
+  {
+   "scene": "act",
+   "set": "court",
+   "action": "plead",
+   "cam": "pov",
+   "who": "woman"
+  }
+ ],
+ "L11": [
+  {
+   "scene": "act",
+   "set": "court",
+   "action": "sentence",
+   "cam": "snap",
+   "who": "woman"
+  }
+ ],
+ "L12": [
+  {
+   "scene": "act",
+   "set": "court",
+   "action": "plead",
+   "cam": "low",
+   "who": "woman"
+  },
+  {
+   "scene": "act",
+   "set": "street",
+   "action": "walk",
+   "cam": "wide",
+   "who": "woman",
+   "night": true
+  }
+ ],
+ "L13": [
+  {
+   "scene": "act",
+   "set": "bar",
+   "action": "drink",
+   "cam": "wide",
+   "who": "woman",
+   "item": "glass",
+   "night": true
+  }
+ ]
+}

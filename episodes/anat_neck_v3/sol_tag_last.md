@@ -1,0 +1,3 @@
+Removed the `비교 그림` tag and assembled [final_hq_v3c.mp4](/Users/isaac/projects/verdict-kr/work/episodes/anat_neck_v3/final_hq_v3c.mp4) from the existing HQ frames. The [verification crops](/Users/isaac/projects/verdict-kr/work/episodes/anat_neck_v3/crops_final/v3c.png) show the result at f380 and f641. The AAC stream is bit-identical to v3b and draft4.
+
+All 42 local non-draft checks passed, including the new caption-truth regression fixture. The SHA-256 and gate results are in [SOL_REPORT.md](/Users/isaac/projects/verdict-kr/work/episodes/anat_neck_v3/SOL_REPORT.md). The files stayed local, so external Fable review was skipped.

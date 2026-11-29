@@ -1,0 +1,283 @@
+{
+ "container": {
+  "video": "h264",
+  "width": 1080,
+  "height": 1920,
+  "fps": "30/1",
+  "frames": 900,
+  "duration": 30.0,
+  "pix_fmt": "yuv420p",
+  "audio": "aac",
+  "sample_rate": 48000,
+  "channels": 2
+ },
+ "motion": {
+  "decoded_frames": 900,
+  "median_step": 2.95,
+  "max_step": 13.578,
+  "max_step_frame": 726,
+  "pops": [],
+  "frozen_runs": [],
+  "loop_step_629_to_0": 1.088,
+  "steps_before_join": [
+   3.174,
+   2.704,
+   2.255,
+   1.821,
+   1.41
+  ],
+  "steps_after_join": [
+   1.246,
+   1.163,
+   1.16,
+   1.177,
+   1.199
+  ],
+  "dissolve_max_step": {
+   "129-160": 5.361,
+   "246-260": 6.72,
+   "721-736": 13.578,
+   "857-874": 11.661
+  },
+  "clipped_black_max": 0.0082,
+  "clipped_white_max": 0.0037
+ },
+ "changed_vs_v1": {
+  "noise_floor": 0.297,
+  "threshold": 0.891,
+  "changed_frames": 262,
+  "ranges": [
+   [
+    138,
+    256
+   ],
+   [
+    725,
+    867
+   ]
+  ],
+  "max_diff": 4.813
+ },
+ "safe_area": {
+  "safe": [
+   16,
+   180,
+   1064,
+   1500
+  ],
+  "frames_checked": 900,
+  "boxes": 2454,
+  "outside": 0,
+  "extent": [
+   52,
+   216,
+   997,
+   1496
+  ],
+  "first_outside": []
+ },
+ "phone_sheet": {
+  "path": "/Users/isaac/projects/verdict-kr/work/episodes/anat_trach/phone_check_master_v2.png",
+  "frames": [
+   29,
+   214,
+   307,
+   407,
+   493,
+   579,
+   671,
+   771,
+   836
+  ],
+  "size_each": "360x640"
+ },
+ "audio": {
+  "integrated_lufs": -14.0,
+  "true_peak_dbtp": -1.59,
+  "lra": 1.8,
+  "first_100ms_rms_db": -12.8,
+  "cues": [
+   {
+    "cue": "drape",
+    "recording": "481075",
+    "cue_frame": 192,
+    "event": "blade lowered onto the drape and skin",
+    "event_frame": 192,
+    "offset_frames": 0.0,
+    "level_rise_db": 0.7
+   },
+   {
+    "cue": "incision",
+    "recording": "593682",
+    "cue_frame": 198,
+    "event": "blade starts the skin cut",
+    "event_frame": 198,
+    "offset_frames": 0.0,
+    "level_rise_db": 3.5
+   },
+   {
+    "cue": "metal",
+    "recording": "155913",
+    "cue_frame": 256,
+    "event": "retractors drop in",
+    "event_frame": 255,
+    "offset_frames": 1.4,
+    "level_rise_db": 0.1
+   },
+   {
+    "cue": "tissue",
+    "recording": "211605",
+    "cue_frame": 262,
+    "event": "skin edges start to part",
+    "event_frame": 264,
+    "offset_frames": -2.9,
+    "level_rise_db": 4.8
+   },
+   {
+    "cue": "tissue",
+    "recording": "211605",
+    "cue_frame": 322,
+    "event": "strap muscles start to part",
+    "event_frame": 322,
+    "offset_frames": 0.0,
+    "level_rise_db": 4.7
+   },
+   {
+    "cue": "metal",
+    "recording": "155913",
+    "cue_frame": 352,
+    "event": "retractors seat deeper",
+    "event_frame": 352,
+    "offset_frames": 0.0,
+    "level_rise_db": 4.3
+   },
+   {
+    "cue": "metal",
+    "recording": "155913",
+    "cue_frame": 377,
+    "event": "cranial retractor enters",
+    "event_frame": 376,
+    "offset_frames": 1.4,
+    "level_rise_db": 3.5
+   },
+   {
+    "cue": "tissue",
+    "recording": "211605",
+    "cue_frame": 385,
+    "event": "isthmus starts to move up",
+    "event_frame": 385,
+    "offset_frames": 0.0,
+    "level_rise_db": 3.4
+   },
+   {
+    "cue": "incision",
+    "recording": "593682",
+    "cue_frame": 432,
+    "event": "blade starts the lower window cut",
+    "event_frame": 432,
+    "offset_frames": 0.0,
+    "level_rise_db": 1.0
+   },
+   {
+    "cue": "metal",
+    "recording": "155913",
+    "cue_frame": 449,
+    "event": "clamp reaches the window edge",
+    "event_frame": 449,
+    "offset_frames": 0.0,
+    "level_rise_db": 0.2
+   },
+   {
+    "cue": "incision",
+    "recording": "593682",
+    "cue_frame": 456,
+    "event": "blade starts the side and upper cuts",
+    "event_frame": 456,
+    "offset_frames": 0.0,
+    "level_rise_db": 1.3
+   },
+   {
+    "cue": "tissue",
+    "recording": "211605",
+    "cue_frame": 489,
+    "event": "fragment starts to lift",
+    "event_frame": 489,
+    "offset_frames": 0.0,
+    "level_rise_db": 5.6
+   },
+   {
+    "cue": "tissue",
+    "recording": "211605",
+    "cue_frame": 518,
+    "event": "tube tip enters the window",
+    "event_frame": 518,
+    "offset_frames": 0.0,
+    "level_rise_db": 4.2
+   },
+   {
+    "cue": "drape",
+    "recording": "481075",
+    "cue_frame": 540,
+    "event": "flange meets the skin",
+    "event_frame": 540,
+    "offset_frames": 0.0,
+    "level_rise_db": -0.2
+   },
+   {
+    "cue": "coupling",
+    "recording": "686167",
+    "cue_frame": 552,
+    "event": "inner cannula starts to seat",
+    "event_frame": 552,
+    "offset_frames": 0.0,
+    "level_rise_db": 9.5
+   },
+   {
+    "cue": "coupling",
+    "recording": "686167",
+    "cue_frame": 558,
+    "event": "circuit starts to connect",
+    "event_frame": 557,
+    "offset_frames": 1.4,
+    "level_rise_db": 0.6
+   },
+   {
+    "cue": "tie",
+    "recording": "563779",
+    "cue_frame": 578,
+    "event": "tie starts to tighten",
+    "event_frame": 578,
+    "offset_frames": 0.0,
+    "level_rise_db": 3.2
+   },
+   {
+    "cue": "air",
+    "recording": "703025",
+    "cue_frame": 565,
+    "event": "ventilation shot starts",
+    "event_frame": 565,
+    "offset_frames": 0.0,
+    "level_rise_db": -7.0
+   }
+  ],
+  "max_abs_offset_frames": 2.9
+ },
+ "preview": {
+  "path": "/Users/isaac/projects/verdict-kr/work/episodes/anat_trach/preview_master_v2.mp4",
+  "bytes": 13429952,
+  "crf": 24,
+  "size": "720x1280"
+ },
+ "sha256": {
+  "trach_master_v2.mp4": "a841ec322a1d5bc9d17a1af8063f39a85dee1519f2274a87151bc27fc7b2328d",
+  "preview_master_v2.mp4": "e15efe3573d5018096d599ee49b655e278c37e4b057124659f1966ea41756d41",
+  "thumbnail.jpg": "1d6f9be11fe5024d3c08d3e310453329119a96011f2543d32a071a84f6c5f80a",
+  "sheet_master_v2.png": "0fee6c41788ea299b6dfc2c00c94a3d95e753c04557ead2730a9952cac0608a4",
+  "description.txt": "e4887ebc5b2a70ca254df778b5a3b978cd2a0bcea62b35e4c72f66e42baaaae6"
+ },
+ "bytes": {
+  "trach_master_v2.mp4": 341363229,
+  "preview_master_v2.mp4": 13429952,
+  "thumbnail.jpg": 1045677
+ }
+}

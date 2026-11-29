@@ -1,0 +1,215 @@
+{
+ "id": "bc008",
+ "voice": "af_bella",
+ "speed": 1.32,
+ "a": "grizzly",
+ "b": "polar",
+ "winner": "a",
+ "bg": "ice",
+ "title": [
+  "GRIZZLY",
+  "POLAR BEAR"
+ ],
+ "tag": [
+  "715 LB",
+  "1,400 LB"
+ ],
+ "gap": 0.03,
+ "caps": "words",
+ "keep": [
+  "brown bear",
+  "grizzly",
+  "grizzly bear",
+  "polar bear"
+ ],
+ "stats": [
+  {
+   "label": "WEIGHT",
+   "a": {
+    "big": "715 LB",
+    "small": "YELLOWSTONE RECORD · ≈320 kg",
+    "cond": "YELLOWSTONE RECORD",
+    "conv": "≈320 kg"
+   },
+   "b": {
+    "big": "1,400 LB",
+    "small": "MOST MALES UP TO · ≈640 kg",
+    "cond": "MOST MALES UP TO",
+    "conv": "≈640 kg"
+   },
+   "win": "b"
+  },
+  {
+   "label": "SPEED",
+   "a": {
+    "big": "40 MPH",
+    "small": "UP TO · ≈64 km/h",
+    "cond": "UP TO",
+    "conv": "≈64 km/h"
+   },
+   "win": "a"
+  },
+  {
+   "label": "STANDING",
+   "b": {
+    "big": "12 FT",
+    "small": "OVER, ON HIND LEGS · ≈3.7 m",
+    "cond": "OVER, ON HIND LEGS",
+    "conv": "≈3.7 m"
+   },
+   "win": "b"
+  }
+ ],
+ "verdict": {
+  "note": "HYPOTHETICAL · REAL STUDY ON FOOD",
+  "note2": "GRIZZLIES OFTEN DISPLACE POLAR BEARS",
+  "pop1": "DOMINANT IN A STUDY: GRIZZLY",
+  "pop2": "POLAR BEARS ARE HEAVIER",
+  "head": "HYPOTHETICAL WINNER",
+  "name": "GRIZZLY"
+ },
+ "lines": [
+  {
+   "id": "L01",
+   "mode": "face",
+   "tts": "Grizzly versus polar bear! Most males top out at one thousand four hundred pounds!",
+   "shown": "Grizzly vs polar bear! Most males top out at 1,400 pounds!",
+   "stat": 0,
+   "speed": 1.35
+  },
+  {
+   "id": "L02",
+   "mode": "clash",
+   "tts": "The grizzly charges in, at speeds up to forty miles an hour!",
+   "shown": "The grizzly charges in, at speeds up to 40 mph!",
+   "stat": 1,
+   "comp": "chase",
+   "shots": [
+    {
+     "s": "charge",
+     "who": "a"
+    }
+   ],
+   "hold": 0.0
+  },
+  {
+   "id": "L03",
+   "mode": "clash",
+   "tts": "The polar bear rears up, over twelve feet tall!",
+   "shown": "The polar bear rears up, over 12 feet tall!",
+   "stat": 2,
+   "comp": "low",
+   "shots": [
+    {
+     "s": "rear",
+     "who": "b"
+    },
+    {
+     "s": "strike",
+     "who": "b"
+    }
+   ],
+   "hold": 0.0,
+   "speed": 1.1
+  },
+  {
+   "id": "L04",
+   "mode": "clash",
+   "tts": "The grizzly hits first, but the polar bear hits back!",
+   "shown": "The grizzly hits first, but the polar bear hits back!",
+   "comp": "ecu",
+   "shots": [
+    {
+     "s": "impact",
+     "who": "a",
+     "tank": true
+    }
+   ],
+   "hold": 0.0,
+   "speed": 1.24
+  },
+  {
+   "id": "L05",
+   "mode": "clash",
+   "tts": "BAM! The grizzly slams in again!",
+   "shown": "BAM! The grizzly slams in again!",
+   "comp": "dive",
+   "shots": [
+    {
+     "s": "impact",
+     "who": "a"
+    }
+   ],
+   "hold": 0.0
+  },
+  {
+   "id": "L06",
+   "mode": "clash",
+   "tts": "The polar bear backs off, and the grizzly holds!",
+   "shown": "The polar bear backs off, and the grizzly holds!",
+   "comp": "diag",
+   "shots": [
+    {
+     "s": "retreat",
+     "who": "b"
+    }
+   ],
+   "hold": 0.12,
+   "speed": 1.2
+  },
+  {
+   "id": "L07",
+   "mode": "verdict",
+   "tts": "In a real study, polar bears gave way to grizzlies.",
+   "shown": "In a real study, polar bears gave way to grizzlies.",
+   "k": 0,
+   "comp": "ecu",
+   "speed": 1.11
+  },
+  {
+   "id": "L08",
+   "mode": "loop",
+   "tts": "Round two!",
+   "shown": "Round 2!"
+  }
+ ],
+ "format": "fight",
+ "engine": 4,
+ "sfx_palette": {
+  "hit": [
+   "kenney-impact-impact-punch-heavy-000",
+   "kenney-impact-impact-punch-heavy-002",
+   "kenney-impact-impact-punch-heavy-004"
+  ],
+  "slam": [
+   "kenney-impact-impact-soft-heavy-000",
+   "kenney-impact-impact-soft-heavy-002"
+  ],
+  "land": [
+   "kenney-impact-impact-soft-heavy-004"
+  ],
+  "step": [
+   "kenney-impact-footstep-snow-000",
+   "kenney-impact-footstep-snow-001",
+   "kenney-impact-footstep-snow-002",
+   "kenney-impact-footstep-snow-003"
+  ]
+ },
+ "keys": {
+  "a": [
+   "brown bear",
+   "brown bears",
+   "grizzlies",
+   "grizzly",
+   "grizzly bear",
+   "grizzly bears"
+  ],
+  "b": [
+   "polar",
+   "polar bear",
+   "polar bears",
+   "polars"
+  ]
+ },
+ "source_spec": "episodes/specs/bc008.json"
+}

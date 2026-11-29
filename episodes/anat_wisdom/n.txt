@@ -1,0 +1,16 @@
+OBJ Anterior division of mandibular nerve.l 324 x0.023..0.030 y-0.022..-0.015 z1.564..1.577
+OBJ Anterior division of mandibular nerve.r 324 x-0.030..-0.023 y-0.022..-0.015 z1.564..1.577
+OBJ Inferior alveolar nerve.l 8784 x0.002..0.037 y-0.085..-0.019 z1.501..1.546
+OBJ Inferior alveolar nerve.r 8784 x-0.037..-0.002 y-0.085..-0.019 z1.501..1.546
+OBJ Lingual nerve.l 1332 x0.008..0.031 y-0.062..-0.016 z1.519..1.570
+OBJ Lingual nerve.r 1332 x-0.031..-0.008 y-0.062..-0.016 z1.519..1.570
+OBJ Mental nerve.l 1404 x0.018..0.022 y-0.073..-0.067 z1.504..1.515
+OBJ Mental nerve.r 1404 x-0.022..-0.018 y-0.073..-0.067 z1.504..1.515
+OBJ Motor root of trigeminal nerve.l 482 x0.007..0.009 y0.010..0.012 z1.588..1.591
+OBJ Motor root of trigeminal nerve.r 482 x-0.009..-0.007 y0.010..0.012 z1.588..1.591
+OBJ Posterior division of mandibular nerve.l 468 x0.023..0.037 y-0.020..-0.015 z1.545..1.577
+OBJ Posterior division of mandibular nerve.r 468 x-0.037..-0.023 y-0.020..-0.015 z1.545..1.577
+OBJ Sensory root of trigeminal nerve.l 1378 x0.002..0.007 y0.008..0.034 z1.543..1.610
+OBJ Sensory root of trigeminal nerve.r 1378 x-0.007..-0.002 y0.008..0.034 z1.543..1.610
+OBJ Trigeminal nerve (V).l 1224 x0.005..0.023 y-0.015..0.017 z1.577..1.600
+OBJ Trigeminal nerve (V).r 1224 x-0.023..-0.005 y-0.015..0.017 z1.577..1.600

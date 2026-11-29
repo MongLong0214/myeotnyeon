@@ -88,7 +88,8 @@ if 'cut' not in mk:
         R0 = np.array(Image.open(os.path.join(HERE, 'gen', mk['ref'] + '.png')).convert('RGB'))
         A0 = np.array(Image.open(os.path.join(HERE, 'gen', mk['ref'] + '_matte.png')).convert('L')) > 200
         L0, L1 = cv2.cvtColor(R0, cv2.COLOR_RGB2LAB).astype(np.float32), cv2.cvtColor(rgb, cv2.COLOR_RGB2LAB).astype(np.float32)
-        r = A > .5
+        r = (A > .5) & (L1[..., 0] > 45 * 2.55)   # coat only: dark mane/stripes keep their own values (the gate judges them)
+        A0 = A0 & (L0[..., 0] > 45 * 2.55)
         for c in range(3):
             a, b = L1[..., c][r], L0[..., c][A0]
             L1[..., c] = np.where(r, (L1[..., c] - a.mean()) / max(a.std(), 1) * b.std() + b.mean(), L1[..., c])

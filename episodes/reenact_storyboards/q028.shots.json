@@ -1,0 +1,14 @@
+{
+"L01":[{"scene":"act","set":"bar","action":"grab","cam":"close","who":"inmate","item":"cash"},{"scene":"act","set":"bar","action":"sneak","cam":"low","who":"inmate"}],
+"L02":[{"scene":"act","set":"court","action":"plead","cam":"push","who":"inmate"},{"scene":"act","set":"court","action":"walk","cam":"wide","who":"inmate"}],
+"L03b":[{"scene":"act","set":"street","action":"walk","cam":"wide","who":"inmate"},{"scene":"act","set":"street","action":"give","cam":"whip","who":"inmate","other":"cop","item":"document"}],
+"L04":[{"scene":"act","set":"court","action":"sentence","cam":"low","who":"judge"},{"scene":"act","set":"court","action":"plead","cam":"close","who":"inmate"},{"scene":"act","set":"court","action":"argue","cam":"dutch","who":"judge","other":"inmate"}],
+"L56":[{"scene":"act","set":"bar","action":"argue","cam":"whip","who":"inmate","other":"passenger"},{"scene":"act","set":"bar","action":"walk","cam":"low","who":"inmate","night":true},{"scene":"act","set":"street","action":"sneak","cam":"push","who":"inmate","night":true},{"scene":"act","set":"street","action":"walk","cam":"wide","who":"inmate","night":true}],
+"L07":[{"scene":"act","set":"court","action":"argue","cam":"push","who":"inmate","other":"judge"},{"scene":"act","set":"court","action":"plead","cam":"close","who":"inmate"}],
+"L08b":[{"scene":"act","set":"court","action":"argue","cam":"whip","who":"prosecutor","other":"inmate","item":"document"},{"scene":"act","set":"court","action":"sentence","cam":"snap","who":"judge"}],
+"L09":[{"scene":"act","set":"court","action":"walk","cam":"wide","who":"judge"},{"scene":"act","set":"court","action":"plead","cam":"push","who":"inmate"}],
+"L10":[{"scene":"act","set":"court","action":"plead","cam":"close","who":"inmate"},{"scene":"act","set":"court","action":"argue","cam":"dutch","who":"judge","other":"inmate"},{"scene":"act","set":"court","action":"walk","cam":"low","who":"inmate"}],
+"L11":[{"scene":"act","set":"court","action":"sentence","cam":"snap","who":"judge"},{"scene":"act","set":"cell","action":"jailed","cam":"close","who":"inmate"}],
+"L12b":[{"scene":"act","set":"cell","action":"grab","cam":"close","who":"inmate","item":"document"},{"scene":"act","set":"court","action":"sentence","cam":"low","who":"judge"}],
+"L13":[{"scene":"act","set":"cell","action":"plead","cam":"push","who":"inmate"},{"scene":"act","set":"cell","action":"walk","cam":"wide","who":"inmate"}]
+}

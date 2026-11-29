@@ -1,0 +1,159 @@
+{
+"L01": [
+{
+"scene": "act",
+"set": "office",
+"action": "sneak",
+"cam": "low",
+"item": "box"
+},
+{
+"scene": "act",
+"set": "office",
+"action": "grab",
+"cam": "snap",
+"item": "document"
+}
+],
+"L02": [
+{
+"scene": "act",
+"set": "office",
+"action": "sneak",
+"cam": "wide",
+"item": "envelope"
+},
+{
+"scene": "act",
+"set": "office",
+"action": "walk",
+"cam": "pov"
+}
+],
+"L03": [
+{
+"scene": "act",
+"set": "court",
+"action": "plead",
+"cam": "push"
+},
+{
+"scene": "act",
+"set": "court",
+"action": "give",
+"cam": "whip",
+"item": "envelope",
+"other": "cop"
+},
+{
+"scene": "act",
+"set": "street",
+"action": "walk",
+"cam": "wide"
+}
+],
+"L04": [
+{
+"scene": "act",
+"set": "court",
+"action": "plead",
+"cam": "low"
+},
+{
+"scene": "act",
+"set": "court",
+"action": "sentence",
+"cam": "snap"
+}
+],
+"L05": [
+{
+"scene": "act",
+"set": "office",
+"action": "grab",
+"cam": "close",
+"item": "document"
+},
+{
+"scene": "act",
+"set": "office",
+"action": "sneak",
+"cam": "push",
+"item": "cash"
+}
+],
+"L06": [
+{
+"scene": "act",
+"set": "office",
+"action": "grab",
+"cam": "close",
+"item": "document"
+},
+{
+"scene": "act",
+"set": "office",
+"action": "grab",
+"cam": "snap",
+"item": "document"
+}
+],
+"L09": [
+{
+"scene": "act",
+"set": "court",
+"action": "plead",
+"cam": "dutch"
+}
+],
+"L10": [
+{
+"scene": "act",
+"set": "court",
+"action": "plead",
+"cam": "close"
+},
+{
+"scene": "act",
+"set": "court",
+"action": "plead",
+"cam": "wide"
+},
+{
+"scene": "act",
+"set": "court",
+"action": "plead",
+"cam": "low"
+}
+],
+"L11": [
+{
+"scene": "act",
+"set": "court",
+"action": "sentence",
+"cam": "snap"
+}
+],
+"L12": [
+{
+"scene": "act",
+"set": "cell",
+"action": "jailed",
+"cam": "pov"
+},
+{
+"scene": "act",
+"set": "cell",
+"action": "plead",
+"cam": "low"
+}
+],
+"L13": [
+{
+"scene": "act",
+"set": "cell",
+"action": "jailed",
+"cam": "close"
+}
+]
+}

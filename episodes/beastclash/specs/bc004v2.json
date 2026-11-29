@@ -1,0 +1,220 @@
+{
+ "id": "bc004v2",
+ "voice": "af_bella",
+ "speed": 1.32,
+ "a": "orca",
+ "b": "shark",
+ "winner": "a",
+ "bg": "ocean",
+ "title": [
+  "ORCA",
+  "WHITE SHARK"
+ ],
+ "tag": [
+  "22,000 LB",
+  "4,500 LB"
+ ],
+ "gap": 0.03,
+ "caps": "words",
+ "keep": [
+  "great white shark",
+  "killer whale",
+  "orca",
+  "white shark"
+ ],
+ "stats": [
+  {
+   "label": "MAX WEIGHT",
+   "a": {
+    "big": "22,000 LB",
+    "small": "≈10,000 kg",
+    "cond": "",
+    "conv": "≈10,000 kg"
+   },
+   "b": {
+    "big": "4,500 LB",
+    "small": "≈2,000 kg",
+    "cond": "",
+    "conv": "≈2,000 kg"
+   },
+   "win": "a"
+  },
+  {
+   "label": "MAX LENGTH",
+   "a": {
+    "big": "32 FT",
+    "small": "≈9.8 m",
+    "cond": "",
+    "conv": "≈9.8 m"
+   },
+   "b": {
+    "big": "21 FT",
+    "small": "≈6.4 m",
+    "cond": "",
+    "conv": "≈6.4 m"
+   },
+   "win": "a"
+  },
+  {
+   "label": "TEETH",
+   "a": {
+    "big": "3 IN",
+    "small": "≈7.6 cm",
+    "cond": "",
+    "conv": "≈7.6 cm"
+   },
+   "win": "a"
+  }
+ ],
+ "verdict": {
+  "note": "HYPOTHETICAL · LARGEST RECORDED MALE",
+  "note2": "A STUDY AT ONE SHARED SITE",
+  "pop1": "ORCA > WHITE SHARK",
+  "pop2": "SHARKS LEFT WHEN ORCAS CAME",
+  "head": "HYPOTHETICAL WINNER",
+  "name": "ORCA"
+ },
+ "lines": [
+  {
+   "id": "L01",
+   "mode": "face",
+   "tts": "Orca versus great white! The orca: up to twenty-two thousand pounds!",
+   "shown": "Orca vs great white! The orca: up to 22,000 pounds!",
+   "stat": 0,
+   "speed": 1.35
+  },
+  {
+   "id": "L02",
+   "mode": "clash",
+   "tts": "The shark charges in! Orcas reach thirty-two feet!",
+   "shown": "The shark charges in! Orcas reach 32 feet!",
+   "stat": 1,
+   "comp": "chase",
+   "shots": [
+    {
+     "s": "charge",
+     "who": "b"
+    }
+   ],
+   "hold": 0.0
+  },
+  {
+   "id": "L03",
+   "mode": "clash",
+   "tts": "The orca rears up. Its teeth: about three inches long!",
+   "shown": "The orca rears up. Its teeth: about 3 inches long!",
+   "stat": 2,
+   "comp": "low",
+   "shots": [
+    {
+     "s": "rear",
+     "who": "a"
+    },
+    {
+     "s": "strike",
+     "who": "a"
+    }
+   ],
+   "hold": 0.0
+  },
+  {
+   "id": "L04",
+   "mode": "clash",
+   "tts": "The shark bites first, but the orca hits back!",
+   "shown": "The shark bites first, but the orca hits back!",
+   "comp": "ecu",
+   "shots": [
+    {
+     "s": "impact",
+     "who": "b",
+     "tank": true
+    }
+   ],
+   "hold": 0.0,
+   "speed": 1.18
+  },
+  {
+   "id": "L05",
+   "mode": "clash",
+   "tts": "BAM! The orca lands the big hit!",
+   "shown": "BAM! The orca lands the big hit!",
+   "comp": "dive",
+   "shots": [
+    {
+     "s": "impact",
+     "who": "a"
+    }
+   ],
+   "hold": 0.0,
+   "speed": 1.07
+  },
+  {
+   "id": "L06",
+   "mode": "clash",
+   "tts": "The shark backs off, and the orca holds!",
+   "shown": "The shark backs off, and the orca holds!",
+   "comp": "diag",
+   "shots": [
+    {
+     "s": "retreat",
+     "who": "b"
+    }
+   ],
+   "hold": 0.12,
+   "speed": 1.16
+  },
+  {
+   "id": "L07",
+   "mode": "verdict",
+   "tts": "In a study, white sharks left when orcas came.",
+   "shown": "In a study, white sharks left when orcas came.",
+   "k": 0,
+   "speed": 1.13
+  },
+  {
+   "id": "L08",
+   "mode": "loop",
+   "tts": "Round two!",
+   "shown": "Round 2!"
+  }
+ ],
+ "format": "fight",
+ "engine": 3,
+ "sfx_palette": {
+  "hit": [
+   "kenney-impact-impact-punch-heavy-000",
+   "kenney-impact-impact-punch-heavy-002",
+   "kenney-impact-impact-punch-heavy-004"
+  ],
+  "slam": [
+   "kenney-impact-impact-soft-heavy-000",
+   "kenney-impact-impact-soft-heavy-002"
+  ],
+  "land": [
+   "kenney-impact-impact-soft-heavy-004"
+  ]
+ },
+ "keys": {
+  "a": [
+   "killer whale",
+   "killer whales",
+   "orca",
+   "orcas",
+   "whale",
+   "whales"
+  ],
+  "b": [
+   "great white",
+   "great white shark",
+   "great white sharks",
+   "great whites",
+   "shark",
+   "sharks",
+   "white",
+   "white shark",
+   "white sharks",
+   "whites"
+  ]
+ },
+ "source_spec": "episodes/specs/bc004v2.json"
+}

@@ -1,0 +1,33 @@
+내성발톱 제거 과정 #내성발톱 #발톱
+
+살을 파고든 엄지발톱의 한쪽 가장자리만 잘라 내고 발톱 뿌리에 페놀을 바르는 부분 발톱 제거술을, 한 사례로 가정해 3D로 재구성했어요. 이 영상은 한 사례를 그린 것이고, 표준 술식이나 따라 할 방법을 알려 주는 것이 아닙니다. 잘라 내는 폭과 페놀을 바르는 횟수·시간은 환자와 시술자에 따라 달라지며, 영상에 보이는 폭과 세 번 바르는 장면은 설명을 위해 그린 것입니다. 마취제의 종류, 지혈대를 쓰는지, 뿌리를 처리하는 방법(페놀, 전기 소작 등)도 사례마다 다릅니다. 실제 시술 시간을 30초로 압축했고, 소독, 마취가 듣기를 기다리는 시간, 페놀이 닿아 있는 시간, 시술 뒤 세척과 드레싱은 줄였습니다. 발가락과 발톱의 치수, 부어오른 정도, 발톱이 살에 박힌 깊이, 피가 배어 나오는 양, 딱지와 고름의 모양도 설명을 위해 만든 모형입니다. 이 영상은 진료를 대신하지 않습니다.
+
+해부 모형과 라이선스
+YouTube 배포에는 표준 YouTube 라이선스가 적용됩니다. 제3자 해부 모형, 음향, 글꼴, HDRI에는 각각의 라이선스가 적용됩니다.
+
+BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International
+BodyParts3D Release 4.0. https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html
+Changes made by us — 엄지발가락 끝마디뼈(FJ3182)의 좌표를 발가락 축에 맞추고 표면을 세분한 뒤, 발톱 가운데 높이에서 자른 단면 윤곽만 가져와 단면 그림의 뼈 모양으로 썼습니다. 뼈의 색과 질감은 직접 만들었습니다.
+https://creativecommons.org/licenses/by/4.0/
+
+발가락, 발톱, 단면의 연부 조직, 수술포, 기구(엘리베이터, 발톱 절단기, 겸자, 주사기, 면봉)는 직접 만든 모형입니다.
+Sergej Majboroda, Studio Small 09. Poly Haven, CC0. https://polyhaven.com/a/studio_small_09
+
+자막과 음향
+Black Han Sans, The Black Han Sans Project Authors. Pretendard, Kil Hyung-jin. SIL Open Font License 1.1.
+해설 없이 한국어 자막과 실제 녹음, 음악으로 구성했습니다. 배경 음악의 음원은 Earshot으로 제작했습니다. https://github.com/Leonxlnx/earshot#licence
+
+Freesound 녹음 (CC0 1.0)
+금속 접촉 — tiptoe84 https://freesound.org/s/155913/
+조직 폴리 — qubodup https://freesound.org/s/211605/, levypeck https://freesound.org/s/593682/
+천 스침 — khenshom https://freesound.org/s/481075/
+발톱 절단 — ericnorcross81 https://freesound.org/s/574752/
+겸자 잠금 — itinerantmonk108 https://freesound.org/s/640672/
+주사기 — unfa https://freesound.org/s/680616/
+수술실 음향 — kyles https://freesound.org/s/406512/
+https://creativecommons.org/publicdomain/zero/1.0/
+
+의학 자료
+Mayeaux EJ Jr, Carter C, Murphy TE. Ingrown Toenail Management. Am Fam Physician. 2019;100(3):158-164. PMID 31361106. https://www.aafp.org/pubs/afp/issues/2019/0801/p158.html
+Zuber TJ. Ingrown Toenail Removal. Am Fam Physician. 2002;65(12):2547-2550. https://www.aafp.org/pubs/afp/issues/2002/0615/p2547.html
+Eekhof JAH, Van Wijk B, Knuistingh Neven A, van der Wouden JC. Interventions for ingrowing toenails. Cochrane Database of Systematic Reviews. CD001541. https://doi.org/10.1002/14651858.CD001541.pub3

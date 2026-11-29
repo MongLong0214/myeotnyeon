@@ -1,0 +1,172 @@
+{
+ "sample_rate": 48000,
+ "samples": 1440000,
+ "integrated_lufs": -14.0,
+ "true_peak_dbtp": -3.72,
+ "maximum_duck_db": 11.00000000000112,
+ "music_min_100ms_rms_db": -33.34762611592393,
+ "first_100ms_rms_db": -17.900203748487357,
+ "peak": 0.48873985481426446,
+ "cues": [
+  {
+   "cue": "metal",
+   "recording": "155913",
+   "f0": 0,
+   "f1": 8
+  },
+  {
+   "cue": "tissue",
+   "recording": "211605",
+   "f0": 14,
+   "f1": 42
+  },
+  {
+   "cue": "tissue",
+   "recording": "211605",
+   "f0": 96,
+   "f1": 111
+  },
+  {
+   "cue": "tissue",
+   "recording": "211605",
+   "f0": 126,
+   "f1": 141
+  },
+  {
+   "cue": "tissue",
+   "recording": "211605",
+   "f0": 156,
+   "f1": 171
+  },
+  {
+   "cue": "cloth",
+   "recording": "481075",
+   "f0": 196,
+   "f1": 201
+  },
+  {
+   "cue": "syringe",
+   "recording": "680616",
+   "f0": 208,
+   "f1": 238
+  },
+  {
+   "cue": "cloth",
+   "recording": "481075",
+   "f0": 258,
+   "f1": 262
+  },
+  {
+   "cue": "syringe",
+   "recording": "680616",
+   "f0": 268,
+   "f1": 284
+  },
+  {
+   "cue": "metal",
+   "recording": "155913",
+   "f0": 304,
+   "f1": 308
+  },
+  {
+   "cue": "tissue",
+   "recording": "211605",
+   "f0": 313,
+   "f1": 332
+  },
+  {
+   "cue": "tissue",
+   "recording": "211605",
+   "f0": 342,
+   "f1": 387
+  },
+  {
+   "cue": "metal",
+   "recording": "155913",
+   "f0": 417,
+   "f1": 422
+  },
+  {
+   "cue": "snap",
+   "recording": "574752",
+   "f0": 440,
+   "f1": 450
+  },
+  {
+   "cue": "snap",
+   "recording": "574752",
+   "f0": 472,
+   "f1": 482
+  },
+  {
+   "cue": "snap",
+   "recording": "574752",
+   "f0": 504,
+   "f1": 514
+  },
+  {
+   "cue": "metal",
+   "recording": "155913",
+   "f0": 562,
+   "f1": 566
+  },
+  {
+   "cue": "clamp",
+   "recording": "640672",
+   "f0": 570,
+   "f1": 574
+  },
+  {
+   "cue": "tissue",
+   "recording": "211605",
+   "f0": 580,
+   "f1": 602
+  },
+  {
+   "cue": "cut",
+   "recording": "593682",
+   "f0": 608,
+   "f1": 640
+  },
+  {
+   "cue": "cloth",
+   "recording": "481075",
+   "f0": 684,
+   "f1": 697
+  },
+  {
+   "cue": "tissue",
+   "recording": "211605",
+   "f0": 704,
+   "f1": 718
+  },
+  {
+   "cue": "tissue",
+   "recording": "211605",
+   "f0": 726,
+   "f1": 740
+  },
+  {
+   "cue": "tissue",
+   "recording": "211605",
+   "f0": 748,
+   "f1": 762
+  },
+  {
+   "cue": "tissue",
+   "recording": "211605",
+   "f0": 812,
+   "f1": 826
+  }
+ ],
+ "recordings": {
+  "155913": "4037d6cac8adf06a87054f35313d422da02d71792a84976b285bfa55c682a4c7",
+  "211605": "935723a0737cd1015b6dae04ea6688d60fe656569123c1029897f4b4302ad877",
+  "481075": "9b7e5537e661d7a561fc462d9363febd8b68956ae1b252af8b672953468b66e1",
+  "680616": "f5e5cf0037750fe1b2b61a475c0e4f7a509ef3bf5674db5d76baf96641834a84",
+  "574752": "8c5c652b89f32907e95e1c84176db1c2453efcc8a56ca40f6b0bff74181718c8",
+  "640672": "bb5114a317a668af8a1dc2f761cf5787e6031768269be02986609c2a4fc30ddb",
+  "593682": "3ed11735a1ea22564ea3e4d7072c88d496e1d56c57c1d942d677e35802ccf4b6",
+  "406512": "74c6fd63f2c23c8c59b5fb0be387bfb2856ee29aeb60c0d44cce342ad7376a18"
+ }
+}

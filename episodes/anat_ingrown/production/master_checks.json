@@ -1,0 +1,329 @@
+{
+ "container": {
+  "video": "h264",
+  "width": 1080,
+  "height": 1920,
+  "fps": "30/1",
+  "frames": 900,
+  "duration": 30.0,
+  "pix_fmt": "yuv420p",
+  "audio": "aac",
+  "sample_rate": 48000,
+  "channels": 2
+ },
+ "motion": {
+  "decoded_frames": 900,
+  "median_step": 3.213,
+  "max_step": 26.638,
+  "max_step_frame": 256,
+  "pops": [],
+  "frozen_runs": [],
+  "loop_step_899_to_0": 1.858,
+  "steps_before_join": [
+   2.114,
+   2.197,
+   2.232,
+   2.177,
+   1.989
+  ],
+  "steps_after_join": [
+   1.732,
+   1.902,
+   2.079,
+   2.232,
+   2.276
+  ],
+  "dissolve_max_step": {
+   "66-84": 5.2,
+   "172-188": 6.905,
+   "792-810": 7.547,
+   "876-894": 4.907
+  },
+  "clipped_black_max": 0.0047,
+  "clipped_white_max": 0.0202
+ },
+ "safe_area": {
+  "safe": [
+   16,
+   180,
+   1064,
+   1500
+  ],
+  "frames_checked": 900,
+  "boxes": 2422,
+  "outside": 0,
+  "extent": [
+   84,
+   216,
+   996,
+   603
+  ],
+  "first_outside": []
+ },
+ "phone_sheet": {
+  "path": "/Users/isaac/projects/verdict-kr/work/episodes/anat_ingrown/phone_check_master_v2.png",
+  "frames": [
+   20,
+   130,
+   222,
+   345,
+   478,
+   606,
+   712,
+   850
+  ],
+  "size_each": "360x640"
+ },
+ "audio": {
+  "integrated_lufs": -14.0,
+  "true_peak_dbtp": -3.72,
+  "lra": 3.5,
+  "first_100ms_rms_db": -15.1,
+  "cues": [
+   {
+    "cue": "metal",
+    "recording": "155913",
+    "cue_frame": 0,
+    "event": "elevator enters the frame",
+    "event_frame": 0,
+    "offset_frames": 0,
+    "level_rise_db": NaN
+   },
+   {
+    "cue": "tissue",
+    "recording": "211605",
+    "cue_frame": 14,
+    "event": "elevator starts to press the fold",
+    "event_frame": 10,
+    "offset_frames": 4,
+    "level_rise_db": 16.4
+   },
+   {
+    "cue": "tissue",
+    "recording": "211605",
+    "cue_frame": 96,
+    "event": "first press of the buried edge",
+    "event_frame": 96,
+    "offset_frames": 0,
+    "level_rise_db": 8.7
+   },
+   {
+    "cue": "tissue",
+    "recording": "211605",
+    "cue_frame": 126,
+    "event": "second press",
+    "event_frame": 126,
+    "offset_frames": 0,
+    "level_rise_db": 10.6
+   },
+   {
+    "cue": "tissue",
+    "recording": "211605",
+    "cue_frame": 156,
+    "event": "third press",
+    "event_frame": 156,
+    "offset_frames": 0,
+    "level_rise_db": 9.6
+   },
+   {
+    "cue": "cloth",
+    "recording": "481075",
+    "cue_frame": 196,
+    "event": "needle reaches the skin",
+    "event_frame": 196,
+    "offset_frames": 0,
+    "level_rise_db": 7.6
+   },
+   {
+    "cue": "syringe",
+    "recording": "680616",
+    "cue_frame": 208,
+    "event": "plunger starts",
+    "event_frame": 208,
+    "offset_frames": 0,
+    "level_rise_db": 14.0
+   },
+   {
+    "cue": "cloth",
+    "recording": "481075",
+    "cue_frame": 258,
+    "event": "needle reaches the second site",
+    "event_frame": 260,
+    "offset_frames": -2,
+    "level_rise_db": 10.3
+   },
+   {
+    "cue": "syringe",
+    "recording": "680616",
+    "cue_frame": 268,
+    "event": "plunger starts again",
+    "event_frame": 266,
+    "offset_frames": 2,
+    "level_rise_db": 13.6
+   },
+   {
+    "cue": "metal",
+    "recording": "155913",
+    "cue_frame": 304,
+    "event": "elevator reaches the cuticle",
+    "event_frame": 308,
+    "offset_frames": -4,
+    "level_rise_db": 13.5
+   },
+   {
+    "cue": "tissue",
+    "recording": "211605",
+    "cue_frame": 313,
+    "event": "cuticle starts to move back",
+    "event_frame": 308,
+    "offset_frames": 5,
+    "level_rise_db": 16.4
+   },
+   {
+    "cue": "tissue",
+    "recording": "211605",
+    "cue_frame": 342,
+    "event": "elevator starts under the edge",
+    "event_frame": 342,
+    "offset_frames": 0,
+    "level_rise_db": 8.8
+   },
+   {
+    "cue": "metal",
+    "recording": "155913",
+    "cue_frame": 417,
+    "event": "splitter reaches the free edge",
+    "event_frame": 420,
+    "offset_frames": -3,
+    "level_rise_db": 12.4
+   },
+   {
+    "cue": "snap",
+    "recording": "574752",
+    "cue_frame": 440,
+    "event": "first bite closes",
+    "event_frame": 440,
+    "offset_frames": 0,
+    "level_rise_db": 12.1
+   },
+   {
+    "cue": "snap",
+    "recording": "574752",
+    "cue_frame": 472,
+    "event": "second bite closes",
+    "event_frame": 472,
+    "offset_frames": 0,
+    "level_rise_db": 11.8
+   },
+   {
+    "cue": "snap",
+    "recording": "574752",
+    "cue_frame": 504,
+    "event": "third bite closes",
+    "event_frame": 504,
+    "offset_frames": 0,
+    "level_rise_db": 9.9
+   },
+   {
+    "cue": "metal",
+    "recording": "155913",
+    "cue_frame": 562,
+    "event": "hemostat reaches the strip",
+    "event_frame": 566,
+    "offset_frames": -4,
+    "level_rise_db": 9.1
+   },
+   {
+    "cue": "clamp",
+    "recording": "640672",
+    "cue_frame": 570,
+    "event": "jaws close",
+    "event_frame": 572,
+    "offset_frames": -2,
+    "level_rise_db": 10.3
+   },
+   {
+    "cue": "tissue",
+    "recording": "211605",
+    "cue_frame": 580,
+    "event": "strip starts to roll",
+    "event_frame": 578,
+    "offset_frames": 2,
+    "level_rise_db": 4.2
+   },
+   {
+    "cue": "cut",
+    "recording": "593682",
+    "cue_frame": 608,
+    "event": "strip starts to come out",
+    "event_frame": 608,
+    "offset_frames": 0,
+    "level_rise_db": 13.5
+   },
+   {
+    "cue": "cloth",
+    "recording": "481075",
+    "cue_frame": 684,
+    "event": "applicator reaches the groove",
+    "event_frame": 682,
+    "offset_frames": 2,
+    "level_rise_db": 14.8
+   },
+   {
+    "cue": "tissue",
+    "recording": "211605",
+    "cue_frame": 704,
+    "event": "first dab",
+    "event_frame": 704,
+    "offset_frames": 0,
+    "level_rise_db": 17.5
+   },
+   {
+    "cue": "tissue",
+    "recording": "211605",
+    "cue_frame": 726,
+    "event": "second dab",
+    "event_frame": 726,
+    "offset_frames": 0,
+    "level_rise_db": 8.5
+   },
+   {
+    "cue": "tissue",
+    "recording": "211605",
+    "cue_frame": 748,
+    "event": "third dab",
+    "event_frame": 748,
+    "offset_frames": 0,
+    "level_rise_db": 11.1
+   },
+   {
+    "cue": "tissue",
+    "recording": "211605",
+    "cue_frame": 812,
+    "event": "result section",
+    "event_frame": 810,
+    "offset_frames": 2,
+    "level_rise_db": 14.9
+   }
+  ],
+  "max_abs_offset_frames": 5
+ },
+ "preview": {
+  "path": "/Users/isaac/projects/verdict-kr/work/episodes/anat_ingrown/preview_master_v2.mp4",
+  "bytes": 17411597,
+  "crf": 24,
+  "size": "720x1280"
+ },
+ "sha256": {
+  "ingrown_master_v2.mp4": "c716d537f61acd87d1ca7d153d8b100c87d5b0b6327308239fe352abe4561893",
+  "preview_master_v2.mp4": "97d5b59e99107d722c37584196d6cf5f7e4949a42101822fd66a5c5dbb5e9a2f",
+  "thumbnail_v2.jpg": "89a8284ecac4adf7ba2bc5c63d5f708e825d72630e9c847858b5f20e4260a575",
+  "sheet_master_v2.png": "c6f1a2dddae875bbb43ab3169bde153a86e51b3e0690928185d045dc5da9c197",
+  "description.txt": "793a0d8f3917e35f78afebe5c338ae8903aea9f07ab4736c684f9545afcb4adc"
+ },
+ "bytes": {
+  "ingrown_master_v2.mp4": 371823395,
+  "preview_master_v2.mp4": 17411597,
+  "thumbnail_v2.jpg": 989608
+ }
+}

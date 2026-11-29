@@ -1,0 +1,96 @@
+{
+ "summary": "bur.wav: 'high speed dental turbine drill spinning with air hiss' -> strong (z +5.0; would rank #1 among 322 vocabulary descriptions; cosine 0.34). It sounds most like: 'a power drill' (z +4.7), 'a vacuum cleaner' (z +2.9), 'a phone vibration buzz' (z +2.8), 'a snare roll' (z +2.6). Evidence for 'strong' (held-out library search, ~3% of candidate pairs true): the right kind of sound 98% of the time, the exact variant 61% (a close variant such as an Enter key for a spacebar counts as wrong then).",
+ "path": "../astra_surgery/audio/parts/bur.wav",
+ "start": null,
+ "end": null,
+ "peak_dbfs": -7.6,
+ "query": "high speed dental turbine drill spinning with air hiss",
+ "cosine": 0.336,
+ "z": 5.06,
+ "percentile": 100.0,
+ "rank_in_vocab": 1,
+ "p_vs_alts": null,
+ "verdict": "strong",
+ "validated": true,
+ "results": [
+  {
+   "query": "high speed dental turbine drill spinning with air hiss",
+   "cosine": 0.336,
+   "z": 5.06,
+   "percentile": 100.0,
+   "rank_in_vocab": 1,
+   "vocab_size": 322,
+   "verdict": "strong",
+   "validated": true,
+   "p_vs_alts": null
+  }
+ ],
+ "closest_vocab": [
+  {
+   "term": "a power drill",
+   "category": "everyday",
+   "z": 4.73,
+   "cosine": 0.352
+  },
+  {
+   "term": "a vacuum cleaner",
+   "category": "everyday",
+   "z": 2.92,
+   "cosine": 0.192
+  },
+  {
+   "term": "a phone vibration buzz",
+   "category": "ui",
+   "z": 2.83,
+   "cosine": 0.186
+  },
+  {
+   "term": "a snare roll",
+   "category": "instruments",
+   "z": 2.6,
+   "cosine": 0.156
+  }
+ ],
+ "verdict_thresholds_z": {
+  "strong": 3.0,
+  "plausible": 2.5,
+  "weak": 2.0
+ },
+ "verdict_evidence": {
+  "strong": {
+   "z": ">= 3",
+   "lr": 1289,
+   "precision_library": 0.98,
+   "precision_even_odds": 1.0,
+   "lr_strict": 51,
+   "precision_library_strict": 0.61,
+   "recall_at_or_above": 0.51
+  },
+  "plausible": {
+   "z": "2.5 - 3",
+   "lr": 21,
+   "precision_library": 0.41,
+   "precision_even_odds": 0.95,
+   "lr_strict": 9.1,
+   "precision_library_strict": 0.22,
+   "recall_at_or_above": 0.63
+  },
+  "weak": {
+   "z": "2 - 2.5",
+   "lr": 12,
+   "precision_library": 0.28,
+   "precision_even_odds": 0.92,
+   "lr_strict": 6.6,
+   "precision_library_strict": 0.17,
+   "recall_at_or_above": 0.76
+  },
+  "no match": {
+   "z": "< 2",
+   "lr": 0.25,
+   "precision_library": 0.008,
+   "precision_even_odds": 0.2,
+   "lr_strict": 0.25,
+   "precision_library_strict": 0.008
+  }
+ }
+}

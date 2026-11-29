@@ -1,0 +1,5 @@
+Rendered [final_hq_v3.mp4](/Users/isaac/projects/verdict-kr/work/episodes/anat_neck_v3/final_hq_v3.mp4) at 1080×1920, 30 fps, and 924 frames. The six-frame [comparison sheet](/Users/isaac/projects/verdict-kr/work/episodes/anat_neck_v3/crops_final/v3_sheet.png) shows the same content as draft4 at higher image quality. The bit-for-bit copy of the approved audio measured **−13.92 LUFS and −3.01 dBTP**.
+
+**Upload clearance is pending.** `flash` flagged the vertebrae disappearing at f710 in both cuts, and `dead_time` flagged low motion in the split screen. All other local non-draft gates passed, including `human_reads_as_human` at the episode-only 11.0 cm floor. A higher-quality encode cleared the initial freeze flag.
+
+[SOL_REPORT.md](/Users/isaac/projects/verdict-kr/work/episodes/anat_neck_v3/SOL_REPORT.md) records the checksum, gate results, and 68.4 render minutes, including a repeated partial batch and one frame repair. External Fable review was omitted under the no-upload instruction.

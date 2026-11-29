@@ -1,0 +1,320 @@
+{
+ "qid": "ja004v2",
+ "locale": "ja",
+ "variant": "B3",
+ "b3": true,
+ "look": "full2",
+ "grave": true,
+ "kind": "train",
+ "number_label": "",
+ "stage": "train",
+ "cover_text": "特急でナイフ\n判決は？",
+ "defendant": "driver",
+ "choices": [
+  "罰金",
+  "拘禁刑2年2か月",
+  "求刑どおり"
+ ],
+ "correct": 1,
+ "answer": "拘禁刑2年2か月",
+ "answer_label": "高知地裁",
+ "opinion": "この判決、\n軽い / 妥当 / 重い？",
+ "format": "quiz",
+ "option_offsets": [
+  0.0,
+  0.33,
+  0.66
+ ],
+ "hook_text": [
+  "走る特急で",
+  "ナイフ"
+ ],
+ "sfx": [
+  [
+   "train",
+   0,
+   "thud"
+  ],
+  [
+   "twist",
+   0,
+   "clank"
+  ]
+ ],
+ "pops": [],
+ "lines": [
+  {
+   "id": "L01",
+   "mode": "train",
+   "tts": "飲酒した男が、特急の車内で乗客を脅した。",
+   "shown": "飲酒した男が、特急の車内で乗客を脅した。",
+   "chunks": [
+    "飲酒した男が、",
+    "特急の車内で乗客を脅した。"
+   ],
+   "fact": "F2",
+   "shots": [
+    {
+     "s": "act",
+     "kit": true,
+     "set": "train",
+     "action": "drink",
+     "cam": "close",
+     "item": "glass",
+     "who": "driver"
+    },
+    {
+     "s": "act",
+     "kit": true,
+     "set": "traindoor",
+     "action": "threat",
+     "cam": "push",
+     "other": "passenger",
+     "who": "driver"
+    }
+   ]
+  },
+  {
+   "id": "L02",
+   "mode": "hook",
+   "tts": "この男、何年出た？",
+   "shown": "この男、何年出た？",
+   "chunks": [
+    "この男、何年出た？"
+   ],
+   "fact": "F1",
+   "actor": "driver",
+   "shots": [
+    {
+     "s": "act",
+     "kit": true,
+     "set": "court",
+     "action": "plead",
+     "cam": "push",
+     "who": "driver"
+    }
+   ]
+  },
+  {
+   "id": "L03",
+   "mode": "guess",
+   "tts": "俺はナイフを持ってるんやぞと、頬に刃物を。",
+   "shown": "「俺はナイフを持ってるんやぞ」と、頬に刃物を。",
+   "chunks": [
+    "「俺はナイフを",
+    "持ってるんやぞ」と、",
+    "頬に刃物を。"
+   ],
+   "fact": "F2",
+   "actor": "driver",
+   "shots": [
+    {
+     "s": "act",
+     "kit": true,
+     "set": "traindoor",
+     "action": "threat",
+     "cam": "low",
+     "other": "passenger",
+     "who": "driver"
+    },
+    {
+     "s": "act",
+     "kit": true,
+     "set": "train",
+     "action": "flinch",
+     "cam": "wide",
+     "who": "passenger"
+    }
+   ]
+  },
+  {
+   "id": "L04",
+   "mode": "twist",
+   "tts": "取り上げようとした車掌は、全治2週間。",
+   "shown": "取り上げようとした車掌は、全治2週間。",
+   "chunks": [
+    "取り上げようとした車掌は、",
+    "全治2週間。"
+   ],
+   "fact": "F3",
+   "actor": "driver",
+   "shots": [
+    {
+     "s": "act",
+     "kit": true,
+     "set": "traindoor",
+     "action": "give",
+     "cam": "wide",
+     "other": "driver",
+     "item": "none",
+     "who": "passenger"
+    },
+    {
+     "s": "act",
+     "kit": true,
+     "set": "train",
+     "action": "flinch",
+     "cam": "close",
+     "who": "passenger"
+    }
+   ]
+  },
+  {
+   "id": "L05",
+   "mode": "fact1",
+   "tts": "車内のトイレのドアが開かず、理不尽に立腹しました。",
+   "shown": "車内のトイレのドアが開かず、理不尽に立腹しました。",
+   "chunks": [
+    "車内のトイレのドアが開かず、",
+    "理不尽に立腹しました。"
+   ],
+   "fact": "F4",
+   "actor": "driver",
+   "shots": [
+    {
+     "s": "act",
+     "kit": true,
+     "set": "traindoor",
+     "action": "sneak",
+     "cam": "low",
+     "who": "driver"
+    },
+    {
+     "s": "act",
+     "kit": true,
+     "set": "traindoor",
+     "action": "drink",
+     "cam": "low",
+     "item": "glass",
+     "who": "driver"
+    }
+   ]
+  },
+  {
+   "id": "L06",
+   "mode": "fact2",
+   "tts": "累犯の前科もありました。",
+   "shown": "累犯の前科もありました。",
+   "chunks": [
+    "累犯の前科もありました。"
+   ],
+   "fact": "F6",
+   "actor": "driver",
+   "shots": [
+    {
+     "s": "stamp",
+     "lines": [
+      "前科"
+     ],
+     "stamp": "累犯",
+     "size": 100
+    }
+   ]
+  },
+  {
+   "id": "L09",
+   "mode": "choices",
+   "tts": "判決は？",
+   "shown": "判決は？",
+   "chunks": [
+    "判決は？"
+   ],
+   "fact": "Q",
+   "shots": []
+  },
+  {
+   "id": "L10",
+   "mode": "options",
+   "tts": "罰金、拘禁刑2年2か月、それとも求刑どおり？",
+   "shown": null,
+   "chunks": null,
+   "fact": "Q",
+   "shots": [],
+   "hold_after": 0.45
+  },
+  {
+   "id": "L11",
+   "mode": "answer",
+   "tts": "正解はビー、拘禁刑2年2か月の実刑。",
+   "shown": "正解はB、拘禁刑2年2か月の実刑。",
+   "chunks": [
+    "正解はB、",
+    "拘禁刑2年2か月の実刑。"
+   ],
+   "fact": "Q",
+   "shots": [],
+   "emphasis": "拘禁刑2年2か月の実刑"
+  },
+  {
+   "id": "L12",
+   "mode": "answer2",
+   "tts": "判決は、拘禁刑2年2か月の実刑。",
+   "shown": "判決は、拘禁刑2年2か月の実刑。",
+   "chunks": [
+    "判決は、拘禁刑",
+    "2年2か月の実刑。"
+   ],
+   "fact": "F1",
+   "actor": "driver",
+   "shots": [
+    {
+     "s": "act",
+     "kit": true,
+     "set": "court",
+     "action": "sentence",
+     "cam": "snap",
+     "who": "driver"
+    },
+    {
+     "s": "act",
+     "kit": true,
+     "set": "cell",
+     "action": "jailed",
+     "cam": "push",
+     "who": "driver"
+    }
+   ]
+  },
+  {
+   "id": "L13",
+   "mode": "opinion",
+   "tts": "軽い、妥当、重い？",
+   "shown": null,
+   "chunks": null,
+   "fact": "Q",
+   "shots": [
+    {
+     "s": "react",
+     "look": "driver",
+     "expr": "concern",
+     "move": "shrug",
+     "y": 2450
+    }
+   ],
+   "actor": "driver",
+   "hold_after": 0.3
+  },
+  {
+   "id": "L14",
+   "mode": "loop",
+   "tts": "あの日、特急の車内で、",
+   "shown": "あの日、特急の車内で、",
+   "chunks": [
+    "あの日、特急の車内で、"
+   ],
+   "fact": "F2",
+   "shots": []
+  }
+ ],
+ "source_spec": "episodes/specs/ja004v2.json",
+ "engine": "VOICEVOX 0.26.1 (local engine), VOICEVOX:冥鳴ひまり",
+ "voice": "冥鳴ひまり ノーマル (style 14)",
+ "vv_style": 14,
+ "vv_speeds": [
+  1.0,
+  1.05,
+  1.15,
+  1.25,
+  1.35
+ ]
+}

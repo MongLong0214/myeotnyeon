@@ -1,0 +1,124 @@
+{
+ "sample_rate": 48000,
+ "samples": 1008000,
+ "integrated_lufs": -14.0,
+ "true_peak_dbtp": -3.61,
+ "maximum_duck_db": 5.500000000012738,
+ "music_min_100ms_rms_db": -23.122372218935134,
+ "first_100ms_rms_db": -15.431085463408383,
+ "peak": 0.6104829584201972,
+ "cues": [
+  {
+   "cue": "drape",
+   "recording": "481075",
+   "f0": 192,
+   "f1": 206
+  },
+  {
+   "cue": "incision",
+   "recording": "593682",
+   "f0": 198,
+   "f1": 233
+  },
+  {
+   "cue": "metal",
+   "recording": "155913",
+   "f0": 256,
+   "f1": 266
+  },
+  {
+   "cue": "tissue",
+   "recording": "211605",
+   "f0": 262,
+   "f1": 306
+  },
+  {
+   "cue": "tissue",
+   "recording": "211605",
+   "f0": 322,
+   "f1": 352
+  },
+  {
+   "cue": "metal",
+   "recording": "155913",
+   "f0": 352,
+   "f1": 362
+  },
+  {
+   "cue": "metal",
+   "recording": "155913",
+   "f0": 377,
+   "f1": 388
+  },
+  {
+   "cue": "tissue",
+   "recording": "211605",
+   "f0": 390,
+   "f1": 412
+  },
+  {
+   "cue": "incision",
+   "recording": "593682",
+   "f0": 450,
+   "f1": 466
+  },
+  {
+   "cue": "metal",
+   "recording": "155913",
+   "f0": 464,
+   "f1": 476
+  },
+  {
+   "cue": "tissue",
+   "recording": "211605",
+   "f0": 478,
+   "f1": 498
+  },
+  {
+   "cue": "tissue",
+   "recording": "211605",
+   "f0": 516,
+   "f1": 540
+  },
+  {
+   "cue": "drape",
+   "recording": "481075",
+   "f0": 538,
+   "f1": 548
+  },
+  {
+   "cue": "coupling",
+   "recording": "686167",
+   "f0": 552,
+   "f1": 559
+  },
+  {
+   "cue": "coupling",
+   "recording": "686167",
+   "f0": 558,
+   "f1": 565
+  },
+  {
+   "cue": "tie",
+   "recording": "563779",
+   "f0": 578,
+   "f1": 596
+  },
+  {
+   "cue": "air",
+   "recording": "703025",
+   "f0": 565,
+   "f1": 810
+  }
+ ],
+ "recordings": {
+  "481075": "9b7e5537e661d7a561fc462d9363febd8b68956ae1b252af8b672953468b66e1",
+  "593682": "3ed11735a1ea22564ea3e4d7072c88d496e1d56c57c1d942d677e35802ccf4b6",
+  "155913": "4037d6cac8adf06a87054f35313d422da02d71792a84976b285bfa55c682a4c7",
+  "211605": "935723a0737cd1015b6dae04ea6688d60fe656569123c1029897f4b4302ad877",
+  "686167": "c0977c7ba991d73907bb3b18f32b31b35b52f803d0c44cc35b357fb892d2ca89",
+  "563779": "4ad3df5ea255f358a79168e7f62d16969963f7ceaadf49c517a334dcf2bca336",
+  "703025": "8b513e81c83c961b4d51ac6ffce32d621f01cc55b2be7d634d4b7b1455b715be",
+  "406512": "74c6fd63f2c23c8c59b5fb0be387bfb2856ee29aeb60c0d44cce342ad7376a18"
+ }
+}

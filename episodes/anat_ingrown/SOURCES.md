@@ -1,0 +1,21 @@
+# Clinical sources · 내성발톱 제거 과정
+
+The episode depicts one **partial nail avulsion with phenol matricectomy** on a great toe with an ingrown, inflamed lateral nail fold, done under a digital nerve block. The edit compresses skin preparation, the wait for the block, rinsing and the dressing. No tourniquet is shown: Zuber calls it optional and the 2019 AAFP review advises against it. Pages were read on 2026-11-27 through the AAFP and Cochrane sites; NCBI Bookshelf and PubMed refused automated reading that day, so StatPearls is not cited.
+
+- **AAFP 2019** — Mayeaux EJ Jr, Carter C, Murphy TE. Ingrown Toenail Management. *Am Fam Physician.* 2019;100(3):158-164. PMID 31361106. https://www.aafp.org/pubs/afp/issues/2019/0801/p158.html
+- **Zuber 2002** — Zuber TJ. Ingrown Toenail Removal. *Am Fam Physician.* 2002;65(12):2547-2550. https://www.aafp.org/pubs/afp/issues/2002/0615/p2547.html
+- **Cochrane** — Eekhof JAH, Van Wijk B, Knuistingh Neven A, van der Wouden JC. Interventions for ingrowing toenails. *Cochrane Database Syst Rev.* CD001541. https://doi.org/10.1002/14651858.CD001541.pub3 (plain-language page: https://www.cochrane.org/CD001541/PVD_interventions-for-ingrowing-toenails)
+
+| Claim | Frames (30 fps) | Caption | Source and depiction |
+| --- | --- | --- | --- |
+| C1 · In an ingrown toenail the lateral edge of the plate presses into the nail fold, which becomes inflamed. | 0–188 | 발톱 모서리가 살을 파고든다 | AAFP 2019 (definition and staging: the plate edge penetrates the fold; erythema, swelling, granulation tissue in moderate to severe cases). The transverse section shows the edge buried about 1 mm in a swollen fold; depth and swelling are modelled, not measured. |
+| C2 · The toe is anaesthetised with a digital nerve block given on both sides of its base. | 188–292 | 발가락 양쪽에 마취 주사를 놓는다 | AAFP 2019 Table 1 (digital block with 1% or 2% lidocaine; wait 5 to 10 minutes). Zuber 2002 (standard digital block, about 2 to 3 mL per side). Two dorsal injection sites are shown; the wait is cut ("시간 압축"). |
+| C3 · The cuticle and the lateral edge are freed from the fold and bed with an elevator. | 292–405 | 발톱 가장자리를 살에서 떼어 낸다 | Zuber 2002 ("nail elevator ... slid under the cuticle"). AAFP 2019 Table 1 (Freer elevator or hemostat pushes the cuticle off the plate, then lifts the lateral edge). |
+| C4 · Only the ingrown side is cut, lengthways, from the free edge back to beneath the cuticle. | 405–540 | 파고든 쪽만 세로로 자른다 | Zuber 2002 (nail splitter or bandage scissors, "from the distal (free) end ... straight back", through the proximal edge beneath the cuticle; lateral one fourth or one fifth of the plate). AAFP 2019 Table 1 (heavy scissors or nail splitter). The modelled strip is 5.0 mm of a 17.9 mm plate (28%). The splitter is drawn to 1 mm under the cuticle and the cut is shown complete to the root. |
+| C5 · The cut strip is grasped with a hemostat, rolled toward the lateral fold and pulled out toward the end of the toe. | 540–660 | 잘린 조각을 돌려서 뽑아낸다 | Zuber 2002 ("rotating the fragment outward toward the lateral nail fold" while "pulling straight out toward the end of the toe"). |
+| C6 · Phenol is applied to the nail matrix under the proximal fold with a cotton-tipped applicator; adding phenol lowers recurrence. | 660–810 | 뿌리에 페놀을 발라 재발을 줄인다 | AAFP 2019 Table 2 (80% to 88% phenol on a cotton-tipped applicator, to the matrix only, two to three times for 30 to 60 seconds each). Cochrane ("the addition of phenol is probably more effective in preventing recurrence and regrowth"). Three short dabs are shown; the real contact time is cut ("시간 압축"). The pale colour of the treated matrix is illustrative. |
+| C7 · Afterwards the strip that pressed into the fold is gone; the rest of the plate stays. | 810–900 | 파고들던 조각이 사라졌다 | Follows from C4 and C5. The fold is shown still swollen: healing is not depicted and no healing time is claimed. |
+
+Illustrative only: the amount of blood along the groove and the cut, the crust and the fleck of pus on the swollen fold. The sources describe granulation tissue, drainage and bleeding in general terms; none of these amounts is measured.
+
+Not claimed: any healing time, pain level, success rate as a number, or advice on who should have the procedure. The description states that anaesthetic, tourniquet use, strip width and the matrix method vary by patient and operator.

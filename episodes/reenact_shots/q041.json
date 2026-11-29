@@ -1,0 +1,258 @@
+{
+"L01": [
+{
+"scene": "act",
+"set": "street",
+"action": "walk",
+"cam": "close",
+"who": "hoodie",
+"night": true
+},
+{
+"scene": "act",
+"set": "home",
+"action": "argue",
+"cam": "whip",
+"who": "hoodie",
+"other": "driver",
+"night": true
+}
+],
+"L02": [
+{
+"scene": "act",
+"set": "street",
+"action": "walk",
+"cam": "low",
+"who": "hoodie",
+"night": true
+},
+{
+"scene": "act",
+"set": "home",
+"action": "argue",
+"cam": "push",
+"who": "hoodie",
+"other": "driver",
+"night": true
+},
+{
+"scene": "act",
+"set": "street",
+"action": "walk",
+"cam": "wide",
+"who": "hoodie",
+"night": true
+}
+],
+"L03": [
+{
+"scene": "act",
+"set": "home",
+"action": "give",
+"cam": "push",
+"who": "hoodie",
+"other": "driver",
+"item": "envelope",
+"night": true
+},
+{
+"scene": "act",
+"set": "court",
+"action": "plead",
+"cam": "wide",
+"who": "hoodie"
+},
+{
+"scene": "act",
+"set": "street",
+"action": "walk",
+"cam": "low",
+"who": "hoodie",
+"night": true
+},
+{
+"scene": "act",
+"set": "court",
+"action": "plead",
+"cam": "dutch",
+"who": "hoodie"
+}
+],
+"L04": [
+{
+"scene": "act",
+"set": "street",
+"action": "walk",
+"cam": "low"
+},
+{
+"scene": "act",
+"set": "court",
+"action": "plead",
+"cam": "close",
+"who": "hoodie"
+},
+{
+"scene": "act",
+"set": "home",
+"action": "walk",
+"cam": "snap"
+}
+],
+"L05": [
+{
+"scene": "act",
+"set": "street",
+"action": "argue",
+"cam": "whip",
+"who": "hoodie",
+"other": "driver",
+"night": true
+},
+{
+"scene": "act",
+"set": "home",
+"action": "strike",
+"cam": "low",
+"who": "hoodie",
+"other": "driver",
+"night": true
+},
+{
+"scene": "act",
+"set": "street",
+"action": "strike",
+"cam": "snap",
+"who": "hoodie",
+"other": "driver",
+"night": true
+}
+],
+"L06": [
+{
+"scene": "act",
+"set": "home",
+"action": "sneak",
+"cam": "dutch",
+"who": "hoodie",
+"night": true
+},
+{
+"scene": "act",
+"set": "court",
+"action": "plead",
+"cam": "push",
+"who": "hoodie"
+},
+{
+"scene": "act",
+"set": "street",
+"action": "strike",
+"cam": "wide",
+"who": "hoodie",
+"other": "driver",
+"night": true
+},
+{
+"scene": "act",
+"set": "home",
+"action": "walk",
+"cam": "pov",
+"who": "hoodie",
+"night": true
+}
+],
+"L09": [
+{
+"scene": "act",
+"set": "court",
+"action": "plead",
+"cam": "push",
+"who": "hoodie"
+}
+],
+"L10": [
+{
+"scene": "act",
+"set": "street",
+"action": "walk",
+"cam": "wide",
+"who": "hoodie"
+},
+{
+"scene": "act",
+"set": "court",
+"action": "plead",
+"cam": "low",
+"who": "hoodie"
+},
+{
+"scene": "act",
+"set": "street",
+"action": "walk",
+"cam": "dutch",
+"who": "hoodie"
+},
+{
+"scene": "act",
+"set": "court",
+"action": "plead",
+"cam": "close",
+"who": "hoodie"
+}
+],
+"L11": [
+{
+"scene": "act",
+"set": "street",
+"action": "walk",
+"cam": "low"
+},
+{
+"scene": "act",
+"set": "court",
+"action": "sentence",
+"cam": "snap"
+}
+],
+"L12": [
+{
+"scene": "act",
+"set": "street",
+"action": "walk",
+"cam": "close",
+"who": "hoodie"
+},
+{
+"scene": "act",
+"set": "court",
+"action": "plead",
+"cam": "wide",
+"who": "hoodie"
+},
+{
+"scene": "act",
+"set": "street",
+"action": "walk",
+"cam": "push",
+"who": "hoodie"
+}
+],
+"L13": [
+{
+"scene": "act",
+"set": "court",
+"action": "plead",
+"cam": "dutch",
+"who": "hoodie"
+},
+{
+"scene": "act",
+"set": "street",
+"action": "walk",
+"cam": "whip",
+"who": "hoodie"
+}
+]
+}

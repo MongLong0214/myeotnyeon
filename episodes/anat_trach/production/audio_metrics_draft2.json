@@ -1,0 +1,124 @@
+{
+ "sample_rate": 48000,
+ "samples": 1008000,
+ "integrated_lufs": -14.0,
+ "true_peak_dbtp": -2.95,
+ "maximum_duck_db": 5.500000000001369,
+ "music_min_100ms_rms_db": -24.128191759520618,
+ "first_100ms_rms_db": -15.275183139395692,
+ "peak": 0.5411663433236339,
+ "cues": [
+  {
+   "cue": "drape",
+   "recording": "481075",
+   "f0": 58,
+   "f1": 74
+  },
+  {
+   "cue": "incision",
+   "recording": "593682",
+   "f0": 62,
+   "f1": 97
+  },
+  {
+   "cue": "metal",
+   "recording": "155913",
+   "f0": 120,
+   "f1": 131
+  },
+  {
+   "cue": "tissue",
+   "recording": "211605",
+   "f0": 128,
+   "f1": 182
+  },
+  {
+   "cue": "tissue",
+   "recording": "211605",
+   "f0": 208,
+   "f1": 246
+  },
+  {
+   "cue": "metal",
+   "recording": "155913",
+   "f0": 245,
+   "f1": 255
+  },
+  {
+   "cue": "metal",
+   "recording": "155913",
+   "f0": 270,
+   "f1": 281
+  },
+  {
+   "cue": "tissue",
+   "recording": "211605",
+   "f0": 283,
+   "f1": 308
+  },
+  {
+   "cue": "incision",
+   "recording": "593682",
+   "f0": 398,
+   "f1": 419
+  },
+  {
+   "cue": "tissue",
+   "recording": "211605",
+   "f0": 428,
+   "f1": 444
+  },
+  {
+   "cue": "tissue",
+   "recording": "211605",
+   "f0": 492,
+   "f1": 520
+  },
+  {
+   "cue": "drape",
+   "recording": "481075",
+   "f0": 517,
+   "f1": 531
+  },
+  {
+   "cue": "coupling",
+   "recording": "686167",
+   "f0": 532,
+   "f1": 541
+  },
+  {
+   "cue": "coupling",
+   "recording": "686167",
+   "f0": 544,
+   "f1": 552
+  },
+  {
+   "cue": "air",
+   "recording": "703025",
+   "f0": 552,
+   "f1": 606
+  },
+  {
+   "cue": "tie",
+   "recording": "563779",
+   "f0": 584,
+   "f1": 602
+  },
+  {
+   "cue": "air",
+   "recording": "703025",
+   "f0": 600,
+   "f1": 690
+  }
+ ],
+ "recordings": {
+  "481075": "9b7e5537e661d7a561fc462d9363febd8b68956ae1b252af8b672953468b66e1",
+  "593682": "3ed11735a1ea22564ea3e4d7072c88d496e1d56c57c1d942d677e35802ccf4b6",
+  "155913": "4037d6cac8adf06a87054f35313d422da02d71792a84976b285bfa55c682a4c7",
+  "211605": "935723a0737cd1015b6dae04ea6688d60fe656569123c1029897f4b4302ad877",
+  "686167": "c0977c7ba991d73907bb3b18f32b31b35b52f803d0c44cc35b357fb892d2ca89",
+  "703025": "8b513e81c83c961b4d51ac6ffce32d621f01cc55b2be7d634d4b7b1455b715be",
+  "563779": "4ad3df5ea255f358a79168e7f62d16969963f7ceaadf49c517a334dcf2bca336",
+  "406512": "74c6fd63f2c23c8c59b5fb0be387bfb2856ee29aeb60c0d44cce342ad7376a18"
+ }
+}

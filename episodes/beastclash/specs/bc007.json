@@ -1,0 +1,208 @@
+{
+ "id": "bc007",
+ "voice": "af_bella",
+ "speed": 1.32,
+ "a": "lion",
+ "b": "tiger",
+ "winner": "b",
+ "bg": "savanna",
+ "title": [
+  "LION",
+  "TIGER"
+ ],
+ "tag": [
+  "570 LB",
+  "660 LB"
+ ],
+ "gap": 0.03,
+ "caps": "words",
+ "keep": [
+  "lion",
+  "tiger"
+ ],
+ "stats": [
+  {
+   "label": "WEIGHT",
+   "a": {
+    "big": "570 LB",
+    "small": "MALES UP TO · ≈260 kg",
+    "cond": "MALES UP TO",
+    "conv": "≈260 kg"
+   },
+   "b": {
+    "big": "660 LB",
+    "small": "AMUR, UP TO · ≈300 kg",
+    "cond": "AMUR, UP TO",
+    "conv": "≈300 kg"
+   },
+   "win": "b"
+  },
+  {
+   "label": "LEAP",
+   "b": {
+    "big": "13 FT",
+    "small": "UP TO, ON VIDEO · ≈4 m",
+    "cond": "UP TO, ON VIDEO",
+    "conv": "≈4 m"
+   },
+   "win": "b"
+  },
+  {
+   "label": "LENGTH",
+   "a": {
+    "big": "8.3 FT",
+    "small": "MALES UP TO · ≈2.5 m",
+    "cond": "MALES UP TO",
+    "conv": "≈2.5 m"
+   },
+   "win": "a"
+  }
+ ],
+ "verdict": {
+  "note": "HYPOTHETICAL · BASED ON WEIGHT",
+  "note2": "BASED ON WEIGHT ONLY",
+  "pop1": "HEAVIER: TIGER",
+  "pop2": "BASED ON WEIGHT ONLY",
+  "head": "HYPOTHETICAL WINNER",
+  "name": "TIGER"
+ },
+ "lines": [
+  {
+   "id": "L01",
+   "mode": "face",
+   "tts": "Lion versus tiger! The tiger hits first, up to six hundred sixty pounds!",
+   "shown": "Lion vs tiger! The tiger hits first, up to 660 pounds!",
+   "stat": 0,
+   "speed": 1.35
+  },
+  {
+   "id": "L02",
+   "mode": "clash",
+   "tts": "The lion charges in, a body up to eight point three feet long!",
+   "shown": "The lion charges in, a body up to 8.3 feet long!",
+   "stat": 2,
+   "comp": "chase",
+   "shots": [
+    {
+     "s": "charge",
+     "who": "a"
+    }
+   ],
+   "hold": 0.0,
+   "speed": 1.22
+  },
+  {
+   "id": "L03",
+   "mode": "clash",
+   "tts": "The tiger leaps! A tiger was filmed jumping thirteen feet!",
+   "shown": "The tiger leaps! A tiger was filmed jumping 13 feet!",
+   "stat": 1,
+   "comp": "low",
+   "shots": [
+    {
+     "s": "rear",
+     "who": "b"
+    },
+    {
+     "s": "strike",
+     "who": "b"
+    }
+   ],
+   "hold": 0.0
+  },
+  {
+   "id": "L04",
+   "mode": "clash",
+   "tts": "The lion strikes first, but the tiger hits back!",
+   "shown": "The lion strikes first, but the tiger hits back!",
+   "comp": "ecu",
+   "shots": [
+    {
+     "s": "impact",
+     "who": "a",
+     "tank": true
+    }
+   ],
+   "hold": 0.0,
+   "speed": 1.22
+  },
+  {
+   "id": "L05",
+   "mode": "clash",
+   "tts": "BAM! The tiger lands the big hit!",
+   "shown": "BAM! The tiger lands the big hit!",
+   "comp": "dive",
+   "shots": [
+    {
+     "s": "impact",
+     "who": "b"
+    }
+   ],
+   "hold": 0.0,
+   "speed": 1.09
+  },
+  {
+   "id": "L06",
+   "mode": "clash",
+   "tts": "The lion backs off, and the tiger stands tall!",
+   "shown": "The lion backs off, and the tiger stands tall!",
+   "comp": "diag",
+   "shots": [
+    {
+     "s": "retreat",
+     "who": "a"
+    }
+   ],
+   "hold": 0.12,
+   "speed": 1.13
+  },
+  {
+   "id": "L07",
+   "mode": "verdict",
+   "tts": "The heavier cat: the tiger.",
+   "shown": "The heavier cat: the tiger.",
+   "k": 0,
+   "comp": "ecu",
+   "speed": 1.24
+  },
+  {
+   "id": "L08",
+   "mode": "loop",
+   "tts": "Round two!",
+   "shown": "Round 2!"
+  }
+ ],
+ "format": "fight",
+ "engine": 4,
+ "sfx_palette": {
+  "hit": [
+   "kenney-impact-impact-punch-heavy-000",
+   "kenney-impact-impact-punch-heavy-002",
+   "kenney-impact-impact-punch-heavy-004"
+  ],
+  "slam": [
+   "kenney-impact-impact-soft-heavy-000",
+   "kenney-impact-impact-soft-heavy-002"
+  ],
+  "land": [
+   "kenney-impact-impact-soft-heavy-004"
+  ],
+  "step": [
+   "kenney-impact-footstep-grass-000",
+   "kenney-impact-footstep-grass-001",
+   "kenney-impact-footstep-grass-002",
+   "kenney-impact-footstep-grass-003"
+  ]
+ },
+ "keys": {
+  "a": [
+   "lion",
+   "lions"
+  ],
+  "b": [
+   "tiger",
+   "tigers"
+  ]
+ },
+ "source_spec": "episodes/specs/bc007.json"
+}

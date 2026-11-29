@@ -1,0 +1,207 @@
+{
+  "id": "anat_sinuslift",
+  "brand": "Body Inside",
+  "region": "jaw",
+  "title": ["상악동 거상술", "임플란트 뼈이식"],
+  "reference": "REF_SHOTLIST.md",
+  "fps": 30,
+  "duration": 40.1,
+  "frame_count": 1203,
+  "frame_convention": "Zero-based picture indices. f0 is inclusive, f1 is exclusive. t0 and t1 are the matching seconds.",
+  "layout": {"band_y": 0, "band_h": 1920, "tags": false},
+  "render": {"res": [1080, 1920], "spp": 24},
+  "case": "Illustrative staged lateral-window maxillary sinus floor augmentation for one healed missing upper-left first molar (FDI 26) with too little native bone for stable simultaneous placement. Native teeth on either side and the three landmarks (ridge crest, sinus floor, buccal wall) stay registered. First visit: graft and close. Months later: place one implant. After implant healing: fit its crown.",
+  "caption_style": {
+    "language": "ko-KR",
+    "renderer": "../../anat_kit/layout/operative_captions.py",
+    "display_font": "BlackHanSans-Regular.ttf",
+    "utility_font": "Pretendard-Bold.otf",
+    "design_size": [540, 960],
+    "instruction": "Join cap runs, split on the newline and pass the amber run as the keyword. Use the stage tuple when set. Keep anatomy and working tips below the title at y146–150 on the 540-wide design grid. Track callouts in that grid from named surface anchors. Scopes use half-open picture frame ranges. Apply the circular caption override at the loop."
+  },
+  "audio": {
+    "narration": false,
+    "music": true,
+    "recordings_dir": "../anat_wisdom/sfx_real/.sfx-work/recordings",
+    "recording_ledger": "../anat_wisdom/sfx_real/SOURCES_AUDIO.md",
+    "method": "Cut each effect from its recorded source. Use the surgery mix recipes and the Earshot listen workflow on the effects bus. Cue t and dur are episode seconds, and source_in_s is the original take offset.",
+    "score": {
+      "source": "Wisdom v3 recipe, Earshot drone/dark at D2 and note/pizzicato at D4, F4, A4 and C5.",
+      "continuous": true,
+      "max_duck_db": 3.2,
+      "edit": "Rearrange the notes around the new contact timings. Use eleven 4/4 bars at 44 × 60 / 40.1 BPM (about 65.84). Carry the drone overlap and ringing decay through the same phase at frame zero."
+    },
+    "bed": {
+      "recording": "406512.mp3", "source_in_s": 75.8, "t": 0.0, "dur": 40.1,
+      "edit": "Quiet clean operating-room tone at the surgery mix's approximate bed level. Tile its clean excerpts with overlap and make the last-to-first crossfade circular."
+    },
+    "target_lufs": -14,
+    "true_peak_ceiling_dbtp": -1.5
+  },
+  "loop": {
+    "camera": "From the finished exterior, continue the oblique orbit into an authored foreground cheek matte. Use the same physical cheek surface and continuous camera path for both states.",
+    "full_occlusion_frame": 1185,
+    "hook_reappears_frame": 1194,
+    "picture": "Show the healed crown through f1175. From f1176 let the near cheek fill the image. Switch behind full occlusion at f1185 to the same lift setup used at the opening, with the curette already engaged. By f1194 the lining and opened pocket are visible again. f1202 advances by one frame into f0 on the same camera, peel, focus and reflection curves.",
+    "caption": "Keep the final crown cue to f1185. Set the opening cue under the matte at f1185 and remove any per-cue fade at the playback boundary. F1194 through f44 reads as one unbroken opening cue.",
+    "sound": "Finish the crown contact in S12 and keep the continuous score and room tone through S13 and f0. The first lift scrape follows the seam after the viewer sees contact."
+  },
+  "thumbnail": {
+    "shot": "S07", "frame": 672, "time_s": 22.4,
+    "title": ["상악동 거상술", "막 아래 뼈이식"],
+    "instruction": "Use the S07 clean plate. Crop a little tighter around the pale raised membrane arch, the off-white graft mound and one adjacent tooth. Hold the carrier to the left of the dome. Use a warm bone rim against the dark air space, with shallow focus that keeps the membrane boundary and granules sharp. Favor the clean opposite plane of the cutaway with zero visible blood. If typeset, use ivory with amber on 뼈이식 above the anatomy."
+  },
+  "beats": [
+    {
+      "id": "S01", "f0": 0, "f1": 45, "t0": 0.0, "t1": 1.5, "tag": "hook", "camera": "orbit_push",
+      "camera_move": "Start inside an oblique buccal cutaway at macro scale. Push gently across the wet rim and hold the lining edge and curette tip in the same focus plane.",
+      "action": "At f0 the intact sinus lining is already peeling away from the bony floor as a continuous arch. The curette is in contact and the dark tapered pocket below the lifted edge is readable. Increase the gap visibly by f12 and freeze no part of the motion. Cut on the tool's rising direction to the preoperative section.",
+      "cap": [["상악동의 ", [255, 249, 237]], ["얇은 막", [255, 202, 107]], ["\n뼈에서 들어 올린다", [255, 249, 237]]],
+      "stage": null, "claims": ["C1", "C4"], "ref_beats": ["0.00–4.47 contact-first hook", "7.39–12.69 primary reveal"],
+      "sfx": [
+        {"recording": "816680.mp3", "source_in_s": 0.24, "t": 0.2, "dur": 0.33, "cue": "Low stone-on-steel Foley as the tip bears on the bony edge."},
+        {"recording": "211605.mp3", "source_in_s": 5.25, "t": 0.5, "dur": 0.30, "cue": "Quiet recorded wet Foley under the peel, filtered to lose the slap."}
+      ]
+    },
+    {
+      "id": "S02", "f0": 45, "f1": 135, "t0": 1.5, "t1": 4.5, "tag": "thin_residual_ridge", "camera": "orbit_push",
+      "camera_move": "Start on the missing molar gap on intact gingiva, then arc up around the cheek side and reveal a fixed section. Align the air space, its floor and ridge crest vertically.",
+      "action": "Show the healed missing upper first molar and the thin native bone directly below the sinus. Let a short bone-height bracket settle between its two real anatomical ends. Keep the two adjacent teeth in place.",
+      "cap": [["어금니가 빠진 자리\n", [255, 249, 237]], ["잇몸뼈", [255, 202, 107]], ["가 얇다", [255, 249, 237]]],
+      "stage": null, "claims": ["C1"], "ref_beats": ["4.47–6.72 exterior-to-section reveal"],
+      "callout": {"f0": 78, "f1": 127, "text": "상악동", "anchor": "sinus_medial_airspace_edge", "side": "right", "claim": "C1"},
+      "sfx": []
+    },
+    {
+      "id": "S03", "f0": 135, "f1": 201, "t0": 4.5, "t1": 6.7, "tag": "flap_access", "camera": "follow",
+      "camera_move": "Cut on the upward orbit to a close side view. Follow the flap just far enough to expose the same lateral cortex at center.",
+      "action": "With setup and anaesthesia elided, show an already-started incision edge parting briefly. Reflect the full-thickness gingival flap at 5.3 and hold it clear with the cheek retractor. Keep blood limited to a faint edge sheen.",
+      "cap": [["잇몸", [255, 202, 107]], ["을 젖혀\n옆쪽 뼈를 드러낸다", [255, 249, 237]]],
+      "stage": [1, 7, "잇몸 열기"], "claims": ["C2"], "ref_beats": ["0.00–4.47 pre-exposed cortex"],
+      "sfx": [
+        {"recording": "593682.mp3", "source_in_s": 3.39, "t": 4.7, "dur": 0.28, "cue": "Subtle recorded blade Foley at the moving incision edge."},
+        {"recording": "211605.mp3", "source_in_s": 3.44, "t": 5.3, "dur": 0.30, "cue": "Restrained wet Foley for the reflected flap."}
+      ]
+    },
+    {
+      "id": "S04", "f0": 201, "f1": 315, "t0": 6.7, "t1": 10.5, "tag": "lateral_window", "camera": "orbit_push",
+      "camera_move": "Push to the buccal three-quarter working angle, then rotate shallowly back into the fixed section as the window clears. Keep the kerf and bur contact sharp.",
+      "action": "Irrigation starts with the round diamond bur at 7.0. Its contact thins the lateral cortex and a fine wet grit trail follows the kerf. By 9.7 the thinned bony plate is freed and lifted outward as a unit. The lining behind it remains intact and still lies against the floor.",
+      "cap": [["옆쪽 뼈에\n", [255, 249, 237]], ["작은 창", [255, 202, 107]], ["을 낸다", [255, 249, 237]]],
+      "stage": [2, 7, "뼈 창 만들기"], "claims": ["C3"], "ref_beats": ["0.00–7.39 lateral bone access"],
+      "sfx": [
+        {"recording": "728347.mp3", "source_in_s": 0.34, "t": 6.9, "dur": 2.5, "cue": "Dental handpiece rises just before contact, sags slightly under load and ramps out on withdrawal."},
+        {"recording": "680616.mp3", "source_in_s": 4.30, "t": 7.0, "dur": 1.57, "cue": "Nozzle contact-mic channel 0 tucked beneath the irrigation jet."},
+        {"recording": "816678.mp3", "source_in_s": 2.12, "t": 7.3, "dur": 0.55, "cue": "Recorded steel-on-stone texture under the first loaded pass."},
+        {"recording": "680616.mp3", "source_in_s": 63.62, "t": 8.5, "dur": 0.95, "cue": "Crossfade the first irrigation take into the final cutting contact and withdrawal."},
+        {"recording": "155913.mp3", "source_in_s": 5.57, "t": 9.7, "dur": 0.23, "cue": "Light recorded contact as the plate starts to free."}
+      ]
+    },
+    {
+      "id": "S05", "f0": 315, "f1": 456, "t0": 10.5, "t1": 15.2, "tag": "sinus_membrane_elevation", "camera": "follow",
+      "camera_move": "Follow the curette from window edge to the bony floor, then rack to the lifted arc. Keep the exposure plane anchored through the next two shots.",
+      "action": "At 10.9 the blunt curette slides along the bony interface. Around 12.2 the peel broadens past the hook pose. By 14.2 the released lining makes a clear continuous dome over the future graft pocket. Keep its edge attached outside the working area and preserve the air space above it. Withdraw the curette on motion.",
+      "cap": [["상악동 막", [255, 202, 107]], ["을 들어\n이식할 공간을 만든다", [255, 249, 237]]],
+      "stage": [3, 7, "상악동 막 올리기"], "claims": ["C4"], "ref_beats": ["7.39–12.69 membrane lifts and pocket opens"],
+      "callout": {"f0": 366, "f1": 442, "text": "상악동 막", "anchor": "schneiderian_lower_surface", "side": "right", "claim": "C4"},
+      "sfx": [
+        {"recording": "816680.mp3", "source_in_s": 0.24, "t": 10.9, "dur": 0.40, "cue": "Soft steel-on-stone Foley at the bone interface."},
+        {"recording": "211605.mp3", "source_in_s": 6.63, "t": 12.2, "dur": 0.30, "cue": "Small wet accent at the broad peel. Keep the membrane quiet as the dome settles."}
+      ]
+    },
+    {
+      "id": "S06", "f0": 456, "f1": 585, "t0": 15.2, "t1": 19.5, "tag": "first_graft_pass", "camera": "follow",
+      "camera_move": "Hold the section, with a small focus pull from the carrier mouth to the deepest visible part of the pocket. Stay on the side of the rising dome.",
+      "action": "Pass the carrier through the same bone window. Deposit the first damp particulate graft increment beneath the lining at 16.4. The carrier clears and a blunt packer gently spreads the material at 18.1. Show a continuous boundary between the graft and the sinus air space.",
+      "cap": [["들어 올린 막 아래\n", [255, 249, 237]], ["뼈이식재", [255, 202, 107]], ["를 넣는다", [255, 249, 237]]],
+      "stage": [4, 7, "뼈이식재 넣기"], "claims": ["C5"], "ref_beats": ["12.69–20.74 first graft delivery and packing"],
+      "sfx": [
+        {"recording": "155913.mp3", "source_in_s": 8.03, "t": 16.3, "dur": 0.25, "cue": "Close recorded click on carrier actuation."},
+        {"recording": "816678.mp3", "source_in_s": 10.20, "t": 16.4, "dur": 0.36, "cue": "Low-level filtered stone Foley for damp granular settling."},
+        {"recording": "211605.mp3", "source_in_s": 2.20, "t": 18.1, "dur": 0.30, "cue": "Short damp packer contact."}
+      ]
+    },
+    {
+      "id": "S07", "f0": 585, "f1": 735, "t0": 19.5, "t1": 24.5, "tag": "second_graft_pass", "camera": "orbit_push",
+      "camera_move": "Make a small oblique arc to separate the deeper first mound and the second deposit in depth. Settle at f672 with the membrane edge and foreground granules both in focus.",
+      "action": "The same carrier re-enters and lays a second increment beside the first at 21.0. At 22.4 the carrier is almost clear and the lifted arc and filled pocket read together. The packer draws in and gently distributes the mound at 23.2. Keep granules inside the pocket and the dome unbroken.",
+      "cap": [["이식재", [255, 202, 107]], ["를 더 넣어\n막 아래를 채운다", [255, 249, 237]]],
+      "stage": [4, 7, "뼈이식재 넣기"], "claims": ["C5"], "ref_beats": ["20.74–27.59 second graft delivery and packing"],
+      "sfx": [
+        {"recording": "155913.mp3", "source_in_s": 5.72, "t": 20.9, "dur": 0.25, "cue": "A different recorded click for the second carrier pass."},
+        {"recording": "816678.mp3", "source_in_s": 3.45, "t": 21.0, "dur": 0.45, "cue": "Short recorded granular Foley with a soft taper."},
+        {"recording": "816680.mp3", "source_in_s": 0.28, "t": 23.2, "dur": 0.31, "cue": "Muted Foley as the packer brushes the inner bone rim."}
+      ]
+    },
+    {
+      "id": "S08", "f0": 735, "f1": 810, "t0": 24.5, "t1": 27.0, "tag": "cover_lateral_window", "camera": "follow",
+      "camera_move": "Ease back toward the buccal face. Show the lateral opening edge-on for the handoff, then rack to the sheet edge as it lies over bone.",
+      "action": "Forceps carry a pale collagen barrier across the outside of the bony window. One edge touches at 25.3 and the rest drapes into contact by 26.4. The lifted pink sinus lining stays visible on the separate internal section.",
+      "cap": [["콜라겐 막", [255, 202, 107]], ["으로\n뼈의 창을 덮는다", [255, 249, 237]]],
+      "stage": [5, 7, "덮고 봉합하기"], "claims": ["C6"], "ref_beats": ["29.00–31.34 window cover, moved before the healing beat"],
+      "sfx": [
+        {"recording": "155913.mp3", "source_in_s": 2.89, "t": 25.3, "dur": 0.21, "cue": "Small recorded forceps Foley as the sheet edge settles."}
+      ]
+    },
+    {
+      "id": "S09", "f0": 810, "f1": 864, "t0": 27.0, "t1": 28.8, "tag": "sutured_closure", "camera": "follow",
+      "camera_move": "Match the sheet edge into a tighter exterior shot. Follow the needle arc, then keep the wound margins in focus as the thread comes taut.",
+      "action": "Reposition the flap over the barrier. Show one final needle pass and thread tightening at 27.9. The wound edges meet, then the closed tissue fills the foreground for the healing cut.",
+      "cap": [["잇몸을 덮고\n", [255, 249, 237]], ["봉합", [255, 202, 107]], ["한다", [255, 249, 237]]],
+      "stage": [5, 7, "덮고 봉합하기"], "claims": ["C6"], "ref_beats": ["29.00–31.34 closure handoff, suturing added"],
+      "sfx": [
+        {"recording": "456772.mp3", "source_in_s": 6.00, "t": 27.2, "dur": 0.23, "cue": "Recorded needle-through-fabric contact for the single pass."},
+        {"recording": "563779.mp3", "source_in_s": 23.34, "t": 27.9, "dur": 0.41, "cue": "Embroidery Foley following the thread tension."}
+      ]
+    },
+    {
+      "id": "S10", "f0": 864, "f1": 942, "t0": 28.8, "t1": 31.4, "tag": "months_of_graft_healing", "camera": "orbit_push",
+      "camera_move": "Match cut from closed gingiva to the healed ridge. Make a short push into the registered section to reveal trabeculae at the old floor and between residual grains.",
+      "action": "The months-later cue lands on the cut and the new frame already has healed tissue. Show woven bone between residual mineral particles with the original floor and thicker bony bed in the same view. Carry the implant site through the cut without suggesting an instant material change.",
+      "cap": [["몇 달 뒤", [255, 202, 107]], ["\n이식 부위에 새 뼈", [255, 249, 237]]],
+      "stage": null, "claims": ["C7", "C8"], "ref_beats": ["27.59–29.00 new-bone reveal, moved after surgical closure"],
+      "sfx": []
+    },
+    {
+      "id": "S11", "f0": 942, "f1": 1056, "t0": 31.4, "t1": 35.2, "tag": "delayed_implant_placement", "camera": "follow",
+      "camera_move": "Reframe from the augmented floor down along the axis of the prepared ridge site. Track the implant upward from the mouth side and hold the threaded body in section at seating.",
+      "action": "Cut to the prepared osteotomy at the later implant visit. The implant rotates into the modeled bony bed at 32.1. Show its threads engaged in bone and the apex below the intact lining. The driver disengages at 34.5. End on the registered implant axis.",
+      "cap": [["치유된 뼈에\n", [255, 249, 237]], ["임플란트", [255, 202, 107]], ["를 심는다", [255, 249, 237]]],
+      "stage": [6, 7, "임플란트 식립"], "claims": ["C8"], "ref_beats": ["31.34–33.85 threaded implant reveal"],
+      "sfx": [
+        {"recording": "707344.mp3", "source_in_s": 0.42, "t": 32.1, "dur": 0.87, "cue": "Quiet slowed dental handpiece for the driver as load comes on."},
+        {"recording": "155913.mp3", "source_in_s": 8.03, "t": 34.5, "dur": 0.20, "cue": "Subtle contact tick on driver release."}
+      ]
+    },
+    {
+      "id": "S12", "f0": 1056, "f1": 1146, "t0": 35.2, "t1": 38.2, "tag": "crown_after_implant_healing", "camera": "pull_back",
+      "camera_move": "Use a match cut along the implant axis into a healed, mucosa-framed angle. Pull back to show the upper teeth as the fitted crown reaches the neighboring occlusal plane.",
+      "action": "At a later restorative visit the attachment is already in place under the single ceramic crown. It seats by 36.9. Hold the contact briefly, then rotate out of the section to reveal the completed upper tooth row.",
+      "cap": [["또 몇 달 뒤\n", [255, 249, 237]], ["크라운", [255, 202, 107]], ["을 씌운다", [255, 249, 237]]],
+      "stage": [7, 7, "보철 수복"], "claims": ["C9"], "ref_beats": ["33.85–37.39 crown and restoration reveal"],
+      "sfx": [
+        {"recording": "155913.mp3", "source_in_s": 6.57, "t": 36.9, "dur": 0.22, "cue": "Soft recorded tooth contact as the crown comes to its seat."}
+      ]
+    },
+    {
+      "id": "S13", "f0": 1146, "f1": 1203, "t0": 38.2, "t1": 40.1, "tag": "exterior_to_hook_loop", "camera": "orbit_push",
+      "camera_move": "Continue the S12 orbit past the finished molar and through the near cheek matte. Continue the same move as the pre-restoration procedure comes back into focus.",
+      "action": "Use the loop frames above. The S12 cue holds through f1184. From f1185 use the opening cue below through the first beat on the next play.",
+      "caption_start_frame": 1185,
+      "cap": [["상악동의 ", [255, 249, 237]], ["얇은 막", [255, 202, 107]], ["\n뼈에서 들어 올린다", [255, 249, 237]]],
+      "stage": null, "claims": ["C1", "C4", "C9"], "ref_beats": ["37.39–40.105 exterior orbit, adapted to loop"],
+      "sfx": []
+    }
+  ],
+  "claims": [
+    {"id": "C1", "text": "상악동은 위턱 어금니 위쪽에 있고 이 자리에 남은 잇몸뼈가 얇을 수 있다.", "source": "C1"},
+    {"id": "C2", "text": "잇몸과 골막을 젖혀 상악동의 바깥쪽 뼈벽을 드러낸다.", "source": "C2"},
+    {"id": "C3", "text": "상악동 바깥쪽 뼈벽에 창을 내어 안쪽 막에 접근한다.", "source": "C3"},
+    {"id": "C4", "text": "상악동 안쪽 막을 뼈 바닥에서 조심스럽게 들어 올려 이식 공간을 만든다.", "source": "C4"},
+    {"id": "C5", "text": "들어 올린 상악동 막과 뼈 바닥 사이에 과립형 뼈이식재를 넣는다.", "source": "C5"},
+    {"id": "C6", "text": "이 사례에서는 바깥쪽 뼈 창을 콜라겐 막으로 덮고 잇몸을 봉합한다.", "source": "C6"},
+    {"id": "C7", "text": "치유 기간에 이식재 과립 사이로 새 뼈가 생길 수 있다.", "source": "C7"},
+    {"id": "C8", "text": "처음에 임플란트를 안정적으로 고정하기 어려운 사례에서는 이식 부위가 치유된 뒤 임플란트를 심을 수 있다.", "source": "C8"},
+    {"id": "C9", "text": "임플란트가 뼈에 자리 잡은 뒤 별도 단계에서 크라운을 씌울 수 있다.", "source": "C9"}
+  ]
+}

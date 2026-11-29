@@ -1,0 +1,5 @@
+[Watch Root Canal Draft 3](/Users/isaac/projects/verdict-kr/work/episodes/anat_rootcanal/rootcanal_draft3.mp4) · [Ten-shot contact sheet](/Users/isaac/projects/verdict-kr/work/episodes/anat_rootcanal/sheet_draft3.png) · [15 clinical photo comparisons](/Users/isaac/projects/verdict-kr/work/episodes/anat_rootcanal/lookdev/compare_overview_d3.png)
+
+The 31-second cut shows a wet pulp strand withdrawing with the broach, red marrow and fat inside the sectioned bone, and yellow-white fluid within an inflamed apical sac. All 930 frames decoded at 540 × 960 and 30 fps, with no black frames or half-second freezes.
+
+**Astra scored Draft 3 at 8.5/10, with zero P0 findings.** It remains below the 9.5 approval threshold. The clearest remaining cue is the pulp chamber edge at 3.13 seconds, which looks more uniform than the photographed specimen. [Astra audit](/Users/isaac/projects/verdict-kr/work/episodes/anat_rootcanal/production/astra_audit_draft3.json) · [Production report](/Users/isaac/projects/verdict-kr/work/episodes/anat_rootcanal/PROD_REPORT.md) · [Sources and licences](/Users/isaac/projects/verdict-kr/work/episodes/anat_rootcanal/SOURCES.md)

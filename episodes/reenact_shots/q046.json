@@ -1,0 +1,172 @@
+{
+"L01": [
+{
+"scene": "act",
+"set": "office",
+"action": "give",
+"cam": "low",
+"item": "document",
+"other": "clerk"
+},
+{
+"scene": "act",
+"set": "street",
+"action": "argue",
+"cam": "snap",
+"other": "clerk"
+}
+],
+"L02": [
+{
+"scene": "act",
+"set": "office",
+"action": "walk",
+"cam": "wide"
+},
+{
+"scene": "act",
+"set": "street",
+"action": "sneak",
+"cam": "push"
+}
+],
+"L03": [
+{
+"scene": "act",
+"set": "court",
+"action": "plead",
+"cam": "push"
+},
+{
+"scene": "act",
+"set": "street",
+"action": "walk",
+"cam": "wide"
+},
+{
+"scene": "act",
+"set": "court",
+"action": "plead",
+"cam": "low"
+}
+],
+"L04": [
+{
+"scene": "act",
+"set": "street",
+"action": "walk",
+"cam": "wide"
+},
+{
+"scene": "act",
+"set": "court",
+"action": "sentence",
+"cam": "snap"
+}
+],
+"L05": [
+{
+"scene": "act",
+"set": "office",
+"action": "sneak",
+"cam": "pov",
+"item": "document"
+},
+{
+"scene": "act",
+"set": "street",
+"action": "give",
+"cam": "whip",
+"item": "document",
+"other": "clerk"
+},
+{
+"scene": "act",
+"set": "office",
+"action": "grab",
+"cam": "snap",
+"item": "document"
+}
+],
+"L06": [
+{
+"scene": "act",
+"set": "street",
+"action": "argue",
+"cam": "close",
+"other": "clerk"
+},
+{
+"scene": "act",
+"set": "office",
+"action": "argue",
+"cam": "whip",
+"other": "clerk"
+},
+{
+"scene": "act",
+"set": "street",
+"action": "walk",
+"cam": "wide"
+}
+],
+"L09": [
+{
+"scene": "act",
+"set": "court",
+"action": "plead",
+"cam": "dutch"
+}
+],
+"L10": [
+{
+"scene": "act",
+"set": "street",
+"action": "walk",
+"cam": "close"
+},
+{
+"scene": "act",
+"set": "court",
+"action": "plead",
+"cam": "wide"
+},
+{
+"scene": "act",
+"set": "street",
+"action": "walk",
+"cam": "low"
+}
+],
+"L11": [
+{
+"scene": "act",
+"set": "court",
+"action": "sentence",
+"cam": "snap"
+}
+],
+"L12": [
+{
+"scene": "act",
+"set": "office",
+"action": "walk",
+"cam": "pov",
+"item": "box"
+},
+{
+"scene": "act",
+"set": "court",
+"action": "plead",
+"cam": "push"
+}
+],
+"L13": [
+{
+"scene": "act",
+"set": "street",
+"action": "walk",
+"cam": "low"
+}
+]
+}

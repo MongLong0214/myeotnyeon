@@ -1,0 +1,245 @@
+{
+"L01": [
+{
+"scene": "act",
+"set": "office",
+"action": "walk",
+"cam": "close",
+"who": "woman"
+},
+{
+"scene": "act",
+"set": "office",
+"action": "grab",
+"cam": "snap",
+"who": "woman",
+"item": "card"
+}
+],
+"L02": [
+{
+"scene": "act",
+"set": "office",
+"action": "walk",
+"cam": "wide",
+"who": "woman"
+},
+{
+"scene": "act",
+"set": "office",
+"action": "grab",
+"cam": "push",
+"who": "woman",
+"item": "envelope"
+}
+],
+"L03": [
+{
+"scene": "act",
+"set": "office",
+"action": "grab",
+"cam": "low",
+"who": "woman",
+"item": "document"
+},
+{
+"scene": "act",
+"set": "office",
+"action": "sneak",
+"cam": "dutch",
+"who": "woman"
+},
+{
+"scene": "act",
+"set": "office",
+"action": "walk",
+"cam": "push",
+"who": "woman"
+},
+{
+"scene": "act",
+"set": "office",
+"action": "grab",
+"cam": "whip",
+"who": "woman",
+"item": "document"
+}
+],
+"L04": [
+{
+"scene": "act",
+"set": "court",
+"action": "sentence",
+"cam": "low"
+},
+{
+"scene": "act",
+"set": "court",
+"action": "plead",
+"cam": "close",
+"who": "woman"
+},
+{
+"scene": "act",
+"set": "court",
+"action": "sentence",
+"cam": "snap"
+}
+],
+"L05": [
+{
+"scene": "act",
+"set": "office",
+"action": "grab",
+"cam": "push",
+"who": "woman",
+"item": "card"
+},
+{
+"scene": "act",
+"set": "office",
+"action": "walk",
+"cam": "wide",
+"who": "woman"
+},
+{
+"scene": "act",
+"set": "office",
+"action": "grab",
+"cam": "close",
+"who": "woman",
+"item": "cash"
+}
+],
+"L06": [
+{
+"scene": "act",
+"set": "office",
+"action": "give",
+"cam": "whip",
+"who": "woman",
+"other": "prof",
+"item": "cash"
+},
+{
+"scene": "act",
+"set": "office",
+"action": "sneak",
+"cam": "pov",
+"who": "woman"
+},
+{
+"scene": "act",
+"set": "office",
+"action": "grab",
+"cam": "snap",
+"who": "woman",
+"item": "envelope"
+}
+],
+"L09": [
+{
+"scene": "act",
+"set": "court",
+"action": "plead",
+"cam": "push",
+"who": "woman"
+}
+],
+"L10": [
+{
+"scene": "act",
+"set": "court",
+"action": "plead",
+"cam": "wide",
+"who": "woman"
+},
+{
+"scene": "act",
+"set": "court",
+"action": "plead",
+"cam": "low",
+"who": "woman"
+},
+{
+"scene": "act",
+"set": "court",
+"action": "plead",
+"cam": "dutch",
+"who": "woman"
+},
+{
+"scene": "act",
+"set": "court",
+"action": "plead",
+"cam": "close",
+"who": "woman"
+},
+{
+"scene": "act",
+"set": "court",
+"action": "plead",
+"cam": "push",
+"who": "woman"
+}
+],
+"L11": [
+{
+"scene": "act",
+"set": "court",
+"action": "sentence",
+"cam": "low"
+},
+{
+"scene": "act",
+"set": "court",
+"action": "plead",
+"cam": "close",
+"who": "woman"
+},
+{
+"scene": "act",
+"set": "court",
+"action": "sentence",
+"cam": "snap"
+}
+],
+"L12": [
+{
+"scene": "act",
+"set": "court",
+"action": "sentence",
+"cam": "wide"
+},
+{
+"scene": "act",
+"set": "court",
+"action": "plead",
+"cam": "dutch",
+"who": "woman"
+},
+{
+"scene": "act",
+"set": "court",
+"action": "plead",
+"cam": "close",
+"who": "woman"
+}
+],
+"L13": [
+{
+"scene": "act",
+"set": "court",
+"action": "plead",
+"cam": "push",
+"who": "woman"
+},
+{
+"scene": "act",
+"set": "court",
+"action": "plead",
+"cam": "wide",
+"who": "woman"
+}
+]
+}

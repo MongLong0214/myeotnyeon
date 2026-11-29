@@ -1,0 +1,177 @@
+{
+"L01": [
+{
+"scene": "act",
+"set": "street",
+"action": "walk",
+"cam": "whip",
+"who": "attacker",
+"night": true
+},
+{
+"scene": "act",
+"set": "home",
+"action": "walk",
+"cam": "wide",
+"who": "hoodie",
+"night": true
+}
+],
+"L02": [
+{
+"scene": "act",
+"set": "street",
+"action": "walk",
+"cam": "snap",
+"who": "attacker",
+"night": true
+}
+],
+"L03": [
+{
+"scene": "act",
+"set": "court",
+"action": "plead",
+"cam": "close",
+"who": "attacker"
+},
+{
+"scene": "act",
+"set": "home",
+"action": "walk",
+"cam": "wide",
+"who": "hoodie"
+}
+],
+"L04": [
+{
+"scene": "act",
+"set": "court",
+"action": "plead",
+"cam": "push",
+"who": "attacker"
+},
+{
+"scene": "act",
+"set": "gate",
+"action": "walk",
+"cam": "snap",
+"who": "attacker"
+}
+],
+"L05": [
+{
+"scene": "act",
+"set": "street",
+"action": "grab",
+"cam": "snap",
+"who": "attacker",
+"item": "bag",
+"night": true
+},
+{
+"scene": "act",
+"set": "home",
+"action": "walk",
+"cam": "wide",
+"who": "hoodie",
+"night": true
+}
+],
+"L06": [
+{
+"scene": "act",
+"set": "street",
+"action": "walk",
+"cam": "wide",
+"who": "attacker",
+"night": true
+},
+{
+"scene": "act",
+"set": "gate",
+"action": "sneak",
+"cam": "low",
+"who": "hoodie",
+"night": true
+}
+],
+"L07b": [
+{
+"scene": "act",
+"set": "home",
+"action": "give",
+"cam": "push",
+"who": "attacker",
+"other": "hoodie",
+"item": "document",
+"night": true
+},
+{
+"scene": "act",
+"set": "court",
+"action": "plead",
+"cam": "low",
+"who": "hoodie"
+}
+],
+"L09": [
+{
+"scene": "act",
+"set": "gate",
+"action": "walk",
+"cam": "dutch",
+"who": "attacker"
+}
+],
+"L10": [
+{
+"scene": "act",
+"set": "court",
+"action": "plead",
+"cam": "close",
+"who": "hoodie"
+},
+{
+"scene": "act",
+"set": "street",
+"action": "walk",
+"cam": "wide",
+"who": "attacker"
+}
+],
+"L11": [
+{
+"scene": "act",
+"set": "court",
+"action": "sentence",
+"cam": "snap",
+"who": "attacker"
+}
+],
+"L12": [
+{
+"scene": "act",
+"set": "home",
+"action": "walk",
+"cam": "wide",
+"who": "attacker"
+},
+{
+"scene": "act",
+"set": "court",
+"action": "plead",
+"cam": "push",
+"who": "hoodie"
+}
+],
+"L13": [
+{
+"scene": "act",
+"set": "cell",
+"action": "jailed",
+"cam": "close",
+"who": "attacker"
+}
+]
+}

@@ -1,0 +1,143 @@
+{
+ "movie": "/Users/isaac/projects/verdict-kr/work/episodes/anat_ingrown/ingrown_master_v2.mp4",
+ "row": {
+  "width": 1080,
+  "height": 1920,
+  "fps": 30.0,
+  "duration": 30.0,
+  "pops": 0,
+  "detail": 26.882,
+  "fine": 4.736,
+  "light": 46.4,
+  "contrast": 18.09,
+  "chroma": 23.99,
+  "motion": 18.977,
+  "longest_still": 0.0,
+  "lufs": -14.0,
+  "true_peak": -3.72,
+  "silent": 0,
+  "delta_e": 0.675,
+  "lpips": 0.0014
+ },
+ "misses": [],
+ "pass": true,
+ "limits": {
+  "width": {
+   "min": 1080
+  },
+  "height": {
+   "min": 1920
+  },
+  "fps": {
+   "min": 20.0
+  },
+  "duration": {
+   "min": 26.425,
+   "max": 60.4,
+   "held_out_margin": 12.525
+  },
+  "pops": {
+   "max": 2
+  },
+  "detail": {
+   "min": 12.0344
+  },
+  "fine": {
+   "min": 2.8938,
+   "held_out_margin": 0.0702
+  },
+  "light": {
+   "min": 40.925,
+   "max": 66.0435,
+   "held_out_margin": 7.9885
+  },
+  "contrast": {
+   "min": 16.82,
+   "max": 20.3455,
+   "held_out_margin": 0.1655
+  },
+  "chroma": {
+   "min": 10.645,
+   "max": 39.11,
+   "held_out_margin": 5.365
+  },
+  "motion": {
+   "min": 10.3388,
+   "held_out_margin": 0.7316
+  },
+  "longest_still": {
+   "max": 0.0
+  },
+  "lufs": {
+   "min": -15.02,
+   "max": -13.0
+  },
+  "true_peak": {
+   "max": -1.09
+  },
+  "silent": {
+   "max": 0
+  },
+  "delta_e": {
+   "max": 14.0063,
+   "held_out_margin": 0.7625
+  },
+  "lpips": {
+   "max": 0.7745
+  }
+ },
+ "finish": {
+  "gain": 1.0045130661010742,
+  "gamma": 1.1,
+  "contrast": 0.7291509803899134,
+  "sat": 0.95,
+  "sharp": 0.75
+ },
+ "history": [
+  {
+   "grade": {
+    "gain": 1.0,
+    "gamma": 1.1,
+    "contrast": 0.6,
+    "sat": 0.95,
+    "sharp": 0.75
+   },
+   "light": 47.25,
+   "contrast": 18.0
+  },
+  {
+   "grade": {
+    "gain": 1.0045130661010742,
+    "gamma": 1.1,
+    "contrast": 0.7291509803899134,
+    "sat": 0.95,
+    "sharp": 0.75
+   },
+   "light": 47.57,
+   "contrast": 18.46
+  },
+  {
+   "attempt": 1,
+   "row": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30.0,
+    "duration": 30.0,
+    "pops": 0,
+    "detail": 26.882,
+    "fine": 4.736,
+    "light": 46.4,
+    "contrast": 18.09,
+    "chroma": 23.99,
+    "motion": 18.977,
+    "longest_still": 0.0,
+    "lufs": -14.0,
+    "true_peak": -3.72,
+    "silent": 0,
+    "delta_e": 0.675,
+    "lpips": 0.0014
+   },
+   "misses": []
+  }
+ ]
+}

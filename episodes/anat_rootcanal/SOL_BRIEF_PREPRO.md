@@ -1,0 +1,21 @@
+# Sol: pre-production for "신경치료 + 뿌리 끝 고름" (Body Inside next episode #1 of 5). TEXT ONLY, no rendering.
+
+## Reference to imitate
+The format, beats, hook, length (~31 s) and staged reveal come from youtube.com/shorts/14z8m0lnUog (Medical Arts Official, 238M views). We render our own visuals: never reuse or trace their footage.
+- Study it frame by frame with yt-dlp plus ffmpeg sampling. Write its shot list with timings, its hook, its camera and its reveal rhythm into REF_SHOTLIST.md.
+
+## Our version
+Same channel rules as the wisdom surgery episode (../anat_wisdom/ASTRA_SURGERY_REPORT.md and the operative caption style in anat_kit):
+- No narration. Korean captions in our reference-grade style, plus real-recording SFX.
+- Photoreal 3D cutaway.
+- First 1.5 s visual shock (a black, rotten cavity with the abscess at the root tip already visible).
+- The end loops back into the start.
+- Breathless edit, and no comment-bait.
+
+## Deliver
+1. episode.json: a shot list matching the reference beats (decay → pulp infection → abscess at the apex → access opening → pulp removal → canal files → irrigation → filling (gutta-percha) → crown restoration), with captions, timings, camera moves and the SFX cues.
+2. SOURCES.md: each step and claim verified against a clinical source (StatPearls or a dental textbook or review; PMID or URL).
+3. ASSETS.md: which existing assets to reuse (anat_wisdom draft34 and surgery teeth, DBCLS teeth, the surgery instrument kit, the earshot and real-recording SFX library in ../anat_wisdom/sfx_real) and what new ones are needed (endodontic files, rubber dam, gutta-percha, abscess volume). Each new asset gets a source with a licence verdict from anat_kit/research/public_assets_survey.md.
+4. A render plan for Astra: shot-by-shot complexity and a time estimate.
+
+Write PREPRO_REPORT.md in 15 lines or fewer. No rendering; the machine is busy with an HQ render.

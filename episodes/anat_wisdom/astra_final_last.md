@@ -1,0 +1,5 @@
+[Final surgery master](/Users/isaac/projects/verdict-kr/work/episodes/anat_wisdom/final_surgery.mp4) was verified at **10:39 KST**, ahead of the 11:15 deadline. All files stayed local.
+
+The 1080 × 1920 master runs **52.65 seconds at 20 fps**. I kept the approved frame rate to preserve the baked fluid motion and used 24 samples per pixel to meet the deadline. All 1,053 frames passed the picture and penetration checks. Captions stayed inside the safe area, and the approved AAC audio matched byte-for-byte.
+
+[Preview · 20.38 MB](/Users/isaac/projects/verdict-kr/work/episodes/anat_wisdom/preview_surgery.mp4) · [Nine-frame sheet](/Users/isaac/projects/verdict-kr/work/episodes/anat_wisdom/final_sheet.png) · [Upload description](/Users/isaac/projects/verdict-kr/work/episodes/anat_wisdom/description.txt) · [Verification report and SHA-256](/Users/isaac/projects/verdict-kr/work/episodes/anat_wisdom/ASTRA_SURGERY_REPORT.md)

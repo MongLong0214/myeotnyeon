@@ -1,0 +1,30 @@
+{
+  "scores": {
+    "anatomy": 8.5,
+    "cutaway": 9.0,
+    "motion": 9.0,
+    "labels": 9.5,
+    "hook": 9.5,
+    "facts": 9.5,
+    "audio": 9.0
+  },
+  "final": 8.5,
+  "p0": [],
+  "p1": [
+    {
+      "frame": 94,
+      "what": "The saw marks break up the cut dentin, but the pulp chamber still has an unusually even, sharply defined rim. The adjacent specimen photograph shows a more irregular transition.",
+      "box": [
+        92,
+        390,
+        471,
+        732
+      ]
+    }
+  ],
+  "not_checked": [
+    "Subjective listening on speakers or headphones. The encoded audio was checked by loudness, true peak, source-cue timing and packet identity with the previous mix.",
+    "Whether a blinded viewer would mistake the film for clinical footage. The photographic comparisons show separate specimens and cases."
+  ],
+  "pass": false
+}

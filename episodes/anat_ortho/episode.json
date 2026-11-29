@@ -1,0 +1,152 @@
+{
+  "id": "anat_ortho",
+  "brand": "Body Inside",
+  "region": "jaw",
+  "title": ["교정할 때", "잇몸뼈가 바뀐다"],
+  "reference": "REF_SHOTLIST.md",
+  "fps": 30,
+  "frame_count": 840,
+  "duration": 28.0,
+  "frame_convention": "Zero-based inclusive f0 and exclusive f1. In Blender use frame index plus one. All animation, cuts, overlays and spot cues start on this 30 fps clock.",
+  "layout": {"band_y": 0, "band_h": 1920, "tags": false},
+  "render": {"res": [1080, 1920], "spp": 24, "engine": "Cycles", "denoise": "OIDN"},
+  "case": "Healthy permanent lower-left lateral incisor, slightly lingual in a mildly crowded lower arch. A conventional metal bracket, round aligning NiTi wire and an elastomeric ligature apply load. Isolate the lateral movement component in a labiolingual section. The root moves toward the labial socket wall, screen right, with tension on screen left. Time is compressed and the shown PDL width is exaggerated for clarity.",
+  "caption_style": {
+    "language": "ko-KR",
+    "renderer": "../../anat_kit/layout/operative_captions.py",
+    "display_font": "BlackHanSans-Regular.ttf",
+    "utility_font": "Pretendard-Bold.otf",
+    "design_size": [540, 960],
+    "instruction": "Join cap runs, split on the newline and pass the amber run as keyword. Use warm ivory and one amber keyword with the kit's dark edge, shadow and entry easing. Stage pills track the five procedural stages. Use one tracked leader at a time and reserve the title field around y150. Carry the identical settled title across the seam."
+  },
+  "audio": {
+    "narration": false,
+    "music": true,
+    "recordings_dir": "../anat_wisdom/sfx_real/.sfx-work/recordings",
+    "recording_ledger": "../anat_wisdom/sfx_real/SOURCES_AUDIO.md",
+    "tool": "../../anat_kit/layout/sfx_earshot.py",
+    "score": {"source": "Earshot surgery v3 palette of D2 drone and D4/F4/A4/C5 pizzicato", "continuous": true, "max_duck_db": 3.2, "edit": "Rebuild the phrase for 28 s with a circular drone overlap and a natural pluck tail across the seam. Let the music mark the tissue reveals."},
+    "target_lufs": -14,
+    "true_peak_ceiling_dbtp": -1.5,
+    "bed": {"recording": "406512.mp3", "source_in_s": 75.8, "f0": 0, "f1": 840, "edit": "Overlap short clean excerpts from the source region used in the wisdom room-tone mix and crossfade around the seam. Mix low under the continuous score and contacts."}
+  },
+  "credits": {
+    "lines": ["3D: BodyParts3D · 상세 출처: 채널 소개"],
+    "f0": 741,
+    "f1": 814,
+    "fade_in_frames": 6,
+    "layout": "At 540 × 960 center near x250 and y726, inside the Shorts safe area and below the crown. The final wipe covers the line with the aligned state. Use full attribution and changes in the upload description."
+  },
+  "loop": {
+    "wipe_start_frame": 800,
+    "full_occlusion_frame": 814,
+    "hook_visible_frame": 827,
+    "picture": "A close out-of-focus crown edge crosses the frame in the direction of the camera move. Swap from aligned exterior to the loaded cutaway at full occlusion. By f827 the cutaway and bracket are readable. Continue the same camera transform, focus and key-light motion between f839 and f0 as consecutive positions in one curve.",
+    "caption": "Carry the S11 cue through f813. At f814 switch under the foreground matte to the fully settled S01 title and suppress the entry animation through the playback seam.",
+    "sound": "Carry the score and room tone across the seam with the circular mix. Finish spot accents before the wipe."
+  },
+  "thumbnail": {
+    "shot": "S10",
+    "frame": 669,
+    "t": 22.3,
+    "caption": ["교정할 때", "잇몸뼈가 바뀐다"],
+    "keyword": "잇몸뼈",
+    "direction": "Use the S10 hero camera: intact bracket and silver archwire above one full incisor root, muted pink fibrous PDL, pale newly formed bone at left and an amber skim on the scalloped pressure wall at right. Keep both walls and the bracket in focus under the headline. Use the same portrait clean plate and title treatment with the headline only. No visible blood.",
+    "claims": ["C06", "C07", "C08"]
+  },
+  "beats": [
+    {
+      "id": "S01", "f0": 0, "f1": 45, "t0": 0.0, "t1": 1.5, "tag": "loaded_cutaway_hook",
+      "camera_move": "Start tight on an oblique front-to-root section, with bracket and apex in the same legible focus plane. Slide diagonally toward the right socket wall as an amber skim travels over its relief.",
+      "action": "The offset crown, deflected wire and full intact root are visible on f0. The two socket walls and the narrow ligament are immediately readable. The loaded pressure wall shows shallow scallops during this flash-forward. At f45 match the buccal enamel in the crowded pre-bracket pose.",
+      "cap": [["교정할 때\n", [255, 249, 237]], ["잇몸뼈", [255, 202, 107]], ["가 바뀐다", [255, 249, 237]]],
+      "stage": null, "claims": ["C04", "C05", "C06", "C08"], "sfx": []
+    },
+    {
+      "id": "S02", "f0": 45, "f1": 99, "t0": 1.5, "t1": 3.3, "tag": "crowded_lower_arch",
+      "camera_move": "Pull out from the matching enamel glint, tilt down into a shallow occlusal view and shift sideways so the front-row overlap reads in parallax.",
+      "action": "Show the intact surface of the same lower arch before bonding. One lingually displaced lower lateral incisor sits behind its neighbors in the view. The placing tip approaches the crown at the end of the beat.",
+      "cap": [["앞니 하나가\n", [255, 249, 237]], ["안쪽", [255, 202, 107]], ["에 겹쳐 있다", [255, 249, 237]]],
+      "stage": null, "claims": ["C01"], "sfx": []
+    },
+    {
+      "id": "S03", "f0": 99, "f1": 159, "t0": 3.3, "t1": 5.3, "tag": "bond_bracket",
+      "camera_move": "Move with the tip into an oblique crown macro. Track the pad-enamel interface, then drift to reveal adjacent bonded brackets.",
+      "action": "Seat the metal bracket over the thin resin pad on the labial enamel at f112. A match-on-contact cut advances to the set bond, then the tool opens and withdraws as the bracket remains seated.",
+      "cap": [["치아 표면에\n", [255, 249, 237]], ["브래킷", [255, 202, 107]], ["을 붙인다", [255, 249, 237]]],
+      "stage": [1, 5, "브래킷 부착"], "claims": ["C02"],
+      "sfx": [{"recording": "155913.mp3", "source_in_s": 2.89, "f0": 110, "frames": 7, "sync_frame": 112, "cue": "Soft recorded metal-tooth tick as the bracket seats."}]
+    },
+    {
+      "id": "S04", "f0": 159, "f1": 225, "t0": 5.3, "t1": 7.5, "tag": "bracket_slot",
+      "camera_move": "Slide along the bracket row and rack from the outer wings to the open slot in the displaced tooth. Catch the arriving wire in the foreground at the end.",
+      "action": "The row of open slots resolves on the crowns. The approaching curved wire appears around f216 and follows the slot line into the next shot.",
+      "cap": [["브래킷에는\n", [255, 249, 237]], ["철사 홈", [255, 202, 107]], ["이 있다", [255, 249, 237]]],
+      "stage": [2, 5, "철사 연결"], "claims": ["C03"],
+      "callout": {"label": "브래킷 홈", "anchor": "hero_bracket_slot", "side": "left"}, "sfx": []
+    },
+    {
+      "id": "S05", "f0": 225, "f1": 291, "t0": 7.5, "t1": 9.7, "tag": "seat_and_ligate_wire",
+      "camera_move": "Follow the round wire at crown height. Angle just enough to keep the slot lips and the near tie wings readable at contact.",
+      "action": "A slim tool tip guides the wire into the displaced slot at f242. Its deflection appears against the neighboring slots. At f270 an applier tip seats the last neutral elastomeric loop around the tie wings with the wire under it. Show the fitted slots on the adjacent teeth for context.",
+      "cap": [["철사를 홈에 넣고\n", [255, 249, 237]], ["고정", [255, 202, 107]], ["한다", [255, 249, 237]]],
+      "stage": [2, 5, "철사 연결"], "claims": ["C03"],
+      "sfx": [
+        {"recording": "155913.mp3", "source_in_s": 5.57, "f0": 240, "frames": 7, "sync_frame": 242, "cue": "Short recorded contact on the wire seating."},
+        {"recording": "563779.mp3", "source_in_s": 9.30, "f0": 268, "frames": 9, "sync_frame": 270, "cue": "Filtered thread Foley for the ligature settling over the wings."}
+      ]
+    },
+    {
+      "id": "S06", "f0": 291, "f1": 366, "t0": 9.7, "t1": 12.2, "tag": "wire_load",
+      "camera_move": "Glide to a shallow occlusal angle along the wire. Put the regular neighboring arc in perspective behind the displaced slot.",
+      "action": "The deformed wire loads the bonded bracket as the seating handoff clears. A moving specular line traces the difference between the deflected segment and the neighboring arc. Keep the crowding visible while the load comes on.",
+      "cap": [["휘어진 철사가\n치아에 ", [255, 249, 237]], ["힘", [255, 202, 107]], ["을 준다", [255, 249, 237]]],
+      "stage": [3, 5, "힘 전달"], "claims": ["C04"], "sfx": []
+    },
+    {
+      "id": "S07", "f0": 366, "f1": 450, "t0": 12.2, "t1": 15.0, "tag": "periodontal_ligament",
+      "camera_move": "Follow the labial crown contour beneath the gumline. Match through a near-tooth edge into the pre-sectioned set and settle with the crown and root in view.",
+      "action": "Expose the thin PDL between the rigid root and both socket walls. Show the screen-right band compress and the screen-left fibers draw taut as the first load resolves. Keep this screen direction through all later cutaways.",
+      "cap": [["뿌리를 감싼\n", [255, 249, 237]], ["치주인대", [255, 202, 107]], ["가 눌린다", [255, 249, 237]]],
+      "stage": [3, 5, "힘 전달"], "claims": ["C05"],
+      "callout": {"label": "치주인대", "anchor": "pdl_pressure_mid_root", "side": "right"}, "sfx": []
+    },
+    {
+      "id": "S08", "f0": 450, "f1": 540, "t0": 15.0, "t1": 18.0, "tag": "pressure_side_resorption",
+      "camera_move": "Push into the screen-right socket wall along the same section. Hold a sliver of intact root in the foreground as a landmark. Shift focus to the bone surface and make a short macro track across the scallops.",
+      "action": "A short lens punch gives the osteoclasts their own scale. A few multinucleated cells hug the bone-facing surface over shallow resorption bays that gradually widen. Keep the cementum edge crisp in the wider part of the shot.",
+      "cap": [["눌린 쪽에서는\n", [255, 249, 237]], ["뼈를 흡수", [255, 202, 107]], ["한다", [255, 249, 237]]],
+      "stage": [4, 5, "잇몸뼈 변화"], "claims": ["C06"],
+      "callout": {"label": "파골세포", "anchor": "pressure_osteoclast_group", "side": "right"}, "sfx": []
+    },
+    {
+      "id": "S09", "f0": 540, "f1": 627, "t0": 18.0, "t1": 20.9, "tag": "tension_side_formation",
+      "camera_move": "Match across the root at the same vertical landmark to the left wall. Start with stretched fibers in view, then move into the bone-facing cell layer.",
+      "action": "A row of osteoblasts lines the tension-side socket wall. A thin layer grows along the existing wall beneath them and takes on the bone texture. The active rim gets the same amber skim as the previous shot.",
+      "cap": [["당겨진 쪽에는\n", [255, 249, 237]], ["새 뼈", [255, 202, 107]], ["가 생긴다", [255, 249, 237]]],
+      "stage": [4, 5, "잇몸뼈 변화"], "claims": ["C07"],
+      "callout": {"label": "조골세포", "anchor": "tension_osteoblast_row", "side": "left"}, "sfx": []
+    },
+    {
+      "id": "S10", "f0": 627, "f1": 705, "t0": 20.9, "t1": 23.5, "tag": "socket_remodeling_time_lapse",
+      "camera_move": "Pull back from the wall into an oblique hero section with the bracket, entire root and both walls in one focus plane. Hold a recognizable bone landmark in frame while the camera drifts.",
+      "action": "Advance the right wall, the left appositional layer and the tooth together in an explicit time-lapse. The rigid root and crown move screen right as the right socket surface recedes and the left surface fills in. The wire straightens toward its resting arc as it follows the attached bracket. Frame 669 is the thumbnail plate.",
+      "cap": [["뼈가 바뀌며\n치아가 ", [255, 249, 237]], ["조금씩", [255, 202, 107]], [" 움직인다", [255, 249, 237]]],
+      "stage": [5, 5, "치열 정렬"], "claims": ["C06", "C07", "C08"], "sfx": []
+    },
+    {
+      "id": "S11", "f0": 705, "f1": 786, "t0": 23.5, "t1": 26.2, "tag": "aligned_crown_payoff",
+      "camera_move": "Match crown position back onto the intact arch. Ease up to the S02 viewing angle so the change in overlap reads from the same angle.",
+      "action": "Show the later braced lower arch with the hero incisor now following the neighboring incisal arc. Sweep the reflection along the wire and past the two adjacent teeth. Bring in the small attribution under the anatomy from f741.",
+      "cap": [["겹쳤던 앞니가\n", [255, 249, 237]], ["가지런", [255, 202, 107]], ["해진다", [255, 249, 237]]],
+      "stage": [5, 5, "치열 정렬"], "claims": ["C01", "C08"], "sfx": []
+    },
+    {
+      "id": "S12", "f0": 786, "f1": 840, "t0": 26.2, "t1": 28.0, "tag": "foreground_loop",
+      "camera_move": "Skim across the near crown edge into the foreground wipe. Emerge in the same oblique movement as the opening cutaway.",
+      "action": "Start on the aligned arch and carry the payoff caption to full occlusion. Reveal the loaded cutaway with the hook title before the seam. Follow loop timing for the cut, title and continuous score.",
+      "cap": [["겹쳤던 앞니가\n", [255, 249, 237]], ["가지런", [255, 202, 107]], ["해진다", [255, 249, 237]]],
+      "stage": [5, 5, "치열 정렬"], "claims": ["C01", "C04", "C05", "C06", "C08"], "sfx": []
+    }
+  ]
+}

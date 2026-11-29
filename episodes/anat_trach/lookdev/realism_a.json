@@ -1,0 +1,38 @@
+{
+ "exterior": {
+  "accuracy": 0.9705,
+  "control_accuracy": 0.2644,
+  "delta_e": 12.901,
+  "delta_e_limit": 18.657,
+  "lpips": 0.8494,
+  "lpips_limit": 0.712,
+  "held_out_patches": 251
+ },
+ "incision": {
+  "accuracy": 0.8905,
+  "control_accuracy": 0.2644,
+  "delta_e": 16.315,
+  "delta_e_limit": 18.657,
+  "lpips": 0.8974,
+  "lpips_limit": 0.712,
+  "held_out_patches": 252
+ },
+ "window": {
+  "accuracy": 0.946,
+  "control_accuracy": 0.2644,
+  "delta_e": 12.015,
+  "delta_e_limit": 18.657,
+  "lpips": 0.7777,
+  "lpips_limit": 0.712,
+  "held_out_patches": 252
+ },
+ "seated": {
+  "accuracy": 0.8873,
+  "control_accuracy": 0.2644,
+  "delta_e": 11.244,
+  "delta_e_limit": 18.657,
+  "lpips": 0.7657,
+  "lpips_limit": 0.712,
+  "held_out_patches": 252
+ }
+}

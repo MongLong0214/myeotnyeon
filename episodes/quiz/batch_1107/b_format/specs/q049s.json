@@ -1,0 +1,362 @@
+{
+ "qid": "q049s",
+ "locale": "ko",
+ "variant": "B3",
+ "b3": true,
+ "look": "full2",
+ "grave": true,
+ "kind": "bar",
+ "number_label": "",
+ "stage": "bar",
+ "cover_text": "'원샷하면 500만'\n내기 건 업주들",
+ "defendant": "hoodie",
+ "choices": [
+  "금고1년 집유2년"
+ ],
+ "correct": 0,
+ "answer": "금고1년 집유2년",
+ "answer_label": "창원지법",
+ "opinion": "",
+ "format": "result_first",
+ "option_offsets": [
+  0.0,
+  0.33,
+  0.66
+ ],
+ "hook_text": [
+  "'원샷하면 500만' 내기",
+  "금고1년 집유2년"
+ ],
+ "sfx": [
+  [
+   "bar",
+   0,
+   "thud"
+  ],
+  [
+   "twist",
+   0,
+   "clank"
+  ]
+ ],
+ "pops": [
+  {
+   "line": "L03",
+   "at": 0.02,
+   "big": "현금 500만 원",
+   "small": "업주들이 건 내기",
+   "calc": "bet = F1.bet = 500만",
+   "human": []
+  },
+  {
+   "line": "L04",
+   "at": 0.02,
+   "big": "1분 만에 약 700ml",
+   "small": "접객원이 마신 양",
+   "calc": "span = F1.span = 1; vol = F1.vol = 700",
+   "human": []
+  }
+ ],
+ "lines": [
+  {
+   "id": "L01",
+   "mode": "bar",
+   "tts": "원샷하면 오백만 원 내기, 업주 둘은 금고 일 년에 집행유예 이 년.",
+   "shown": "'원샷하면 500만 원' 내기, 업주 둘은 금고 1년에 집행유예 2년.",
+   "chunks": [
+    "'원샷하면",
+    "500만 원' 내기,",
+    "업주 둘은 금고 1년에",
+    "집행유예 2년."
+   ],
+   "fact": "F5",
+   "actor": "hoodie",
+   "shots": [
+    {
+     "s": "story",
+     "story": "q049s",
+     "scene": "party",
+     "cut": "cake"
+    },
+    {
+     "s": "story",
+     "story": "q049s",
+     "scene": "party",
+     "cut": "lean"
+    },
+    {
+     "s": "story",
+     "story": "q049s",
+     "scene": "party",
+     "cut": "slap"
+    }
+   ]
+  },
+  {
+   "id": "L02",
+   "mode": "hook",
+   "tts": "직원 생일파티에서, 업주 둘이 내기를 걸었습니다.",
+   "shown": "직원 생일파티에서, 업주 둘이 내기를 걸었습니다.",
+   "chunks": [
+    "직원 생일파티에서,",
+    "업주 둘이 내기를",
+    "걸었습니다."
+   ],
+   "fact": "F1",
+   "actor": "hoodie",
+   "shots": [
+    {
+     "s": "story",
+     "story": "q049s",
+     "scene": "party",
+     "cut": "bottle"
+    },
+    {
+     "s": "story",
+     "story": "q049s",
+     "scene": "party",
+     "cut": "ots"
+    }
+   ]
+  },
+  {
+   "id": "L03",
+   "mode": "guess",
+   "tts": "양주 한 병 반을 원샷으로 마시면, 현금 오백만 원.",
+   "shown": "양주 1병 반을 원샷으로 마시면, 현금 500만 원.",
+   "chunks": [
+    "양주 1병 반을",
+    "원샷으로 마시면,",
+    "현금 500만 원."
+   ],
+   "fact": "F1",
+   "actor": "hoodie",
+   "shots": [
+    {
+     "s": "story",
+     "story": "q049s",
+     "scene": "party",
+     "cut": "cash"
+    },
+    {
+     "s": "story",
+     "story": "q049s",
+     "scene": "party",
+     "cut": "cheer"
+    },
+    {
+     "s": "story",
+     "story": "q049s",
+     "scene": "party",
+     "cut": "point"
+    }
+   ]
+  },
+  {
+   "id": "L04",
+   "mode": "twist",
+   "tts": "접객원은 일 분 만에 약 칠백ml를 모두 마셨고,",
+   "shown": "접객원은 1분 만에 약 700ml를 모두 마셨고,",
+   "chunks": [
+    "접객원은 1분 만에",
+    "약 700ml를",
+    "모두 마셨고,"
+   ],
+   "fact": "F1",
+   "actor": "hoodie",
+   "shots": [
+    {
+     "s": "story",
+     "story": "q049s",
+     "scene": "drink",
+     "cut": "count"
+    },
+    {
+     "s": "story",
+     "story": "q049s",
+     "scene": "drink",
+     "cut": "gulp"
+    },
+    {
+     "s": "story",
+     "story": "q049s",
+     "scene": "drink",
+     "cut": "faces"
+    }
+   ]
+  },
+  {
+   "id": "L05",
+   "mode": "fact1",
+   "tts": "곧바로 쓰러졌습니다.",
+   "shown": "곧바로 쓰러졌습니다.",
+   "chunks": [
+    "곧바로 쓰러졌습니다."
+   ],
+   "fact": "F1",
+   "actor": "hoodie",
+   "shots": [
+    {
+     "s": "story",
+     "story": "q049s",
+     "scene": "drink",
+     "cut": "fall"
+    },
+    {
+     "s": "story",
+     "story": "q049s",
+     "scene": "drink",
+     "cut": "floor"
+    }
+   ]
+  },
+  {
+   "id": "L06",
+   "mode": "fact2",
+   "tts": "업주들은 쓰러진 접객원을 제대로 돌보지 않았습니다.",
+   "shown": "업주들은 쓰러진 접객원을 제대로 돌보지 않았습니다.",
+   "chunks": [
+    "업주들은",
+    "쓰러진 접객원을 제대로",
+    "돌보지 않았습니다."
+   ],
+   "fact": "F2",
+   "actor": "hoodie",
+   "shots": [
+    {
+     "s": "story",
+     "story": "q049s",
+     "scene": "floor",
+     "cut": "sit"
+    },
+    {
+     "s": "story",
+     "story": "q049s",
+     "scene": "floor",
+     "cut": "turn"
+    },
+    {
+     "s": "story",
+     "story": "q049s",
+     "scene": "floor",
+     "cut": "still"
+    }
+   ]
+  },
+  {
+   "id": "L07",
+   "mode": "fact3",
+   "tts": "접객원을 홀로 방치한 후, 오전 여섯 시경 퇴근했고,",
+   "shown": "접객원을 홀로 방치한 후, 오전 6시경 퇴근했고,",
+   "chunks": [
+    "접객원을 홀로",
+    "방치한 후,",
+    "오전 6시경 퇴근했고,"
+   ],
+   "fact": "F2",
+   "actor": "hoodie",
+   "shots": [
+    {
+     "s": "story",
+     "story": "q049s",
+     "scene": "leave",
+     "cut": "coat"
+    },
+    {
+     "s": "story",
+     "story": "q049s",
+     "scene": "leave",
+     "cut": "door",
+     "crop": "exit"
+    },
+    {
+     "s": "story",
+     "story": "q049s",
+     "scene": "leave",
+     "cut": "alone"
+    }
+   ]
+  },
+  {
+   "id": "L08",
+   "mode": "fact4",
+   "tts": "혈중알코올농도 영.사백팔십오 퍼센트, 접객원은 급성알코올중독으로 숨졌습니다.",
+   "shown": "혈중알코올농도 0.485%, 접객원은 급성알코올중독으로 숨졌습니다.",
+   "chunks": [
+    "혈중알코올농도",
+    "0.485%,",
+    "접객원은",
+    "급성알코올중독으로",
+    "숨졌습니다."
+   ],
+   "fact": "F2",
+   "actor": "hoodie",
+   "shots": [
+    {
+     "s": "story",
+     "story": "q049s",
+     "scene": "leave",
+     "cut": "dim"
+    },
+    {
+     "s": "story",
+     "story": "q049s",
+     "scene": "leave",
+     "cut": "dawn"
+    },
+    {
+     "s": "story",
+     "story": "q049s",
+     "scene": "leave",
+     "cut": "dark"
+    }
+   ]
+  },
+  {
+   "id": "L12",
+   "mode": "answer2",
+   "tts": "업주 둘 각각 금고 일 년, 집행유예 이 년. 형은 확정됐습니다.",
+   "shown": "업주 둘 각각 금고 1년, 집행유예 2년. 형은 확정됐습니다.",
+   "chunks": [
+    "업주 둘 각각",
+    "금고 1년,",
+    "집행유예 2년.",
+    "형은 확정됐습니다."
+   ],
+   "fact": "F3",
+   "actor": "hoodie",
+   "shots": [
+    {
+     "s": "story",
+     "story": "q049s",
+     "scene": "court",
+     "cut": "gavel"
+    },
+    {
+     "s": "story",
+     "story": "q049s",
+     "scene": "court",
+     "cut": "dock"
+    },
+    {
+     "s": "story",
+     "story": "q049s",
+     "scene": "court",
+     "cut": "stamp"
+    }
+   ]
+  },
+  {
+   "id": "L14",
+   "mode": "loop",
+   "tts": "업주 둘이 건 내기는,",
+   "shown": "업주 둘이 건 내기는,",
+   "chunks": [
+    "업주 둘이 건 내기는,"
+   ],
+   "fact": "F1",
+   "shots": []
+  }
+ ],
+ "source_spec": "episodes/specs/q049s.json"
+}

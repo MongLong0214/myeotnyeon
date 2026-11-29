@@ -63,7 +63,12 @@
    "fact": "F1",
    "shots": [
     {
-     "s": "mgmt"
+     "s": "act",
+     "act": "sneak"
+    },
+    {
+     "s": "act",
+     "act": "grab"
     }
    ]
   },
@@ -81,22 +86,17 @@
    "actor": "hoodie",
    "shots": [
     {
-     "s": "react",
-     "look": "hoodie",
-     "expr": "serious",
-     "move": "nod",
-     "y": 2090
+     "s": "act",
+     "kit": true,
+     "set": "court",
+     "action": "sentence",
+     "cam": "snap",
+     "who": "hoodie",
+     "text": "징역 1년"
     },
     {
-     "s": "paper",
-     "lines": [
-      "징역 1년",
-      "실형"
-     ],
-     "size": 110
-    },
-    {
-     "s": "judge"
+     "s": "act",
+     "act": "bars"
     }
    ]
   },
@@ -115,19 +115,12 @@
    "actor": "hoodie",
    "shots": [
     {
-     "s": "bubble",
-     "lines": [
-      "즉석밥 3개",
-      "훔치려다 적발"
-     ],
-     "size": 140
+     "s": "act",
+     "act": "reach"
     },
     {
-     "s": "react",
-     "look": "hoodie",
-     "expr": "scared",
-     "move": "shake",
-     "y": 2090
+     "s": "act",
+     "act": "caught"
     },
     {
      "s": "stamp",
@@ -154,26 +147,12 @@
    "actor": "hoodie",
    "shots": [
     {
-     "s": "react",
-     "look": "hoodie",
-     "expr": "tired",
-     "move": "nod",
-     "y": 2090
+     "s": "act",
+     "act": "fridge"
     },
     {
-     "s": "paper",
-     "lines": [
-      "일감 끊김",
-      "배고픔"
-     ],
-     "size": 110
-    },
-    {
-     "s": "react",
-     "look": "hoodie",
-     "expr": "concern",
-     "move": "shake",
-     "y": 2090
+     "s": "act",
+     "act": "hungry"
     }
    ]
   },
@@ -191,19 +170,12 @@
    "actor": "hoodie",
    "shots": [
     {
-     "s": "bubble",
-     "lines": [
-      "그날은 너무 덥고",
-      "배가 고팠다"
-     ],
-     "size": 90
+     "s": "act",
+     "act": "plead"
     },
     {
-     "s": "react",
-     "look": "hoodie",
-     "expr": "tired",
-     "move": "shake",
-     "y": 2090
+     "s": "act",
+     "act": "heat"
     }
    ]
   },
@@ -222,24 +194,17 @@
    "actor": "hoodie",
    "shots": [
     {
-     "s": "cell",
-     "look": "hoodie",
-     "expr": "tired"
+     "s": "act",
+     "kit": true,
+     "set": "gate",
+     "action": "walk",
+     "cam": "dutch",
+     "who": "hoodie"
     },
     {
-     "s": "paper",
-     "lines": [
-      "2006년부터",
-      "절도 실형"
-     ],
-     "size": 108
-    },
-    {
-     "s": "react",
-     "look": "hoodie",
-     "expr": "serious",
-     "move": "nod",
-     "y": 2090
+     "s": "act",
+     "act": "past",
+     "label": "2006년부터"
     }
    ]
   },
@@ -257,19 +222,16 @@
    "actor": "hoodie",
    "shots": [
     {
-     "s": "stamp",
-     "lines": [
-      "출소 후"
-     ],
-     "stamp": "누범",
-     "size": 100
+     "s": "act",
+     "act": "release"
     },
     {
-     "s": "react",
-     "look": "hoodie",
-     "expr": "serious",
-     "move": "shake",
-     "y": 2090
+     "s": "act",
+     "kit": true,
+     "set": "office",
+     "action": "sneak",
+     "cam": "pov",
+     "who": "hoodie"
     }
    ]
   },
@@ -286,9 +248,6 @@
    "actor": "hoodie",
    "shots": [
     {
-     "s": "judge"
-    },
-    {
      "s": "paper",
      "lines": [
       "피해 보상",
@@ -297,11 +256,12 @@
      "size": 110
     },
     {
-     "s": "react",
-     "look": "hoodie",
-     "expr": "concern",
-     "move": "nod",
-     "y": 2090
+     "s": "act",
+     "kit": true,
+     "set": "office",
+     "action": "walk",
+     "cam": "push",
+     "who": "official"
     }
    ]
   },
@@ -315,25 +275,19 @@
     "징역 1년이었습니다."
    ],
    "fact": "F4",
-   "actor": "hoodie",
    "shots": [
     {
-     "s": "judge"
+     "s": "act",
+     "act": "gavel",
+     "text": "징역 1년"
     },
     {
-     "s": "stamp",
-     "lines": [
-      "징역 1년"
-     ],
-     "stamp": "실형",
-     "size": 100
-    },
-    {
-     "s": "react",
-     "look": "hoodie",
-     "expr": "serious",
-     "move": "nod",
-     "y": 2090
+     "s": "act",
+     "kit": true,
+     "set": "cell",
+     "action": "jailed",
+     "cam": "close",
+     "who": "hoodie"
     }
    ]
   },

@@ -1,0 +1,94 @@
+{
+ "unit": "mm, deepest instrument vertex below the surface; frames 0-809 every third frame",
+ "worst": {
+  "Needle | Toe": [
+   4.73,
+   237
+  ],
+  "Straight dental elevator | Nail plate": [
+   0.16,
+   318
+  ],
+  "Straight dental elevator | Nail strip": [
+   0.26,
+   324
+  ],
+  "Straight dental elevator | Toe": [
+   0.34,
+   372
+  ],
+  "Nail splitter blade arm | Surgical drape": [
+   10.17,
+   474
+  ],
+  "Nail splitter anvil arm | Toe": [
+   1.35,
+   504
+  ],
+  "Nail splitter anvil arm | Nail plate": [
+   6.43,
+   459
+  ],
+  "Nail splitter anvil arm | Nail strip": [
+   6.44,
+   426
+  ],
+  "Nail splitter blade arm | Nail plate": [
+   0.28,
+   510
+  ],
+  "Nail splitter blade arm | Nail strip": [
+   0.26,
+   516
+  ],
+  "Nail splitter blade arm | Toe": [
+   1.06,
+   516
+  ],
+  "Needle holder near half | Toe": [
+   0.29,
+   582
+  ],
+  "Needle holder near half | Nail strip": [
+   0.25,
+   567
+  ],
+  "Needle holder far half | Toe": [
+   0.24,
+   576
+  ],
+  "Needle holder far half | Nail strip": [
+   0.28,
+   588
+  ],
+  "Cotton tip | Toe": [
+   0.89,
+   759
+  ]
+ },
+ "scene_external": {
+  "images": [
+   [
+    "studio_small_09_2k.exr",
+    "//../../../anat_kit/assets/studio_small_09_2k.exr"
+   ]
+  ],
+  "libraries": [],
+  "materials": [
+   "Applicator stick",
+   "Clear syringe barrel",
+   "Cotton tip",
+   "Library satin steel",
+   "Library satin steel.001",
+   "Nail plate",
+   "Nail plate edge",
+   "Needle hub",
+   "Plunger rod",
+   "Plunger stopper",
+   "Prepared toe skin",
+   "Slate surgical drape",
+   "Transverse section of the toe"
+  ],
+  "fonts": []
+ }
+}

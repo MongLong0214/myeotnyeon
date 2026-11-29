@@ -1,0 +1,223 @@
+{
+ "id": "bc002v2",
+ "voice": "af_bella",
+ "speed": 1.32,
+ "a": "jaguar",
+ "b": "anaconda",
+ "winner": "a",
+ "bg": "jungle",
+ "title": [
+  "JAGUAR",
+  "ANACONDA"
+ ],
+ "tag": [
+  "250 LB",
+  "550 LB"
+ ],
+ "gap": 0.03,
+ "caps": "words",
+ "keep": [
+  "anaconda",
+  "jaguar"
+ ],
+ "stats": [
+  {
+   "label": "MAX WEIGHT",
+   "a": {
+    "big": "250 LB",
+    "small": "≈110 kg",
+    "cond": "",
+    "conv": "≈110 kg"
+   },
+   "b": {
+    "big": "550 LB",
+    "small": "≈250 kg",
+    "cond": "",
+    "conv": "≈250 kg"
+   },
+   "win": "b"
+  },
+  {
+   "label": "MAX LENGTH",
+   "b": {
+    "big": "30 FT",
+    "small": "≈9.1 m",
+    "cond": "",
+    "conv": "≈9.1 m"
+   },
+   "win": "b"
+  },
+  {
+   "label": "THICKNESS",
+   "b": {
+    "big": "12 IN",
+    "small": "≈30 cm",
+    "cond": "",
+    "conv": "≈30 cm"
+   },
+   "win": "b"
+  }
+ ],
+ "verdict": {
+  "note": "HYPOTHETICAL · ONE-WAY PREY RECORD",
+  "note2": "ANACONDA LISTED AS JAGUAR PREY",
+  "pop1": "ON RECORD: JAGUARS EAT ANACONDAS",
+  "pop2": "BUT THE ANACONDA IS HEAVIER",
+  "head": "HYPOTHETICAL WINNER",
+  "name": "JAGUAR"
+ },
+ "lines": [
+  {
+   "id": "L01",
+   "mode": "face",
+   "tts": "Jaguar versus anaconda! The anaconda: up to five hundred fifty pounds!",
+   "shown": "Jaguar vs anaconda! The anaconda: up to 550 pounds!",
+   "stat": 0,
+   "partial": {
+    "side": "b"
+   },
+   "speed": 1.35
+  },
+  {
+   "id": "L02",
+   "mode": "clash",
+   "tts": "The jaguar charges in, biting harder than other big cats!",
+   "shown": "The jaguar charges in, biting harder than other big cats!",
+   "comp": "chase",
+   "partial": {
+    "side": "b"
+   },
+   "shots": [
+    {
+     "s": "charge",
+     "who": "a"
+    }
+   ],
+   "hold": 0.0
+  },
+  {
+   "id": "L03",
+   "mode": "clash",
+   "tts": "The anaconda rears up. It can reach thirty feet!",
+   "shown": "The anaconda rears up. It can reach 30 feet!",
+   "stat": 1,
+   "comp": "low",
+   "partial": {
+    "side": "b"
+   },
+   "shots": [
+    {
+     "s": "rear",
+     "who": "b"
+    },
+    {
+     "s": "strike",
+     "who": "b"
+    }
+   ],
+   "hold": 0.0,
+   "speed": 1.22
+  },
+  {
+   "id": "L04",
+   "mode": "clash",
+   "tts": "The jaguar hits first, but the snake is twelve inches thick!",
+   "shown": "The jaguar hits first, but the snake is 12 inches thick!",
+   "stat": 2,
+   "comp": "ecu",
+   "shots": [
+    {
+     "s": "impact",
+     "who": "a",
+     "tank": true
+    }
+   ],
+   "hold": 0.0,
+   "speed": 1.2
+  },
+  {
+   "id": "L05",
+   "mode": "clash",
+   "tts": "BAM! The jaguar bites hard!",
+   "shown": "BAM! The jaguar bites hard!",
+   "comp": "dive",
+   "partial": {
+    "side": "b"
+   },
+   "shots": [
+    {
+     "s": "impact",
+     "who": "a"
+    }
+   ],
+   "hold": 0.0
+  },
+  {
+   "id": "L06",
+   "mode": "clash",
+   "tts": "The anaconda backs off, and the jaguar holds!",
+   "shown": "The anaconda backs off, and the jaguar holds!",
+   "comp": "diag",
+   "partial": {
+    "side": "b"
+   },
+   "shots": [
+    {
+     "s": "retreat",
+     "who": "b"
+    }
+   ],
+   "hold": 0.12
+  },
+  {
+   "id": "L07",
+   "mode": "verdict",
+   "tts": "Hypothetical edge: jaguar, but the anaconda is heavier.",
+   "shown": "Hypothetical edge: jaguar, but the anaconda is heavier.",
+   "k": 0,
+   "comp": "ecu"
+  },
+  {
+   "id": "L08",
+   "mode": "loop",
+   "tts": "Round two!",
+   "shown": "Round 2!"
+  }
+ ],
+ "long": [
+  "b"
+ ],
+ "format": "fight",
+ "engine": 4,
+ "sfx_palette": {
+  "hit": [
+   "kenney-impact-impact-punch-heavy-000",
+   "kenney-impact-impact-punch-heavy-002",
+   "kenney-impact-impact-punch-heavy-004"
+  ],
+  "slam": [
+   "kenney-impact-impact-soft-heavy-000",
+   "kenney-impact-impact-soft-heavy-002"
+  ],
+  "land": [
+   "kenney-impact-impact-soft-heavy-004"
+  ],
+  "step": [
+   "kenney-impact-footstep-grass-000",
+   "kenney-impact-footstep-grass-001",
+   "kenney-impact-footstep-grass-002",
+   "kenney-impact-footstep-grass-003"
+  ]
+ },
+ "keys": {
+  "a": [
+   "jaguar",
+   "jaguars"
+  ],
+  "b": [
+   "anaconda",
+   "anacondas"
+  ]
+ },
+ "source_spec": "episodes/specs/bc002v2.json"
+}

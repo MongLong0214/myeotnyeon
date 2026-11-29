@@ -1,0 +1,14 @@
+{
+"L01b":[{"scene":"act","set":"street","action":"argue","cam":"whip","who":"hoodie","other":"driver"},{"scene":"act","set":"street","action":"shove","cam":"snap","who":"hoodie","other":"driver"}],
+"L02b":[{"scene":"act","set":"street","action":"walk","cam":"low","who":"hoodie","night":true},{"scene":"act","set":"street","action":"argue","cam":"push","who":"hoodie","other":"driver","night":true},{"scene":"act","set":"street","action":"walk","cam":"wide","who":"hoodie","night":true}],
+"L03b":[{"scene":"act","set":"court","action":"plead","cam":"dutch","who":"hoodie"},{"scene":"act","set":"court","action":"plead","cam":"close","who":"hoodie","label":"벌금"}],
+"L04":[{"scene":"act","set":"street","action":"walk","cam":"wide","who":"driver","night":true},{"scene":"act","set":"street","action":"walk","cam":"pov","who":"driver","night":true},{"scene":"act","set":"street","action":"sneak","cam":"push","who":"hoodie","night":true},{"scene":"act","set":"street","action":"argue","cam":"snap","who":"driver","other":"hoodie","night":true}],
+"L56":[{"scene":"act","set":"street","action":"strike","cam":"low","who":"hoodie","other":"driver","night":true},{"scene":"act","set":"street","action":"strike","cam":"whip","who":"hoodie","other":"driver","night":true},{"scene":"act","set":"street","action":"strike","cam":"snap","who":"hoodie","other":"driver","night":true},{"scene":"act","set":"street","action":"walk","cam":"wide","who":"hoodie","night":true}],
+"L07":[{"scene":"act","set":"court","action":"plead","cam":"push","who":"hoodie"},{"scene":"act","set":"court","action":"plead","cam":"low","who":"hoodie"},{"scene":"act","set":"court","action":"plead","cam":"close","who":"hoodie"}],
+"L08":[{"scene":"act","set":"court","action":"plead","cam":"wide","who":"hoodie"},{"scene":"act","set":"court","action":"plead","cam":"whip","who":"hoodie","other":"prof"},{"scene":"act","set":"court","action":"plead","cam":"snap","who":"hoodie"}],
+"L09":[{"scene":"act","set":"court","action":"plead","cam":"close","who":"hoodie"},{"scene":"act","set":"court","action":"plead","cam":"dutch","who":"hoodie"}],
+"L10":[{"scene":"act","set":"court","action":"plead","cam":"wide","who":"hoodie"},{"scene":"act","set":"court","action":"plead","cam":"low","who":"hoodie"},{"scene":"act","set":"court","action":"plead","cam":"push","who":"hoodie"},{"scene":"act","set":"court","action":"plead","cam":"close","who":"hoodie"}],
+"L11":[{"scene":"act","set":"court","action":"sentence","cam":"low"},{"scene":"act","set":"court","action":"sentence","cam":"snap"}],
+"L12":[{"scene":"act","set":"court","action":"plead","cam":"wide","who":"hoodie"},{"scene":"act","set":"cell","action":"jailed","cam":"snap","who":"hoodie"},{"scene":"act","set":"cell","action":"jailed","cam":"close","who":"hoodie"}],
+"L13":[{"scene":"act","set":"court","action":"plead","cam":"dutch","who":"hoodie"},{"scene":"act","set":"court","action":"plead","cam":"wide","who":"hoodie"}]
+}

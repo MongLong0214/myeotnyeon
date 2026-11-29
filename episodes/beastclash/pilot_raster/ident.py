@@ -33,10 +33,15 @@ def stats(name):
         out['tail'] = sum(d(m['tail'][i], m['tail'][i + 1]) for i in range(len(m['tail']) - 1)) / body
     return out
 
-ref = stats(sys.argv[1])
-print(f"{'sheet':32s} {'dE coat':>8s} {'dE mane':>8s} {'mane %':>7s} {'head %':>7s} {'tail %':>7s}")
-for n in [sys.argv[1]] + sys.argv[2:]:
-    s = stats(n)
-    de = lambda k: float(np.linalg.norm(s[k] - ref[k]))
-    pc = lambda k: f"{100 * (s[k] / ref[k] - 1):+6.0f}%" if k in s and k in ref else '      -'
-    print(f"{n:32s} {de('coat'):8.1f} {de('mane'):8.1f} {100 * s['dark']:6.1f}% {pc('head'):>7s} {pc('tail'):>7s}")
+def main():
+    ref = stats(sys.argv[1])
+    print(f"{'sheet':32s} {'dE coat':>8s} {'dE mane':>8s} {'mane %':>7s} {'head %':>7s} {'tail %':>7s}")
+    for n in [sys.argv[1]] + sys.argv[2:]:
+        s = stats(n)
+        de = lambda k: float(np.linalg.norm(s[k] - ref[k]))
+        pc = lambda k: f"{100 * (s[k] / ref[k] - 1):+6.0f}%" if k in s and k in ref else '      -'
+        print(f"{n:32s} {de('coat'):8.1f} {de('mane'):8.1f} {100 * s['dark']:6.1f}% {pc('head'):>7s} {pc('tail'):>7s}")
+
+
+if __name__ == '__main__':
+    main()

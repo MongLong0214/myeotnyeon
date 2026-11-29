@@ -1,0 +1,36 @@
+기관절개술 과정 #기관절개술 #수술
+
+수술실에서 계획해 시행하는 성인 개방 기관절개술의 한 예를 3D로 재구성했어요. 실제 수술 시간을 30초로 압축했고, 준비 과정과 기도관 교체 순서는 줄여서 보여 줍니다. 이 영상은 둘째 기관 연골 앞부분에 작은 창을 내는 방법을 보여 주는데, 기관을 여는 방법과 위치, 갑상샘 협부를 다루는 방법은 환자와 수술자에 따라 달라질 수 있어요. 창을 잘라 내는 과정은 줄여서 표현했습니다. 영상 속 관은 창에 맞춰 실제 성인용보다 가늘고 짧게 그렸습니다. 공기 흐름 표시와 CO₂ 파형은 설명을 위해 그린 그래픽입니다.
+
+해부 모형과 라이선스
+YouTube 배포에는 표준 YouTube 라이선스가 적용됩니다. 제3자 해부 모형, 기구 스캔, 음향, 글꼴, HDRI에는 각각의 라이선스가 적용됩니다.
+
+BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International
+BodyParts3D Release 4.0. https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html
+Changes made by us — 기관(FJ2541)의 축과 앞벽을 기준으로 좌표를 맞췄고, 반지연골(FJ2440)과 방패연골(FJ2808)을 정중면에서 잘라 단면을 만들었습니다. 피부(FJ2810)는 목과 턱 부위만 잘라 표면 재질을 입혔습니다. 기관 연골 고리, 목 앞쪽 근육, 갑상샘 협부, 피부 아래 층, 기관절개관은 이 좌표에 맞춰 새로 만들었습니다.
+https://creativecommons.org/licenses/by/4.0/
+
+수술 기구와 표면
+Gijs Luijten 외, 3D-COSI – 3D Collection of Surgical Instruments, v1.1 (2023). Langenbeck 견인기 스캔을 단순화하고 크기 비율, 자세, 금속 재질과 움직임을 조정했습니다. CC BY 4.0. https://doi.org/10.5281/zenodo.10091715
+https://creativecommons.org/licenses/by/4.0/
+Sergej Majboroda, Studio Small 09. Poly Haven, CC0. https://polyhaven.com/a/studio_small_09
+ambientCG, Metal 032. CC0. https://ambientcg.com/view?id=Metal032
+
+자막과 음향
+Black Han Sans, The Black Han Sans Project Authors. Pretendard, Kil Hyung-jin. SIL Open Font License 1.1.
+해설 없이 한국어 자막과 실제 녹음, 음악으로 구성했습니다. 배경 음악의 음원은 Earshot으로 제작했습니다. https://github.com/Leonxlnx/earshot#licence
+
+Freesound 녹음 (CC0 1.0)
+인공호흡기 — VoxHumanaMusiCurators https://freesound.org/s/703025/
+절개·조직 폴리 — levypeck https://freesound.org/s/593682/, qubodup https://freesound.org/s/211605/
+금속 접촉 — tiptoe84 https://freesound.org/s/155913/
+천과 끈 — khenshom https://freesound.org/s/481075/, joesgarage https://freesound.org/s/563779/
+플라스틱 연결 — redpanda69 https://freesound.org/s/686167/
+수술실 음향 — kyles https://freesound.org/s/406512/
+https://creativecommons.org/publicdomain/zero/1.0/
+
+의학 자료
+Tracheostomy. StatPearls. PMID 32644550. https://www.ncbi.nlm.nih.gov/books/NBK559124/
+Iowa Head and Neck Protocols. Tracheotomy (Tracheostomy). https://iowaprotocols.medicine.uiowa.edu/protocols/tracheotomy-tracheostomy
+Johns Hopkins Medicine. Tracheostomy. https://www.hopkinsmedicine.org/health/treatment-tests-and-therapies/tracheostomy
+Lewith, Athanassoglou. Update on management of tracheostomy. BJA Education. https://pmc.ncbi.nlm.nih.gov/articles/PMC7807977/

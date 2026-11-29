@@ -1,0 +1,268 @@
+{
+ "spec_version": 1,
+ "locale": "en",
+ "variant": "BC",
+ "channel": "beastclash",
+ "format": "fight",
+ "id": "bc007",
+ "sources": [
+  {
+   "id": "S1",
+   "outlet": "San Diego Zoo — Lion",
+   "url": "https://animals.sandiegozoo.org/animals/lion"
+  },
+  {
+   "id": "S2",
+   "outlet": "San Diego Zoo — Tiger",
+   "url": "https://animals.sandiegozoo.org/animals/tiger"
+  },
+  {
+   "id": "S3",
+   "outlet": "National Geographic — African lion",
+   "url": "https://www.nationalgeographic.com/animals/mammals/facts/african-lion"
+  },
+  {
+   "id": "S4",
+   "outlet": "Smithsonian National Zoo — Tiger",
+   "url": "https://nationalzoo.si.edu/animals/tiger"
+  },
+  {
+   "id": "S5",
+   "outlet": "Nat Geo — A Cry for the Tiger",
+   "url": "https://www.nationalgeographic.com/magazine/article/tigers-1"
+  }
+ ],
+ "facts": [
+  {
+   "id": "F1",
+   "claim": "Male lions weigh 330 to 570 pounds.",
+   "quotes": [
+    {
+     "source": "S1",
+     "text": "males weigh 330 to 570 pounds (150 to 260 kilograms)"
+    }
+   ],
+   "values": {
+    "weight": {
+     "kind": "measure",
+     "text": "570 pounds"
+    }
+   }
+  },
+  {
+   "id": "F2",
+   "claim": "The Amur tiger is the largest subspecies, with males weighing up to 660 pounds.",
+   "quotes": [
+    {
+     "source": "S4",
+     "text": "the Amur tiger is the largest subspecies with males weighing up to 660 pounds (300 kilograms)"
+    }
+   ],
+   "values": {
+    "weight": {
+     "kind": "measure",
+     "text": "660 pounds"
+    }
+   }
+  },
+  {
+   "id": "F3",
+   "claim": "A tiger was filmed jumping from flat ground to 13 feet in the air.",
+   "quotes": [
+    {
+     "source": "S5",
+     "text": "a tiger was captured on video jumping—flying—from flat ground to 13 feet in the air"
+    }
+   ],
+   "values": {
+    "leap": {
+     "kind": "measure",
+     "text": "13 feet"
+    }
+   }
+  },
+  {
+   "id": "F4",
+   "claim": "Male lions are 5.6 to 8.3 feet long.",
+   "quotes": [
+    {
+     "source": "S1",
+     "text": "males are 5.6 to 8.3 feet (1.7 to 2.5 meters)"
+    }
+   ],
+   "values": {
+    "length": {
+     "kind": "measure",
+     "text": "8.3 feet"
+    }
+   }
+  }
+ ],
+ "title": "Lion vs Tiger — Who Wins?",
+ "description": "An African lion against an Amur tiger. San Diego Zoo: male lions weigh 330 to 570 pounds and are 5.6 to 8.3 feet long. Smithsonian's National Zoo: the Amur tiger is the largest subspecies, males up to 660 pounds. National Geographic reports a tiger filmed jumping from flat ground to 13 feet in the air. The on-screen winner is based on weight only; it is not evidence of who would win a real fight. Hypothetical matchup.",
+ "hashtags": [
+  "#animals",
+  "#versus",
+  "#lion",
+  "#tiger",
+  "#shorts"
+ ],
+ "bc": {
+  "a": "lion",
+  "b": "tiger",
+  "winner": "b",
+  "bg": "savanna",
+  "voice": "af_bella",
+  "stats": [
+   {
+    "label": "WEIGHT",
+    "a": "F1.weight",
+    "b": "F2.weight",
+    "win": "b",
+    "a_cond": "MALES UP TO",
+    "b_cond": "AMUR, UP TO"
+   },
+   {
+    "label": "LEAP",
+    "b": "F3.leap",
+    "win": "b",
+    "b_cond": "UP TO, ON VIDEO"
+   },
+   {
+    "label": "LENGTH",
+    "a": "F4.length",
+    "win": "a",
+    "a_cond": "MALES UP TO"
+   }
+  ],
+  "verdict": {
+   "note": "HYPOTHETICAL · BASED ON WEIGHT",
+   "note2": "BASED ON WEIGHT ONLY",
+   "pop1": "HEAVIER: TIGER",
+   "pop2": "BASED ON WEIGHT ONLY"
+  }
+ },
+ "sfx_cues": [
+  {
+   "sfx": "kenney-impact-impact-punch-heavy-000",
+   "role": "hit"
+  },
+  {
+   "sfx": "kenney-impact-impact-punch-heavy-002",
+   "role": "hit"
+  },
+  {
+   "sfx": "kenney-impact-impact-punch-heavy-004",
+   "role": "hit"
+  },
+  {
+   "sfx": "kenney-impact-impact-soft-heavy-000",
+   "role": "slam"
+  },
+  {
+   "sfx": "kenney-impact-impact-soft-heavy-002",
+   "role": "slam"
+  },
+  {
+   "sfx": "kenney-impact-impact-soft-heavy-004",
+   "role": "land"
+  },
+  {
+   "sfx": "kenney-impact-footstep-grass-000",
+   "role": "step"
+  },
+  {
+   "sfx": "kenney-impact-footstep-grass-001",
+   "role": "step"
+  },
+  {
+   "sfx": "kenney-impact-footstep-grass-002",
+   "role": "step"
+  },
+  {
+   "sfx": "kenney-impact-footstep-grass-003",
+   "role": "step"
+  }
+ ],
+ "lines": [
+  {
+   "beat": "face",
+   "text": "Lion vs tiger! The tiger hits first, up to 660 pounds!",
+   "fact": "F2",
+   "stat": 0
+  },
+  {
+   "beat": "clash",
+   "text": "The lion charges in, a body up to 8.3 feet long!",
+   "fact": "F4",
+   "shots": [
+    {
+     "scene": "charge",
+     "who": "a"
+    }
+   ],
+   "stat": 2
+  },
+  {
+   "beat": "clash",
+   "text": "The tiger leaps! A tiger was filmed jumping 13 feet!",
+   "fact": "F3",
+   "shots": [
+    {
+     "scene": "rear",
+     "who": "b"
+    },
+    {
+     "scene": "strike",
+     "who": "b"
+    }
+   ],
+   "stat": 1
+  },
+  {
+   "beat": "clash",
+   "text": "The lion strikes first, but the tiger hits back!",
+   "fact": "F2",
+   "shots": [
+    {
+     "scene": "impact",
+     "who": "a",
+     "tank": true
+    }
+   ]
+  },
+  {
+   "beat": "clash",
+   "text": "BAM! The tiger lands the big hit!",
+   "fact": "F2",
+   "shots": [
+    {
+     "scene": "impact",
+     "who": "b"
+    }
+   ]
+  },
+  {
+   "beat": "clash",
+   "text": "The lion backs off, and the tiger stands tall!",
+   "fact": "F1",
+   "shots": [
+    {
+     "scene": "retreat",
+     "who": "a"
+    }
+   ]
+  },
+  {
+   "beat": "verdict",
+   "text": "The heavier cat: the tiger.",
+   "fact": "F2"
+  },
+  {
+   "beat": "loop",
+   "text": "Round 2!",
+   "fact": "F2"
+  }
+ ],
+ "notes": "Fight-first format (owner 11-16). Winner rests on weight only (F1 vs F2). S6 dropped: its saved page had no lion numbers."
+}

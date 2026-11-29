@@ -1,0 +1,325 @@
+{
+  "id": "anat_trach",
+  "brand": "Body Inside",
+  "region": "neck",
+  "title": [
+    "기관절개술",
+    "목에 생긴 새 숨길"
+  ],
+  "case": "One planned adult open surgical tracheostomy in an operating room. Superior thyroid isthmus retraction, anterior inter-ring opening and a cuffed, nonfenestrated tracheostomy tube with connected ventilation.",
+  "reference": {
+    "url": "https://www.youtube.com/shorts/q8eAjuYACR8",
+    "shotlist": "REF_SHOTLIST.md",
+    "picture_fps": 25,
+    "picture_frames": 526,
+    "picture_duration": 21.04,
+    "advertised_duration": 21
+  },
+  "fps": 30,
+  "duration": 21,
+  "frame_count": 630,
+  "frame_ranges": "Zero-based, start inclusive and end exclusive. Seconds are derived from the 30 fps frame clock.",
+  "layout": {
+    "band_y": 0,
+    "band_h": 1920
+  },
+  "render": {
+    "res": [
+      1080,
+      1920
+    ],
+    "spp": 24,
+    "engine": "Cycles",
+    "denoise": "OpenImageDenoise",
+    "look": "Photoreal cutaway with localized moisture, slate surgical cloth and a soft ivory tube. Anatomical tissue and surgical aperture remain legible under the angled OR key."
+  },
+  "caption_style": {
+    "renderer": "../../anat_kit/layout/operative_captions.py",
+    "design_canvas": [
+      540,
+      960
+    ],
+    "fonts": [
+      "Black Han Sans",
+      "Pretendard Bold"
+    ],
+    "colors": {
+      "text": "#FFF9ED",
+      "emphasis": "#FFCA6B"
+    },
+    "priority": "Use one or two short Korean lines in the upper operative caption band. Keep the surgical field centered below and track the named anatomy on the outside lane. Use seven step badges during the procedure. Carry the settled hook caption across the loop seam."
+  },
+  "audio": {
+    "narration": false,
+    "sample_rate": 48000,
+    "music": "Rearrange the wisdom v3 Earshot drone/pizzicato score as a 21.000 s cyclic bed. Keep it audible at every frame with smooth ducking of at most 6 dB. Crossfade on a matching musical phase across the loop.",
+    "room": {
+      "source": "406512",
+      "f0": 0,
+      "f1": 630,
+      "edit": "Use the clean OR floor and loop its noise profile at the seam."
+    },
+    "mix": {
+      "lufs_i": -14,
+      "max_dbtp": -1.5
+    },
+    "sfx_sources": {
+      "drape": {
+        "type": "new recorded Foley",
+        "asset": "In-house drape and glove rustle"
+      },
+      "incision": {
+        "type": "existing CC0 recorded Foley",
+        "asset": "Freesound 593682"
+      },
+      "tissue": {
+        "type": "existing CC0 recorded Foley",
+        "asset": "Freesound 211605"
+      },
+      "metal": {
+        "type": "existing CC0 recorded Foley",
+        "asset": "Freesound 155913"
+      },
+      "tie": {
+        "type": "existing CC0 recorded Foley",
+        "asset": "Freesound 563779"
+      },
+      "air_loop": {
+        "type": "new recorded Foley",
+        "asset": "In-house dry airflow through clean tubing",
+        "edit": "One continuous source cue across f617–629 and f0–29."
+      },
+      "air_pulse": {
+        "type": "new recorded Foley",
+        "asset": "In-house dry airflow through clean tubing"
+      },
+      "coupling": {
+        "type": "new recorded Foley",
+        "asset": "In-house plastic connector clicks"
+      }
+    }
+  },
+  "loop": {
+    "from_frame": 629,
+    "to_frame": 0,
+    "entry_frame": 606,
+    "picture": "Use one continuous camera and tracer track over the last and first shots, with matching aperture scale, lighting and depth of field. Keep one frame of motion between f629 and f0.",
+    "caption": "Treat S09 and S01 as one wrapped cue. Reuse the settled hook overlay over the boundary to avoid the compositor replaying its entry.",
+    "audio": "Use the same score, room bed and recorded circuit-air cue on both sides of the wrap."
+  },
+  "thumbnail": {
+    "frame": 27,
+    "time": 0.9,
+    "shot": "S01",
+    "size": [
+      1080,
+      1920
+    ],
+    "composition": "Pick the instant the pale flange, cuffed tube curve and dark tracheal lumen are visible in the same three-quarter neck crop. Frame the connector and two ring edges as the main shapes. One muted cyan tracer ends below the tube. Keep the two short hook lines above the neck.",
+    "caption": [
+      "목으로 이어진",
+      "새 숨길"
+    ],
+    "blood": "No visible free blood. Show warm skin outside the section and a clean explanatory section edge."
+  },
+  "beats": [
+    {
+      "id": "S01",
+      "f0": 0,
+      "f1": 45,
+      "t0": 0,
+      "t1": 1.5,
+      "tag": "결과 먼저",
+      "camera": "orbit_push",
+      "camera_move": "85 mm equivalent, low three-quarter macro. The matched orbit from S09 continues toward the front by 3°. Hold the focus plane through the flange, near ring edges and tube tip.",
+      "action": "Frame 0 shows an ivory cannula entering the dark stoma beside an oblique cutaway of the neck. The distal curve and translucent cuff are visible inside the trachea. A subdued tracer is already crossing the connected tube and continues toward the lungs. Keep both the aperture and the tube interior readable through f44.",
+      "cap": [["목으로 이어진\n",[255,249,237]],["새 숨길",[255,202,107]]],
+      "operative_caption": {"lines":["목으로 이어진","새 숨길"],"keyword":"새 숨길"},
+      "stage": null,
+      "callout": null,
+      "claims": ["C1"],
+      "reference": "The seated-tube payoff and throat axis from the reference ending move to the opening.",
+      "sfx": [
+        {"f0":0,"f1":30,"source":"air_loop","cue":"Carry the dry circuit-air tail from S09."}
+      ]
+    },
+    {
+      "id": "S02",
+      "f0": 45,
+      "f1": 117,
+      "t0": 1.5,
+      "t1": 3.9,
+      "tag": "피부 절개",
+      "camera": "push_in",
+      "camera_move": "Match the center of the completed stoma to the prepared skin at f45. Start in a wider 55 mm equivalent throat crop and close to a 90 mm equivalent view, placing the lower anterior neck under the caption band.",
+      "action": "Flash back to the draped, supine adult with a gently extended neck. A scalpel pass reveals a short vertical incision; keep the trace of moisture at the edge and clear the blade from the opening.",
+      "cap": [["목 앞 피부를\n",[255,249,237]],["절개",[255,202,107]],["한다",[255,249,237]]],
+      "operative_caption": {"lines":["목 앞 피부를","절개한다"],"keyword":"절개"},
+      "stage": [1,7,"피부 절개"],
+      "callout": null,
+      "claims": ["C2"],
+      "reference": "Initial throat push and vertical skin slit, 0.00–3.12 s reference.",
+      "sfx": [
+        {"f0":58,"f1":74,"source":"drape","cue":"Soft fabric release as the camera closes."},
+        {"f0":66,"f1":97,"source":"incision","cue":"Low, brief contact Foley on the blade pass."}
+      ]
+    },
+    {
+      "id": "S03",
+      "f0": 117,
+      "f1": 195,
+      "t0": 3.9,
+      "t1": 6.5,
+      "tag": "피부 아래 조직",
+      "camera": "follow",
+      "camera_move": "Stay on the aperture axis in macro. Track down the inner skin edge and rack from the retractor tip to the exposed tissue.",
+      "action": "Skin margins are held apart. Pale subcutaneous tissue and the thin platysma part in successive states, revealing underlying longitudinal strap fibers. The superficial layers retain depth and attachment while the frame stays on the midline.",
+      "cap": [["피부 아래에서\n",[255,249,237]],["목 근육",[255,202,107]],["이 드러난다",[255,249,237]]],
+      "operative_caption": {"lines":["피부 아래에서","목 근육이 드러난다"],"keyword":"목 근육"},
+      "stage": [2,7,"연부 조직"],
+      "callout": null,
+      "claims": ["C3"],
+      "reference": "Ivory tissue appears and parts, 3.12–5.64 s reference.",
+      "sfx": [
+        {"f0":125,"f1":134,"source":"metal","cue":"Quiet retractor contact."},
+        {"f0":149,"f1":180,"source":"tissue","cue":"Soft movement under the superficial layer reveal."}
+      ]
+    },
+    {
+      "id": "S04",
+      "f0": 195,
+      "f1": 267,
+      "t0": 6.5,
+      "t1": 8.9,
+      "tag": "근육 사이",
+      "camera": "orbit_push",
+      "camera_move": "Move a few degrees toward an anterior view and slightly closer. Keep the two muscle margins in matching focus.",
+      "action": "The paired strap muscles separate along their central seam. Their red fibers keep the longitudinal direction as the edges move laterally. At the end of the move, the thyroid isthmus comes into view behind them.",
+      "cap": [["근육을 벌리면\n",[255,249,237]],["갑상샘",[255,202,107]],["이 보인다",[255,249,237]]],
+      "operative_caption": {"lines":["근육을 벌리면","갑상샘이 보인다"],"keyword":"갑상샘"},
+      "stage": [3,7,"근육 분리"],
+      "callout": {"label":"목 앞쪽 근육","side":"left","anchor":"near strap muscle margin","f0":220,"f1":260},
+      "claims": ["C4","C5"],
+      "reference": "Red striated bed opens toward the deeper layer, 5.64–9.16 s reference.",
+      "sfx": [
+        {"f0":210,"f1":244,"source":"tissue","cue":"Low cloth-like stretch synchronized to the paired margins."},
+        {"f0":245,"f1":255,"source":"metal","cue":"Soft settling contact."}
+      ]
+    },
+    {
+      "id": "S05",
+      "f0": 267,
+      "f1": 360,
+      "t0": 8.9,
+      "t1": 12,
+      "tag": "기관 노출",
+      "camera": "follow",
+      "camera_move": "Tilt down from the moving thyroid bridge, then rack onto the tracheal rings. Keep the neck long axis vertical and leave the upper callout lane clear.",
+      "action": "The freed thyroid isthmus moves upward in this case. Hold the anterior tracheal rings in the lower opening after the violet-brown gland clears. Keep the labelling endpoint on cartilage.",
+      "cap": [["갑상샘 협부를 젖혀\n",[255,249,237]],["기관",[255,202,107]],["을 드러낸다",[255,249,237]]],
+      "operative_caption": {"lines":["갑상샘 협부를 젖혀","기관을 드러낸다"],"keyword":"기관"},
+      "stage": [4,7,"기관 노출"],
+      "callout": {"label":"기관 연골","side":"right","anchor":"anterior edge of visible ring","f0":321,"f1":360},
+      "claims": ["C5"],
+      "reference": "Pale violet layer yields to the clearly readable rings, 9.16–13.64 s reference.",
+      "sfx": [
+        {"f0":283,"f1":306,"source":"tissue","cue":"Restrained tissue movement on the lift."},
+        {"f0":309,"f1":320,"source":"metal","cue":"Subtle hold as the rings become visible."}
+      ]
+    },
+    {
+      "id": "S06",
+      "f0": 360,
+      "f1": 489,
+      "t0": 12,
+      "t1": 16.3,
+      "tag": "기관에 통로 만들기",
+      "camera": "orbit_push",
+      "camera_move": "Keep a short oblique push through the anterior opening. Match cut from the exterior working aperture to a fixed side section at f453. Hold the depth cue through f488.",
+      "action": "A small opening appears in the anterior wall between the second and third tracheal rings. The narrow slit separates into a dark aperture. The explainer section shows its continuity with the tracheal lumen, the cricoid and first ring above, and the intact posterior wall. Keep the tool out of the way for the final hold.",
+      "cap": [["기관에\n",[255,249,237]],["작은 통로",[255,202,107]],["를 만든다",[255,249,237]]],
+      "operative_caption": {"lines":["기관에","작은 통로를 만든다"],"keyword":"작은 통로"},
+      "stage": [5,7,"기관 개방"],
+      "callout": {"label":"기관 내강","side":"right","anchor":"lumen below the aperture","f0":453,"f1":489},
+      "claims": ["C6"],
+      "reference": "Ring exposure, tiny slit, then clear hold on the dark airway, 13.64–17.76 s reference.",
+      "sfx": [
+        {"f0":400,"f1":423,"source":"incision","cue":"Soft, brief release as the slit appears."},
+        {"f0":435,"f1":447,"source":"metal","cue":"Small instrument withdrawal tick."}
+      ]
+    },
+    {
+      "id": "S07",
+      "f0": 489,
+      "f1": 552,
+      "t0": 16.3,
+      "t1": 18.4,
+      "tag": "기관절개관 삽입",
+      "camera": "follow",
+      "camera_move": "Track the tube’s rotation from the opening to its inward and downward resting position. Use the same section geometry, then rack from its tip to the seated flange.",
+      "action": "In the section the oral endotracheal tube has been staged above the aperture. The curved cuffed tracheostomy tube seats, its tip facing down the trachea. Compress obturator withdrawal and inner cannula seating with a match cut, then show the cuff below the opening and the attached breathing circuit. The oral tube clears before the airflow shot.",
+      "cap": [["새 통로에\n",[255,249,237]],["기관절개관",[255,202,107]],["을 넣는다",[255,249,237]]],
+      "operative_caption": {"lines":["새 통로에","기관절개관을 넣는다"],"keyword":"기관절개관"},
+      "stage": [6,7,"관 삽입"],
+      "callout": null,
+      "claims": ["C7"],
+      "reference": "Large pale tube arrives late and fills the opening, 17.76–18.56 s reference.",
+      "sfx": [
+        {"f0":517,"f1":531,"source":"drape","cue":"Light contact under the flange approach."},
+        {"f0":532,"f1":541,"source":"coupling","cue":"Close polymer click for the inner cannula."},
+        {"f0":544,"f1":552,"source":"coupling","cue":"Softer click as the circuit connects."}
+      ]
+    },
+    {
+      "id": "S08",
+      "f0": 552,
+      "f1": 606,
+      "t0": 18.4,
+      "t1": 20.2,
+      "tag": "환기 확인과 고정",
+      "camera": "pull_back",
+      "camera_move": "Pull out from the seated flange to chin, neck and shoulder. Use a short monitor insert inside the same beat, then return on a match to the secured flange.",
+      "action": "Cut forward to the connected circuit ventilating through the tube. Show a stable exhaled CO₂ trace with waveform history from f552, then a secured flange with a soft neck tie by f584. The airway cutaway shows the tracheostomy tip within the lumen. Keep the stoma visible where the tube enters.",
+      "cap": [["환기",[255,202,107]],["를 확인하고\n관을 고정한다",[255,249,237]]],
+      "operative_caption": {"lines":["환기를 확인하고","관을 고정한다"],"keyword":"환기"},
+      "stage": [7,7,"확인과 고정"],
+      "callout": null,
+      "claims": ["C1","C8"],
+      "reference": "Seated tube and pullback, 18.56–21.04 s reference. CO₂ and fixation are clinical additions.",
+      "sfx": [
+        {"f0":552,"f1":586,"source":"air_pulse","cue":"Low, regulated circuit-air movement."},
+        {"f0":583,"f1":602,"source":"tie","cue":"Close recorded friction as the secured tie settles."}
+      ]
+    },
+    {
+      "id": "S09",
+      "f0": 606,
+      "f1": 630,
+      "t0": 20.2,
+      "t1": 21,
+      "tag": "숨길로 돌아가기",
+      "camera": "orbit_push",
+      "camera_move": "Match cut from the final exterior view to the three-quarter cutaway on the same neck axis. Use the camera track immediately preceding the f0 pose, with matching screen direction and focus.",
+      "action": "Return to the same completed airway view as S01. Briefly label the route bypassing the nose and mouth. The lower rim, tube highlight and tracer movement continue across f629→f0. Bring in the S01 caption here and hold its settled state across the seam.",
+      "cap": [["목으로 이어진\n",[255,249,237]],["새 숨길",[255,202,107]]],
+      "operative_caption": {"lines":["목으로 이어진","새 숨길"],"keyword":"새 숨길"},
+      "stage": null,
+      "callout": {"label":"코·입 우회","side":"left","anchor":"tube just inside the anterior trachea","f0":609,"f1":623},
+      "claims": ["C1"],
+      "reference": "The reference ending recalls its opening scale. Our return joins the shot at the playback boundary.",
+      "sfx": [
+        {"f0":617,"f1":630,"source":"air_loop","cue":"Begin the continuous circuit-air cue that carries into f0."}
+      ]
+    }
+  ],
+  "claims": [
+    {"id":"C1","text":"기관절개관을 통해 목에서 기관과 폐로 공기가 이어진다.","source":"C1"},
+    {"id":"C2","text":"개방 기관절개술에서는 목 앞 피부를 절개한다.","source":"C2"},
+    {"id":"C3","text":"피부 아래 층을 열어 목 앞쪽 근육을 드러낸다.","source":"C3"},
+    {"id":"C4","text":"목 앞쪽 근육을 정중선에서 양쪽으로 벌린다.","source":"C4"},
+    {"id":"C5","text":"근육 뒤에서 갑상샘 협부가 드러난다. 이 사례에서는 협부를 위로 젖혀 기관을 드러낸다.","source":"C5"},
+    {"id":"C6","text":"이 사례에서는 두 번째와 세 번째 기관 연골 사이에 통로를 만든다.","source":"C6"},
+    {"id":"C7","text":"기관에 난 통로로 기관절개관을 넣는다.","source":"C7"},
+    {"id":"C8","text":"날숨의 이산화탄소로 환기를 확인하고 관을 목에 고정한다.","source":"C8"}
+  ]
+}

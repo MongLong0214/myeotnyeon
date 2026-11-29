@@ -1,0 +1,290 @@
+{
+ "qid": "en006",
+ "locale": "en",
+ "variant": "B3",
+ "b3": true,
+ "look": "full2",
+ "grave": true,
+ "kind": "atm",
+ "number_label": "",
+ "stage": "atm",
+ "cover_text": "FORKLIFT ATM\nHEIST",
+ "defendant": "driver",
+ "choices": [
+  "Over 4 yrs in prison",
+  "18 months",
+  "10 years"
+ ],
+ "correct": 0,
+ "answer": "Over 4 yrs in prison",
+ "answer_label": "Federal Court",
+ "opinion": "This sentence:\nToo light / Fair / Too harsh?",
+ "format": "quiz",
+ "option_offsets": [
+  0.0,
+  0.33,
+  0.66
+ ],
+ "hook_text": [
+  "Forklift vs ATM",
+  "ATM HEIST"
+ ],
+ "sfx": [
+  [
+   "atm",
+   0,
+   "thud"
+  ],
+  [
+   "twist",
+   0,
+   "clank"
+  ]
+ ],
+ "pops": [],
+ "lines": [
+  {
+   "id": "L01",
+   "mode": "atm",
+   "tts": "He stole an ATM with a forklift.",
+   "shown": "He stole an ATM with a forklift.",
+   "chunks": [
+    "He stole an ATM",
+    "with a forklift."
+   ],
+   "fact": "F4",
+   "shots": [
+    {
+     "s": "act",
+     "kit": true,
+     "set": "plaza",
+     "action": "forklift",
+     "cam": "snap",
+     "who": "driver"
+    }
+   ]
+  },
+  {
+   "id": "L02",
+   "mode": "hook",
+   "tts": "How long did he get for the car chase?",
+   "shown": "How long did he get for the car chase?",
+   "chunks": [
+    "How long did he get",
+    "for the car chase?"
+   ],
+   "fact": "F4",
+   "actor": "driver",
+   "shots": [
+    {
+     "s": "act",
+     "kit": true,
+     "set": "road",
+     "action": "drive",
+     "cam": "wide",
+     "who": "driver"
+    }
+   ]
+  },
+  {
+   "id": "L03",
+   "mode": "guess",
+   "tts": "The first ATM tipped over, so he tried a second.",
+   "shown": "The first ATM tipped over, so he tried a second.",
+   "chunks": [
+    "The first ATM tipped over,",
+    "so he tried a second."
+   ],
+   "fact": "F4",
+   "actor": "driver",
+   "shots": [
+    {
+     "s": "act",
+     "kit": true,
+     "set": "plaza",
+     "action": "forklift",
+     "cam": "low",
+     "who": "driver"
+    },
+    {
+     "s": "act",
+     "kit": true,
+     "set": "plaza",
+     "action": "sneak",
+     "cam": "wide",
+     "who": "driver"
+    }
+   ]
+  },
+  {
+   "id": "L04",
+   "mode": "twist",
+   "tts": "He loaded it up and tried to drive off at one hundred miles an hour.",
+   "shown": "He loaded it up and tried to drive off at 100 mph.",
+   "chunks": [
+    "He loaded it up and tried",
+    "to drive off at 100 mph."
+   ],
+   "fact": "F5",
+   "actor": "driver",
+   "shots": [
+    {
+     "s": "act",
+     "kit": true,
+     "set": "plaza",
+     "action": "forkload",
+     "cam": "wide",
+     "who": "driver"
+    },
+    {
+     "s": "act",
+     "kit": true,
+     "set": "road",
+     "action": "pickupfast",
+     "cam": "wide",
+     "who": "driver"
+    }
+   ]
+  },
+  {
+   "id": "L05",
+   "mode": "fact1",
+   "tts": "Police ended it when his truck stopped.",
+   "shown": "Police ended it when his truck stopped.",
+   "chunks": [
+    "Police ended it when",
+    "his truck stopped."
+   ],
+   "fact": "F7",
+   "actor": "driver",
+   "shots": [
+    {
+     "s": "act",
+     "kit": true,
+     "set": "plaza",
+     "action": "arrest",
+     "cam": "wide",
+     "other": "cop",
+     "who": "driver"
+    }
+   ]
+  },
+  {
+   "id": "L06",
+   "mode": "fact2",
+   "tts": "He had a prior larceny conviction.",
+   "shown": "He had a prior larceny conviction.",
+   "chunks": [
+    "He had a prior",
+    "larceny conviction."
+   ],
+   "fact": "F9",
+   "actor": "driver",
+   "shots": [
+    {
+     "s": "stamp",
+     "lines": [
+      "PRIOR"
+     ],
+     "stamp": "larceny",
+     "size": 100
+    }
+   ]
+  },
+  {
+   "id": "L09",
+   "mode": "choices",
+   "tts": "The sentence?",
+   "shown": "The sentence?",
+   "chunks": [
+    "The sentence?"
+   ],
+   "fact": "Q",
+   "shots": []
+  },
+  {
+   "id": "L10",
+   "mode": "options",
+   "tts": "Over four years in prison, eighteen months, or ten years?",
+   "shown": null,
+   "chunks": null,
+   "fact": "Q",
+   "shots": [],
+   "hold_after": 0.45
+  },
+  {
+   "id": "L11",
+   "mode": "answer",
+   "tts": "Answer A. Over four years in prison.",
+   "shown": "Answer A. Over 4 yrs in prison.",
+   "chunks": [
+    "Answer A. Over",
+    "4 yrs in prison."
+   ],
+   "fact": "Q",
+   "shots": [],
+   "emphasis": "Over 4 yrs in prison"
+  },
+  {
+   "id": "L12",
+   "mode": "answer2",
+   "tts": "He got over four years in prison.",
+   "shown": "He got over 4 years in prison.",
+   "chunks": [
+    "He got over",
+    "4 years in prison."
+   ],
+   "fact": "F1",
+   "actor": "driver",
+   "shots": [
+    {
+     "s": "act",
+     "kit": true,
+     "set": "court",
+     "action": "sentence",
+     "cam": "snap",
+     "who": "driver"
+    }
+   ]
+  },
+  {
+   "id": "L13",
+   "mode": "opinion",
+   "tts": "Too light, fair, or too harsh?",
+   "shown": null,
+   "chunks": null,
+   "fact": "Q",
+   "shots": [
+    {
+     "s": "react",
+     "look": "driver",
+     "expr": "concern",
+     "move": "shrug",
+     "y": 2450
+    }
+   ],
+   "actor": "driver",
+   "hold_after": 0.3
+  },
+  {
+   "id": "L14",
+   "mode": "loop",
+   "tts": "It began with an ATM and a forklift",
+   "shown": "It began with an ATM and a forklift",
+   "chunks": [
+    "It began with an ATM",
+    "and a forklift"
+   ],
+   "fact": "F4",
+   "shots": []
+  }
+ ],
+ "source_spec": "episodes/specs/en006.json",
+ "engine": "Kokoro-82M v1.0 (Apache-2.0, local, offline)",
+ "voice": "af_heart",
+ "kokoro_speeds": [
+  1.0,
+  1.1,
+  1.2
+ ]
+}

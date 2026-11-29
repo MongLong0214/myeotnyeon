@@ -1,0 +1,849 @@
+"""Build the registered tracheostomy scene: a full operative field (SURG) and a midsagittal
+half section (SECT) on one local frame. Run: Blender -b --factory-startup -P build.py"""
+import math
+import os
+import sys
+import bpy
+import bmesh
+import numpy as np
+from mathutils import Matrix, Vector as V
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import common as K
+from common import sstep, field, tr_out, G
+
+WORK = '/Users/isaac/projects/verdict-kr/work'
+BP3D = WORK + '/research/anatomy3d/bodyparts3d_4.0/obj/isa_BP3D_4.0_obj_99/'
+WISDOM = WORK + '/episodes/anat_wisdom/astra_surgery/draft5/surgery_draft5.blend'
+HDRI = WORK + '/anat_kit/assets/studio_small_09_2k.exr'
+MM = .001
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+S = bpy.context.scene
+COL = {}
+for n in ('SURG', 'SECT', 'EXT', 'DEVICE', 'TOOLS', 'RIG'):
+    COL[n] = bpy.data.collections.new(n); S.collection.children.link(COL[n])
+
+# ---------------------------------------------------------------- materials
+def nodes(m):
+    nt = m.node_tree
+    return nt, nt.nodes, nt.links
+
+def coord(nt, kind):
+    tc = nt.nodes.new('ShaderNodeTexCoord')
+    sc = nt.nodes.new('ShaderNodeVectorMath'); sc.operation = 'SCALE'
+    nt.links.new(tc.outputs['UV' if kind == 'uv' else 'Object'], sc.inputs[0])
+    sc.inputs['Scale'].default_value = 100 if kind == 'uv' else 1000
+    return sc.outputs[0]
+
+def stretch(nt, v, s):
+    n = nt.nodes.new('ShaderNodeVectorMath'); n.operation = 'MULTIPLY'
+    nt.links.new(v, n.inputs[0]); n.inputs[1].default_value = s
+    return n.outputs[0]
+
+def noise(nt, v, scale, detail=4, rough=.55):
+    n = nt.nodes.new('ShaderNodeTexNoise'); nt.links.new(v, n.inputs['Vector'])
+    n.inputs['Scale'].default_value = scale; n.inputs['Detail'].default_value = detail
+    n.inputs['Roughness'].default_value = rough
+    return n.outputs['Fac']
+
+def voronoi(nt, v, scale, feature='F1', rand=1.0):
+    n = nt.nodes.new('ShaderNodeTexVoronoi'); n.feature = feature
+    nt.links.new(v, n.inputs['Vector']); n.inputs['Scale'].default_value = scale
+    n.inputs['Randomness'].default_value = rand
+    return n.outputs['Distance']
+
+def ramp(nt, fac, stops, interp='LINEAR'):
+    n = nt.nodes.new('ShaderNodeValToRGB'); nt.links.new(fac, n.inputs['Fac'])
+    cr = n.color_ramp; cr.interpolation = interp
+    cr.elements.remove(cr.elements[1])
+    for k, (p, c) in enumerate(stops):
+        e = cr.elements[0] if k == 0 else cr.elements.new(p)
+        e.position = p; e.color = (*c, 1) if len(c) == 3 else c
+    return n.outputs['Color']
+
+def mix(nt, fac, a, b, mode='MIX'):
+    n = nt.nodes.new('ShaderNodeMix'); n.data_type = 'RGBA'; n.blend_type = mode
+    for sock, val in ((n.inputs[0], fac), (n.inputs[6], a), (n.inputs[7], b)):
+        if hasattr(val, 'is_output'): nt.links.new(val, sock)
+        elif isinstance(val, (int, float)): sock.default_value = val
+        else: sock.default_value = (*val, 1)
+    return n.outputs[2]
+
+def attr(nt, name):
+    n = nt.nodes.new('ShaderNodeAttribute'); n.attribute_name = name
+    return n.outputs['Fac']
+
+def math_(nt, op, a, b=None):
+    n = nt.nodes.new('ShaderNodeMath'); n.operation = op
+    for sock, val in ((n.inputs[0], a), (n.inputs[1], b)):
+        if val is None: continue
+        if hasattr(val, 'is_output'): nt.links.new(val, sock)
+        else: sock.default_value = val
+    return n.outputs[0]
+
+def material(name, base, rough=.4, sss=0., sss_scale=1.2, coat=0., coat_rough=.07, trans=0., metal=0.,
+             spec=.5, bump=None, bump_strength=.3, bump_dist=.2, sheen=0., ior=1.45, emit=None, build=None,
+             sss_radius=(1, .35, .2)):
+    m = bpy.data.materials.new(name); m.use_nodes = True
+    nt, N, L = nodes(m)
+    p = N['Principled BSDF']
+    I = p.inputs
+    I['Roughness'].default_value = rough; I['Metallic'].default_value = metal
+    I['Subsurface Weight'].default_value = sss; I['Subsurface Scale'].default_value = sss_scale * MM
+    I['Subsurface Radius'].default_value = sss_radius
+    I['Coat Weight'].default_value = coat; I['Coat Roughness'].default_value = coat_rough
+    I['Transmission Weight'].default_value = trans; I['IOR'].default_value = ior
+    I['Specular IOR Level'].default_value = spec; I['Sheen Weight'].default_value = sheen
+    col = base; height = None
+    if build:
+        col, height = build(nt)
+    if hasattr(col, 'is_output'): L.new(col, I['Base Color'])
+    else: I['Base Color'].default_value = (*col, 1)
+    if emit:
+        I['Emission Color'].default_value = (*emit[0], 1); I['Emission Strength'].default_value = emit[1]
+    if height is not None:
+        b = N.new('ShaderNodeBump'); b.inputs['Strength'].default_value = bump_strength
+        b.inputs['Distance'].default_value = bump_dist * MM
+        L.new(height, b.inputs['Height']); L.new(b.outputs[0], I['Normal'])
+        if coat: L.new(b.outputs[0], I['Coat Normal'])
+    return m
+
+def b_skin(nt):
+    v = coord(nt, 'uv')
+    tone = ramp(nt, noise(nt, v, .12, 5), [(.3, (.50, .31, .23)), (.7, (.66, .43, .32))])
+    red = ramp(nt, noise(nt, v, .5, 3), [(.45, (0, 0, 0, 1)), (.75, (1, 1, 1, 1))])
+    tone = mix(nt, math_(nt, 'MULTIPLY', red, .16), tone, (.74, .38, .32))
+    iod = ramp(nt, noise(nt, stretch(nt, v, (1, 1, .55)), .045, 4, .6), [(.30, (0, 0, 0, 1)), (.62, (1, 1, 1, 1))])
+    tone = mix(nt, math_(nt, 'MULTIPLY', iod, .78), tone, (.52, .23, .04))
+    pores = voronoi(nt, v, 2.6)
+    fine = noise(nt, v, 1.1, 6, .7)
+    lines = noise(nt, stretch(nt, v, (.35, 1, 2.4)), 1.6, 3)
+    h = math_(nt, 'ADD', math_(nt, 'MULTIPLY', pores, .55), math_(nt, 'ADD', math_(nt, 'MULTIPLY', fine, .6), math_(nt, 'MULTIPLY', lines, .5)))
+    return tone, h
+
+def b_skin_ext(nt):
+    v = coord(nt, 'obj')
+    tone = ramp(nt, noise(nt, v, .05, 5), [(.3, (.58, .37, .28)), (.7, (.70, .47, .36))])
+    red = ramp(nt, noise(nt, v, .2, 3), [(.45, (0, 0, 0, 1)), (.75, (1, 1, 1, 1))])
+    tone = mix(nt, math_(nt, 'MULTIPLY', red, .14), tone, (.72, .36, .30))
+    sep = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(v, sep.inputs[0])
+    dz = math_(nt, 'DIVIDE', math_(nt, 'SUBTRACT', sep.outputs['Z'], 2.), 34.); dx = math_(nt, 'DIVIDE', sep.outputs['X'], 42.)
+    r2 = math_(nt, 'ADD', math_(nt, 'MULTIPLY', dz, dz), math_(nt, 'MULTIPLY', dx, dx))
+    prep = ramp(nt, math_(nt, 'ADD', r2, math_(nt, 'MULTIPLY', noise(nt, v, .06, 3), .5)), [(.75, (1, 1, 1, 1)), (1.25, (0, 0, 0, 1))])
+    tone = mix(nt, math_(nt, 'MULTIPLY', prep, .62), tone, (.52, .23, .04))
+    h = math_(nt, 'ADD', math_(nt, 'MULTIPLY', voronoi(nt, v, 1.6), .5), math_(nt, 'MULTIPLY', noise(nt, v, .8, 6, .7), .6))
+    return tone, h
+
+def b_dermis(nt):
+    v = coord(nt, 'uv')
+    lay = attr(nt, 'lay')
+    c = ramp(nt, lay, [(0, (.80, .50, .38)), (.55, (.86, .60, .55)), (.86, (.78, .36, .32)), (.97, (.60, .36, .27))])
+    c = mix(nt, math_(nt, 'MULTIPLY', ramp(nt, noise(nt, v, 1.3, 3), [(.5, (0, 0, 0, 1)), (.72, (1, 1, 1, 1))]), .55), c, (.55, .05, .04))
+    return c, noise(nt, v, 1.5, 4)
+
+def b_fat(nt):
+    v = coord(nt, 'uv')
+    cell = voronoi(nt, v, .42, 'SMOOTH_F1')
+    c = ramp(nt, cell, [(.05, (.93, .72, .30)), (.5, (.90, .62, .22)), (.85, (.74, .36, .20))])
+    c = mix(nt, math_(nt, 'MULTIPLY', ramp(nt, noise(nt, v, .25, 3), [(.5, (0, 0, 0, 1)), (.8, (1, 1, 1, 1))]), .35), c, (.70, .16, .10))
+    h = math_(nt, 'SUBTRACT', 1, cell)
+    return c, math_(nt, 'ADD', h, math_(nt, 'MULTIPLY', noise(nt, v, 2, 3), .15))
+
+def fibre(nt, v, lo, hi, sheen_col=(.84, .70, .64), sheen_amt=.22, freq=2.4):
+    f = noise(nt, stretch(nt, v, (freq, freq, .06)), 1, 5, .6)
+    c = ramp(nt, f, [(.3, lo), (.7, hi)])
+    fas = ramp(nt, noise(nt, stretch(nt, v, (.5, .5, .05)), 1, 3), [(.45, (0, 0, 0, 1)), (.8, (1, 1, 1, 1))])
+    return mix(nt, math_(nt, 'MULTIPLY', fas, sheen_amt), c, sheen_col), f
+
+def b_strap(nt):
+    return fibre(nt, coord(nt, 'uv'), (.33, .045, .04), (.60, .13, .10))
+
+def b_platysma(nt):
+    return fibre(nt, coord(nt, 'uv'), (.52, .14, .11), (.74, .30, .22), sheen_amt=.3, freq=3.2)
+
+def b_thyroid(nt):
+    v = coord(nt, 'uv')
+    c = ramp(nt, noise(nt, v, .35, 5, .6), [(.3, (.30, .075, .12)), (.7, (.47, .14, .16))])
+    ves = ramp(nt, voronoi(nt, v, .22, 'DISTANCE_TO_EDGE'), [(0, (1, 1, 1, 1)), (.035, (0, 0, 0, 1))])
+    c = mix(nt, math_(nt, 'MULTIPLY', ves, .6), c, (.22, .02, .06))
+    return c, math_(nt, 'ADD', noise(nt, v, .5, 4), math_(nt, 'MULTIPLY', voronoi(nt, v, .7, 'SMOOTH_F1'), .5))
+
+def vessels(nt, v, c, scale=.16, amt=.5, col=(.55, .06, .06)):
+    ves = ramp(nt, voronoi(nt, v, scale, 'DISTANCE_TO_EDGE'), [(0, (1, 1, 1, 1)), (.02, (0, 0, 0, 1))])
+    gate = ramp(nt, noise(nt, v, .1, 2), [(.45, (0, 0, 0, 1)), (.6, (1, 1, 1, 1))])
+    return mix(nt, math_(nt, 'MULTIPLY', math_(nt, 'MULTIPLY', ves, gate), amt), c, col)
+
+def b_trachea(nt):
+    v = coord(nt, 'uv')
+    r = attr(nt, 'ring')
+    mem = ramp(nt, noise(nt, v, .6, 4), [(.3, (.56, .17, .16)), (.7, (.70, .31, .26))])
+    car = ramp(nt, noise(nt, v, .8, 4), [(.3, (.80, .62, .52)), (.7, (.90, .78, .66))])
+    c = vessels(nt, v, mix(nt, r, mem, car), .16, .75)
+    return c, math_(nt, 'ADD', math_(nt, 'MULTIPLY', r, .35), math_(nt, 'MULTIPLY', noise(nt, v, 1.4, 4), .4))
+
+def b_mucosa(nt):
+    v = coord(nt, 'uv')
+    r = attr(nt, 'ring')
+    c = mix(nt, math_(nt, 'MULTIPLY', r, .7), (.50, .11, .11), (.74, .36, .31))
+    c = vessels(nt, v, c, .12, .6, (.50, .04, .05))
+    return c, math_(nt, 'ADD', math_(nt, 'MULTIPLY', r, .5), math_(nt, 'MULTIPLY', noise(nt, v, 1.2, 4), .3))
+
+def b_wallcut(nt):
+    v = coord(nt, 'uv')
+    return ramp(nt, noise(nt, v, 1.0, 3), [(.3, (.74, .36, .33)), (.7, (.86, .52, .46))]), noise(nt, v, 2, 3)
+
+def b_areolar(nt):
+    v = coord(nt, 'uv')
+    cell = voronoi(nt, v, .6, 'SMOOTH_F1')
+    c = ramp(nt, cell, [(.1, (.88, .62, .40)), (.6, (.80, .44, .30)), (.9, (.62, .22, .17))])
+    return c, math_(nt, 'SUBTRACT', 1, cell)
+
+def b_deep(nt):
+    return fibre(nt, coord(nt, 'uv'), (.17, .025, .03), (.33, .07, .06), sheen_amt=.25, freq=1.2)
+
+def b_esoph(nt):
+    lay = attr(nt, 'lay')
+    c = ramp(nt, lay, [(.0, (.50, .13, .12)), (.36, (.58, .18, .16)), (.44, (.86, .56, .52)), (.50, (.25, .05, .06)),
+                       (.56, (.86, .56, .52)), (.64, (.58, .18, .16)), (1, (.50, .13, .12))])
+    v = coord(nt, 'uv')
+    return c, noise(nt, stretch(nt, v, (1, 1, .2)), 1.2, 3)
+
+def b_cart(nt):
+    v = coord(nt, 'obj')
+    return ramp(nt, noise(nt, v, .7, 4), [(.3, (.80, .83, .78)), (.7, (.90, .91, .86))]), noise(nt, v, 2.5, 3)
+
+def b_perich(nt):
+    v = coord(nt, 'obj')
+    c = ramp(nt, noise(nt, v, .5, 4), [(.3, (.82, .62, .54)), (.7, (.92, .82, .74))])
+    return vessels(nt, v, c, .2, .4), noise(nt, v, 1.5, 3)
+
+def b_drape(nt):
+    v = coord(nt, 'uv')
+    wx = noise(nt, stretch(nt, v, (9, 9, .4)), 1, 2); wz = noise(nt, stretch(nt, v, (.4, .4, 9)), 1, 2)
+    weave = math_(nt, 'ADD', wx, wz)
+    c = ramp(nt, noise(nt, v, .05, 4), [(.3, (.045, .16, .22)), (.7, (.075, .23, .30))])
+    return c, weave
+
+def b_tie(nt):
+    v = coord(nt, 'uv')
+    return (.86, .87, .84), math_(nt, 'ADD', noise(nt, stretch(nt, v, (6, 6, .5)), 1, 2), noise(nt, stretch(nt, v, (.5, .5, 6)), 1, 2))
+
+M = {}
+def mats():
+    wet = dict(coat=1., coat_rough=.06)
+    M['skin'] = material('Prepped skin', None, rough=.46, sss=.85, sss_scale=1.4, coat=.28, coat_rough=.22, build=b_skin, bump_strength=.55, bump_dist=.25)
+    M['skin_ext'] = material('Skin exterior', None, rough=.5, sss=.85, sss_scale=2.0, coat=.12, coat_rough=.3, build=b_skin_ext, bump_strength=.4, bump_dist=.3)
+    M['dermis'] = material('Cut dermis', None, rough=.38, sss=.7, build=b_dermis, bump_strength=.2, **wet)
+    M['fat'] = material('Subcutaneous fat', None, rough=.33, sss=.75, sss_scale=1.6, sss_radius=(1, .7, .3), build=b_fat, bump_strength=.55, bump_dist=.5, **wet)
+    M['platysma'] = material('Platysma', None, rough=.36, sss=.4, build=b_platysma, bump_strength=.35, **wet)
+    M['strap'] = material('Strap muscle', None, rough=.34, sss=.35, sss_scale=.8, build=b_strap, bump_strength=.5, bump_dist=.3, **wet)
+    M['thyroid'] = material('Thyroid isthmus', None, rough=.28, sss=.4, sss_scale=.8, build=b_thyroid, bump_strength=.4, bump_dist=.35, **wet)
+    M['trachea'] = material('Tracheal adventitia and rings', None, rough=.30, sss=.55, build=b_trachea, bump_strength=.5, bump_dist=.3, **wet)
+    M['mucosa'] = material('Tracheal mucosa', None, rough=.26, sss=.5, build=b_mucosa, bump_strength=.4, bump_dist=.25, **wet)
+    M['wallcut'] = material('Tracheal wall section', None, rough=.36, sss=.5, build=b_wallcut, bump_strength=.15, coat=.6)
+    M['areolar'] = material('Pretracheal areolar tissue', None, rough=.32, sss=.6, build=b_areolar, bump_strength=.5, bump_dist=.4, **wet)
+    M['deep'] = material('Deep cervical muscle', None, rough=.4, sss=.35, build=b_deep, bump_strength=.3, coat=.7)
+    M['esoph'] = material('Oesophageal wall section', None, rough=.4, sss=.4, build=b_esoph, bump_strength=.2, coat=.7)
+    M['cart'] = material('Hyaline cartilage section', None, rough=.3, sss=.8, sss_scale=1.0, sss_radius=(.8, .9, 1), build=b_cart, bump_strength=.1, coat=.8)
+    M['perich'] = material('Laryngeal perichondrium', None, rough=.34, sss=.5, build=b_perich, bump_strength=.25, **wet)
+    M['drape'] = material('Slate surgical drape', None, rough=.82, sheen=.5, build=b_drape, bump_strength=.5, bump_dist=.25, spec=.3)
+    M['tie'] = material('Cotton twill tie', None, rough=.9, sheen=.6, sss=.2, build=b_tie, bump_strength=.6, bump_dist=.2)
+    M['pvc'] = material('Ivory PVC cannula', (.95, .88, .70), rough=.26, trans=.06, sss=.25, sss_radius=(1, .9, .7), ior=1.5, coat=.3)
+    M['flange'] = material('Soft ivory flange', (.92, .88, .77), rough=.42, sss=.5, sss_radius=(1, .9, .7), sss_scale=1.5)
+    def film(name, tint, base, fres, rough=.12):
+        m = bpy.data.materials.new(name); m.use_nodes = True; nt, N_, L_ = nodes(m)
+        N_.remove(N_['Principled BSDF'])
+        tr = N_.new('ShaderNodeBsdfTransparent'); tr.inputs[0].default_value = (*tint, 1)
+        gl = N_.new('ShaderNodeBsdfPrincipled'); gl.inputs['Roughness'].default_value = rough; gl.inputs['Base Color'].default_value = (*tint, 1)
+        lw = N_.new('ShaderNodeLayerWeight'); lw.inputs['Blend'].default_value = .35
+        mul = N_.new('ShaderNodeMath'); mul.operation = 'MULTIPLY_ADD'; mul.inputs[1].default_value = fres; mul.inputs[2].default_value = base
+        L_.new(lw.outputs['Facing'], mul.inputs[0])
+        mx = N_.new('ShaderNodeMixShader'); L_.new(mul.outputs[0], mx.inputs[0]); L_.new(tr.outputs[0], mx.inputs[1]); L_.new(gl.outputs[0], mx.inputs[2])
+        L_.new(mx.outputs[0], N_['Material Output'].inputs['Surface']); return m
+    M['cuff'] = film('Cuff film', (.96, .97, .95), .04, .42)
+    M['conn'] = material('White connector', (.90, .90, .87), rough=.30, sss=.3, sss_radius=(1, 1, 1))
+    M['obt'] = material('Obturator', (.50, .68, .78), rough=.32, sss=.2, sss_radius=(1, 1, 1))
+    M['clear'] = film('Clear circuit polymer', (.80, .90, .95), .30, .6, .2)
+    M['ett'] = film('Clear PVC oral tube', (.93, .95, .92), .10, .5, .15)
+    M['tracer'] = material('Airflow tracer', (.05, .3, .32), rough=.5, emit=((.22, .78, .84), 2.2))
+    M['dark'] = material('Shadowed mucosa', (.16, .025, .03), rough=.3, coat=1., coat_rough=.08)
+
+# ---------------------------------------------------------------- mesh helpers
+def axis(lo, hi, flo, fhi, df, dc, must=()):
+    vals = list(np.arange(lo, hi + 1e-6, dc)) + list(np.arange(flo, fhi + 1e-6, df)) + list(must) + [hi]
+    must = list(must) + [lo, hi]
+    vals = np.unique(np.round(vals, 4)); vals = vals[(vals >= lo - 1e-9) & (vals <= hi + 1e-9)]
+    keep = [vals[0]]
+    for v in vals[1:]:
+        if v - keep[-1] > df * .45 or any(abs(v - m) < 1e-6 for m in must): keep.append(v)
+    return np.array(keep)
+
+def make(name, P, faces, mat_list, fmat, coll, uv=None, flat=None, attrs=None, parent=None):
+    me = bpy.data.meshes.new(name)
+    me.from_pydata((np.asarray(P) * MM).tolist(), [], faces)
+    for m in mat_list: me.materials.append(m)
+    me.polygons.foreach_set('material_index', list(fmat))
+    smooth = [True] * len(faces)
+    if flat is not None: smooth = [not f for f in flat]
+    me.polygons.foreach_set('use_smooth', smooth)
+    if uv is not None:
+        layer = me.uv_layers.new(name='UV')
+        if callable(uv):
+            data = []
+            for fi, f in enumerate(faces):
+                for vi in f: data.extend(uv(fi, vi))
+        else:
+            data = [c for f in faces for vi in f for c in uv[vi]]
+        layer.data.foreach_set('uv', data)
+    for an, arr in (attrs or {}).items():
+        a = me.attributes.new(an, 'FLOAT', 'POINT'); a.data.foreach_set('value', np.asarray(arr, 'f'))
+    bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free()
+    me.update()
+    ob = bpy.data.objects.new(name, me); COL[coll].objects.link(ob)
+    if parent: ob.parent = parent
+    return ob
+
+def add_key(ob, name, P, value=0.):
+    if not ob.data.shape_keys: ob.shape_key_add(name='Basis')
+    k = ob.shape_key_add(name=name)
+    k.data.foreach_set('co', (np.asarray(P) * MM).ravel()); k.value = value; k.slider_max = 1.5
+    return k
+
+def slab(name, xs, zs, top, bot, mat_list, coll, split=None, cut=False, warp=None):
+    """Thick sheet between two height fields. Faces: 0 top, 1 outer wall, 2 medial or cut wall, 3 bottom."""
+    xs = np.asarray(xs, float); zs = np.asarray(zs, float); nx, nz = len(xs), len(zs)
+    X, Z = np.meshgrid(xs, zs, indexing='ij')
+    if warp: X, Z = warp(X, Z)
+    Yt = top(X, Z); Yb = np.minimum(bot(X, Z), Yt)
+    P = []; side = []; lay = []
+    idx = np.zeros((2, nx, nz), int)
+    for l, Y in ((1, Yt), (0, Yb)):
+        for i in range(nx):
+            for j in range(nz):
+                idx[l, i, j] = len(P); P.append((X[i, j], Y[i, j], Z[i, j])); side.append(np.sign(xs[i])); lay.append(l)
+    idxR = idx.copy(); i0 = None
+    if split:
+        i0 = int(np.argmin(abs(xs)))
+        for l, Y in ((1, Yt), (0, Yb)):
+            for j in range(nz):
+                if split[0] + 1e-6 < zs[j] < split[1] - 1e-6:
+                    side[idx[l, i0, j]] = -1
+                    idxR[l, i0, j] = len(P); P.append((0, Y[i0, j], zs[j])); side.append(1); lay.append(l)
+    faces = []; fm = []; flat = []
+    def q(a, b, c, d, m, fl=False): faces.append((a, b, c, d)); fm.append(m); flat.append(fl)
+    for i in range(nx - 1):
+        I = idx if (i0 is None or i < i0) else idxR
+        for j in range(nz - 1):
+            q(I[1, i, j], I[1, i, j + 1], I[1, i + 1, j + 1], I[1, i + 1, j], 0)
+            q(I[0, i, j], I[0, i + 1, j], I[0, i + 1, j + 1], I[0, i, j + 1], 3)
+    for j in range(nz - 1):
+        q(idx[1, 0, j], idx[0, 0, j], idx[0, 0, j + 1], idx[1, 0, j + 1], 1, True)
+        e = nx - 1
+        q(idxR[1, e, j], idxR[1, e, j + 1], idxR[0, e, j + 1], idxR[0, e, j], 2 if cut else 1, True)
+    for i in range(nx - 1):
+        I = idx if (i0 is None or i < i0) else idxR
+        q(I[1, i, 0], I[1, i + 1, 0], I[0, i + 1, 0], I[0, i, 0], 1, True)
+        e = nz - 1
+        q(I[1, i, e], I[0, i, e], I[0, i + 1, e], I[1, i + 1, e], 1, True)
+    if split:
+        for j in range(nz - 1):
+            if zs[j] >= split[0] - 1e-6 and zs[j + 1] <= split[1] + 1e-6:
+                q(idx[1, i0, j], idx[1, i0, j + 1], idx[0, i0, j + 1], idx[0, i0, j], 2)
+                q(idxR[1, i0, j], idxR[0, i0, j], idxR[0, i0, j + 1], idxR[1, i0, j + 1], 2)
+    P = np.array(P, float); side = np.array(side); lay = np.array(lay, float)
+    def uv(fi, vi):
+        x, y, z = P[vi]
+        return ((y + 300) / 100, z / 100) if fm[fi] in (1, 2) else (x / 100, z / 100)
+    ob = make(name, P, faces, mat_list, fm, coll, uv=uv, flat=flat, attrs={'lay': lay})
+    return ob, P, side, lay
+
+def lathe(name, profile, origin, mat, coll, n=48, parent=None, ax='y'):
+    """Surface of revolution. profile is [(h, r)] along the axis from origin."""
+    P = []; faces = []
+    for h, r in profile:
+        for k in range(n):
+            a = math.tau * k / n
+            if ax == 'y': P.append((origin[0] + r * math.cos(a), origin[1] + h, origin[2] + r * math.sin(a)))
+            else: P.append((origin[0] + r * math.cos(a), origin[1] + r * math.sin(a), origin[2] + h))
+    for i in range(len(profile) - 1):
+        for k in range(n):
+            a, b = i * n + k, i * n + (k + 1) % n
+            faces.append((a, b, b + n, a + n))
+    return make(name, P, faces, [mat], [0] * len(faces), coll, parent=parent)
+
+def frames(pts):
+    pts = np.asarray(pts, float)
+    t = np.gradient(pts, axis=0); t /= np.linalg.norm(t, axis=1)[:, None]
+    b = np.tile(np.array([1., 0, 0]), (len(pts), 1))
+    n = np.cross(b, t); n /= np.linalg.norm(n, axis=1)[:, None]
+    return t, b, n
+
+def sweep(name, pts, radius, mat, coll, n=28, inner=None, parent=None, caps=True):
+    """Tube along a curve in the midline plane. radius is a scalar, an array per point or f(i, beta)."""
+    pts = np.asarray(pts, float); t, b, nn = frames(pts); m = len(pts)
+    def ring(rad):
+        out = []
+        for i in range(m):
+            for k in range(n):
+                be = math.tau * k / n
+                r = rad(i, be) if callable(rad) else (rad[i] if np.ndim(rad) else rad)
+                out.append(pts[i] + r * (math.cos(be) * b[i] + math.sin(be) * nn[i]))
+        return out
+    P = ring(radius); faces = []
+    for i in range(m - 1):
+        for k in range(n):
+            a, c = i * n + k, i * n + (k + 1) % n
+            faces.append((a, c, c + n, a + n))
+    if inner is not None:
+        off = len(P); P += ring(inner)
+        for i in range(m - 1):
+            for k in range(n):
+                a, c = off + i * n + k, off + i * n + (k + 1) % n
+                faces.append((a, a + n, c + n, c))
+        for i in (0, m - 1):
+            for k in range(n):
+                a, c = i * n + k, i * n + (k + 1) % n
+                faces.append((a, c, off + c, off + a))
+    elif caps:
+        for i in (0, m - 1):
+            P.append(pts[i]); cidx = len(P) - 1
+            for k in range(n):
+                faces.append((i * n + k, i * n + (k + 1) % n, cidx))
+    return make(name, P, faces, [mat], [0] * len(faces), coll, parent=parent), np.array(P)
+
+def yz(pts2, x=0.):
+    pts2 = np.asarray(pts2, float)
+    return np.stack([np.full(len(pts2), x), pts2[:, 0], pts2[:, 1]], 1)
+
+# ---------------------------------------------------------------- anatomy
+def trachea(name, half, coll, inner_mat='mucosa'):
+    if half: th = np.linspace(np.pi, 2 * np.pi, 49)
+    else: th = np.linspace(-np.pi, np.pi, 96, endpoint=False)
+    thw = np.where(th > np.pi, th - 2 * np.pi, th)
+    zs = axis(-78, 40, -34, 15, .5, 2.0, [0]); nz = len(zs); nt = len(th); j0 = int(np.argmin(abs(zs)))
+    P = []; surf = []; ups = []; ringa = []; uvs = []
+    cart = 1 - sstep(2.2, 2.6, np.abs(thw))
+    def point(s, i, z, proud=0.):
+        m = float(K.ring_mask(z)) * cart[i]
+        bp = K.YC - float(K.post_y(z))
+        if s == 0:
+            a, b = K.TA, (K.TB if math.cos(th[i]) >= 0 else bp); k = 1 + .043 * m
+        else:
+            a, b = K.TA - K.WALL, (K.TB - K.WALL if math.cos(th[i]) >= 0 else bp - 1.2); k = 1 - .022 * m
+        return (a * k * math.sin(th[i]) + proud, K.YC + b * k * math.cos(th[i]), z), m
+    def add(s, i, j, up, proud=0., kind=None):
+        p, m = point(s, i, zs[j], proud)
+        P.append(p); surf.append(s if kind is None else kind); ups.append(up); ringa.append(m)
+        uvs.append((K.TA * thw[i] / 100 + (3 if kind is not None else 0) + s * .5, zs[j] / 100))
+        return len(P) - 1
+    idx = np.zeros((2, nt, nz), int)
+    for s in (0, 1):
+        for i in range(nt):
+            for j in range(nz):
+                idx[s, i, j] = add(s, i, j, 0 if j == j0 else (1 if j > j0 else -1))
+    idxU = idx.copy()
+    slit = [i for i in range(nt) if abs(K.TA * math.sin(th[i])) < K.SLIT_W and math.cos(th[i]) > 0]
+    for s in (0, 1):
+        for i in slit:
+            ups[idx[s, i, j0]] = -1
+            idxU[s, i, j0] = add(s, i, j0, 1)
+    faces = []; fm = []; flat = []
+    def q(a, b, c, d, m, fl=False): faces.append((a, b, c, d)); fm.append(m); flat.append(fl)
+    cols = range(nt - 1) if half else range(nt)
+    for i in cols:
+        i2 = (i + 1) % nt
+        for j in range(nz - 1):
+            A = idxU if j == j0 else idx
+            lo = A[:, :, j]; hi = idx[:, :, j + 1]
+            q(lo[0, i], lo[0, i2], hi[0, i2], hi[0, i], 0)
+            q(lo[1, i], hi[1, i], hi[1, i2], lo[1, i2], 1)
+        if i in slit or i2 in slit:
+            q(idxU[0, i, j0], idxU[0, i2, j0], idxU[1, i2, j0], idxU[1, i, j0], 1)
+            q(idx[0, i, j0], idx[1, i, j0], idx[1, i2, j0], idx[0, i2, j0], 1)
+    if half:
+        for i in (0, nt - 1):
+            chain = []
+            for j in range(nz):
+                if j == j0 and i in slit:
+                    chain.append((add(0, i, j, -1, .03, 2), add(1, i, j, -1, .03, 3)))
+                    chain.append(None)
+                    chain.append((add(0, i, j, 1, .03, 2), add(1, i, j, 1, .03, 3)))
+                else:
+                    chain.append((add(0, i, j, 0 if j == j0 else (1 if j > j0 else -1), .03, 2), add(1, i, j, 0 if j == j0 else (1 if j > j0 else -1), .03, 3)))
+            for a, b in zip(chain[:-1], chain[1:]):
+                if a and b: q(a[0], b[0], b[1], a[1], 2, True)
+    P = np.array(P, float); surf = np.array(surf); ups = np.array(ups)
+    ob = make(name, P, faces, [M['trachea'], M[inner_mat], M['wallcut']], fm, coll, uv=uvs, flat=flat, attrs={'ring': ringa})
+    return ob, P, surf, ups
+
+def lips(P, surf, ups, zu, zl):
+    """zu and zl are (outer, inner) midline lip positions."""
+    out = P.copy()
+    inner = (surf == 1) | (surf == 3)
+    for sel, k in ((~inner, 0), (inner, 1)):
+        up = sel & (ups > 0); dn = sel & (ups < 0)
+        out[up, 2] = K.lip_remap(P[up, 0], P[up, 2], zu[k], zl[k], True)
+        out[dn, 2] = K.lip_remap(P[dn, 0], P[dn, 2], zu[k], zl[k], False)
+    return out
+
+def rings(coll, zu, zl):
+    prof = [(.65 * np.sign(math.cos(a)) * abs(math.cos(a)) ** .5, 2.0 * np.sign(math.sin(a)) * abs(math.sin(a)) ** .5) for a in np.linspace(0, math.tau, 14, endpoint=False)]
+    th = np.linspace(.012, -2.35, 64)
+    P = []; faces = []; fm = []
+    for zc in K.RINGS:
+        base = len(P)
+        for t in th:
+            o = np.array([K.TA * math.sin(t), K.YC + K.TB * math.cos(t)]) if math.cos(t) >= 0 else np.array([K.TA * math.sin(t), K.YC + 7.0 * math.cos(t)])
+            inn = np.array([(K.TA - K.WALL) * math.sin(t), K.YC + ((K.TB - K.WALL) if math.cos(t) >= 0 else 5.8) * math.cos(t)])
+            mid = (o + inn) / 2 + (o - inn) * .12; nrm = (o - inn) / np.linalg.norm(o - inn)
+            z = float(K.lip_remap(np.array([mid[0]]), np.array([float(zc)]), zu, zl, zc > 0)[0])
+            for r, dz in prof:
+                P.append((mid[0] + r * nrm[0], mid[1] + r * nrm[1], z + dz))
+        n = len(prof)
+        for i in range(len(th) - 1):
+            for k in range(n):
+                a, b = base + i * n + k, base + i * n + (k + 1) % n
+                faces.append((a, b, b + n, a + n)); fm.append(0)
+        faces.append(tuple(base + k for k in range(n))); fm.append(0)
+    return make('Tracheal ring sections', P, faces, [M['cart']], fm, coll, flat=[False] * len(faces))
+
+def bp3d(name, fid, coll, frame):
+    v = []; f = []
+    for l in open(BP3D + fid + '.obj'):
+        if l.startswith('v '): v.append([float(x) for x in l.split()[1:4]])
+        elif l.startswith('f '): f.append([int(t.split('/')[0]) - 1 for t in l.split()[1:]])
+    P = frame(np.array(v))
+    me = bpy.data.meshes.new(name); me.from_pydata((P * MM).tolist(), [], f)
+    bm = bmesh.new(); bm.from_mesh(me)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-7)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(me); bm.free()
+    ob = bpy.data.objects.new(name, me); COL[coll].objects.link(ob)
+    box = bpy.data.meshes.new('box'); bb = bmesh.new(); bmesh.ops.create_cube(bb, size=1.); bb.to_mesh(box); bb.free()
+    bo = bpy.data.objects.new('box', box); COL[coll].objects.link(bo); bo.scale = (.2, .4, .4); bo.location = (-.1 + .08 * MM, 0, 0)
+    md = ob.modifiers.new('cut', 'BOOLEAN'); md.operation = 'INTERSECT'; md.object = bo; md.solver = 'EXACT'
+    bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get()
+    new = bpy.data.meshes.new_from_object(ob.evaluated_get(dg)); ob.modifiers.remove(md); ob.data = new; me = new
+    bpy.data.objects.remove(bo)
+    caps = [p for p in me.polygons if abs(p.normal.x) > .98 and abs(p.center.x - .08 * MM) < 1e-6]
+    for p in me.polygons: p.use_smooth = True
+    me.materials.append(M['perich']); me.materials.append(M['cart'])
+    for p in caps: p.material_index = 1; p.use_smooth = False
+    print('BP3D', name, len(me.vertices), 'caps', len(caps))
+    return ob
+    me.materials.append(M['perich']); me.materials.append(M['cart'])
+    ob = bpy.data.objects.new(name, me); COL[coll].objects.link(ob)
+    sub = ob.modifiers.new('Subdivision', 'SUBSURF'); sub.levels = 1; sub.render_levels = 1
+    print('BP3D', name, len(me.vertices), 'caps', len(caps))
+    return ob
+
+def bp_frame():
+    v = np.array([[float(x) for x in l.split()[1:4]] for l in open(BP3D + 'FJ2541.obj') if l.startswith('v ')])
+    zz = np.arange(1340, 1392, 4.); front = []
+    for z in zz:
+        s = v[abs(v[:, 2] - z) < 3]; front.append(s[:, 1].min())
+    slope, icpt = np.polyfit(zz, front, 1)
+    zo = 1374.0; yo = slope * zo + icpt
+    s = v[abs(v[:, 2] - zo) < 4]; xo = (s[:, 0].min() + s[:, 0].max()) / 2
+    al = math.atan(-slope)
+    print('BP3D frame origin', round(xo, 2), round(yo, 2), zo, 'tilt deg', round(math.degrees(al), 2))
+    def frame(p):
+        q = np.stack([-(p[:, 0] - xo), -(p[:, 1] - yo), p[:, 2] - zo], 1)
+        y = q[:, 1] * math.cos(al) - q[:, 2] * math.sin(al); z = q[:, 1] * math.sin(al) + q[:, 2] * math.cos(al)
+        return np.stack([q[:, 0], y, z], 1)
+    return frame
+
+def surgical():
+    xs = axis(-60, 60, -16, 16, .5, 2.5, [0]); zs = axis(-60, 45, -17, 21, .5, 2.5, [K.ZC - K.LI, K.ZC + K.LI])
+    sp = (K.ZC - K.LI, K.ZC + K.LI)
+    u = lambda z: np.clip(np.abs(z - K.ZC) / K.LI, 0, 1)
+    g4 = lambda z: (1 - u(z) ** 4) ** .8
+    g2 = lambda z: (1 - u(z) ** 2) ** .6
+    def opened(P, side, lam, lift=0., lay=None):
+        out = P.copy()
+        out[:, 0] += side * K.A_MAX * g4(P[:, 2]) * np.exp(-np.abs(P[:, 0]) / lam)
+        if lift: out[:, 1] += lift * g4(P[:, 2]) * np.exp(-np.abs(P[:, 0]) / 3.5) * lay
+        return out
+    ob, P, side, lay = slab('Skin', xs, zs, field('skin_t'), field('skin_b'), [M['skin'], M['dermis'], M['dermis'], M['dermis']], 'SURG', split=sp)
+    A0 = .85
+    cut = lambda: side * A0 * g2(P[:, 2]) * np.exp(-np.abs(P[:, 0]) / 2.5)
+    for k in range(12):
+        c = 17 - (k + .5) * 2.5
+        w = np.clip(1 - np.abs(P[:, 2] - c) / 2.5, 0, 1)
+        if k == 0: w = np.where(P[:, 2] > c, 1, w)
+        if k == 11: w = np.where(P[:, 2] < c, 1, w)
+        d = P.copy(); d[:, 0] += cut() * w
+        add_key(ob, f'cut{k}', d)
+    full = opened(P, side, 14, .7, lay); full[:, 0] -= cut()
+    add_key(ob, 'retract', full)
+    for nm, a, b, mt, lam in (('Fat', 'skin_b', 'fat_b', [M['fat']] * 4, 14), ('Platysma', 'fat_b', 'plat_b', [M['platysma']] * 4, 13),
+                              ('Strap muscles', 'strap_t', 'strap_b', [M['strap']] * 4, 10)):
+        ob, P, side, lay = slab(nm, xs, zs, field(a, -.02), field(b), mt, 'SURG', split=sp)
+        add_key(ob, 'open', opened(P, side, lam))
+    floor = lambda X, Z: -2 + (field('strap_b')(X, Z) - .05 + 2) * sstep(6.5, 11.5, np.abs(X))
+    slab('Pretracheal bed', axis(-40, 40, -14, 14, .5, 2.5, [0]), axis(-60, 45, -17, 21, 1, 2.5), lambda X, Z: np.where(np.abs(X) > 10.2, floor(X, Z), -17.), lambda X, Z: X * 0 - 17., [M['areolar']] * 4, 'SURG')
+    ob, P, retract = isthmus('SURG', False); add_key(ob, 'retract', retract(10.0))
+    ob, P, surf, ups = trachea('Trachea', False, 'SURG', 'dark')
+    small = lips(P, surf, ups, (1.1, 1.1), (-1.1, -1.1))
+    for k in range(6):
+        c = -K.SLIT_W + (k + .5) * (2 * K.SLIT_W / 6); hw = 2 * K.SLIT_W / 6
+        w = np.clip(1 - np.abs(P[:, 0] - c) / hw, 0, 1)
+        d = P.copy(); d[:, 2] += (small[:, 2] - P[:, 2]) * w
+        add_key(ob, f'slit{k}', d)
+    big = lips(P, surf, ups, (3.4, 3.4), (-3.6, -3.6)); d = P.copy(); d[:, 2] += big[:, 2] - small[:, 2]
+    add_key(ob, 'open', d)
+    drape('SURG', lambda X, Z: (np.abs(X / 29) ** 3.2 + np.abs((Z - 0) / 33) ** 3.2) > 1, axis(-95, 95, -36, 36, .6, 3), axis(-100, 90, -40, 40, .6, 3), False)
+
+def isthmus(coll, half):
+    xs = axis(-13, 0 if half else 13, -13, 13, .5, .5, [0]); zs = np.arange(-8, 6.41, .4)
+    def bot(X, Z): return tr_out(X) + .25
+    def top(X, Z):
+        prof = np.sqrt(np.clip(1 - ((Z + .8) / 7.2) ** 2, 0, 1))
+        return bot(X, Z) + 3.3 * prof * (1 - (np.abs(X) / 13) ** 3)
+    ob, P, side, lay = slab('Thyroid isthmus', xs, zs, top, bot, [M['thyroid']] * 4 if not half else [M['thyroid'], M['thyroid'], M['thyroid'], M['thyroid']], coll, cut=half)
+    def retract(dT):
+        out = P.copy(); wx = np.exp(-(P[:, 0] / 12) ** 4)
+        z2 = (6.4 + dT) - (6.4 - P[:, 2]) * .62
+        out[:, 2] = P[:, 2] + (z2 - P[:, 2]) * wx
+        thick = P[:, 1] - bot(P[:, 0], P[:, 2])
+        out[:, 1] = bot(P[:, 0], P[:, 2]) + 3.6 * sstep(9, 13, out[:, 2]) * wx + thick * (1 + .3 * wx)
+        return out
+    return ob, P, retract
+
+def drape(coll, keep, xs, zs, half):
+    if half:
+        X, Z = np.meshgrid(xs, zs, indexing='ij')
+    else:
+        ang = np.linspace(0, math.tau, 180, endpoint=False); sc = np.array([1, 1.02, 1.05, 1.1, 1.2, 1.35, 1.55, 1.8, 2.1, 2.5, 3.0, 3.6])
+        cx = np.sign(np.cos(ang)) * np.abs(np.cos(ang)) ** (2 / 3.2); sz = np.sign(np.sin(ang)) * np.abs(np.sin(ang)) ** (2 / 3.2)
+        X = 29 * np.outer(cx, sc); Z = 33 * np.outer(sz, sc)
+    skin = field('skin_t')(X, Z)
+    edge = np.clip((np.abs(X / 29) ** 3.2 + np.abs(Z / 33) ** 3.2) ** (1 / 3.2) - 1, 0, 3) * 4
+    wr = 1.1 * np.sin(X * .11 + 1.3 * np.sin(Z * .05)) * np.sin(Z * .08 + .7) + .7 * np.sin(X * .23 + Z * .19) + .4 * np.sin(X * .05 - Z * .31)
+    Y = np.minimum(skin, 30 - .003 * Z * Z) + .7 + (wr + 1.6) * np.clip(edge, 0, 1.5) * .9
+    nx, nz = X.shape; faces = []
+    idx = np.arange(nx * nz).reshape(nx, nz)
+    for i in range(nx - 1 if half else nx):
+        i2 = (i + 1) % nx
+        for j in range(nz - 1):
+            if not half or keep(np.array((X[i, j] + X[i2, j + 1]) / 2), np.array((Z[i, j] + Z[i2, j + 1]) / 2)):
+                faces.append((idx[i, j], idx[i, j + 1], idx[i2, j + 1], idx[i2, j]))
+    P = np.stack([X.ravel(), Y.ravel(), Z.ravel()], 1)
+    ob = make('Surgical drape', P, faces, [M['drape']], [0] * len(faces), coll, uv=[(p[0] / 100, p[2] / 100) for p in P])
+    so = ob.modifiers.new('Cloth thickness', 'SOLIDIFY'); so.thickness = .7 * MM; so.offset = 1
+    sb = ob.modifiers.new('Subdivision', 'SUBSURF'); sb.levels = 1; sb.render_levels = 1
+    return ob
+
+def section(frame):
+    zs = axis(-62, 46, -24, 22, .5, 2.0)
+    def tract(P, wide):
+        out = P.copy()
+        if not wide: out[:, 1] = K.dimple(P[:, 0], P[:, 1], P[:, 2])
+        w = K.tract_width(out[:, 1], out[:, 2], wide)
+        out[:, 0] = -(w + np.abs(P[:, 0]) * (1 - w / 40))
+        return out
+    specs = [('Skin', -65, 'skin_t', 'skin_b', [M['skin'], M['dermis'], M['dermis'], M['dermis']], 0),
+             ('Fat', -55, 'skin_b', 'fat_b', [M['fat']] * 4, -.02),
+             ('Platysma', -50, 'fat_b', 'plat_b', [M['platysma']] * 4, -.02),
+             ('Strap muscles', -45, 'strap_t', 'strap_b', [M['strap']] * 4, -.02)]
+    for nm, x0, a, b, mt, dy in specs:
+        ob, P, side, lay = slab(nm + ' section', axis(x0, 0, -16, 0, .5, 2.5, [0]), zs, field(a, dy), field(b), mt, 'SECT', cut=True)
+        ob.data.vertices.foreach_set('co', (tract(P, False) * MM).ravel()); add_key(ob, 'wide', tract(P, True))
+    ob, P, side, lay = slab('Pretracheal tissue section', axis(-34, 0, -16, 0, .5, 2.5, [0]), zs, field('strap_b', -.05),
+                            lambda X, Z: tr_out(X) - .3, [M['areolar']] * 4, 'SECT', cut=True)
+    ob.data.vertices.foreach_set('co', (tract(P, False) * MM).ravel()); add_key(ob, 'wide', tract(P, True))
+    ob, P, retract = isthmus('SECT', True)
+    Q = retract(10.9)
+    ob.data.vertices.foreach_set('co', (tract(Q, False) * MM).ravel()); add_key(ob, 'wide', tract(Q, True))
+    slab('Deep cervical tissue section', axis(-34, 0, -16, 0, 1, 2.5, [0]), zs, lambda X, Z: K.post_y(Z) + .2 + 0 * X,
+         lambda X, Z: X * 0 - 44., [M['deep']] * 4, 'SECT', cut=True)
+    slab('Oesophagus section', axis(-9, .04, -9, .04, .5, .5, [.04]), zs, lambda X, Z: K.post_y(Z) + .15 + 0 * X,
+         lambda X, Z: K.post_y(Z) - 6.2 + 0 * X, [M['deep'], M['deep'], M['esoph'], M['deep']], 'SECT', cut=True)
+    zuo, zlo = K.aperture(0.2); zui, zli = K.aperture(-1.6)
+    zu = (zuo + .1, zui + .1); zl = (zlo - .1, zli - .1)
+    print('aperture outer', round(zuo, 2), round(zlo, 2), 'inner', round(zui, 2), round(zli, 2))
+    ob, P, surf, ups = trachea('Trachea section', True, 'SECT')
+    ob.data.vertices.foreach_set('co', (lips(P, surf, ups, zu, zl) * MM).ravel())
+    rings('SECT', (zu[0] + zu[1]) / 2, (zl[0] + zl[1]) / 2)
+    bp3d('Cricoid cartilage (BodyParts3D FJ2440)', 'FJ2440', 'SECT', frame)
+    bp3d('Thyroid cartilage (BodyParts3D FJ2808)', 'FJ2808', 'SECT', frame)
+    drape('SECT', lambda X, Z: (Z < -45) | (Z > 39) | (X < -56), axis(-95, 0, -40, 0, 1.5, 3, [0]), axis(-100, 90, -44, 44, 1.5, 3), True)
+    return zu, zl
+
+def exterior(frame):
+    from mathutils.bvhtree import BVHTree
+    v = []; f = []
+    for l in open(BP3D + 'FJ2810.obj'):
+        if l.startswith('v '): v.append([float(x) for x in l.split()[1:4]])
+        elif l.startswith('f '): f.append([int(t.split('/')[0]) - 1 for t in l.split()[1:]])
+    P = frame(np.array(v))
+    ok = (np.abs(P[:, 0]) < 230) & (P[:, 2] > -190) & (P[:, 2] < 215)
+    remap = -np.ones(len(P), int); remap[ok] = np.arange(ok.sum())
+    faces = [[remap[i] for i in fc] for fc in f if all(ok[i] for i in fc)]
+    Pc = P[ok]
+    tree = BVHTree.FromPolygons([V(p) for p in Pc], faces)
+    def h(X, Z):
+        X = np.asarray(X, float); Z = np.asarray(Z, float); out = np.zeros(X.shape)
+        for idx in np.ndindex(X.shape):
+            hit = tree.ray_cast(V((X[idx], 400, Z[idx])), V((0, -1, 0)))
+            out[idx] = hit[0].y if hit[0] is not None else -200
+        return out
+    ob = make('Skin exterior (BodyParts3D FJ2810)', Pc, faces, [M['skin_ext']], [0] * len(faces), 'EXT')
+    sb = ob.modifiers.new('Subdivision', 'SUBSURF'); sb.levels = 2; sb.render_levels = 2
+    y0 = float(h(np.array(0.), np.array(K.Z0)))
+    print('EXT skin at stoma', round(y0, 2))
+    warp = lambda X, Z: (X, K.Z0 + (Z - K.Z0) * np.sqrt(np.clip(1 - (X / 24.5) ** 4, 0, 1)))
+    slab('Neck flange exterior', np.arange(-23, 23.01, 1.), np.arange(-7.5, 7.51, 1.) + K.Z0, lambda X, Z: h(X, Z) + 1.8, lambda X, Z: h(X, Z) + .25, [M['flange']] * 4, 'EXT', warp=warp)
+    for sgn in (-1, 1):
+        xs = np.arange(22, 78.1, 2.) if sgn > 0 else np.arange(-78, -21.9, 2.)
+        slab('Neck tie exterior', xs, np.arange(-4.5, 4.51, 1.5) + K.Z0, lambda X, Z: h(X, Z) + 1.6, lambda X, Z: h(X, Z) + .2, [M['tie']] * 4, 'EXT')
+    # drapes over the chest and the upper face
+    def maximum_filter(A, k):
+        r = k // 2; Pd = np.pad(A, r, mode='edge'); out = A.copy()
+        for i in range(k):
+            for j in range(k): out = np.maximum(out, Pd[i:i + A.shape[0], j:j + A.shape[1]])
+        return out
+    def gaussian_filter(A, sg):
+        for _ in range(3):
+            Pd = np.pad(A, 2, mode='edge'); A = sum(Pd[i:i + A.shape[0], j:j + A.shape[1]] for i in range(5) for j in range(5)) / 25
+        return A
+    for nm, z0, z1 in (('Chest drape', -190, -50), ('Head drape', 76, 215)):
+        xs = np.arange(-228, 228.1, 4.); zs = np.arange(z0, z1 + .1, 4.)
+        X, Z = np.meshgrid(xs, zs, indexing='ij'); H = h(X, Z)
+        H = np.where(H < -150, -150, H)
+        Hs = gaussian_filter(maximum_filter(H, 5), 2.2)
+        wr = 2.2 * np.sin(X * .05 + 1.3 * np.sin(Z * .04)) * np.sin(Z * .06 + .7) + 1.3 * np.sin(X * .11 + Z * .09)
+        Y = Hs + 2.5 + wr + 1.5
+        nx, nz = X.shape; idx = np.arange(nx * nz).reshape(nx, nz)
+        fc = [(idx[i, j], idx[i, j + 1], idx[i + 1, j + 1], idx[i + 1, j]) for i in range(nx - 1) for j in range(nz - 1)]
+        Pd = np.stack([X.ravel(), Y.ravel(), Z.ravel()], 1)
+        d = make(nm, Pd, fc, [M['drape']], [0] * len(fc), 'EXT', uv=[(p[0] / 100, p[2] / 100) for p in Pd])
+        so = d.modifiers.new('Cloth thickness', 'SOLIDIFY'); so.thickness = 1. * MM
+        sb = d.modifiers.new('Subdivision', 'SUBSURF'); sb.levels = 2; sb.render_levels = 2
+    return y0
+
+# ---------------------------------------------------------------- device
+def device():
+    rig = bpy.data.objects.new('Tracheostomy tube rig', None); COL['DEVICE'].objects.link(rig)
+    cl = yz(K.centerline(extra=0))
+    sweep('Outer cannula', cl, K.RT, M['pvc'], 'DEVICE', inner=K.RI, parent=rig)
+    # cuff
+    phi = np.linspace(math.radians(66), math.pi / 2, 30)
+    arc = np.stack([K.Y0 - K.R * np.sin(phi), (K.Z0 - K.R) + K.R * np.cos(phi)], 1)
+    s = np.linspace(.25, 6.5, 22); st = np.stack([np.full_like(s, K.YL), (K.Z0 - K.R) - s], 1)
+    cpts = yz(np.vstack([arc, st])); m = len(cpts)
+    env = np.sin(np.pi * np.linspace(0, 1, m)) ** .55
+    t, b, nn = frames(cpts)
+    def wall(i, be):
+        d = math.cos(be) * b[i] + math.sin(be) * nn[i]
+        for r in np.arange(K.RT, 10, .05):
+            p = cpts[i] + r * d
+            by = (K.TB - K.WALL) if p[1] >= K.YC else (K.YC - float(K.post_y(p[2])) - 1.2)
+            if (p[0] / (K.TA - K.WALL - .3)) ** 2 + ((p[1] - K.YC) / (by - .3)) ** 2 >= 1: return r - .1
+        return 9.5
+    ob, P0 = sweep('Cuff', cpts, lambda i, be: K.RT + .1 + .28 * env[i] * (1 + .25 * math.sin(7 * be)), M['cuff'], 'DEVICE', n=36, parent=rig, caps=False)
+    ob2, P1 = sweep('Cuff inflated tmp', cpts, lambda i, be: K.RT + .1 + (wall(i, be) - K.RT - .1) * env[i], M['cuff'], 'DEVICE', n=36, caps=False)
+    add_key(ob, 'inflate', P1); bpy.data.objects.remove(ob2)
+    # flange, far half plus the hub
+    skin = lambda X, Z: K.dimple(X, field('skin_t')(X, Z), Z)
+    warp = lambda X, Z: (X, K.Z0 + (Z - K.Z0) * np.sqrt(np.clip(1 - (X / 24.5) ** 4, 0, 1)) * (1 - .22 * np.exp(-(X / 9) ** 2) * 0))
+    fl, P, side, lay = slab('Neck flange', np.arange(-23, .01, .5), np.arange(-7.5, 7.51, .5) + K.Z0, lambda X, Z: skin(X, Z) + 1.75,
+                            lambda X, Z: skin(X, Z) + .2, [M['flange']] * 4, 'DEVICE', warp=warp)
+    fl.parent = rig
+    lathe('Flange hub', [(1.4, 0), (1.4, 7.6), (3, 7.6), (4.5, 6.9), (7, 6.9), (7, 3.5), (1, 3.5)], (0, K.Y0, K.Z0), M['flange'], 'DEVICE', parent=rig)
+    # obturator
+    ocl = yz(K.centerline(extra=K.OBT)); n_ext = int(K.OBT / .25)
+    rad = np.full(len(ocl), 3.1); sx = np.linspace(0, 1, n_ext + 1)
+    rad[-(n_ext + 1):] = 3.45 * np.sqrt(np.clip(1 - sx ** 2, .03, 1))
+    rad[-(n_ext + 6):-(n_ext + 1)] = np.linspace(3.1, 3.45, 5)
+    ob_e = bpy.data.objects.new('Obturator', None); COL['DEVICE'].objects.link(ob_e); ob_e.parent = rig
+    sweep('Obturator shaft', ocl, rad, M['obt'], 'DEVICE', parent=ob_e, n=24)
+    lathe('Obturator cap', [(7.2, 0), (7.2, 6.6), (10.5, 7.4), (13.5, 6.2), (13.5, 0)], (0, K.Y0, K.Z0), M['obt'], 'DEVICE', parent=ob_e)
+    # inner cannula with its 15 mm connector
+    ic = lathe('Inner cannula connector', [(7.05, 3.0), (7.05, 8.7), (9.6, 8.7), (9.6, 7.5), (23, 7.5), (23, 6.0), (8, 6.0)], (0, K.Y0, K.Z0), M['conn'], 'DEVICE', parent=rig)
+    # circuit
+    path = [(K.Y0 + 12 + h, K.Z0) for h in np.arange(0, 18.1, 1)]
+    cy, cz = K.Y0 + 30, K.Z0 - 14
+    path += [(cy + 14 * math.sin(a), cz + 14 * math.cos(a)) for a in np.linspace(0, math.pi / 2, 16)[1:]]
+    path += [(cy + 14, cz - s) for s in np.arange(.8, 110, .8)]
+    path = np.array(path); sl = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))])
+    rad = np.where(sl < 16, 9.7, np.where(sl < 42, 8.8, 8.4 + .9 * np.sin(sl * math.tau / 3.2)))
+    circ, _ = sweep('Breathing circuit', yz(path), rad, M['clear'], 'DEVICE', parent=rig, n=28)
+    # tie on the far side
+    tie, P, side, lay = slab('Neck tie', np.arange(-64, -21.9, 1.), np.arange(-4.5, 4.51, 1.) + K.Z0, lambda X, Z: skin(X, Z) + 1.5,
+                             lambda X, Z: skin(X, Z) + .15, [M['tie']] * 4, 'DEVICE')
+    slack = P.copy(); u = np.clip((-22 - P[:, 0]) / 42, 0, 1)
+    slack[:, 1] += 5.5 * np.sin(np.pi * u) ** 1.3 + 1.2 * np.sin(np.pi * 3 * u) * u
+    slack[:, 2] += 2.5 * np.sin(np.pi * 2 * u) * u
+    add_key(tie, 'slack', slack, 1.)
+    # oral tube
+    ett = bpy.data.objects.new('Oral endotracheal tube', None); COL['DEVICE'].objects.link(ett)
+    sweep('Oral tube wall', yz([(-5.7, z) for z in np.arange(9.5, 95, 2.)]), 3.6, M['ett'], 'DEVICE', inner=2.9, parent=ett)
+    # tracer beads
+    tr = bpy.data.objects.new('Tracer', None); COL['DEVICE'].objects.link(tr)
+    for k in range(26):
+        P = []; faces = []; n = 10; prof = [(-2.6, 0.02), (-1.9, .75), (0, 1.0), (1.9, .75), (2.6, 0.02)]
+        for h, r in prof:
+            for a in range(n): P.append((r * .8 * math.cos(math.tau * a / n), r * .8 * math.sin(math.tau * a / n), h * .9))
+        for i in range(len(prof) - 1):
+            for a in range(n): faces.append((i * n + a, i * n + (a + 1) % n, (i + 1) * n + (a + 1) % n, (i + 1) * n + a))
+        make(f'Tracer bead {k:02d}', P, faces, [M['tracer']], [0] * len(faces), 'DEVICE', parent=tr)
+
+# ---------------------------------------------------------------- tools, light, camera
+def tools():
+    names = ['3D-COSI • small Langenbeck retractor', 'No. 15 scalpel', 'No. 15 blade', 'Scalpel handle'] + ['Scalpel grip ring' + s for s in ('', '.001', '.002', '.003', '.004', '.005')]
+    with bpy.data.libraries.load(WISDOM) as (src, dst):
+        dst.objects = [n for n in names if n in src.objects]
+        dst.materials = ['Turned surgical steel', 'Polished instrument steel', 'Dark metal grooves']
+    obs = {o.name: o for o in dst.objects}
+    for o in obs.values():
+        COL['TOOLS'].objects.link(o); o.animation_data_clear()
+        if o.type == 'MESH':
+            for i, m in enumerate(o.data.materials):
+                if m and 'contact film' in m.name:
+                    o.data.materials[i] = bpy.data.materials['Polished instrument steel' if 'Polished' in m.name else 'Turned surgical steel']
+    sc = obs['No. 15 scalpel']; sc.rotation_mode = 'QUATERNION'; sc.scale = (2, 2, 2)
+    h = obs['Scalpel handle']; h.scale = (1, 1, 2.4); h.location = (0, 0, -7.6 * 1.4 * MM)
+    for n, o in obs.items():
+        if 'grip ring' in n: o.location = (0, 0, 10 * MM)
+    r0 = obs['3D-COSI • small Langenbeck retractor']; r0.parent = None
+    for i, nm in enumerate(('Retractor right', 'Retractor left', 'Retractor cranial')):
+        e = bpy.data.objects.new(nm, None); COL['TOOLS'].objects.link(e)
+        r = r0 if i == 0 else r0.copy()
+        if i: COL['TOOLS'].objects.link(r)
+        r.name = nm + ' · 3D-COSI Langenbeck'; r.parent = e; r.matrix_parent_inverse = Matrix()
+        r.location = (0, 0, 0); r.rotation_euler = (0, 0, 0); r.scale = (1.7, 1.25, 1.0)
+        r.data.materials.clear(); r.data.materials.append(bpy.data.materials['Turned surgical steel'])
+
+def lights():
+    w = bpy.data.worlds.new('OR'); S.world = w; w.use_nodes = True
+    nt = w.node_tree; N = nt.nodes; L = nt.links
+    bg = N['Background']; env = N.new('ShaderNodeTexEnvironment'); env.image = bpy.data.images.load(HDRI)
+    L.new(env.outputs[0], bg.inputs['Color']); bg.inputs['Strength'].default_value = .22
+    dark = N.new('ShaderNodeBackground'); dark.inputs['Color'].default_value = (.012, .006, .008, 1); dark.inputs['Strength'].default_value = 1
+    lp = N.new('ShaderNodeLightPath'); mx = N.new('ShaderNodeMixShader')
+    L.new(lp.outputs['Is Camera Ray'], mx.inputs[0]); L.new(bg.outputs[0], mx.inputs[1]); L.new(dark.outputs[0], mx.inputs[2])
+    L.new(mx.outputs[0], N['World Output'].inputs['Surface'])
+    for nm, size, col in (('Key', .16, (1, .97, .92)), ('Rim', .10, (.80, .90, 1)), ('Fill', .30, (1, .93, .88))):
+        d = bpy.data.lights.new(nm, 'AREA'); d.size = size; d.color = col; d.shape = 'DISK'
+        o = bpy.data.objects.new(nm, d); COL['RIG'].objects.link(o)
+    cam = bpy.data.cameras.new('Camera'); co = bpy.data.objects.new('Camera', cam); COL['RIG'].objects.link(co); S.camera = co
+    cam.sensor_fit = 'VERTICAL'; cam.sensor_height = 36; cam.clip_start = .01; cam.clip_end = 5
+    cam.dof.use_dof = True
+    S.render.engine = 'CYCLES'
+    S.view_settings.view_transform = 'AgX'; S.view_settings.look = 'AgX - Medium High Contrast'
+    S.render.fps = 30; S.frame_start = 0; S.frame_end = 629
+
+mats()
+frame = bp_frame()
+surgical()
+zu, zl = section(frame)
+S['ext_y'] = exterior(frame)
+device()
+tools()
+lights()
+S['aperture'] = [zu[0], zu[1], zl[0], zl[1]]
+bpy.ops.wm.save_as_mainfile(filepath=HERE + '/trach.blend')
+print('BUILD OK', {c: len(COL[c].objects) for c in COL})

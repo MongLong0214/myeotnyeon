@@ -4,7 +4,7 @@
 import React from 'react';
 import {AbsoluteFill,Composition,Img,registerRoot,staticFile,useCurrentFrame} from 'remotion';
 import {pose} from '../Beasts';
-import {Lion} from '../art/cats';
+import {Lion,Tiger} from '../art/cats';
 import type {PA} from '../art/core';
 import {RasterLions,Inst,REST} from './Raster';
 
@@ -13,7 +13,8 @@ const P:Record<string,PA>={idle:pose('idle') as PA,attack:{...pose('roar'),lean:
 const walk=(_t:number):PA=>({...pose('idle'),stride:1,gait:'walk'} as PA);
 const SC=.78/3;   // in-film wide-shot scale used by art/proof BA sheets ("phone size")
 const lab=(x:number,y:number,s:string,z=26)=><text x={x} y={y} textAnchor="middle" fontSize={z} fontFamily="sans-serif" fill="#33414D">{s}</text>;
-const Svg:React.FC<{x:number;y:number;s:number;p:PA;t:number}>=({x,y,s,p,t})=><g transform={`translate(${x} ${y}) scale(${s})`}><Lion p={p} t={t}/></g>;
+type Sp='lion'|'tiger';
+const Svg:React.FC<{x:number;y:number;s:number;p:PA;t:number;sp?:Sp}>=({x,y,s,p,t,sp})=><g transform={`translate(${x} ${y}) scale(${s})`}>{sp==='tiger'?<Tiger p={p} t={t}/>:<Lion p={p} t={t}/>}</g>;
 
 const CW=1080,CH=1800;
 const Cmp:React.FC<{variants:string[]}>=({variants})=>{
@@ -63,40 +64,40 @@ const Joint:React.FC<{mode:'lbs'|'rigid';rest?:boolean;debug?:boolean}>=({mode,r
 // ---- pose library (experiment 2): one generated sheet per key pose; skinning only for motion inside a beat ----
 const LIB=['idle','stalk','lunge','roar','hurt'] as const;
 type Lib=typeof LIB[number];
-const libDir=(k:Lib)=>k==='idle'?'rp':`rp_${k}`;
+const libDir=(k:Lib,sp:Sp='lion')=>sp==='tiger'?`rp_tiger_${k}`:k==='idle'?'rp':`rp_${k}`;
 const SVGP:Record<Lib,PA>={idle:P.idle,stalk:{...pose('charge'),stride:0,crouch:.7,head:12} as PA,lunge:P.attack,roar:pose('roar') as PA,hurt:P.hurt};
 const hold=(k:Lib,t:number):PA=>({...REST,head:k==='roar'?-4*Math.sin(t*.2):3*Math.sin(t*.07)} as PA);   // breathing (rig br), small head turn, tail
-const Cmp2:React.FC=()=>{const y0=330,dy=330;
+const Cmp2:React.FC<{sp:Sp}>=({sp})=>{const y0=330,dy=330;
  return <AbsoluteFill style={{background:'#BFD8E8'}}>
   <svg width={1080} height={1900} style={{position:'absolute'}}>
    <rect x={540} y={60} width={540} height={1840} fill="#C9DEEA"/>
-   {lab(270,40,'SVG v3',30)}{lab(810,40,'raster pose library (a)',30)}
-   {LIB.map((k,i)=><g key={k}><path d={`M20 ${y0+i*dy}H1060`} stroke="#7A8C99" strokeWidth={3}/>{lab(540,y0+i*dy+32,k)}<Svg x={290} y={y0+i*dy} s={SC} p={SVGP[k]} t={10}/></g>)}
+   {lab(270,40,'SVG v3',30)}{lab(810,40,`raster pose library: ${sp}`,30)}
+   {LIB.map((k,i)=><g key={k}><path d={`M20 ${y0+i*dy}H1060`} stroke="#7A8C99" strokeWidth={3}/>{lab(540,y0+i*dy+32,k)}<Svg sp={sp} x={290} y={y0+i*dy} s={SC} p={SVGP[k]} t={10}/></g>)}
   </svg>
-  {LIB.map((k,i)=><RasterLions key={k} dir={libDir(k)} w={1080} h={1900} inst={[{x:800,y:y0+i*dy,s:SC,p:hold(k,10),t:10}]}/>)}
+  {LIB.map((k,i)=><RasterLions key={k} dir={libDir(k,sp)} w={1080} h={1900} inst={[{x:800,y:y0+i*dy,s:SC,p:hold(k,10),t:10}]}/>)}
  </AbsoluteFill>;};
 // 3 s lunge-and-hit beat: stalk -> anticipation -> LUNGE (smear) -> roar on impact (shake) -> hit back, recoil (smear)
 const BEATS:{k:Lib;f:number}[]=[{k:'stalk',f:0},{k:'lunge',f:28},{k:'roar',f:50},{k:'hurt',f:70}];
 const beatAt=(f:number)=>{let i=0;for(let j=0;j<BEATS.length;j++)if(f>=BEATS[j].f)i=j;return i;};
 const xAt=(f:number)=>f<22?260+f*1.2:f<28?286-(f-22)*4:f<40?262+(f-28)*22:f<70?526:526-Math.min(1,(f-70)/4)*70;
-const Beat:React.FC=()=>{const f=useCurrentFrame(),i=beatAt(f),B=BEATS[i],s=.78/2,y=820,x=xAt(f),vx=x-xAt(f-1);
+const Beat:React.FC<{sp:Sp}>=({sp})=>{const f=useCurrentFrame(),i=beatAt(f),B=BEATS[i],s=.78/2,y=820,x=xAt(f),vx=x-xAt(f-1);
  const shake=f>=50&&f<55?(f%2?1:-1)*(55-f)*3:0,u=f-B.f;   // impact shake, frames since the cut
  const cur:Inst={x:x+shake,y:y+(B.k==='stalk'&&f>=22?8:0),s,p:{...hold(B.k,f),crouch:B.k==='stalk'&&f>=22?.25:0} as PA,t:f,
   smear:u<3&&i>0?[vx*3*(1-u/3),0,6]:undefined};
  const prev=i>0&&u<2?{...cur,p:hold(BEATS[i-1].k,f),alpha:.5*(1-u/2),smear:[vx*3,0,6] as [number,number,number]}:null;
  return <AbsoluteFill style={{background:'#BFD8E8'}}>
-  <svg width={1080} height={1080} style={{position:'absolute'}}><path d={`M0 ${y}H1080`} stroke="#7A8C99" strokeWidth={4}/>{lab(540,60,'raster pose library: lunge-and-hit beat',34)}{lab(540,1040,`frame ${f}  ${B.k}`)}</svg>
-  {prev&&<RasterLions dir={libDir(BEATS[i-1].k)} w={1080} h={1080} inst={[prev]}/>}
-  {LIB.filter(k=>k!=='idle').map(k=><RasterLions key={k} dir={libDir(k)} w={1080} h={1080} inst={k===B.k?[cur]:[]}/>)}
+  <svg width={1080} height={1080} style={{position:'absolute'}}><path d={`M0 ${y}H1080`} stroke="#7A8C99" strokeWidth={4}/>{lab(540,60,`raster ${sp}: lunge-and-hit beat`,34)}{lab(540,1040,`frame ${f}  ${B.k}`)}</svg>
+  {prev&&<RasterLions dir={libDir(BEATS[i-1].k,sp)} w={1080} h={1080} inst={[prev]}/>}
+  {LIB.filter(k=>k!=='idle').map(k=><RasterLions key={k} dir={libDir(k,sp)} w={1080} h={1080} inst={k===B.k?[cur]:[]}/>)}
  </AbsoluteFill>;};
-const BeatSvg:React.FC=()=>{const f=useCurrentFrame(),k=BEATS[beatAt(f)].k,x=xAt(f);
- return <AbsoluteFill style={{background:'#BFD8E8'}}><svg width={1080} height={1080}><path d="M0 820H1080" stroke="#7A8C99" strokeWidth={4}/>{lab(540,60,'SVG v3: same beat',34)}<Svg x={x} y={820} s={.78/2} p={SVGP[k]} t={f}/></svg></AbsoluteFill>;};
+const BeatSvg:React.FC<{sp:Sp}>=({sp})=>{const f=useCurrentFrame(),k=BEATS[beatAt(f)].k,x=xAt(f);
+ return <AbsoluteFill style={{background:'#BFD8E8'}}><svg width={1080} height={1080}><path d="M0 820H1080" stroke="#7A8C99" strokeWidth={4}/>{lab(540,60,'SVG v3: same beat',34)}<Svg sp={sp} x={x} y={820} s={.78/2} p={SVGP[k]} t={f}/></svg></AbsoluteFill>;};
 registerRoot(()=><>
  <Composition id="CMP" component={Cmp} width={CW} height={CH} fps={30} durationInFrames={1} defaultProps={{variants:['a','b','c']}}/>
  <Composition id="CLIP" component={Clip} width={1080} height={1080} fps={30} durationInFrames={90} defaultProps={{who:'raster' as 'svg'|'raster'|'rigid'}}/>
  <Composition id="JOINT" component={Joint} width={1080} height={1080} fps={30} durationInFrames={90} defaultProps={{mode:'lbs' as 'lbs'|'rigid',rest:false,debug:false}}/>
 
- <Composition id="CMP2" component={Cmp2} width={1080} height={1900} fps={30} durationInFrames={1}/>
- <Composition id="BEAT" component={Beat} width={1080} height={1080} fps={30} durationInFrames={90}/>
- <Composition id="BEATSVG" component={BeatSvg} width={1080} height={1080} fps={30} durationInFrames={90}/>
+ <Composition id="CMP2" component={Cmp2} width={1080} height={1900} fps={30} durationInFrames={1} defaultProps={{sp:'lion' as Sp}}/>
+ <Composition id="BEAT" component={Beat} width={1080} height={1080} fps={30} durationInFrames={90} defaultProps={{sp:'lion' as Sp}}/>
+ <Composition id="BEATSVG" component={BeatSvg} width={1080} height={1080} fps={30} durationInFrames={90} defaultProps={{sp:'lion' as Sp}}/>
 </>);

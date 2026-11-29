@@ -1,0 +1,17 @@
+# Body Inside · 신경치료와 치근단 농양
+
+1. [Draft](rootcanal_draft1.mp4) · [Ten-shot contact sheet](sheet_draft1.png). Cycles Metal and OpenImageDenoise, 540 × 960, 8 samples, 930 distinct frames at 30 fps, 31.00 s.
+2. [Final master](rootcanal_final.mp4). Native 1080 × 1920, 24 adaptive samples, 930 distinct frames, 30 fps, 31.00 s. SHA-256 `803572c08ec99158b21f0fe195a07dc5d98536b88fbe1b225297eddf5c5f1a1b`.
+3. [Scene](rootcanal.blend) · [Instrument measurements](penetration_report.json). The refitted isolation assembly and canal instruments passed the 0.2 mm limit on all 930 poses. The maximum measured overlap was 0.0424 mm on a cutting flute.
+4. The opening shows the cavity and apical pocket together. Seven numbered stages and tracked Korean leaders follow one molar across treatment and the later crown visit. The captions identify compressed rinsing, drying and inter-visit time.
+5. The filled and sealed core remains under the descending crown. The restored section closes to the exterior, then a defocused foreground rim returns to the pre-treatment view.
+6. Nine licence-checked CC0 recordings supply room tone and 14 action cues. The continuous instrumental loop ducks by at most 3.20 dB. Encoded stereo measures -14.01 LUFS-I and -2.38 dBTP. [Mix](production/audio.py) · [Sources and credits](SOURCES.md)
+7. [Thumbnail](thumbnail.png) is master frame 388 at 12.93 s, showing the file and apical pocket together.
+8. Both deliveries decoded on a uniform picture clock with no black frames or half-second freezes. The hook caption spans the loop seam. Delivery stayed local.
+9. Cycles logged 68.9 minutes for the native master plates and 0.9 minutes for the 13 alternate exterior-reveal frames.
+10. [Draft 2](rootcanal_draft2.mp4) · [Ten-shot sheet](sheet_draft2.png) · [Editable scene](production/rootcanal_draft2.blend). 930 distinct frames, 540 × 960, 30 fps, 31.00 s. The photographed tooth section guided the dentin bands, and the clinical exposures guided the pulsing apical collection, wet chamber, clamp and ceramic glaze. Peak instrument overlap was 0.158 mm across all 930 poses. [Measurements](production/penetration_draft2.json) · [Photo credits](SOURCES.md#draft-2-photographic-references) · [13 full-size comparisons](lookdev/). [![Draft 2 photographic comparisons](lookdev/compare_overview.png)](lookdev/compare_overview.png)
+11. [Draft 3 film](rootcanal_draft3.mp4) · [Ten-shot contact sheet](sheet_draft3.png) · [Editable Blender scene](production/rootcanal_draft3.blend). The 31.00-second cut follows one molar through treatment and the later crown visit.
+12. The broach carries a strand reconstructed from an extracted-pulp photograph. The sectioned jaw shows cortex, trabeculae, red marrow and fat. The apical sac opens onto a wet, yellow-white collection. [Specimen, microscope, optics and instrument sources](SOURCES.md#draft-3-specimens-and-measurements)
+13. All 930 frames decoded at 540 × 960 and 30 fps. Peak instrument overlap was 0.158 mm against the 0.20 mm limit. Stereo measured −14.01 LUFS-I and −2.38 dBTP. [Contact measurements](production/penetration_draft3.json)
+14. Astra scored Draft 3 **8.5/10**, below the 9.5 lock threshold, with zero P0 findings. At frame 94 the chamber margin still looks too even beside the photographed tooth, despite the registration of real saw marks in the dentin. [Rubric audit](production/astra_audit_draft3.json)
+15. [![Fifteen clinical photographs beside the corresponding decoded film frames](lookdev/compare_overview_d3.png)](lookdev/compare_overview_d3.png)

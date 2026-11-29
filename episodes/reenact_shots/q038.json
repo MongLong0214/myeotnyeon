@@ -1,0 +1,203 @@
+{
+ "L01": [
+  {
+   "scene": "act",
+   "set": "street",
+   "action": "walk",
+   "cam": "wide"
+  },
+  {
+   "scene": "act",
+   "set": "bus",
+   "action": "strike",
+   "cam": "snap",
+   "other": "driver"
+  }
+ ],
+ "L02": [
+  {
+   "scene": "act",
+   "set": "bar",
+   "action": "walk",
+   "cam": "push"
+  },
+  {
+   "scene": "act",
+   "set": "bus",
+   "action": "argue",
+   "cam": "whip",
+   "other": "driver"
+  }
+ ],
+ "L03": [
+  {
+   "scene": "act",
+   "set": "bar",
+   "action": "drink",
+   "item": "bottle",
+   "cam": "low"
+  },
+  {
+   "scene": "act",
+   "set": "bus",
+   "action": "walk",
+   "cam": "close"
+  },
+  {
+   "scene": "act",
+   "set": "court",
+   "action": "plead",
+   "cam": "wide"
+  }
+ ],
+ "L04": [
+  {
+   "scene": "act",
+   "set": "gate",
+   "action": "walk",
+   "cam": "low"
+  },
+  {
+   "scene": "act",
+   "set": "court",
+   "action": "sentence",
+   "cam": "snap"
+  },
+  {
+   "scene": "act",
+   "set": "home",
+   "action": "walk",
+   "cam": "close"
+  }
+ ],
+ "L05": [
+  {
+   "scene": "act",
+   "set": "bar",
+   "action": "walk",
+   "cam": "wide"
+  },
+  {
+   "scene": "act",
+   "set": "bus",
+   "action": "strike",
+   "cam": "low",
+   "other": "driver"
+  },
+  {
+   "scene": "act",
+   "set": "home",
+   "action": "walk",
+   "cam": "snap"
+  }
+ ],
+ "L06": [
+  {
+   "scene": "act",
+   "set": "street",
+   "action": "walk",
+   "cam": "whip"
+  },
+  {
+   "scene": "act",
+   "set": "cell",
+   "action": "jailed",
+   "cam": "push"
+  },
+  {
+   "scene": "act",
+   "set": "bus",
+   "action": "strike",
+   "cam": "dutch",
+   "other": "driver"
+  }
+ ],
+ "L09": [
+  {
+   "scene": "act",
+   "set": "court",
+   "action": "plead",
+   "cam": "wide"
+  },
+  {
+   "scene": "act",
+   "set": "home",
+   "action": "walk",
+   "cam": "close"
+  }
+ ],
+ "L10": [
+  {
+   "scene": "act",
+   "set": "court",
+   "action": "plead",
+   "cam": "low"
+  },
+  {
+   "scene": "act",
+   "set": "gate",
+   "action": "walk",
+   "cam": "push"
+  },
+  {
+   "scene": "act",
+   "set": "court",
+   "action": "plead",
+   "cam": "dutch"
+  },
+  {
+   "scene": "act",
+   "set": "home",
+   "action": "walk",
+   "cam": "wide"
+  }
+ ],
+ "L11": [
+  {
+   "scene": "act",
+   "set": "court",
+   "action": "sentence",
+   "cam": "snap"
+  },
+  {
+   "scene": "act",
+   "set": "gate",
+   "action": "walk",
+   "cam": "close"
+  }
+ ],
+ "L12": [
+  {
+   "scene": "act",
+   "set": "street",
+   "action": "walk",
+   "cam": "push"
+  },
+  {
+   "scene": "act",
+   "set": "court",
+   "action": "sentence",
+   "cam": "low"
+  },
+  {
+   "scene": "act",
+   "set": "bar",
+   "action": "walk",
+   "cam": "wide"
+  }
+ ],
+ "L13": [
+  {
+   "scene": "act",
+   "set": "cell",
+   "action": "jailed",
+   "cam": "snap"
+  },
+  {
+   "scene": "act",
+   "set": "bus",
+   "action": "walk",
+   "cam": "wide"
+  }
+ ]
+}
