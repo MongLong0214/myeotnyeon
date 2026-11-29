@@ -11,6 +11,7 @@ import base64
 import fcntl
 import datetime as dt
 import json
+import math
 import os
 import re
 import sqlite3
@@ -714,25 +715,54 @@ KO_SUFFIX = ("에서는", "으로는", "에서", "으로", "에게", "까지", "
              "을", "를", "이", "가", "은", "는", "에", "로", "와", "과", "의", "도", "만", "랑")
 STOPWORDS = {"the", "and", "for", "with", "this", "that", "how", "what", "about", "please", "make", "use",
              "지금", "이거", "그거", "저거", "너가", "너는", "그리고", "해줘", "해봐", "확인", "작업", "다시", "어떻게",
-             "무슨", "뭐야", "하는", "있는", "없는", "같은", "관련", "정도", "진짜", "그냥", "직접", "알아서"}
+             "무슨", "뭐야", "하는", "있는", "없는", "같은", "관련", "정도", "진짜", "그냥", "직접", "알아서",
+             "도구", "검증", "요청", "결과", "요약", "호출", "연결", "메시지", "정리", "사용", "방법", "기능", "설정",
+             "파일", "코드", "보내", "다른", "실행", "만들", "수정", "추가", "문제", "상태", "보고", "남은", "한번",
+             "같은", "스레드", "이벤트", "세션", "답해", "짧게", "하지", "그것", "이것", "여기", "거기"}
 
 
 def query_terms(q):
     out = []
     for t in re.findall(r"[0-9A-Za-z가-힣][0-9A-Za-z가-힣.+#_-]*", q.lower()):
+        t = t.rstrip(".-_")
         if re.search(r"[가-힣]", t) and len(t) > 2:
             for suf in KO_SUFFIX:
                 if t.endswith(suf) and len(t) - len(suf) >= 2:
                     t = t[: -len(suf)]
                     break
-        if len(t) >= 2 and t not in STOPWORDS and t not in out:
+        latin = not re.search(r"[가-힣]", t)
+        if len(t) >= (3 if latin else 2) and t not in STOPWORDS and t not in out:
             out.append(t)
     return out[:12]
 
 
+# Korean spellings of names the bookmarks mostly write in English (and the reverse is not needed:
+# summaries/keywords are already Korean).
+KO_EN = {"옵시디언": "obsidian", "블렌더": "blender", "리모션": "remotion", "클로드": "claude", "코덱스": "codex",
+         "유튜브": "youtube", "에이전트": "agent", "노션": "notion", "피그마": "figma", "커서": "cursor",
+         "제미나이": "gemini", "깃허브": "github", "쇼츠": "shorts", "프롬프트": "prompt", "스레드": "threads",
+         "트위터": "twitter", "파이썬": "python", "타입스크립트": "typescript", "리액트": "react"}
+
+
+def _matcher(t):
+    """Latin terms match whole words (plural allowed): "cto" must not hit "vector" or "factory".
+    Korean terms match as substrings, because particles attach to the word."""
+    if re.search(r"[가-힣]", t):
+        en = next((e for k, e in KO_EN.items() if t.startswith(k)), None)
+        if en:
+            rx_en = re.compile(r"(?<![a-z0-9])" + en + r"(?:s|es)?(?![a-z0-9])")
+            return lambda v: min(v.count(t) + len(rx_en.findall(v)), 3)
+        return lambda v: min(v.count(t), 3)
+    rx = re.compile(r"(?<![a-z0-9])" + re.escape(t) + r"(?:s|es)?(?![a-z0-9])")
+    return lambda v: min(len(rx.findall(v)), 3)
+
+
 def rank(con, query):
-    """[(hit_terms, score, row)] best first. Tags/keywords weigh more than raw text."""
+    """(terms, [(hit_terms, score, row, matched_terms)]) best first, plus document frequency per term
+    in `rank.df`. Tags/keywords weigh more than raw text."""
     terms = query_terms(query)
+    match = {t: _matcher(t) for t in terms}
+    df = dict.fromkeys(terms, 0)
     scored = []
     for r in con.execute("SELECT * FROM tweets"):
         fields = (
@@ -741,14 +771,17 @@ def rank(con, query):
             ((r["summary"] or "").lower(), 2),
             (((r["text"] or "") + " " + (r["username"] or "") + " " + (r["links"] or "")).lower(), 1),
         )
-        score = hit = 0
+        score, matched = 0, {}
         for t in terms:
-            s = sum(w * min(v.count(t), 3) for v, w in fields)
-            score += s
-            hit += s > 0
+            sc = sum(w * match[t](v) for v, w in fields)
+            if sc:
+                score += sc
+                matched[t] = sc
+                df[t] += 1
         if score:
-            scored.append((hit, score, r))
+            scored.append((len(matched), score, r, matched))
     scored.sort(key=lambda x: (x[0], x[1]), reverse=True)
+    rank.df = df
     return terms, scored
 
 
@@ -771,11 +804,30 @@ def search_text(query, n=8):
         _, scored = rank(con, query)
     finally:
         con.close()
-    return "\n".join(fmt_hit(r) for _, _, r in scored[:n]) if scored else "no matching bookmarks"
+    return "\n".join(fmt_hit(x[2]) for x in scored[:n]) if scored else "no matching bookmarks"
 
 
 def cmd_search(args):
     print(search_text(args.query, args.n))
+
+
+def hook_hits(con, prompt):
+    """Bookmarks worth injecting. Words are weighted by rarity (idf) so common ones (도구, agent, claude)
+    cannot carry a match alone, and the matched words must cover a fair share of the prompt, so one
+    stray name in a long operational message does not pull in a post (11-30: an ACP relay prompt did)."""
+    terms, scored = rank(con, prompt)
+    n = max(con.execute("SELECT count(*) FROM tweets").fetchone()[0], 1)
+    idf = {t: math.log(n / max(d, 1)) for t, d in rank.df.items()}
+    total = sum(idf.values()) or 1
+    need = 1 if len(terms) <= 2 else 2
+    out = []
+    for hit, score, r, matched in scored:
+        m_idf = sum(idf[t] for t in matched)
+        if (hit >= need and any(idf[t] >= 2.0 for t in matched) and m_idf >= 6.0
+                and m_idf / total >= 0.2):
+            out.append((sum(idf[t] * min(sc, 6) for t, sc in matched.items()), r))
+    out.sort(key=lambda x: x[0], reverse=True)
+    return [r for _, r in out[:3]]
 
 
 def cmd_hook(args):
@@ -787,9 +839,7 @@ def cmd_hook(args):
             return
         con = sqlite3.connect(f"file:{DB}?mode=ro", uri=True)
         con.row_factory = sqlite3.Row
-        terms, scored = rank(con, prompt)
-        need = 2 if len(terms) >= 3 else 1
-        hits = [r for hit, score, r in scored if hit >= need and score >= 6][:3]
+        hits = hook_hits(con, prompt)
         if not hits:
             return
         ctx = ("X 북마크 DB에서 이 지시와 관련된 글 (참고용, `xb search`로 더 찾기):\n"
