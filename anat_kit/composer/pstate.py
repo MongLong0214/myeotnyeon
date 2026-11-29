@@ -19,6 +19,7 @@ RESHAPE = ('swell', 'constrict', 'incise', 'rupture', 'erode', 'bore', 'ablate',
 WOUND = ('incise', 'rupture', 'erode', 'bore', 'ablate', 'excise')           # tissue is opened: debris and blood leave the landmark
 TOOLED = ('insert', 'bore', 'ablate', 'incise', 'excise')                     # done with an instrument: the plan names it and the scene draws its mesh, never a bare rod or nothing
 WET = ('scaler', 'handpiece', 'bur', 'drill', 'phaco', 'ultrasonic', 'saw')   # instruments that run under a water spray and vibrate
+CRUST = ('calculus', 'tartar', 'plaque', 'stone', 'wax', 'crust')            # what a removal takes off: if the plan laid none down first, it was already there
 PREROLL = 30                                                                # the first step's action starts this many frames before the film
 # Sound: recorded cues the mix already holds (audio.TREAT), by what the action does.
 SOUND = dict(deposit=('fizz', 'wet'), flow=('rush', 'gurgle'), swell=('wet',), constrict=('wet',), erode=('fizz', 'wet'), incise=('wet', 'rush'), rupture=('wet', 'rush'),
@@ -222,7 +223,7 @@ class PartState(TubeState):
             a = self.starts[i] + max(8, (x['frames'] - 61) // 2); p = self.landmark(x['label']['at'])
             spots = [self.project(p, f) for f in range(a, a + 61)]
             side = 'right' if spots[30][0] < 270 else 'left'
-            reach = 25 * len(x['label']['text']) + 62             # the label box (25 px a glyph plus padding) and its clearance from the point
+            reach = 31 * len(x['label']['text']) + 66             # the label box (25 px a glyph plus padding) and its clearance from the point
             safe = all(8 < px < 532 and 310 < py < 790 and (px < 516 - reach if side == 'right' else px > 24 + reach) for px, py in spots)
             if safe: self.callouts.append((a, a + 60, x['label']['text'], tuple(p), side))
             else: self.dropped.append(dict(step=x['id'], label=x['label']['text'], at=[round(v) for v in spots[30]]))
@@ -256,13 +257,34 @@ class PartState(TubeState):
                     hard = part is not None and self.lm['parts'][part]['slot'] in ('bone', 'tooth')
                     # Bone and tooth do not swell or narrow: on a hard part the swelling is drawn as the soft lining over it (the joint capsule, the gum), an added body.
                     lining = hard and family in ('swell', 'constrict')
+                    act['on'] = part
                     act.update(at=np.asarray(point, float).tolist(), axis=(axis if family in ('constrict', 'deploy') else flat).tolist(), into=into.tolist(),
                                target=part if family in RESHAPE and not lining else None, lining=bool(lining))
                 self.actions.append(act)
+        self._removals()
+
+    def _removals(self):
+        """What a removal removes. A tooled ablate or excise takes off the deposits laid earlier on the same part; when the plan laid none
+        and the action's words name a crust (calculus, plaque, a stone), the crust was there from the start: an implicit deposit, whole
+        before the removal and coming off piece by piece during it. So a scaling film can open on a crusted gumline already being chipped."""
+        extra = []
+        for r in self.actions:
+            if r['family'] not in ('ablate', 'excise') or not r.get('instrument'): continue
+            prior = [d for d in self.actions if d['family'] == 'deposit' and d.get('on') == r.get('on') and d['step'] < r['step'] and 'removed_by' not in d]
+            for d in prior: d['removed_by'] = r['index']
+            if not prior and r.get('on') is not None and any(w in r['words'].lower() for w in CRUST):
+                P = self.lm['parts'][r['on']]; extent = float(np.max(np.subtract(P['hi'], P['lo'])))
+                params = deposit_limits(dict(count=60, size_mm=.6, spread_mm=max(2. * self.radius(r), .25 * extent), shape='round'), extent, P['slot'])
+                extra.append(dict(index=len(self.actions) + len(extra), step=r['step'], start=r['start'], end=r['start'], name='existing ' + r['name'], family='deposit', params=params,
+                                  words=r['words'], instrument=None, at=r['at'], axis=r['axis'], into=r['into'], target=None, lining=False, on=r['on'], removed_by=r['index'], implicit=True))
+        self.actions += extra
 
     def progress(self, a, t):
         """How far the action has run on film frame t (0..1), or None outside its step. The first step's action is already under way at frame 0."""
         start = a['start'] - (PREROLL if a['step'] == 0 else 0)
+        if a.get('removed_by') is not None and not (start <= t < a['end']):       # coming off: the removal's progress, backwards
+            back = self.progress(self.actions[a['removed_by']], t)
+            return None if back is None else float(1. - back)
         if not start <= t < a['end']: return None
         u = (t - start + 1) / (a['end'] - start)
         if a['family'] == 'swell': u *= 1 + .07 * math.sin(t * .42) * (1 - u)         # inflamed tissue throbs as it swells
@@ -281,7 +303,8 @@ class PartState(TubeState):
         elif f == 'incise': tip = at + axis * float(p.get('length_mm', 22)) * (u - .5)
         else: tip = at + axis * self.radius(a) * (2 * u - 1)
         hollow = a['target'] is None and f == 'insert' and abs(float(into @ self.d0)) < .5
-        handle = -into if hollow else -into * .75 + self.up * .55 + self.right * .25
+        # Up and out of the picture, a little away from the lens: with the handle toward the camera the shank filled the frame, out of focus (스케일링 draft, 29 Nov).
+        handle = -into if hollow else self.up * .8 + self.right * .32 - into * .22 - self.d0 * .25
         handle = handle / np.linalg.norm(handle)
         tip = tip + handle * .3
         start = a['start'] - (PREROLL if a['step'] == 0 else 0)
@@ -294,6 +317,10 @@ class PartState(TubeState):
         """Which mesh of action `a` a scene frame shows: 'frame', 'final' or None."""
         t = scene - 930 if scene >= 900 else scene
         if self.progress(a, t) is not None: return 'frame'
+        if a.get('removed_by') is not None:
+            taker = self.actions[a['removed_by']]
+            if t >= taker['end']: return None                                       # taken off
+            if a.get('implicit'): return 'final'                                   # there from the start
         return 'final' if t >= a['end'] else None
 
     def radius(self, a):

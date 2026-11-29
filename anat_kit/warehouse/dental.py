@@ -43,7 +43,11 @@ def mouth():
     licence, credit, note = W.bp3d_licence(); name = 'mouth_molar_row'; folder = W.STORE / 'assets' / name; folder.mkdir(parents=True, exist_ok=True)
     parts, entries = [], []
     for index, (file, part, slot, source) in enumerate(ROW):
-        data = np.load(W.TOOTH_CACHE / f'{file}.npz'); np.savez_compressed(folder / f'part{index}.npz', v=data['v'], f=data['f'])
+        data = np.load(W.TOOTH_CACHE / f'{file}.npz')
+        if file == 'full':                      # the film's own first molar carries its cavity; the row is of sound teeth, so take the source tooth in the film's frame, as its neighbours are
+            W.deps(); import sections
+            m = sections.source(1254); data = dict(v=np.array(m.vertices, 'f'), f=np.array(m.faces, 'i'))
+        np.savez_compressed(folder / f'part{index}.npz', v=data['v'], f=data['f'])
         entries.append(dict(file=str(folder / f'part{index}.npz'), tissue=slot))
         parts.append(dict(part=part, file=file, slot=slot, bodyparts3d=source, faces=int(len(data['f'])), sha256=W.sha256(folder / f'part{index}.npz')))
     record = W.manifest()

@@ -30,7 +30,7 @@ class Captions(OperativeCaptions):
     def callout(self, img, spec):
         x, y = spec['x'], spec['y']; label = spec['label']; side = spec['side']
         high = Image.new('RGBA', (540 * SS, 960 * SS)); d = ImageDraw.Draw(high)
-        font = self.font(25); w = round(font.getlength(label) / SS) + 26
+        font = self.font(31); w = round(font.getlength(label) / SS) + 30      # 31 design px: the first part-set drafts' labels were too small to read on a phone (coordinator, 29 Nov)
         # The box sits beside its point, not at the edge of the picture: within LEAD of it and at least EDGE from either side (owner's draft, 29 Nov: a label hugging the left edge).
         left = max(EDGE, min(x - LEAD - w, 540 - EDGE - w)) if side == 'left' else min(540 - EDGE - w, max(x + LEAD, EDGE))
         if not EDGE <= left <= 540 - EDGE - w: raise ValueError(('label box outside the safe area', label, left, w))
@@ -40,7 +40,7 @@ class Captions(OperativeCaptions):
         pts = [(inner, ty), (inner + 16 * sign, ty), (x, y)]
         for width, colour in [(3.8, (31, 24, 23, 204)), (1.7, (255, 244, 215, 255))]:
             d.line([(round(a * SS), round(b * SS)) for a, b in pts], fill=colour, width=round(SS * width), joint='curve')
-        d.rounded_rectangle((left * SS, (ty - 21) * SS, (left + w) * SS, (ty + 21) * SS), radius=7 * SS, fill=(34, 28, 30, 236), outline=(248, 227, 193, 218), width=SS)
+        d.rounded_rectangle((left * SS, (ty - 25) * SS, (left + w) * SS, (ty + 25) * SS), radius=8 * SS, fill=(34, 28, 30, 236), outline=(248, 227, 193, 218), width=SS)
         d.text(((left + w / 2) * SS, ty * SS), label, font=font, anchor='mm', fill=WHITE)
         for r, col in [(5.2, INK), (3.5, AMBER), (1.1, INK)]:
             d.ellipse(((x - r) * SS, (y - r) * SS, (x + r) * SS, (y + r) * SS), fill=col)

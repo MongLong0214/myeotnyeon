@@ -4576,8 +4576,8 @@
       "file": "full",
       "slot": "tooth",
       "bodyparts3d": "FJ1254",
-      "faces": 68374,
-      "sha256": "2572ef61b0c6a2e0e1a54dbfee9d3dec65aab9560275baaf3289b174024484e5"
+      "faces": 7048,
+      "sha256": "18ea67c2079b3c79588e5e3b719101dd691ea5bfbecf0fcc25063fe68d5f2ffc"
      },
      {
       "part": "lower second molar",
@@ -4641,8 +4641,8 @@
    "files": [
     {
      "path": "assets/mouth_molar_row/part0.npz",
-     "sha256": "2572ef61b0c6a2e0e1a54dbfee9d3dec65aab9560275baaf3289b174024484e5",
-     "bytes": 640779
+     "sha256": "18ea67c2079b3c79588e5e3b719101dd691ea5bfbecf0fcc25063fe68d5f2ffc",
+     "bytes": 66785
     },
     {
      "path": "assets/mouth_molar_row/part1.npz",
@@ -4669,14 +4669,14 @@
     "pictures": [
      "smoke/mouth_molar_row/0000.png"
     ],
-    "sha256": "4f8e7c7b6da5f0145cb3abc627ba73f757074c500828858255bc62fcb922df37",
+    "sha256": "40fba2d92bf58f1c00014973c63054f4a9b070fd639ca7950cc07bcf0c33183a",
     "size": [
      270,
      480
     ],
     "coverage": 0.1784,
     "edge_pixels": 0,
-    "contrast": 20.23
+    "contrast": 20.24
    },
    "status": "smoke",
    "acquired": "2026-11-29"

@@ -357,6 +357,13 @@ def static(plan):
 
 # ---- actions, frame by frame
 
+def deposit_base(mine, rest, h):
+    """The field a deposit settles on: the target part where it is bare. Within a voxel and a half of any other part the field is
+    pushed far from zero, so no surface point is found inside or against the gum, the bone or a neighbour (white balls sat inside
+    the gum and the bone section of the first 스케일링 draft)."""
+    return np.where(rest > -1.5 * h, -1e3, mine).astype('f')
+
+
 def action_job(st, fr, parts, a):
     """What one action needs to be meshed on any frame: its grid, its base field, where it acts and which way."""
     import primitives
@@ -382,9 +389,10 @@ def action_job(st, fr, parts, a):
         h = float(np.clip(reach / 70, .18, .8)); at = np.array(a['at']); lo, hi = at - reach, at + reach
     axes = [np.arange(x, y, h, dtype='f') for x, y in zip(lo, hi)]
     base = None
-    if a['family'] == 'deposit':                               # pieces settle on the surface of the set
-        base = np.full(tuple(map(len, axes)), -1e3, 'f')
-        for hero in parts: paste(base, axes, hero['v'], hero['f'])
+    if a['family'] == 'deposit':                               # pieces settle on the bare surface of the part they belong to, never in or on another tissue
+        on = a.get('on'); mine = np.full(tuple(map(len, axes)), -1e3, 'f'); rest = np.full(tuple(map(len, axes)), -1e3, 'f')
+        for i, hero in enumerate(parts): paste(mine if on is None or i == on else rest, axes, hero['v'], hero['f'])
+        base = deposit_base(mine, rest, float(axes[0][1] - axes[0][0]))
     job.update(axes=axes, base=base)
     return job
 

@@ -40,6 +40,33 @@ class Pose(unittest.TestCase):
         self.assertAlmostEqual(float(np.linalg.norm(st.tool_pose(a, 150)[1])), 1.)
 
 
+class DepositSurface(unittest.TestCase):
+    def test_every_point_a_deposit_can_settle_on_is_bare_target_surface(self):
+        import parts
+        h = .5; axes = [np.arange(-12, 12, h)] * 3; x, y, z = np.ix_(*axes)
+        tooth = 6 - np.sqrt(x ** 2 + y ** 2 + z ** 2)                         # the target
+        gum = np.minimum(9 - np.sqrt(x ** 2 + y ** 2 + (z + 7) ** 2), 20 + 0 * x)   # another tissue wrapping its lower half
+        base = parts.deposit_base(tooth, gum, h)
+        spots = np.abs(base) < 1.5 * h                                        # exactly what primitives.field settles pieces on
+        self.assertTrue(spots.any())
+        self.assertTrue((np.abs(tooth[spots]) < 1.5 * h).all())               # on the target's surface
+        self.assertTrue((gum[spots] <= -1.5 * h).all())                       # and never in or against the other tissue
+        self.assertGreater(np.broadcast_to(z, tooth.shape)[spots].min(), -2.5)     # so only above the gumline
+
+
+class Removal(unittest.TestCase):
+    def test_a_crust_is_there_from_the_start_and_comes_off_as_the_scaler_works(self):
+        st = object.__new__(pstate.PartState); st.lm = dict(parts=[dict(lo=[0, 0, 0], hi=[10, 10, 12], slot='tooth')])
+        scaler = dict(index=0, step=1, start=100, end=200, name='remove_calculus', family='ablate', words='remove_calculus tartar is scraped', instrument='dental_scaler',
+                      params=dict(radius_mm=3, length_mm=10), at=[0, 0, 0], axis=[1, 0, 0], into=[0, 1, 0], target=0, on=0)
+        st.actions = [scaler]; st._removals()
+        crust = st.actions[1]
+        self.assertTrue(crust['implicit'] and crust['family'] == 'deposit' and crust['params']['size_mm'] <= .6)
+        self.assertEqual(st.shown(crust, 50), 'final')                         # whole before the scaler arrives
+        self.assertEqual(st.shown(crust, 150), 'frame'); self.assertAlmostEqual(st.progress(crust, 150), 1 - st.progress(scaler, 150))
+        self.assertIsNone(st.shown(crust, 250))                                # gone after
+
+
 class Shelf(unittest.TestCase):
     def test_an_oral_scene_is_the_approved_mouth_and_the_single_tooth_is_refused(self):
         sets, _, _ = pstate.shelf()
