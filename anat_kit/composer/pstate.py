@@ -200,9 +200,10 @@ class PartState(TubeState):
                 x = self.steps[i]; scale, _, where = x['view'].partition(':'); f0, f1 = self.scales[scale]; p = np.array(self.landmark(where))
                 kind, _, rest = where.partition(':')
                 if scale != 'wide' and kind in ('part', 'between'):      # a close view is sized to the part it is of, not to the whole set: three teeth in a wide jaw were framed tiny (premolar shot, 29 Nov)
-                    sizes = [float(np.max(np.subtract(self.lm['parts'][j]['hi'], self.lm['parts'][j]['lo']))) for j in (part_index(self.names, n) for n in rest.split(':')) if j is not None]
+                    # its two smaller dimensions: a tooth is 25 mm long with its root but 8 mm across, and it is the crown that is looked at (the premolar shot stayed at a 66 mm field)
+                    sizes = [float(np.sort(np.subtract(self.lm['parts'][j]['hi'], self.lm['parts'][j]['lo']))[:2].mean()) for j in (part_index(self.names, n) for n in rest.split(':')) if j is not None]
                     if sizes:
-                        fit = min(sizes) * (2.3 if scale == 'macro' else 3.8); f0, f1 = min(f0, 1.18 * fit), min(f1, .8 * fit)
+                        fit = min(sizes) * (2.6 if scale == 'macro' else 4.4); f0, f1 = min(f0, 1.18 * fit), min(f1, .8 * fit)
                 if x.get('label'):
                     q = np.array(self.landmark(x['label']['at'])); off = q - p; flat = float(np.linalg.norm(off - (off @ self.d0) * self.d0))
                     if flat > .16 * f1:
@@ -376,7 +377,7 @@ class PartState(TubeState):
             if d['family'] != 'deposit' or d.get('removed_by') is None: continue
             r = self.actions[d['removed_by']]; size = float(d['params'].get('size_mm', 2))
             out.append(dict(kind='shard', deposit=d['index'], tool=r['index'], at=r['at'], dir=(-np.array(r['into'])).tolist(), start=r['start'] - (PREROLL if r['step'] == 0 else 0), end=r['end'],
-                            count=int(min(560, 4 * int(d['params'].get('count', 40)))), size=max(.3, .9 * size), reach=12. * size + 8.))
+                            count=int(min(560, 4 * int(d['params'].get('count', 40)))), size=max(1.1, 1.8 * size), reach=14. * size + 10.))      # a chip you can see: 0.5 mm flakes were specks on a 40 mm field (frames 296-307 of the 스케일링 draft)
         return out
 
     def sound_cues(self):

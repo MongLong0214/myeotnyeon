@@ -4600,8 +4600,8 @@
       "file": "gingiva_full",
       "slot": "organ",
       "bodyparts3d": "FJ1253",
-      "faces": 26912,
-      "sha256": "48ac2f217bbb02e4644fde63ab4e093805423400f99f1e14b91c04fb9dc5d6cc"
+      "faces": 32286,
+      "sha256": "e577386ff982ee0f293e1ea664a3d30249f9baed8a29077e3cf903174ae4feb4"
      }
     ]
    },
@@ -4646,22 +4646,22 @@
     },
     {
      "path": "assets/mouth_molar_row/part3.npz",
-     "sha256": "48ac2f217bbb02e4644fde63ab4e093805423400f99f1e14b91c04fb9dc5d6cc",
-     "bytes": 259054
+     "sha256": "e577386ff982ee0f293e1ea664a3d30249f9baed8a29077e3cf903174ae4feb4",
+     "bytes": 265224
     }
    ],
    "smoke": {
     "pictures": [
      "smoke/mouth_molar_row/0000.png"
     ],
-    "sha256": "803f51530855b7ac850f97417e0bc26ef00508f23f694f97cb73c616c6fd55c8",
+    "sha256": "7e03ae6af70df505ab025c6532fc4081002d1202ba8938a4713db7ade9b8a3c0",
     "size": [
      270,
      480
     ],
-    "coverage": 0.1236,
+    "coverage": 0.1683,
     "edge_pixels": 0,
-    "contrast": 31.48
+    "contrast": 20.45
    },
    "status": "smoke",
    "acquired": "2026-11-29"

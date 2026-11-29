@@ -39,6 +39,28 @@ print('EXPORTED', n)
 """
 
 
+def close_gum(folder, teeth, gum, below=2.5):
+    """Carry the gum down past the root tips, so no root shows through its underside: under every column of gum the mass is filled to
+    `below` mm under the lowest tooth vertex, with the teeth's own space left out. (The mandible that used to hold the roots is not in the
+    set; with the gum as it came, root tips stood out below it.)"""
+    sys.path.insert(0, str(HERE.parent / 'composer'))
+    import parts
+    g = np.load(folder / f'part{gum}.npz'); tv = [np.load(folder / f'part{i}.npz') for i in teeth]
+    floor = min(float(t['v'][:, 2].min()) for t in tv) - below
+    lo = np.minimum(g['v'].min(0), [1e9, 1e9, floor]) - 2; hi = g['v'].max(0) + 2; h = .35
+    axes = [np.arange(a, b, h, dtype='f') for a, b in zip(lo, hi)]
+    gumf = parts.mesh_field(g['v'].astype(float), g['f'], axes)
+    under = np.maximum.accumulate((gumf > 0)[:, :, ::-1], axis=2)[:, :, ::-1]            # true below any gum in the column
+    z = axes[2][None, None, :]
+    filled = np.where(under & (z > floor), np.maximum(gumf, h), gumf)
+    teeth_f = np.full(gumf.shape, -1e3, 'f')
+    for t in tv: parts.paste(teeth_f, axes, t['v'].astype(float), t['f'])
+    from scipy import ndimage as ndi
+    keep = parts.CACHE; parts.CACHE = folder
+    try: parts.save(f'part{gum}', np.minimum(ndi.gaussian_filter(parts.signed(filled > 0, h), .8), -teeth_f - .28), axes, .7)
+    finally: parts.CACHE = keep
+
+
 def mouth():
     licence, credit, note = W.bp3d_licence(); name = 'mouth_molar_row'; folder = W.STORE / 'assets' / name; folder.mkdir(parents=True, exist_ok=True)
     parts, entries = [], []
@@ -52,6 +74,8 @@ def mouth():
         np.savez_compressed(folder / f'part{index}.npz', v=data['v'], f=data['f'])
         entries.append(dict(file=str(folder / f'part{index}.npz'), tissue=slot))
         parts.append(dict(part=part, file=file, slot=slot, bodyparts3d=source, faces=int(len(data['f'])), sha256=W.sha256(folder / f'part{index}.npz')))
+    close_gum(folder, [i for i, r in enumerate(ROW) if r[2] == 'tooth'], next(i for i, r in enumerate(ROW) if r[1] == 'gingiva'))
+    for i, p in enumerate(parts): p.update(faces=int(len(np.load(folder / f'part{i}.npz')['f'])), sha256=W.sha256(folder / f'part{i}.npz'))
     record = W.manifest()
     record['assets'][name] = dict(
         kind='subject', label='아래 어금니 치열', tags=['tooth', '스케일링', '임플란트', '신경치료', '충치'], licence=licence, credit=credit,

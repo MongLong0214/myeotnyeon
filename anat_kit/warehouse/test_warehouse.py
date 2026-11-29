@@ -236,6 +236,20 @@ class Loop(unittest.TestCase):
             self.assertFalse([(a, b) for a, b in zip(rows, rows[1:]) if b['measured'] >= a['measured'] and b['rate'] > a['rate'] and not (b.get('correction') and b.get('corrects') == a['date'])], top)
 
 
+class Mouth(unittest.TestCase):
+    def test_no_tooth_shows_below_the_gum(self):
+        """The set as stored: every tooth vertex lies above the gum's underside (root tips stood out below it in a 스케일링 draft, 29 Nov)."""
+        record = W.manifest()['assets'].get('mouth_molar_row')
+        if not record: self.skipTest('mouth_molar_row is not registered on this machine')
+        folder = W.STORE / 'assets/mouth_molar_row'; parts = record['source']['parts']
+        gum = np.load(folder / f"part{next(i for i, p in enumerate(parts) if p['part'] == 'gingiva')}.npz")['v']
+        for i, p in enumerate(parts):
+            if p['slot'] != 'tooth': continue
+            v = np.load(folder / f'part{i}.npz')['v']; tip = v[v[:, 2].argmin()]
+            near = gum[np.linalg.norm(gum[:, :2] - tip[:2], axis=1) < 6.]
+            self.assertTrue(len(near) and near[:, 2].min() < tip[2] - 1., p['part'])      # gum reaches at least a millimetre under the root tip, around it
+
+
 class Pieces(unittest.TestCase):
     def test_the_pieces_a_deposit_reports_are_the_pieces_it_draws(self):
         axes = [np.arange(-12, 12, .5)] * 3; x, y, z = np.ix_(*axes); ball = 8 - np.sqrt(x ** 2 + y ** 2 + z ** 2)
