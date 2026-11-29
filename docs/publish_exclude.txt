@@ -1,0 +1,13 @@
+regex:^research/raw[^/]*/
+regex:^research/x-[^/]+/
+regex:(^|/)qa\.json$
+regex:^research/format_v4/sources/
+regex:^research/refs/2026-10-26-raw/cases/[^/]*article[^/]*$
+regex:^episodes/lf2_daejeon_bank/raw/
+regex:^episodes/quiz/batch_1107/remake_std/sources/
+regex:^episodes/quiz/batch_1107/std_v3/[^/]*_body\.txt$
+regex:(^|/)bodyparts3d[^/]*/[^/]*\.html$
+regex:(^|/)sfx_real/.*\.html$
+regex:^research/x_bookmarks/
+regex:^research/ssot_verify/
+regex:^channel/analytics/daily/api_2026-11-23_anatomy\.json$
