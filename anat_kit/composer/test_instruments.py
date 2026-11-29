@@ -111,9 +111,10 @@ class Deposits(unittest.TestCase):
         self.assertEqual((got['count'], got['size_mm'], got['spread_mm']), (90, .6, 5.4))
         self.assertEqual(pstate.deposit_limits(dict(count=400, size_mm=2, spread_mm=14), 12., 'tooth')['count'], 140)
 
-    def test_a_stone_in_a_kidney_keeps_a_stone_size(self):
-        got = pstate.deposit_limits(dict(count=14, size_mm=3, spread_mm=16, shape='round'), 110., 'organ')
-        self.assertEqual((got['count'], got['size_mm'], got['spread_mm']), (14, 3., 16.))
+    def test_every_tissue_caps_a_piece_by_its_own_size(self):
+        got = pstate.deposit_limits(dict(count=14, size_mm=3, spread_mm=16, shape='round'), 110., 'organ')       # a stone in a kidney
+        self.assertEqual((got['count'], got['size_mm'], got['spread_mm']), (14, 2.2, 16.))
+        self.assertEqual(pstate.deposit_limits(dict(count=120, size_mm=3, spread_mm=12, shape='needle'), 65., 'bone')['size_mm'], 1.3)      # the 통풍 plan's crystals on the toe bone
 
 
 if __name__ == '__main__':

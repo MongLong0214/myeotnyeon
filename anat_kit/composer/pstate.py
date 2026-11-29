@@ -51,11 +51,11 @@ def working_end(v, tip=None):
 
 
 def deposit_limits(params, extent, slot):
-    """A deposit's numbers held to the size of what it sits on: a piece is at most a twentieth of the target and at most 0.6 mm on a
+    """A deposit's numbers held to the size of what it sits on: a piece is at most a fiftieth of the target, and at most 0.6 mm on a
     tooth (plaque and tartar are a film and a crust, not balls: the first 스케일링 probe buried a 10 mm tooth under 2 mm spheres), the
     pieces stay within 0.45 of the target, and a tooth carries at most 140 (60 specks of 0.6 mm read as a few dots, not a crust)."""
     out = dict(params)
-    size = min(float(out.get('size_mm', 2)), .05 * extent, .6 if slot == 'tooth' else 1e9)
+    size = min(float(out.get('size_mm', 2)), .6 if slot == 'tooth' else .02 * extent)       # on any tissue a piece is small beside what it sits on: 3 mm crystals on a 65 mm toe bone were white rods (통풍 draft, 30 Nov)
     out['size_mm'] = round(max(size, .12), 3); out['spread_mm'] = round(min(float(out.get('spread_mm', 10)), .45 * extent), 3)
     if slot == 'tooth': out['count'] = int(min(out.get('count', 40), 140))
     return out

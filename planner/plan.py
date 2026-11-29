@@ -32,6 +32,7 @@ REPAIRS = 2
 ABSTRACTS = 8
 BANNED = ('시간 압축', '한 사례', '과정', '무조건', '반드시', '완치', '100%')  # the first two are the renderer's; the rest promise or use the refused title word
 HEAL = {'inflame_to_mm': (None, '0', '100'), 'erode_to': (None, '0', '1')}  # composer, 2026-11-29: heal's ranges, not yet in the vocabulary text
+LECTURE = ('위험 요인', '증거', '연관', '추정', '정의', '보고된다', '알려져', '원인이 된다', '특징이다')      # a caption that teaches instead of saying what is happening on screen (통풍 draft, 30 Nov)
 SHOCK = ('끔찍', '충격', '혐오', '소름', '경악', '잔인', '피범벅', '징그')          # advertiser suitability (owner, 29 Nov): provocative is motion, never shock words
 TITLE = re.compile(r'^[^#]*(할 때|하면|으면|되면|나면|오면|[가-힣]면)[^#]*생기는 일( #[0-9A-Za-z가-힣]+){1,3}$')
 
@@ -225,6 +226,7 @@ def problems(plan, online=True):
             found += [f'{where}: {text!r} contains the refused phrase {b!r}' for b in BANNED + SHOCK if squeeze(b) in squeeze(text)]
         if re.search(r'\d+(\.\d+)?\s?%|[A-Za-z]{2,}', ' '.join(step['caption'])):
             found.append(f"{where}: caption {' '.join(step['caption'])!r} carries a percentage or Latin letters; a caption says what the picture shows, in Korean")
+        found += [f"{where}: caption {' '.join(step['caption'])!r} explains ({w!r}); say what is happening in the picture at that moment" for w in LECTURE if squeeze(w) in squeeze(''.join(step['caption']))]
         if re.search(r'(요|니다)[.!?]?$', step['caption'][-1].strip()):
             found.append(f"{where}: caption {step['caption'][-1]!r} ends politely; the approved films use the plain form (…한다, …된다, …생긴다)")
         claim = claims.get(step['claim'])
@@ -297,7 +299,7 @@ RULES = """Rules, each one checked by a program after you answer:
 - Order of the film: step 1 is the hook, the problem as it looks at its worst and the procedure already at work on it; step 2 says briefly how it came about; the steps after show the procedure working through it; the last step shows the clean result. Never show the cause after the cure. A removal (scaling, extraction of a stone) needs no earlier deposit step: what it removes is already there when the film opens.
 - A topic in the mouth (teeth, gums, scaling, implants, root canals, crowns) uses the set mouth_molar_row.
 - Centre the film on something visible and physical: the procedure done for the topic (what is cut, drilled, removed, inserted, closed) or the acute event (what lodges, tears, blocks, bursts). A slow condition merely explained is refused by the owner (29 Nov); if the topic has a standard procedure, show the procedure.
-- A caption says what the picture is showing in that step, in the body, as it happens (what the action draws). Never a statistic, a percentage, a study result, a drug list or advice.
+- A caption says what the picture is showing in that step, in the body, as it happens (what the action draws): a verb of something moving, breaking, entering or leaving. Not a fact about the disease, a risk factor, a proof or a definition. Never a statistic, a percentage, a study result, a drug list or advice.
 - label: optional {text, at}; a Korean anatomical name of at most 10 characters; each label text once in the film.
 - target: the FJ id the step is about (tube_into_body: the subject's tube or body; part_set: the file id of one part of the set).
 - part_set: every action is a shelf action and takes "at": a landmark of the set (part:NAME or between:A:B, NAME copied exactly from the set's parts); a flow takes at: along:NAME, or from and to. Give every number the action lists. Use an action only for what its "draws" text says.
