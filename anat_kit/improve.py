@@ -430,6 +430,13 @@ def nightly(pull=True):
         shelf = subprocess.run([sys.executable, KIT / "warehouse/daily.py"], capture_output=True, text=True)  # exit 3: refusal rate rose or an owner line has no test
         lines.append("Parts warehouse: " + ((shelf.stdout.strip().splitlines() or ["no output"])[-1] if shelf.returncode in (0, 3)
                                             else "run failed (" + (shelf.stderr.strip().splitlines() or ["no output"])[-1] + ")"))
+        # The day's episode: a judged draft for the day after tomorrow, on whatever topic the ranking and the shelf allow (factory/day.py).
+        try:
+            made = subprocess.run([sys.executable, KIT / "factory/day.py", "run", "--tries", "2"], capture_output=True, text=True, timeout=4 * 3600)
+            lines.append("Episode: " + ((made.stdout.strip().splitlines() or ["no output"])[-1][:300] if made.returncode in (0, 2)
+                                        else "run failed (" + (made.stderr.strip().splitlines() or ["no output"])[-1][:200] + ")"))
+        except subprocess.TimeoutExpired:
+            lines.append("Episode: run stopped after four hours.")
         atomic(FACTORY / "IMPROVE_LOG.md", "\n".join(lines) + "\n")
     print("\n".join(lines))
     if failure:

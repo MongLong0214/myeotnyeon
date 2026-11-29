@@ -1,0 +1,197 @@
+"""One Body Inside episode a day: pick a topic, plan it, fetch the parts it lacks, render the draft, judge it, hand it over.
+
+    python anat_kit/factory/day.py run [--date YYYY-MM-DD] [--topic TOPIC] [--tries 3]    a judged 270 x 480 draft for that upload date
+    python anat_kit/factory/day.py verdict DATE approved|rejected ["the owner's words"]   what the owner said about the draft
+    python anat_kit/factory/day.py master DATE                                            the 1080 x 1920 master of an approved draft, against the full bar
+    python anat_kit/factory/day.py status                                                 the ledger in a few lines
+
+No list of prepared topics: `run` walks the topic ranking (research/growth/topicrank) from the top, leaving out what was made,
+what is queued, and what failed with the factory as it is now (a topic is tried again when the composer or the shelf changes).
+A topic the planner refuses for a missing part goes to the warehouse once (name the parts, acquire, plan again). The probe
+stops a film that would miss the bar before the render; a film that renders is judged by gates/approved_bar.py. Every attempt,
+pass or fail, is a row in episodes.jsonl with its reasons: that file is what the nightly loop ranks its work from.
+The factory never uploads and never shows the owner anything: `run` ends by printing the episode for the main session.
+Exit 0 a draft (or master) passed, 2 no topic passed today, 1 usage.
+"""
+import argparse
+import hashlib
+import json
+import os
+import re
+import sys
+import time
+from datetime import date, timedelta
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+KIT = HERE.parent
+REPO = KIT.parent
+for folder in (KIT / 'composer', KIT / 'warehouse', REPO / 'planner', REPO / '.astra-work/kit-deps'):
+    sys.path.insert(0, str(folder))
+SHARED = Path(os.environ.get('ANAT_SHARED_WORK', '/Users/isaac/projects/verdict-kr/work'))
+RANKING = SHARED / 'research/growth/topicrank/ranking_latest.json'
+EXPERIMENTS = SHARED / 'channel/experiments.jsonl'
+LEDGER = Path(os.environ.get('ANAT_FACTORY_LEDGER', HERE / 'episodes.jsonl'))
+WORK = Path(os.environ.get('ANAT_FACTORY_WORK', REPO / '.astra-work/factory'))
+NEVER = ('포경',)                                                  # owner, 27 Nov
+DENTAL = ('치아', '충치', '사랑니', '임플란트', '스케일링', '라미네이트', '신경치료', '교정', '잇몸', '상악동', '발치')   # owner, 27 Nov: not a dental channel, so never two in a row
+QUEUED = ('draft_ready', 'approved', 'master_ready')
+
+
+def rows():
+    return [json.loads(line) for line in LEDGER.read_text().splitlines() if line.strip()] if LEDGER.exists() else []
+
+
+def record(**row):
+    row = dict(at=time.strftime('%Y-%m-%d %H:%M'), **row)
+    with LEDGER.open('a') as out:
+        out.write(json.dumps(row, ensure_ascii=False) + '\n')
+    return row
+
+
+def capability():
+    """Changes when the factory can make something it could not: the composer's code, the planner's rules or what the warehouse can source."""
+    import warehouse
+    files = sorted((KIT / 'composer').glob('*.py')) + sorted((KIT / 'composer').glob('*.json')) + [REPO / 'planner/plan.py', KIT / 'warehouse/manifest.json']
+    return hashlib.sha256((''.join(hashlib.sha256(f.read_bytes()).hexdigest() for f in files) + warehouse.capability()).encode()).hexdigest()[:10]
+
+
+def last_of(ledger):
+    """{topic: its latest row}, {date: its latest row}."""
+    by_topic, by_date = {}, {}
+    for row in ledger:
+        by_topic[row['topic']] = row
+        if row.get('date'): by_date[row['date']] = row
+    return by_topic, by_date
+
+
+def candidates(ledger, now):
+    """Ranked topics the factory may try today, best first."""
+    ranking = json.loads(RANKING.read_text())
+    made = set(ranking.get('made_or_in_production', {}))
+    uploads = [json.loads(line)['topic'] for line in EXPERIMENTS.read_text().splitlines() if line.strip()] if EXPERIMENTS.exists() else []
+    made |= set(uploads)
+    by_topic, _ = last_of(ledger)
+    # The episode before this one: the factory's latest, else the latest upload on record.
+    previous = next((r['topic'] for r in reversed(ledger) if r['status'] in QUEUED + ('published', 'in_work')), None) or (uploads[-1] if uploads else '')
+    out = []
+    for entry in ranking['top']:
+        topic = entry['topic']; last = by_topic.get(topic)
+        if topic in made or any(word in topic for word in NEVER): continue
+        if last and (last['status'] in QUEUED + ('published', 'in_work') or last.get('capability') == now): continue      # made, queued, being made by hand, or already failed with this factory
+        if any(w in topic for w in DENTAL) and any(w in previous for w in DENTAL): continue
+        out.append(topic)
+    return out
+
+
+def slug_of(topic, plan_path):
+    plan = json.loads(Path(plan_path).read_text())
+    return (plan['subject'].get('set') or 'tube') + '_' + hashlib.sha256(topic.encode()).hexdigest()[:6]
+
+
+def write_plan(topic, out, log):
+    """A valid plan at `out`, going to the warehouse once for parts the planner says are missing. Raises plan.Refused."""
+    import plan
+    try:
+        return plan.write(topic, out, log)
+    except plan.Refused as refusal:
+        reason = str(refusal)
+        if not reason.startswith(('the composer vocabulary cannot show this topic', 'Sonnet refused')): raise
+        import daily
+        import warehouse
+        needs = daily.extract({topic: reason}, warehouse.manifest()).get(topic, [])
+        got = []
+        for need in needs:
+            if warehouse.has(need): continue
+            try: warehouse.acquire(need, log=log); got.append(warehouse.key_of(need))
+            except warehouse.Refused as no: log(f'warehouse refused {warehouse.key_of(need)}: {str(no)[:160]}')
+        if not got: raise plan.Refused(reason + ' | the warehouse could not add a missing part')
+        log(f'acquired {got}; planning again')
+        return plan.write(topic, out, log)
+
+
+def description(plan, work):
+    """The upload description: sources only (owner, 21 Nov), then the asset credits the licences require."""
+    lines = ['출처']
+    for claim in plan['claims']:
+        source = claim['source']
+        lines.append(f"- {source['title']} {source['journal']} {source['year']}. PMID {claim['pmid']}")
+    context = work / 'cache/context.json'
+    credit = json.loads(context.read_text()).get('credit') if context.exists() else 'BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International'
+    lines += ['', '3D 해부 모델: ' + credit + ' (https://creativecommons.org/licenses/by/4.0/), 단면·색·움직임은 변형', '효과음: Freesound CC0 녹음']
+    return '\n'.join(lines)
+
+
+def run(day, topic=None, tries=3, log=print):
+    import make
+    import plan
+    ledger = rows(); now = capability()
+    _, by_date = last_of(ledger)
+    if by_date.get(day, {}).get('status') in QUEUED:
+        log(f"{day} already has {by_date[day]['topic']} ({by_date[day]['status']})"); return by_date[day]
+    for topic in ([topic] if topic else candidates(ledger, now)[:tries]):
+        started = time.time(); work = WORK / f"{day}_{hashlib.sha256(topic.encode()).hexdigest()[:6]}"; work.mkdir(parents=True, exist_ok=True)
+        base = dict(date=day, topic=topic, capability=now, work=str(work))
+        try:
+            plan_path = write_plan(topic, work / 'plan.json', log)
+        except plan.Refused as refusal:
+            record(status='refused', stage='plan', reasons=[str(refusal)[:600]], seconds=round(time.time() - started), **base); log(f'{topic}: plan refused: {str(refusal)[:200]}'); continue
+        result = make.make(plan_path, work, draft=True)
+        if not result['pass']:
+            stage = 'compose' if result.get('refused') else 'probe' if result.get('blocked') == 'probe' else 'build' if result.get('blocked') else 'bar'
+            reasons = result.get('refused') or result.get('misses') or [result.get('blocked', ''), result.get('tail', '')[-300:]]
+            record(status='missed', stage=stage, reasons=reasons, bar=result.get('bar'), seconds=round(time.time() - started), **base); log(f'{topic}: {stage}: {reasons}'); continue
+        made = json.loads(Path(plan_path).read_text())
+        episode = dict(base, status='draft_ready', title=made['title'], draft=result['movie'], sheet=str(work / 'sheet_draft.png'), bar=result['bar'], skipped_until_master=result['skipped_until_master'],
+                       description=description(made, work), pmids=sorted({c['pmid'] for c in made['claims']}), seconds=round(time.time() - started),
+                       experiment=dict(variable='topic', value=topic, hypothesis='engagedViews/views >= 0.42 (channel best) on a topic the factory made cold'))
+        (work / 'episode.json').write_text(json.dumps(episode, ensure_ascii=False, indent=1))
+        record(**{k: v for k, v in episode.items() if k not in ('description', 'sheet')})
+        log(json.dumps({k: episode[k] for k in ('date', 'topic', 'title', 'draft', 'seconds')}, ensure_ascii=False))
+        return episode
+    return None
+
+
+def verdict(day, word, said=''):
+    _, by_date = last_of(rows()); row = by_date.get(day)
+    if not row or row['status'] != 'draft_ready': sys.exit(f'{day} has no draft waiting for a verdict')
+    return record(**dict({k: row[k] for k in ('date', 'topic', 'capability', 'work', 'title', 'draft')}, status='approved' if word == 'approved' else 'rejected', owner=said))
+
+
+def master(day, log=print):
+    import make
+    _, by_date = last_of(rows()); row = by_date.get(day)
+    if not row or row['status'] != 'approved': sys.exit(f'{day} has no approved draft; the owner sees the draft before any master is rendered')
+    work = Path(row['work']); result = make.make(work / 'plan.json', work, draft=False)
+    keep = {k: row[k] for k in ('date', 'topic', 'capability', 'work', 'title')}
+    if not result['pass']:
+        return record(status='master_missed', reasons=result.get('misses') or [result.get('blocked')], bar=result.get('bar'), **keep)
+    episode = json.loads((work / 'episode.json').read_text()); episode.update(status='master_ready', master=result['movie'], bar=result['bar'])
+    (work / 'episode.json').write_text(json.dumps(episode, ensure_ascii=False, indent=1))
+    return record(status='master_ready', master=result['movie'], bar=result['bar'], **keep)
+
+
+def status():
+    ledger = rows(); attempts = [r for r in ledger if r['status'] in ('draft_ready', 'missed', 'refused')]
+    passed = [r for r in attempts if r['status'] == 'draft_ready']
+    why = {}
+    for r in attempts:
+        if r['status'] != 'draft_ready': why[r['stage']] = why.get(r['stage'], 0) + 1
+    by_topic, by_date = last_of(ledger)
+    return dict(attempts=len(attempts), drafts=len(passed), cold_pass_rate=round(len(passed) / len(attempts), 3) if attempts else None, failed_at=why,
+                queue={d: f"{r['topic']} ({r['status']})" for d, r in sorted(by_date.items()) if r['status'] in QUEUED}, capability=capability())
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__.split('\n')[0]); sub = parser.add_subparsers(dest='cmd', required=True)
+    p = sub.add_parser('run'); p.add_argument('--date', default=str(date.today() + timedelta(days=2))); p.add_argument('--topic'); p.add_argument('--tries', type=int, default=3)
+    p = sub.add_parser('verdict'); p.add_argument('date'); p.add_argument('word', choices=['approved', 'rejected']); p.add_argument('said', nargs='?', default='')
+    sub.add_parser('master').add_argument('date'); sub.add_parser('status')
+    args = parser.parse_args()
+    os.environ['PATH'] += os.pathsep + str(Path.home() / '.local/bin')       # launchd's PATH lacks the claude CLI the planner calls
+    if args.cmd == 'run':
+        sys.exit(0 if run(args.date, args.topic, args.tries) else 2)
+    if args.cmd == 'verdict': print(json.dumps(verdict(args.date, args.word, args.said), ensure_ascii=False))
+    if args.cmd == 'master':
+        made = master(args.date); print(json.dumps(made, ensure_ascii=False)); sys.exit(0 if made['status'] == 'master_ready' else 2)
+    if args.cmd == 'status': print(json.dumps(status(), ensure_ascii=False, indent=1))

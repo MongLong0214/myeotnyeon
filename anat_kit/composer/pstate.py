@@ -148,6 +148,46 @@ class PartState(TubeState):
 
     def landmark(self, name): return self.place(name)[0].tolist()
 
+    # --- camera --------------------------------------------------------------------------------------------------
+    def _shots(self):
+        """One continuous move per run of steps that share a view: a push in, a swing round the subject and a drift across it.
+        A step whose label points somewhere other than its view frames both: the aim moves half-way and the field opens until the
+        labelled point sits inside the caption-safe part of the picture (a label is never left pointing off screen)."""
+        self.shots = []
+        for n, group in enumerate(self.shot_steps):
+            keys = []; sign = 1 if n % 2 == 0 else -1; g = self.travel; push = min(g, 1.7)
+            for j, i in enumerate(group):
+                x = self.steps[i]; scale, _, where = x['view'].partition(':'); f0, f1 = self.scales[scale]; p = np.array(self.landmark(where))
+                if x.get('label'):
+                    q = np.array(self.landmark(x['label']['at'])); off = q - p; flat = float(np.linalg.norm(off - (off @ self.d0) * self.d0))
+                    if flat > .16 * f1:
+                        p = (p + q) / 2; k = max(1., flat / (.32 * f1)); f0, f1 = min(f0 * k, self.scales['wide'][0]), min(f1 * k, self.scales['wide'][0])
+                mean = (f0 + f1) / 2; f0, f1 = mean + (f0 - mean) * push, mean + (f1 - mean) * push
+                u0, u1 = j / len(group), (j + 1) / len(group)
+                lift = lambda field, u: .06 * field * self.up + sign * (g - 1) * .11 * field * (u - .5) * self.right
+                start = (self.starts[i], f0, *(p + lift(f0, u0)), sign * g * (.24 - .46 * u0), .06 + .09 * u0 * min(g, 2.))
+                end = (self.ends[i], f1, *(p + lift(f1, u1)), sign * g * (.24 - .46 * u1), .06 + .09 * u1 * min(g, 2.))
+                if keys:
+                    start = (start[0], *[(a + b) / 2 for a, b in zip(keys[-1][1:], start[1:])]); keys[-1] = start
+                else: keys.append(start)
+                keys.append(end)
+            k = np.array(keys, float)
+            head = k[0] - (k[1] - k[0]) / (k[1, 0] - k[0, 0]) * 30; tail = k[-1] + (k[-1] - k[-2]) / (k[-1, 0] - k[-2, 0]) * 26
+            self.shots.append(np.vstack([head, k, tail]))
+
+    def _callouts(self):
+        """A label holds 61 frames in the middle of its step, on the side with more room; one that would leave the safe field is not drawn and is listed."""
+        self.callouts = []; self.dropped = []
+        for i, x in enumerate(self.steps):
+            if not x.get('label'): continue
+            a = self.starts[i] + max(8, (x['frames'] - 61) // 2); p = self.landmark(x['label']['at'])
+            spots = [self.project(p, f) for f in range(a, a + 61)]
+            side = 'right' if spots[30][0] < 270 else 'left'
+            reach = 25 * len(x['label']['text']) + 62             # the label box (25 px a glyph plus padding) and its clearance from the point
+            safe = all(8 < px < 532 and 310 < py < 790 and (px < 516 - reach if side == 'right' else px > 24 + reach) for px, py in spots)
+            if safe: self.callouts.append((a, a + 60, x['label']['text'], tuple(p), side))
+            else: self.dropped.append(dict(step=x['id'], label=x['label']['text'], at=[round(v) for v in spots[30]]))
+
     # --- actions -------------------------------------------------------------------------------------------------
     def _actions(self):
         _, held, families = shelf()

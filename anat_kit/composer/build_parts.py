@@ -83,17 +83,17 @@ def shade(name, cols, rough, scale, relief=.3, coat=0, sss=0, imagefile=None, us
 
 
 TISSUE = dict(
-    bone=dict(cols=[(.70, .58, .40), (.84, .76, .58), (.93, .88, .74)], rough=.5, scale=.5, relief=.5, coat=.1, sss=.08, imagefile='coral_gravel_disp_1k.jpg'),
+    bone=dict(cols=[(.56, .44, .28), (.74, .64, .46), (.86, .80, .64)], rough=.5, scale=.5, relief=.5, coat=.1, sss=.08, imagefile='coral_gravel_disp_1k.jpg'),
     tooth=dict(cols=[(.80, .76, .62), (.90, .87, .76), (.96, .94, .86)], rough=.2, scale=.4, relief=.1, coat=.5, sss=.2),
     cartilage=dict(cols=[(.62, .70, .74), (.76, .82, .85), (.88, .92, .93)], rough=.25, scale=.3, relief=.15, coat=.5, sss=.25),
     artery=dict(cols=[(.50, .04, .04), (.68, .09, .07), (.80, .16, .12)], rough=.3, scale=.4, relief=.2, coat=.4, sss=.2),
     vein=dict(cols=[(.13, .17, .38), (.20, .26, .52), (.30, .36, .60)], rough=.3, scale=.4, relief=.2, coat=.4, sss=.2),
     nerve=dict(cols=[(.74, .64, .30), (.86, .78, .44), (.93, .88, .60)], rough=.35, scale=.4, relief=.2, coat=.3, sss=.2),
     muscle=dict(cols=[(.34, .08, .07), (.55, .17, .14), (.72, .32, .26)], rough=.42, scale=.16, relief=.5, coat=.15, sss=.2, imagefile='leather_red_02_disp_1k.jpg', stretch=(1, 1, .25)),
-    organ=dict(cols=[(.50, .20, .18), (.68, .33, .29), (.82, .47, .42)], rough=.25, scale=.22, relief=.35, coat=.5, sss=.3, imagefile='clinical_attached.png', usage='color'),
+    organ=dict(cols=[(.42, .13, .12), (.58, .24, .21), (.72, .36, .32)], rough=.25, scale=.22, relief=.35, coat=.5, sss=.3, imagefile='clinical_attached.png', usage='color'),
     valve=dict(cols=[(.72, .56, .50), (.84, .70, .64), (.92, .82, .78)], rough=.3, scale=.3, relief=.2, coat=.4, sss=.3),
-    fat=dict(cols=[(.72, .50, .20), (.86, .68, .34), (.94, .82, .52)], rough=.35, scale=.75, relief=.7, coat=.35, sss=.3, imagefile='coral_gravel_disp_1k.jpg'),
-    skin=dict(cols=[(.62, .40, .30), (.76, .54, .43), (.86, .66, .55)], rough=.45, scale=.6, relief=.2, coat=.1, sss=.35),
+    fat=dict(cols=[(.62, .38, .10), (.78, .55, .20), (.88, .70, .34)], rough=.35, scale=.75, relief=.7, coat=.35, sss=.3, imagefile='coral_gravel_disp_1k.jpg'),
+    skin=dict(cols=[(.50, .28, .18), (.64, .40, .28), (.76, .52, .38)], rough=.5, scale=.9, relief=.15, coat=.05, sss=.35),
 )
 tissues = {name: shade(name.capitalize(), **spec) for name, spec in TISSUE.items()}
 around = {name: shade('Around ' + name, **dict(spec, cols=[tuple(.78 * c for c in col) for col in spec['cols']])) for name, spec in TISSUE.items()}   # the surroundings sit a little under the subject
@@ -149,7 +149,9 @@ def visible(o, frames):
         for k in ['hide_render', 'hide_viewport']: key(o, k, f, not show)
 
 
-SCENES = range(930)
+import os
+ONLY = [int(f) for f in os.environ.get('COMPOSER_ONLY', '').split(',') if f]     # a look test: only these scene frames get their meshes, and the file is scene_preview.blend
+SCENES = ONLY or range(930)
 for kind in json.loads((CACHE / 'context.json').read_text())['tissues']:
     stored(f'ctx_{kind}', 'Around: ' + kind, around[kind])
 # The set's own parts. A part an action reshapes shows that action's mesh while it runs and its end state afterwards.
@@ -188,7 +190,7 @@ for spec in ST.debris():
         f0 = rng.randint(spec['start'], max(spec['start'] + 1, spec['end'] - 10)); life = rng.randint(9, 20); r = spec['size'] * rng.uniform(.6, 1.5)
         side = (RIGHT * rng.uniform(-1, 1) + UP * rng.uniform(-.6, 1) + way * rng.uniform(.2, 1)).normalized()
         travel = spec['reach'] * rng.uniform(.3, 1.)
-        if f0 < -30 or f0 + life > 899: continue
+        if f0 < -30 or f0 + life > 899 or (ONLY and not any(f0 <= (g - 930 if g >= 900 else g) <= f0 + life for g in ONLY)): continue
         bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, location=at); o = bpy.context.object; o.name = 'Debris ' + spec['kind']; o.data.materials.append(mat)
         for q in o.data.polygons: q.use_smooth = spec['kind'] != 'chip'
         frames = [scene_of(f0 + round(life * u)) for u in (0., .5, 1.)]
@@ -207,7 +209,7 @@ far = 1.6 * LM['extent'] + 60
 bpy.ops.mesh.primitive_plane_add(size=1); wall = bpy.context.object; wall.name = 'Drape'; wall.data.materials.append(drape)
 wall.matrix_world = Matrix.Translation(CENTRE - TOWARD * far) @ Matrix((RIGHT, UP, TOWARD)).transposed().to_4x4() @ Matrix.Scale(60 * K * 27, 4)
 world = D.worlds.new('Operating studio'); S.world = world; world.use_nodes = True; wn = world.node_tree
-bg = wn.nodes['Background']; env = wn.nodes.new('ShaderNodeTexEnvironment'); env.image = D.images.load(str(WORK / 'anat_kit/assets/studio_small_09_2k.exr')); wn.links.new(env.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = .8
+bg = wn.nodes['Background']; env = wn.nodes.new('ShaderNodeTexEnvironment'); env.image = D.images.load(str(WORK / 'anat_kit/assets/studio_small_09_2k.exr')); wn.links.new(env.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = .45
 
 
 def area(name, off, energy, size, color, size_y=None):
@@ -217,9 +219,9 @@ def area(name, off, energy, size, color, size_y=None):
     o.location = CENTRE + (RIGHT * off[0] + TOWARD * off[1] + UP * off[2]) * K; o.rotation_euler = (CENTRE - o.location).to_track_quat('-Z', 'Y').to_euler()
 
 
-area('Operatory softbox', (-12, 23, 26), 17000, 13, (1, .925, .81))
-area('Cool rim', (11, -4, 18), 7200, 7, (.73, .84, 1), 15)
-area('Low fill', (8, 15, -9), 4200, 12, (1, .78, .65))
+area('Operatory softbox', (-12, 23, 26), 7200, 13, (1, .925, .81))
+area('Cool rim', (11, -4, 18), 3600, 7, (.73, .84, 1), 15)
+area('Low fill', (8, 15, -9), 1500, 12, (1, .78, .65))
 cam = D.objects.new('Macro camera', D.cameras.new('Macro optics')); S.collection.objects.link(cam); S.camera = cam
 cam.data.type = 'PERSP'; cam.data.sensor_fit = 'VERTICAL'; cam.data.sensor_height = 32; cam.data.clip_start = 1; cam.data.clip_end = 20 * ST.dist
 cam.data.dof.use_dof = True; cam.data.dof.aperture_fstop = 2.8; cam.data.dof.aperture_blades = 8
@@ -232,5 +234,5 @@ for action in D.actions:
                     for kp in fc.keyframe_points: kp.interpolation = 'LINEAR'
 S.frame_set(0)
 bpy.ops.file.pack_all(); bpy.context.preferences.filepaths.save_version = 0
-bpy.ops.wm.save_as_mainfile(filepath=str(CACHE / 'scene.blend'), compress=True)
+bpy.ops.wm.save_as_mainfile(filepath=str(CACHE / ('scene_preview.blend' if ONLY else 'scene.blend')), compress=not ONLY)
 print('BUILT', len(D.objects), 'objects')

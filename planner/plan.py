@@ -221,6 +221,8 @@ def problems(plan, online=True):
             if not re.search('[가-힣]', text):
                 found.append(f'{where}: {text!r} is not Korean')
             found += [f'{where}: {text!r} contains the refused phrase {b!r}' for b in BANNED if squeeze(b) in squeeze(text)]
+        if re.search(r'(요|니다)[.!?]?$', step['caption'][-1].strip()):
+            found.append(f"{where}: caption {step['caption'][-1]!r} ends politely; the approved films use the plain form (…한다, …된다, …생긴다)")
         claim = claims.get(step['claim'])
         if not claim:
             found.append(f"{where}: claim {step['claim']} is not in the claims table")
@@ -283,7 +285,7 @@ RULES = """Rules, each one checked by a program after you answer:
 - First step: new_view false. It is the first second of the film: the most provocative true thing, already moving, seen close (tube_into_body: a macro view with a surge; part_set: a macro or mid view of the topic's central action).
 - Every step has at least one action marked "kinetic" in the vocabulary, so something is moving in every shot; a step that only changes colour or state is refused.
 - new_view is true exactly when the step's view string differs from the previous step's; at most 4 in the film.
-- caption: one or two Korean lines, each at most 14 characters, plain spoken Korean, nothing promised or guaranteed. keyword is a word inside the caption.
+- caption: one or two Korean lines, each at most 14 characters, nothing promised or guaranteed, ending in the plain form the approved films use (…한다, …된다, …생긴다), never …요 or …니다. keyword is a word inside the caption.
 - label: optional {text, at}; a Korean anatomical name of at most 10 characters; each label text once in the film.
 - target: the FJ id the step is about (tube_into_body: the subject's tube or body; part_set: the file id of one part of the set).
 - part_set: every action is a shelf action and takes "at": a landmark of the set (part:NAME or between:A:B, NAME copied exactly from the set's parts); a flow takes at: along:NAME, or from and to. Give every number the action lists. Use an action only for what its "draws" text says.

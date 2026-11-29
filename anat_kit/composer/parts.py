@@ -139,9 +139,13 @@ def flesh(axes, origin):
 
 
 def mesh_field(v, f, axes):
+    """Signed distance of a mesh on the grid. BodyParts3D elements are often not watertight; a line that grazes an edge flips a
+    whole row, so single-voxel sheets are filtered out before the distance is taken."""
     import trimesh
-    import sections
-    return sections.sdf_mesh(trimesh.Trimesh(v, f, process=False), axes)
+    from scipy import ndimage as ndi
+    inside = crossings(trimesh.Trimesh(v, f, process=False), axes) % 2 == 1
+    inside = ndi.median_filter(inside.astype(np.uint8), size=(1, 3, 3)) > 0
+    return signed(inside, float(axes[0][1] - axes[0][0]))
 
 
 def paste(total, axes, v, f, pad=3):
@@ -190,13 +194,20 @@ def frame(plan):
         grid = [np.arange(a - margin, b + margin, h, dtype='f') for a, b in zip(lo, hi)]
         body = flesh(grid, origin)
         from scipy import ndimage as ndi
-        for sign in (1, -1):                               # the camera goes on the side where the skin is nearer
-            s = np.arange(0, margin, h); pts = centre[None] + sign * s[:, None] * d[None]
-            inside = ndi.map_coordinates(body, [(pts[:, k] - grid[k][0]) / h for k in range(3)], order=1, mode='nearest') > 0
-            depth[sign] = float(s[np.argmin(inside)]) if not inside.all() else float(margin)
-        front = np.sign(d @ np.array([0, -1., .2])) or 1.    # equal depths: from the front, a little from above
-        sign = front if depth[front] <= 1.35 * depth[-front] else -front
-        d = d * sign
+        # The camera looks in from where the skin is nearest, the way a surgeon would reach the set: behind the set there is then
+        # the rest of the body, never open air. (The set's thinnest direction alone looked across the foot at the drape, 29 Nov.)
+        grad = np.stack(np.gradient(ndi.gaussian_filter(body, 2.)), -1)
+        pts = cloud[:: max(1, len(cloud) // 4000)]
+        g = np.stack([ndi.map_coordinates(grad[..., k], [(pts[:, j] - grid[j][0]) / h for j in range(3)], order=1, mode='nearest') for k in range(3)], -1).mean(0)
+        inside = ndi.map_coordinates(body, [(pts[:, j] - grid[j][0]) / h for j in range(3)], order=1, mode='nearest')
+        depth = dict(mean_mm=float(inside.mean()), share_inside=float((inside > 0).mean()))
+        if np.linalg.norm(g) > .05:
+            d = -g / np.linalg.norm(g)
+            up = axes3[0] - (axes3[0] @ d) * d
+            if np.linalg.norm(up) < .3: up = axes3[1] - (axes3[1] @ d) * d
+            up /= np.linalg.norm(up)
+            if abs(up[2]) > .3: up *= np.sign(up[2])
+            elif abs(up[1]) > .3: up *= -np.sign(up[1])
     elif d @ np.array([0, -1., .2]) < 0: d = -d
     right = np.cross(-d, up); right /= np.linalg.norm(right)
     rel = cloud - centre
@@ -204,8 +215,16 @@ def frame(plan):
     whole = max(tall * 1.5, wide * 1.3 * 16 / 9)
     scales = dict(wide=whole, mid=max(whole * .52, 30.), macro=max(whole * .24, 16.))
     cut = bool(plan['subject'].get('cut'))
+    from scipy import ndimage as ndi
+    step = max(.5, extent / 240); a, b, depth_s = rel @ right, rel @ up, rel @ d
+    a0, b0 = float(a.min() - 40 * step), float(b.min() - 40 * step)
+    grid2 = np.zeros((int((np.ptp(a)) / step) + 81, int(np.ptp(b) / step) + 81), bool)
+    grid2[((a - a0) / step).astype(int), ((b - b0) / step).astype(int)] = True
+    grid2 = ndi.binary_fill_holes(ndi.binary_closing(grid2, iterations=4))
+    outline = (ndi.distance_transform_edt(~grid2) * step).astype('f')
+    window = dict(outline=outline.round(2).tolist(), step=step, a0=a0, b0=b0, pad=.035 * extent + 1.5, flare=.28, floor=0. if cut else float(depth_s.min()) - 1.)
     out = dict(set=plan['subject']['set'], origin=origin.tolist(), centre=centre.tolist(), extent=extent, lo=lo.tolist(), hi=hi.tolist(), in_body=in_body, skin_depth=depth,
-               d=d.tolist(), up=up.tolist(), right=right.tolist(), scales={k: [1.18 * v, .80 * v] for k, v in scales.items()}, cut=cut, parts=[])
+               d=d.tolist(), up=up.tolist(), right=right.tolist(), window=window, scales={k: [1.18 * v, .80 * v] for k, v in scales.items()}, cut=cut, parts=[])
     for p in parts:
         v = p['v']; c = v.mean(0); ax = np.linalg.svd(v[:: max(1, len(v) // 5000)] - c, full_matrices=False)[2][0]
         along = (v - c) @ d; off = np.linalg.norm((v - c) - along[:, None] * d[None], axis=1)
@@ -228,6 +247,20 @@ def between(parts, a, b):
     dist, near = cKDTree(vb).query(va); i = int(dist.argmin())
     way = vb.mean(0) - va.mean(0)
     return (va[i] + vb[near[i]]) / 2, way / (np.linalg.norm(way) + 1e-9)
+
+
+def window_field(fr, axes):
+    """Positive inside the window cut into the body: a pit that follows the set's outline as the camera sees it, flaring toward
+    the camera so its walls show the layers, with its floor just behind the set (at the cut, when the set is shown in section)."""
+    from scipy import ndimage as ndi
+    x, y, z = np.ix_(*axes); c, d, r, u = (np.array(fr[k]) for k in ('centre', 'd', 'right', 'up')); w = fr['window']
+    rel = lambda k: (x - c[0]) * k[0] + (y - c[1]) * k[1] + (z - c[2]) * k[2]
+    s, a, b = rel(d), rel(r), rel(u)
+    m = np.array(w['outline']); step = w['step']
+    idx = [(a - w['a0']) / step, (b - w['b0']) / step]
+    outside = ndi.map_coordinates(m, [i.ravel() for i in idx], order=1, mode='nearest').reshape(a.shape)
+    pad = w['pad'] + w['flare'] * np.maximum(0, s - w['floor'])
+    return np.minimum(s - w['floor'], pad - outside).astype('f')
 
 
 def plane_field(fr, axes):
@@ -266,13 +299,11 @@ def static(plan):
     if (CACHE / 'context.json').exists(): pass                # the surroundings rest on the subject alone and are kept across plans
     elif fr['in_body']:
         lo, hi, origin = np.array(fr['lo']), np.array(fr['hi']), np.array(fr['origin'])
-        margin = max(.8 * fr['extent'], 45.)
+        margin = float(min(.62 * fr['scales']['wide'][0], 140.))           # the widest view stays inside the box where it can
         h = float(max(.7, (np.prod(hi - lo + 2 * margin) / VOXELS) ** (1 / 3)))
         axes = [np.arange(a - margin, b + margin, h, dtype='f') for a, b in zip(lo, hi)]
         shape = tuple(map(len, axes))
-        keep = plane_field(fr, axes)
-        back = -keep - (BACK * fr['extent'] + 25)                         # > 0 beyond the back of the slab
-        slab = np.minimum(keep, -back)
+        slab = -window_field(fr, axes)                                   # > 0 where the body is kept
         names = element_names(); kinds = element_tissues(); own = {p['file'] for p in parts}
         tissue = {t: np.full(shape, -1e3, 'f') for t in ORDER}
         glo, ghi = lo - margin + origin, hi + margin + origin; used = []
@@ -291,7 +322,7 @@ def static(plan):
             taken = np.maximum(taken, tissue[kind] + .2)
         body = flesh(axes, origin)
         if save('ctx_fat', np.minimum.reduce([body - SKIN, slab, -taken]), axes): made.append('fat')
-        if save('ctx_skin', np.minimum.reduce([body, SKIN - body + .2, slab]), axes, .5): made.append('skin')
+        if save('ctx_skin', np.minimum.reduce([body, SKIN - body + .2, slab]), axes, .4): made.append('skin')
         (CACHE / 'context.json').write_text(json.dumps(dict(tissues=made, elements=used, grid_mm=round(h, 3), credit=record(plan)['credit'])))
     else: (CACHE / 'context.json').write_text(json.dumps(dict(tissues=[], elements=[], credit=record(plan)['credit'])))
     (CACHE / 'STATIC_DONE').write_text('ok')
