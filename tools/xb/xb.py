@@ -208,13 +208,32 @@ def cmd_fetch(args):
 
 # Fixed top level so tags do not snowball: feeding back "existing tags" made the first
 # tags (design-inspiration, ui-ux) stick to unrelated posts on the 32b trial run.
-CATEGORIES = ["ai-agents", "coding-tools", "llm-research", "ml-engineering", "design-ui", "3d-graphics",
-              "video-animation", "game-dev", "content-growth", "business", "finance-crypto",
-              "dev-infra", "security", "productivity", "learning-resources", "other"]
+CATEGORY_DESC = {
+    "ai-agents": "building or running AI agents: agent design, harnesses, memory, multi-agent, MCP, agent workflows",
+    "coding-tools": "editors, coding assistants, CLIs, linters, libraries for writing code",
+    "llm-research": "papers and findings about models: training, evaluation, reasoning, interpretability",
+    "ml-engineering": "training, fine-tuning, serving and optimising models; GPUs, inference engines",
+    "design-ui": "visual, web and product design, UI/UX, typography, design inspiration",
+    "3d-graphics": "3D modelling, Blender, three.js, WebGL, rendering, shaders",
+    "video-animation": "video production, motion graphics, animation tools, AI video, editing",
+    "game-dev": "making games, game assets, game engines",
+    "content-growth": "YouTube, shorts, social media, SEO, audience growth, marketing, copywriting",
+    "business": "startups, strategy, sales, careers, management",
+    "finance-crypto": "investing, trading, markets, crypto",
+    "dev-infra": "backend, cloud, databases, CI/CD, testing, system design, observability",
+    "security": "vulnerabilities, reverse engineering, privacy, exploits",
+    "productivity": "personal workflows, note-taking, knowledge management, automation of daily work",
+    "learning-resources": "courses, roadmaps, reading lists, cheat sheets, interview prep",
+    "audio-music": "music, sound, voice synthesis, audio tools",
+    "science-health": "science, psychology, health, the body and mind",
+    "other": "only when nothing above fits: jokes, opinions, chit-chat",
+}
+CATEGORIES = list(CATEGORY_DESC)
 
 PROMPT = """You categorise a saved X (Twitter) post for a personal knowledge base.
 Return JSON only: {{"category": "...", "tags": [...], "summary": "...", "keywords": [...]}}
-- category: exactly one of {categories}. Judge by what the post is about, not by the author.
+- category: exactly one key below. Judge by what the post is about, not by the author.
+{categories}
 - tags: lowercase kebab-case English tags for the specific tools, products, people or techniques the post is
   about (e.g. claude-code, blender, rag). Only tags that add something beyond the category; none is fine.
   Never pad, never repeat the category in other words. Prefer these when they mean the same thing: {known}
@@ -252,15 +271,14 @@ def cmd_classify(args):
                    "summary": "본문 없음(이미지·영상만) — 원문에서 확인", "keywords": []}
         else:
             try:
-                out = ollama(PROMPT.format(categories=", ".join(CATEGORIES), known=", ".join(known_tags(con)) or "(none)",
+                out = ollama(PROMPT.format(categories="\n".join(f"  {k}: {v}" for k, v in CATEGORY_DESC.items()), known=", ".join(known_tags(con)) or "(none)",
                                            username=r["username"], links=r["links"], text=r["text"][:6000]))
             except Exception as e:  # keep going; unclassified rows retry next run
                 print(f"{r['id']}: classify failed: {e}", file=sys.stderr)
                 continue
         cat = str(out.get("category", "")).strip().lower()
         cat = cat if cat in CATEGORIES else "other"
-        tags = [re.sub(r"[^a-z0-9-]", "", str(t).lower().replace(" ", "-"))[:40] for t in out.get("tags", [])]
-        tags = [cat] + list(dict.fromkeys(t for t in tags if t and t != cat))[:5]  # tags[0] = category
+        tags = normalize_tags(cat, out.get("tags", []))
         con.execute("UPDATE tweets SET tags=?, summary=?, keywords=?, model=?, classified_at=? WHERE id=?",
                     (json.dumps(tags), str(out.get("summary", ""))[:300],
                      json.dumps([str(k) for k in out.get("keywords", [])][:8], ensure_ascii=False),
@@ -276,12 +294,42 @@ def yaml_str(s):
     return json.dumps(s or "", ensure_ascii=False)
 
 
+# Tags too generic to tell posts apart (agent-architecture had landed on 85 of 348), and synonyms.
+# Category names are never free tags: the category already says it.
+TAG_DROP = {"agent-architecture", "ai-tools", "llm", "machine-learning", "ai", "tooling", "software",
+            "inspiration", "reference", "open-source-tools", "ai-projects", "time-saving", "memo"}
+TAG_ALIAS = {"memory-model": "agent-memory", "memory-system": "agent-memory", "mcp-server": "mcp",
+             "kurzgesagt-style": "kurzgesagt", "ai-animation": "ai-video", "ai-video-generation": "ai-video",
+             "ai-illustrations": "ai-illustration", "coding-agent": "coding-agents", "ui-design": "ui-ux",
+             "claude-opus": "claude"}
+
+
+# When the model falls back to "other" but its own tags say otherwise (11-29 review: 4 of 19).
+OTHER_HINT = {"ai-illustration": "design-ui", "comfyui": "design-ui", "awwwards": "design-ui", "web-design": "design-ui",
+              "ai-video": "video-animation", "remotion": "video-animation", "motion-canvas": "video-animation",
+              "e2e-testing": "dev-infra", "ci-cd": "dev-infra", "system-design": "dev-infra",
+              "seo": "content-growth", "youtube-strategy": "content-growth", "blender": "3d-graphics"}
+
+
+def normalize_tags(cat, raw):
+    out = []
+    for t in raw:
+        t = re.sub(r"[^a-z0-9-]", "", str(t).lower().replace(" ", "-"))[:40].strip("-")
+        t = TAG_ALIAS.get(t, t)
+        if t and t not in TAG_DROP and t not in CATEGORY_DESC and t not in out:
+            out.append(t)
+    if cat == "other":
+        cat = next((OTHER_HINT[t] for t in out if t in OTHER_HINT), cat)
+    return [cat] + out[:5]  # tags[0] is always the category
+
+
 CATEGORY_KO = {
     "ai-agents": "AI 에이전트", "coding-tools": "코딩 도구", "llm-research": "LLM 연구",
     "ml-engineering": "ML 엔지니어링", "design-ui": "디자인·UI", "3d-graphics": "3D 그래픽",
     "video-animation": "영상·애니메이션", "game-dev": "게임 개발", "content-growth": "콘텐츠·성장",
     "business": "비즈니스", "finance-crypto": "금융·크립토", "dev-infra": "개발 인프라",
     "security": "보안", "productivity": "생산성", "learning-resources": "학습 자료", "other": "기타",
+    "audio-music": "오디오·음악", "science-health": "과학·건강",
     "unsorted": "미분류",
 }
 USER_SECTION = "## 메모"          # everything from here down belongs to 원일 and survives re-export
@@ -466,6 +514,7 @@ GRAPH_COLORS = {  # category -> RGB int; the rest stay default grey
     "design-ui": 0xFF7EB6, "3d-graphics": 0xFDCB6E, "video-animation": 0xE17055, "game-dev": 0xA3CB38,
     "content-growth": 0xF368E0, "business": 0xB2BEC3, "finance-crypto": 0xFFC312, "dev-infra": 0x0984E3,
     "security": 0xD63031, "productivity": 0x00CEC9, "learning-resources": 0x6C5CE7,
+    "audio-music": 0x1DD1A1, "science-health": 0xFF9F43,
 }
 PROPERTY_TYPES = {"date": "date", "saved": "date", "read": "checkbox", "rating": "number", "media": "number",
                   "keywords": "multitext", "aliases": "aliases", "tags": "tags", "category": "text",
@@ -701,6 +750,17 @@ def known_tags(con):
 
 def cmd_tags(args):
     con = db()
+    if args.normalize:
+        n = 0
+        for r in con.execute("SELECT id, tags FROM tweets WHERE tags IS NOT NULL").fetchall():
+            old = json.loads(r["tags"])
+            new = normalize_tags(old[0], old[1:]) if old else old
+            if new != old:
+                con.execute("UPDATE tweets SET tags=? WHERE id=?", (json.dumps(new), r["id"]))
+                n += 1
+        con.commit()
+        print(f"normalized tags in {n} post(s)")
+        return
     if args.merge:
         old, new = args.merge
         n = 0
@@ -762,10 +822,10 @@ def main():
     s = sub.add_parser("check", help="vault health: unresolved links, orphans, missing categories")
     s.add_argument("--strict", action="store_true"); s.set_defaults(f=cmd_check)
     s = sub.add_parser("tags", help="category/tag counts, or --merge OLD NEW")
-    s.add_argument("--merge", nargs=2, metavar=("OLD", "NEW")); s.add_argument("-n", type=int, default=60); s.set_defaults(f=cmd_tags)
+    s.add_argument("--merge", nargs=2, metavar=("OLD", "NEW")); s.add_argument("--normalize", action="store_true"); s.add_argument("-n", type=int, default=60); s.set_defaults(f=cmd_tags)
     s = sub.add_parser("daily"); s.set_defaults(f=cmd_daily)
     a = p.parse_args()
-    if a.cmd in ("fetch", "import", "classify", "export", "daily") or (a.cmd == "tags" and a.merge):
+    if a.cmd in ("fetch", "import", "classify", "export", "daily") or (a.cmd == "tags" and (a.merge or a.normalize)):
         _lock = single_run()  # noqa: F841 — held until exit
     a.f(a)
 
