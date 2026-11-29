@@ -348,7 +348,10 @@ def declare_approved():
 _pool = None
 
 
-def judge(movie):
+DRAFT_SKIPS = ('width', 'height', 'detail', 'stable')   # owner, 29 Nov 2026: a 270 x 480 draft is judged on what does not depend on resolution
+
+
+def judge(movie, draft=False):
     global _pool
     record, src = json.loads(LIMITS.read_text()), json.loads(SOURCES.read_text())
     if _pool is None:
@@ -362,6 +365,10 @@ def judge(movie):
     elif loose:
         found.append(f"cuts: undeclared one-frame change at {', '.join(f'f{f}' for f in loose)}: something appears, vanishes or changes surface inside a shot")
     found += labels(movie)
+    if draft:
+        # Size, detail and stable are measured on the master; the verdict says which checks it left out.
+        found = [m for m in found if m.split()[0] not in DRAFT_SKIPS]
+        return dict(movie=str(movie), row=row, misses=found, skipped=list(DRAFT_SKIPS), **{'pass': not found})
     return dict(movie=str(movie), row=row, misses=found, **{'pass': not found})
 
 
@@ -469,7 +476,8 @@ if __name__ == '__main__':
         rec = calibrate()
         print(json.dumps(dict(limits=rec['limits'], held_out=rec['held_out'], rejected_unseen=rec['rejected_unseen'], rejected_caught=rec['rejected_caught'], rejected_total=rec['rejected_total'])))
     else:
-        results = [judge(m) for m in sys.argv[2:]]
+        draft = '--draft' in sys.argv        # judge --draft MOVIE: a 270 x 480 draft, without the size, detail and stable checks
+        results = [judge(m, draft=draft) for m in sys.argv[2:] if m != '--draft']
         for r in results:
             print(json.dumps(r, ensure_ascii=False))
         sys.exit(0 if all(r['pass'] for r in results) else 1)

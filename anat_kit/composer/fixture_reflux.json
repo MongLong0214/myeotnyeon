@@ -1,0 +1,210 @@
+{
+ "_about": "Composer test fixture (not the planner's plan): exercises every action and view of vocabulary version 1.",
+ "topic": "역류성식도염",
+ "title": "위산이 역류할 때 식도에서 생기는 일 #역류성식도염 #위산역류",
+ "subject": {
+  "kind": "tube_into_body",
+  "tube": "esophagus",
+  "body": "stomach"
+ },
+ "steps": [
+  {
+   "id": "hook",
+   "frames": 84,
+   "caption": [
+    "위산이 역류할 때",
+    "식도에서 생기는 일"
+   ],
+   "keyword": "식도",
+   "stage": null,
+   "view": "macro:junction",
+   "actions": [
+    {
+     "do": "surge",
+     "height_mm": 62
+    }
+   ]
+  },
+  {
+   "id": "closed",
+   "frames": 130,
+   "caption": [
+    "평소에는 괄약근이",
+    "위 입구를 조이고 있다"
+   ],
+   "keyword": "괄약근",
+   "stage": [
+    1,
+    4,
+    "평소"
+   ],
+   "pmid": "34807007",
+   "view": "wide:whole",
+   "new_view": true,
+   "actions": [
+    {
+     "do": "sphincter",
+     "state": "closed"
+    }
+   ],
+   "label": {
+    "text": "하부식도괄약근",
+    "at": "junction"
+   }
+  },
+  {
+   "id": "relax",
+   "frames": 116,
+   "caption": [
+    "괄약근이 느슨해지면",
+    "위산이 식도로 올라온다"
+   ],
+   "keyword": "위산",
+   "stage": [
+    2,
+    4,
+    "역류"
+   ],
+   "pmid": "34807007",
+   "view": "mid:junction",
+   "actions": [
+    {
+     "do": "surge",
+     "height_mm": 70
+    },
+    {
+     "do": "inflame",
+     "to_mm": 40
+    }
+   ]
+  },
+  {
+   "id": "burn",
+   "frames": 150,
+   "caption": [
+    "식도 점막은",
+    "위산을 견디지 못한다"
+   ],
+   "keyword": "견디지",
+   "stage": [
+    3,
+    4,
+    "손상"
+   ],
+   "pmid": "34807007",
+   "view": "macro:tube+38",
+   "new_view": true,
+   "actions": [
+    {
+     "do": "surge",
+     "height_mm": 84
+    },
+    {
+     "do": "inflame",
+     "to_mm": 75
+    }
+   ],
+   "label": {
+    "text": "식도 점막",
+    "at": "tube+38"
+   }
+  },
+  {
+   "id": "erode",
+   "frames": 120,
+   "caption": [
+    "역류가 반복되면",
+    "점막이 헐고 염증이 생긴다"
+   ],
+   "keyword": "염증",
+   "stage": [
+    3,
+    4,
+    "손상"
+   ],
+   "pmid": "10403727",
+   "view": "macro:tube+30",
+   "actions": [
+    {
+     "do": "surge",
+     "height_mm": 92
+    },
+    {
+     "do": "inflame",
+     "to_mm": 90
+    },
+    {
+     "do": "erode",
+     "to": 1.0
+    }
+   ]
+  },
+  {
+   "id": "suppress",
+   "frames": 120,
+   "caption": [
+    "위산 억제제는",
+    "위산 분비를 줄인다"
+   ],
+   "keyword": "위산 억제제",
+   "stage": [
+    4,
+    4,
+    "치료"
+   ],
+   "pmid": "34807007",
+   "view": "mid:fluid",
+   "new_view": true,
+   "actions": [
+    {
+     "do": "suppress_acid"
+    }
+   ],
+   "label": {
+    "text": "위산",
+    "at": "fluid"
+   }
+  },
+  {
+   "id": "heal",
+   "frames": 100,
+   "caption": [
+    "위산이 줄면",
+    "헌 점막이 아물 수 있다"
+   ],
+   "keyword": "아물",
+   "stage": [
+    4,
+    4,
+    "치료"
+   ],
+   "pmid": "34807007",
+   "view": "macro:tube+24",
+   "actions": [
+    {
+     "do": "heal",
+     "inflame_to_mm": 40,
+     "erode_to": 0.15
+    }
+   ]
+  },
+  {
+   "id": "end",
+   "frames": 80,
+   "caption": [
+    "괄약근이 닫히면",
+    "위산은 위에 머문다"
+   ],
+   "keyword": "머문다",
+   "stage": null,
+   "view": "mid:junction",
+   "new_view": true,
+   "actions": [
+    {
+     "do": "sphincter",
+     "state": "closed"
+    }
+   ]
+  }
+ ]
+}

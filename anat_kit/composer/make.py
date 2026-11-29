@@ -1,0 +1,108 @@
+"""Compose a plan into a movie and judge it against the approved bar. No code changes per topic: the plan is the only input.
+
+    python anat_kit/composer/make.py PLAN.json --work DIR [--draft] [--check]
+
+--check stops after validation. A plan the library cannot make is refused with every reason (exit 2) before any geometry
+is built. --draft renders 270 x 480 plates (it misses the bar on size and detail only); without it the plates are 1080 x 1920.
+"""
+import argparse
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+PY = sys.executable
+BLENDER = os.environ.get('BLENDER', '/Applications/Blender.app/Contents/MacOS/Blender')
+
+
+def run(cmd, env, log):
+    with log.open('a') as out:
+        out.write('\n$ ' + ' '.join(map(str, cmd)) + '\n'); out.flush()
+        subprocess.run(list(map(str, cmd)), env=env, stdout=out, stderr=subprocess.STDOUT, check=True)
+
+
+def refuse(plan):
+    sys.path.insert(0, str(HERE)); sys.path.insert(0, str(HERE.parent / 'layout')); sys.path.insert(0, str(HERE.parents[1] / 'channel'))
+    import state
+    import operative_captions as oc
+    found = state.problems(plan)
+    for s in plan.get('steps', []):
+        try: oc.refuse_banned(*s.get('caption', []), (s.get('label') or {}).get('text', ''))
+        except ValueError as e: found.append(str(e))
+    title = plan.get('title', '')
+    import re
+    bare = re.sub(r'#\S+', '', title).strip()
+    if re.search(r'과정$', bare) or not re.search(r'(때|면)\s.+(에서|에)\s?생기는 일$', bare):
+        found.append(f'title {bare!r} is not in the approved form "…할 때/하면 …에서 생기는 일" (channel/experiments.py refuses it at upload)')
+    return found
+
+
+def make(plan_path, work, draft):
+    started = time.time()
+    plan = json.loads(Path(plan_path).read_text())
+    found = refuse(plan)
+    if found: return dict(refused=found, **{'pass': False})
+    work.mkdir(parents=True, exist_ok=True); cache = work / 'cache'; cache.mkdir(exist_ok=True)
+    (work / 'plan.json').write_text(json.dumps(plan, ensure_ascii=False, indent=1))
+    env = dict(os.environ, COMPOSER_WORK=str(work), COMPOSER_PLAN=str(work / 'plan.json'), COMPOSER_PLATES='draft' if draft else 'final')
+    log = work / 'make.log'
+    # The subject's meshes are kept across plans; everything that depends on the plan's timing is rebuilt when the plan changes.
+    import organs
+    subject = hashlib.sha256(json.dumps(organs.subject(plan), sort_keys=True).encode()).hexdigest()
+    code = ''.join(hashlib.sha256((HERE / f).read_bytes()).hexdigest() for f in ('state.py', 'geometry.py', 'organs.py', 'build.py', 'render.py'))   # a library change rebuilds too
+    timing = hashlib.sha256(json.dumps([code] + [[s['frames'], s['view'], s.get('new_view'), s.get('actions'), (s.get('label') or {}).get('at')] for s in plan['steps']], sort_keys=True).encode()).hexdigest()
+    if (cache / 'subject.sha').exists() and (cache / 'subject.sha').read_text() != subject: shutil.rmtree(cache); cache.mkdir()
+    (cache / 'subject.sha').write_text(subject)
+    if not (cache / 'timing.sha').exists() or (cache / 'timing.sha').read_text() != timing:
+        for p in list(cache.glob('contents*.npz')) + list(cache.glob('surge*.npz')) + list(cache.glob('sphincter*.npz')) + [cache / 'scene.blend', cache / 'audio.m4a', cache / 'FLOW_DONE']: p.unlink(missing_ok=True)
+        for d in ('draft', 'draft_alt', 'final', 'final_alt'): shutil.rmtree(cache / d, ignore_errors=True)
+        (cache / 'timing.sha').write_text(timing)
+    try:
+        if not (cache / 'landmarks.json').exists(): run([PY, '-c', 'import json, paths, organs; organs.landmarks(json.loads(paths.PLAN.read_text()))'], dict(env, PYTHONPATH=str(HERE)), log)
+        if not (cache / 'STATIC_DONE').exists(): run([PY, HERE / 'geometry.py', 'static'], env, log)
+        if not (cache / 'FLOW_DONE').exists():
+            jobs = [subprocess.Popen([PY, str(HERE / 'geometry.py'), 'flow', str(a), str(b)], env=env, stdout=log.open('a'), stderr=subprocess.STDOUT) for a, b in ((0, 233), (233, 466), (466, 699), (699, 930))]
+            if any(j.wait() for j in jobs): raise subprocess.CalledProcessError(1, 'geometry.py flow')
+            (cache / 'FLOW_DONE').write_text('ok')
+        if not (cache / 'scene.blend').exists(): run(['nice', '-n', '10', BLENDER, '-b', '--factory-startup', '-P', HERE / 'build.py'], env, log)
+        name, res, spp = ('draft', '270', '2') if draft else ('final', '1080', '24')   # draft preset: 270 x 480, 2 samples + denoise, no motion blur, --fast
+        rendering = time.time()
+        import state
+        dissolve_frames = sum(b - a for a, b in state.State(plan, json.loads((cache / 'landmarks.json').read_text())).dissolves)
+        for alt in (False, True):
+            out = cache / (name + ('_alt' if alt else ''))
+            if len(list(out.glob('[0-9]*.png'))) >= (dissolve_frames if alt else 900): continue
+            # A fresh Blender per 150 frames: one long GPU session went black after about 600 frames (29 Nov).
+            for a in ((0,) if alt else range(0, 900, 150)):
+                run(['nice', '-n', '10', BLENDER, '-b', cache / 'scene.blend', '-P', HERE / 'render.py', '--', a, 900 if alt else a + 150, '--res', res, '--spp', spp, '--skip', '--out', out]
+                    + (['--alt'] if alt else []) + (['--fast'] if draft else []), env, log)
+        render_seconds = round(time.time() - rendering)
+        if not (cache / 'audio.m4a').exists(): run([PY, HERE / 'audio.py'], env, log)
+        run([PY, HERE / 'compose.py', 'draft' if draft else 'final'], env, log)
+    except subprocess.CalledProcessError as failed:
+        return dict(blocked=' '.join(map(str, failed.cmd))[-200:], log=str(log), tail=log.read_text()[-1500:], **{'pass': False})
+    sys.path.insert(0, str(HERE.parent / 'gates'))
+    import approved_bar
+    movie = work / ('draft.mp4' if draft else 'master.mp4')
+    verdict = approved_bar.judge(movie, draft=draft)
+    out = dict(movie=str(movie), bar=verdict['row'], misses=verdict['misses'], skipped_until_master=verdict.get('skipped', []), render_seconds=render_seconds,
+               seconds=round(time.time() - started), **{'pass': not verdict['misses']})
+    (work / 'bar.json').write_text(json.dumps(out, ensure_ascii=False, indent=1))
+    return out
+
+
+if __name__ == '__main__':
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('plan', type=Path); ap.add_argument('--work', type=Path, required=True); ap.add_argument('--draft', action='store_true'); ap.add_argument('--check', action='store_true')
+    args = ap.parse_args()
+    if args.check:
+        found = refuse(json.loads(args.plan.read_text()))
+        print(json.dumps(dict(refused=found), ensure_ascii=False, indent=1)); sys.exit(2 if found else 0)
+    result = make(args.plan, args.work.resolve(), args.draft)
+    print(json.dumps({k: v for k, v in result.items() if k != 'bar'}, ensure_ascii=False, indent=1))
+    sys.exit(2 if result.get('refused') else 0 if result['pass'] else 1)

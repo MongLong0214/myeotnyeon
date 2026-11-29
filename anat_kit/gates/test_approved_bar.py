@@ -86,6 +86,17 @@ class ApprovedBar(unittest.TestCase):
             movie.with_suffix('.cuts.json').write_text(json.dumps(dict(sha256='x', frames=[], schedule=short)))
             self.assertIn('holds 1.13 s', bar.labels(movie)[0])
 
+    def test_a_draft_verdict_skips_only_size_detail_and_stable_and_says_so(self):
+        limit = bar.limits([ROW, OTHER])
+        row = dict(ROW, width=270, height=480, detail=5.0, stable=0.3, motion=3.6)
+        with patch.object(bar, 'measure', return_value=(row, None)), patch.object(bar, 'distances', return_value={}), patch.object(bar, 'labels', return_value=[]), \
+             patch.object(bar.continuity, 'undeclared', return_value=[]), patch.object(bar, '_pool', []), \
+             patch.object(bar.json, 'loads', side_effect=[dict(limits=limit), dict(root='.', approved=[])] * 2):
+            full, draft = bar.judge('m.mp4'), bar.judge('m.mp4', draft=True)
+        self.assertEqual([m.split()[0] for m in full['misses']], ['width', 'height', 'detail', 'stable', 'motion'])
+        self.assertEqual([m.split()[0] for m in draft['misses']], ['motion'])
+        self.assertEqual(draft['skipped'], ['width', 'height', 'detail', 'stable'])
+
     def test_pacing_limits_come_from_the_named_masters_only(self):
         slow, slower = dict(ROW, cut_rate=0.0, replace_rate=34.0), dict(ROW, cut_rate=0.0, replace_rate=22.0)
         limit = bar.limits([ROW, OTHER, slow, slower], [slow, slower])
