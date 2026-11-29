@@ -13,13 +13,13 @@ from PIL import Image, ImageDraw, ImageFont
 EP = Path(__file__).resolve().parent.parent
 WORK = EP.parents[1]
 CACHE = EP / 'production/.cache'
-sys.path.append(str(WORK / 'anat_kit/layout'))
+sys.path.insert(0, '/Users/isaac/worktrees/verdict-kr/anat-kit-pipeline/anat_kit/layout')   # the factory's caption layer: banned text, 1.5 s holds, no repeated label
 from operative_captions import OperativeCaptions
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from finish import camera_finish
 
 FONTS = WORK / 'branding/_src/public/fonts'
-from operative_captions import S as SS, WHITE, AMBER, INK, refuse_banned
+from operative_captions import S as SS, WHITE, AMBER, INK, refuse_banned, refuse_schedule, caption_alpha
 
 class Captions(OperativeCaptions):
     """Kit style with callout text at 25 design px (50 px at 1080 x 1920)."""
@@ -29,9 +29,7 @@ class Captions(OperativeCaptions):
         font = self.font(25); w = round(font.getlength(label) / SS) + 26
         left = 24 if side == 'left' else 516 - w
         inner = left + w if side == 'left' else left
-        if abs(inner - x) < 32:
-            left = 516 - w if side == 'left' else 24
-            inner = left if side == 'left' else left + w
+        if abs(inner - x) < 32: raise ValueError(('label box too close to its point; it must not jump sides', label, x))   # owner, 29 Nov: a label that jumps reads as a second label
         ty = round(max(318, min(690, y - 64))); sign = 1 if x > inner else -1
         pts = [(inner, ty), (inner + 16 * sign, ty), (x, y)]
         for width, colour in [(3.8, (31, 24, 23, 204)), (1.7, (255, 244, 215, 255))]:
@@ -57,9 +55,9 @@ CUES = [(0, *TITLE), (84, ['충치는 속에서', '더 넓게 퍼진다'], '넓�
         (400, ['산성 젤로 표면을', '미세하게 거칠게 만든다'], '산성 젤', (2, 5, '산 처리')),
         (510, ['접착제를 바르고', '빛으로 굳힌다'], '접착제', (3, 5, '접착')),
         (600, ['레진을', '한 층씩 채운다'], '레진', (4, 5, '충전')),
-        (720, ['파란 빛을 쬐어', '레진을 굳힌다'], '파란 빛', (4, 5, '충전')),
+        (706, ['파란 빛을 쬐어', '레진을 굳힌다'], '파란 빛', (4, 5, '충전')),   # 706, not 720: every caption holds 1.5 s at full opacity
         (762, ['높은 곳을 갈아', '매끈하게 다듬는다'], '다듬는다', (5, 5, '다듬기')),
-        (830, ['레진으로 메운', '어금니'], '레진', None), (880, *TITLE)]
+        (830, ['레진으로 메운', '어금니'], '레진', None), (888, *TITLE)]
 DISSOLVES = SH.DISSOLVES   # the last one returns to the opening shot, so the film loops without a cut
 SUBS = {}   # owner, 29 Nov: no scope line in the picture (the renderer refuses "한 사례"); the case disclaimer is in description.txt
 SAFE = (16, 180, 1064, 1500)   # kit safe area at 1080 x 1920
@@ -90,14 +88,25 @@ class Program:
         self.base = CACHE / {'draft': 'draft', 'final': plates}[variant]
         self.alt = CACHE / {'draft': 'draft_alt', 'final': plates + '_alt'}[variant]
         self.scale = 2 if variant == 'final' else 1
-        ap = self.base / 'anchors.json'; self.anchors = json.loads(ap.read_text()) if ap.exists() else {}
-        # A label that render.py dropped at the edge of the safe field must still fade: a label that ends in one frame is a one-frame change.
-        fs = sorted(map(int, self.anchors))
-        for f in fs:
-            lab = self.anchors[str(f)]['label']; first = last = f
-            while str(first - 1) in self.anchors and self.anchors[str(first - 1)]['label'] == lab: first -= 1
-            while str(last + 1) in self.anchors and self.anchors[str(last + 1)]['label'] == lab: last += 1
-            self.anchors[str(f)]['opacity'] = round(min(1., (f - first + 1) / 5., (last - f + 1) / 5.), 2)
+        # Labels come from shots.py alone: one unbroken run each, inside the safe field for the whole run, 5 frames of fade at each end.
+        self.anchors = {}
+        for a, b, label, point, side in SH.CALLOUTS:
+            for f in range(a, b + 1):
+                x, y = SH.project(point, f)
+                if str(f) in self.anchors: raise ValueError(('two labels on one frame', f, label))
+                self.anchors[str(f)] = dict(label=label, side=side, x=round(x, 2), y=round(y, 2), opacity=round(min(1., (f - a + 1) / 5., (b - f + 1) / 5.), 2))
+        self.schedule = refuse_schedule(self.rows(), FPS)
+
+    def rows(self):
+        """Per frame: caption text, its opacity, label text, its opacity (what operative_captions.schedule reads)."""
+        out = []
+        for f in range(N):
+            i = max(n for n, c in enumerate(CUES) if c[0] <= f)
+            end = CUES[i + 1][0] if i + 1 < len(CUES) else N
+            alpha = caption_alpha(1. if i == 0 else (f - CUES[i][0]) / FPS, 1. if i == len(CUES) - 1 else (end - f) / FPS)
+            mark = self.anchors.get(str(f))
+            out.append(('|'.join(CUES[i][1]), alpha, mark['label'] if mark else None, mark['opacity'] if mark else 0.))
+        return out
 
     def overlay(self, f):
         """Caption layer drawn at the output resolution (the kit composes at 540 x 960; here every piece is placed at scale)."""
@@ -205,7 +214,7 @@ if __name__ == '__main__':
     tag = name.replace('cavity_', '')
     import hashlib
     movie = EP / (name + '.mp4')
-    (EP / (name + '.cuts.json')).write_text(json.dumps(dict(sha256=hashlib.sha256(movie.read_bytes()).hexdigest(), frames=[c[0] for c in CUES[1:]],
+    (EP / (name + '.cuts.json')).write_text(json.dumps(dict(sha256=hashlib.sha256(movie.read_bytes()).hexdigest(), frames=[c[0] for c in CUES[1:]], schedule=program.schedule,
         note='Caption changes (each new caption replaces the last on these frames). The five shot changes are dissolves over ' + ', '.join(f'{a}-{b}' for a, b in DISSOLVES) + ' and have no cut frame.'), ensure_ascii=False, indent=1))
     full = [0, 20, 45, 66, 76, 84, 110, 140, 170, 195, 210, 225, 245, 265, 290, 310, 330, 350, 372, 392, 400, 420, 440, 458, 480, 500, 515, 532, 550, 570, 590, 600, 615, 635, 655, 672, 695, 712, 730, 750, 768, 790, 808, 822, 830, 850, 870, 888, 899]
     if args.variant == 'final':

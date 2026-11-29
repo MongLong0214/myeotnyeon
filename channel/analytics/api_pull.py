@@ -56,3 +56,6 @@ except Exception as e: print('learn step failed:',type(e).__name__)
 # Empty-slot check: any publish slot in the next 72 h without a verified scheduled video -> GAPS.txt + one Buzz message per change.
 try: subprocess.run([sys.executable,'factory/ops/queue.py','gaps','--verify','--notify'],timeout=300)
 except Exception as e: print('gaps step failed:',type(e).__name__)
+# Experiments: fill the 48 h result of every upload recorded in channel/experiments.jsonl (owner, 29 Nov 2026).
+try: subprocess.run([sys.executable,'channel/experiments.py','judge'],timeout=120)
+except Exception as e: print('experiments step failed:',type(e).__name__)

@@ -2,12 +2,114 @@
  "sample_rate": 48000,
  "samples": 1440000,
  "integrated_lufs": -13.98,
- "true_peak_dbtp": -1.61,
- "maximum_duck_db": 11.000000000000261,
- "music_min_100ms_rms_db": -38.84427412307215,
- "first_100ms_rms_db": -22.07710399477504,
- "peak": 0.5717576440701724,
+ "true_peak_dbtp": -2.37,
+ "maximum_duck_db": 11.0000000000002,
+ "music_min_100ms_rms_db": -40.19427412307124,
+ "first_100ms_rms_db": -23.42710399477504,
+ "peak": 0.5665499901547014,
  "cues": [
+  {
+   "cue": "chip",
+   "recording": "574752",
+   "f0": 220,
+   "f1": 226
+  },
+  {
+   "cue": "chip",
+   "recording": "574752",
+   "f0": 222,
+   "f1": 228
+  },
+  {
+   "cue": "chip",
+   "recording": "574752",
+   "f0": 228,
+   "f1": 234
+  },
+  {
+   "cue": "chip",
+   "recording": "574752",
+   "f0": 233,
+   "f1": 239
+  },
+  {
+   "cue": "chip",
+   "recording": "574752",
+   "f0": 238,
+   "f1": 244
+  },
+  {
+   "cue": "chip",
+   "recording": "574752",
+   "f0": 242,
+   "f1": 248
+  },
+  {
+   "cue": "chip",
+   "recording": "574752",
+   "f0": 247,
+   "f1": 253
+  },
+  {
+   "cue": "chip",
+   "recording": "574752",
+   "f0": 255,
+   "f1": 261
+  },
+  {
+   "cue": "chip",
+   "recording": "574752",
+   "f0": 262,
+   "f1": 268
+  },
+  {
+   "cue": "chip",
+   "recording": "574752",
+   "f0": 272,
+   "f1": 278
+  },
+  {
+   "cue": "chip",
+   "recording": "574752",
+   "f0": 275,
+   "f1": 281
+  },
+  {
+   "cue": "chip",
+   "recording": "574752",
+   "f0": 287,
+   "f1": 293
+  },
+  {
+   "cue": "chip",
+   "recording": "574752",
+   "f0": 294,
+   "f1": 300
+  },
+  {
+   "cue": "chip",
+   "recording": "574752",
+   "f0": 301,
+   "f1": 307
+  },
+  {
+   "cue": "chip",
+   "recording": "574752",
+   "f0": 309,
+   "f1": 315
+  },
+  {
+   "cue": "chip",
+   "recording": "574752",
+   "f0": 318,
+   "f1": 324
+  },
+  {
+   "cue": "spray",
+   "recording": "212178",
+   "f0": 212,
+   "f1": 356
+  },
   {
    "cue": "drill",
    "recording": "728347",
@@ -124,6 +226,8 @@
   }
  ],
  "recordings": {
+  "574752": "8c5c652b89f32907e95e1c84176db1c2453efcc8a56ca40f6b0bff74181718c8",
+  "212178": "338cb47d02951aa78e7dbf08e56704f942233eb8181712c99f647f329a938455",
   "728347": "6847a3f396ecc5dedd47b28e34460bea9ece847349cae0fa792a77ac3bfcabb2",
   "816678": "0f0e97ce6f9b1578196c7da67c7c3dac5a12674952e2d3c12765cb23ef90ed03",
   "155913": "4037d6cac8adf06a87054f35313d422da02d71792a84976b285bfa55c682a4c7",

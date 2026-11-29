@@ -1,0 +1,84 @@
+"""One variable per upload, written down before it goes out and judged at 48 hours (owner, 29 Nov 2026: no luck, run the channel as experiments).
+
+    python channel/experiments.py add VIDEO_ID TOPIC "TITLE" VARIABLE VALUE "HYPOTHESIS" EXPECTED_ENGAGED_SHARE PUBLISH_AT_ISO
+    python channel/experiments.py title "TITLE"       # the pre-upload title check alone; exit 1 when refused
+    python channel/experiments.py judge               # also run by channel/analytics/api_pull.py after every daily pull
+
+Rows live in channel/experiments.jsonl. Everything but the named variable is whatever the template fixes. `judge` fills
+a row from the first channel/analytics/daily/api_*_anatomy.json pulled 48 hours or more after publication; a video the
+analytics do not list yet stays open and is tried again on the next pull.
+"""
+import glob
+import json
+import re
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROWS = HERE / 'experiments.jsonl'
+DAILY = HERE / 'analytics/daily'
+# Measured on api_2026-11-29_anatomy.json: engaged views / views, average view percentage.
+BASELINES = {'pC7AKOn8K5A': dict(topic='신경치료', engaged=0.42, avg_view_pct=85.6), '2tbYSlfD1DA': dict(topic='사랑니', engaged=0.43, avg_view_pct=72.0)}
+APPROVED = re.compile(r'(때|면)\s.+(에서|에)\s?생기는 일$')      # "...할 때/하면 ...에서 생기는 일"
+
+
+def title_problem(title):
+    """Why a title may not be uploaded, or None. Hashtags are not part of the form."""
+    bare = re.sub(r'#\S+', '', title).strip()
+    if re.search(r'과정$', bare):
+        return f'"{bare}" is the refused form "X 과정" / "X 제거 과정"'
+    if not APPROVED.search(bare):
+        return f'"{bare}" is not in the approved form "…할 때/하면 …에서 생기는 일"'
+    return None
+
+
+def read():
+    return [json.loads(line) for line in ROWS.read_text().splitlines() if line.strip()] if ROWS.exists() else []
+
+
+def write(rows):
+    ROWS.write_text(''.join(json.dumps(r, ensure_ascii=False) + '\n' for r in rows))
+
+
+def add(video_id, topic, title, variable, value, hypothesis, expected, publish_at):
+    problem = title_problem(title)
+    if problem: raise SystemExit('title refused: ' + problem)
+    expected = float(expected)
+    if not 0 < expected < 1: raise SystemExit('expected engagedViews/views is a share between 0 and 1')
+    datetime.fromisoformat(publish_at)
+    rows = read()
+    if any(r['video_id'] == video_id for r in rows): raise SystemExit(video_id + ' already has a row')
+    rows.append(dict(video_id=video_id, topic=topic, title=title, publish_at=publish_at, variable=variable, value=value, hypothesis=hypothesis,
+                     expected_engaged=expected, baselines=BASELINES, recorded=datetime.now(timezone.utc).isoformat(timespec='seconds'), result=None))
+    write(rows)
+    print('recorded', video_id, variable, '=', value)
+
+
+def judge():
+    rows, files = read(), sorted(glob.glob(str(DAILY / 'api_*_anatomy.json')))
+    if not rows or not files: return
+    name = Path(files[-1]).name; pulled = datetime.fromisoformat(re.search(r'api_(\d{4}-\d\d-\d\d)_', name)[1]).replace(tzinfo=timezone.utc) + timedelta(days=1)
+    data = json.loads(Path(files[-1]).read_text())
+    table = lambda key: {r[0]: dict(zip([h['name'] for h in data[key]['columnHeaders']], r)) for r in data.get(key, {}).get('rows', [])}
+    swipe, video = table('shorts_swipe'), table('per_video')
+    for r in rows:
+        due = datetime.fromisoformat(r['publish_at']).astimezone(timezone.utc) + timedelta(hours=48)
+        if r['result'] or pulled < due: continue
+        s, v = swipe.get(r['video_id']), video.get(r['video_id'])
+        if not s or not v or not s['views']:
+            print('experiment', r['video_id'], 'is due but', name, 'has no metrics for it yet'); continue
+        engaged = round(s['engagedViews'] / s['views'], 4)
+        r['result'] = dict(source=name, views=s['views'], engaged=engaged, avg_view_pct=v['averageViewPercentage'],
+                           subs_per_1k=round(1000 * (v['subscribersGained'] - v['subscribersLost']) / v['views'], 3) if v['views'] else None,
+                           met_expectation=engaged >= r['expected_engaged'])
+        print('experiment', r['video_id'], r['variable'], '=', r['value'], '->', r['result'])
+    write(rows)
+
+
+if __name__ == '__main__':
+    if len(sys.argv) < 2 or sys.argv[1] not in ('add', 'title', 'judge'): raise SystemExit(__doc__)
+    if sys.argv[1] == 'add': add(*sys.argv[2:10])
+    elif sys.argv[1] == 'judge': judge()
+    else:
+        problem = title_problem(sys.argv[2]); print(problem or 'ok'); sys.exit(1 if problem else 0)

@@ -1,4 +1,4 @@
-# Licence audit · cavity (2026-11-29, draft stage)
+# Licence audit · cavity (2026-11-29)
 
 Every asset and recording that reaches the picture or sound, checked against `description.txt`. "In description" means the credit text is present there. The list is fixed by `production/build.py` and `production/audio.py`; re-check it if either changes before the master.
 
@@ -14,6 +14,7 @@ Every asset and recording that reaches the picture or sound, checked against `de
 | Handpiece, round bur, aspirator | In-house surgery kit of the wisdom-tooth episode (`anat_wisdom/surgery/build.py`), extracted by `anat_rootcanal/production/extract_tools.py` | Own work | New motion | Not needed |
 | Etchant syringe tip, micro-applicator, composite plugger, curing light, etchant and adhesive films, composite, lesion shader | In-house, `production/build.py` | Own work | n/a | Not needed |
 | Enamel and dentin base look (`Enamel3`, `Dentin` from `anat_wisdom/wisdom_draft34.blend`) | In-house procedural materials | Own work | Mixed at 9 % as in the published root-canal scene | Not needed |
+| Coolant jets and droplets, carious slurry and chunks, enamel chips | In-house, `production/build.py` | Own work | n/a | Not needed |
 | Captions, stage markers, callouts | In-house, `production/compose.py` with `anat_kit/layout/operative_captions.py` | Own work | n/a | Not needed |
 | Black Han Sans, Pretendard | The Black Han Sans Project Authors; Kil Hyung-jin | SIL OFL 1.1 | None | Yes |
 
@@ -21,7 +22,7 @@ Not in the picture: no clinical photograph as a plate, no scanned instrument (th
 
 ## Sound
 
-Recordings and their saved Freesound pages were copied from `anat_wisdom/sfx_real/.sfx-work/recordings/` and `anat_ingrown/sfx_real/recordings/` into `sfx_real/recordings/`. `production/audio.py` refuses a recording unless its saved page carries the CC0 1.0 link and no other Creative Commons licence link; all nine passed on 2026-11-29. The live pages were not re-fetched for this draft.
+Recordings and their saved Freesound pages were copied from `anat_wisdom/sfx_real/.sfx-work/recordings/` and `anat_ingrown/sfx_real/recordings/` into `sfx_real/recordings/`. `production/audio.py` refuses a recording unless its saved page carries the CC0 1.0 link and no other Creative Commons licence link; all eleven passed on 2026-11-29. The live pages were not re-fetched for this draft.
 
 | Recording | Creator and page | Licence on the saved page | Use | In description |
 | --- | --- | --- | --- | --- |
@@ -30,6 +31,8 @@ Recordings and their saved Freesound pages were copied from `anat_wisdom/sfx_rea
 | Dental suction pipe in mouthwash, loud | mht23SD, https://freesound.org/s/707321/ | CC0 1.0 | Etchant suction | Yes |
 | Chef Knife sharpening 01 | Sadiquecat, https://freesound.org/s/816678/ | CC0 1.0 | Loaded bur passes | Yes |
 | Water flow with a syringe | unfa, https://freesound.org/s/680616/ | CC0 1.0 | Etchant application | Yes |
+| Spray Bottle | OwlStorm, https://freesound.org/s/212178/ | CC0 1.0 | Coolant spray under the drill | Yes |
+| Bone Breaks (celery snaps) | ericnorcross81, https://freesound.org/s/574752/ | CC0 1.0 | Pieces breaking out | Yes |
 | TweezerTooth.wav | tiptoe84, https://freesound.org/s/155913/ | CC0 1.0 | Instrument contacts | Yes |
 | Chicken Meat Slime | qubodup, https://freesound.org/s/211605/ | CC0 1.0 | Composite packing | Yes |
 | Foley - Cotton clothes rustling | khenshom, https://freesound.org/s/481075/ | CC0 1.0 | Micro-applicator | Yes |

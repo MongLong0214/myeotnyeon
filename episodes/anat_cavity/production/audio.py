@@ -79,9 +79,11 @@ def room_tone():
 # key: recording, target rms dB, passband, attack, release
 TREAT = {'drill': ('728347', -17, (400, 10100), .09, .18), 'rasp': ('816678', -27, (530, 4300), .06, .10), 'finish': ('707344', -19, (200, 9900), .08, .11),
          'suction': ('707321', -19, (125, 6100), .12, .13), 'gel': ('680616', -21, (440, 7200), .05, .09), 'brush': ('481075', -21, (200, 9000), .02, .06),
-         'pack': ('211605', -20, (135, 5100), .012, .08), 'metal': ('155913', -20, (280, 8500), .004, .04)}
+         'pack': ('211605', -20, (135, 5100), .012, .08), 'metal': ('155913', -20, (280, 8500), .004, .04),
+         'spray': ('212178', -25, (1500, 12000), .12, .20), 'chip': ('574752', -21, (350, 10000), .002, .05)}
 # (first frame, end frame, cue), on the picture's clock (motion.py, build.py).
-CUES = [(200, 374, 'drill'), (218, 250, 'rasp'), (252, 284, 'rasp'), (286, 318, 'rasp'), (320, 351, 'rasp'),
+CHUNKS = [220, 222, 228, 233, 238, 242, 247, 255, 262, 272, 275, 287, 294, 301, 309, 318]   # first frame of each piece that breaks out (read from cavity.blend)
+CUES = [(f, f + 6, 'chip') for f in CHUNKS] + [(212, 356, 'spray'), (200, 374, 'drill'), (218, 250, 'rasp'), (252, 284, 'rasp'), (286, 318, 'rasp'), (320, 351, 'rasp'),
         (410, 414, 'metal'), (414, 458, 'gel'), (472, 506, 'suction'),
         (523, 534, 'brush'), (538, 551, 'brush'), (562, 566, 'metal'),
         (610, 620, 'pack'), (624, 636, 'pack'), (646, 650, 'metal'), (686, 696, 'pack'), (700, 712, 'pack'), (722, 726, 'metal'),
@@ -107,7 +109,9 @@ def effects():
         key, level, band, attack, release = TREAT[cue]
         dur = (f1 - f0) / FPS; k = count.get(cue, 0); count[cue] = k + 1
         clip = take(key)
-        src = window(clip, max(dur, .3) if cue == 'metal' else dur, k)
+        if cue == 'spray':      # one squirt of the bottle, run back and forth, makes a steady coolant hiss
+            seg = window(clip, .5, 0); src = np.concatenate([seg, seg[::-1]] * (1 + round(dur * RATE) // (2 * len(seg))))[:round(dur * RATE)]
+        else: src = window(clip, max(dur, .3) if cue in ('metal', 'chip') else dur, k)
         x = filtered(src.mean(axis=1), band)
         bound = rms(x) * 3.1; x = bound * np.tanh(x / max(bound, 1e-9)); x *= linear(level) / rms(x)
         pan = (.08, -.1, .05)[k % 3]; st = x[:, None] * np.sqrt([1 - pan, 1 + pan])
@@ -131,6 +135,7 @@ def main():
     music = score() * linear(-depth)[:, None]
     program = music + sfx + ambient
     wav = CACHE / 'cavity-mix.wav'; dest = CACHE / 'cavity-audio.m4a'
+    np.save(CACHE / 'cavity-sfx.npy', sfx.astype('f'))
     sf.write(wav, program, RATE, subtype='FLOAT')
     gain = -14 - float(loudness(wav)['input_i'])
     for attempt in range(14):

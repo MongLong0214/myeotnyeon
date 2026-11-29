@@ -59,6 +59,16 @@ def films(f):
     return gel_level, gel_amount, bond_level, .55
 
 
-# (frame, tracked label, world point mm, side) while the label is on screen
-CALLOUTS = [(140, 184, '상아질', (2.9, -.99, 4.6), 'right'),
-            (424, 462, '산성 젤', (1.25, -1.0, 5.6), 'right'), (614, 640, '레진', (.55, -1.0, 4.95), 'right')]
+def project(point, f):
+    """Design-pixel position (540 x 960) of a world point on frame f, by the same camera render.py sets (63 mm away, vertical field = height)."""
+    name, t = shot_of(f)
+    height, x, z, ang, el = pose(name, t)
+    aim = np.array([x, -.32, z]); d = np.array([math.sin(ang) * math.cos(el), -math.cos(ang) * math.cos(el), math.sin(el)])
+    forward = -d; right = np.cross(forward, [0, 0, 1.]); right /= np.linalg.norm(right); up = np.cross(right, forward)
+    v = np.asarray(point, float) - (aim + 63. * d); depth = float(v @ forward)
+    return 270 + 960 * float(v @ right) / (depth * height / 63.), 480 - 960 * float(v @ up) / (depth * height / 63.)
+
+
+# (first frame, last frame, label, world point mm, side). Owner, 29 Nov: a label is shown once and holds 1.5 s at full opacity;
+# with 5 fading frames at each end that is at least 55 frames. compose.py refuses a label that leaves the safe field or comes back.
+CALLOUTS = [(134, 194, '상아질', (1.6, -.99, 4.45), 'right'), (418, 476, '산성 젤', (.9, -1.0, 5.6), 'right'), (606, 666, '레진', (.55, -1.0, 4.95), 'right')]
