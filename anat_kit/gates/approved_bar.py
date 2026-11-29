@@ -22,6 +22,7 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import blood
 import continuity
 import realism
 
@@ -365,6 +366,7 @@ def judge(movie, draft=False):
     elif loose:
         found.append(f"cuts: undeclared one-frame change at {', '.join(f'f{f}' for f in loose)}: something appears, vanishes or changes surface inside a shot")
     found += labels(movie)
+    found += blood.misses(movie)          # advertiser suitability: its cap is set under the surgery masters, so it is not one of the limits derived from them
     if draft:
         # Size, detail and stable are measured on the master; the verdict says which checks it left out.
         found = [m for m in found if m.split()[0] not in DRAFT_SKIPS]

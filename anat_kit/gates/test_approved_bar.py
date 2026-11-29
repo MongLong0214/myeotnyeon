@@ -90,7 +90,7 @@ class ApprovedBar(unittest.TestCase):
         limit = bar.limits([ROW, OTHER])
         row = dict(ROW, width=270, height=480, detail=5.0, stable=0.3, motion=3.6)
         with patch.object(bar, 'measure', return_value=(row, None)), patch.object(bar, 'distances', return_value={}), patch.object(bar, 'labels', return_value=[]), \
-             patch.object(bar.continuity, 'undeclared', return_value=[]), patch.object(bar, '_pool', []), \
+             patch.object(bar.continuity, 'undeclared', return_value=[]), patch.object(bar, '_pool', []), patch.object(bar.blood, 'misses', return_value=[]), \
              patch.object(bar.json, 'loads', side_effect=[dict(limits=limit), dict(root='.', approved=[])] * 2):
             full, draft = bar.judge('m.mp4'), bar.judge('m.mp4', draft=True)
         self.assertEqual([m.split()[0] for m in full['misses']], ['width', 'height', 'detail', 'stable', 'motion'])

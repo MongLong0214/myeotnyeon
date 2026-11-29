@@ -32,6 +32,7 @@ REPAIRS = 2
 ABSTRACTS = 8
 BANNED = ('시간 압축', '한 사례', '과정', '무조건', '반드시', '완치', '100%')  # the first two are the renderer's; the rest promise or use the refused title word
 HEAL = {'inflame_to_mm': (None, '0', '100'), 'erode_to': (None, '0', '1')}  # composer, 2026-11-29: heal's ranges, not yet in the vocabulary text
+SHOCK = ('끔찍', '충격', '혐오', '소름', '경악', '잔인', '피범벅', '징그')          # advertiser suitability (owner, 29 Nov): provocative is motion, never shock words
 TITLE = re.compile(r'^[^#]*(할 때|하면|으면|되면|나면|오면|[가-힣]면)[^#]*생기는 일( #[0-9A-Za-z가-힣]+){1,3}$')
 
 
@@ -205,6 +206,7 @@ def problems(plan, online=True):
     title = plan['title']
     if '과정' in title:
         found.append("title: 'X 과정' titles are refused")
+    found += [f'title: contains the shock word {w!r}' for w in SHOCK if w in title]
     if not TITLE.match(title):
         found.append("title: must read '…할 때/하면 …에서 생기는 일' followed by one to three #hashtags")
 
@@ -220,7 +222,7 @@ def problems(plan, online=True):
         for text in step['caption'] + ([step['label']['text']] if 'label' in step else []):
             if not re.search('[가-힣]', text):
                 found.append(f'{where}: {text!r} is not Korean')
-            found += [f'{where}: {text!r} contains the refused phrase {b!r}' for b in BANNED if squeeze(b) in squeeze(text)]
+            found += [f'{where}: {text!r} contains the refused phrase {b!r}' for b in BANNED + SHOCK if squeeze(b) in squeeze(text)]
         if re.search(r'\d+(\.\d+)?\s?%|[A-Za-z]{2,}', ' '.join(step['caption'])):
             found.append(f"{where}: caption {' '.join(step['caption'])!r} carries a percentage or Latin letters; a caption says what the picture shows, in Korean")
         if re.search(r'(요|니다)[.!?]?$', step['caption'][-1].strip()):
@@ -232,6 +234,8 @@ def problems(plan, online=True):
             used.add(claim['id'])
             if claim['pmid'] != step['pmid']:
                 found.append(f"{where}: pmid {step['pmid']} is not claim {claim['id']}'s pmid {claim['pmid']}")
+    if sum('label' in s for s in steps) < 2:
+        found.append('labels: an episode names at least two structures with labels (it is an anatomy lesson, and reads as one to a reviewer)')
     if steps[-1]['frames'] < 75:
         found.append('last step: needs at least 75 frames; the title returns over its final 12')
     if subject['kind'] == 'part_set':
@@ -288,6 +292,7 @@ RULES = """Rules, each one checked by a program after you answer:
 - Every step has at least one action marked "kinetic" in the vocabulary, so something is moving in every shot; a step that only changes colour or state is refused.
 - new_view is true exactly when the step's view string differs from the previous step's; at most 4 in the film.
 - caption: one or two Korean lines, each at most 14 characters, nothing promised or guaranteed, ending in the plain form the approved films use (…한다, …된다, …생긴다), never …요 or …니다. keyword is a word inside the caption.
+- Provocative means motion and action (an instrument biting in, a stone scraping, a wall swelling, something breaking). Never gore: no blood flows, pools or sprays, no bleeding action, no shock words (끔찍, 충격, 혐오, 소름, 경악). Label at least two structures.
 - Centre the film on something visible and physical: the procedure done for the topic (what is cut, drilled, removed, inserted, closed) or the acute event (what lodges, tears, blocks, bursts). A slow condition merely explained is refused by the owner (29 Nov); if the topic has a standard procedure, show the procedure.
 - A caption says what the picture is showing in that step, in the body, as it happens (what the action draws). Never a statistic, a percentage, a study result, a drug list or advice.
 - label: optional {text, at}; a Korean anatomical name of at most 10 characters; each label text once in the film.

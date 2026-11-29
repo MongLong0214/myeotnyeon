@@ -1,0 +1,39 @@
+{
+ "_about": "Blood-red share of the published masters (gates/blood.py, measured 29 Nov 2026) and the cap a new episode must stay under. The cap sits between the two masters that show the least red, below the two surgery masters: the owner asked for ad-suitable episodes after those were made. The mask reads saturated red of any source, so red tissue counts as well as blood.",
+ "masters": {
+  "anat_wisdom/final_surgery_v3.mp4": {
+   "share": 0.3226,
+   "peak": 0.5837
+  },
+  "anat_rootcanal/rootcanal_final.mp4": {
+   "share": 0.0266,
+   "peak": 0.0618
+  },
+  "anat_trach/trach_master_v1.mp4": {
+   "share": 0.1228,
+   "peak": 0.3062
+  },
+  "anat_ingrown/ingrown_master_v1.mp4": {
+   "share": 0.0673,
+   "peak": 0.1906
+  }
+ },
+ "factory_drafts": {
+  "reflux": {
+   "share": 0.0135,
+   "peak": 0.0887
+  },
+  "implant": {
+   "share": 0.0453,
+   "peak": 0.1633
+  },
+  "gout": {
+   "share": 0.0225,
+   "peak": 0.1713
+  }
+ },
+ "limits": {
+  "share": 0.05,
+  "peak": 0.15
+ }
+}

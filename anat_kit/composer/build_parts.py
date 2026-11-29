@@ -45,7 +45,7 @@ rough = hn.new('ShaderNodeMath'); rough.operation = 'MULTIPLY_ADD'; hl(ragged.ou
 fall = hn.new('ShaderNodeMapRange'); fall.interpolation_type = 'SMOOTHSTEP'; hl(rough.outputs[0], fall.inputs[0]); fall.inputs['From Min'].default_value = .45; fall.inputs['From Max'].default_value = 1.3
 fall.inputs['To Min'].default_value = 1; fall.inputs['To Max'].default_value = 0
 mask = hn.new('ShaderNodeMath'); mask.operation = 'MULTIPLY'; hl(fall.outputs[0], mask.inputs[0]); hl(amount.outputs[0], mask.inputs[1])
-red = hn.new('ShaderNodeMixRGB'); hl(mask.outputs[0], red.inputs[0]); hl(gin.outputs[0], red.inputs[1]); red.inputs[2].default_value = (.52, .03, .025, 1)
+red = hn.new('ShaderNodeMixRGB'); hl(mask.outputs[0], red.inputs[0]); hl(gin.outputs[0], red.inputs[1]); red.inputs[2].default_value = (.66, .26, .22, 1)      # inflamed pink-red, not blood-red (gates/blood.py)
 tint = hn.new('ShaderNodeMixRGB'); tint.blend_type = 'MULTIPLY'; tint.inputs[0].default_value = .0; hl(red.outputs[0], tint.inputs[1]); hl(tint.outputs[0], gout.inputs[0])
 
 
@@ -184,11 +184,10 @@ for a in ST.actions:
             o = stored(f'act{k}_{s:04d}', f"{a['name']} {s:04d}", mat)
             if o: visible(o, [s])
 # Debris: blood and chips leave an opened tissue, grains gather where a deposit forms, drops ride a stream.
-import fluids
-blood = fluids.body(shade('Blood', **ADDED[4][1]), GRAIN); chip = shade('Chip', **dict(TISSUE['organ'], warm=False)); grain = shade('Grain', **ADDED[0][1])
+chip = shade('Chip', **dict(TISSUE['organ'], warm=False)); grain = shade('Grain', **ADDED[0][1])
 scene_of = lambda t: int(t) + 930 if t < 0 else int(t)
 for spec in ST.debris():
-    mat = dict(blood=blood, chip=chip, grain=grain).get(spec['kind']) or added(next(a for a in ST.actions if a['family'] == 'flow' and a['path'][0] == spec['at']))
+    mat = dict(chip=chip, grain=grain).get(spec['kind']) or added(next(a for a in ST.actions if a['family'] == 'flow' and a['path'][0] == spec['at']))
     at, way = Vector(spec['at']), Vector(spec['dir']).normalized()
     path = [Vector(p) for p in spec.get('path', [])]
     for i in range(spec['count']):

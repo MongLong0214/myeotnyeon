@@ -258,7 +258,7 @@ class PartState(TubeState):
         for a in self.actions:
             start = a['start'] - (PREROLL if a['step'] == 0 else 0); r = self.radius(a)
             if a['family'] in WOUND:
-                out.append(dict(at=a['at'], dir=(-np.array(a['into'])).tolist(), start=start, end=a['end'], count=170, reach=3.5 * r + 8, size=max(.3, r * .1), kind='blood'))
+                # No blood: an opened tissue throws pale chips only. Spraying or pooling blood makes an episode unsuitable for advertisers (owner, 29 Nov).
                 out.append(dict(at=a['at'], dir=(-np.array(a['into'])).tolist(), start=start, end=a['end'], count=60, reach=3. * r + 6, size=max(.3, r * .11), kind='chip'))
             elif a['family'] == 'deposit':
                 out.append(dict(at=a['at'], dir=self.d0.tolist(), start=start, end=a['end'], count=240, reach=2.6 * r + 6, size=max(.12, a['params'].get('size_mm', 2) * .07), kind='grain', inward=True))
