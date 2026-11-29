@@ -82,7 +82,7 @@ def make(plan_path, work, draft, force=False):
         (cache / 'FLOW_DONE').unlink(missing_ok=True)
         if kind == 'part_set': (cache / 'STATIC_DONE').unlink(missing_ok=True)      # which parts are kept as fields depends on the plan's actions; the surroundings do not and stay
     if stale('scene'):
-        for p in (cache / 'scene.blend', cache / 'blood.json', cache / 'audio.m4a', cache / 'tune.json', cache / 'grade.json', cache / 'probe.json'): p.unlink(missing_ok=True)
+        for p in (cache / 'scene.blend', cache / 'instruments.json', cache / 'blood.json', cache / 'audio.m4a', cache / 'tune.json', cache / 'grade.json', cache / 'probe.json'): p.unlink(missing_ok=True)
         shutil.rmtree(cache / 'probe', ignore_errors=True)
     if stale('plates'):
         for d in ('draft', 'draft_alt', 'final', 'final_alt'): shutil.rmtree(cache / d, ignore_errors=True)
@@ -104,6 +104,13 @@ def make(plan_path, work, draft, force=False):
         if jumped and not force:
             return dict(blocked='meshcheck', misses=[f"{j['mesh']} jumps at f{j['frame']} ({j['what']} {j['step']} against {j['around']} around it)" for j in jumped], **{'pass': False})
         if not (cache / 'scene.blend').exists(): run(['nice', '-n', '10', BLENDER, '-b', '--factory-startup', '-P', HERE / pipe['build']], env, log)
+        if kind == 'part_set':
+            # No procedure without its tool: every tooled action must have its instrument's mesh in the scene (owner's bar: a steel rod or an empty hand is refused).
+            import pstate
+            tooled = state.State(plan, json.loads((cache / 'landmarks.json').read_text())).actions
+            drawn = json.loads((cache / 'instruments.json').read_text()) if (cache / 'instruments.json').exists() else {}
+            absent = pstate.missing_instruments(tooled, drawn)
+            if absent: return dict(blocked='instruments', misses=absent, **{'pass': False})
         # Sample plates first: the probe sets the surroundings and the tone so light and contrast land inside the bar, and says in two minutes
         # whether the film moves enough. A film the probe finds too still is not rendered (force=True renders it anyway).
         if not (cache / 'probe.json').exists(): run([PY, HERE / 'probe.py'], env, log)

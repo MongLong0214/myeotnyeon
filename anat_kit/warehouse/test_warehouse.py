@@ -127,8 +127,9 @@ class Shelf(unittest.TestCase):
                 self.assertTrue(part['licence'] == 'original' and 'Synthesised' in part['provenance'], name)
 
     def test_an_unverified_part_is_not_offered(self):
-        record = dict(assets={'bur': dict(kind='instrument', label='버', status='unverified'), 'scope': dict(kind='instrument', label='내시경', status='smoke')}, primitives={}, refused={})
-        self.assertEqual(W.offer(VOCABULARY, record)['instruments'], {'scope': '내시경'})
+        record = dict(assets={'bur': dict(kind='instrument', label='버', status='unverified'), 'scope': dict(kind='instrument', label='내시경', status='smoke', files=[dict(path='assets/scope/part0.npz')]),
+                              'knife': dict(kind='instrument', label='칼', status='in_catalog')}, primitives={}, refused={})
+        self.assertEqual(W.offer(VOCABULARY, record)['instruments'], {'scope': '내시경'})      # nor is an instrument with no mesh on disk: the composer could not draw it
 
     def test_an_action_no_family_draws_is_refused(self):
         self.assertIn('fits none', self.acquire_into_empty(dict(kind='action', name='osseointegrate', family='none', label_ko='골유착')))

@@ -41,7 +41,8 @@
     "along:NAME": "only for a flow's at: the path down the length of the named part (reverse: true runs it upward)"
    },
    "views": "SCALE:LANDMARK with the scales macro, mid, wide sized to the set (wide shows the whole set); the first step is macro or mid",
-   "actions": "only the shelf actions listed under actions with a family; each takes at: LANDMARK (never whole) and the numbers it lists; a flow takes at: along:NAME or from: LANDMARK and to: LANDMARK. Every shelf action is kinetic. An action that opens, swells or wears tissue also reddens it and throws debris; the plan does not ask for that separately."
+   "actions": "only the shelf actions listed under actions with a family; each takes at: LANDMARK (never whole) and the numbers it lists; a flow takes at: along:NAME or from: LANDMARK and to: LANDMARK. Every shelf action is kinetic. An action that opens, swells or wears tissue also reddens it and throws debris; the plan does not ask for that separately.",
+   "instruments": "an action of the families insert, bore, ablate, incise or excise is done with a tool: give it instrument: ID from the list under instruments. The scene draws that instrument's mesh with its tip on the work, following the action; a scaler, bur, drill or saw runs with a water spray."
   }
  },
  "meshes": {
@@ -117,7 +118,6 @@
  "title": "upload title in the approved form '…할 때/하면 …에서 생기는 일' plus hashtags; channel/experiments.py refuses 'X 과정'",
  "first_step": "the hook: a macro view with a surge already rising at frame 0",
  "not_yet": [
-  "instrument meshes (an insert action draws a plain steel shaft; scopes, drills and forceps on the shelf are not drawn yet)",
   "solid organs' inner structure (a kidney in section is uniform)",
   "exterior (uncut skin) views"
  ]

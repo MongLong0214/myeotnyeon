@@ -1,0 +1,44 @@
+"""python anat_kit/composer/test_instruments.py"""
+import unittest
+
+import numpy as np
+
+import pstate
+
+ACTIONS = [dict(index=0, name='remove_calculus', family='ablate', instrument='dental_scaler'), dict(index=1, name='deposit_plaque', family='deposit', instrument=None),
+           dict(index=2, name='drill_bone', family='bore', instrument=None)]
+
+
+class Gate(unittest.TestCase):
+    def test_a_tooled_action_without_its_instrument_in_the_scene_fails_and_an_untooled_one_does_not(self):
+        self.assertEqual(pstate.missing_instruments(ACTIONS[:2], {'0': 'Instrument: dental_scaler'}), [])
+        missing = pstate.missing_instruments(ACTIONS, {'0': 'Instrument: dental_scaler'})
+        self.assertEqual(len(missing), 1); self.assertIn('drill_bone', missing[0])
+        self.assertEqual(len(pstate.missing_instruments(ACTIONS, {})), 2)          # the scaler was asked for and not drawn: that fails too
+
+    def test_a_plan_whose_tooled_action_names_no_shelf_instrument_is_refused_before_anything_is_built(self):
+        sets, primitives, _ = pstate.shelf()
+        name, held = next((k, v) for k, v in sets.items() if len(v['source']['parts']) >= 1)
+        tooled = next(k for k, v in primitives.items() if v['family'] in pstate.TOOLED)
+        part = held['source']['parts'][0]['part']
+        step = dict(id='a', frames=900, caption=['가', '나'], keyword='가', view=f'macro:part:{part}', pmid='12345678', actions=[dict(do=tooled, at=f'part:{part}')])
+        plan = dict(subject=dict(kind='part_set', set=name), steps=[step])
+        self.assertTrue(any('is done with an instrument' in r for r in pstate.problems(plan)))
+        step['actions'][0]['instrument'] = sorted(pstate.instruments())[0]
+        self.assertFalse(any('is done with an instrument' in r for r in pstate.problems(plan)))
+
+
+class Pose(unittest.TestCase):
+    def test_the_tip_follows_the_action_comes_in_and_leaves_and_is_absent_outside_its_step(self):
+        st = object.__new__(pstate.PartState); st.d0 = np.array([0, -1., 0]); st.up = np.array([0, 0, 1.]); st.right = np.array([1., 0, 0])
+        a = dict(index=0, step=1, start=100, end=200, family='ablate', instrument='dental_scaler', params=dict(length_mm=20, radius_mm=2), at=[0, 0, 0], axis=[1, 0, 0], into=[0, 1, 0], target=0)
+        self.assertIsNone(st.tool_pose(a, 99)); self.assertIsNone(st.tool_pose(a, 200))
+        far, mid, late = (st.tool_pose(a, t)[0] for t in (100, 150, 185))
+        self.assertGreater(np.linalg.norm(far), 40)                                  # arriving from outside the work
+        self.assertLess(abs(mid[0] - 10.2), 1.5); self.assertLess(np.linalg.norm(mid - [mid[0], 0, 0]), 1.5)   # half-way along the track, on the surface
+        self.assertGreater(late[0], mid[0])
+        self.assertAlmostEqual(float(np.linalg.norm(st.tool_pose(a, 150)[1])), 1.)
+
+
+if __name__ == '__main__':
+    unittest.main()

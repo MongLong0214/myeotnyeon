@@ -540,8 +540,10 @@ def offer(vocabulary, record=None):
             'needs': {'set': 'one registered set of adjoining meshes, shown whole or cut lengthwise'},
             'landmarks': {'whole': 'the whole set', 'part:NAME': 'the middle of the named part', 'between:A:B': 'the gap or junction between two parts of the set'}})
         entry['supported'] = [{'set': i, 'label': a['label'], 'parts': a['objects']} for i, a in sets]
+        for i, a in sets:
+            merged['meshes'].update({p['part']: p['file'] for p in a['source']['parts'] if a['source']['name'] == 'bodyparts3d'})
     for kind in ('instrument', 'texture', 'sound'):
-        held = {i: a['label'] for i, a in record['assets'].items() if a['kind'] == kind and a['status'] != 'unverified'}
+        held = {i: a['label'] for i, a in record['assets'].items() if a['kind'] == kind and a['status'] != 'unverified' and (kind != 'instrument' or a.get('files'))}     # an instrument is offered only when its mesh is on disk: the composer draws it
         if held:
             merged[kind + 's'] = held
     for name, primitive in record['primitives'].items():

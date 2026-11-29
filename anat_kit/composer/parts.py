@@ -222,7 +222,12 @@ def frame(plan):
     grid2[((a - a0) / step).astype(int), ((b - b0) / step).astype(int)] = True
     grid2 = ndi.binary_fill_holes(ndi.binary_closing(grid2, iterations=4))
     outline = (ndi.distance_transform_edt(~grid2) * step).astype('f')
-    window = dict(outline=outline.round(2).tolist(), step=step, a0=a0, b0=b0, pad=.035 * extent + 1.5, flare=.28, floor=0. if cut else float(depth_s.min()) - 1.)
+    # A set deep in the body (a kidney, not a toe joint) is not left lying on everything behind it: the window goes right through, a
+    # little wider, so the set stands against the drape inside a frame of cut body wall. With the body kept behind it the picture was
+    # one dark mass and the surroundings' value could not move the contrast (요로결석 probe, 29 Nov: 14.7 at every setting).
+    deep = in_body and depth.get('mean_mm', 0) > 40
+    window = dict(outline=outline.round(2).tolist(), step=step, a0=a0, b0=b0, pad=(.06 * extent + 4.) if deep else (.035 * extent + 1.5), flare=.2 if deep else .28,
+                  floor=-1e4 if deep else 0. if cut else float(depth_s.min()) - 1., deep=bool(deep))
     out = dict(set=plan['subject']['set'], origin=origin.tolist(), centre=centre.tolist(), extent=extent, lo=lo.tolist(), hi=hi.tolist(), in_body=in_body, skin_depth=depth,
                d=d.tolist(), up=up.tolist(), right=right.tolist(), window=window, scales={k: [1.18 * v, .80 * v] for k, v in scales.items()}, cut=cut, parts=[])
     for p in parts:
@@ -317,8 +322,8 @@ def static(plan):
     if (CACHE / 'context.json').exists(): pass                # the surroundings rest on the subject alone and are kept across plans
     elif fr['in_body']:
         lo, hi, origin = np.array(fr['lo']), np.array(fr['hi']), np.array(fr['origin'])
-        margin = float(min(.62 * fr['scales']['wide'][0], 140.))           # the widest view stays inside the box where it can
-        h = float(max(.7, (np.prod(hi - lo + 2 * margin) / VOXELS) ** (1 / 3)))
+        margin = float(min(.62 * fr['scales']['wide'][0], 70. if fr['window'].get('deep') else 140.))   # the widest view stays inside the box where it can; a deep set keeps a tight neighbourhood
+        h = float(np.clip((np.prod(hi - lo + 2 * margin) / VOXELS) ** (1 / 3), .7, 1.25))               # never coarser than 1.25 mm: at 2.3 mm the skin came out in terraces
         axes = [np.arange(a - margin, b + margin, h, dtype='f') for a, b in zip(lo, hi)]
         shape = tuple(map(len, axes))
         slab = -window_field(fr, axes)                                   # > 0 where the body is kept
@@ -395,6 +400,7 @@ def dynamic(plan, first, last):
         jobs.append(job)
     for job in jobs:
         a = job['a']; k = a['index']
+        if a['family'] == 'insert' and a.get('instrument'): continue      # the instrument's own mesh goes in; no bare shaft is made
         where = a['path'] if a['family'] == 'flow' else a['at']
         make = lambda u: primitives.field(a['family'], job['base'], job['axes'], u, where, axis=a['axis'], into=a['into'], seed=7 + k, **a['params'])
         if a.get('lining'):

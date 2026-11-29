@@ -17,10 +17,24 @@ sys.path.insert(0, str(paths.KIT / 'warehouse'))
 SCALES = ('macro', 'mid', 'wide')
 RESHAPE = ('swell', 'constrict', 'incise', 'rupture', 'erode', 'bore', 'ablate', 'excise')
 WOUND = ('incise', 'rupture', 'erode', 'bore', 'ablate', 'excise')           # tissue is opened: debris and blood leave the landmark
+TOOLED = ('insert', 'bore', 'ablate', 'incise', 'excise')                     # done with an instrument: the plan names it and the scene draws its mesh, never a bare rod or nothing
+WET = ('scaler', 'handpiece', 'bur', 'drill', 'phaco', 'ultrasonic', 'saw')   # instruments that run under a water spray and vibrate
 PREROLL = 30                                                                # the first step's action starts this many frames before the film
 # Sound: recorded cues the mix already holds (audio.TREAT), by what the action does.
 SOUND = dict(deposit=('fizz', 'wet'), flow=('rush', 'gurgle'), swell=('wet',), constrict=('wet',), erode=('fizz', 'wet'), incise=('wet', 'rush'), rupture=('wet', 'rush'),
              excise=('wet', 'rush'), bore=('fizz', 'rush'), ablate=('fizz', 'rush'), insert=('wet',), deploy=('wet',), suture=('wet',), staple=('wet',))
+
+
+def instruments():
+    """{id: record} of the instruments on the shelf that have a mesh file."""
+    import warehouse as W
+    return {k: v for k, v in W.manifest()['assets'].items() if v['kind'] == 'instrument' and v.get('files')}
+
+
+def missing_instruments(actions, drawn):
+    """Tooled actions the scene did not draw an instrument for. actions: [{index, name, family, instrument}]; drawn: {index: object name}."""
+    return [f"{a['name']} ({a['family']}) has no instrument mesh in the scene" + (f": {a.get('instrument')!r} was asked for" if a.get('instrument') else ': the plan names none')
+            for a in actions if a['family'] in TOOLED and str(a['index']) not in {str(k) for k in drawn}]
 
 
 def shelf():
@@ -63,7 +77,7 @@ def param_problem(name, value, rule):
 
 def problems(plan):
     out = []; steps = plan.get('steps') or []; sub = plan.get('subject') or {}
-    sets, primitives, families = shelf()
+    sets, primitives, families = shelf(); tools = instruments()
     if sub.get('set') not in sets: return [f"subject.set {sub.get('set')!r} is not a mesh set on the shelf: {sorted(sets)}"]
     names = [(p['part'], p['file']) for p in sets[sub['set']]['source']['parts']]
     if sum(s.get('frames', 0) for s in steps) != N: out.append(f"steps sum to {sum(s.get('frames', 0) for s in steps)} frames, the film is {N}")
@@ -84,7 +98,8 @@ def problems(plan):
             held = primitives.get(a.get('do'))
             if not held: out.append(f"{w}: action {a.get('do')!r} is not on the shelf: {sorted(primitives)}"); continue
             family = held['family']; rules = families[family]['params']
-            given = {k: v for k, v in a.items() if k not in ('do', 'at', 'from', 'to', 'reverse')}
+            given = {k: v for k, v in a.items() if k not in ('do', 'at', 'from', 'to', 'reverse', 'instrument')}
+            if family in TOOLED and a.get('instrument') not in tools: out.append(f"{w}: {a['do']} is done with an instrument: give instrument: one of {sorted(tools)}")
             if set(given) - set(rules): out.append(f"{w}: {a['do']} takes {sorted(rules)}, got {sorted(set(given) - set(rules))}")
             out += [f"{w}: {a['do']} {p}" for p in (param_problem(k, v, rules[k]) for k, v in given.items() if k in rules) if p]
             if family == 'flow':
@@ -195,7 +210,7 @@ class PartState(TubeState):
         for i, x in enumerate(self.steps):
             for a in x.get('actions', []):
                 family = held[a['do']]['family']; params = {k: v for k, v in a.items() if k in families[family]['params']}
-                act = dict(index=len(self.actions), step=i, start=self.starts[i], end=self.ends[i], name=a['do'], family=family, params=params, words=a['do'] + ' ' + held[a['do']].get('draws', ''))
+                act = dict(index=len(self.actions), step=i, start=self.starts[i], end=self.ends[i], name=a['do'], family=family, params=params, words=a['do'] + ' ' + held[a['do']].get('draws', ''), instrument=a.get('instrument'))
                 if family == 'flow':
                     if 'at' in a:
                         _, _, part = self.place(a['at']); line = np.array(self.lm['parts'][part]['line'])
@@ -226,6 +241,28 @@ class PartState(TubeState):
         u = (t - start + 1) / (a['end'] - start)
         if a['family'] == 'swell': u *= 1 + .07 * math.sin(t * .42) * (1 - u)         # inflamed tissue throbs as it swells
         return float(min(1., max(0., u)))
+
+    def tool_pose(self, a, t):
+        """(tip point, unit direction from the tip up the handle) of the action's instrument on film frame t, or None when it is out of the picture.
+        The tip follows what the action does (down a bore, along a track, across a cut), rests a little off the surface, comes in over the
+        first 14 frames of the step and leaves over the last 10. A powered tip (scaler, bur) vibrates."""
+        if not a.get('instrument'): return None
+        u = self.progress(a, t)
+        if u is None: return None
+        p = a['params']; at, axis, into = (np.array(a[k], float) for k in ('at', 'axis', 'into')); f = a['family']
+        if f in ('insert', 'bore'): tip = at + into * float(p.get('depth_mm', 12)) * u
+        elif f == 'ablate': tip = at + axis * float(p.get('length_mm', 16)) * u
+        elif f == 'incise': tip = at + axis * float(p.get('length_mm', 22)) * (u - .5)
+        else: tip = at + axis * self.radius(a) * (2 * u - 1)
+        hollow = a['target'] is None and f == 'insert' and abs(float(into @ self.d0)) < .5
+        handle = -into if hollow else -into * .75 + self.up * .55 + self.right * .25
+        handle = handle / np.linalg.norm(handle)
+        tip = tip + handle * .3
+        start = a['start'] - (PREROLL if a['step'] == 0 else 0)
+        away = max(0., 1 - (t - start) / 14.) ** 2 + max(0., 1 - (a['end'] - 1 - t) / 10.) ** 2
+        tip = tip + handle * 70. * away
+        if any(w in a['instrument'] for w in WET): tip = tip + np.cross(handle, self.d0) * .22 * math.sin(t * 2.9) + handle * .1 * math.sin(t * 4.3)
+        return tip, handle
 
     def shown(self, a, scene):
         """Which mesh of action `a` a scene frame shows: 'frame', 'final' or None."""
@@ -261,6 +298,9 @@ class PartState(TubeState):
                 # A little blood, as in the approved ingrown-toenail film (owner, 29 Nov): small drops at the opening, never a spray or a pool. gates/blood.py holds the amount.
                 out.append(dict(at=a['at'], dir=(-np.array(a['into'])).tolist(), start=start, end=a['end'], count=45, reach=1.6 * r + 4, size=max(.2, r * .07), kind='blood'))
                 out.append(dict(at=a['at'], dir=(-np.array(a['into'])).tolist(), start=start, end=a['end'], count=60, reach=3. * r + 6, size=max(.3, r * .11), kind='chip'))
+            if a.get('instrument') and any(w in a['instrument'] for w in WET):       # a powered tip runs under water: a fine spray leaves it
+                out.append(dict(at=a['at'], dir=(-np.array(a['into'])).tolist(), start=start, end=a['end'], count=150, reach=3. * r + 10, size=max(.15, r * .05), kind='water', tool=a['index']))
+            if a['family'] in WOUND: pass
             elif a['family'] == 'deposit':
                 out.append(dict(at=a['at'], dir=self.d0.tolist(), start=start, end=a['end'], count=240, reach=2.6 * r + 6, size=max(.12, a['params'].get('size_mm', 2) * .07), kind='grain', inward=True))
             elif a['family'] == 'flow':

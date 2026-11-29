@@ -183,17 +183,44 @@ for a in ST.actions:
         if ST.shown(a, s) == 'frame':
             o = stored(f'act{k}_{s:04d}', f"{a['name']} {s:04d}", mat)
             if o: visible(o, [s])
+# Instruments: the warehouse's mesh for each action that names one, tip at the work, moved frame by frame along what the action does.
+import pstate
+from mathutils import Quaternion
+steel = shade('Instrument steel', **METAL) if 'Instrument steel' not in made else made['Instrument steel']
+drawn = {}
+tools = pstate.instruments()
+import warehouse as _W
+for a in ST.actions:
+    name = a.get('instrument')
+    if not name or name not in tools: continue
+    d = np.load(_W.STORE / tools[name]['files'][0]['path']); v = d['v'].astype(float); z = v[:, 2]
+    ends = [v[z < z.min() + .06 * np.ptp(z)], v[z > z.max() - .06 * np.ptp(z)]]
+    width = [float(np.linalg.norm(e[:, :2] - e[:, :2].mean(0), axis=1).mean()) for e in ends]
+    if width[1] < width[0]: v = v * [1, -1, -1]                       # the working end is the thinner one: put it at the low end
+    tip = v[v[:, 2] < v[:, 2].min() + .01 * np.ptp(v[:, 2]) + 1e-6].mean(0); v = v - tip
+    o = mesh(f"Instrument: {name} for {a['name']}", v, d['f'], steel); o.rotation_mode = 'QUATERNION'
+    frames = []
+    for s in SCENES:
+        pose = ST.tool_pose(a, s - 930 if s >= 900 else s)
+        if pose is None: continue
+        o.location = Vector(pose[0]); o.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(Vector(pose[1]))
+        o.keyframe_insert('location', frame=s); o.keyframe_insert('rotation_quaternion', frame=s); frames.append(s)
+    if frames: visible(o, frames); drawn[a['index']] = o.name
+(CACHE / 'instruments.json').write_text(json.dumps(drawn))
 # Debris: blood and chips leave an opened tissue, grains gather where a deposit forms, drops ride a stream.
+water = fluids.body(shade('Water spray', [(.70, .80, .86), (.84, .91, .95), (.96, .98, 1.)], .03, .3, .03, coat=1., warm=False, glass=.9), GRAIN)
 blood = fluids.body(shade('Blood', **ADDED[4][1]), GRAIN, blood=True); chip = shade('Chip', **dict(TISSUE['organ'], warm=False)); grain = shade('Grain', **ADDED[0][1])
 scene_of = lambda t: int(t) + 930 if t < 0 else int(t)
 for spec in ST.debris():
-    mat = dict(blood=blood, chip=chip, grain=grain).get(spec['kind']) or added(next(a for a in ST.actions if a['family'] == 'flow' and a['path'][0] == spec['at']))
+    mat = dict(blood=blood, chip=chip, grain=grain, water=water).get(spec['kind']) or added(next(a for a in ST.actions if a['family'] == 'flow' and a['path'][0] == spec['at']))
     at, way = Vector(spec['at']), Vector(spec['dir']).normalized()
+    tool = next((a for a in ST.actions if a['index'] == spec.get('tool')), None)
     path = [Vector(p) for p in spec.get('path', [])]
     for i in range(spec['count']):
         f0 = rng.randint(spec['start'], max(spec['start'] + 1, spec['end'] - 10)); life = rng.randint(9, 20); r = spec['size'] * rng.uniform(.6, 1.5)
         side = (RIGHT * rng.uniform(-1, 1) + UP * rng.uniform(-.6, 1) + way * rng.uniform(.2, 1)).normalized()
         travel = spec['reach'] * rng.uniform(.3, 1.)
+        if tool is not None and ST.tool_pose(tool, f0) is not None: at = Vector(ST.tool_pose(tool, f0)[0])
         if f0 < -30 or f0 + life > 899 or (ONLY and not any(f0 <= (g - 930 if g >= 900 else g) <= f0 + life for g in ONLY)): continue
         bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, location=at); o = bpy.context.object; o.name = 'Debris ' + spec['kind']; o.data.materials.append(mat)
         for q in o.data.polygons: q.use_smooth = spec['kind'] != 'chip'
