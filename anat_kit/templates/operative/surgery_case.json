@@ -183,6 +183,39 @@
  "stretch": {
   "incise_wisdom": 1.5,
   "separate": 1.5,
-  "elevate": 1.5
+  "elevate": 1.5,
+  "irrigate": 1.1,
+  "specimen": 1.4
+ },
+ "caption_plan": {
+  "_about": "Owner, 2026-11-29: every caption and label holds 1.5 s at full opacity and a label is shown once. The certified cut had ten captions under that and the label 치관 three times. Short neighbouring captions of one stage are drawn as one caption (composite only); irrigate and specimen are too short on their own and are stretched instead.",
+  "pairs": [
+   {
+    "shots": [
+     "incise_wisdom",
+     "reflect"
+    ],
+    "captions": {
+     "잇몸을|절개한다+잇몸을|젖힌다": "잇몸을 절개해|젖힌다",
+     "잇몸을|절개한다+잇몸을|들춘다": "잇몸을 절개해|들춘다",
+     "잇몸을|가른다+잇몸을|젖힌다": "잇몸을 갈라|젖힌다",
+     "잇몸을|가른다+잇몸을|들춘다": "잇몸을 갈라|들춘다"
+    }
+   }
+  ],
+  "merge": {
+   "남은 뿌리에|홈을 낸다": "남은 뿌리를|나눠서 꺼낸다",
+   "첫 뿌리를|꺼낸다": "남은 뿌리를|나눠서 꺼낸다",
+   "봉합 바늘이|잇몸을 통과한다": "바늘로 꿰어|잇몸을 모은다",
+   "실을 당겨|잇몸을 모은다": "바늘로 꿰어|잇몸을 모은다",
+   "첫 매듭을|조인다": "매듭을 두 번 묶고|실끝을 자른다",
+   "반대로|한 번 더 묶는다": "매듭을 두 번 묶고|실끝을 자른다",
+   "묶은 실끝을|자른다": "매듭을 두 번 묶고|실끝을 자른다"
+  },
+  "labels": {
+   "elevate": null,
+   "specimen": "치관 조각"
+  },
+  "_length": "The cut must be a multiple of 16 frames: AAC packs 1024 samples and a film that ends inside a packet is padded, which breaks the loop seam check (950 frames failed, 928 and 960 fit). specimen 1.4 brings the cut to 960."
  }
 }
