@@ -95,6 +95,12 @@ def make(plan_path, work, draft, force=False):
             jobs = [subprocess.Popen([PY, str(HERE / pipe['geometry']), pipe['flow'], str(a), str(b)], env=env, stdout=log.open('a'), stderr=subprocess.STDOUT) for a, b in ((0, 233), (233, 466), (466, 699), (699, 930))]
             if any(j.wait() for j in jobs): raise subprocess.CalledProcessError(1, pipe['geometry'] + ' ' + pipe['flow'])
             (cache / 'FLOW_DONE').write_text('ok')
+        # Before any plate: a mesh that jumps between two frames is found here in seconds, not after the render (meshcheck.py).
+        import meshcheck
+        jumped = meshcheck.check(cache)
+        (cache / 'meshcheck.json').write_text(json.dumps(jumped))
+        if jumped and not force:
+            return dict(blocked='meshcheck', misses=[f"{j['mesh']} jumps at f{j['frame']} ({j['what']} {j['step']} against {j['around']} around it)" for j in jumped], **{'pass': False})
         if not (cache / 'scene.blend').exists(): run(['nice', '-n', '10', BLENDER, '-b', '--factory-startup', '-P', HERE / pipe['build']], env, log)
         # Sample plates first: the probe sets the surroundings and the tone so light and contrast land inside the bar, and says in two minutes
         # whether the film moves enough. A film the probe finds too still is not rendered (force=True renders it anyway).

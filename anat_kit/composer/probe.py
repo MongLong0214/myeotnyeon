@@ -25,7 +25,7 @@ import paths
 
 BLENDER = os.environ.get('BLENDER', '/Applications/Blender.app/Contents/MacOS/Blender')
 LIMITS = json.loads((HERE.parent / 'gates/approved_bar.json').read_text())['limits']
-MARGIN = dict(motion=1.06, busy=.88)           # the probe keeps clear of dissolves, where the bar finds extra change, so it reads under the film (busy 0.0089 against 0.0117, 0.0242 against 0.0335 and 0.0372 against 0.0519 on the first three drafts)
+MARGIN = dict(motion=1.06, busy=.8)           # the probe keeps clear of dissolves, where the bar finds extra change, so it reads under the film (busy 0.0089 against 0.0117, 0.0242 against 0.0335 and 0.0372 against 0.0519 on the first three drafts)
 TRAVEL = (1.0, 1.7, 2.5, 3.3)                  # camera travel settings tried, in order, until the film moves enough
 
 
