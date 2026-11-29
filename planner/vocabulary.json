@@ -42,7 +42,8 @@
    },
    "views": "SCALE:LANDMARK with the scales macro, mid, wide sized to the set (wide shows the whole set); the first step is macro or mid",
    "actions": "only the shelf actions listed under actions with a family; each takes at: LANDMARK (never whole) and the numbers it lists; a flow takes at: along:NAME or from: LANDMARK and to: LANDMARK. Every shelf action is kinetic. An action that opens, swells or wears tissue also reddens it and throws debris; the plan does not ask for that separately.",
-   "instruments": "an action of the families insert, bore, ablate, incise or excise is done with a tool: give it instrument: ID from the list under instruments. The scene draws that instrument's mesh with its tip on the work, following the action; a scaler, bur, drill or saw runs with a water spray."
+   "instruments": "an action of the families insert, bore, ablate, incise or excise is done with a tool: give it instrument: ID from the list under instruments. The scene draws that instrument's mesh with its tip on the work, following the action; a scaler, bur, drill or saw runs with a water spray.",
+   "removal": "a tooled ablate or excise takes off, piece by piece, the deposits laid earlier at the same part (or the crust its name says was already there), and the pieces fly off as shards; an insert with a needle or cannula draws out the deposits laid earlier at that place. So a film can show something build up and then be removed."
   }
  },
  "meshes": {

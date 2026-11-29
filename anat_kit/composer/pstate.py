@@ -275,12 +275,13 @@ class PartState(TubeState):
         before the removal and coming off piece by piece during it. So a scaling film can open on a crusted gumline already being chipped."""
         extra = []
         for r in self.actions:
-            if r['family'] not in ('ablate', 'excise') or not r.get('instrument'): continue
+            draws_out = r['family'] == 'insert' and any(w in (r.get('instrument') or '') for w in ('needle', 'cannula', 'aspir'))      # a needle or cannula put in draws out what was deposited there
+            if not (r['family'] in ('ablate', 'excise') or draws_out) or not r.get('instrument'): continue
             prior = [d for d in self.actions if d['family'] == 'deposit' and d.get('on') == r.get('on') and d['step'] < r['step'] and 'removed_by' not in d]
             for d in prior: d['removed_by'] = r['index']
-            crusted = bool(prior) or (r.get('on') is not None and any(w in r['words'].lower() for w in CRUST))
+            crusted = bool(prior) or (not draws_out and r.get('on') is not None and any(w in r['words'].lower() for w in CRUST))
             if crusted: r['target'] = None; r['spares'] = True      # scaling takes the crust, not the enamel: the tooth under it keeps its own mesh (it was carved into grey grooves, 29 Nov)
-            if not prior and r.get('on') is not None and any(w in r['words'].lower() for w in CRUST):
+            if not prior and not draws_out and r.get('on') is not None and any(w in r['words'].lower() for w in CRUST):
                 P = self.lm['parts'][r['on']]; extent = float(np.max(np.subtract(P['hi'], P['lo'])))
                 params = deposit_limits(dict(count=130, size_mm=.6, spread_mm=max(2. * self.radius(r), .25 * extent), shape='round'), extent, P['slot'])
                 extra.append(dict(index=len(self.actions) + len(extra), step=r['step'], start=r['start'], end=r['start'], name='existing ' + r['name'], family='deposit', params=params,

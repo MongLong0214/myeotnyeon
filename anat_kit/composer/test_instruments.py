@@ -72,6 +72,18 @@ class Removal(unittest.TestCase):
         self.assertEqual((thrown['start'], thrown['end']), (100, 200))
 
 
+class Aspiration(unittest.TestCase):
+    def test_a_needle_put_in_draws_out_the_crystals_laid_there_and_adds_no_crust_of_its_own(self):
+        st = object.__new__(pstate.PartState); st.lm = dict(parts=[dict(lo=[0, 0, 0], hi=[20, 20, 60], slot='bone')])
+        common = dict(at=[0, 0, 0], axis=[1, 0, 0], into=[0, 1, 0], on=0, target=None)
+        crystals = dict(index=0, step=0, start=0, end=100, name='deposit_urate_crystals', family='deposit', words='urate crystals', instrument=None, params=dict(count=40, size_mm=1, spread_mm=6), **common)
+        needle = dict(index=1, step=2, start=300, end=400, name='insert_needle', family='insert', words='a needle goes in', instrument='aspiration_needle', params=dict(depth_mm=8, radius_mm=1), **common)
+        st.actions = [crystals, needle]; st._removals()
+        self.assertEqual(len(st.actions), 2); self.assertEqual(crystals['removed_by'], 1)
+        self.assertEqual(st.shown(crystals, 200), 'final'); self.assertEqual(st.shown(crystals, 350), 'frame'); self.assertIsNone(st.shown(crystals, 450))
+        self.assertEqual(st.shards()[0]['tool'], 1)
+
+
 class Shelf(unittest.TestCase):
     def test_an_oral_scene_is_the_approved_mouth_and_the_single_tooth_is_refused(self):
         sets, _, _ = pstate.shelf()
