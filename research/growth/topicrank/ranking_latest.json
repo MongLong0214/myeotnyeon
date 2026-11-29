@@ -1337,36 +1337,6 @@
   }
  ],
  "made_or_in_production": {
-  "기관절개술": {
-   "m": 1.486,
-   "pred_views": 3729,
-   "lo": 531,
-   "hi": 26180,
-   "p_breakout": 0.342,
-   "ref_n": 7,
-   "ref_channels": 6,
-   "ref_geomean_lift_x": 10.99,
-   "ref_breakouts": 5,
-   "ref_best": {
-    "title": "Tracheostomy procedure 3D animation",
-    "views": 232317600,
-    "id": "q8eAjuYACR8"
-   },
-   "kr_clean_n": 8,
-   "kr_median_views": 811660.5,
-   "kr_ads_dropped": 2,
-   "kr_top": {
-    "title": "Tracheostomy procedure 🫁 tracheotomy surgery Annotated Versi",
-    "views": 72241940,
-    "id": "A20LnBGT5WQ"
-   },
-   "cn_n": null,
-   "cn_median_likes": null,
-   "cn_100k": null,
-   "cn_median_length_s": null,
-   "cn_top": null,
-   "src": "seed"
-  },
   "신경치료": {
    "m": 1.623,
    "pred_views": 4279,
@@ -1456,6 +1426,36 @@
     "title": "내성발톱 특",
     "views": 8614474,
     "id": "FvR054tniMg"
+   },
+   "cn_n": null,
+   "cn_median_likes": null,
+   "cn_100k": null,
+   "cn_median_length_s": null,
+   "cn_top": null,
+   "src": "seed"
+  },
+  "기관절개술": {
+   "m": 1.486,
+   "pred_views": 3729,
+   "lo": 531,
+   "hi": 26180,
+   "p_breakout": 0.342,
+   "ref_n": 7,
+   "ref_channels": 6,
+   "ref_geomean_lift_x": 10.99,
+   "ref_breakouts": 5,
+   "ref_best": {
+    "title": "Tracheostomy procedure 3D animation",
+    "views": 232317600,
+    "id": "q8eAjuYACR8"
+   },
+   "kr_clean_n": 8,
+   "kr_median_views": 811660.5,
+   "kr_ads_dropped": 2,
+   "kr_top": {
+    "title": "Tracheostomy procedure 🫁 tracheotomy surgery Annotated Versi",
+    "views": 72241940,
+    "id": "A20LnBGT5WQ"
    },
    "cn_n": null,
    "cn_median_likes": null,
