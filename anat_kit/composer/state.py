@@ -160,7 +160,7 @@ class TubeState:
         out = 0.
         for a, p, c, h in self.episodes:
             if a + 4 <= f <= c - 12:                       # the column is back in the body before the sphincter starts to close
-                up = self.ease((f - a - 4) / max(1, p - a - 4)); down = 1 - self.ease((f - p) / max(1, c - 12 - p))
+                up = self.ease((f - a - 4) / max(1, p - a - 4)); down = (1 - self.ease((f - p) / max(1, c - 12 - p))) ** 1.6      # slowest through the narrow neck above the junction, where a steady fall emptied the column in three frames (meshcheck: lurch at f96, f849)
                 out = max(out, h * (up if f <= p else down) * (1 + .06 * math.sin(f * .9)))
         return out
 
