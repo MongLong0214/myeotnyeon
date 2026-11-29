@@ -8,6 +8,7 @@ Bookmark text is only ever sent to the local Ollama server.
 """
 import argparse
 import base64
+import fcntl
 import datetime as dt
 import json
 import os
@@ -25,7 +26,7 @@ DATA = Path(os.environ.get("XB_DATA", Path.home() / "projects/verdict-kr/work/re
 VAULT = Path(os.environ.get("XB_VAULT", Path.home() / "Documents/Obsidian Vault/X Bookmarks"))
 DB = DATA / "xb.sqlite"
 OLLAMA = os.environ.get("XB_OLLAMA", "http://127.0.0.1:11434")
-MODEL = os.environ.get("XB_MODEL", "qwen3:14b")
+MODEL = os.environ.get("XB_MODEL", "qwen3:32b")
 KC_ACCOUNT = "monglong"
 KC_PREFIX = "myeotnyeon.x."
 API = "https://api.x.com/2"
@@ -205,9 +206,18 @@ def cmd_fetch(args):
 
 # ---------- classification (local only) ----------
 
+# Fixed top level so tags do not snowball: feeding back "existing tags" made the first
+# tags (design-inspiration, ui-ux) stick to unrelated posts on the 32b trial run.
+CATEGORIES = ["ai-agents", "coding-tools", "llm-research", "ml-engineering", "design-ui", "3d-graphics",
+              "video-animation", "game-dev", "content-growth", "business", "finance-crypto",
+              "dev-infra", "security", "productivity", "learning-resources", "other"]
+
 PROMPT = """You categorise a saved X (Twitter) post for a personal knowledge base.
-Return JSON only: {{"tags": [...], "summary": "...", "keywords": [...]}}
-- tags: 1-4 lowercase kebab-case English topic tags. Reuse existing tags when they fit: {existing}
+Return JSON only: {{"category": "...", "tags": [...], "summary": "...", "keywords": [...]}}
+- category: exactly one of {categories}. Judge by what the post is about, not by the author.
+- tags: lowercase kebab-case English tags for the specific tools, products, people or techniques the post is
+  about (e.g. claude-code, blender, rag). Only tags that add something beyond the category; none is fine.
+  Never pad, never repeat the category in other words. Prefer these when they mean the same thing: {known}
 - summary: one Korean sentence (max 120 chars) saying what is useful in the post.
 - keywords: 3-8 search keywords mixing Korean and English (tools, names, concepts).
 
@@ -235,16 +245,22 @@ def cmd_classify(args):
     rows = con.execute(q).fetchall()
     done = 0
     for r in rows[: args.limit or None]:
-        existing = sorted({t for (tg,) in con.execute("SELECT tags FROM tweets WHERE tags IS NOT NULL")
-                           for t in json.loads(tg)})
-        try:
-            out = ollama(PROMPT.format(existing=", ".join(existing[:80]) or "(none yet)",
-                                       username=r["username"], links=r["links"], text=r["text"][:6000]))
-        except Exception as e:  # keep going; unclassified rows retry next run
-            print(f"{r['id']}: classify failed: {e}", file=sys.stderr)
-            continue
+        body_text = re.sub(r"https?://\S+", "", r["text"] or "").strip()
+        if len(body_text) < 15 and not json.loads(r["links"] or "[]"):
+            # Image/video-only post: the model has nothing to read and invents a summary.
+            out = {"category": "other", "tags": ["media-only"],
+                   "summary": "본문 없음(이미지·영상만) — 원문에서 확인", "keywords": []}
+        else:
+            try:
+                out = ollama(PROMPT.format(categories=", ".join(CATEGORIES), known=", ".join(known_tags(con)) or "(none)",
+                                           username=r["username"], links=r["links"], text=r["text"][:6000]))
+            except Exception as e:  # keep going; unclassified rows retry next run
+                print(f"{r['id']}: classify failed: {e}", file=sys.stderr)
+                continue
+        cat = str(out.get("category", "")).strip().lower()
+        cat = cat if cat in CATEGORIES else "other"
         tags = [re.sub(r"[^a-z0-9-]", "", str(t).lower().replace(" ", "-"))[:40] for t in out.get("tags", [])]
-        tags = [t for t in tags if t][:4]
+        tags = [cat] + list(dict.fromkeys(t for t in tags if t and t != cat))[:5]  # tags[0] = category
         con.execute("UPDATE tweets SET tags=?, summary=?, keywords=?, model=?, classified_at=? WHERE id=?",
                     (json.dumps(tags), str(out.get("summary", ""))[:300],
                      json.dumps([str(k) for k in out.get("keywords", [])][:8], ensure_ascii=False),
@@ -260,43 +276,383 @@ def yaml_str(s):
     return json.dumps(s or "", ensure_ascii=False)
 
 
+CATEGORY_KO = {
+    "ai-agents": "AI 에이전트", "coding-tools": "코딩 도구", "llm-research": "LLM 연구",
+    "ml-engineering": "ML 엔지니어링", "design-ui": "디자인·UI", "3d-graphics": "3D 그래픽",
+    "video-animation": "영상·애니메이션", "game-dev": "게임 개발", "content-growth": "콘텐츠·성장",
+    "business": "비즈니스", "finance-crypto": "금융·크립토", "dev-infra": "개발 인프라",
+    "security": "보안", "productivity": "생산성", "learning-resources": "학습 자료", "other": "기타",
+    "unsorted": "미분류",
+}
+USER_SECTION = "## 메모"          # everything from here down belongs to 원일 and survives re-export
+USER_KEYS = ("read", "rating")    # frontmatter keys the owner may set by hand
+GENERATED_POST = re.compile(r"^\d{4}-\d{2}-\d{2}-.+-\d{6,}\.md$")
+
+
+def vault_rel(p):
+    """Path of p relative to the vault root (the nearest parent holding .obsidian)."""
+    for parent in [p, *p.parents]:
+        if (parent / ".obsidian").is_dir():
+            return p.relative_to(parent).as_posix()
+    return p.name
+
+
+def write_if_changed(path, body):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if path.exists() and path.read_text() == body:
+        return 0
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(body)
+    tmp.replace(path)
+    return 1
+
+
+def kept_user_parts(path):
+    if not path.exists():
+        return {}, ""
+    old = path.read_text()
+    keys = {}
+    m = re.match(r"---\n(.*?)\n---\n", old, re.S)
+    for line in (m.group(1).splitlines() if m else []):
+        k, _, v = line.partition(":")
+        if k in USER_KEYS:
+            keys[k] = v.strip()
+    i = old.find("\n" + USER_SECTION + "\n")
+    return keys, (old[i + 1:] if i >= 0 else "")
+
+
+def post_note(r, path):
+    tags = json.loads(r["tags"] or "[]")
+    cat, free = (tags[0], tags[1:]) if tags else ("unsorted", [])
+    media = json.loads(r["media"] or "[]")
+    links = json.loads(r["links"] or "[]")
+    date = (r["created_at"] or "")[:10]
+    saved = (r["first_seen"] or "")[:10]
+    cover = next((m["url"] for m in media if m.get("url")), "")
+    keys, memo = kept_user_parts(path)
+    fm = [
+        "---",
+        f"title: {yaml_str(r['summary'] or re.sub(chr(10), ' ', r['text'] or '')[:80])}",
+        f"author: {yaml_str('@' + (r['username'] or ''))}",
+        f"author_name: {yaml_str(r['name'])}",
+        f"date: {date}",
+        f"saved: {saved}",
+        f"category: {cat}",
+        "tags:",
+        *[f"  - {t}" for t in free],
+        f"summary: {yaml_str(r['summary'])}",
+        f"keywords: {json.dumps(json.loads(r['keywords'] or '[]'), ensure_ascii=False)}",
+        f"url: {r['url']}",
+        f"media: {len(media)}",
+        f"cover: {yaml_str(cover)}",
+        f"read: {keys.get('read', 'false')}",
+    ]
+    if "rating" in keys:
+        fm.append(f"rating: {keys['rating']}")
+    fm.append("---")
+    body = [
+        "",
+        f"> [!abstract] {r['summary']}" if r["summary"] else "> [!warning] 아직 분류 전",
+        "",
+        r["text"] or "",
+        "",
+        f"[[categories/{cat}|{CATEGORY_KO.get(cat, cat)}]] · [원문]({r['url']}) · @{r['username']} · {date}",
+    ]
+    if links:
+        body += ["", "## 링크"] + [f"- {u}" for u in links]
+    if media:
+        body += ["", "## 미디어"] + [
+            (f"![]({m['url']})" if m.get("type") == "photo" else f"- {m['type']}: {m['url']}")
+            for m in media if m.get("url")]
+    body += ["", memo.rstrip("\n") if memo else USER_SECTION, ""]
+    return "\n".join(fm + body) + "\n"
+
+
+BASE_FILE = "X Bookmarks.base"
+
+
+def base_yaml(posts_rel):
+    return f"""filters:
+  and:
+    - file.inFolder("{posts_rel}")
+properties:
+  note.title:
+    displayName: 요약
+  note.category:
+    displayName: 분류
+  note.author:
+    displayName: 작성자
+  note.date:
+    displayName: 작성일
+  note.saved:
+    displayName: 저장일
+  note.read:
+    displayName: 읽음
+views:
+  - type: table
+    name: 최근 저장
+    limit: 100
+    sort:
+      - property: saved
+        direction: DESC
+      - property: date
+        direction: DESC
+    order:
+      - file.name
+      - title
+      - category
+      - author
+      - date
+      - read
+  - type: table
+    name: 분류별
+    groupBy:
+      property: category
+      direction: ASC
+    sort:
+      - property: date
+        direction: DESC
+    order:
+      - file.name
+      - title
+      - author
+      - date
+  - type: table
+    name: 안 읽음
+    filters:
+      and:
+        - read != true
+    sort:
+      - property: saved
+        direction: DESC
+    order:
+      - file.name
+      - title
+      - category
+      - date
+  - type: cards
+    name: 카드
+    image: note.cover
+    sort:
+      - property: saved
+        direction: DESC
+    order:
+      - title
+      - category
+      - author
+  - type: table
+    name: 이 분류
+    filters:
+      and:
+        - category == this.file.name
+    sort:
+      - property: date
+        direction: DESC
+    order:
+      - file.name
+      - title
+      - author
+      - date
+      - read
+"""
+
+
+# ---------- vault settings & maintenance ----------
+# Merged into the vault's .obsidian on every export, key by key, so 원일's own settings stay and
+# anything Obsidian rewrites while open is put back on the next run. Never replaces a whole file.
+
+GRAPH_COLORS = {  # category -> RGB int; the rest stay default grey
+    "ai-agents": 0x7C5CFF, "coding-tools": 0x2EA8FF, "llm-research": 0x00B894, "ml-engineering": 0x55EFC4,
+    "design-ui": 0xFF7EB6, "3d-graphics": 0xFDCB6E, "video-animation": 0xE17055, "game-dev": 0xA3CB38,
+    "content-growth": 0xF368E0, "business": 0xB2BEC3, "finance-crypto": 0xFFC312, "dev-infra": 0x0984E3,
+    "security": 0xD63031, "productivity": 0x00CEC9, "learning-resources": 0x6C5CE7,
+}
+PROPERTY_TYPES = {"date": "date", "saved": "date", "read": "checkbox", "rating": "number", "media": "number",
+                  "keywords": "multitext", "aliases": "aliases", "tags": "tags", "category": "text",
+                  "author": "text", "author_name": "text", "summary": "text", "title": "text",
+                  "url": "text", "cover": "text", "count": "number", "cssclasses": "multitext"}
+SNIPPET = "x-bookmarks"
+SNIPPET_CSS = """/* managed by xb export — edits are overwritten */
+.x-home .markdown-preview-view, .x-home.markdown-preview-view { --file-line-width: 1100px; }
+.x-home table { width: 100%; }
+.x-home h1 { font-size: 1.9em; margin-bottom: .2em; }
+.x-home .callout[data-callout="info"] { font-size: .95em; }
+.bases-cards-item img { object-fit: cover; }
+"""
+
+
+def vault_root():
+    for parent in [VAULT, *VAULT.parents]:
+        if (parent / ".obsidian").is_dir():
+            return parent
+    return None
+
+
+def merge_json(path, update):
+    cur = {}
+    if path.exists():
+        try:
+            cur = json.loads(path.read_text() or "{}")
+        except ValueError:
+            return 0  # half-written by Obsidian; try again next run rather than clobber it
+    new = update(json.loads(json.dumps(cur)))
+    if new == cur:
+        return 0
+    return write_if_changed(path, json.dumps(new, ensure_ascii=False, indent=2) + "\n")
+
+
+def ensure_vault_config(rel):
+    root = vault_root()
+    if not root:
+        return 0
+    cfg = root / ".obsidian"
+    n = 0
+
+    def core(d):
+        for k in ("bases", "properties", "graph", "backlink", "outgoing-link", "tag-pane", "global-search",
+                  "file-explorer", "page-preview", "bookmarks", "outline", "file-recovery", "switcher"):
+            d[k] = True
+        return d
+
+    def types(d):
+        d.setdefault("types", {})
+        for k, v in PROPERTY_TYPES.items():
+            d["types"].setdefault(k, v)  # never override a type 원일 set by hand
+        return d
+
+    def graph(d):
+        ours = {f'path:"{rel}" [category:{c}]' for c in GRAPH_COLORS}
+        groups = [g for g in d.get("colorGroups", []) if g.get("query") not in ours]
+        groups += [{"query": f'path:"{rel}" [category:{c}]', "color": {"a": 1, "rgb": rgb}}
+                   for c, rgb in GRAPH_COLORS.items()]
+        d["colorGroups"] = groups
+        d.setdefault("showTags", False)
+        d["hideUnresolved"] = True
+        return d
+
+    def appearance(d):
+        snips = d.setdefault("enabledCssSnippets", [])
+        if SNIPPET not in snips:
+            snips.append(SNIPPET)
+        return d
+
+    def app(d):
+        d.setdefault("alwaysUpdateLinks", True)
+        d.setdefault("showUnsupportedFiles", False)
+        d.setdefault("propertiesInDocument", "visible")
+        d.setdefault("readableLineLength", True)
+        return d
+
+    def bookmarks(d):
+        items = d.setdefault("items", [])
+        if not any(i.get("path") == f"{rel}/Home.md" for i in items):
+            items.insert(0, {"type": "file", "ctime": int(time.time() * 1000), "path": f"{rel}/Home.md",
+                             "title": "X 북마크"})
+        return d
+
+    for name, fn in (("core-plugins.json", core), ("types.json", types), ("graph.json", graph),
+                     ("appearance.json", appearance), ("app.json", app), ("bookmarks.json", bookmarks)):
+        n += merge_json(cfg / name, fn)
+    n += write_if_changed(cfg / "snippets" / f"{SNIPPET}.css", SNIPPET_CSS)
+    return n
+
+
+WIKILINK = re.compile(r"!?\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]")
+
+
+def vault_check():
+    """Problems in the managed folder: unresolved links, orphan posts, notes without a category,
+    and leftover .tmp files. Returns a list of short lines; empty means clean."""
+    root = vault_root() or VAULT
+    files = {p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file() and ".obsidian" not in p.parts}
+    stems = {f.rsplit(".", 1)[0] for f in files} | {f.rsplit("/", 1)[-1].rsplit(".", 1)[0] for f in files}
+    incoming, problems = {}, []
+    for p in VAULT.rglob("*.md"):
+        src = p.relative_to(VAULT).as_posix()
+        text = p.read_text()
+        for target in WIKILINK.findall(text):
+            t = target.strip().rstrip("\\")
+            base = t[:-3] if t.endswith(".md") else t
+            full = f"{vault_rel(VAULT)}/{base}"
+            if not ({base, full, t, f"{vault_rel(VAULT)}/{t}"} & (stems | files)):
+                problems.append(f"unresolved [[{t}]] in {src}")
+            incoming[base.rsplit("/", 1)[-1]] = incoming.get(base.rsplit("/", 1)[-1], 0) + 1
+        if src.startswith("posts/") and not re.search(r"^category: \S+", text, re.M):
+            problems.append(f"no category: {src}")
+    for p in (VAULT / "posts").glob("*.md"):
+        if not incoming.get(p.stem):
+            problems.append(f"orphan: posts/{p.name}")
+    problems += [f"leftover temp file: {p.relative_to(VAULT)}" for p in VAULT.rglob("*.tmp")]
+    return problems
+
+
+def obsidian_cli(*args):
+    """Official Obsidian CLI, if 원일 has it switched on; None when unavailable."""
+    exe = "/Applications/Obsidian.app/Contents/MacOS/obsidian"
+    if not os.path.exists(exe):
+        return None
+    try:
+        r = subprocess.run([exe, *args], capture_output=True, text=True, timeout=20)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    out = (r.stdout + r.stderr).strip()
+    return None if r.returncode or "not enabled" in out else out
+
+
+def cmd_check(args):
+    problems = vault_check()
+    print("\n".join(problems[:40]) if problems else "vault clean")
+    if len(problems) > 40:
+        print(f"... {len(problems) - 40} more")
+    cli = obsidian_cli("unresolved", "total")
+    print(f"obsidian cli: unresolved={cli}" if cli is not None else "obsidian cli: off (Settings > General > Command line interface)")
+    if problems and args.strict:
+        sys.exit(1)
+
+
 def cmd_export(args):
     con = db()
-    VAULT.mkdir(parents=True, exist_ok=True)
+    posts = VAULT / "posts"
+    rel = vault_rel(VAULT)
     n = 0
-    for r in con.execute("SELECT * FROM tweets"):
+    by_cat = {}
+    rows = con.execute("SELECT * FROM tweets ORDER BY created_at DESC").fetchall()
+    for r in rows:
         tags = json.loads(r["tags"] or "[]")
-        media = json.loads(r["media"] or "[]")
-        links = json.loads(r["links"] or "[]")
-        date = (r["created_at"] or "")[:10]
-        lines = [
-            "---",
-            f"id: {yaml_str(r['id'])}",
-            f"author: {yaml_str('@' + (r['username'] or ''))}",
-            f"name: {yaml_str(r['name'])}",
-            f"date: {date}",
-            f"url: {r['url']}",
-            "tags: [" + ", ".join(["x-bookmark"] + tags) + "]",
-            f"summary: {yaml_str(r['summary'])}",
-            f"keywords: {json.dumps(json.loads(r['keywords'] or '[]'), ensure_ascii=False)}",
-            "---",
+        cat = tags[0] if tags else "unsorted"
+        name = f"{(r['created_at'] or '')[:10]}-{r['username']}-{r['id']}.md"
+        path = posts / name
+        by_cat.setdefault(cat, []).append((name[:-3], r))
+        n += write_if_changed(path, post_note(r, path))
+    # The 11-29 first export wrote posts flat in the vault folder; those copies are superseded by posts/.
+    # Notes under posts/ are never deleted: the DB keeps every bookmark, and they may hold 원일's 메모.
+    stale = [p for p in VAULT.glob("*.md") if GENERATED_POST.match(p.name) and (posts / p.name).exists()]
+    for p in stale:
+        p.unlink()
+
+    n += write_if_changed(VAULT / BASE_FILE, base_yaml(f"{rel}/posts"))
+    for cat, items in by_cat.items():
+        ko = CATEGORY_KO.get(cat, cat)
+        lines = ["---", f"aliases: [{yaml_str(ko)}]", "tags: [x-category]", f"count: {len(items)}", "---", "",
+                 f"# {ko} ({len(items)})", "", f"![[{BASE_FILE}#이 분류]]", "", "## 전체 목록", ""]
+        lines += [f"- [[posts/{stem}|{(r['summary'] or r['text'] or '')[:70].replace(chr(10), ' ')}]] — @{r['username']}"
+                  for stem, r in items]
+        n += write_if_changed(VAULT / "categories" / f"{cat}.md", "\n".join(lines) + "\n")
+
+    last = con.execute("SELECT at, new FROM runs ORDER BY at DESC LIMIT 1").fetchone()
+    done = sum(1 for r in rows if r["classified_at"])
+    cats = sorted(by_cat.items(), key=lambda x: -len(x[1]))
+    home = ["---", "tags: [x-home]", "cssclasses: [x-home]", "---", "", "# X 북마크",
             "",
-            f"> {r['summary']}" if r["summary"] else "",
-            "",
-            r["text"] or "",
-            "",
-            f"[원문]({r['url']}) · @{r['username']} · {date}",
-        ]
-        if links:
-            lines += ["", "## Links"] + [f"- {u}" for u in links]
-        if media:
-            lines += ["", "## Media"] + [f"- {m['type']}: {m['url']}" for m in media if m.get("url")]
-        path = VAULT / f"{date}-{r['username']}-{r['id']}.md"
-        body = "\n".join(lines) + "\n"
-        if not path.exists() or path.read_text() != body:
-            path.write_text(body)
-            n += 1
-    print(f"exported {n} changed note(s) to {VAULT}")
+            f"> [!info] 총 **{len(rows)}**개 · 분류 {done}개 · 마지막 수집 {last['at'][:16] if last else '-'}"
+            f" (새 글 {last['new'] if last else 0}개)",
+            "> 매일 07:30·19:30 자동 수집. 터미널 검색: `xb search \"<질의>\"`",
+            "", "## 분류", "", "| 분류 | 개수 |", "|---|---|"]
+    home += [f"| [[categories/{c}\\|{CATEGORY_KO.get(c, c)}]] | {len(v)} |" for c, v in cats]
+    home += ["", "## 최근 저장", "", f"![[{BASE_FILE}#최근 저장]]", "", "## 안 읽음", "", f"![[{BASE_FILE}#안 읽음]]", ""]
+    n += write_if_changed(VAULT / "Home.md", "\n".join(home) + "\n")
+    n += ensure_vault_config(rel)
+    print(f"exported {n} changed file(s) to {VAULT} ({len(rows)} posts, {len(by_cat)} categories, removed {len(stale)})")
 
 
 # ---------- search ----------
@@ -330,6 +686,40 @@ def cmd_search(args):
         print(f"{(r['created_at'] or '')[:10]} @{r['username']} [{tags}] {gist}\n  {r['url']}")
 
 
+def tag_counts(con):
+    c = {}
+    for (tg,) in con.execute("SELECT tags FROM tweets WHERE tags IS NOT NULL"):
+        for t in json.loads(tg)[1:]:  # skip the category
+            c[t] = c.get(t, 0) + 1
+    return c
+
+
+def known_tags(con):
+    # Only tags already used twice: specific enough to steer synonyms, too few to anchor everything.
+    return sorted(t for t, n in tag_counts(con).items() if n >= 2)[:150]
+
+
+def cmd_tags(args):
+    con = db()
+    if args.merge:
+        old, new = args.merge
+        n = 0
+        for r in con.execute("SELECT id, tags FROM tweets WHERE tags LIKE ?", (f'%"{old}"%',)).fetchall():
+            tags = json.loads(r["tags"])
+            tags = list(dict.fromkeys(new if t == old else t for t in tags))
+            con.execute("UPDATE tweets SET tags=? WHERE id=?", (json.dumps(tags), r["id"]))
+            n += 1
+        con.commit()
+        print(f"merged {old} -> {new} in {n} post(s); run `xb export` to refresh notes")
+        return
+    cats = {}
+    for (tg,) in con.execute("SELECT tags FROM tweets WHERE tags IS NOT NULL"):
+        cats[json.loads(tg)[0]] = cats.get(json.loads(tg)[0], 0) + 1
+    print("categories: " + ", ".join(f"{k} {v}" for k, v in sorted(cats.items(), key=lambda x: -x[1])))
+    tc = sorted(tag_counts(con).items(), key=lambda x: -x[1])
+    print(f"tags ({len(tc)}): " + ", ".join(f"{k} {v}" for k, v in tc[: args.n]))
+
+
 def cmd_stats(args):
     con = db()
     total, done = con.execute("SELECT count(*), count(classified_at) FROM tweets").fetchone()
@@ -344,6 +734,20 @@ def cmd_daily(args):
     except urllib.error.URLError as e:
         print(f"ollama unavailable, classification deferred: {e}", file=sys.stderr)
     cmd_export(args)
+    problems = vault_check()
+    print(f"vault check: {len(problems)} problem(s)" + (": " + "; ".join(problems[:5]) if problems else ""))
+
+
+def single_run():
+    """Writers (fetch/classify/export/daily) take an exclusive lock; a second one exits at once.
+    Two classifiers once ran over the same queue (launchd 19:30 + a manual full run)."""
+    DATA.mkdir(parents=True, exist_ok=True)
+    fh = open(DATA / "xb.lock", "w")
+    try:
+        fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        sys.exit("another xb run is in progress; skipping")
+    return fh
 
 
 def main():
@@ -355,8 +759,14 @@ def main():
     s = sub.add_parser("export"); s.set_defaults(f=cmd_export)
     s = sub.add_parser("search"); s.add_argument("query"); s.add_argument("-n", type=int, default=8); s.set_defaults(f=cmd_search)
     s = sub.add_parser("stats"); s.set_defaults(f=cmd_stats)
+    s = sub.add_parser("check", help="vault health: unresolved links, orphans, missing categories")
+    s.add_argument("--strict", action="store_true"); s.set_defaults(f=cmd_check)
+    s = sub.add_parser("tags", help="category/tag counts, or --merge OLD NEW")
+    s.add_argument("--merge", nargs=2, metavar=("OLD", "NEW")); s.add_argument("-n", type=int, default=60); s.set_defaults(f=cmd_tags)
     s = sub.add_parser("daily"); s.set_defaults(f=cmd_daily)
     a = p.parse_args()
+    if a.cmd in ("fetch", "import", "classify", "export", "daily") or (a.cmd == "tags" and a.merge):
+        _lock = single_run()  # noqa: F841 — held until exit
     a.f(a)
 
 
