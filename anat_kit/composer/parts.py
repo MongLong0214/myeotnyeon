@@ -295,6 +295,24 @@ def static(plan):
             np.savez_compressed(CACHE / f'herofield{i}.npz', f=f, x=axes[0], y=axes[1], z=axes[2])
             save(f'hero{i}', f, axes, .5)
         else: np.savez_compressed(CACHE / f'hero{i}.npz', v=hero['v'].astype('f'), f=hero['f'].astype('i'))
+    # Per-frame meshes are kept by what made them: an action whose own inputs (its primitive, numbers, place, span, and the reshapes
+    # before it on the same part) and the meshing code are unchanged keeps its files, so a retry or a fix recomputes only the beats
+    # that changed (owner, 29 Nov: drafts are ultra-low; most of a draft's time was these meshes).
+    import hashlib
+    code = hashlib.sha256((paths.HERE / 'parts.py').read_bytes() + (paths.KIT / 'warehouse/primitives.py').read_bytes()).hexdigest()
+    chain = {}
+    for a in st.actions:
+        own = {k: v for k, v in a.items() if k != 'index'}
+        key = hashlib.sha256(json.dumps([code, fr['cut'], fr['d'], own, chain.get(a['target'])], sort_keys=True, default=str).encode()).hexdigest()
+        if a['target'] is not None: chain[a['target']] = key
+        stamp = CACHE / f"act{a['index']}.key"
+        if not stamp.exists() or stamp.read_text() != key:
+            for old in CACHE.glob(f"act{a['index']}_*.npz"): old.unlink()
+            stamp.write_text(key)
+    for stamp in CACHE.glob('act*.key'):
+        if int(stamp.stem[3:]) >= len(st.actions):
+            for old in CACHE.glob(f'{stamp.stem}_*.npz'): old.unlink()
+            stamp.unlink()
     made = []
     if (CACHE / 'context.json').exists(): pass                # the surroundings rest on the subject alone and are kept across plans
     elif fr['in_body']:

@@ -77,7 +77,7 @@ def make(plan_path, work, draft, force=False):
     (cache / 'subject.sha').write_text(subject)
     stale = lambda name: not (cache / f'{name}.sha').exists() or (cache / f'{name}.sha').read_text() != stamps[name]
     if stale('geometry'):
-        for pattern in pipe['frames']:
+        for pattern in ((), pipe['frames'])[kind != 'part_set']:      # a part set's action meshes are kept or dropped one action at a time by parts.static (act*.key)
             for p in cache.glob(pattern): p.unlink()
         (cache / 'FLOW_DONE').unlink(missing_ok=True)
         if kind == 'part_set': (cache / 'STATIC_DONE').unlink(missing_ok=True)      # which parts are kept as fields depends on the plan's actions; the surroundings do not and stay

@@ -41,18 +41,40 @@ def jumps(volumes, boxes=None):
     return found
 
 
-def check(cache):
+def boundaries(cache):
+    """Film frames where the plan itself changes the picture: step starts and ends and the frames of each dissolve."""
+    try:
+        from state import State
+        st = State()
+        return sorted(set(st.starts) | set(st.ends) | {f for a, b in st.dissolves for f in (a, b)})
+    except Exception:
+        return []
+
+
+def check(cache, declared=None):
+    """Jumps in every animated mesh family of `cache`. A mesh that is born or ends on a declared boundary (within a frame of a step
+    start or end or a dissolve) is the plan's own change, not a jump: an action's body begins with its step, and a reshaped part is
+    swapped for its action mesh there. After its last numbered frame an action lives on as NAME_final.npz, which is read as its
+    volume from then on, so the hand-over to the end state is not a departure. (요로결석, 29 Nov: seven such births and hand-overs
+    were reported as arrivals and the day's run was thrown away.)"""
+    declared = boundaries(cache) if declared is None else list(declared)
     families = {}
     for path in Path(cache).glob('*[0-9][0-9][0-9][0-9].npz'):
         m = re.fullmatch(r'(.+?)_?(\d{4})', path.stem)
         families.setdefault(m[1], {})[int(m[2])] = path
     out = []
+    order = list(range(900, 930)) + list(range(900))               # the film's clock: pre-roll, then 0..899
+    clock = lambda s: s - 930 if s >= 900 else s
     for name, frames in sorted(families.items()):
         if len(frames) < 8: continue
-        order = [s for s in list(range(900, 930)) + list(range(900))]          # the film's clock: pre-roll, then 0..899
-        measured = [volume_box(frames[s]) if s in frames else (0., None) for s in order]
-        for i, kind, step, around in jumps([m[0] for m in measured]):
-            t = order[i] - 930 if order[i] >= 900 else order[i]
+        volumes = [volume_box(frames[s])[0] if s in frames else 0. for s in order]
+        final = Path(cache) / f'{name}_final.npz'
+        if final.exists():
+            last = max(i for i, s in enumerate(order) if s in frames); held = volume_box(final)[0]
+            volumes[last + 1:] = [held] * (len(order) - last - 1)
+        for i, kind, step, around in jumps(volumes):
+            t = clock(order[i])
+            if any(abs(t - b) <= 1 for b in declared): continue
             out.append(dict(mesh=name, frame=t, what=kind, step=step, around=around))
     return out
 

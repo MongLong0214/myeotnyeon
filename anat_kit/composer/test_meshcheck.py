@@ -36,6 +36,38 @@ class Calibration(unittest.TestCase):
         self.assertEqual(found('f241'), {267: 'arrival'})                  # 241 itself is a known blind spot, written down in meshcheck.py
 
 
+def cube(path, side):
+    v = np.array([[x, y, z] for x in (0, side) for y in (0, side) for z in (0, side)], float)
+    f = np.array([[0, 1, 3], [0, 3, 2], [4, 6, 7], [4, 7, 5], [0, 4, 5], [0, 5, 1], [2, 3, 7], [2, 7, 6], [0, 2, 6], [0, 6, 4], [1, 5, 7], [1, 7, 3]])
+    np.savez(path, v=v, f=f)
+
+
+class Declared(unittest.TestCase):
+    """요로결석, 29 Nov: a reshaped part's action mesh is born whole at its step's start and handed to its end state at the step's end."""
+
+    def films(self, tmp, start, end, with_final=True):
+        for f in range(start, end): cube(Path(tmp) / f'act0_{f:04d}.npz', 11.5)      # 1,520 mm3 on every frame of its step, as act0 was
+        if with_final: cube(Path(tmp) / 'act0_final.npz', 11.5)
+
+    def test_a_birth_at_a_step_start_and_the_hand_over_to_the_end_state_are_not_jumps(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            self.films(tmp, 150, 320)
+            self.assertEqual(meshcheck.check(tmp, declared=[0, 150, 320, 510]), [])
+
+    def test_the_same_birth_away_from_any_boundary_is_a_jump(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            self.films(tmp, 200, 320)
+            self.assertEqual([(j['frame'], j['what']) for j in meshcheck.check(tmp, declared=[0, 150, 320, 510])], [(200, 'arrival')])
+
+    def test_a_mesh_that_ends_with_no_end_state_mid_step_is_a_jump(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            self.films(tmp, 150, 260, with_final=False)
+            self.assertEqual([(j['frame'], j['what']) for j in meshcheck.check(tmp, declared=[0, 150, 320, 510])], [(260, 'arrival')])
+
+
 class Shape(unittest.TestCase):
     def test_a_column_that_rises_and_falls_smoothly_is_clean(self):
         self.assertEqual(meshcheck.jumps(28 * (30 * np.sin(np.linspace(0, np.pi, 60)) ** 2 + 1)), [])

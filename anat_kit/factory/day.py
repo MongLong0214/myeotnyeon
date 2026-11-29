@@ -171,15 +171,22 @@ def run(day, topic=None, tries=3, log=print):
     _, by_date = last_of(ledger)
     if by_date.get(day, {}).get('status') in QUEUED:
         log(f"{day} already has {by_date[day]['topic']} ({by_date[day]['status']})"); return by_date[day]
+    WORK.mkdir(parents=True, exist_ok=True); pid_file(day).write_text(json.dumps(dict(pid=os.getpid(), at=time.strftime('%Y-%m-%d %H:%M'))))
     for topic in ([topic] if topic else candidates(ledger, now)[:tries]):
         started = time.time(); work = WORK / f"{day}_{hashlib.sha256(topic.encode()).hexdigest()[:6]}"; work.mkdir(parents=True, exist_ok=True)
         base = dict(date=day, topic=topic, capability=now, work=str(work))
         try:
-            plan_path = write_plan(topic, work / 'plan.json', log)
+            kept = work / 'plan.json'
+            if kept.exists() and json.loads(kept.read_text()).get('topic') == topic and not plan.problems(json.loads(kept.read_text())):
+                plan_path = kept; log(f'{topic}: the plan from the earlier attempt still passes every check; kept (its meshes are kept with it)')
+            else: plan_path = write_plan(topic, work / 'plan.json', log)
         except plan.Refused as refusal:
             record(status='refused', stage='plan', reasons=[str(refusal)[:600]], seconds=round(time.time() - started), **base); log(f'{topic}: plan refused: {str(refusal)[:200]}'); continue
         base['shows'] = shows(plan_path)
-        result = make.make(plan_path, work, draft=True)
+        try:
+            result = make.make(plan_path, work, draft=True)
+        except Exception as crash:                      # a crash is a result too: it is written down, and the next topic is tried
+            record(status='missed', stage='crash', reasons=[f'{type(crash).__name__}: {str(crash)[:400]}'], seconds=round(time.time() - started), **base); log(f'{topic}: crash: {crash}'); continue
         if not result['pass']:
             stage = 'compose' if result.get('refused') else 'probe' if result.get('blocked') == 'probe' else 'build' if result.get('blocked') else 'bar'
             reasons = result.get('refused') or result.get('misses') or [result.get('blocked', ''), result.get('tail', '')[-300:]]
@@ -193,6 +200,28 @@ def run(day, topic=None, tries=3, log=print):
         log(json.dumps({k: episode[k] for k in ('date', 'topic', 'title', 'draft', 'seconds')}, ensure_ascii=False))
         return episode
     return None
+
+
+def pid_file(day): return WORK / f'run_{day}.pid'
+
+
+def alive(pid):
+    try: os.kill(pid, 0); return True
+    except OSError: return False
+
+
+def wait(day, every=20):
+    """Block until the run for `day` is gone, then say what happened: the row it wrote, or that it died without one. Never 'still running' by assumption."""
+    path = pid_file(day)
+    if not path.exists(): return dict(state='never started', date=day)
+    note = json.loads(path.read_text())
+    while alive(note['pid']): time.sleep(every)
+    written = [r for r in rows() if r.get('date') == day and r['at'] >= note['at']]
+    if not written:
+        log = WORK / f'run_{day}.log'
+        return dict(state='DIED without a ledger row', date=day, pid=note['pid'], log_tail=log.read_text()[-600:] if log.exists() else '')
+    last = written[-1]
+    return dict(state='draft ready' if last['status'] == 'draft_ready' else 'FAILED', date=day, attempts=[dict(topic=r['topic'], status=r['status'], stage=r.get('stage'), reasons=r.get('reasons')) for r in written])
 
 
 def verdict(day, word, said=''):
@@ -229,11 +258,13 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0]); sub = parser.add_subparsers(dest='cmd', required=True)
     p = sub.add_parser('run'); p.add_argument('--date', default=str(date.today() + timedelta(days=2))); p.add_argument('--topic'); p.add_argument('--tries', type=int, default=3)
     p = sub.add_parser('verdict'); p.add_argument('date'); p.add_argument('word', choices=['approved', 'rejected']); p.add_argument('said', nargs='?', default='')
-    sub.add_parser('master').add_argument('date'); sub.add_parser('status')
+    sub.add_parser('master').add_argument('date'); sub.add_parser('status'); sub.add_parser('wait').add_argument('date')
     args = parser.parse_args()
     os.environ['PATH'] += os.pathsep + str(Path.home() / '.local/bin')       # launchd's PATH lacks the claude CLI the planner calls
     if args.cmd == 'run':
         sys.exit(0 if run(args.date, args.topic, args.tries) else 2)
+    if args.cmd == 'wait':
+        outcome = wait(args.date); print(json.dumps(outcome, ensure_ascii=False, indent=1)); sys.exit(0 if outcome['state'] == 'draft ready' else 3)
     if args.cmd == 'verdict': print(json.dumps(verdict(args.date, args.word, args.said), ensure_ascii=False))
     if args.cmd == 'master':
         made = master(args.date); print(json.dumps(made, ensure_ascii=False)); sys.exit(0 if made['status'] == 'master_ready' else 2)
