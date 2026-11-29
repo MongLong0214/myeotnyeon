@@ -18,12 +18,24 @@ MODES = ('ext', 'sect', 'surg', 'sect2')
 SOUND = dict(hook_press=('wet',), section_pulse=('wet',), inject=('wet',), free_edge=('wet', 'rush'), split_plate=('wet', 'rush'), extract_strip=('wet', 'rush'), swab=('wet',), after=('wet',))
 PROCEDURES = dict(hook_press=(0, 84), section_pulse=(84, 188), inject=(188, 292), free_edge=(292, 405), split_plate=(405, 540), extract_strip=(540, 660), swab=(660, 810), after=(810, 900))
 LANDMARKS = ('tip', 'fold', 'root', 'site')
-FIELDS = ('great_toe_nail_unit',)
+# Each field on the shelf: its clock (procedure windows, landmarks, sound, camera jolts) and the module that poses its scene.
+KITS = {'great_toe_nail_unit': dict(timeline='fieldkit.timeline', operate='fieldkit.operate', build='toe'),
+        'fingertip_pulp': dict(timeline='fieldkit.finger_timeline', operate='fieldkit.finger_operate', build='finger')}
+FIELDS = tuple(KITS)
+JOLTS = (443, 475, 507)           # the toe master's three bites of the nail splitter, on its clock
+
+
+def kit(field):
+    """(PROCEDURES, LANDMARKS, SOUND, JOLTS) of a field's clock; the toe's own tables stand in where its timeline does not name them."""
+    import importlib
+    T = importlib.import_module(KITS[field]['timeline'])
+    return getattr(T, 'MASTER_WINDOWS', PROCEDURES), getattr(T, 'LANDMARKS', LANDMARKS), getattr(T, 'SOUND', SOUND), getattr(T, 'JOLTS', JOLTS)
 
 
 def problems(plan):
     out = []; steps = plan.get('steps') or []; sub = plan.get('subject') or {}
     if sub.get('field') not in FIELDS: return [f"subject.field {sub.get('field')!r} is not an operative field on the shelf: {list(FIELDS)}"]
+    PROCEDURES, LANDMARKS, _, _ = kit(sub['field'])
     if sum(s.get('frames', 0) for s in steps) != N: out.append(f"steps sum to {sum(s.get('frames', 0) for s in steps)} frames, the film is {N}")
     if sum(bool(s.get('new_view')) for s in steps[1:]) > 4: out.append('more than 4 new_view dissolves')
     cams = plan.get('cameras') or {}
@@ -58,9 +70,11 @@ class FieldState(TubeState):
 
     def __init__(self, plan=None, lm=None):
         self.plan = plan or json.loads(paths.PLAN.read_text()); self.lm = {}
+        self.field = self.plan['subject']['field']; self.windows, self.landmarks, self.sound, jolts = kit(self.field)
         s = self.steps = self.plan['steps']
         self.starts = [int(v) for v in np.cumsum([0] + [x['frames'] for x in s])[:-1]]; self.ends = self.starts[1:] + [N]
-        self.travel = 1.0
+        tune = paths.CACHE / 'tune.json'      # the probe raises the camera's travel for a film that reads too still
+        self.travel = float(json.loads(tune.read_text()).get('travel', 1.0)) if tune.exists() else 1.0
         stage = lambda x: tuple(x['stage']) if x.get('stage') else None
         self.cues = [(a, x['caption'], x['keyword'], stage(x)) for a, x in zip(self.starts, s)] + [(TITLE_BACK, s[0]['caption'], s[0]['keyword'], stage(s[0]))]
         news = [i for i, x in enumerate(s) if i and x.get('new_view')]
@@ -69,16 +83,24 @@ class FieldState(TubeState):
         self.modes = [s[g[0]]['mode'] for g in self.shot_steps]
         self.paths = [self.plan['cameras'][s[g[0]]['camera']] for g in self.shot_steps]
         self.shots = self.paths
-        import fieldkit.timeline as T
-        self.T = T
+        import importlib
+        self.T = importlib.import_module(KITS[self.field]['timeline'])
+        self.jolts = [self.film_frame(m, jolts) for m in jolts]
         self._callouts()
 
     # --- the master's clock --------------------------------------------------------------------------------------
     def master_time(self, t):
         """Frame on the master's clock for film frame t: each step runs its procedure's whole window; outside the steps the nearest step's pace goes on."""
         i = max([k for k, a in enumerate(self.starts) if a <= t] or [0])
-        a, b = self.starts[i], self.ends[i]; m0, m1 = PROCEDURES[self.steps[i]['procedure']]
+        a, b = self.starts[i], self.ends[i]; m0, m1 = self.windows[self.steps[i]['procedure']]
         return m0 + (t - a) * (m1 - m0) / max(1, b - a)
+
+    def film_frame(self, m, _=None):
+        """Film frame at which the clock reads m (the inverse of master_time) in the step whose window holds it."""
+        for i, x in enumerate(self.steps):
+            m0, m1 = self.windows[x['procedure']]
+            if m0 <= m < m1: return self.starts[i] + (m - m0) * (self.ends[i] - self.starts[i]) / (m1 - m0)
+        return m
 
     # --- camera: the master's (anim.py camera()): an eased move between keys, a faint hand-held drift ---------------
     def camera(self, shot, t):
@@ -90,10 +112,11 @@ class FieldState(TubeState):
         if f0 < keys[0][0]: e = .7 * (f0 - ka[0]) / (kb[0] - ka[0]); f = f0      # before the first key the move is continued backwards at its starting speed (the loop's pre-roll)
         height = ka[4] * (kb[4] / ka[4]) ** e
         w = lambda a, b, c: math.sin(.071 * f + a) + .5 * math.sin(.173 * f + b) + .22 * math.sin(.61 * f + c)
-        tg = L(ka[1], kb[1], e) + height * .0045 * np.array([w(.3, 1.1, 2.0), w(2.2, .4, 5.1), w(4.0, 3.3, .7)])
-        for b0 in (443, 475, 507):      # the splitter's three bites jolt the hand
+        g = self.travel      # 1 = the master's own hand-held drift; more is a wider drift and a slow swing round the subject
+        tg = L(ka[1], kb[1], e) + height * .0045 * g * np.array([w(.3, 1.1, 2.0), w(2.2, .4, 5.1), w(4.0, 3.3, .7)])
+        for b0 in self.jolts:      # the splitter's bites, the point breaking through, the cutters snapping: each jolts the hand
             if self.modes[shot] == 'surg' and f >= b0: tg = tg + height * .012 * math.exp(-(f - b0) / 4.) * math.cos((f - b0) * .9) * np.array([.3, 0, 1.])
-        az = math.radians(float(L(ka[2], kb[2], e)) + .35 * w(1.7, 2.9, 4.4)); el = math.radians(float(L(ka[3], kb[3], e)) + .30 * w(5.2, .9, 3.1))
+        az = math.radians(float(L(ka[2], kb[2], e)) + .35 * w(1.7, 2.9, 4.4) + 4. * (g - 1) * math.sin(.021 * f)); el = math.radians(float(L(ka[3], kb[3], e)) + .30 * w(5.2, .9, 3.1) + 2.5 * (g - 1) * math.sin(.014 * f + 1.))
         return tg, np.array([math.sin(az) * math.cos(el), math.sin(el), math.cos(az) * math.cos(el)]), float(height)
 
     def landmark(self, name): return list(self.T.landmark(name))
@@ -111,7 +134,7 @@ class FieldState(TubeState):
     def sound_cues(self):
         cues = []
         for i, x in enumerate(self.steps):
-            lo, hi = max(0, self.starts[i]), min(899, self.ends[i] - 1); names = SOUND[x['procedure']]
+            lo, hi = max(0, self.starts[i]), min(899, self.ends[i] - 1); names = self.sound[x['procedure']]
             cues.append((lo, min(hi, lo + 26), names[-1]))
             cues += [(f, min(hi, f + 16), names[0]) for f in range(lo + 8, hi - 10, 34)]
         return sorted(cues)

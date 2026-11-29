@@ -4815,6 +4815,258 @@
    ],
    "call": "make.py plan with subject {kind: operative_field, field: great_toe_nail_unit}; plan example composer/plans/ingrown_toenail.json",
    "status": "unverified"
+  },
+  "fingertip_pulp": {
+   "kind": "field",
+   "label": "손가락 끝마디 수술 시야",
+   "tags": [
+    "낚싯바늘",
+    "손가락"
+   ],
+   "licence": "original",
+   "provenance": "Authored in this repository on the great-toe field's conventions (anat_kit/warehouse/fieldkit/finger.py): the digit's superellipse skin, nail, a horizontal section with a distal phalanx outline and the embedded hook with its contact logic are parametric; sizes are modelled, not from a scan or a cited source. The skin, nail, section and drape materials, the light rig, the syringe and the cotton applicator are the great-toe field's. No third-party mesh.",
+   "procedures": [
+    "hook_view",
+    "barb_lodged",
+    "inject",
+    "push_through",
+    "cut_barb",
+    "back_out",
+    "clean",
+    "after"
+   ],
+   "instruments": [
+    "Fishhook (bend, shank, eye, point with detachable barb)",
+    "Wire cutter (diagonal jaws)",
+    "Syringe",
+    "Cotton applicator"
+   ],
+   "materials": [
+    "Prepared toe skin",
+    "Nail plate",
+    "Transverse section of the toe",
+    "Slate surgical drape",
+    "Hook bronze",
+    "Cutter grip",
+    "Library satin steel",
+    "Cotton tip"
+   ],
+   "opening": [
+    "skin lifted over the point and barb (finger.tent)",
+    "wheals at the two needle sticks",
+    "blood, punctures and redness at the entry and exit (per-frame vertex attributes)"
+   ],
+   "call": "make.py plan with subject {kind: operative_field, field: fingertip_pulp}; plan example composer/plans/fishhook_fingertip.json",
+   "status": "unverified"
+  },
+  "electrocautery_pen": {
+   "kind": "instrument",
+   "label": "전기소작기",
+   "tags": [
+    "electrocautery_pencil",
+    "갑상선 수술"
+   ],
+   "licence": "original",
+   "provenance": "Original parametric model authored in this repository (anat_kit/warehouse/instruments.py, generator 'electrocautery_pencil'). No third-party geometry. Sizes are published nominal sizes, each listed with its source and not yet checked against a maker drawing.",
+   "generator": "electrocautery_pencil",
+   "dimension_sources": [
+    {
+     "what": "blade electrode 2.5 x 25 mm",
+     "source": "the standard blade electrode",
+     "verified": false
+    }
+   ],
+   "objects": [
+    "electrocautery_pencil"
+   ],
+   "normalised": {
+    "units": "mm",
+    "scale": 1.0,
+    "up": "+Z (working end at z=0 or the far end)",
+    "size_mm": [
+     12.0,
+     12.0,
+     182.5
+    ]
+   },
+   "files": [
+    {
+     "path": "assets/electrocautery_pen/part0.npz",
+     "sha256": "52a01bfefdf321dfee18e4a21fb85d349b48a53789c6b6e3cb55d8ceeca92ed3",
+     "bytes": 1166
+    }
+   ],
+   "smoke": {
+    "pictures": [
+     "smoke/electrocautery_pen/0000.png"
+    ],
+    "sha256": "ce4e1c05d4256d58c90a27c1d8584a6cdadc7a20f08e07831b781efb9a8340a3",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.0649,
+    "edge_pixels": 0,
+    "contrast": 23.79
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "instrument",
+    "name": "electrocautery_pen",
+    "label_ko": "전기소작기",
+    "terms": [
+     "electrocautery pen",
+     "electrocautery",
+     "electrosurgical pencil",
+     "cautery"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "갑상선 수술"
+   },
+   "acquired": "2026-11-30"
+  },
+  "renal_hilum_site": {
+   "kind": "subject",
+   "label": "신장 문부",
+   "tags": [
+    "artery",
+    "organ",
+    "vein",
+    "신장 절제술"
+   ],
+   "licence": "CC-BY-4.0",
+   "credit": "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International",
+   "provenance": "BodyParts3D Release 4.0, The Database Center for Life Science (DBCLS), isa_BP3D_4.0_obj_99, downloaded 2026-11-21T01:55:41Z. lic.html (last updated 2025/02/25) states Creative Commons Attribution 4.0 International; README_e.html carries one stale link to by-sa/2.1/jp next to the same CC BY 4.0 text. The licence page is the record used. Changes: decimated to at most 30000 faces a part, recentred, no reshaping.",
+   "source": {
+    "name": "bodyparts3d",
+    "release": "4.0",
+    "licence_page_sha256": "3769e8473417021089670c7a98dcfd5668480378215436f7e9aea79c8e4b029d",
+    "parts": [
+     {
+      "part": "left kidney",
+      "fma": "FMA7205",
+      "file": "FJ3145",
+      "sha256": "7d60d27da6d4d5d3e9fd78dde04a8401cb55d998a31f05cc9c8968955d83add9",
+      "faces_source": 2982,
+      "watertight": false,
+      "faces": 2982,
+      "slot": "organ"
+     },
+     {
+      "part": "left renal artery",
+      "fma": "FMA14753",
+      "file": "FJ2046",
+      "sha256": "b1a9ce8a37cd9c89fbf4c90a68a554184bf2919dbad391c552c0f4c8dd788845",
+      "faces_source": 288,
+      "watertight": false,
+      "faces": 288,
+      "slot": "artery"
+     },
+     {
+      "part": "left renal vein",
+      "fma": "FMA14336",
+      "file": "FJ3477",
+      "sha256": "3299a1375f6f86c5d523d7f3abd1bce371f13d0b4b586e53bf95600b6ed17adf",
+      "faces_source": 652,
+      "watertight": false,
+      "faces": 652,
+      "slot": "vein"
+     },
+     {
+      "part": "left renal vein",
+      "fma": "FMA14336",
+      "file": "FJ3478",
+      "sha256": "06a4b0b274aac5458aeb7ff33881f05afcd2a15e776ddfb9af59e61a06b4b2a1",
+      "faces_source": 4260,
+      "watertight": false,
+      "faces": 4260,
+      "slot": "vein"
+     },
+     {
+      "part": "left ureter",
+      "fma": "FMA15572",
+      "file": "FJ3144",
+      "sha256": "4a9bf3ad57ef2ea82c3f3cfb4f07efe3eb6feffe9d44cb8f0d178691f6489b04",
+      "faces_source": 2062,
+      "watertight": false,
+      "faces": 2062,
+      "slot": "organ"
+     }
+    ]
+   },
+   "objects": [
+    "left kidney",
+    "left renal artery",
+    "left renal vein",
+    "left renal vein",
+    "left ureter"
+   ],
+   "normalised": {
+    "units": "mm",
+    "scale": 1.0,
+    "up": "+Z",
+    "origin_mm": [
+     37.307,
+     -96.009,
+     954.24
+    ],
+    "size_mm": [
+     106.2,
+     72.8,
+     272.4
+    ],
+    "slots": {
+     "FJ3145": "organ",
+     "FJ2046": "artery",
+     "FJ3477": "vein",
+     "FJ3478": "vein",
+     "FJ3144": "organ"
+    },
+    "nearest_gap_mm": [
+     0.08,
+     0.58,
+     0.2,
+     0.08,
+     0.15
+    ]
+   },
+   "files": [
+    {
+     "path": "assets/renal_hilum_site/renal_hilum_site.obj",
+     "sha256": "7cddf587776c2d993cf843f10d9929ef8e160ab4b3ff145832d3f8b834160241",
+     "bytes": 345246
+    }
+   ],
+   "smoke": {
+    "pictures": [
+     "smoke/renal_hilum_site/0000.png"
+    ],
+    "sha256": "a7f6d741a989e2066989b303f3be1ec03ffaa13a1efccd379f5673ea953c8872",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.0909,
+    "edge_pixels": 0,
+    "contrast": 30.91
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "subject",
+    "name": "renal_hilum_site",
+    "label_ko": "신장 문부",
+    "terms": [
+     "left kidney",
+     "left renal artery",
+     "left renal vein",
+     "left ureter"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "신장 절제술"
+   },
+   "acquired": "2026-11-30"
   }
  },
  "primitives": {
@@ -7025,6 +7277,177 @@
     "topic": "맹장수술"
    },
    "acquired": "2026-11-29"
+  },
+  "clamp_renal_artery": {
+   "kind": "action",
+   "family": "constrict",
+   "params": {
+    "amount_mm": "0-8: how far the wall closes in",
+    "length_mm": "3-40: length of the narrowed stretch"
+   },
+   "draws": "The renal artery and vein narrow tightly where a clamp closes on them near the kidney.",
+   "label": "신동맥 결찰",
+   "tags": [
+    "신장 절제술"
+   ],
+   "licence": "original",
+   "provenance": "Parametric distance-field primitive authored in this repository (anat_kit/warehouse/primitives.py); no third-party geometry. Sizes and rates come from the plan, which cites them.",
+   "call": "primitives.field('constrict', base, axes, u, at, **params)",
+   "smoke": {
+    "pictures": [
+     "smoke/clamp_renal_artery/0000.png",
+     "smoke/clamp_renal_artery/0001.png",
+     "smoke/clamp_renal_artery/0002.png"
+    ],
+    "sha256": "4373d15863c99d37ae2c1d95d5320e1ac89975490f20c3e0e37eb75b3a1c7238",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.2642,
+    "edge_pixels": 0,
+    "contrast": 23.82
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "action",
+    "name": "clamp_renal_artery",
+    "label_ko": "신동맥 결찰",
+    "terms": [],
+    "family": "constrict",
+    "draws": "The renal artery and vein narrow tightly where a clamp closes on them near the kidney.",
+    "topic": "신장 절제술"
+   },
+   "acquired": "2026-11-30"
+  },
+  "excise_kidney": {
+   "kind": "action",
+   "family": "excise",
+   "params": {
+    "radius_mm": "2-40: radius of the piece taken out"
+   },
+   "draws": "The kidney is cut free from its vessels and ureter and lifted away, leaving an empty space.",
+   "label": "신장 적출",
+   "tags": [
+    "신장 절제술"
+   ],
+   "licence": "original",
+   "provenance": "Parametric distance-field primitive authored in this repository (anat_kit/warehouse/primitives.py); no third-party geometry. Sizes and rates come from the plan, which cites them.",
+   "call": "primitives.field('excise', base, axes, u, at, **params)",
+   "smoke": {
+    "pictures": [
+     "smoke/excise_kidney/0000.png",
+     "smoke/excise_kidney/0001.png",
+     "smoke/excise_kidney/0002.png"
+    ],
+    "sha256": "c36e71f0dd48ca9e2e2fadeaddb8134f6d0a641698f1da0d46359b7978c44238",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.2566,
+    "edge_pixels": 0,
+    "contrast": 29.16
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "action",
+    "name": "excise_kidney",
+    "label_ko": "신장 적출",
+    "terms": [],
+    "family": "excise",
+    "draws": "The kidney is cut free from its vessels and ureter and lifted away, leaving an empty space.",
+    "topic": "신장 절제술"
+   },
+   "acquired": "2026-11-30"
+  },
+  "deposit_thrombus": {
+   "kind": "action",
+   "family": "deposit",
+   "params": {
+    "count": "1-200: pieces at the end of the step",
+    "size_mm": "1-8: size of a piece",
+    "spread_mm": "2-40: radius they settle within",
+    "shape": [
+     "needle",
+     "round"
+    ]
+   },
+   "draws": "Dark red clot masses appear one after another inside the artery lumen and grow until they block it.",
+   "label": "혈전 형성",
+   "tags": [
+    "혈전제거술"
+   ],
+   "licence": "original",
+   "provenance": "Parametric distance-field primitive authored in this repository (anat_kit/warehouse/primitives.py); no third-party geometry. Sizes and rates come from the plan, which cites them.",
+   "call": "primitives.field('deposit', base, axes, u, at, **params)",
+   "smoke": {
+    "pictures": [
+     "smoke/deposit_thrombus/0000.png",
+     "smoke/deposit_thrombus/0001.png",
+     "smoke/deposit_thrombus/0002.png"
+    ],
+    "sha256": "980135c7ef932f6651562418859071aeb3b9d3a335449c72444b5392de1b6d83",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.2073,
+    "edge_pixels": 0,
+    "contrast": 30.13
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "action",
+    "name": "deposit_thrombus",
+    "label_ko": "혈전 형성",
+    "terms": [],
+    "family": "deposit",
+    "draws": "Dark red clot masses appear one after another inside the artery lumen and grow until they block it.",
+    "topic": "혈전제거술"
+   },
+   "acquired": "2026-11-30"
+  },
+  "remove_thrombus": {
+   "kind": "action",
+   "family": "excise",
+   "params": {
+    "radius_mm": "2-40: radius of the piece taken out"
+   },
+   "draws": "The clot is pulled into the catheter tip and disappears, clearing the blocked segment.",
+   "label": "혈전 흡인",
+   "tags": [
+    "혈전제거술"
+   ],
+   "licence": "original",
+   "provenance": "Parametric distance-field primitive authored in this repository (anat_kit/warehouse/primitives.py); no third-party geometry. Sizes and rates come from the plan, which cites them.",
+   "call": "primitives.field('excise', base, axes, u, at, **params)",
+   "smoke": {
+    "pictures": [
+     "smoke/remove_thrombus/0000.png",
+     "smoke/remove_thrombus/0001.png",
+     "smoke/remove_thrombus/0002.png"
+    ],
+    "sha256": "1fcb33b1a8acfe089fafaa06eb7da3b59ee699cd49f48960799a4ff5680bd668",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.2566,
+    "edge_pixels": 0,
+    "contrast": 29.16
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "action",
+    "name": "remove_thrombus",
+    "label_ko": "혈전 흡인",
+    "terms": [],
+    "family": "excise",
+    "draws": "The clot is pulled into the catheter tip and disappears, clearing the blocked segment.",
+    "topic": "혈전제거술"
+   },
+   "acquired": "2026-11-30"
   }
  },
  "refused": {
@@ -7869,6 +8292,41 @@
    },
    "reason": "no accepted source has 'tendon of left supraspinatus' (nearest BodyParts3D names: ['tendon', 'supraspinatus', 'calcaneal tendon', 'left supraspinatus', 'right supraspinatus', 'intermediate tendon']); the set was registered without it and nothing was modelled in its place",
    "date": "2026-11-29"
+  },
+  "instrument:vascular_clamp": {
+   "need": {
+    "kind": "instrument",
+    "name": "vascular_clamp",
+    "label_ko": "혈관 클램프",
+    "terms": [
+     "vascular clamp",
+     "bulldog clamp",
+     "Satinsky clamp"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "신장 절제술"
+   },
+   "reason": "no generator in instruments.py is a 'vascular_clamp' (terms ['vascular clamp', 'bulldog clamp', 'Satinsky clamp']); it has ['arthroscope', 'balloon_catheter', 'bone_drill', 'bone_rasp', 'bone_saw', 'bone_screw_plate', 'bronchoscope', 'catheter', 'colonoscope', 'cystoscope', 'dental_implant', 'dental_scaler', 'ear_curette', 'electrocautery_pencil', 'gastroscope', 'guidewire', 'hair_punch', 'hernia_mesh', 'hip_prosthesis', 'hypodermic_needle', 'intraocular_lens', 'laparoscope', 'laser_fibre', 'ligation_clip', 'liposuction_cannula', 'osteotome', 'phaco_tip', 'polypectomy_snare', 'prosthetic_heart_valve', 'stent', 'stone_basket', 'suction_tip', 'surgical_stapler', 'suture_needle', 'tissue_forceps', 'trocar', 'ureteroscope', 'urinary_catheter']. Add one with its published sizes; none was improvised.",
+   "date": "2026-11-30",
+   "capability": "d9c87ed481"
+  },
+  "subject:leg_artery_site": {
+   "need": {
+    "kind": "subject",
+    "name": "leg_artery_site",
+    "label_ko": "다리 동맥",
+    "terms": [
+     "left femoral artery",
+     "left popliteal artery"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "혈전제거술"
+   },
+   "reason": "smoke render of leg_artery_site: the part covers 2.2% of the frame (3.0%-85% expected) (/Users/isaac/projects/verdict-kr/work/anat_kit/warehouse/smoke/leg_artery_site/0000.png)",
+   "date": "2026-11-30",
+   "capability": "d9c87ed481"
   }
  }
 }

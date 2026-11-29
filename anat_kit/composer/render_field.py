@@ -1,6 +1,6 @@
 """Render plates of cache/scene.blend for an operative_field plan (dispatched from render.py). Same arguments as render.py.
 
-The frame is posed by fieldkit.operate.apply on the master's clock (FieldState.master_time), the camera is FieldState.camera, the lights are the master's rig.
+The frame is posed by the field's operate.apply (fieldkit.operate for the toe, finger_operate for the fingertip) on the field's clock (FieldState.master_time), the camera is FieldState.camera, the lights are the master's rig.
 """
 import argparse, json, sys, time
 from pathlib import Path
@@ -10,9 +10,11 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE)); sys.path.insert(0, str(HERE.parent / 'warehouse'))
 import paths
 from state import State
-from fieldkit import operate, rig
+import importlib
+from fieldkit import rig
 
 ST = State()
+operate = importlib.import_module(__import__('fstate').KITS[ST.field]['operate'])      # the module that poses this field's scene
 ap = argparse.ArgumentParser()
 ap.add_argument('a', type=int); ap.add_argument('b', type=int); ap.add_argument('--alt', action='store_true'); ap.add_argument('--res', type=int, default=270)
 ap.add_argument('--spp', type=int, default=4); ap.add_argument('--skip', action='store_true'); ap.add_argument('--out'); ap.add_argument('--cpu', action='store_true')

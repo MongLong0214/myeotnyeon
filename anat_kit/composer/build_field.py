@@ -1,8 +1,11 @@
-"""Build scene.blend for an operative_field plan: the great-toe nail unit and its section, the drape, the instruments and the theatre light rig, all from the
-approved ingrown-toenail master (warehouse/fieldkit). Nothing here depends on the plan's timing: render_field.py poses the scene per frame.
+"""Build scene.blend for an operative_field plan: the field named by subject.field (the great-toe nail unit of the approved ingrown-toenail master, or the fingertip
+pulp), its section, the drape, the instruments and the theatre light rig (warehouse/fieldkit). Nothing here depends on the plan's timing: render_field.py poses the
+scene per frame.
 
     COMPOSER_WORK=DIR COMPOSER_PLAN=PLAN.json Blender -b --factory-startup -P build_field.py
 """
+import json
+import os
 import sys
 from pathlib import Path
 import bpy
@@ -10,6 +13,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE)); sys.path.insert(0, str(HERE.parent / 'warehouse')); sys.path.insert(0, str(HERE.parent / 'library'))
 import paths
 from fieldkit import shading, meshes, tools, rig, geo as K
+FIELD = json.loads(Path(os.environ['COMPOSER_PLAN']).read_text())['subject']['field']
 
 LIB = paths.SRC / 'anat_kit/library/v0.2.0/body_inside_library.blend'
 HDRI = paths.SRC / 'anat_kit/assets/studio_small_09_2k.exr'
@@ -23,16 +27,25 @@ for n in ('FIELD', 'SECT', 'COMMON', 'TOOLS', 'RIG'):
 shading.configure(.001)
 M = shading.build_materials(LIB)
 meshes.setup(M, COL, S, PHALANX)
-# the master's own materials for the toe's shader values that render_field.py drives by name
-meshes.toe('Toe', 'FIELD')
-meshes.nail('Nail plate', -K.NAIL_W - .25, K.SEAM, 'FIELD')
-meshes.nail('Nail strip', K.SEAM, K.NAIL_EDGE, 'FIELD')
-ob, outline = meshes.toe('Toe section', 'SECT', zmax=K.ZS, keys=False)
-meshes.section_face(outline, meshes.bone_section())
-meshes.nail('Nail plate section', -K.NAIL_W - .25, K.SEAM, 'SECT', zmax=K.ZS + .04)   # just proud of the section face, so the two never share a plane
-meshes.nail('Nail strip section', K.SEAM, K.NAIL_EDGE, 'SECT', zmax=K.ZS + .04)
-meshes.drape()
+if FIELD == 'great_toe_nail_unit':
+    # the master's own materials for the toe's shader values that render_field.py drives by name
+    meshes.toe('Toe', 'FIELD')
+    meshes.nail('Nail plate', -K.NAIL_W - .25, K.SEAM, 'FIELD')
+    meshes.nail('Nail strip', K.SEAM, K.NAIL_EDGE, 'FIELD')
+    ob, outline = meshes.toe('Toe section', 'SECT', zmax=K.ZS, keys=False)
+    meshes.section_face(outline, meshes.bone_section())
+    meshes.nail('Nail plate section', -K.NAIL_W - .25, K.SEAM, 'SECT', zmax=K.ZS + .04)   # just proud of the section face, so the two never share a plane
+    meshes.nail('Nail strip section', K.SEAM, K.NAIL_EDGE, 'SECT', zmax=K.ZS + .04)
+    meshes.drape()
+else:
+    from fieldkit import finger_meshes, finger as FG
+    finger_meshes.finger('Finger', 'FIELD'); finger_meshes.nail('Finger nail', 'FIELD'); finger_meshes.section('Finger section', 'SECT')
+    meshes.drape(); bpy.data.objects['Surgical drape'].location.y = 4.2 * .001      # the toe's drape, lifted to the finger's underside
+    for n in M['drape'].node_tree.nodes:      # a deeper teal than the toe's slate, so the frame's colour holds against the pale finger
+        if n.type == 'VALTORGB':
+            for e in n.color_ramp.elements: e.color = (e.color[0] * .3, e.color[1] * .95, e.color[2] * 1.6, 1)
 tools.tools(M, LIB, COL)
+if FIELD != 'great_toe_nail_unit': tools.fishhook(M, COL); tools.wire_cutter(M, COL)
 rig.build(S, COL, HDRI)
 bpy.context.preferences.filepaths.save_version = 0
 paths.CACHE.mkdir(parents=True, exist_ok=True)

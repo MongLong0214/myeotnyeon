@@ -1,0 +1,367 @@
+{
+ "topic": "낚싯바늘",
+ "title": "손가락에 박힌 낚싯바늘을 빼면 손가락 살에서 생기는 일 #낚싯바늘 #응급처치",
+ "subject": {
+  "kind": "operative_field",
+  "field": "fingertip_pulp"
+ },
+ "claims": [
+  {
+   "id": "C1",
+   "statement_ko": "낚싯바늘을 피부 밖으로 밀어 낸 뒤 미늘을 자르고 되돌려 뺀다",
+   "pmid": "11417775",
+   "locator": "Gammons MG, Jackson E. Fishhook removal. Am Fam Physician 2001;63(11):2231-6 (the advance-and-cut technique)",
+   "source": {
+    "title": "Fishhook removal",
+    "journal": "Am Fam Physician",
+    "year": "2001"
+   }
+  }
+ ],
+ "cameras": {
+  "hook": [
+   [
+    0,
+    [
+     7,
+     2,
+     -1.5
+    ],
+    44,
+    54,
+    50
+   ],
+   [
+    84,
+    [
+     6.5,
+     2,
+     -1.5
+    ],
+    26,
+    64,
+    42
+   ],
+   [
+    196,
+    [
+     5.5,
+     1.5,
+     -3
+    ],
+    8,
+    74,
+    34
+   ]
+  ],
+  "surg": [
+   [
+    172,
+    [
+     7,
+     2,
+     -5
+    ],
+    40,
+    56,
+    50
+   ],
+   [
+    214,
+    [
+     10,
+     2,
+     -3
+    ],
+    42,
+    52,
+    40
+   ],
+   [
+    296,
+    [
+     10,
+     2,
+     -3
+    ],
+    46,
+    50,
+    34
+   ],
+   [
+    340,
+    [
+     11,
+     2,
+     -3
+    ],
+    50,
+    48,
+    30
+   ],
+   [
+    392,
+    [
+     10,
+     2,
+     0
+    ],
+    52,
+    46,
+    24
+   ],
+   [
+    470,
+    [
+     11,
+     2,
+     -1
+    ],
+    50,
+    48,
+    28
+   ],
+   [
+    540,
+    [
+     11,
+     2,
+     0
+    ],
+    54,
+    46,
+    24
+   ],
+   [
+    600,
+    [
+     11,
+     2,
+     -2
+    ],
+    46,
+    50,
+    32
+   ],
+   [
+    700,
+    [
+     10,
+     2,
+     -1
+    ],
+    40,
+    54,
+    32
+   ],
+   [
+    790,
+    [
+     9,
+     2,
+     -2
+    ],
+    36,
+    56,
+    30
+   ],
+   [
+    810,
+    [
+     9,
+     2,
+     -2
+    ],
+    36,
+    56,
+    30
+   ]
+  ],
+  "end": [
+   [
+    768,
+    [
+     9,
+     2,
+     -2.5
+    ],
+    52,
+    46,
+    32
+   ],
+   [
+    899,
+    [
+     9,
+     2,
+     -2
+    ],
+    60,
+    42,
+    27
+   ]
+  ]
+ },
+ "steps": [
+  {
+   "id": "hook",
+   "frames": 84,
+   "caption": [
+    "낚싯바늘이",
+    "손가락 끝에 박혀 있다"
+   ],
+   "keyword": "낚싯바늘",
+   "claim": "C1",
+   "pmid": "11417775",
+   "mode": "ext",
+   "camera": "hook",
+   "procedure": "hook_view",
+   "new_view": false,
+   "stage": null
+  },
+  {
+   "id": "barb",
+   "frames": 112,
+   "caption": [
+    "갈고리 끝 미늘이",
+    "살 속에 걸려 있다"
+   ],
+   "keyword": "미늘",
+   "claim": "C1",
+   "pmid": "11417775",
+   "mode": "sect",
+   "camera": "hook",
+   "procedure": "barb_lodged",
+   "new_view": true,
+   "stage": null,
+   "label": {
+    "text": "미늘",
+    "at": "barb"
+   }
+  },
+  {
+   "id": "block",
+   "frames": 100,
+   "caption": [
+    "상처 양옆에",
+    "마취 주사를 놓는다"
+   ],
+   "keyword": "마취",
+   "claim": "C1",
+   "pmid": "11417775",
+   "mode": "surg",
+   "camera": "surg",
+   "procedure": "inject",
+   "new_view": true,
+   "stage": [
+    1,
+    5,
+    "마취"
+   ]
+  },
+  {
+   "id": "push",
+   "frames": 172,
+   "caption": [
+    "바늘 끝을 밀어",
+    "피부 밖으로 내보낸다"
+   ],
+   "keyword": "밀어",
+   "claim": "C1",
+   "pmid": "11417775",
+   "mode": "surg",
+   "camera": "surg",
+   "procedure": "push_through",
+   "new_view": false,
+   "stage": [
+    2,
+    5,
+    "관통"
+   ],
+   "label": {
+    "text": "바늘 끝이 나온 곳",
+    "at": "exit"
+   }
+  },
+  {
+   "id": "cut",
+   "frames": 118,
+   "caption": [
+    "밖으로 나온 미늘을",
+    "절단기로 자른다"
+   ],
+   "keyword": "자른다",
+   "claim": "C1",
+   "pmid": "11417775",
+   "mode": "surg",
+   "camera": "surg",
+   "procedure": "cut_barb",
+   "new_view": false,
+   "stage": [
+    3,
+    5,
+    "절단"
+   ]
+  },
+  {
+   "id": "out",
+   "frames": 114,
+   "caption": [
+    "남은 바늘을",
+    "들어간 길로 뺀다"
+   ],
+   "keyword": "뺀다",
+   "claim": "C1",
+   "pmid": "11417775",
+   "mode": "surg",
+   "camera": "surg",
+   "procedure": "back_out",
+   "new_view": false,
+   "stage": [
+    4,
+    5,
+    "제거"
+   ]
+  },
+  {
+   "id": "wipe",
+   "frames": 90,
+   "caption": [
+    "솜으로 피를",
+    "닦아 낸다"
+   ],
+   "keyword": "닦아",
+   "claim": "C1",
+   "pmid": "11417775",
+   "mode": "surg",
+   "camera": "surg",
+   "procedure": "clean",
+   "new_view": false,
+   "stage": [
+    5,
+    5,
+    "세척"
+   ]
+  },
+  {
+   "id": "after",
+   "frames": 110,
+   "caption": [
+    "바늘 자리에",
+    "작은 구멍만 남았다"
+   ],
+   "keyword": "구멍",
+   "claim": "C1",
+   "pmid": "11417775",
+   "mode": "ext",
+   "camera": "end",
+   "procedure": "after",
+   "new_view": true,
+   "stage": null,
+   "label": {
+    "text": "바늘 자리",
+    "at": "wound"
+   }
+  }
+ ]
+}

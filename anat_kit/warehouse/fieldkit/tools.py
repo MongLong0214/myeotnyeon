@@ -3,9 +3,14 @@ holder (hemostat), a nail splitter lofted here, a syringe, a cotton applicator. 
 poses with its tip on the tissue; the moving parts (splitter blade, hemostat jaws, plunger) are child pivots. Needs bpy and anat_kit/library on sys.path.
 
     tools(materials, library_blend, collections)   builds rigs 'Elevator', 'Hemostat', 'Splitter', 'Syringe', 'Applicator' in collection TOOLS
+    fishhook(materials, collections)               rig 'Hook' (empty at the centre of the bend, hook plane = local YZ, +Y out of the wound, +Z distal; children 'Hook body', 'Hook eye')
+                                                   and rig 'Hook tip' (the point and its barb, the piece the cutters take off; the caller poses both)
+    wire_cutter(materials, collections)            rig 'Cutter' (empty at the cutting edge, long axis +Z, jaws open along local X) with pivots 'Cutter jaw a', 'Cutter jaw b' at z = 24 mm
 """
+import math
 import bpy
 from . import meshes as H
+from . import finger as F
 from .meshes import lathe
 
 MM = .001
@@ -52,3 +57,43 @@ def tools(M, library, collections):
     lathe('Applicator stick', [(7, 1.1), (150, 1.1), (150, .05)], (0, 0, 0), M['wood'], 'TOOLS', n=20, parent=r, ax='z')
     lathe('Cotton tip', [(0, .05), (.5, 1.3), (2, 2.15), (5, 2.5), (8.5, 2.3), (11, 1.7), (12.6, 1.12)], (0, 0, 0), M['cotton'], 'TOOLS', n=32, parent=r, ax='z')
 
+
+
+def fishhook(M, collections):
+    """The hook of fingertip.HOOK, built from the same constants the contact logic uses, so wire and numbers cannot drift apart."""
+    COL.update(collections); H.COL = COL
+    arc = lambda a, r=F.R: (0, -r * math.cos(math.radians(a)), r * math.sin(math.radians(a)))
+    r = rig('Hook'); tip = rig('Hook tip')
+    shank = [(0, y, -F.R) for y in [F.SHANK - i * 1.0 for i in range(int(F.SHANK) + 1)]]
+    body = shank + [arc(a) for a in [-90 + i * 5 for i in range(1, int((F.ALPHA_CUT + 90) // 5) + 1)] + [F.ALPHA_CUT]]
+    H.sweep('Hook body', body, F.WIRE, M['bronze'], 'TOOLS', n=14, parent=r)
+    yc, zc = F.SHANK + .95, -F.R
+    eye = [(0, yc - .95 * math.cos(t), zc + .95 * math.sin(t)) for t in [i * math.tau * .96 / 24 for i in range(25)]]
+    H.sweep('Hook eye', eye, .24, M['bronze'], 'TOOLS', n=10, parent=r)
+    n = 7; a0 = F.ALPHA_CUT; a1 = F.ALPHA_TIP; span = (a1 - a0) * math.pi / 180 * F.R
+    pts = [arc(a0 + (a1 - a0) * i / n) for i in range(n + 1)]
+    rad = [F.WIRE * min(1., max(.06, (span * (1 - i / n)) / 1.5)) for i in range(n + 1)]
+    H.sweep('Hook point', pts, rad, M['bronze'], 'TOOLS', n=14, parent=tip)
+    back = lambda d: F.ALPHA_TIP - math.degrees(d / F.R)
+    b1 = arc(back(.25), F.R - F.WIRE * .6); b2 = arc(back(1.3), F.R - F.WIRE * .6); ap = arc(back(F.BARB_BACK), F.R - F.BARB_OUT)
+    P = []
+    for x in (.2, -.2): P += [(x, b1[1], b1[2]), (x, b2[1], b2[2]), (x, ap[1], ap[2])]
+    faces = [(0, 1, 2), (5, 4, 3), (0, 3, 4, 1), (1, 4, 5, 2), (2, 5, 3, 0)]
+    H.make('Hook barb', P, faces, [M['bronze']], [0] * len(faces), 'TOOLS', parent=tip)
+    return r, tip
+
+def wire_cutter(M, collections):
+    COL.update(collections)
+    import instruments as I
+    st = M['steel']
+    rows = [(.4, 0, 0, .8, 2.6), (.9, 0, 6, 1.8, 3.8), (1.4, 0, 14, 2.8, 4.4), (1.4, 0, 22, 2.8, 4.4), (.8, 0, 25, 2.8, 4.2), (-1.0, 0, 29, 3.2, 3.8),
+            (-4.5, 0, 42, 4.2, 3.4), (-7.5, 0, 70, 5.2, 3.2), (-9, 0, 100, 6, 3.2), (-9, 0, 126, 6, 3.2)]
+    grip = [(-7.2, 0, 60, 7.2, 4.8), (-9, 0, 62, 8.2, 5.2), (-9, 0, 100, 8.2, 5.2), (-9, 0, 126, 8.2, 4.8)]
+    r = rig('Cutter')
+    for nm, sgn in (('a', 1), ('b', -1)):
+        piv = rig('Cutter jaw ' + nm); piv.parent = r; piv.location = (0, 0, 24 * MM)
+        for part, rr, mat in (('jaw', rows, st), ('grip', grip, M['grip'])):
+            ob = I.loft(f'Cutter {part} {nm}', [(sgn * a, b, c, d, e) for a, b, c, d, e in rr], mat, bevel=.05)
+            for q in ob.data.polygons: q.use_smooth = True
+            adopt(ob, piv); ob.location = (0, 0, -24 * MM)
+    return r
