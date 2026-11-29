@@ -405,7 +405,7 @@ def dynamic(plan, first, last):
     jobs = []
     for a in st.actions:
         job = dict(a=a) if a.get('spares') or (a['family'] == 'insert' and a.get('instrument')) else action_job(st, fr, parts, a)
-        if a['family'] in RESHAPE and not a.get('lining'):
+        if a['family'] in RESHAPE and not a.get('lining') and not a.get('spares'):
             if a['target'] in chain: job['base'] = chain[a['target']]
             done = primitives.field(a['family'], job['base'], job['axes'], 1., a['at'], axis=a['axis'], into=a['into'], **a['params'])
             chain[a['target']] = done
