@@ -4,12 +4,14 @@
     python anat_kit/factory/day.py verdict DATE approved|rejected ["the owner's words"]   what the owner said about the draft
     python anat_kit/factory/day.py master DATE                                            the 1080 x 1920 master of an approved draft, against the full bar
     python anat_kit/factory/day.py status                                                 the ledger in a few lines
+    python anat_kit/factory/day.py weights                                                the kind weights as `run` will use them, and the videos they were fitted on
 
 No list of prepared topics: `run` walks the topic ranking (research/growth/topicrank) from the top, leaving out what was made,
 what is queued, and what failed with the factory as it is now (a topic is tried again when the composer or the shelf changes).
 A topic the planner refuses for a missing part goes to the warehouse once (name the parts, acquire, plan again). The probe
 stops a film that would miss the bar before the render; a film that renders is judged by gates/approved_bar.py. Every attempt,
 pass or fail, is a row in episodes.jsonl with its reasons: that file is what the nightly loop ranks its work from.
+The kind weights are the owner-judged ones in topic_signals.json, re-fitted at each `run` on the 48 h swipe-through of the Body Inside videos in the latest daily analytics pull.
 The factory never uploads and never shows the owner anything: `run` ends by printing the episode for the main session.
 Exit 0 a draft (or master) passed, 2 no topic passed today, 1 usage.
 """
@@ -20,7 +22,7 @@ import os
 import re
 import sys
 import time
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -30,6 +32,7 @@ for folder in (KIT / 'composer', KIT / 'warehouse', REPO / 'planner', REPO / '.a
     sys.path.insert(0, str(folder))
 SHARED = Path(os.environ.get('ANAT_SHARED_WORK', '/Users/isaac/projects/verdict-kr/work'))
 RANKING = SHARED / 'research/growth/topicrank/ranking_latest.json'
+DAILY = SHARED / 'channel/analytics/daily'                         # api_pull.py writes api_<date>_anatomy.json here, several times a day
 EXPERIMENTS = SHARED / 'channel/experiments.jsonl'
 LEDGER = Path(os.environ.get('ANAT_FACTORY_LEDGER', HERE / 'episodes.jsonl'))
 WORK = Path(os.environ.get('ANAT_FACTORY_WORK', REPO / '.astra-work/factory'))
@@ -106,12 +109,62 @@ def kinds(topics):
     return known
 
 
+PACIFIC = timezone(timedelta(hours=-8))      # YouTube Analytics days are US Pacific
+MIN_VIEWS = 100                              # below this an engaged share is noise
+PRIOR_VIDEOS = 3                             # a kind needs about this many matured videos before its own result outweighs the owner-judged weight
+
+
+def results():
+    """(matured, left_out): one row per Body Inside video whose first 48 h the latest daily pull covers completely, and why the others are not used.
+    A row is {video, topic, kind, views, engaged}; engaged is engagedViews / views, the share that did not swipe away. Analytics trails the clock by about three days,
+    so a video published after the pull's last day minus 48 h would be judged on its first hours only; it waits for a later pull."""
+    pulls = sorted(DAILY.glob('api_*_anatomy.json'))
+    if not pulls: return [], {}
+    data = json.loads(pulls[-1].read_text())
+    table = lambda key: {r[0]: dict(zip([h['name'] for h in data[key]['columnHeaders']], r)) for r in data.get(key, {}).get('rows', [])}
+    swipe = table('shorts_swipe'); days = data.get('daily', {}).get('rows', [])
+    if not swipe or not days or not isinstance(data.get('videos'), list): return [], {}
+    covered = datetime.fromisoformat(days[-1][0]).replace(tzinfo=PACIFIC) + timedelta(days=1)
+    names = set(json.loads(RANKING.read_text()).get('made_or_in_production', {})) if RANKING.exists() else set()
+    names |= {r['topic'] for r in rows()}
+    names |= {json.loads(line)['topic'] for line in EXPERIMENTS.read_text().splitlines() if line.strip()} if EXPERIMENTS.exists() else set()
+    named = json.loads(KINDS.read_text()) if KINDS.exists() else {}
+    matured, left_out = [], {}
+    for video in data['videos']:
+        vid = video['id']; swiped = swipe.get(vid)
+        topic = max((t for t in names if t in video['title']), key=len, default=None)
+        if not swiped: left_out[vid] = 'not in the pull yet'
+        elif datetime.fromisoformat(video['publish_at'].replace('Z', '+00:00')) + timedelta(hours=48) > covered: left_out[vid] = 'the pull does not cover its first 48 h yet'
+        elif swiped['views'] < MIN_VIEWS: left_out[vid] = f"under {MIN_VIEWS} views"
+        elif topic not in named: left_out[vid] = f"no kind named for its topic ({topic})"
+        else: matured.append(dict(video=vid, topic=topic, kind=named[topic], views=swiped['views'], engaged=swiped['engagedViews']))
+    return matured, left_out
+
+
+def fit(prior, matured):
+    """The prior weights moved toward what the matured videos did: each kind's weight is scaled by its swipe-through share over the pooled share, by n / (n + PRIOR_VIDEOS).
+    A kind with no matured video keeps its weight; when every video is one kind the pooled share is that kind's own and nothing moves."""
+    pooled = sum(m['engaged'] for m in matured) / max(1, sum(m['views'] for m in matured))
+    fitted = dict(prior)
+    for kind in prior:
+        mine = [m for m in matured if m['kind'] == kind]
+        if not mine or not pooled: continue
+        ratio = sum(m['engaged'] for m in mine) / sum(m['views'] for m in mine) / pooled
+        fitted[kind] = round(prior[kind] * (1 + len(mine) / (len(mine) + PRIOR_VIDEOS) * (ratio - 1)), 4)
+    return fitted
+
+
+def weights(signals):
+    """The weight of each kind today: topic_signals.json's judged weights, re-fitted on the real results of the latest daily pull."""
+    return fit(signals['weights'], results()[0])
+
+
 def weigh(entries):
-    """Ranking entries re-ordered by predicted views times the weight the owner's topic verdicts gave their kind."""
-    signals = json.loads(SIGNALS.read_text()); named = kinds([e['topic'] for e in entries])
+    """Ranking entries re-ordered by predicted views times the weight of their kind: the owner's topic verdicts, re-fitted on the 48 h results."""
+    signals = json.loads(SIGNALS.read_text()); named = kinds([e['topic'] for e in entries]); weight = weights(signals)
     refused = {v['topic'] for v in signals['verdicts'] if v['verdict'] == 'rejected'}
     kept = [e for e in entries if e['topic'] not in refused]
-    return sorted(kept, key=lambda e: -float(e.get('pred_views', 1)) * signals['weights'].get(named.get(e['topic']), 1.0))
+    return sorted(kept, key=lambda e: -float(e.get('pred_views', 1)) * weight.get(named.get(e['topic']), 1.0))
 
 
 PROCEDURE = ('incise', 'bore', 'ablate', 'excise', 'suture', 'staple', 'insert', 'deploy')
@@ -258,7 +311,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0]); sub = parser.add_subparsers(dest='cmd', required=True)
     p = sub.add_parser('run'); p.add_argument('--date', default=str(date.today() + timedelta(days=2))); p.add_argument('--topic'); p.add_argument('--tries', type=int, default=3); p.add_argument('--force', action='store_true', help='render even when the probe predicts a bar miss (the probe reads within about a quarter of the film); the bar still decides')
     p = sub.add_parser('verdict'); p.add_argument('date'); p.add_argument('word', choices=['approved', 'rejected']); p.add_argument('said', nargs='?', default='')
-    sub.add_parser('master').add_argument('date'); sub.add_parser('status'); sub.add_parser('wait').add_argument('date')
+    sub.add_parser('master').add_argument('date'); sub.add_parser('status'); sub.add_parser('weights'); sub.add_parser('wait').add_argument('date')
     args = parser.parse_args()
     os.environ['PATH'] += os.pathsep + str(Path.home() / '.local/bin')       # launchd's PATH lacks the claude CLI the planner calls
     if args.cmd == 'run':
@@ -269,3 +322,6 @@ if __name__ == '__main__':
     if args.cmd == 'master':
         made = master(args.date); print(json.dumps(made, ensure_ascii=False)); sys.exit(0 if made['status'] == 'master_ready' else 2)
     if args.cmd == 'status': print(json.dumps(status(), ensure_ascii=False, indent=1))
+    if args.cmd == 'weights':
+        prior = json.loads(SIGNALS.read_text())['weights']; matured, left_out = results()
+        print(json.dumps(dict(prior=prior, fitted=fit(prior, matured), used=matured, left_out=left_out), ensure_ascii=False, indent=1))

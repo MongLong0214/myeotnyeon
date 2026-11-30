@@ -4,6 +4,7 @@
 """
 import json
 import os
+import shutil
 import sys
 import tempfile
 import unittest
@@ -24,6 +25,7 @@ class Pick(unittest.TestCase):
         day.EXPERIMENTS = Path(HOME) / 'none.jsonl'
         day.SIGNALS = Path(HOME) / 'signals.json'; day.SIGNALS.unlink(missing_ok=True)
         day.KINDS = Path(HOME) / 'kinds.json'
+        day.DAILY = Path(HOME) / 'daily'; shutil.rmtree(day.DAILY, ignore_errors=True); day.DAILY.mkdir()
 
     def test_walks_the_ranking_and_leaves_out_what_was_made_and_what_is_never_made(self):
         self.assertEqual(day.candidates(day.rows(), 'now'), ['역류성식도염', '통풍', '임플란트', '요로결석'])
@@ -51,6 +53,51 @@ class Pick(unittest.TestCase):
         self.assertEqual(day.rows()[-1]['owner'], '너무 정적이야')
         with self.assertRaises(SystemExit):
             day.master('2026-12-02')
+
+
+MADE = {'발치': 'invasive_procedure', '충치': 'invasive_procedure', '디스크파열': 'acute_event', '관절염발작': 'acute_event'}
+PRIOR = dict(acute_event=1.3, invasive_procedure=1.0, calm_procedure=.45, explainer_only=.3)
+
+
+class Refit(unittest.TestCase):
+    """The weights are re-fitted on the 48 h swipe-through of the latest daily pull."""
+
+    def setUp(self):
+        Pick.setUp(self)
+        day.SIGNALS.write_text(json.dumps(dict(_about='', verdicts=[], weights=PRIOR), ensure_ascii=False))
+        day.KINDS.write_text(json.dumps(dict(MADE, 통풍='calm_procedure', 임플란트='invasive_procedure', 요로결석='acute_event'), ensure_ascii=False))
+        day.RANKING.write_text(json.dumps(dict(top=[dict(topic=t, pred_views=v) for t, v in (('통풍', 3800), ('임플란트', 3700), ('요로결석', 3400))], made_or_in_production={t: {} for t in MADE}), ensure_ascii=False))
+
+    def pull(self, videos, last_day='2026-11-27'):
+        """videos: (id, topic, published UTC, views, engaged). The pull's analytics reach `last_day` (US Pacific), as the daily file's last row says."""
+        table = lambda *names: dict(columnHeaders=[dict(name=n) for n in names])
+        (day.DAILY / 'api_2026-11-30_anatomy.json').write_text(json.dumps(dict(
+            shorts_swipe=dict(table('video', 'views', 'engagedViews'), rows=[[i, v, e] for i, _, _, v, e in videos]),
+            daily=dict(table('day', 'views'), rows=[[last_day, 0]]),
+            videos=[dict(id=i, title=t + '을 할 때 생기는 일', publish_at=at) for i, t, at, _, _ in videos])))
+
+    def test_without_a_pull_the_judged_weights_stand(self):
+        self.assertEqual(day.weights(json.loads(day.SIGNALS.read_text())), PRIOR)
+
+    def test_a_kind_that_swipes_away_sinks_and_the_ranking_follows(self):
+        self.pull([('a', '발치', '2026-11-24T03:00:00Z', 1000, 450), ('b', '충치', '2026-11-25T03:00:00Z', 1000, 450),
+                   ('c', '디스크파열', '2026-11-24T03:00:00Z', 1000, 250), ('d', '관절염발작', '2026-11-25T03:00:00Z', 1000, 250)])
+        fitted = day.weights(json.loads(day.SIGNALS.read_text()))
+        self.assertAlmostEqual(fitted['invasive_procedure'], 1.1143, places=4)     # 1 x (1 + 2/5 x (.45/.35 - 1))
+        self.assertAlmostEqual(fitted['acute_event'], 1.1514, places=4)            # 1.3 x (1 + 2/5 x (.25/.35 - 1))
+        self.assertEqual((fitted['calm_procedure'], fitted['explainer_only']), (.45, .3))      # no matured video of these kinds
+        self.assertEqual(day.candidates(day.rows(), 'now'), ['임플란트', '요로결석', '통풍'])      # on the judged weights the acute 요로결석 led: 3400 x 1.3 over 3700 x 1.0
+
+    def test_one_kind_alone_moves_nothing(self):
+        self.pull([('a', '발치', '2026-11-24T03:00:00Z', 1000, 450), ('b', '충치', '2026-11-25T03:00:00Z', 1000, 100)])
+        self.assertEqual(day.weights(json.loads(day.SIGNALS.read_text())), PRIOR)
+
+    def test_a_video_whose_first_48_hours_the_pull_does_not_cover_is_not_judged(self):
+        self.pull([('a', '발치', '2026-11-24T03:00:00Z', 1000, 450), ('b', '충치', '2026-11-25T03:00:00Z', 1000, 450), ('c', '디스크파열', '2026-11-28T03:00:00Z', 1195, 100),
+                   ('d', '관절염발작', '2026-11-24T03:00:00Z', 50, 0)])      # c: published 5 h before the pull's last day ends; d: 50 views
+        matured, left_out = day.results()
+        self.assertEqual([m['video'] for m in matured], ['a', 'b'])
+        self.assertEqual(set(left_out), {'c', 'd'})
 
 
 if __name__ == '__main__':
