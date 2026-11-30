@@ -1,4 +1,4 @@
-"""Shelf parts taken from the cavity film (its drafts were not approved by the owner), so every dental topic starts from the same mouth. (The cavity film itself was not approved: its draft4 was refused as too static.)
+"""Shelf parts taken from the cavity film (the owner rejected draft4 as too static and approved the revised draft on 29 Nov; its master is scheduled for 30 Nov 12:00), so every dental topic starts from the same mouth. (The owner refused the film's draft4 as too static, then approved the revised draft: ㅇㅇ통과, 29 Nov 07:52 KST.)
 
     python anat_kit/warehouse/dental.py mouth        # set mouth_molar_row: three lower teeth in their gum, uncut
     python anat_kit/warehouse/dental.py handpiece    # instrument dental_handpiece: the film's high-speed handpiece with its bur
@@ -79,7 +79,7 @@ def mouth():
     record = W.manifest()
     record['assets'][name] = dict(
         kind='subject', label='아래 어금니 치열', tags=['tooth', '스케일링', '임플란트', '신경치료', '충치'], licence=licence, credit=credit,
-        provenance='The mouth of the cavity film (its drafts were not approved by the owner) (anat_kit/templates/restorative/geometry.py surroundings and hero), uncut: BodyParts3D 4.0 lower first molar FJ1254, '
+        provenance='The mouth of the cavity film (the owner rejected draft4 as too static and approved the revised draft on 29 Nov; its master is scheduled for 30 Nov 12:00) (anat_kit/templates/restorative/geometry.py surroundings and hero), uncut: BodyParts3D 4.0 lower first molar FJ1254, '
                    f'second molar FJ1256, second premolar FJ1257, gingiva FJ1253 and mandible FJ3289 (DBCLS). {note} Copied unchanged from the template cache, in its millimetre frame (z = occlusal axis, -y = cheek side).',
         source=dict(name='factory_template', template='restorative', parts=parts), objects=[p['part'] for p in parts],
         normalised=dict(units='mm', scale=1.0, up='+Z (occlusal)', origin_mm=[0, 0, 0], slots={p['file']: p['slot'] for p in parts}, nearest_gap_mm=[]),
@@ -95,7 +95,7 @@ def handpiece():
     v = np.load(out)['v']; record = W.manifest()
     record['assets'][name] = dict(
         kind='instrument', label='치과 핸드피스', tags=['스케일링', '충치', '임플란트'], licence='original',
-        provenance='The high-speed handpiece and FG bur of the cavity film (its drafts were not approved by the owner) (anat_kit/templates/restorative/build.py, parametric, authored in this repository; no third-party geometry), '
+        provenance='The high-speed handpiece and FG bur of the cavity film (the owner rejected draft4 as too static and approved the revised draft on 29 Nov; its master is scheduled for 30 Nov 12:00) (anat_kit/templates/restorative/build.py, parametric, authored in this repository; no third-party geometry), '
                    "exported from that film's scene in the handpiece's own frame: bur tip at the origin, bur along +Z.",
         objects=['High-speed handpiece with FG bur'], normalised=dict(units='mm', scale=1.0, up='+Z (working end at z=0)', tip_mm=[0, 0, 0], size_mm=[round(float(c), 2) for c in np.ptp(v, axis=0)]),
         files=[dict(path=str(out.relative_to(W.STORE)), sha256=W.sha256(out), bytes=out.stat().st_size)], status='exported', acquired=time.strftime('%Y-%m-%d'))

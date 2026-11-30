@@ -59,6 +59,7 @@ def problems(plan):
             if s['label'].get('at') not in LANDMARKS: out.append(f"{w}: label at {s['label'].get('at')!r} is not one of {list(LANDMARKS)}")
             if s.get('frames', 0) < 71: out.append(f"{w}: a labelled step needs 71 frames")
     if len(set(ids)) != len(ids): out.append('step ids repeat')
+    if not out: out += visibility_misses(plan)
     out += [f"label {t!r} is used {labels.count(t)} times; a label is shown once" for t in sorted(set(labels)) if labels.count(t) > 1]
     return out
 
@@ -76,7 +77,9 @@ class FieldState(TubeState):
         tune = paths.CACHE / 'tune.json'      # the probe raises the camera's travel for a film that reads too still
         self.travel = float(json.loads(tune.read_text()).get('travel', 1.0)) if tune.exists() else 1.0
         stage = lambda x: tuple(x['stage']) if x.get('stage') else None
-        self.cues = [(a, x['caption'], x['keyword'], stage(x)) for a, x in zip(self.starts, s)] + [(TITLE_BACK, s[0]['caption'], s[0]['keyword'], stage(s[0]))]
+        import importlib
+        Tm = importlib.import_module(KITS[self.field]['timeline']); lead = FADE if getattr(Tm, 'CAPTION_LEADS_DISSOLVE', False) else 0
+        self.cues = [(a - (lead if i and x.get('new_view') else 0), x['caption'], x['keyword'], stage(x)) for i, (a, x) in enumerate(zip(self.starts, s))] + [(TITLE_BACK, s[0]['caption'], s[0]['keyword'], stage(s[0]))]; self.lead = lead
         news = [i for i, x in enumerate(s) if i and x.get('new_view')]
         self.dissolves = [(self.starts[i] - FADE, self.starts[i]) for i in news] + [LOOP]
         self.shot_steps = [list(range(a, b)) for a, b in zip([0] + news, news + [len(s)])]
@@ -126,8 +129,10 @@ class FieldState(TubeState):
         for i, x in enumerate(self.steps):
             if not x.get('label'): continue
             a = self.starts[i] + max(8, (x['frames'] - 61) // 2); p = self.landmark(x['label']['at'])
-            px = self.project(p, a + 30)[0]
-            self.callouts.append((a, a + 60, x['label']['text'], tuple(p), 'right' if px < 300 else 'left'))
+            event = getattr(self.T, 'EVENTS', {}).get(x['label']['at'])
+            if event is not None: a = max(a, int(math.ceil(self.film_frame(event))) + 2)      # a label shows only once its landmark exists
+            end = min(a + 60, self.ends[i]); px = self.project(p, a + 30)[0]
+            self.callouts.append((a, end, x['label']['text'], tuple(p), 'right' if px < 300 else 'left'))
 
     def drive(self, t): return {}
 
@@ -138,3 +143,22 @@ class FieldState(TubeState):
             cues.append((lo, min(hi, lo + 26), names[-1]))
             cues += [(f, min(hi, f + 16), names[0]) for f in range(lo + 8, hi - 10, 34)]
         return sorted(cues)
+
+
+def visibility_misses(plan):
+    """Caption windows whose named instrument or event is not on screen: for each procedure's items (the field timeline's SHOWN), the share of the caption's frames
+    on which it is visible, and whether it already is on the first frame. Labels that start before their landmark's event (EVENTS) are listed too. Fields whose timeline names none are not checked."""
+    st = FieldState(plan); T = st.T; shown = getattr(T, 'SHOWN', None)
+    if not shown: return []
+    out = []; cue_t = [c[0] for c in st.cues]
+    for i, x in enumerate(st.steps):
+        a, b = cue_t[i], cue_t[i + 1]; frames = range(a, b)
+        for name, pred, strict, share in shown.get(x['procedure'], []):
+            on = [bool(pred(st.master_time(t))) for t in frames]
+            if sum(on) < share * len(on): out.append(f"step {x['id']}: caption {x['caption']} is up for {len(on)} frames but {name} is on screen on {sum(on)} (needs {share:.0%})")
+            if strict and not on[0]: out.append(f"step {x['id']}: {name} is not on screen on the caption's first frame {a}")
+    events = getattr(T, 'EVENTS', {})
+    for (s, e, text, *_), x in zip(st.callouts, [x for x in st.steps if x.get('label')]):
+        ev = events.get(x['label']['at'])
+        if ev is not None and s < st.film_frame(ev): out.append(f"label {text!r} starts at film frame {s}, before its landmark exists (clock {ev})")
+    return out

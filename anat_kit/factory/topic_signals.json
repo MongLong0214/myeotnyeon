@@ -1,5 +1,5 @@
 {
- "_about": "What the owner said about a topic itself, and the rule each verdict became. The signal is what the episode shows, not the disease's category. 역류성식도염 was refused as a slow condition explained; 충치 draft4, a procedure, was refused as too static and not provocative; 스케일링, a calm routine procedure, was thrown out whole. kinds.json keeps, per ranked topic, what an episode on it would centre on: acute_event (something physical happens fast and hurts to watch: a stone lodges, a tendon tears, a vessel blocks, a disc ruptures, a joint flares), invasive_procedure (the body is cut, drilled, sawn, pierced or something is pulled out of it: surgery, extraction, an implant drilled in, a scope taking a polyp), calm_procedure (routine, gentle or cosmetic work with nothing to wince at: cleaning, polishing, a check-up, a veneer bonded on), or explainer_only (only a slow state could be explained). day.py weighs predicted views by `weights`; the planner is told to centre the film on the procedure or event; each plan's own `shows` goes into episodes.jsonl so the 48 h results can re-fit the weights.",
+ "_about": "What the owner said about a topic itself, and the rule each verdict became. The signal is what the episode shows, not the disease's category. 역류성식도염 was refused as a slow condition explained; 충치 draft4, a procedure, was refused as too static and not provocative, and the revised 충치 draft was then approved; 스케일링, a calm routine procedure, was thrown out whole. kinds.json keeps, per ranked topic, what an episode on it would centre on: acute_event (something physical happens fast and hurts to watch: a stone lodges, a tendon tears, a vessel blocks, a disc ruptures, a joint flares), invasive_procedure (the body is cut, drilled, sawn, pierced or something is pulled out of it: surgery, extraction, an implant drilled in, a scope taking a polyp), calm_procedure (routine, gentle or cosmetic work with nothing to wince at: cleaning, polishing, a check-up, a veneer bonded on), or explainer_only (only a slow state could be explained). day.py weighs predicted views by `weights`; the planner is told to centre the film on the procedure or event; each plan's own `shows` goes into episodes.jsonl so the 48 h results can re-fit the weights.",
  "verdicts": [
   {
    "date": "2026-11-29",
@@ -15,7 +15,15 @@
    "verdict": "rejected",
    "owner": "너무 정적이야 자극적이지않아 (draft4, 29 Nov)",
    "kind": "invasive_procedure",
-   "rule": "Corrected 30 Nov: an earlier entry here said 충치 was approved once shown as a procedure. It never was; the coordinator had relayed it wrongly. A procedure topic shown statically is refused too."
+   "rule": "History: draft4 was refused as a procedure shown statically. The revised draft was approved (next entry); the topic was never the problem, the stillness was."
+  },
+  {
+   "date": "2026-11-29",
+   "topic": "충치",
+   "verdict": "approved",
+   "owner": "ㅇㅇ통과 (the revised draft, 29 Nov 07:52 KST; draft4 had been refused 29 Nov 02:31 KST)",
+   "kind": "invasive_procedure",
+   "rule": "A procedure topic is approved once the film moves: draft4 (static) was refused, the revision passed. Its master (anat_cavity/cavity_master_v1.mp4) is scheduled for 30 Nov 12:00 and is the third comparison reference."
   },
   {
    "date": "2026-11-30",
@@ -23,7 +31,7 @@
    "verdict": "rejected",
    "owner": "별로야, 폐기",
    "kind": "calm_procedure",
-   "rule": "The draft passed the bar and the coordinator's sheet check and the owner still threw it out: topic, picture and flow (relayed). Passing the bar and fixing what was pointed out is not the owner's bar. Before a draft is shown, its sheet is put beside the two approved masters' (기관절개 trach_master_v1, 내성발톱 ingrown_master_v1) and sent only if it matches or beats them on realism, drama and pace. A calm routine procedure is not a topic; pick an acute, painful event the viewer winces at."
+   "rule": "The draft passed the bar and the coordinator's sheet check and the owner still threw it out: topic, picture and flow (relayed). Passing the bar and fixing what was pointed out is not the owner's bar. Before a draft is shown, its sheet is put beside the approved masters' (기관절개 trach_master_v1, 내성발톱 ingrown_master_v1, 충치 cavity_master_v1) and sent only if it matches or beats them on realism, drama and pace. A calm routine procedure is not a topic; pick an acute, painful event the viewer winces at."
   }
  ],
  "weights": {
@@ -32,9 +40,10 @@
   "calm_procedure": 0.45,
   "explainer_only": 0.3
  },
- "weights_note": "Set by judgment on 30 Nov from three refusals (one explainer, one static procedure, one calm procedure) and the two approved masters, both invasive (기관절개, 내성발톱). No 48 h result has re-fitted them yet.",
+ "weights_note": "Set by judgment on 30 Nov from three refusals (one explainer, one static procedure, one calm procedure) and the approved masters, all invasive (기관절개, 내성발톱, 충치). No 48 h result has re-fitted them yet.",
  "comparison_references": [
   "anat_trach/trach_master_v1.mp4",
-  "anat_ingrown/ingrown_master_v1.mp4"
+  "anat_ingrown/ingrown_master_v1.mp4",
+  "anat_cavity/cavity_master_v1.mp4"
  ]
 }

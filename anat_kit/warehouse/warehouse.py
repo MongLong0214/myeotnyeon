@@ -207,7 +207,7 @@ def wrap_tooth(need):
     smoke = smoke_render(name, [entries])
     return 'assets', name, dict(
         kind='subject', label=need.get('label_ko') or name, tags=sorted({need.get('topic', ''), 'tooth'} - {''}), licence=licence, credit=credit,
-        provenance='Layers of the lower first molar built by anat_kit/templates/restorative/geometry.py (the cavity film, whose drafts the owner did not approve) on the registration of the approved '
+        provenance='Layers of the lower first molar built by anat_kit/templates/restorative/geometry.py (the cavity film (the owner rejected draft4 as too static and approved the revised draft on 29 Nov; its master is scheduled for 30 Nov 12:00)) on the registration of the approved '
                    'root-canal film: the tooth is BodyParts3D 4.0 FJ1254 (DBCLS); enamel thickness, pulp chamber, canals and ligament are distance fields authored in this '
                    f'repository on that mesh. {note} Copied unchanged, in the template\'s own millimetre frame (z = occlusal axis).',
         source=dict(name='factory_template', template='restorative', parts=parts), objects=[p['part'] for p in parts],

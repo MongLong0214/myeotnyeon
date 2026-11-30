@@ -12,8 +12,8 @@ from .timeline import ramp, path, L, unit
 MASTER_WINDOWS = dict(hook_view=(0, 84), barb_lodged=(84, 196), inject=(196, 296), push_through=(296, 468), cut_barb=(468, 586), back_out=(586, 700), clean=(700, 790), after=(790, 900))
 LANDMARKS = ('barb', 'entry', 'exit', 'wound')
 SOUND = dict(hook_view=('wet',), barb_lodged=('wet',), inject=('wet',), push_through=('wet', 'rush'), cut_barb=('wet', 'rush'), back_out=('wet', 'rush'), clean=('wet',), after=('wet',))
-JOLTS = (392, 538)                  # the point breaks through; the cutters snap
-T_PIERCE, T_CUT = 392, 538
+JOLTS = (392, 550)                  # the point breaks through; the cutters snap
+T_PIERCE, T_CUT = 392, 550
 SITES = ((-8.0, F.Y_HOOK), (6.4, F.Y_HOOK))     # z, y of the two anaesthetic wheals flanking the hook
 D_NEEDLE = unit((.85, .42, .30))    # from the skin toward the syringe
 
@@ -25,13 +25,13 @@ def phi(f):
     if f < 196: return 2.4 * (.5 - .5 * math.cos(math.tau * (f - 96) / 34)) * ramp(f, 90, 104) * (1 - ramp(f, 186, 196))      # the hook is tugged: the barb drags on the tissue
     if f < 296: return 0.
     if f < 468: return float(path(f, [(296, 0.), (322, 5.), (366, k - 3.), (T_PIERCE - 10, k - 1.6), (T_PIERCE - 3, k - 1.2), (T_PIERCE + 4, k + 7.), (416, F.PUSH_PHI - 6.), (440, F.PUSH_PHI), (462, F.CUT_PHI)]))
-    if f < 586: return F.CUT_PHI + .5 * math.sin(f * .4) * ramp(f, 480, 500) * (1 - ramp(f, 520, 540))
-    if f < 700: return float(path(f, [(586, F.CUT_PHI), (604, F.CUT_PHI - 4.), (690, F.OUT_PHI)]))
+    if f < 586: return F.CUT_PHI + .5 * math.sin(f * .4) * ramp(f, 480, 500) * (1 - ramp(f, 536, 552))
+    if f < 692: return float(path(f, [(586, F.CUT_PHI), (598, F.CUT_PHI - 8.), (692, F.OUT_PHI)]))
     return F.OUT_PHI
 
 def lift_away(f):
     """After the cut end has cleared the wound the hook is lifted off (mm along +X and +Y)."""
-    return float(ramp(f, 684, 700)) * 70.
+    return float(ramp(f, 700, 730)) * 420.
 
 _SLITS = {}
 def slits(f):
@@ -62,13 +62,13 @@ def tl(f):
     t['drip'] = ramp(f, 408, 600) * .5 + .5 * ramp(f, 596, 700)
     t['clean'] = ramp(f, 722, 790)           # how much of the blood the cotton has taken up
     # S3 cutters 468-586
-    t['cut_open'] = 15 * ramp(f, 488, 506) * (1 - ramp(f, 526, 538))
-    t['cut_in'] = float(ramp(f, 468, 500))
-    t['cut_out'] = float(ramp(f, 548, 586))
+    t['cut_open'] = 15 * ramp(f, 480, 500) * (1 - ramp(f, 538, 550))
+    t['cut_in'] = float(ramp(f, 440, 478))
+    t['cut_out'] = float(ramp(f, 586, 614))
     t['fall'] = max(0., f - T_CUT) / 30.
     # S5 cotton 700-790
     t['ap_z'] = float(path(f, [(722, 5.5), (738, -7.), (754, 5.), (770, -7.), (786, 3.)]))
-    t['ap_in'] = 1 - ramp(f, 700, 722) + ramp(f, 776, 790)
+    t['ap_in'] = 1 - ramp(f, 690, 712) + ramp(f, 776, 790)
     return t
 
 def landmark(name):
@@ -79,3 +79,19 @@ def landmark(name):
     elif name == 'wound': p = np.array([float(F.skin_x(-1.5)) + .2, 0, -1.5])
     else: raise KeyError(name)
     return tuple(float(v) for v in p)
+
+
+# What is on screen, on the clock's frames: one definition for the renderer (finger_operate) and the composer's caption check (fstate.visibility_misses).
+def syringe_in(f): return 180 <= f < 312      # from the start of the dissolve into the field until the needle has left the frame
+def cutter_in(f): return 440 <= f < 626       # poised before the cut step opens, holding the stub until the hook is moving
+def hook_in(f): return f < 736                # the wire, until it has been lifted clear
+def cotton_in(f): return 690 <= f < 790
+def barb_on(f): return f < T_CUT
+
+# Per procedure: (what the caption names, predicate on the clock, strict: already on screen when the caption appears, share of the caption's frames it must be on screen)
+SHOWN = dict(hook_view=[('hook', hook_in, True, .8)], barb_lodged=[('hook', hook_in, True, .8)], inject=[('syringe', syringe_in, True, .8)],
+             push_through=[('hook', hook_in, True, .8)], cut_barb=[('cutter', cutter_in, True, .8), ('barb', barb_on, False, .5)], back_out=[('hook', hook_in, True, .8)],
+             clean=[('cotton', cotton_in, True, .8)], after=[])
+CAPTION_LEADS_DISSOLVE = True       # a caption changes when the picture starts to dissolve into the next view, not after it
+# A label may show only once its landmark exists: the clock frame of the event that makes it true.
+EVENTS = dict(barb=0, entry=330, exit=T_PIERCE + 16, wound=712)

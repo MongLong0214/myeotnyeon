@@ -165,6 +165,13 @@
    "tests": [
     "test_a_label_names_one_part"
    ]
+  },
+  "3552c29130": {
+   "date": "2026-11-29",
+   "about": "The revised 충치 draft was approved (ㅇㅇ통과, its master scheduled for 30 Nov 12:00); then: no dentin caption twice, no flash under a second.",
+   "scope": "render",
+   "enforced": "the caption and label hold rules (layout/operative_captions.schedule_misses, HOLD 1.5 s) and a label is shown once; the approval is a directive, not a defect",
+   "tests": []
   }
  }
 }

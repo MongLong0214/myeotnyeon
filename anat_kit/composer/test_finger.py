@@ -53,6 +53,41 @@ class Contact(unittest.TestCase):
         self.assertLess(F.tent(z, y, F.CUT_PHI + 5, cut=True)[0], .05)
 
 
+class OnScreen(unittest.TestCase):
+    """Each caption's named instrument or event is on screen for the caption's window, and a label waits for its landmark."""
+    def test_every_caption_window_shows_what_it_names(self):
+        import fstate
+        self.assertEqual(fstate.visibility_misses(PLAN), [])
+
+    def test_the_check_fails_when_the_instrument_is_missing(self):
+        import fstate
+        old = T.SHOWN['cut_barb']
+        try:
+            T.SHOWN['cut_barb'] = [('cutter', lambda f: f > 560, True, .8)]
+            found = fstate.visibility_misses(PLAN)
+        finally: T.SHOWN['cut_barb'] = old
+        self.assertTrue(any('cutter' in m for m in found), found)
+
+    def test_the_syringe_is_in_frame_for_the_whole_anaesthesia_caption(self):
+        st = state.State(PLAN); i = [x['id'] for x in st.steps].index('block')
+        for t in range(st.cues[i][0], st.cues[i + 1][0]): self.assertTrue(T.syringe_in(st.master_time(t)), t)
+
+    def test_the_exit_label_waits_for_the_point_to_be_through(self):
+        st = state.State(PLAN); lab = [c for c in st.callouts if c[2] == '바늘 끝이 나온 곳'][0]
+        self.assertGreaterEqual(lab[0], st.film_frame(T.T_PIERCE)); self.assertLessEqual(lab[1], st.ends[3])
+
+    def test_a_caption_changes_with_the_picture(self):
+        st = state.State(PLAN)
+        for i, x in enumerate(st.steps):
+            if i and x['new_view']: self.assertEqual(st.cues[i][0], st.dissolves[[j for j in range(len(st.steps)) if j and st.steps[j]['new_view']].index(i)][0])
+        for a, b in zip(st.cues, st.cues[1:]): self.assertGreaterEqual(b[0] - a[0], 63)
+
+    def test_the_hook_is_on_screen_for_the_whole_back_out(self):
+        st = state.State(PLAN); i = [x['id'] for x in st.steps].index('out')
+        for t in range(st.cues[i][0], st.cues[i + 1][0]): self.assertTrue(T.hook_in(st.master_time(t)))
+        self.assertGreater(T.T_CUT, T.MASTER_WINDOWS['cut_barb'][0] + 60); self.assertLess(T.tl(T.MASTER_WINDOWS['back_out'][1] - 2)['phi'], F.OUT_PHI + 1); self.assertTrue(T.hook_in(T.MASTER_WINDOWS['back_out'][1]))
+
+
 class FishhookPlan(unittest.TestCase):
     def test_plan_has_no_problems_and_no_refusal(self):
         self.assertEqual(state.problems(PLAN), []); self.assertEqual(make.refuse(PLAN), [])
@@ -66,7 +101,7 @@ class FishhookPlan(unittest.TestCase):
 
     def test_clock_events_sit_in_the_steps_they_belong_to(self):
         st = state.State(PLAN)
-        self.assertEqual(st.jolts, [392, 538]); w = T.MASTER_WINDOWS
+        self.assertEqual(st.jolts, [392, 550]); w = T.MASTER_WINDOWS
         self.assertTrue(w['push_through'][0] < T.T_PIERCE < w['push_through'][1] and w['cut_barb'][0] < T.T_CUT < w['cut_barb'][1])
         self.assertAlmostEqual(T.tl(T.T_PIERCE)['phi'], F.TIP_OUT + 3.5, delta=4); self.assertAlmostEqual(T.tl(467)['phi'], F.CUT_PHI, delta=1)
         self.assertEqual(T.tl(T.T_CUT - 1)['cut'], 0.); self.assertEqual(T.tl(T.T_CUT)['cut'], 1.)

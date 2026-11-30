@@ -10,7 +10,7 @@ import numpy as np
 from mathutils import Matrix, Vector as V
 from . import finger as F
 from .geo import sstep
-from .finger_timeline import tl, slits, SITES, D_NEEDLE, T_CUT, T_PIERCE
+from .finger_timeline import tl, slits, SITES, D_NEEDLE, T_CUT, T_PIERCE, syringe_in, cutter_in, hook_in, cotton_in
 from .timeline import ramp, path, L, unit
 from .operate import MM, pose, hide, set_coll, nodeval
 
@@ -29,7 +29,7 @@ def setattr_(ob, name, arr): ob.data.attributes[name].data.foreach_set('value', 
 
 def skin(f, t):
     P, lat = base(); Q = P.copy(); Z = P[lat, 2]; Y = P[lat, 1]
-    lift = F.tent(Z, Y, t['phi'], cut=bool(t['cut'])) if f < 700 else np.zeros(len(lat))
+    lift = F.tent(Z, Y, t['phi'], cut=bool(t['cut'])) * (1 - float(ramp(f, 640, 690))) if hook_in(f) else np.zeros(len(lat))
     for (z0, y0), k in zip(SITES, (t['wheal1'], t['wheal2'])):
         lift = lift + .55 * k * t['wheal_keep'] * np.exp(-(((Z - z0) / 2.1) ** 2 + ((Y - y0) / 2.4) ** 2))
     (j0, j1), jx = slits(f)
@@ -51,10 +51,11 @@ def skin(f, t):
     if ex:
         m = np.maximum(m, np.exp(-(((Z - ex[0]) / .8) ** 2 + (Y / .85) ** 2)) * t['bl_out'])
         m = np.maximum(m, np.exp(-(((Z - ex[0]) / .38) ** 2)) * runs(reach) * t['bl_out'] * .95)
-    hole = float(ramp(f, 690, 700))
-    c = band(i0, i1, .4) * np.exp(-(Y / .55) ** 2)
+    hole = float(ramp(f, 736, 748))
+    ze = F.crossings(0.)[0]      # the puncture the point made going in; the slit the shank tore on the way is wiped away
+    c = np.exp(-(((Z - ze) / .6) ** 2 + (Y / .55) ** 2))
     if ex: c = np.maximum(c, np.exp(-(((Z - ex[0]) / .65) ** 2 + (Y / .55) ** 2)))
-    bead = band(i0, i1, .22) * np.exp(-(Y / .32) ** 2)
+    bead = np.exp(-(((Z - ze) / .36) ** 2 + (Y / .36) ** 2))
     if ex: bead = np.maximum(bead, np.exp(-(((Z - ex[0]) / .36) ** 2 + (Y / .36) ** 2)))
     ooze[lat] = np.clip(np.maximum(m * (1 - .97 * t['clean']), .9 * bead * hole), 0, 1)      # a bead stays in each puncture after the wipe
     crust[lat] = np.maximum(c * hole, (np.exp(-(((Z - ex[0]) / .5) ** 2 + (Y / .4) ** 2)) * ramp(f, T_PIERCE, T_PIERCE + 6) * .85) if ex else 0)
@@ -78,7 +79,7 @@ def apply(f, mode):
     if field: skin(f, t)
     ph = t['phi']
     # hook and its point: one body until the cutters bite, then the point flies off
-    if f < 700:
+    if hook_in(f):
         m = hook_matrix(ph, t['away']); hk = O['Hook']; hk.matrix_world = m; hide(hk, False)
         tp = O['Hook tip']
         if f < T_CUT: tp.matrix_world = m; hide(tp, False)
@@ -96,7 +97,7 @@ def apply(f, mode):
             v = np.array([60 + 70 * rng.rand(), 30 * rng.randn() + 25, 40 * rng.randn() - 25]); q = p0 + v * s_ + np.array([0, -4200., 0]) * s_ * s_
             dr = O['Drop %d' % k]; dr.matrix_world = Matrix.Translation(V(tuple(q * MM))) @ Matrix.Scale(.22 + .15 * rng.rand(), 4); hide(dr, False)
     # cutters
-    if 468 <= f < 586:
+    if cutter_in(f):
         p = F.HOOK.cut_point(ph); tg = F.HOOK.cut_direction(ph)
         n = np.array([tg[1], 0., -tg[0]]); n = n if n[0] > 0 else -n
         zd = unit(n + np.array([0, .55, 0])); xd = np.array([tg[0], 0., tg[1]])
@@ -105,17 +106,17 @@ def apply(f, mode):
         for nm, sg in (('a', -1), ('b', 1)):
             O['Cutter jaw ' + nm].matrix_local = Matrix.Translation((0, 0, 24 * MM)) @ Matrix.Rotation(sg * math.radians(t['cut_open'] / 2), 4, 'Y')
     # syringe: a stick at each wheal
-    if 196 <= f < 296:
+    if syringe_in(f):
         pa = np.array([float(F.skin_x(SITES[0][0])), SITES[0][1], SITES[0][0]]); pb = np.array([float(F.skin_x(SITES[1][0])), SITES[1][1], SITES[1][0]])
         d = D_NEEDLE
         if f < 262:
-            tip = pa - d * 6 * (ramp(f, 212, 224) - ramp(f, 250, 260)) + d * 95 * (1 - ramp(f, 197, 212))
+            tip = pa - d * 6 * (ramp(f, 212, 224) - ramp(f, 250, 260)) + d * (60 * (1 - ramp(f, 180, 196)) + 10 * (1 - ramp(f, 196, 212)))
         else:
-            u = ramp(f, 260, 274); tip = L(pa, pb, u) + np.array([8 * math.sin(math.pi * u), 3 * math.sin(math.pi * u), 0]) - d * 6 * (ramp(f, 274, 282) - ramp(f, 284, 290)) + d * 130 * ramp(f, 286, 296)
+            u = ramp(f, 260, 274); tip = L(pa, pb, u) + np.array([8 * math.sin(math.pi * u), 3 * math.sin(math.pi * u), 0]) - d * 6 * (ramp(f, 274, 282) - ramp(f, 284, 290)) + d * 130 * ramp(f, 292, 310)
         sy = O['Syringe']; sy.matrix_world = pose(tip, d); hide(sy, False)
         O['Plunger'].matrix_local = Matrix.Translation((0, 0, (54 - t['plunger']) * MM))
     # cotton
-    if 700 <= f < 790:
+    if cotton_in(f):
         z = t['ap_z']; d = unit((.9, .38, .12))
         tip = np.array([float(F.skin_x(z)) + .15, -.4, z]) + d * 95 * t['ap_in']
         ap = O['Applicator']; ap.matrix_world = pose(tip, d, spin=math.radians(4.5 * max(0, f - 722))); hide(ap, False)
