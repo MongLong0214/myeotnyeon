@@ -106,18 +106,15 @@ def droplets(M, collections, n=12, fine=False):
     prof = [(-1, .04), (-.92, .34), (-.74, .58), (-.45, .72), (0, .76), (.45, .68), (.74, .52), (.92, .30), (1, .04)] if fine else [(-1, .05), (-.8, .5), (0, .75), (.8, .5), (1, .05)]
     for k in range(n):
         d = rig('Drop %d' % k)
-        H.lathe('Drop %d body' % k, prof, (0, 0, 0), M['blooddrop'], 'TOOLS', n=22 if fine else 12, parent=d, ax='z')
+        H.lathe('Drop %d body' % k, prof, (0, 0, 0), M['blooddark' if fine else 'blooddrop'], 'TOOLS', n=22 if fine else 12, parent=d, ax='z')
 
 
 def cautery(M, collections):
-    """A battery cautery pen: the heated needle (rig 'Cautery', empty at the needle's point, long axis +Z toward the handle). The last 2 mm of the needle is the glowing tip,
-    its brightness the 'heat' value of the material 'Heated needle tip'."""
+    """A straightened paperclip held in the hand's forceps, heated: one steel wire (rig 'Cautery', empty at its point, long axis +Z toward the hand) that glows red-hot over its last
+    7 mm, the glow's strength the 'heat' value of the material 'Heated needle tip'."""
     COL.update(collections); H.COL = COL
     r = rig('Cautery')
-    H.lathe('Cautery tip', [(0, .05), (.7, .20), (2.0, .31)], (0, 0, 0), M['hot'], 'TOOLS', n=16, parent=r, ax='z')
-    H.lathe('Cautery shaft', [(2.0, .31), (30, .46), (30, 1.0), (44, 1.0), (44, 1.9), (50, 2.6)], (0, 0, 0), M['wire'], 'TOOLS', n=24, parent=r, ax='z')
-    H.lathe('Cautery grip', [(50, 2.6), (54, 4.3), (62, 4.9), (110, 5.5), (150, 5.0), (160, 3.0), (162, .1)], (0, 0, 0), M['pen'], 'TOOLS', n=36, parent=r, ax='z')
-    H.lathe('Cautery button', [(78, 5.4), (79, 6.3), (85, 6.3), (86, 5.4)], (0, 0, 0), M['grip'], 'TOOLS', n=24, parent=r, ax='z')
+    H.lathe('Cautery wire', [(0, .06), (.8, .30), (2.5, .44), (160, .50)], (0, 0, 0), M['hot'], 'TOOLS', n=18, parent=r, ax='z')
     return r
 
 def blood_pool(M, collections):

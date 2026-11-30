@@ -31,12 +31,57 @@ def tip(dist):
     return HOLE + AXIS * dist
 
 
+Z0, ZF = F.Z_ROOT + 3.0, 1.8        # the blood lies from just beyond the lunula (Z0) to its far edge (ZF) when the nail is full
+LENS = .80                          # mm: the trapped blood's thickness at its middle, which lifts the plate off the bed
+HEAD = 1.7                          # mm of head-room the sagittal face has above the nail bed (the shader makes what is above the plate transparent)
+AXIS_S = unit((0., .80, -.60))      # the pen's axis in the sagittal plane
+HOLE_S = np.array([.45, float(F.bed_y(0, HZ)) + LENS + F.NAIL_T, HZ])      # where the needle meets the lifted plate in the section (in front of the face, which lies at x = 0)
+
+
+def _wob(x):
+    x = np.asarray(x, float); return .50 * np.sin(1.3 * x + .7) + .35 * np.sin(2.7 * x + 1.9)
+
+
 def bruise(x, z):
-    """0-1 share of blood under the plate at (x, z): an irregular patch over the middle and root of the plate, thinning to the sides and the free edge."""
+    """0-1 soft outline of the blood under the plate: a rounded patch from just beyond the lunula over the bed, short of the sides, with an uneven edge."""
     x = np.asarray(x, float); z = np.asarray(z, float)
-    r = np.sqrt(((z + 1.4) / 6.2) ** 2 + (x / 4.6) ** 2)
-    r = r + .07 * np.sin(1.5 * z + .8) + .06 * np.sin(1.8 * x + .9 * z) + .03 * np.sin(3.1 * x - 1.1)
-    return 1 - sstep(.48, 1.06, r)
+    zm = .5 * (Z0 + ZF); zr = .5 * (ZF - Z0) + .9
+    r = np.sqrt((x / 4.3) ** 2 + ((z - zm) / zr) ** 2) + .09 * np.sin(1.9 * x + .6 * z + .4) + .06 * np.sin(3.3 * z - 1.1 * x)
+    return 1 - sstep(.46, 1.05, r)
+
+
+def bdepth(x, z):
+    """0 at the blood's proximal edge, 1 at its far edge: the shader fills the patch from 0 up to the 'bfront' value."""
+    return np.clip((np.asarray(z, float) - Z0) / (ZF - Z0), 0, 1)
+
+
+def lens_profile(z):
+    z = np.asarray(z, float); return sstep(Z0 - .9, Z0 + 1.1, z) * (1 - sstep(ZF - 2.2, ZF + .9, z))
+
+
+def plate_top(lens):
+    """Height of the plate's upper surface over the hole in the lengthwise section: the bed, the blood lens (value `lens`, 0-1) under the plate, the plate's thickness."""
+    return float(F.bed_y(0, HZ)) + LENS * float(lens_profile(HZ)) * lens + F.NAIL_T
+
+
+def tip_s(dist, lens):
+    """Wire point in the section: `dist` mm from where it meets the (lifted) plate along AXIS_S."""
+    p = HOLE_S.copy(); p[1] = plate_top(lens); return p + AXIS_S * dist
+
+
+def profile():
+    """Closed (z, y) outline of the finger in the sagittal plane x = 0, with head-room above the nail bed, and the distal phalanx under it. Modelled, not scanned."""
+    zs = np.linspace(-28., F.Z_TIP - 1e-3, 420)
+    head = HEAD * sstep(F.Z_ROOT - .2, F.Z_ROOT + 1.3, zs) * (1 - sstep(F.Z_FREE + .2, F.Z_FREE + 1.2, zs))
+    top = F.dorsal_b(zs) + F.relief(0 * zs, zs) + head
+    bot = -F.plantar_b(zs)
+    outline = np.vstack([np.stack([zs, top], 1), np.stack([zs[::-1], bot[::-1]], 1)])
+    bz = np.linspace(-18., 6.9, 160)
+    btop = np.array([float(F.bed_y(0, z)) for z in bz]) - 1.9 - .5 * sstep(-12, -18, bz)
+    thick = (2.8 + 2.4 * sstep(-11, -17, bz)) * np.sqrt(np.clip(1 - sstep(2.0, 6.9, bz) ** 3, 0, 1))
+    thick = np.maximum(thick, .05)
+    bone = np.vstack([np.stack([bz, btop], 1), np.stack([bz[::-1], (btop - thick)[::-1]], 1)])
+    return outline, bone
 
 
 def scorch(x, z):
@@ -57,8 +102,9 @@ def fold_ring(x, z):
 
 
 def landmark_point(name):
-    if name == 'bruise': x, z = -2.6, -4.4
+    if name == 'bruise': x, z = -2.6, -3.4
     elif name == 'hole': x, z = HX + .2, HZ
     elif name == 'edge': x, z = F.NAIL_W - .4, 3.0
+    elif name == 'lens': return np.array([0., float(F.bed_y(0, -3.2)) + .25, -3.2])
     else: raise KeyError(name)
     return np.array([x, float(F.nail_top(x, z)) + .15, z])

@@ -66,7 +66,7 @@ def nail(name, coll):
     free = sstep(F.Z_FREE - 1.1, F.Z_FREE - .35, z)
     at = dict(free=free, dirt=np.exp(-((z - F.Z_FREE + .05) / .25) ** 2), kerf=np.zeros(len(z)), lun=1 - sstep(F.Z_ROOT + 2.1 - .6 * (x / F.NAIL_W) ** 2, F.Z_ROOT + 3.1 - .6 * (x / F.NAIL_W) ** 2, z),
               yel=np.zeros(len(z)))
-    at.update(bruise=B.bruise(x, z), scorchm=B.scorch(x, z), holem=B.hole(x, z))      # blood under the plate, the charred ring, the hole: read by the nail shader, 0 until a clock raises them
+    at.update(bruise=B.bruise(x, z), bdepth=B.bdepth(x, z), scorchm=B.scorch(x, z), holem=B.hole(x, z))      # blood under the plate, the charred ring, the hole: read by the nail shader, 0 until a clock raises them
     for n, v in at.items():
         a = ob.data.attributes.new(n, 'FLOAT', 'POINT'); a.data.foreach_set('value', np.asarray(v, 'f'))
     return ob
@@ -94,4 +94,33 @@ def section(name, coll):
     ob = H.make(name, Pm, faces, [H.M['sect']], [0] * len(faces), coll, attrs=at)
     bm = bmesh.new(); bm.from_mesh(ob.data)
     bmesh.ops.reverse_faces(bm, faces=[f for f in bm.faces if f.normal.y < 0]); bm.to_mesh(ob.data); bm.free()
+    return ob
+
+
+def section_sag(name, coll):
+    """The fingertip cut lengthwise through its middle (plane x = 0, facing +X): skin, nail bed, the distal phalanx, fat, and over the bed the nail plate and the blood lens
+    that lifts it. What is plate, blood or air above it is decided by the shader from per-vertex heights above the bed (ydn) and the lens value, so the plate can rise and
+    sink without the mesh changing. Attributes as the horizontal section's, plus ydn, nzp, hdm, lensz and holez (see shading.b_sect)."""
+    O, Bn = B.profile()
+    zs = np.arange(-28., F.Z_TIP + 1.0, .09); ys = np.arange(-8.2, 8.2, .09)
+    Z, Y = np.meshgrid(zs, ys, indexing='ij'); P2 = np.stack([Z.ravel(), Y.ravel()], 1)
+    sd = H.poly_sdf(P2, O)
+    idx = np.arange(len(P2)).reshape(Z.shape); S2 = sd.reshape(Z.shape)
+    a, b, c, d = idx[:-1, :-1], idx[1:, :-1], idx[1:, 1:], idx[:-1, 1:]
+    keep = np.minimum(np.minimum(S2[:-1, :-1], S2[1:, :-1]), np.minimum(S2[1:, 1:], S2[:-1, 1:])) < .05
+    faces = np.stack([a[keep], b[keep], c[keep], d[keep]], -1)
+    used = np.unique(faces); remap = np.full(len(P2), -1); remap[used] = np.arange(len(used))
+    faces = remap[faces].tolist(); P2 = P2[used]; sd = sd[used]
+    z, y = P2[:, 0], P2[:, 1]
+    dskin = np.clip(-sd, 0, None); plantar = 1 - sstep(-4, 1, y)
+    ydn = y - F.bed_y(np.zeros_like(z), z)
+    nzp = sstep(F.Z_ROOT - 5.0, F.Z_ROOT - 4.6, z) * (1 - sstep(F.Z_FREE - .05, F.Z_FREE + .25, z))
+    hdm = ((sstep(F.Z_ROOT - .2, F.Z_ROOT + 1.3, z) * (1 - sstep(F.Z_FREE + .2, F.Z_FREE + 1.2, z))) > .5).astype(float)
+    bedz = sstep(F.Z_ROOT - 1.5, F.Z_ROOT + .5, z) * (1 - sstep(F.Z_FREE - .5, F.Z_FREE + .5, z)) * sstep(-1.9, -1.2, ydn) * (1 - sstep(-.1, .1, ydn))      # the nail bed under the plate
+    at = dict(sd=sd, dskin=dskin, depi=dskin / (1 + 2.4 * plantar), plantar=plantar, bone=H.poly_sdf(P2, Bn), bedz=bedz, infl=np.zeros(len(z)), ves=np.zeros(len(z)), nrv=np.zeros(len(z)),
+              ydn=ydn, nzp=nzp, hdm=hdm, lensz=B.lens_profile(z), holez=np.exp(-((z - B.HZ) / .28) ** 2))
+    P = np.column_stack([np.zeros(len(z)), y, z])
+    ob = H.make(name, P, faces, [H.M['sect']], [0] * len(faces), coll, attrs=at)
+    bm = bmesh.new(); bm.from_mesh(ob.data)
+    bmesh.ops.reverse_faces(bm, faces=[f for f in bm.faces if f.normal.x < 0]); bm.to_mesh(ob.data); bm.free()
     return ob

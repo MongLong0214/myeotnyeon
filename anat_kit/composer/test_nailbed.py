@@ -45,8 +45,8 @@ class Contact(unittest.TestCase):
         self.assertLess(T.tl(T.T_OUT - 4)['heat'], .45)
 
     def test_the_blood_drains_to_a_stain_and_the_pool_is_wiped_to_a_bead(self):
-        self.assertLess(T.tl(600)['bruise'], .45 * T.tl(T.T_PIERCE - 1)['bruise'] + .2); self.assertGreater(T.tl(600)['bruise'], .3)
-        self.assertEqual(T.tl(T.T_PIERCE - 1)['pool_rx'], 0.); self.assertGreater(T.tl(500)['pool_rx'], 1.2); self.assertLess(T.tl(750)['pool_rx'], .8)
+        self.assertLess(T.tl(640)['bruise'], .7 * T.tl(T.T_PIERCE - 1)['bruise']); self.assertGreater(T.tl(640)['bruise'], .3); self.assertLess(T.tl(T.T_PIERCE + 80)['lens'], .2)
+        self.assertEqual(T.tl(T.T_PIERCE - 1)['pool_rx'], 0.); self.assertGreater(T.tl(660)['pool_rx'], 1.0); self.assertLess(T.tl(790)['pool_rx'], .8); self.assertGreater(T.tl(520)['pool_rx'], T.tl(490)['pool_rx'])      # it wells a little at a time
 
     def test_the_clock_windows_tile_the_film(self):
         w = sorted(T.MASTER_WINDOWS.values()); self.assertEqual(w[0][0], 0); self.assertEqual(w[-1][1], 900)
@@ -76,7 +76,7 @@ class OnScreen(unittest.TestCase):
         for i, x in enumerate(st.steps):
             if x['procedure'] not in ('heat_up', 'burn'): continue
             for t in range(cue[i], cue[i + 1]):
-                p = B.tip(T.tl(st.master_time(t))['pen'])
+                tl = T.tl(st.master_time(t)); p = B.tip_s(tl['pen'], tl['lens'])      # these steps are the lengthwise section
                 for alt in ((False, True) if any(a <= t < b for a, b in st.dissolves[:-1]) else (None,)):      # inside a dissolve both shots are on screen
                     px, py = project(st, p, t, alt)
                     if not (20 <= px <= 520 and 20 <= py <= 940): out.append((x['id'], t, alt, round(px), round(py)))

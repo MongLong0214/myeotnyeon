@@ -39,9 +39,13 @@ if FIELD == 'great_toe_nail_unit':
     meshes.drape()
 else:
     from fieldkit import finger_meshes, finger as FG
-    finger_meshes.finger('Finger', 'FIELD'); finger_meshes.nail('Finger nail', 'FIELD'); finger_meshes.section('Finger section', 'SECT')
+    finger_meshes.finger('Finger', 'FIELD'); finger_meshes.nail('Finger nail', 'FIELD')
+    if FIELD == 'subungual_nail': finger_meshes.section_sag('Finger section', 'SECT')      # lengthwise: plate, blood lens, bed, bone
+    else: finger_meshes.section('Finger section', 'SECT')
     meshes.drape(); bpy.data.objects['Surgical drape'].location.y = 4.2 * .001      # the toe's drape, lifted to the finger's underside
 tools.tools(M, LIB, COL)
+if FIELD == 'subungual_nail':      # a pink, less glassy plate: the fingertip is seen close and obliquely
+    pn = M['nail'].node_tree.nodes['Principled BSDF']; pn.inputs['Coat Weight'].default_value = .2; pn.inputs['Subsurface Weight'].default_value = .5
 if FIELD == 'fingertip_pulp': tools.fishhook(M, COL); tools.wire_cutter(M, COL); tools.droplets(M, COL)
 if FIELD == 'subungual_nail': tools.cautery(M, COL); tools.blood_pool(M, COL); tools.droplets(M, COL, n=24, fine=True)
 rig.build(S, COL, HDRI)
