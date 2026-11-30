@@ -100,9 +100,36 @@ def wire_cutter(M, collections):
     H.lathe('Cutter rivet', [(-3.3, .1), (-3.3, 2.5), (-2.9, 2.8), (2.9, 2.8), (3.3, 2.5), (3.3, .1)], (0, 0, 24), st, 'TOOLS', n=24, parent=r, ax='y')
     return r
 
-def droplets(M, collections, n=12):
-    """Blood drops (rigs 'Drop 0'..): the spray at the moment the point breaks the skin; the caller flies them."""
+def droplets(M, collections, n=12, fine=False):
+    """Blood drops (rigs 'Drop 0'..): the spray at the moment the point breaks the skin; the caller flies them. fine: a rounder, smaller-faceted drop for a close view."""
     COL.update(collections); H.COL = COL
+    prof = [(-1, .04), (-.92, .34), (-.74, .58), (-.45, .72), (0, .76), (.45, .68), (.74, .52), (.92, .30), (1, .04)] if fine else [(-1, .05), (-.8, .5), (0, .75), (.8, .5), (1, .05)]
     for k in range(n):
         d = rig('Drop %d' % k)
-        H.lathe('Drop %d body' % k, [(-1, .05), (-.8, .5), (0, .75), (.8, .5), (1, .05)], (0, 0, 0), M['blooddrop'], 'TOOLS', n=12, parent=d, ax='z')
+        H.lathe('Drop %d body' % k, prof, (0, 0, 0), M['blooddrop'], 'TOOLS', n=22 if fine else 12, parent=d, ax='z')
+
+
+def cautery(M, collections):
+    """A battery cautery pen: the heated needle (rig 'Cautery', empty at the needle's point, long axis +Z toward the handle). The last 2 mm of the needle is the glowing tip,
+    its brightness the 'heat' value of the material 'Heated needle tip'."""
+    COL.update(collections); H.COL = COL
+    r = rig('Cautery')
+    H.lathe('Cautery tip', [(0, .05), (.7, .20), (2.0, .31)], (0, 0, 0), M['hot'], 'TOOLS', n=16, parent=r, ax='z')
+    H.lathe('Cautery shaft', [(2.0, .31), (30, .46), (30, 1.0), (44, 1.0), (44, 1.9), (50, 2.6)], (0, 0, 0), M['wire'], 'TOOLS', n=24, parent=r, ax='z')
+    H.lathe('Cautery grip', [(50, 2.6), (54, 4.3), (62, 4.9), (110, 5.5), (150, 5.0), (160, 3.0), (162, .1)], (0, 0, 0), M['pen'], 'TOOLS', n=36, parent=r, ax='z')
+    H.lathe('Cautery button', [(78, 5.4), (79, 6.3), (85, 6.3), (86, 5.4)], (0, 0, 0), M['grip'], 'TOOLS', n=24, parent=r, ax='z')
+    return r
+
+def blood_pool(M, collections):
+    """The blood that wells out of the hole (rig 'Blood pool', origin at the hole's centre on the plate, local +Z the plate's normal, radius 1, height 1): a bead with an uneven
+    edge, which the caller scales."""
+    import math
+    import numpy as np
+    COL.update(collections); H.COL = COL
+    r = rig('Blood pool')
+    n = 56; prof = [(0, 1.0), (.14, .985), (.35, .90), (.62, .70), (.85, .42), (.97, .16), (1.0, .0)]
+    wob = lambda a: 1 + .06 * math.sin(2 * a + 1.1) + .04 * math.sin(3 * a + .3) + .02 * math.sin(5 * a)
+    P = [(rr * wob(math.tau * k / n) * math.cos(math.tau * k / n), rr * wob(math.tau * k / n) * math.sin(math.tau * k / n), h) for h, rr in prof for k in range(n)]
+    faces = [(i * n + k, i * n + (k + 1) % n, (i + 1) * n + (k + 1) % n, (i + 1) * n + k) for i in range(len(prof) - 1) for k in range(n)]
+    H.make('Blood pool body', P, faces, [M['bloodpool']], [0] * len(faces), 'TOOLS', parent=r)
+    return r

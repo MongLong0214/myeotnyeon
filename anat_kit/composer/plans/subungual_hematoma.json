@@ -1,0 +1,363 @@
+{
+ "topic": "손톱 밑 피멍",
+ "title": "손톱 밑 피멍에 구멍을 내면 손톱 속에서 생기는 일 #손톱피멍 #응급처치",
+ "subject": {
+  "kind": "operative_field",
+  "field": "subungual_nail"
+ },
+ "claims": [
+  {
+   "id": "C1",
+   "statement_ko": "손톱 밑에 고인 피는 달군 바늘이나 클립, 전기 소작기로 손톱에 작은 구멍을 내어 뺀다",
+   "pmid": "35302451",
+   "locator": "Blereau C, Radloff S, Grisham J. Up in Flames: The Safety of Electrocautery Trephination of Subungual Hematomas with Acrylic Nails. West J Emerg Med 2022;23(2):183-5 (trephination with a hollow tip needle, a heated paper clip, or electrocautery relieves the blood under the nail)",
+   "source": {
+    "title": "Up in Flames: The Safety of Electrocautery Trephination of Subungual Hematomas with Acrylic Nails",
+    "journal": "West J Emerg Med",
+    "year": "2022"
+   }
+  },
+  {
+   "id": "C2",
+   "statement_ko": "손톱 밑에 고인 피는 압력을 높여 통증을 만들고, 손톱에 작은 구멍을 내면 대부분 풀린다",
+   "pmid": "29494114",
+   "locator": "Sequeira Campos MB, Launico MV. Subungual Hematoma Drainage. StatPearls 2025 (accumulating blood increases pressure on the nail bed; simple trephination, a small hole in the nail, typically relieves most hematomas)",
+   "source": {
+    "title": "Subungual Hematoma Drainage",
+    "journal": "StatPearls",
+    "year": "2025"
+   }
+  }
+ ],
+ "cameras": {
+  "view": [
+   [
+    0,
+    [
+     0,
+     5.0,
+     -2.0
+    ],
+    14,
+    46,
+    25
+   ],
+   [
+    84,
+    [
+     1.0,
+     5.0,
+     -1.5
+    ],
+    -8,
+    54,
+    22
+   ],
+   [
+    196,
+    [
+     0,
+     5.2,
+     -1.4
+    ],
+    10,
+    60,
+    18
+   ]
+  ],
+  "work": [
+   [
+    172,
+    [
+     0.4,
+     5.2,
+     -1.4
+    ],
+    -30,
+    46,
+    22
+   ],
+   [
+    250,
+    [
+     0.4,
+     5.2,
+     -1.4
+    ],
+    -30,
+    46,
+    17
+   ],
+   [
+    316,
+    [
+     0.3,
+     5.3,
+     -1.4
+    ],
+    -30,
+    48,
+    14
+   ],
+   [
+    392,
+    [
+     0.6,
+     5.4,
+     -1.5
+    ],
+    -16,
+    53,
+    11.5
+   ],
+   [
+    440,
+    [
+     -0.2,
+     5.4,
+     -1.1
+    ],
+    -22,
+    56,
+    12.5
+   ],
+   [
+    520,
+    [
+     1.3,
+     5.4,
+     -2.3
+    ],
+    6,
+    63,
+    18
+   ],
+   [
+    570,
+    [
+     -0.9,
+     5.4,
+     -0.4
+    ],
+    26,
+    66,
+    13
+   ],
+   [
+    610,
+    [
+     -0.6,
+     5.4,
+     -0.8
+    ],
+    22,
+    65,
+    14
+   ],
+   [
+    700,
+    [
+     0.7,
+     5.3,
+     -1.8
+    ],
+    -6,
+    60,
+    21
+   ],
+   [
+    790,
+    [
+     0,
+     5.3,
+     -1.8
+    ],
+    12,
+    56,
+    15
+   ]
+  ],
+  "end": [
+   [
+    768,
+    [
+     0,
+     5.0,
+     -2
+    ],
+    14,
+    50,
+    32
+   ],
+   [
+    899,
+    [
+     1,
+     5.0,
+     -1
+    ],
+    42,
+    48,
+    17
+   ]
+  ]
+ },
+ "steps": [
+  {
+   "id": "blood",
+   "frames": 84,
+   "caption": [
+    "손톱 밑에",
+    "피가 고여 있다"
+   ],
+   "keyword": "피",
+   "claim": "C2",
+   "pmid": "29494114",
+   "mode": "ext",
+   "camera": "view",
+   "procedure": "bruise_view",
+   "new_view": false,
+   "stage": null
+  },
+  {
+   "id": "throb",
+   "frames": 112,
+   "caption": [
+    "고인 피가 박동에 맞춰",
+    "욱신거린다"
+   ],
+   "keyword": "욱신",
+   "claim": "C2",
+   "pmid": "29494114",
+   "mode": "ext",
+   "camera": "view",
+   "procedure": "throb",
+   "new_view": false,
+   "stage": null,
+   "label": {
+    "text": "피멍",
+    "at": "bruise"
+   }
+  },
+  {
+   "id": "heat",
+   "frames": 104,
+   "caption": [
+    "달군 바늘 끝을",
+    "손톱 가까이 댄다"
+   ],
+   "keyword": "달군",
+   "claim": "C1",
+   "pmid": "35302451",
+   "mode": "surg",
+   "camera": "work",
+   "procedure": "heat_up",
+   "new_view": true,
+   "stage": [
+    1,
+    4,
+    "가열"
+   ]
+  },
+  {
+   "id": "burn",
+   "frames": 92,
+   "caption": [
+    "바늘 끝으로 손톱을",
+    "태우며 뚫는다"
+   ],
+   "keyword": "태우며",
+   "claim": "C1",
+   "pmid": "35302451",
+   "mode": "surg",
+   "camera": "work",
+   "procedure": "burn",
+   "new_view": false,
+   "stage": [
+    2,
+    4,
+    "천공"
+   ]
+  },
+  {
+   "id": "spurt",
+   "frames": 88,
+   "caption": [
+    "구멍이 뚫리며",
+    "고인 피가 솟는다"
+   ],
+   "keyword": "솟는다",
+   "claim": "C2",
+   "pmid": "29494114",
+   "mode": "surg",
+   "camera": "work",
+   "procedure": "spurt",
+   "new_view": false,
+   "stage": [
+    3,
+    4,
+    "배출"
+   ]
+  },
+  {
+   "id": "drain",
+   "frames": 110,
+   "caption": [
+    "고인 피가 빠지며",
+    "손톱 색이 옅어진다"
+   ],
+   "keyword": "옅어진다",
+   "claim": "C2",
+   "pmid": "29494114",
+   "mode": "surg",
+   "camera": "work",
+   "procedure": "drain",
+   "new_view": false,
+   "stage": [
+    3,
+    4,
+    "배출"
+   ]
+  },
+  {
+   "id": "wipe",
+   "frames": 110,
+   "caption": [
+    "솜으로 피를",
+    "닦아 낸다"
+   ],
+   "keyword": "닦아",
+   "claim": "C2",
+   "pmid": "29494114",
+   "mode": "surg",
+   "camera": "work",
+   "procedure": "clean",
+   "new_view": false,
+   "stage": [
+    4,
+    4,
+    "세척"
+   ]
+  },
+  {
+   "id": "after",
+   "frames": 200,
+   "caption": [
+    "손톱에 작은 구멍만",
+    "남았다"
+   ],
+   "keyword": "구멍",
+   "claim": "C2",
+   "pmid": "29494114",
+   "mode": "ext",
+   "camera": "end",
+   "procedure": "after",
+   "new_view": true,
+   "stage": null,
+   "label": {
+    "text": "구멍",
+    "at": "hole"
+   }
+  }
+ ]
+}

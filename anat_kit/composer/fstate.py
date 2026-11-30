@@ -20,7 +20,8 @@ PROCEDURES = dict(hook_press=(0, 84), section_pulse=(84, 188), inject=(188, 292)
 LANDMARKS = ('tip', 'fold', 'root', 'site')
 # Each field on the shelf: its clock (procedure windows, landmarks, sound, camera jolts) and the module that poses its scene.
 KITS = {'great_toe_nail_unit': dict(timeline='fieldkit.timeline', operate='fieldkit.operate', build='toe'),
-        'fingertip_pulp': dict(timeline='fieldkit.finger_timeline', operate='fieldkit.finger_operate', build='finger')}
+        'fingertip_pulp': dict(timeline='fieldkit.finger_timeline', operate='fieldkit.finger_operate', build='finger'),
+        'subungual_nail': dict(timeline='fieldkit.nail_timeline', operate='fieldkit.nail_operate', build='finger')}
 FIELDS = tuple(KITS)
 JOLTS = (443, 475, 507)           # the toe master's three bites of the nail splitter, on its clock
 

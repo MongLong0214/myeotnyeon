@@ -182,6 +182,15 @@ def b_nail(nt):
     c = mix(nt, math_(nt, 'MULTIPLY', attr(nt, 'yel'), .68), c, (.70, .55, .27))
     c = mix(nt, attr(nt, 'free'), c, (.78, .73, .56))
     c = mix(nt, math_(nt, 'MULTIPLY', attr(nt, 'dirt'), .55), c, (.24, .16, .10))
+    # blood trapped under the plate (a nail with no 'bruise' attribute reads 0 here and is unchanged), the charred ring round a heated needle, and the hole it makes
+    m = attr(nt, 'bruise')
+    edge = ramp(nt, m, [(.0, (.46, .13, .19)), (.45, (.27, .035, .08)), (1., (.115, .010, .028))])
+    mottle = ramp(nt, noise(nt, stretch(nt, v, (1.1, 1.1, .8)), .8, 4, .7), [(.30, (.78, .78, .78)), (.70, (1.18, 1.18, 1.18))])
+    pigment = mix(nt, 1., edge, mottle, 'MULTIPLY')
+    strength = math_(nt, 'MULTIPLY', math_(nt, 'MULTIPLY', ramp(nt, m, [(.0, (0, 0, 0, 1)), (.30, (1, 1, 1, 1))]), value(nt, 'bruise_amt', 0.)), .96)
+    c = mix(nt, strength, c, pigment)
+    c = mix(nt, math_(nt, 'MULTIPLY', attr(nt, 'scorchm'), value(nt, 'scorch', 0.)), c, (.045, .022, .014))
+    c = mix(nt, math_(nt, 'MULTIPLY', attr(nt, 'holem'), value(nt, 'holeopen', 0.)), c, (.10, .004, .008))
     sep = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(v, sep.inputs[0])
     behind = math_(nt, 'GREATER_THAN', sep.outputs['Z'], value(nt, 'cutz', 99.))
     seep = math_(nt, 'ADD', math_(nt, 'MULTIPLY', noise(nt, stretch(nt, v, (1.2, 1.2, .35)), .9, 4, .65), .5), math_(nt, 'MULTIPLY', math_(nt, 'MULTIPLY', attr(nt, 'kerf'), value(nt, 'cutblood')), .8))
@@ -275,6 +284,13 @@ def build_materials(library):
     M['rubber'] = material('Plunger stopper', (.025, .025, .03), rough=.5)
     M['bronze'] = material('Hook bronze', (.34, .24, .11), rough=.30, metal=1., spec=.6)
     M['blooddrop'] = material('Blood drop', (.30, .006, .01), rough=.10, coat=.6, coat_rough=.05, spec=.6)
+    M['hot'] = material('Heated needle tip', (.05, .02, .012), rough=.35, metal=.6)
+    nt = M['hot'].node_tree; p = nt.nodes['Principled BSDF']
+    p.inputs['Emission Color'].default_value = (1., .09, .008, 1)
+    nt.links.new(math_(nt, 'MULTIPLY', value(nt, 'heat', 0.), 1.1), p.inputs['Emission Strength'])
+    M['pen'] = material('Cautery pen body', (.20, .23, .30), rough=.40, sss=.15, sss_radius=(1, 1, 1), coat=.3)
+    M['wire'] = material('Cautery needle shaft', (.07, .07, .075), rough=.32, metal=1., spec=.5)
+    M['bloodpool'] = material('Blood pool', (.24, .004, .009), rough=.12, coat=.5, coat_rough=.05, spec=.55)
     M['grip'] = material('Cutter grip', (.50, .035, .04), rough=.5, sss=.2, sss_radius=(1, .4, .3))
     with bpy.data.libraries.load(str(library)) as (src, dst):
         dst.materials = ['Library satin steel']

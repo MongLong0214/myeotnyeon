@@ -26,7 +26,7 @@ PIPES = {
     'part_set': dict(code=('state.py', 'pstate.py', 'parts.py', '../warehouse/primitives.py'), geometry='parts.py', flow='dynamic', build='build_parts.py', frames=('act*.npz', 'hero*.npz')),
     # The approved ingrown-toenail master as parts (warehouse/fieldkit): no per-frame meshes, the scene file holds the geometry and render_field.py poses it, so nothing sits between the plan and the scene.
     'operative_field': dict(code=('state.py', 'fstate.py'), geometry=None, flow=None, build='build_field.py', frames=(),
-                            scene_code=tuple('../warehouse/fieldkit/' + n for n in ('geo.py', 'shading.py', 'meshes.py', 'tools.py', 'rig.py', 'finger.py', 'finger_meshes.py'))),
+                            scene_code=tuple('../warehouse/fieldkit/' + n for n in ('geo.py', 'shading.py', 'meshes.py', 'tools.py', 'rig.py', 'finger.py', 'finger_meshes.py', 'nailbed.py'))),
 }
 
 
@@ -77,7 +77,7 @@ def make(plan_path, work, draft, force=False):
     # Three stamps, each resting on the one before: per-frame meshes, the scene file, the plates. A change is paid for from where it lands.
     stamps = dict(geometry=[digest(*pipe['code']), steps, plan.get('cameras')])
     stamps['scene'] = [stamps['geometry'], digest(pipe['build'], *pipe.get('scene_code', ()))]
-    stamps['plates'] = [stamps['scene'], digest('render.py', *(('render_field.py', *('../warehouse/fieldkit/' + n for n in ('operate.py', 'timeline.py', 'finger_operate.py', 'finger_timeline.py', 'finger.py'))) if field else ()))]
+    stamps['plates'] = [stamps['scene'], digest('render.py', *(('render_field.py', *('../warehouse/fieldkit/' + n for n in ('operate.py', 'timeline.py', 'finger_operate.py', 'finger_timeline.py', 'finger.py', 'nail_operate.py', 'nail_timeline.py', 'nailbed.py'))) if field else ()))]
     stamps = {k: hashlib.sha256(json.dumps(v, sort_keys=True).encode()).hexdigest() for k, v in stamps.items()}
     if (cache / 'subject.sha').exists() and (cache / 'subject.sha').read_text() != subject: shutil.rmtree(cache); cache.mkdir()
     (cache / 'subject.sha').write_text(subject)

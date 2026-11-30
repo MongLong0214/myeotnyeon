@@ -10,6 +10,7 @@ import bpy
 import bmesh
 import numpy as np
 from . import finger as F
+from . import nailbed as B
 from . import meshes as H
 from .geo import sstep
 
@@ -65,6 +66,7 @@ def nail(name, coll):
     free = sstep(F.Z_FREE - 1.1, F.Z_FREE - .35, z)
     at = dict(free=free, dirt=np.exp(-((z - F.Z_FREE + .05) / .25) ** 2), kerf=np.zeros(len(z)), lun=1 - sstep(F.Z_ROOT + 2.1 - .6 * (x / F.NAIL_W) ** 2, F.Z_ROOT + 3.1 - .6 * (x / F.NAIL_W) ** 2, z),
               yel=np.zeros(len(z)))
+    at.update(bruise=B.bruise(x, z), scorchm=B.scorch(x, z), holem=B.hole(x, z))      # blood under the plate, the charred ring, the hole: read by the nail shader, 0 until a clock raises them
     for n, v in at.items():
         a = ob.data.attributes.new(n, 'FLOAT', 'POINT'); a.data.foreach_set('value', np.asarray(v, 'f'))
     return ob
