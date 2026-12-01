@@ -138,6 +138,11 @@ class FieldState(TubeState):
     def drive(self, t): return {}
 
     def sound_cues(self):
+        """(first frame, last frame, cue) for the mix. A field whose timeline names its SOUND_EVENTS (clock frame, last clock frame, cue) gets exactly those, sound for what is on
+        screen and nothing in between (owner, 1 Dec 2026: "반복되는 퓨슈슉 소리 거슬려"); a timeline without them keeps the older rule, which soundcheck.misses refuses for a new film."""
+        events = getattr(self.T, 'SOUND_EVENTS', None)
+        if events is not None:
+            return sorted((int(round(self.film_frame(a))), min(899, int(round(self.film_frame(b)))), name) for a, b, name in events)
         cues = []
         for i, x in enumerate(self.steps):
             lo, hi = max(0, self.starts[i]), min(899, self.ends[i] - 1); names = self.sound[x['procedure']]

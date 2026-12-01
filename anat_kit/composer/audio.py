@@ -15,6 +15,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import paths
 from state import State
+import soundcheck
 CACHE = paths.CACHE; ST = State()
 RATE = 48000; FPS = 30; N = 30 * RATE   # cue frames are output frames
 LIBS = [paths.SRC / 'episodes/anat_cavity/sfx_real/recordings', paths.SRC / 'episodes/anat_wisdom/sfx_real/.sfx-work/recordings']   # copied, with their saved Freesound pages, from the wisdom-tooth and ingrown-toenail libraries
@@ -79,9 +80,12 @@ def room_tone():
         first = min(n, N - t); bed[t:t + first] += part[:first]; bed[:n - first] += part[first:]
     return bed
 
-# key: recording, target rms dB, passband, attack, release
-TREAT = {'gurgle': ('209576', -18, (120, 6000), .03, .12), 'rush': ('680616', -19, (300, 7200), .06, .12), 'fizz': ('212178', -24, (1500, 12000), .1, .2),
-         'wet': ('211605', -22, (135, 5100), .02, .08)}
+# key: recording, target rms dB, passband, attack, release (the recording of each cue is soundcheck.RECORDINGS: one table, so the check and the mix cannot disagree)
+_TREAT = {'gurgle': (-18, (120, 6000), .03, .12), 'rush': (-19, (300, 7200), .06, .12), 'fizz': (-24, (1500, 12000), .1, .2), 'wet': (-22, (135, 5100), .02, .08),
+          'heart': (-23, (38, 160), .30, 1.2), 'sizzle': (-27, (2500, 12000), .02, .15), 'pop': (-18, (250, 5500), .002, .07), 'weld': (-27, (135, 3800), .05, .25),
+          'dab': (-28, (300, 5500), .03, .12), 'tick': (-33, (1500, 8000), .002, .05)}
+TREAT = {k: (soundcheck.RECORDINGS[k], *v) for k, v in _TREAT.items()}
+VARY = ((1.00, 0.), (1.05, -1.5), (.95, 1.), (1.08, -2.))      # per use of a recording: pitch factor and level change in dB, so no sound is played the same way twice
 # Cues from the plan: each surge is a rush with a gurgle under it and a fizz as it falls back; quiet gurgles while the contents only slosh.
 CUES = ST.sound_cues()
 
@@ -99,17 +103,31 @@ def window(clip, dur, k):
         if len(chosen) > k: break
     return clip[chosen[min(k, len(chosen) - 1)]:][:n]
 
+def heart_offset(clip):
+    """Samples into the heartbeat recording at which the film starts, so one of its beats falls on the first peak of the picture's throb (nail_timeline.pulse)."""
+    from scipy.signal import find_peaks
+    peak = (getattr(ST.T, 'PULSE_PHASE', 6) + .5 * getattr(ST.T, 'PULSE_PERIOD', 27)) / FPS if hasattr(ST, 'T') else .95
+    env = uniform_filter1d(abs(filtered(clip.mean(axis=1), (38, 160))), round(.04 * RATE))
+    peaks, _ = find_peaks(env, height=.5 * env.max(), distance=round(.9 * RATE))
+    t0 = next(p / RATE for p in peaks if p / RATE >= peak)
+    return round((t0 - peak) * RATE)
+
 def effects():
     bus = np.zeros((N, 2)); count = {}; log = []
     for f0, f1, cue in CUES:
         key, level, band, attack, release = TREAT[cue]
-        dur = (f1 - f0) / FPS; k = count.get(cue, 0); count[cue] = k + 1
+        dur = (f1 - f0) / FPS; k = count.get(key, 0); count[key] = k + 1
+        pitch, shift = VARY[k % len(VARY)] if cue != 'heart' else VARY[0]
         clip = take(key)
-        if cue == 'fizz':       # one squirt, run back and forth, makes a steady hiss
-            seg = window(clip, .5, 0); src = np.concatenate([seg, seg[::-1]] * (1 + round(dur * RATE) // (2 * len(seg))))[:round(dur * RATE)]
-        else: src = window(clip, max(dur, .3), k)
-        x = filtered(src.mean(axis=1), band)
-        bound = rms(x) * 3.1; x = bound * np.tanh(x / max(bound, 1e-9)); x *= linear(level) / rms(x)
+        if cue == 'heart':       # one continuous passage: the recording's own beats, aligned to the throb; it is one use of the recording
+            s = heart_offset(clip); src = clip[s:s + round(dur * RATE)]
+        elif cue in ('fizz', 'sizzle'):       # one squirt, run back and forth, makes a steady hiss
+            seg = window(clip, .5, k); src = np.concatenate([seg, seg[::-1]] * (1 + round(dur * RATE) // (2 * len(seg))))[:round(dur * RATE)]
+        else: src = window(clip, max(dur, .3) * pitch, k)
+        mono = src.mean(axis=1)
+        if pitch != 1: mono = np.interp(np.linspace(0, len(mono) - 1, round(len(mono) / pitch)), np.arange(len(mono)), mono)
+        x = filtered(mono, band)
+        bound = rms(x) * 3.1; x = bound * np.tanh(x / max(bound, 1e-9)); x *= linear(level + shift) / rms(x)
         pan = (.08, -.1, .05)[k % 3]; st = x[:, None] * np.sqrt([1 - pan, 1 + pan])
         envelope(st, attack, release)
         start = round(f0 / FPS * RATE)

@@ -281,6 +281,17 @@ def film(name, tint, base, fres, rough=.12):
     mx = N_.new('ShaderNodeMixShader'); L_.new(mul.outputs[0], mx.inputs[0]); L_.new(tr.outputs[0], mx.inputs[1]); L_.new(gl.outputs[0], mx.inputs[2])
     L_.new(mx.outputs[0], N_['Material Output'].inputs['Surface']); return m
 
+def add_clip(m):
+    """Make a surface transparent where its object x exceeds the value 'clipx' (metres; 1000 = never): the near half of a finger cut lengthwise disappears and the rest
+    stays in place. Every material that wears it must be given the same value by the caller."""
+    nt = m.node_tree; N_, L_ = nt.nodes, nt.links
+    out = N_['Material Output']; src = out.inputs['Surface'].links[0].from_socket
+    tc = N_.new('ShaderNodeTexCoord'); sp = N_.new('ShaderNodeSeparateXYZ'); L_.new(tc.outputs['Object'], sp.inputs[0])
+    mx = N_.new('ShaderNodeMixShader'); tr = N_.new('ShaderNodeBsdfTransparent')
+    L_.new(math_(nt, 'GREATER_THAN', sp.outputs['X'], value(nt, 'clipx', 1000.)), mx.inputs[0]); L_.new(src, mx.inputs[1]); L_.new(tr.outputs[0], mx.inputs[2])
+    L_.new(mx.outputs[0], out.inputs['Surface'])
+
+
 def build_materials(library):
     M = {}
     BLOOD_ = BLOOD
@@ -306,6 +317,7 @@ def build_materials(library):
     M['bronze'] = material('Hook bronze', (.34, .24, .11), rough=.30, metal=1., spec=.6)
     M['blooddrop'] = material('Blood drop', (.30, .006, .01), rough=.10, coat=.6, coat_rough=.05, spec=.6)
     M['blooddark'] = material('Dark blood drop', (.10, .003, .006), rough=.22, coat=.3, coat_rough=.08, spec=.4)
+    for _k in ('toe', 'nail', 'nailedge_f'): add_clip(M[_k])
     M['hot'] = material('Heated needle tip', (.74, .74, .76), rough=.22, metal=1., spec=.8)
     nt = M['hot'].node_tree; p = nt.nodes['Principled BSDF']
     tc = nt.nodes.new('ShaderNodeTexCoord'); sp = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(tc.outputs['Object'], sp.inputs[0])

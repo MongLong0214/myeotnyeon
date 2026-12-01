@@ -14,12 +14,19 @@ SOUND = dict(bruise_view=('wet',), throb=('wet',), press_in=('wet',), heat_up=('
 JOLTS = (484,)                       # the wire goes through: the hand gives
 T_ENTER, T_TOUCH, T_PIERCE, T_OUT = 262, 406, 484, 524
 D_SPRAY = ((0, 9, 1.), (27, 4, .62), (54, 3, .45))      # (frames after the break-through, drops, strength): a first small spurt and two weaker beats of the pulse
-D_CAUT = unit((.55, .75, -.3))       # the cotton comes in from the radial side, steeper than the wire
+D_CAUT = unit((.55, .75, -.3))
+# Sound only for what is on screen, in clock frames (first, last, cue): the heartbeat with the throb until the pressure is let out, a sizzle where the hot wire touches the plate, a tick of
+# the metal, a snap as it goes through, blood welling three times (irregularly), three dabs of cotton. Nothing in between.
+SOUND_EVENTS = [(0, T_PIERCE + 40, 'heart'), (T_TOUCH + 1, T_TOUCH + 25, 'sizzle'), (T_TOUCH + 1, T_TOUCH + 7, 'tick'), (T_TOUCH + 46, T_TOUCH + 64, 'sizzle'), (T_PIERCE, T_PIERCE + 9, 'pop'),
+                (T_PIERCE + 8, T_PIERCE + 34, 'weld'), (T_PIERCE + 50, T_PIERCE + 68, 'weld'), (T_PIERCE + 79, T_PIERCE + 97, 'weld'), (670, 682, 'dab'), (694, 706, 'dab'), (736, 748, 'dab')]       # the cotton comes in from the radial side, steeper than the wire
+
+
+PULSE_PERIOD, PULSE_PHASE = 45, 6        # frames: the throb is the heartbeat recording's 40 a minute, slow (the sound is aligned to it, audio.heart_offset)
 
 
 def pulse(f):
-    """Beat of the trapped blood: about 1.1 per second, the way the finger throbs."""
-    return .5 - .5 * math.cos(math.tau * (f - 6) / 27.)
+    """Beat of the trapped blood, slowly, the way the finger throbs."""
+    return .5 - .5 * math.cos(math.tau * (f - PULSE_PHASE) / PULSE_PERIOD)
 
 
 def pen_dist(f):

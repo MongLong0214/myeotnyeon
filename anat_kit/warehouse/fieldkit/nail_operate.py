@@ -32,7 +32,7 @@ def setattr_(ob, name, arr): ob.data.attributes[name].data.foreach_set('value', 
 def skin(t):
     """The skin round the nail: red where the pressure is, no other change (the fingertip does not move)."""
     P, ring = base(); n = len(P)
-    infl = np.clip(ring * t['red'] * .7, 0, 1)
+    infl = np.clip(ring * t['red'] * 1.1, 0, 1)
     for k in ('oozem', 'crust'): setattr_(O['Finger'], k, np.zeros(n))
     setattr_(O['Finger'], 'inflam', infl)
 
@@ -54,7 +54,10 @@ def spray(f, origin):
 def apply(f, mode):
     t = tl(f)
     field = mode in ('ext', 'surg')
-    set_coll('FIELD', not field); set_coll('SECT', field); set_coll('TOOLS', True)
+    # a lengthwise cut keeps the far half of the finger in place on the drape (the skin, clipped at x = 0 by the materials) and shows the face of the cut; the plate is on the face
+    set_coll('FIELD', False); set_coll('SECT', field); set_coll('TOOLS', True)
+    O['Finger nail'].hide_render = not field
+    for mat in ('Prepared toe skin', 'Nail plate', 'Finger nail wall'): nodeval(mat, 'clipx', 1000. if field else 0.)
     nodeval('Transverse section of the toe', 'throb', .72 + .28 * t['pulse'])
     nodeval('Transverse section of the toe', 'lens', t['lens']); nodeval('Transverse section of the toe', 'burnd', t['burnd'])
     nodeval('Prepared toe skin', 'ooze', 1.); nodeval('Prepared toe skin', 'blood', 0.); nodeval('Prepared toe skin', 'phenol', 0.)

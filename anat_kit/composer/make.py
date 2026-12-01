@@ -92,6 +92,7 @@ def make(plan_path, work, draft, force=False):
         shutil.rmtree(cache / 'probe', ignore_errors=True)
     if stale('plates'):
         for d in ('draft', 'draft_alt', 'final', 'final_alt'): shutil.rmtree(cache / d, ignore_errors=True)
+        (cache / 'audio.m4a').unlink(missing_ok=True)      # the cues come from the clock the plates run on
     for name in stamps: (cache / f'{name}.sha').write_text(stamps[name])
     (cache / 'timing.sha').unlink(missing_ok=True)
     try:
@@ -121,7 +122,9 @@ def make(plan_path, work, draft, force=False):
             if absent: return dict(blocked='instruments', misses=absent, **{'pass': False})
         # Sample plates first: the probe sets the surroundings and the tone so light and contrast land inside the bar, and says in two minutes
         # whether the film moves enough. A film the probe finds too still is not rendered (force=True renders it anyway).
-        if not (cache / 'probe.json').exists(): run([PY, HERE / 'probe.py'], env, log)
+        if plan.get('tune'): (cache / 'tune.json').write_text(json.dumps(plan['tune']))      # the plan fixes the surroundings (backdrop) and the camera travel instead of letting the probe solve them
+        if plan.get('grade'): (cache / 'grade.json').write_text(json.dumps(plan['grade']))      # the plan's own finish (the fishhook's, say): the probe measures with it and keeps it
+        if not (cache / 'probe.json').exists(): run([PY, HERE / 'probe.py'] + (['--keep-grade'] if plan.get('grade') else []), env, log)
         probe = json.loads((cache / 'probe.json').read_text())
         if probe['misses'] and not force:
             return dict(blocked='probe', probe=probe['graded'], misses=probe['misses'], **{'pass': False})
@@ -168,6 +171,8 @@ def make(plan_path, work, draft, force=False):
         # The copy that is sent for review: 270 x 480, small enough for any message limit (the judged draft is a 540-wide near-lossless file of 70 MB or more).
         send = work / 'draft_send.mp4'
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(movie), '-vf', 'scale=270:480', '-c:v', 'libx264', '-crf', '30', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '64k', '-movflags', '+faststart', str(send)], check=True)
+    import soundcheck
+    verdict['misses'] += soundcheck.misses(json.loads((work / 'audio_metrics.json').read_text())['cues'])      # sound only for visible events, sparse, no recording on a metronome
     import blood
     tagged = json.loads((cache / 'blood.json').read_text())
     if not field: verdict['misses'] += blood.tag_misses(tagged)

@@ -44,15 +44,6 @@ else:
     else: finger_meshes.section('Finger section', 'SECT')
     meshes.drape(); bpy.data.objects['Surgical drape'].location.y = 4.2 * .001      # the toe's drape, lifted to the finger's underside
 tools.tools(M, LIB, COL)
-if FIELD == 'subungual_nail':      # the lengthwise section stands over the blue drape like the masters' sections: a drape hung behind it
-    import numpy as _np
-    from fieldkit import meshes as _H
-    _P = [(-9., -60., -120.), (-9., 60., -120.), (-9., 60., 90.), (-9., -60., 90.)]
-    _bm = M['drape'].copy(); _bm.name = 'Backdrop drape'      # the drape's own pattern, lit up: a wall seen at a grazing light would otherwise read black
-    for _n in _bm.node_tree.nodes:
-        if _n.type == 'VALTORGB':
-            for _e in _n.color_ramp.elements: _e.color = (*[min(1., v * 2.3) for v in _e.color[:3]], 1)
-    _H.make('Backdrop', _np.array(_P), [(0, 3, 2, 1)], [_bm], [0], 'SECT', uv=[(p[1] / 100, p[2] / 100) for p in _P])
 if FIELD == 'subungual_nail':      # a pink, less glassy plate: the fingertip is seen close and obliquely
     pn = M['nail'].node_tree.nodes['Principled BSDF']; pn.inputs['Coat Weight'].default_value = .2; pn.inputs['Subsurface Weight'].default_value = .5
 if FIELD == 'fingertip_pulp': tools.fishhook(M, COL); tools.wire_cutter(M, COL); tools.droplets(M, COL)
