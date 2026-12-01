@@ -33,6 +33,52 @@ class Banned(unittest.TestCase):
         self.assertIsNotNone(style.title(('파고든 쪽만', '세로로 자른다'), '세로로'))
 
 
+# BlackHanSans syllables for which FreeType's stroker (PIL stroke_width) draws no outline on part of the glyph; found by
+# comparing every syllable's stroked mask with the glyph grown by the stroke width (owner, 1 Dec 2026: "노란글씨 자막 테두리 없는것도있어").
+NO_OUTLINE_FROM_FREETYPE = '구군궈궉권궝귀귁귄귐귑귕긔누눈눠뉘늑는늬늰늼닁둬뒤뛰몇뭐뮈붜뷔아악안앋암압앙앜앞야약얀얌얍양읻임입잉잌잎쿼퀴킄팤풔퓌하핰햐히'
+
+
+@unittest.skipUnless((FONTS / 'Pretendard-Bold.otf').exists(), 'caption fonts not installed')
+class Outline(unittest.TestCase):
+    """Every glyph, white or amber, keeps its dark outline: nothing but opaque pixels within the stroke reach of it."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.style = oc.OperativeCaptions(FONTS / 'Pretendard-Bold.otf', FONTS / 'BlackHanSans-Regular.ttf')
+
+    def assert_outlined(self, lines, keyword):
+        tile = self.style.title(tuple(lines), keyword)
+        import numpy as np
+        a = np.asarray(tile).astype(int)
+        amber = (a[..., 3] >= 250) & (np.abs(a[..., :3] - np.array([0xFF, 0xCA, 0x6B])).sum(-1) < 40)
+        self.assertGreater(amber.sum(), 500, f'no amber glyph pixels for {keyword!r}')
+        gaps = oc.outline_gaps(tile)
+        self.assertEqual(int(gaps.sum()), 0, f'{int(gaps.sum())} glyph pixels without an outline in {lines} / {keyword!r} ({int((gaps & amber).sum())} amber)')
+
+    def test_highlight_at_the_start_the_middle_and_the_end_of_a_line(self):
+        self.assert_outlined(('달군 바늘 끝을', '손톱 가까이 댄다'), '달군')           # start; 군 lost its outline before
+        self.assert_outlined(('손톱에 작은 구멍만', '남았다'), '작은 구멍')             # middle
+        self.assert_outlined(('눌린 피가 솟는다', '구멍이 뚫리며'), '솟는다')           # end
+        self.assert_outlined(('구멍이 뚫리며', '눌린 피가 솟는다'), '구멍이')           # start of the first line
+        self.assert_outlined(('솜으로 피를', '닦아 낸다'), '닦아')                      # start of the second line, 아 lost its outline before
+        self.assert_outlined(('안 하는 눈을 본다',), '하는')                            # one line, middle
+
+    def test_every_syllable_the_freetype_stroker_missed_is_outlined_in_both_colours(self):
+        glyphs = NO_OUTLINE_FROM_FREETYPE
+        for i in range(0, len(glyphs), 6):
+            word = glyphs[i:i + 6]
+            self.assert_outlined((word, '피가 고여 있다'), word)                        # amber
+            self.assert_outlined(('피가 고여 있다 ' + word, '손톱'), '피가')             # the same glyphs in white
+
+    def test_the_check_sees_a_missing_outline(self):
+        from PIL import Image
+        tile = Image.new('RGBA', (60, 60))
+        tile.paste(Image.new('RGBA', (20, 20), oc.AMBER), (20, 20))      # a fill with nothing around it
+        self.assertGreater(oc.outline_gaps(tile).sum(), 0)
+        tile.paste(Image.new('RGBA', (28, 28), oc.INK), (16, 16)); tile.paste(Image.new('RGBA', (20, 20), oc.AMBER), (20, 20))
+        self.assertEqual(oc.outline_gaps(tile).sum(), 0)
+
+
 class Schedule(unittest.TestCase):
     """Owner, 29 Nov 2026: a label came back for under a second and read as a flicker."""
     FPS = 30

@@ -13,7 +13,7 @@ import json
 import math
 from functools import lru_cache
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 S=3
 WHITE='#FFF9ED'
@@ -86,6 +86,54 @@ def refuse_schedule(frames,fps,minimum=HOLD):
         raise ValueError('Caption schedule is not allowed on screen: '+'; '.join(found))
     return dict(sched,minimum=minimum)
 
+def draw_outlined(img,items,stroke,ink=INK):
+    """Draw text with a dark outline, every outline first and every fill after, so no run's outline lands on another run's fill.
+
+    `items` is a list of (xy, text, colour, font, anchor). The outline is the glyphs' own coverage grown by `stroke` pixels,
+    not FreeType's stroker: that stroker leaves a glyph without its outline when the font's contour for a part of it runs
+    the other way (BlackHanSans: 62 syllables such as 군, 는, 아, 안, 하; owner, 1 Dec 2026: yellow words with no outline).
+    The picture must have `stroke` pixels of margin around the text.
+    """
+    cover=[]
+    for xy,text,colour,font,anchor in items:
+        mask=Image.new('L',img.size,0)
+        ImageDraw.Draw(mask).text(xy,text,font=font,fill=255,anchor=anchor)
+        cover.append((mask,colour))
+    grown=Image.new('L',img.size,0)
+    union=Image.new('L',img.size,0)
+    for mask,_ in cover:union=ImageChops.lighter(union,mask)
+    for dy in range(-stroke,stroke+1):
+        for dx in range(-stroke,stroke+1):
+            if dx*dx+dy*dy<=stroke*stroke+1:
+                moved=Image.new('L',img.size,0);moved.paste(union,(dx,dy))
+                grown=ImageChops.lighter(grown,moved)
+    halo=Image.new('RGBA',img.size,ink);halo.putalpha(grown)
+    img.alpha_composite(halo)
+    for mask,colour in cover:
+        fill=Image.new('RGBA',img.size,colour);fill.putalpha(mask)
+        img.alpha_composite(fill)
+
+def _near(rgb,colour,tolerance=40):
+    import numpy as np
+    return np.abs(rgb-np.array([int(colour[i:i+2],16) for i in (1,3,5)])).sum(-1)<tolerance
+
+def outline_gaps(tile,reach=round(1.7*S)-1):
+    """Glyph pixels of a rendered caption tile (RGBA at S times the design size) with something other than ink beyond them.
+
+    Every WHITE or AMBER pixel must have only opaque pixels within `reach` pixels: its own outline, or a neighbouring glyph.
+    Returns a boolean mask of the glyph pixels where it does not, in white or amber, so a test can say which.
+    """
+    import numpy as np
+    a=np.asarray(tile.convert('RGBA')).astype(int)
+    opaque=a[...,3]>=250
+    fill=opaque&(_near(a[...,:3],WHITE)|_near(a[...,:3],AMBER))
+    bare=~opaque
+    h,w=bare.shape;pad=np.pad(bare,reach,constant_values=False);near_bare=np.zeros_like(bare)
+    for dy in range(-reach,reach+1):
+        for dx in range(-reach,reach+1):
+            if dx*dx+dy*dy<=reach*reach+1:near_bare|=pad[reach+dy:reach+dy+h,reach+dx:reach+dx+w]
+    return fill&near_bare
+
 class OperativeCaptions:
     def __init__(self,bold_font,display_font=None):
         self.bold=str(Path(bold_font))
@@ -103,8 +151,8 @@ class OperativeCaptions:
         # Work in actual ink bounds. Korean glyphs from different typefaces
         # have different ascenders even at the same nominal point size.
         result=Image.new('RGBA',(482*S,137*S))
-        draw=ImageDraw.Draw(result)
         y=5*S
+        items=[]
         for line in lines:
             size=60 if keyword in line else 53
             font=self.font(size,True)
@@ -118,9 +166,10 @@ class OperativeCaptions:
             x=(result.width-font.getlength(line))/2
             for run,colour in runs:
                 if run:
-                    draw.text((x,y-b),run,font=font,fill=colour,stroke_width=round(1.7*S),stroke_fill=INK)
+                    items.append(((x,y-b),run,colour,font,'la'))
                     x+=font.getlength(run)
             y+=d-b+9*S
+        draw_outlined(result,items,round(1.7*S))
         box=result.getbbox()
         if box is None:raise ValueError('Empty caption')
         result=result.crop((max(0,box[0]-8*S),0,min(result.width,box[2]+8*S),min(result.height,box[3]+10*S)))

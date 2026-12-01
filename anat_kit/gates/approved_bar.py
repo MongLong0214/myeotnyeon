@@ -366,6 +366,7 @@ def judge(movie, draft=False):
     elif loose:
         found.append(f"cuts: undeclared one-frame change at {', '.join(f'f{f}' for f in loose)}: something appears, vanishes or changes surface inside a shot")
     found += labels(movie)
+    found += outlines(movie)
     hue = blood.measure(movie); row.update(red_hue_share=hue['share'], red_hue_peak=hue['peak'])      # advisory: red of any source; the blood gate is the composer's tag pass
     if draft:
         # Size, detail and stable are measured on the master; the verdict says which checks it left out.
@@ -387,6 +388,70 @@ def labels(movie):
     if not sched:
         return ['labels: caption and label schedule not declared (no "schedule" in MOVIE.cuts.json)']
     return ['labels: ' + m for m in operative_captions.schedule_misses(sched)]
+
+
+# Amber edge pixels with no dark outline, per frame, above which a settled caption frame fails (counted at 540 x 960, the design size).
+# Measured on the nailhema draft, 1 Dec 2026: 34-131 on the frames of captions whose amber word lacked an outline, 1-16 on the same captions once outlined.
+BARE_AMBER_LIMIT = 25
+
+
+def bare_amber_edge(bgr):
+    """Amber caption pixels of a decoded frame with a bright pixel two pixels beyond them, where the dark outline should be.
+
+    A larger picture is first brought to 540 wide. Only the caption band is read, only amber blobs the size of a glyph (a skin-coloured
+    backdrop is wider and taller), and white glyphs beyond the amber are not counted. A bright backdrop beside a glyph reads as bare,
+    so a caption still fading in or out is not a fair frame, and a pale backdrop can hide a missing outline only if it is dark enough to pass for ink.
+    """
+    if bgr.shape[1] != 540:
+        bgr = cv2.resize(bgr, (540, round(bgr.shape[0] * 540 / bgr.shape[1])), interpolation=cv2.INTER_AREA)
+    band = bgr[140:300].astype(int)
+    b, g, r = band[..., 0], band[..., 1], band[..., 2]
+    amber = ((r > 235) & (g > 175) & (g < 225) & (b > 60) & (b < 150)).astype(np.uint8)
+    count, labels, stats, _ = cv2.connectedComponentsWithStats(amber, connectivity=8)
+    glyph = np.zeros(amber.shape, bool)
+    for i in range(1, count):
+        if stats[i, cv2.CC_STAT_HEIGHT] <= 70 and stats[i, cv2.CC_STAT_WIDTH] <= 70:
+            glyph |= labels == i
+    white = (r > 228) & (g > 222) & (b > 205)
+
+    def grow(mask, reach):
+        h, w = mask.shape
+        pad, out = np.pad(mask, reach), np.zeros_like(mask)
+        for dy in range(-reach, reach + 1):
+            for dx in range(-reach, reach + 1):
+                if dx * dx + dy * dy <= reach * reach + 1:
+                    out |= pad[reach + dy:reach + dy + h, reach + dx:reach + dx + w]
+        return out
+    ring = grow(glyph, 2) & ~grow(glyph, 1) & ~glyph & ~white      # the outline is 1.7 px wide: this ring lies inside it
+    return int((ring & (.299 * r + .587 * g + .114 * b >= 100)).sum())
+
+
+def outlines(movie):
+    """Misses of the amber caption word: on a settled frame of each caption, amber text with no dark outline beyond it (owner, 1 Dec 2026: "노란글씨 자막 테두리 없는것도있어").
+
+    Frames come from the cue changes MOVIE.cuts.json declares; a caption still fading in or out is not sampled.
+    The unit test of the renderer is the stricter check (every glyph, any backdrop); this one reads the finished picture.
+    """
+    side = Path(movie).with_suffix('.cuts.json')
+    if not side.is_file():
+        return []      # labels() already reports the missing declaration
+    cap = cv2.VideoCapture(str(movie))
+    total = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
+    starts = [0] + list(json.loads(side.read_text()).get('frames', []))
+    found = []
+    for first, end in zip(starts, starts[1:] + [total]):
+        worst = (0, first)
+        for f in (first + 10, (first + end) // 2, end - 8):
+            if not first + 8 <= f <= end - 6:
+                continue
+            cap.set(cv2.CAP_PROP_POS_FRAMES, f)
+            ok, data = cap.read()
+            if ok:
+                worst = max(worst, (bare_amber_edge(data), f))
+        if worst[0] > BARE_AMBER_LIMIT:
+            found.append(f'outlines: amber caption text without its dark outline at frame {worst[1]} ({worst[0]} bare edge pixels; limit {BARE_AMBER_LIMIT})')
+    cap.release()
+    return found
 
 
 def verdict(kind, movie, note=''):

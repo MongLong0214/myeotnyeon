@@ -21,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from finish import camera_finish
 
 FONTS = WORK / 'branding/_src/public/fonts'
-from operative_captions import S as SS, WHITE, AMBER, INK, refuse_banned, refuse_schedule, caption_alpha
+from operative_captions import S as SS, WHITE, AMBER, INK, refuse_banned, refuse_schedule, caption_alpha, draw_outlined
 
 class Captions(OperativeCaptions):
     """Kit style with callout text at 25 design px (50 px at 1080 x 1920)."""
@@ -151,8 +151,8 @@ class Program:
             refuse_banned(sub)   # the small line is drawn here, not by the kit renderer, so it is checked here
             font = ImageFont.truetype(str(FONTS / 'Pretendard-Bold.otf'), 25 * SS)
             sw = round(font.getlength(sub)) + 16 * SS; sh = 36 * SS
-            lay = Image.new('RGBA', (sw, sh)); d = ImageDraw.Draw(lay)
-            d.text((sw // 2, sh // 2), sub, font=font, fill='#FFF9ED', anchor='mm', stroke_width=round(1.5 * SS), stroke_fill=INK)
+            lay = Image.new('RGBA', (sw, sh))
+            draw_outlined(lay, [((sw // 2, sh // 2), sub, WHITE, font, 'mm')], round(1.5 * SS))   # own outline: FreeType's stroker drops it from some BlackHanSans syllables
             lay = lay.resize((round(sw / SS * k), round(sh / SS * k)), Image.Resampling.LANCZOS)
             lay.putalpha(lay.getchannel('A').point(lambda a: round(a * fade)))
             sy = ty + h + 2 * k

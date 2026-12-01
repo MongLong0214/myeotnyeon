@@ -171,6 +171,35 @@ class RegistryClassesHeldByTheBar(unittest.TestCase):
         loose = [r['id'] for r in self.registry if r['enforcement']['type'] == 'alias' and r['enforcement']['of'] not in held]
         self.assertEqual(loose, [])
 
+class AmberOutline(unittest.TestCase):
+    """Owner, 1 Dec 2026: "노란글씨 자막 테두리 없는것도있어". The finished picture is read for amber text with no dark outline beyond it."""
+    INK, AMBER, BACKDROP = (26, 25, 33), (107, 202, 255), (130, 150, 160)      # BGR
+
+    def frame(self, outlined):
+        import numpy as np
+        picture = np.full((960, 540, 3), self.BACKDROP, np.uint8)
+        if outlined:
+            picture[170:216, 200:260] = self.INK
+        picture[173:213, 203:257] = self.AMBER
+        return picture
+
+    def test_amber_with_its_outline_passes_and_without_it_misses(self):
+        self.assertLessEqual(bar.bare_amber_edge(self.frame(True)), bar.BARE_AMBER_LIMIT)
+        self.assertGreater(bar.bare_amber_edge(self.frame(False)), bar.BARE_AMBER_LIMIT)
+
+    def test_a_larger_picture_is_read_at_the_design_size(self):
+        import cv2
+        for outlined, miss in ((True, False), (False, True)):
+            big = cv2.resize(self.frame(outlined), (1080, 1920), interpolation=cv2.INTER_NEAREST)
+            self.assertEqual(bar.bare_amber_edge(big) > bar.BARE_AMBER_LIMIT, miss)
+
+    def test_a_skin_coloured_backdrop_is_not_a_glyph(self):
+        import numpy as np
+        picture = np.full((960, 540, 3), self.BACKDROP, np.uint8)
+        picture[140:300, 0:200] = self.AMBER      # wider and taller than any glyph
+        self.assertEqual(bar.bare_amber_edge(picture), 0)
+
+
 
 if __name__ == '__main__':
     unittest.main()
