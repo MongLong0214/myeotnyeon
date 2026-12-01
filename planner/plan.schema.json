@@ -18,7 +18,7 @@
   },
   "title": {
    "type": "string",
-   "description": "Curiosity title in the approved form '…할 때/하면 …에서 생기는 일' plus one to three hashtags. 'X 과정' is refused.",
+   "description": "Curiosity title in one of the approved formulas of channel/experiments.py (when, clock, doubt) plus one to three hashtags. 'X 과정' is refused.",
    "minLength": 8,
    "maxLength": 70
   },

@@ -44,5 +44,7 @@
  "기관절개술": "invasive_procedure",
  "내성발톱": "invasive_procedure",
  "충치": "invasive_procedure",
- "낚싯바늘": "invasive_procedure"
+ "낚싯바늘": "invasive_procedure",
+ "손목터널 유리술": "invasive_procedure",
+ "아킬레스건 봉합술": "invasive_procedure"
 }

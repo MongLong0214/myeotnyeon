@@ -36,7 +36,7 @@ DAILY = SHARED / 'channel/analytics/daily'                         # api_pull.py
 EXPERIMENTS = SHARED / 'channel/experiments.jsonl'
 LEDGER = Path(os.environ.get('ANAT_FACTORY_LEDGER', HERE / 'episodes.jsonl'))
 WORK = Path(os.environ.get('ANAT_FACTORY_WORK', REPO / '.astra-work/factory'))
-NEVER = ('포경',)                                                  # owner, 27 Nov
+NEVER = ('포경', '스케일링')                                        # owner, 27 Nov (포경) and 30 Nov (스케일링, thrown out whole)
 DENTAL = ('치아', '충치', '사랑니', '임플란트', '스케일링', '라미네이트', '신경치료', '교정', '잇몸', '상악동', '발치')   # owner, 27 Nov: not a dental channel, so never two in a row
 QUEUED = ('draft_ready', 'approved', 'master_ready')
 
@@ -164,7 +164,8 @@ def weigh(entries):
     signals = json.loads(SIGNALS.read_text()); named = kinds([e['topic'] for e in entries]); weight = weights(signals)
     refused = {v['topic'] for v in signals['verdicts'] if v['verdict'] == 'rejected'}
     kept = [e for e in entries if e['topic'] not in refused]
-    return sorted(kept, key=lambda e: -float(e.get('pred_views', 1)) * weight.get(named.get(e['topic']), 1.0))
+    boost = signals.get('boosts', {})      # topics whose procedure is an outlier on several competitor Shorts channels (research/growth/tubelab_2026-12-01/)
+    return sorted(kept, key=lambda e: -float(e.get('pred_views', 1)) * weight.get(named.get(e['topic']), 1.0) * boost.get(e['topic'], 1.0))
 
 
 PROCEDURE = ('incise', 'bore', 'ablate', 'excise', 'suture', 'staple', 'insert', 'deploy')

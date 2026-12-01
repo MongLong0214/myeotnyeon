@@ -1,0 +1,114 @@
+{
+ "ko:생기는/벌어지는 일": {
+  "n": 51,
+  "ch": 4,
+  "med": 1.14,
+  "med_other": 0.98,
+  "out": 0.08,
+  "out_other": 0.14
+ },
+ "ko:…다고?": {
+  "n": 13,
+  "ch": 2,
+  "med": 1.15,
+  "med_other": 0.99,
+  "out": 0.08,
+  "out_other": 0.14
+ },
+ "ko:물음표(?)": {
+  "n": 63,
+  "ch": 6,
+  "med": 0.99,
+  "med_other": 1.0,
+  "out": 0.11,
+  "out_other": 0.14
+ },
+ "ko:시간 점프(N시간 뒤·만에)": {
+  "n": 7,
+  "ch": 3,
+  "med": 7.3,
+  "med_other": 0.99,
+  "out": 0.57,
+  "out_other": 0.13
+ },
+ "ko:~과정": {
+  "n": 36,
+  "ch": 2,
+  "med": 1.07,
+  "med_other": 1.0,
+  "out": 0.25,
+  "out_other": 0.12
+ },
+ "ko:왜·이유": {
+  "n": 123,
+  "ch": 5,
+  "med": 0.83,
+  "med_other": 1.03,
+  "out": 0.09,
+  "out_other": 0.15
+ },
+ "ko:(3D) 표기": {
+  "n": 56,
+  "ch": 1,
+  "med": 1.61,
+  "med_other": 0.98,
+  "out": 0.32,
+  "out_other": 0.11
+ },
+ "en:What happens (during/when/inside)": {
+  "n": 182,
+  "ch": 13,
+  "med": 0.92,
+  "med_other": 1.01,
+  "out": 0.23,
+  "out_other": 0.22
+ },
+ "en:How X works/is done": {
+  "n": 180,
+  "ch": 13,
+  "med": 0.97,
+  "med_other": 1.0,
+  "out": 0.2,
+  "out_other": 0.23
+ },
+ "en:Explained": {
+  "n": 253,
+  "ch": 14,
+  "med": 1.08,
+  "med_other": 0.99,
+  "out": 0.22,
+  "out_other": 0.23
+ },
+ "en:Why": {
+  "n": 90,
+  "ch": 11,
+  "med": 1.23,
+  "med_other": 0.99,
+  "out": 0.26,
+  "out_other": 0.22
+ },
+ "en:?": {
+  "n": 364,
+  "ch": 13,
+  "med": 1.02,
+  "med_other": 1.0,
+  "out": 0.24,
+  "out_other": 0.22
+ },
+ "en:Step-by-step": {
+  "n": 91,
+  "ch": 5,
+  "med": 1.17,
+  "med_other": 1.0,
+  "out": 0.27,
+  "out_other": 0.22
+ },
+ "en:Procedure/Surgery/Repair in title": {
+  "n": 321,
+  "ch": 12,
+  "med": 1.17,
+  "med_other": 0.97,
+  "out": 0.27,
+  "out_other": 0.21
+ }
+}

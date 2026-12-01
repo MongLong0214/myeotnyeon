@@ -18,6 +18,12 @@ class Refusals(unittest.TestCase):
     def test_good_plan_passes(self):
         self.assertEqual(plan.problems(GOOD, online=False), [])
 
+    def test_other_approved_formulas_pass_and_unapproved_ones_do_not(self):
+        for title in ('낚싯바늘을 그냥 두면 3일 뒤 손끝에서 생기는 일 #낚싯바늘', '멀쩡한 다리뼈를 일부러 부러뜨린다고? #사지연장'):
+            self.assertEqual(self.broken(lambda p, t=title: p.update(title=t)), '', title)
+        self.assertIn('title: must read', self.broken(lambda p: p.update(title='역류성식도염의 모든 것 #식도')))
+        self.assertIn('hashtags', self.broken(lambda p: p.update(title='충치를 때울 때 치아 속에서 생기는 일')))
+
     def test_refusals(self):
         cases = {
             'X 과정': lambda p: p.update(title='역류성식도염 진행 과정 #식도'),

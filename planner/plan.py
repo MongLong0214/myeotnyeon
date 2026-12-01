@@ -23,6 +23,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
 sys.path.insert(0, str(REPO / '.astra-work/kit-deps'))
+sys.path.insert(0, str(REPO / 'channel'))
+import experiments      # the one title rule: formulas, refused words, rotation
 SHARED = Path(os.environ.get('ANAT_SHARED_WORK', '/Users/isaac/projects/verdict-kr/work'))
 MESH_INDEX = SHARED / 'research/anatomy3d/bodyparts3d_4.0/isa_element_parts.txt'
 MESH_DIR = SHARED / 'research/anatomy3d/bodyparts3d_4.0/obj/isa_BP3D_4.0_obj_99'
@@ -34,7 +36,7 @@ BANNED = ('시간 압축', '한 사례', '과정', '무조건', '반드시', '�
 HEAL = {'inflame_to_mm': (None, '0', '100'), 'erode_to': (None, '0', '1')}  # composer, 2026-11-29: heal's ranges, not yet in the vocabulary text
 LECTURE = ('위험 요인', '증거', '연관', '추정', '정의', '보고된다', '알려져', '원인이 된다', '특징이다')      # a caption that teaches instead of saying what is happening on screen (통풍 draft, 30 Nov)
 SHOCK = ('끔찍', '충격', '혐오', '소름', '경악', '잔인', '피범벅', '징그')          # advertiser suitability (owner, 29 Nov): provocative is motion, never shock words
-TITLE = re.compile(r'^[^#]*(할 때|하면|으면|되면|나면|오면|[가-힣]면)[^#]*생기는 일( #[0-9A-Za-z가-힣]+){1,3}$')
+HASHTAGS = re.compile(r'^[^#]+( #[0-9A-Za-z가-힣]+){1,3}$')
 
 
 class Refused(Exception):
@@ -208,8 +210,11 @@ def problems(plan, online=True):
     if '과정' in title:
         found.append("title: 'X 과정' titles are refused")
     found += [f'title: contains the shock word {w!r}' for w in SHOCK if w in title]
-    if not TITLE.match(title):
-        found.append("title: must read '…할 때/하면 …에서 생기는 일' followed by one to three #hashtags")
+    if not HASHTAGS.match(title):
+        found.append('title: must be followed by one to three #hashtags')
+    problem = experiments.title_problem(title)
+    if problem and '과정' not in title and not any(w in title for w in SHOCK):
+        found.append('title: must read in one of the approved formulas (' + ', '.join(experiments.FORMULAS) + '; see channel/experiments.py): ' + problem)
 
     subject = plan['subject']
     if sum(s['frames'] for s in steps) != film['frames']:
@@ -306,8 +311,19 @@ RULES = """Rules, each one checked by a program after you answer:
 - Every step depicts exactly one claim; pmid repeats that claim's pmid. Every claim is used.
 - A claim's quote is one sentence copied character for character from the abstract of its pmid given below. statement_ko says no more than the quote does. A caption says no more than its claim.
 - Leave each claim's source as {"title": "", "journal": "", "year": "0000"}; the program fills it from PubMed.
-- title: '…할 때/하면 …에서 생기는 일' followed by one to three #hashtags, e.g. '충치를 때울 때 치아 속에서 생기는 일 #충치 #치과'. Never the word '과정'.
+- title: one of three formulas (channel/experiments.py), at most 60 characters before the hashtags, followed by one to three #hashtags. Never the word '과정', never a shock word. Formulas: when = '…할 때/하면 …에서 생기는 일' (e.g. '충치를 때울 때 치아 속에서 생기는 일 #충치 #치과'); clock = a time jump to the consequence, '…N시간/일/개월 뒤(만에) …' (e.g. '낚싯바늘을 그냥 두면 3일 뒤 손끝에서 생기는 일 #낚싯바늘'); doubt = a disbelief question ending '…다고?' (e.g. '멀쩡한 다리뼈를 일부러 부러뜨린다고? #사지연장'). The title must say only what the film shows. TITLE_FORMULA_HINT
 - If the abstracts do not support a truthful 30 s film of this topic with this vocabulary, answer status refuse with the reason. Do not improvise."""
+
+
+def recent_titles():
+    """Titles of the uploads on record, oldest first (channel/experiments.jsonl in the shared work folder)."""
+    path = SHARED / 'channel/experiments.jsonl'
+    return [json.loads(line)['title'] for line in path.read_text().splitlines() if line.strip()] if path.exists() else []
+
+
+def formula_hint():
+    recent = recent_titles()
+    return f"Use the '{experiments.next_formula(recent)}' formula for this film: it is the one the last {experiments.WINDOW - 1} uploads used least (a shape on over half of the channel's videos reads as a template)."
 
 
 def write(topic, out=None, log=print):
@@ -335,7 +351,7 @@ def write(topic, out=None, log=print):
     schema = json.loads((HERE / 'plan.schema.json').read_text())
     answer = {'type': 'object', 'required': ['status', 'reason', 'plan'], 'properties': {'status': {'enum': ['ok', 'refuse']}, 'reason': {'type': 'string'}, 'plan': {}}}
     brief = ('Write the shot plan for a 30 s vertical anatomy Short as JSON matching the plan schema. Answer {status, reason, plan}.\n\n'
-             f'Topic: {topic}\nSubject (fixed): {json.dumps(scout["subject"])}\n\n{RULES}\n\nVocabulary:\n{json.dumps(vocab, ensure_ascii=False)}\n\n'
+             f'Topic: {topic}\nSubject (fixed): {json.dumps(scout["subject"])}\n\n{RULES.replace("TITLE_FORMULA_HINT", formula_hint())}\n\nVocabulary:\n{json.dumps(vocab, ensure_ascii=False)}\n\n'
              f'Plan schema:\n{json.dumps(schema, ensure_ascii=False)}\n\nPubMed abstracts (the only allowed sources):\n'
              + '\n\n'.join(f'PMID {p} | {r["title"]} | {r["journal"]} {r["year"]}\n{r["abstract"]}' for p, r in library.items()))
     prompt, found = brief, []

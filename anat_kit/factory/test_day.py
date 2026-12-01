@@ -47,6 +47,12 @@ class Pick(unittest.TestCase):
         day.RANKING.write_text(json.dumps(dict(RANK, top=[dict(topic=t, pred_views=v) for t, v in (('역류성식도염', 3900), ('통풍', 3800), ('임플란트', 3700), ('요로결석', 3400))]), ensure_ascii=False))
         self.assertEqual(day.candidates(day.rows(), 'now'), ['요로결석', '임플란트', '통풍'])      # 3400 x 1.3 over 3700 x 1.0 over 3800 x 0.45: the acute event leads, the calm one trails
 
+    def test_a_competitor_outlier_topic_is_lifted_by_its_boost_and_scaling_is_never_made(self):
+        day.SIGNALS.write_text(json.dumps(dict(_about='', verdicts=[], boosts={'임플란트': 1.3}, weights=dict(acute_event=1.3, invasive_procedure=1.0, calm_procedure=.45, explainer_only=.3)), ensure_ascii=False))
+        day.KINDS.write_text(json.dumps({'통풍': 'invasive_procedure', '임플란트': 'invasive_procedure', '스케일링': 'acute_event'}, ensure_ascii=False))
+        day.RANKING.write_text(json.dumps(dict(RANK, top=[dict(topic=t, pred_views=v) for t, v in (('통풍', 4000), ('임플란트', 3300), ('스케일링', 9000))]), ensure_ascii=False))
+        self.assertEqual(day.candidates(day.rows(), 'now'), ['임플란트', '통풍'])      # 3300 x 1.3 = 4290 over 4000; 스케일링 never, whatever its prediction
+
     def test_a_rejected_draft_frees_its_date_and_an_approved_one_is_the_only_way_to_a_master(self):
         day.record(date='2026-12-02', topic='통풍', status='draft_ready', capability='now', work=HOME, title='t', draft='d')
         day.verdict('2026-12-02', 'rejected', '너무 정적이야')

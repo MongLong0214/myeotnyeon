@@ -21,17 +21,60 @@ DAILY = HERE / 'analytics/daily'
 PACIFIC = timezone(timedelta(hours=-8))      # YouTube Analytics days are US Pacific
 # Measured on api_2026-11-29_anatomy.json: engaged views / views, average view percentage.
 BASELINES = {'pC7AKOn8K5A': dict(topic='신경치료', engaged=0.42, avg_view_pct=85.6), '2tbYSlfD1DA': dict(topic='사랑니', engaged=0.43, avg_view_pct=72.0)}
-APPROVED = re.compile(r'(때|면)\s.+(에서|에)\s?생기는 일$')      # "...할 때/하면 ...에서 생기는 일"
+# Title formulas the channel may use (owner 29 Nov "one variable per upload"; widened 1 Dec after the TubeLab-guide scan, research/growth/tubelab_2026-12-01/).
+# Evidence is the scan of 20 Shorts channels: a formula's own-channel lift is small (median 1.0-1.2x), so the shape is a floor (fewer flops), not a ceiling.
+#   when:  "...할 때/하면 ...에서 생기는 일"        own 신경치료 6,640 views (4.4x our median); 바디툰 "인도에 여행을 가면 몸에서 벌어지는 일" 3.3M; flop rate 12% vs 30% for other shapes (51 titles, 4 channels)
+#   clock: "...N시간/일/개월 뒤(만에) ..."          time jump to the consequence; 7 titles on 3 channels, median 7.3x their channel median; 칼 끝의 인류사 5 of its 6 top videos. Untested on this channel
+#   doubt: "...다고?"                              13 titles on 2 channels, median 1.15x (바디툰 1.37M, 몸속이야기 3D flat). Untested on this channel
+# A title in two formulas counts as the first of clock, doubt, when. "X 과정" stays refused (owner), and so do the shock words (advertiser suitability, owner 29 Nov; the policy's "unsatisfying or off-putting content" names shock value).
+FORMULAS = {
+    'clock': re.compile(r'(몇|\d+)\s?(분|시간|일|주|개월|달|년)\s?(뒤|후|만에|이 지나|째)'),
+    'doubt': re.compile(r'다고\?!?$'),
+    'when': re.compile(r'(때|면)\s.+(에서|에)\s?생기는 일$'),
+}
+SHOCK = ('끔찍', '충격', '혐오', '소름', '경악', '잔인', '피범벅', '징그')
+NEVER = ('포경', '스케일링')      # owner, 27 Nov and 30 Nov
+WINDOW = 6                       # the audit skill's repetition test: a shape on over half of the videos (3 of 6 is the most)
+
+
+def bare_of(title):
+    return re.sub(r'#\S+', '', title).strip()
+
+
+def formula_of(title):
+    """The name of the first formula the title is in, or None."""
+    bare = bare_of(title)
+    return next((name for name, rule in FORMULAS.items() if rule.search(bare)), None)
 
 
 def title_problem(title):
     """Why a title may not be uploaded, or None. Hashtags are not part of the form."""
-    bare = re.sub(r'#\S+', '', title).strip()
+    bare = bare_of(title)
     if re.search(r'과정$', bare):
         return f'"{bare}" is the refused form "X 과정" / "X 제거 과정"'
-    if not APPROVED.search(bare):
-        return f'"{bare}" is not in the approved form "…할 때/하면 …에서 생기는 일"'
+    if len(bare) > 60:
+        return f'"{bare}" is {len(bare)} characters; a title over 60 is cut off in search'
+    for word in SHOCK + NEVER:
+        if word in bare:
+            return f'"{bare}" contains {word!r}, which the owner refuses in a title'
+    if not formula_of(bare):
+        return f'"{bare}" is in none of the approved formulas: ' + '; '.join(FORMULAS)
     return None
+
+
+def rotation_note(title, recent):
+    """A warning, never a refusal: the title's formula would fill over half of the last WINDOW titles (the new one included)."""
+    name = formula_of(title)
+    last = list(recent)[-(WINDOW - 1):]
+    if name and 2 * (sum(formula_of(t) == name for t in last) + 1) > WINDOW:
+        return f'rotation: "{name}" would be on {sum(formula_of(t) == name for t in last) + 1} of the last {len(last) + 1} titles; use another formula (repetitive-content test)'
+    return None
+
+
+def next_formula(recent):
+    """The formula to use next: the one used least among the last WINDOW - 1 titles, ties in the order of FORMULAS."""
+    last = [formula_of(t) for t in list(recent)[-(WINDOW - 1):]]
+    return min(FORMULAS, key=lambda name: last.count(name))
 
 
 def read():
@@ -45,6 +88,8 @@ def write(rows):
 def add(video_id, topic, title, variable, value, hypothesis, expected, publish_at):
     problem = title_problem(title)
     if problem: raise SystemExit('title refused: ' + problem)
+    note = rotation_note(title, [r['title'] for r in read()])
+    if note: print('warning:', note)
     expected = float(expected)
     if not 0 < expected < 1: raise SystemExit('expected engagedViews/views is a share between 0 and 1')
     datetime.fromisoformat(publish_at)
@@ -88,4 +133,4 @@ if __name__ == '__main__':
     if sys.argv[1] == 'add': add(*sys.argv[2:10])
     elif sys.argv[1] == 'judge': judge()
     else:
-        problem = title_problem(sys.argv[2]); print(problem or 'ok'); sys.exit(1 if problem else 0)
+        problem = title_problem(sys.argv[2]); print(problem or 'ok (' + formula_of(sys.argv[2]) + ')'); sys.exit(1 if problem else 0)

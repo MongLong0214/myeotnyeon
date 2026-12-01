@@ -116,7 +116,7 @@
   "actions": "list of {do: ACTION, ...params}; every step has at least one action marked kinetic (something visibly moves through the whole step: owner, 29 Nov, '너무 정적이야')",
   "label": "optional {text, at: LANDMARK}; a label text is used once in a film and is held 1.5 s"
  },
- "title": "upload title in the approved form '…할 때/하면 …에서 생기는 일' plus hashtags; channel/experiments.py refuses 'X 과정'",
+ "title": "upload title in one of the approved formulas (when, clock, doubt) plus hashtags; channel/experiments.py refuses 'X 과정'",
  "first_step": "the hook: a macro view with a surge already rising at frame 0",
  "not_yet": [
   "solid organs' inner structure (a kidney in section is uniform)",
