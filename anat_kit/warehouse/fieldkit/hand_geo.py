@@ -132,6 +132,17 @@ def vertex_normals(V, F):
 
 
 # ------------------------------------------------------------------------------------------ anatomy of the source mesh (measured on it; hand_geo coordinates, source millimetres)
+# the sculpt's palm is long and its fingers short beside real hands (palm width ~ finger length, palm about 1.2 times as long as wide, measured on the CC0 photograph the skin detail comes from):
+# every z is passed through this monotone map after the pose, shortening the palm and drawing the digits out
+WEB_Z = -122.
+
+
+def zwarp(z, k_palm=.86, k_dig=1.25):
+    z = np.asarray(z, float); zw = 10. + (WEB_Z - 10.) * k_palm
+    return np.where(z >= 10., z, np.where(z >= WEB_Z, 10. + (z - 10.) * k_palm, zw + (z - WEB_Z) * k_dig))
+
+
+TEX = dict(x=(-70., 110.), z=(-240., 64.), ppm=8.)      # the skin-detail map's frame: x, z of the warped rest hand, pixels per millimetre
 TILT = -3.5          # degrees about the X axis through the wrist (see build)
 SCALE = .94          # the source is a large hand (215 mm from tip to the distal wrist crease); this brings it to a 200 mm adult hand
 
@@ -156,8 +167,8 @@ CREASES = dict(
 CREASE_DEPTH = dict(thenar=1.15, head=.95, heart=.9, wrist1=.75, wrist2=.6, wrist3=.3)
 CREASE_WIDTH = dict(thenar=.95, head=.9, heart=.85, wrist1=.8, wrist2=.7, wrist3=.7)
 # the incision at the palm base: in line with the ring finger, from the distal wrist crease distally, ulnar to the thenar crease (clear of the one pole of the quad grid, at x = -6)
-INCISION = dict(a=(-11., 6.), b=(-11.5, -26.), half_width=1.1)          # (x, z) of its proximal and distal ends
-CLEAN = dict(x=(-22., -1.), z=(-42., 7.5))                              # the region round it kept free of creases and other features
+INCISION = dict(a=(-11., 6.), b=(-11.5, -33.), half_width=1.1)          # (x, z) of its proximal and distal ends
+CLEAN = dict(x=(-22., -1.), z=(-48., 7.5))                              # the region round it kept free of creases and other features
 VEINS = [[(6., 62.), (5., 40.), (3.5, 26.), (3., 12.), (3.6, 4.)], [(-9., 70.), (-7.5, 48.), (-6.4, 33.), (-9.5, 18.)], [(20., 72.), (16., 50.), (12., 36.), (9., 28.)]]
 
 
@@ -393,7 +404,7 @@ def pose(P, amount=1.):
                 p = _rot(p, joints[i], axis, ang)
                 for k in range(i + 1, len(joints)): joints[k] = _rot(joints[k][None], joints[i], axis, np.array([np.radians(flex) * amount]))[0]
         if nm == 'thumb':                                  # a longer thumb: everything past the knuckle slides out along the thumb's own axis
-            ax = pts[0] - pts[-1]; ax /= np.linalg.norm(ax); p = p + ax * 11. * amount * (1 - sstep(J['mcp'] - 8, J['mcp'] + 8, arc))[:, None]
+            ax = pts[0] - pts[-1]; ax /= np.linalg.norm(ax); p = p + ax * 17. * amount * (1 - sstep(J['mcp'] - 8, J['mcp'] + 8, arc))[:, None]
         acc += mem[:, None] * (p - P); wsum += mem
     return P + acc / np.maximum(1., wsum)[:, None]
 
@@ -459,14 +470,22 @@ def build(levels=3, scale=SCALE):
     Nd = vertex_normals(Pd, F)
     nails = [make_nail(Pd, Nd, nm, attr['digit'] == k) for k, nm in enumerate(FINGERS)]
     P = pose(Pd)
+    lm = landmarks(dict(attr=attr, scale=scale), P, vertex_normals(P, F))
+    wz = lambda z: zwarp(np.asarray(z) / scale) * scale
+    lm = {k: (np.array([v[0], v[1], float(wz(v[2]))]) if v.shape == (3,) else (wz(v) if k == 'clean_z' else v)) for k, v in lm.items()}
+    P = P.copy(); P[:, 2] = zwarp(P[:, 2])
     N2 = vertex_normals(P, F)
-    lm = landmarks(dict(attr=attr, scale=scale), P, N2)
     # the whole hand tilted a little about the wrist, so that the forearm and the palm's heel both lie on the drape
     c, s_ = math.cos(math.radians(TILT)), math.sin(math.radians(TILT)); T = np.array([[1, 0, 0], [0, c, -s_], [0, s_, c]])
     P = P @ T.T; N2 = N2 @ T.T
     lm = {k: ((v @ T.T) if v.shape == (3,) else v) for k, v in lm.items()}
-    for nl in nails: nl['V'] = (pose(nl['V']) @ T.T) * scale
-    out = dict(V=P * scale, rest=rest * scale, F=F, N=N2, attr=attr, nails=nails, scale=scale, levels=levels, landmarks=lm, tilt=TILT)
+    for nl in nails:
+        q = pose(nl['V']); q[:, 2] = zwarp(q[:, 2]); nl['V'] = (q @ T.T) * scale
+    for k in ('incision_a', 'incision_b', 'incision_mid', 'thenar', 'hypothenar', 'palm_centre', 'wrist_crease_distal', 'wrist_crease_proximal'):      # heights re-read on the finished surface
+        q = lm[k]; m = (np.abs(P[:, 0] * scale - q[0]) < 1.6) & (np.abs(P[:, 2] * scale - q[2]) < 1.6) & (N2[:, 1] > .5)
+        if m.any(): lm[k] = np.array([q[0], float(P[m, 1].max() * scale), q[2]])
+    uvw = np.stack([rest[:, 0], zwarp(rest[:, 2])], 1)
+    out = dict(V=P * scale, rest=rest * scale, uvmm=uvw, F=F, N=N2, attr=attr, nails=nails, scale=scale, levels=levels, landmarks=lm, tilt=TILT)
     return out
 
 

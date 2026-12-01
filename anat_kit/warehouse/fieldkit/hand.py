@@ -24,6 +24,17 @@ PROVENANCE = 'cc0:human_base_meshes_bundle_v1.4.1:3c121505651140ceb4d69fd1d8923f
 
 
 # ------------------------------------------------------------------------------------------ materials
+DETAIL = {}          # 'rgb' and 'height': bpy images of the photograph-derived skin detail (anat_kit/composer/hand_photos.py derive), set by load_detail
+
+
+def load_detail(folder=None):
+    """Load hand_detail.png / hand_height.png (hand_photos.py --derive) from `folder` (env ANAT_HAND_DETAIL, else the work folder .astra-work/composer/hand/sk). Without them the skin is the master's alone."""
+    folder = Path(folder or os.environ.get('ANAT_HAND_DETAIL') or Path(__file__).resolve().parents[3] / '.astra-work/composer/hand/sk')
+    DETAIL.clear()
+    for k, f in (('rgb', 'hand_detail.png'), ('height', 'hand_height.png')):
+        if (folder / f).exists():
+            im = bpy.data.images.load(str(folder / f)); im.colorspace_settings.name = 'Non-Color'; DETAIL[k] = im
+    return bool(DETAIL)
 def b_hand(nt):
     """The fishhook master's prepared skin (shading.b_toe, unchanged), then what a hand has that a fingertip window does not: bluish veins under the volar wrist, darker grooves in the creases,
     and the creases' own bump."""
@@ -34,8 +45,8 @@ def b_hand(nt):
     tone = S.mix(nt, .16, tone, (.66, .44, .36))
     tone = S.mix(nt, S.math_(nt, 'MULTIPLY', pal, .30), tone, (.80, .40, .35))
     tone = S.mix(nt, S.math_(nt, 'MULTIPLY', S.attr(nt, 'flush'), .30), tone, (.82, .34, .28))
-    tone = S.mix(nt, S.math_(nt, 'MULTIPLY', S.math_(nt, 'MULTIPLY', crease, pal), .45), tone, (.62, .20, .17))
-    tone = S.mix(nt, S.math_(nt, 'MULTIPLY', crease, .30), tone, (.30, .12, .07))
+    tone = S.mix(nt, S.math_(nt, 'MULTIPLY', S.math_(nt, 'MULTIPLY', crease, pal), .22), tone, (.66, .26, .22))
+    tone = S.mix(nt, S.math_(nt, 'MULTIPLY', crease, .12), tone, (.36, .16, .11))
     # palmar skin has its own fine network of lines (cells about 2 mm across) and tiny ridges; the dorsal side keeps the master's skin as it was
     net = S.ramp(nt, S.voronoi(nt, v, .5, 'DISTANCE_TO_EDGE'), [(.0, (1, 1, 1, 1)), (.07, (0, 0, 0, 1))])
     ridge = S.ramp(nt, S.noise(nt, S.stretch(nt, v, (1., 1., 1.)), 2.4, 2, .5), [(.4, (0, 0, 0, 1)), (.6, (1, 1, 1, 1))])
@@ -47,6 +58,16 @@ def b_hand(nt):
     nt.links.new(v, wv.inputs['Vector']); rg = S.ramp(nt, wv.outputs['Fac'], [(.35, (0, 0, 0, 1)), (.65, (1, 1, 1, 1))])
     height = S.math_(nt, 'SUBTRACT', height, S.math_(nt, 'MULTIPLY', rg, S.math_(nt, 'ADD', S.math_(nt, 'MULTIPLY', S.attr(nt, 'tip'), .7), S.math_(nt, 'MULTIPLY', pal, .15))))
     height = S.math_(nt, 'SUBTRACT', height, S.math_(nt, 'MULTIPLY', crease, 1.1))
+    if DETAIL:       # the real palm's mottling, lines, creases and pads (CC0 photograph, warped onto the hand), on the palmar side only
+        uvn = nt.nodes.new('ShaderNodeUVMap'); uvn.uv_map = 'UV'
+        t1 = nt.nodes.new('ShaderNodeTexImage'); t1.image = DETAIL['rgb']; t1.interpolation = 'Linear'; t1.extension = 'EXTEND'; nt.links.new(uvn.outputs[0], t1.inputs[0])
+        sc = nt.nodes.new('ShaderNodeVectorMath'); sc.operation = 'SCALE'; sc.inputs['Scale'].default_value = 2.; nt.links.new(t1.outputs['Color'], sc.inputs[0])
+        tone = S.mix(nt, S.math_(nt, 'MULTIPLY', pal, .9), tone, sc.outputs[0], 'MULTIPLY')
+        t2 = nt.nodes.new('ShaderNodeTexImage'); t2.image = DETAIL['height']; t2.extension = 'EXTEND'; nt.links.new(uvn.outputs[0], t2.inputs[0])
+        sep = nt.nodes.new('ShaderNodeSeparateColor'); nt.links.new(t2.outputs['Color'], sep.inputs[0])
+        hd = S.math_(nt, 'SUBTRACT', sep.outputs[0], .5)
+        height = S.math_(nt, 'ADD', height, S.math_(nt, 'MULTIPLY', hd, S.math_(nt, 'MULTIPLY', pal, 14.)))
+        rough = S.math_(nt, 'SUBTRACT', rough, S.math_(nt, 'MULTIPLY', hd, S.math_(nt, 'MULTIPLY', pal, .8)))
     return tone, height, rough
 
 
@@ -89,7 +110,7 @@ def _mesh(name, P, F, mats, coll, attrs=None, uv=None, smooth=True):
 
 def add_hand(coll, M, levels=3, geo=None):
     g = geo or G.build(levels)
-    uv = np.stack([g['rest'][:, 0] / 100., g['rest'][:, 2] / 100.], 1)
+    tx = G.TEX; uv = np.stack([(g['uvmm'][:, 0] - tx['x'][0]) / (tx['x'][1] - tx['x'][0]), 1 - (g['uvmm'][:, 1] - tx['z'][0]) / (tx['z'][1] - tx['z'][0])], 1)
     mat = M.get('hand') or skin_material(); M['hand'] = mat
     if 'hand_nail' not in M: M['hand_nail'] = nail_material()
     ob = _mesh('Hand', g['V'], g['F'], [mat], coll, attrs=g['attr'], uv=uv)
@@ -158,6 +179,7 @@ def build_scene(scene, library=None, hdri=None, levels=3):
     for n in ('HAND', 'COMMON', 'RIG'):
         COL[n] = bpy.data.collections.new(n); scene.collection.children.link(COL[n])
     S.configure(.001)
+    load_detail()
     M = S.build_materials(library or LIBRARY)
     h = add_hand(COL['HAND'], M, levels)
     d = add_drape(COL['COMMON'], M, h['geo'])

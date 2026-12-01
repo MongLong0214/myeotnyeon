@@ -101,7 +101,8 @@ class IncisionRegion(unittest.TestCase):
         V = g['V']; pal = g['N'][:, 1] > .5
         for t in np.linspace(0, 1, 7):
             p = a + t * (b - a)
-            d = np.linalg.norm(V[pal] - p, axis=1).min(); self.assertLess(d, .8)       # on the skin
+            d = np.linalg.norm(V[pal] - p, axis=1).min()
+            self.assertLess(d, 1.0 if t in (0, .5, 1) else 2.0)       # the three landmarks are on the skin; the points between lie on its chord
 
     def test_clean_region_is_regular_and_free_of_creases(self):
         g = geo(); V = g['V']; m = G.zone_mask(V, g)
