@@ -193,6 +193,31 @@ class AmberOutline(unittest.TestCase):
             big = cv2.resize(self.frame(outlined), (1080, 1920), interpolation=cv2.INTER_NEAREST)
             self.assertEqual(bar.bare_amber_edge(big) > bar.BARE_AMBER_LIMIT, miss)
 
+    def test_amber_fat_lobules_in_the_caption_band_are_not_glyphs(self):
+        """Carpal-tunnel draft, 1 Dec 2026: amber lobules of the wound under a caption were read as glyphs without an outline (28 'bare' pixels at frames 112 and 180).
+        A lobule is shaded amber, small, with bright tissue beside it, and never holds a flat 5 x 5 core of the caption's own amber."""
+        import numpy as np
+        picture = np.full((960, 540, 3), self.BACKDROP, np.uint8)
+        for k in range(5):
+            picture[230 + 14 * (k % 2):243 + 14 * (k % 2), 60 + 70 * k:74 + 70 * k] = (80, 185, 248)      # BGR: r > 235, g 175-225, b 60-150, but 51 from AMBER
+        self.assertEqual(bar.bare_amber_edge(picture), 0)
+        picture[173:213, 203:257] = self.AMBER      # a bare caption glyph on the same picture is still found
+        self.assertGreater(bar.bare_amber_edge(picture), bar.BARE_AMBER_LIMIT)
+
+    def test_encoded_amber_without_its_outline_is_still_found(self):
+        """The same bare glyph after a yuv420p H.264 round trip (what the draft is judged on) is counted above the limit; the outlined one is not."""
+        import shutil, subprocess, tempfile
+        import cv2
+        if not shutil.which('ffmpeg'):
+            self.skipTest('ffmpeg is not on this machine')
+        for outlined, miss in ((True, False), (False, True)):
+            with tempfile.TemporaryDirectory() as t:
+                cv2.imwrite(f'{t}/f.png', self.frame(outlined))
+                subprocess.run(['ffmpeg', '-v', 'error', '-y', '-loop', '1', '-i', f'{t}/f.png', '-t', '0.4', '-r', '30', '-c:v', 'libx264', '-crf', '17', '-pix_fmt', 'yuv420p', f'{t}/f.mp4'], check=True)
+                cap = cv2.VideoCapture(f'{t}/f.mp4'); cap.set(cv2.CAP_PROP_POS_FRAMES, 5); ok, decoded = cap.read(); cap.release()
+            self.assertTrue(ok)
+            self.assertEqual(bar.bare_amber_edge(decoded) > bar.BARE_AMBER_LIMIT, miss)
+
     def test_a_skin_coloured_backdrop_is_not_a_glyph(self):
         import numpy as np
         picture = np.full((960, 540, 3), self.BACKDROP, np.uint8)

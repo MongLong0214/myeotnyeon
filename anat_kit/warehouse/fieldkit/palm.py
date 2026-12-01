@@ -113,9 +113,11 @@ def nerve_profile(z, st):
 
 # --------------------------------------------------------------------------------------------- the wrist cut across the canal
 # the nine tendons in the canal: (x, y, radius) in the relaxed state; then the nerve and the bones. Section coordinates are the scene's (x, y at z = ZC).
-TENDONS = [(-5.6, -11.8, 2.05), (-1.4, -12.4, 2.15), (2.9, -12.6, 2.05), (-8.6, -12.9, 1.85), (7.3, -12.6, 2.1),
-           (-6.9, -15.7, 1.9), (-2.9, -16.0, 1.95), (1.1, -16.2, 1.95), (5.0, -15.8, 1.85)]
+TENDONS = [(-8.9, -11.7, 1.78), (-5.6, -10.9, 2.12), (-1.3, -11.6, 2.28), (3.0, -11.2, 1.92), (7.3, -11.7, 2.05),
+           (-7.2, -15.4, 1.82), (-3.1, -15.7, 2.08), (1.2, -15.3, 1.78), (5.2, -15.7, 2.02)]
+FLAT = (.92, .86, .90, .84, .93, .88, .94, .85, .91)      # each tendon's height against its width: not nine identical discs
 BONES = [(0., -23.4, 7.8, 4.9), (-10.6, -18.9, 5.6, 5.2), (7.4, -21.2, 5.0, 4.5), (13.0, -17.6, 5.2, 5.4), (-5.5, -22.5, 4.5, 4.0), (-15.0, -21.0, 4.0, 4.6), (-10.9, -12.6, 2.1, 3.3), (11.6, -11.4, 2.4, 3.2)]
+VESSELS = [(11.2, -6.4, .85, .75), (-13.2, -8.5, .65, .6), (13.9, -3.8, .6, .6), (-18.2, -5.2, .65, .6)]      # small arteries and veins in the fat and at the muscle edges
 EXTENSORS = [(-14.0, -29.4, 1.4, .8), (-9.0, -29.8, 1.5, .8), (-3.0, -30.0, 1.6, .85), (3.0, -29.9, 1.5, .8), (9.5, -29.5, 1.4, .8), (15.0, -28.4, 1.5, .8)]
 
 
@@ -133,6 +135,16 @@ def _dist(f, x, y, e=.02):
 def tcl_y(x, lift=0.):
     """The ligament's upper surface across the canal: a shallow arch, in mm of y."""
     x = np.asarray(x, float); return -LIG_TOP - .55 * (x / 11.) ** 2 + lift
+
+
+def nerve_oval(st):
+    """(half-width, half-thickness, centre y) of the median nerve's section. Relaxed it is a plump oval; squeeze 1 holds it flat and wide against the roof's underside;
+    `round` (0-1) is the roof letting go, the nerve filling out again and rising into the gap with the contents (`rise`)."""
+    q = st['squeeze']; r = st['round']
+    a = 2.95 * (1 + .60 * q) * (1 - .10 * r)
+    b = 1.45 * (1 - .60 * q) + .56 * r
+    roof_bottom = float(tcl_y(NERVE_X)) - LIG_T
+    return a, b, roof_bottom - b - .10 + st['rise'] * .95
 
 
 def section(X, Y, st, want=None):
@@ -155,18 +167,22 @@ def section(X, Y, st, want=None):
     # contents
     sw = 1 + .15 * q
     d = np.full(X.shape, 9.)
-    ids = np.zeros(X.shape)
+    ids = np.zeros(X.shape); lx = np.zeros(X.shape); ly = np.zeros(X.shape)
     for k, (x, y, r) in enumerate(TENDONS):
-        if not w('ten'): break
-        yy = y + rise * (.7 + .3 * (y > -14)) + .55 * q + st.get('glide', 0.) * (.75 if k % 2 else -.55) * (1 + .3 * (k % 3))
+        if not w('ten', 'tid', 'tlx', 'tly'): break
+        yy = y + rise * (.7 + .3 * (y > -14)) + .85 * q + st.get('glide', 0.) * (.75 if k % 2 else -.55) * (1 + .3 * (k % 3))
+        cx = x * (1 + .02 * q)
         # the swollen contents press up against the roof: those at the top lose height rather than pass through it
-        dk = _dist(lambda a, b: _ell(a, b, x * (1 + .02 * q), yy, r * sw * 1.05, r * sw * (1 - .06 * q)), X, Y) 
-        sel = dk < d; d = np.where(sel, dk, d); ids = np.where(sel, k + 1, ids)
-    if w('ten'): out['ten'] = d; out['tid'] = ids
-    # nerve: flat oval just under the roof; pinched flat when squeezed
-    a = 2.9 * (1 + .50 * q) * (1 - .10 * st['round']); b = 1.75 * (1 - .74 * q) + .1 * st['round']
-    nx, ny = NERVE_X, NERVE_Y + rise * .95 + .0
-    if w('nrv'): out['nrv'] = _dist(lambda x_, y_: _ell(x_, y_, nx, ny, a, b, ang=math.radians(-6)), X, Y)
+        dk = _dist(lambda a, b: _ell(a, b, cx, yy, r * sw, r * sw * FLAT[k] * (1 - .06 * q)), X, Y)
+        sel = dk < d; d = np.where(sel, dk, d); ids = np.where(sel, k + 1, ids); lx = np.where(sel, X - cx, lx); ly = np.where(sel, Y - yy, ly)
+    if w('ten', 'tid', 'tlx', 'tly'): out['ten'] = d; out['tid'] = ids; out['tlx'] = lx; out['tly'] = ly
+    # nerve: an oval under the roof; held flat and wide by it when squeezed, round and fuller when the roof lets go
+    nx = NERVE_X; a, b, ny = nerve_oval(st)
+    if w('nrv', 'nlx', 'nly'):
+        ang = math.radians(-5)
+        out['nrv'] = _dist(lambda x_, y_: _ell(x_, y_, nx, ny, a, b, ang=ang), X, Y)
+        c_, s_ = math.cos(ang), math.sin(ang)
+        out['nlx'] = ((X - nx) * c_ + (Y - ny) * s_) / a; out['nly'] = (-(X - nx) * s_ + (Y - ny) * c_) / b      # position in the nerve's own unit oval, so its fascicles stay put as it changes shape
     # bones
     if w('bone'):
         bd = np.full(X.shape, 9.)
@@ -174,7 +190,9 @@ def section(X, Y, st, want=None):
         out['bone'] = bd
     # muscles (thenar on the thumb side, hypothenar on the little-finger side) and the vessels beside the hook
     if w('musc'): out['musc'] = np.minimum(_dist(lambda x, y: _ell(x, y, 17.8, -9.0, 7.2, 4.4, math.radians(-12)), X, Y), _dist(lambda x, y: _ell(x, y, -17.6, -9.0, 6.0, 3.8, math.radians(10)), X, Y))
-    if w('ves'): out['ves'] = np.minimum(_dist(lambda x, y: _ell(x, y, -13.8, -4.3, 1.5, 1.4), X, Y), _dist(lambda x, y: _ell(x, y, -16.1, -4.6, .9, .8), X, Y))
+    if w('ves'):
+        out['ves'] = np.minimum(_dist(lambda x, y: _ell(x, y, -13.8, -4.3, 1.5, 1.4), X, Y), _dist(lambda x, y: _ell(x, y, -16.1, -4.6, .9, .8), X, Y))
+        for (vx, vy, va, vb) in VESSELS: out['ves'] = np.minimum(out['ves'], _dist(lambda x, y: _ell(x, y, vx, vy, va, vb), X, Y))
     if w('ext'):
         ext = np.full(X.shape, 9.)
         for (x, y, a_, b_) in EXTENSORS: ext = np.minimum(ext, _dist(lambda x_, y_: _ell(x_, y_, x, y, a_, b_), X, Y))

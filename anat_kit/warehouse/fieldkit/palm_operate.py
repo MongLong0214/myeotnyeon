@@ -11,13 +11,16 @@ from . import palm as P
 from . import palm_meshes as PM
 from .palm_timeline import tl
 from .geo import sstep
+from mathutils import Matrix
 from .operate import MM, pose, hide, set_coll, nodeval
 from .timeline import ramp
 
 O = bpy.data.objects
 _G = {}
-A_SCALPEL = np.array([.70, .55, .45]); A_SCALPEL = A_SCALPEL / np.linalg.norm(A_SCALPEL)
-_cd = np.array([-.25, .83, .50]); E_SCALPEL = np.cross(_cd, A_SCALPEL); E_SCALPEL = E_SCALPEL / np.linalg.norm(E_SCALPEL)      # the blade's broad face toward the camera, its curved edge and point in view
+A_SCALPEL = np.array([-.40, .75, -.52]); A_SCALPEL = A_SCALPEL / np.linalg.norm(A_SCALPEL)      # held upright, the handle rising out of the wound toward the fingers and leaning to the little-finger side: ridged grip, blade and point all in the picture
+E_SCALPEL = np.array([1., 0., 0.])                                                         # the blade's broad face toward the camera, its curved edge and point in profile
+SC_SCALE = .65                                                                             # the instrument is drawn at 65 % of its size so that the ridged handle is in the picture beside the blade
+DYN = ('tcl', 'gapd', 'ten', 'nrv', 'tid', 'tlx', 'tly', 'nlx', 'nly')      # what changes on the cut face from frame to frame
 RETRACTORS = (('Retractor', 1., -9.5), ('Retractor 2', -1., 9.5))
 
 
@@ -48,16 +51,17 @@ def wound(t, open_):
     g = P.gap_of(Z, st) if open_ > 0 else 0 * Z; xl = P.xl_of(Z); behind = (Z > t['tip_z']) * (Z < P.Z_START + .4)
     slit = np.exp(-((X - xl) / .13) ** 2) * behind * (1 - sstep(.3, .9, g)) * (D < 6) * (open_ > 0)
     edge = np.abs(np.abs(X - xl) - g)
-    blood = np.exp(-(edge / .8) ** 2) * (g > .15) * behind * (D > 5) * .85
+    blood = np.exp(-(edge / .8) ** 2) * (g > .15) * behind * (D > 5) * .5
     blood = np.maximum(blood, np.exp(-((D - .7) / .45) ** 2) * (D > .05) * (.35 + .65 * (np.sin(Z * 1.9 + X * .7) > .35)) * .9 * (open_ > 0))      # blood along the cut skin edge, running a little down the wall
     tension = np.exp(-(edge / 1.5) ** 2) * (g > .12) * behind * sstep(.1, 1.2, g)
     Pn = G['P'].copy(); top = G['idx']
     Pn[top, 0] = X.ravel(); Pn[top, 1] = (G['Y0'] - D).ravel(); Pn[top, 2] = Z.ravel()
     O['Palm'].data.vertices.foreach_set('co', (Pn * MM).astype('f').ravel()); O['Palm'].data.update()
-    film = (D > 4.6) * (.42 + .2 * np.sin(X * .31 + 1.) * np.sin(Z * .23)) * (open_ > 0) * (np.abs(X) < 7.5)
-    film = np.maximum(film, np.exp(-((Z - t['tip_z']) / 2.5) ** 2) * (D > 4.6) * (np.abs(X - xl) < 2.2) * (open_ > 0))      # blood oozing where the blade has just cut      # a thin film of blood lying in the bed
-    pool = (D > 7.5) * .95 * (open_ > 0)                                                                                          # blood pooled low in the parted cut
-    blood = np.clip(np.maximum(np.maximum(blood, film), pool), 0, 1)
+    film = (D > 4.6) * (.11 + .45 * np.exp(-((X - xl) / 3.0) ** 2) * (1 + .25 * np.sin(Z * .31 + 1.))) * (open_ > 0) * (np.abs(X) < 7.5)      # a thin film of blood lying in the bed, gathering toward the cut (the shader turns it into a darkened, reddened layer, in patches)
+    behind_z = np.clip(Z - t['tip_z'], 0, None)
+    ooze = np.exp(-((X - xl) / (.75 + .22 * np.clip(behind_z, 0, 6))) ** 2) * np.exp(-behind_z / 4.5) * sstep(-.9, .2, Z - t['tip_z']) * sstep(4.0, 5.0, D) * (open_ > 0)      # fresh blood welling where the blade has just passed, thinning behind it
+    pool = sstep(7.0, 8.0, D) * .95 * (open_ > 0)                                                                                 # dark blood pooled low in the parted cut
+    blood = np.clip(np.maximum(np.maximum(blood, film), np.maximum(pool, ooze * .95)), 0, 1)
     for n, v in (('dz', D), ('slope', slope), ('slit', slit), ('blood', blood), ('tension', tension)): setattr_(O['Palm'], n, v, top)
 
 
@@ -90,7 +94,7 @@ def apply(f, mode):
         nerve(t); retractors(t)
         if t['blade'] > 0:
             zt = t['tip_z']; tip = np.array([float(P.xl_of(zt)), -P.LIG_TOP - 1.15, zt]) + A_SCALPEL * (70 * t['lift'])
-            sc = O['Scalpel']; sc.matrix_world = pose(tip, A_SCALPEL, xdir=E_SCALPEL); hide(sc, False)
+            sc = O['Scalpel']; sc.matrix_world = pose(tip, A_SCALPEL, xdir=E_SCALPEL) @ Matrix.Diagonal((SC_SCALE, SC_SCALE, SC_SCALE, 1)); hide(sc, False)
         return t
     S_ = O['Wrist section']; G = grid()
     if 'face' not in G:
@@ -101,13 +105,13 @@ def apply(f, mode):
         G['static'] = P.section(X, Y, dict(squeeze=0., rise=0., gap=0., round=0.), want=('out', 'canal', 'bone', 'musc', 'ves', 'ext'))
         for k, v in G['static'].items(): setattr_(S_, k, np.clip(v, -60, 60))
     st = dict(squeeze=t['s_squeeze'], rise=t['s_rise'], gap=t['s_gap'], round=t['s_round'], glide=t['s_glide'])
-    d = P.section(X, Y, st, want=('tcl', 'gapd', 'ten', 'nrv'))
-    for k in ('tcl', 'gapd', 'ten', 'nrv'): setattr_(S_, k, np.clip(d[k], -60, 60))
+    d = P.section(X, Y, st, want=DYN)
+    for k in DYN: setattr_(S_, k, np.clip(d[k], -60, 60))
     nodeval('Wrist section', 'sweep', float(min(1., max(0., (f - 296) / 70.))) if f < 372 else 0.)
-    nodeval('Wrist section', 'pallor', 1. - .55 * ramp(f, 700, 800))
+    nodeval('Wrist section', 'press', t['s_squeeze'])
     if t['blade2'] > 0:
-        tip = np.array([P.XL + 3.0 * (1 - t['b2_down']), float(P.tcl_y(P.XL)) + 7.0 * (1 - t['b2_down']) + .1, P.ZC + .35]) + np.array([.62, .62, .48]) / .96 * 70 * ((1 - ramp(f, 500, 522)) + ramp(f, 584, 604))
-        sc = O['Scalpel']; sc.matrix_world = pose(tip, np.array([.62, .62, .48]), xdir=(.2, -1, .0)); hide(sc, False)
+        tip = np.array([P.XL + 3.0 * (1 - t['b2_down']), float(P.tcl_y(P.XL)) + 7.0 * (1 - t['b2_down']) + .1, P.ZC + .35]) + np.array([.62, .62, .48]) / .96 * 70 * ((1 - ramp(f, 494, 530)) + ramp(f, 584, 648))
+        sc = O['Scalpel']; sc.matrix_world = pose(tip, np.array([.62, .62, .48]), xdir=(.2, -1, .0)) @ Matrix.Diagonal((SC_SCALE, SC_SCALE, SC_SCALE, 1)); hide(sc, False)
     return t
 
 

@@ -14,7 +14,7 @@ SOUND = dict(cut_start=('wet',), ends_part=('wet',), nerve_bare=('wet',), squeez
 JOLTS = ()
 PULSE_PERIOD, PULSE_PHASE = 45, 6        # frames: the nerve's own pulse is the heartbeat recording's 40 a minute (audio.heart_offset aligns the sound to it)
 T_OUT = 300                              # the blade has reached the distal end and is drawn out between this frame and T_OUT + 30
-T_BLADE2 = (500, 604)                    # the blade in the section view: glides in from beside the wrist, cuts the roof, is drawn out
+T_BLADE2 = (494, 650)                    # the blade in the section view: glides in from beside the wrist, cuts the roof, is drawn out
 # Sound only for what is on screen, in clock frames (first, last, cue): the blade drawing on the ligament, the fibres letting go as the edges part, the throb of the pressed nerve.
 SOUND_EVENTS = [(8, 56, 'slice'), (84, 128, 'fibres'), (140, 176, 'slice'), (262, 304, 'fibres'), (372, 500, 'heart'), (520, 556, 'slice'), (690, 738, 'fibres')]
 
@@ -25,7 +25,7 @@ def pulse(f):
 
 def tip_z(f): return float(path(f, [(0, 8.2), (120, 2.0), (240, -8.0), (T_OUT, -16.8)]))
 def gap_open(f): return float(path(f, [(0, .16), (50, .36), (120, .85), (240, 2.2), (330, 3.5), (420, 4.2), (800, 4.9)]))
-def squeeze_s(f): return float(path(f, [(360, .12), (400, .25), (480, 1.0), (545, 1.0), (660, .45)]))
+def squeeze_s(f): return float(path(f, [(360, .12), (400, .25), (480, 1.0), (545, 1.0), (660, .25)]))
 def gap_s(f): return float(path(f, [(540, 0.), (556, .06), (590, .7), (625, 2.4), (660, 4.0)]))
 def rise_s(f): return float(path(f, [(570, 0.), (660, 1.3)]))
 
@@ -39,7 +39,7 @@ def tl(f):
     t['lift'] = ramp(f, T_OUT, T_OUT + 30)                                  # the blade drawn up and out
     t['press'] = 1. + .12 * t['pulse'] * (f >= 186)
     # the nerve in the open view: pinched flat under the ligament, pale where it was held; the pressure drops and it fills out and pinks up in the last step
-    sq = 1.0 if f < 660 else float(path(f, [(660, .55), (900, 0.)]))
+    sq = 1.0 if f < 660 else float(path(f, [(660, .4), (900, 0.)]))
     t['squeeze'] = sq
     t['pallor'] = sq                                                         # 1: blanched yellow-white where pressed; 0: the colour of a nerve with blood in it
     t['bloodamt'] = 1.
@@ -51,7 +51,7 @@ def tl(f):
     t['s_glide'] = (math.sin(math.tau * (f - 360) / 80.) * .5 + .5) * (360 <= f < 470) * .55             # the nine tendons slide a little with the fingers
     t['s_hl'] = 0.
     t['blade2'] = 1. if T_BLADE2[0] <= f < T_BLADE2[1] else 0.
-    t['b2_down'] = ramp(f, 520, 556) * (1 - ramp(f, 586, 604))
+    t['b2_down'] = ramp(f, 520, 556) * (1 - ramp(f, 586, 640))
     t['hole'] = ramp(f, 540, 560)
     return t
 

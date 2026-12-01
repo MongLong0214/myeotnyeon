@@ -108,7 +108,7 @@ def wrist_face(coll):
     faces = remap[faces].tolist()
     x = X.ravel()[used]; y = Y.ravel()[used]
     Pm = np.column_stack([x, y, np.full(len(x), P.ZC + .03)])
-    names = ('out', 'canal', 'bone', 'tcl', 'gapd', 'ten', 'nrv', 'musc', 'ves', 'ext')
+    names = ('out', 'canal', 'bone', 'tcl', 'gapd', 'ten', 'nrv', 'musc', 'ves', 'ext', 'tid', 'tlx', 'tly', 'nlx', 'nly')
     at = {k: np.zeros(len(x)) for k in names}
     ob = H.make('Wrist section', Pm, faces, [H.M['wrist']], [0] * len(faces), coll, attrs=at)
     import bmesh
@@ -135,6 +135,35 @@ def drape():
     return ob
 
 
+def scalpel_steel():
+    """Polished steel for the blade and handle. The room is dark (the backdrop and world are turned down for the field), so a mirror would show nothing: the surface carries its own
+    reflection of a studio softbox, a diagonal bright band across the blade and a soft gradient down the handle's ridges, under a clear low-roughness specular coat."""
+    from .shading import math_, ramp, mix, noise, stretch
+    m = bpy.data.materials.new('Scalpel polished steel'); m.use_nodes = True; nt = m.node_tree; N_, L_ = nt.nodes, nt.links
+    p = N_['Principled BSDF']
+    tc = N_.new('ShaderNodeTexCoord'); sp = N_.new('ShaderNodeSeparateXYZ'); L_.new(tc.outputs['Object'], sp.inputs[0])
+    x, z = sp.outputs['X'], sp.outputs['Z']
+    s_ = math_(nt, 'ADD', math_(nt, 'MULTIPLY', x, .9), math_(nt, 'MULTIPLY', z, .38))                    # position along a diagonal across the face
+    band = math_(nt, 'POWER', math_(nt, 'MAXIMUM', math_(nt, 'SUBTRACT', 1., math_(nt, 'MULTIPLY', math_(nt, 'ABSOLUTE', math_(nt, 'SUBTRACT', s_, 7.2)), .22)), 0.), 2.)
+    band2 = math_(nt, 'POWER', math_(nt, 'MAXIMUM', math_(nt, 'SUBTRACT', 1., math_(nt, 'MULTIPLY', math_(nt, 'ABSOLUTE', math_(nt, 'SUBTRACT', s_, 12.5)), .5)), 0.), 2.)
+    fall = math_(nt, 'ADD', .16, math_(nt, 'MULTIPLY', ramp(nt, math_(nt, 'DIVIDE', math_(nt, 'ADD', z, 4.), 60.), [(.0, (.25, .25, .25, 1)), (1., (1., 1., 1., 1))]), .30))
+    streak = ramp(nt, noise(nt, stretch(nt, tc.outputs['Object'], (1.2, 1.2, .06)), 1.0, 2, .5), [(.3, (.88, .88, .88, 1)), (.7, (1.0, 1.0, 1.0, 1))])
+    shine = math_(nt, 'ADD', fall, math_(nt, 'ADD', math_(nt, 'MULTIPLY', band, 1.5), math_(nt, 'MULTIPLY', band2, .5)))
+    shine = math_(nt, 'MULTIPLY', shine, streak)
+    base = ramp(nt, math_(nt, 'MINIMUM', 1., math_(nt, 'MULTIPLY', shine, .55)), [(.0, (.10, .105, .115, 1)), (.5, (.55, .57, .60, 1)), (1., (.96, .97, 1., 1))])
+    p.inputs['Metallic'].default_value = 1.; p.inputs['Roughness'].default_value = .16; p.inputs['Coat Weight'].default_value = .5; p.inputs['Coat Roughness'].default_value = .05
+    L_.new(base, p.inputs['Base Color']); L_.new(base, p.inputs['Emission Color']); p.inputs['Emission Strength'].default_value = .30
+    return m
+
+
+def scalpel_edge():
+    """The ground bevel of the cutting edge: a thin bright line wherever the light finds it."""
+    m = bpy.data.materials.new('Scalpel edge'); m.use_nodes = True; p = m.node_tree.nodes['Principled BSDF']
+    p.inputs['Base Color'].default_value = (1, 1, 1, 1); p.inputs['Metallic'].default_value = 1.; p.inputs['Roughness'].default_value = .06
+    p.inputs['Emission Color'].default_value = (1, 1, 1, 1); p.inputs['Emission Strength'].default_value = 1.6
+    return m
+
+
 def tools(M, library, collections):
     """Rigs 'Scalpel' (empty at the blade's point, long axis +Z toward the handle) and 'Retractor' (empty at the hooked edge, +Z up the blade, a handle that bends away along local +X)."""
     from . import tools as T
@@ -144,13 +173,9 @@ def tools(M, library, collections):
     with bpy.data.libraries.load(str(library)) as (src, dst):
         dst.objects = list(names)
     ob = dst.objects[0]
-    pol = bpy.data.materials.new('Scalpel polished steel'); pol.use_nodes = True; bs = pol.node_tree.nodes['Principled BSDF']
-    bs.inputs['Base Color'].default_value = (.86, .87, .89, 1); bs.inputs['Metallic'].default_value = .92; bs.inputs['Roughness'].default_value = .36
-    edge = bpy.data.materials.new('Scalpel edge'); edge.use_nodes = True; be = edge.node_tree.nodes['Principled BSDF']
-    be.inputs['Base Color'].default_value = (1, 1, 1, 1); be.inputs['Metallic'].default_value = 1.; be.inputs['Roughness'].default_value = .05; be.inputs['Emission Color'].default_value = (1, 1, 1, 1); be.inputs['Emission Strength'].default_value = .6
-    for i in range(len(ob.data.materials)): ob.data.materials[i] = pol if i == 0 else edge
+    for i in range(len(ob.data.materials)): ob.data.materials[i] = scalpel_steel() if i == 0 else scalpel_edge()
     T.adopt(ob, T.rig('Scalpel'))
-    st = M['steel']
+    st = M['steel']; shiny = scalpel_steel()
     for nm in ('Retractor', 'Retractor 2'):
         r = T.rig(nm)
         blade = I.loft(nm + ' blade', [(0, 0, 0, 5.5, .9), (0, 0, 2, 6.2, 1.1), (0, 0, 14, 6.2, 1.3), (0, 0, 17, 5.8, 1.8)], st, bevel=.12)
@@ -158,6 +183,7 @@ def tools(M, library, collections):
         handle = I.loft(nm + ' handle', [(0, 0, 0, 5.0, 1.8), (0, 0, 30, 5.0, 1.8), (0, 0, 70, 6.0, 1.8), (0, 0, 118, 9, 1.8)], st, bevel=.14)
         for o_ in (blade, elbow, handle):
             o_.data.polygons.foreach_set('use_smooth', [True] * len(o_.data.polygons))
+            o_.data.materials.clear(); o_.data.materials.append(shiny)
         T.adopt(blade, r); T.adopt(elbow, r)
         hp = T.rig(nm + ' handle pivot'); hp.parent = r; hp.location = (0, 0, 21 * MM); hp.rotation_euler = (math.radians(-80), 0, 0)
         T.adopt(handle, hp)

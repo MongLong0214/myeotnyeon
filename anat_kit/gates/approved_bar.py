@@ -399,8 +399,12 @@ def bare_amber_edge(bgr):
     """Amber caption pixels of a decoded frame with a bright pixel two pixels beyond them, where the dark outline should be.
 
     A larger picture is first brought to 540 wide. Only the caption band is read, only amber blobs the size of a glyph (a skin-coloured
-    backdrop is wider and taller), and white glyphs beyond the amber are not counted. A bright backdrop beside a glyph reads as bare,
-    so a caption still fading in or out is not a fair frame, and a pale backdrop can hide a missing outline only if it is dark enough to pass for ink.
+    backdrop is wider and taller) that hold a flat core of the caption's own amber (5 x 5 px within 45 of #FFCA6B, summed over the three channels:
+    the glyph's fill is a flat colour, the amber fat lobules of an operative picture are shaded and never hold one), and white glyphs beyond the
+    amber are not counted. A bright backdrop beside a glyph reads as bare, so a caption still fading in or out is not a fair frame, and a pale
+    backdrop can hide a missing outline only if it is dark enough to pass for ink.
+    Carpal-tunnel draft, 1 Dec 2026: the 28 'bare' pixels of the encoded draft at frames 112 and 180 lay on two or three amber fat lobules of the
+    wound under the caption, none on a glyph; the same lobules gave 15 and 24 in the composited PNG (video noise decides which side of 25 they fall).
     """
     if bgr.shape[1] != 540:
         bgr = cv2.resize(bgr, (540, round(bgr.shape[0] * 540 / bgr.shape[1])), interpolation=cv2.INTER_AREA)
@@ -408,9 +412,11 @@ def bare_amber_edge(bgr):
     b, g, r = band[..., 0], band[..., 1], band[..., 2]
     amber = ((r > 235) & (g > 175) & (g < 225) & (b > 60) & (b < 150)).astype(np.uint8)
     count, labels, stats, _ = cv2.connectedComponentsWithStats(amber, connectivity=8)
+    flat = (np.abs(band - np.array([107, 202, 255])).sum(-1) < 45).astype(np.uint8)      # BGR of AMBER
+    core = cv2.erode(flat, np.ones((5, 5), np.uint8)) > 0
     glyph = np.zeros(amber.shape, bool)
     for i in range(1, count):
-        if stats[i, cv2.CC_STAT_HEIGHT] <= 70 and stats[i, cv2.CC_STAT_WIDTH] <= 70:
+        if stats[i, cv2.CC_STAT_HEIGHT] <= 70 and stats[i, cv2.CC_STAT_WIDTH] <= 70 and core[labels == i].any():
             glyph |= labels == i
     white = (r > 228) & (g > 222) & (b > 205)
 
