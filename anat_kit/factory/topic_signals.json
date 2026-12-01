@@ -53,5 +53,20 @@
   "요로결석": 1.2,
   "심장 수술": 1.2
  },
- "boosts_note": "1 Dec 2026, TubeLab-guide scan of 20 Shorts channels (research/growth/tubelab_2026-12-01/README.md). day.py multiplies predicted views by the boost. A topic gets 1.3 when its procedure is a 3x-of-channel-median outlier on 4 or more of the scanned channels, 1.2 on 3 (임플란트 6 channels, 발치 4, 담낭절제술 4, 요로결석 3, 심장 수술 3). It is a prior from competitors' videos, not from ours: nothing of ours has matured on these topics, and the 48 h re-fit of `weights` never touches it. The owner's rules still come first: dental is never two in a row, 스케일링 and 포경 are never made."
+ "boosts_note": "1 Dec 2026, TubeLab-guide scan of 20 Shorts channels (research/growth/tubelab_2026-12-01/README.md). day.py multiplies predicted views by the boost. A topic gets 1.3 when its procedure is a 3x-of-channel-median outlier on 4 or more of the scanned channels, 1.2 on 3 (임플란트 6 channels, 발치 4, 담낭절제술 4, 요로결석 3, 심장 수술 3). It is a prior from competitors' videos, not from ours: nothing of ours has matured on these topics, and the 48 h re-fit of `weights` never touches it. The owner's rules still come first: dental is never two in a row, 스케일링 and 포경 are never made.",
+ "topic_choice_1dec": {
+  "owner": "손톱 밑 피멍 film approved, but \"주제가 너무 덜 자극적이다\" (1 Dec 2026). This is not a verdict on the film: day.py reads only `verdicts`, so nothing is refused by this entry.",
+  "rule": "The topic is chosen first and the parts are built for it. A topic that is picked because its parts already sit on the shelf is how 손톱 피멍 was reached; availability of parts is never a reason. The first frame must already show the event or the tool on tissue (the owner wants a flinch at once; viewers swipe at 4-7 s from a static opening).",
+  "pick": "손목터널 유리술",
+  "plan": "anat_kit/composer/plans/carpal_tunnel_release.json (status needs_build: field carpal_tunnel_palm is not on the shelf)",
+  "why": "Evidence: MedVision 'Carpal Tunnel Release Surgery Explained' 5.45M views (1625x the channel median, 43 outliers on that channel), a second channel also has outliers; top comment 'I can feel it from here' 1,462 likes; no Korean 3D Shorts on it. Not evidence: one big channel's algorithm lift may not carry to a 2-subscriber channel, and Korean niche channels stall near 1-1.6k whatever the topic.",
+  "shortlist": {
+   "손목터널 유리술": "picked; flinch 4, outsider 4 (desk and phone workers), evidence 5, accuracy risk medium, build L (new palm field)",
+   "아킬레스건 봉합술": "flinch 4, outsider 3, evidence 4 (2.06M, 615x), accuracy risk medium-high, build XL (leg, fibre tendon, sutures); next in line",
+   "임플란트": "flinch 3, outsider 5, evidence 5 (3.98M), accuracy risk low, build S (dental kit); dental again, Korean 402만 competitor, and 'a procedure shown calmly' is what the owner already found static",
+   "고래회충(아니사키스)": "flinch 5, outsider 5, evidence 3 (one Korean channel, 683k, 16x its median), accuracy risk medium, build XL (living worm, stomach wall, endoscope forceps); shock-value policy risk and a direct copy of the strongest Korean channel",
+   "농양 절개배농": "flinch 4, outsider 5, evidence 1 (no outlier in the scan), accuracy risk low, build S-M; kept as a cheap alternative, not chosen because nothing in the data backs it"
+  },
+  "risks": "Open release is described as shown by hand-surgery sources; the guard under the ligament and the ulnar-side cut are not named in captions because no PMID in hand states them. A hand surgeon's check of the section view is advised. Title uses the `when` formula (make.py refuse() still allows only that one) and 5 of the last 6 titles are `when`, so rotation_note will warn; the `doubt` form '손목 인대를 칼로 갈라 신경을 풀어 준다고?' needs make.py refuse() to call experiments.title_problem first."
+ }
 }
