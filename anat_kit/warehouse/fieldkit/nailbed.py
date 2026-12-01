@@ -106,9 +106,9 @@ def specks(x, z):
 
 
 def bleeds(x, z):
-    """Skin weights of two tiny bleeds in the lateral nail folds (a crush injury): small red beads, 0-1."""
+    """Skin weights of two tiny bleeds in the lateral nail folds (a crush injury): soft, faint red smears, 0-1."""
     x = np.asarray(x, float); z = np.asarray(z, float)
-    return np.clip(sum(np.exp(-(((x - bx) / .55) ** 2 + ((z - bz) / .6) ** 2) ** 1.2) for bx, bz in ((-(F.NAIL_W + .85), -4.2), (F.NAIL_W + .8, 1.6))), 0, 1)
+    return np.clip(sum(np.exp(-(((x - bx) / 1.0) ** 2 + ((z - bz) / 1.1) ** 2)) for bx, bz in ((-(F.NAIL_W + .85), -4.2), (F.NAIL_W + .8, 1.6))), 0, 1)
 
 
 def hole(x, z):
@@ -125,7 +125,7 @@ def fold_ring(x, z):
 
 
 def landmark_point(name):
-    if name == 'bruise': x, z = -2.6, -3.4
+    if name == 'bruise': x, z = 0.0, -3.5
     elif name == 'hole': x, z = HX + .2, HZ
     elif name == 'edge': x, z = F.NAIL_W - .4, 3.0
     elif name == 'lens': return np.array([0., float(F.bed_y(0, -3.2)) + .25, -3.2])

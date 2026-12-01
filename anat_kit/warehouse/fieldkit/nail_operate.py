@@ -31,8 +31,8 @@ def setattr_(ob, name, arr): ob.data.attributes[name].data.foreach_set('value', 
 def skin(t):
     """The skin round the nail: red where the pressure is, no other change (the fingertip does not move)."""
     P, ring = base(); n = len(P)
-    infl = np.clip(ring * t['red'] * 1.1, 0, 1)
-    setattr_(O['Finger'], 'oozem', B.bleeds(P[:, 0], P[:, 2]) * (P[:, 1] > 0) * .6); setattr_(O['Finger'], 'crust', np.zeros(n))
+    infl = np.clip(ring * t['red'] * 1.1 + B.bleeds(P[:, 0], P[:, 2]) * (P[:, 1] > 0) * .55, 0, 1)      # the faint smears of the two small bleeds in the lateral folds: soft red, no edge
+    setattr_(O['Finger'], 'oozem', np.zeros(n)); setattr_(O['Finger'], 'crust', np.zeros(n))
     setattr_(O['Finger'], 'inflam', infl)
 
 

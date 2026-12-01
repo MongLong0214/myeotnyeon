@@ -376,7 +376,7 @@
   "sat": 0.95
  },
  "tune": {
-  "backdrop": 1.0,
+  "backdrop": 0.8,
   "travel": 2.5
  }
 }
