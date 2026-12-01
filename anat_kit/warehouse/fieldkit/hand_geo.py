@@ -230,7 +230,7 @@ def palmar_mask(P, N):
 def minor_creases(seed=11):
     """Short, shallow secondary lines of the palm and wrist that follow the major ones, at fixed places outside the clean region: [(points, depth)]."""
     rng = np.random.RandomState(seed); out = []
-    rng2 = np.random.RandomState(5); extra = [(rng2.uniform(-40, 48), rng2.uniform(-96, 30)) for _ in range(70)]
+    rng2 = np.random.RandomState(5); extra = []
     anchors = extra + [(40., -64.), (30., -50.), (22., -30.), (14., -14.), (-8., -60.), (-24., -66.), (-30., -84.), (4., -92.), (-18., -88.), (24., -94.), (44., -88.), (-34., -52.), (-38., -76.),
                (18., 16.), (-12., 18.), (-4., 32.), (14., 31.), (-22., 32.), (24., 24.), (8., -48.), (16., -66.), (-22., -52.)]
     for (x, z) in anchors:
@@ -392,6 +392,8 @@ def pose(P, amount=1.):
                 axis = np.cross(dv, Y); axis /= np.linalg.norm(axis); ang = np.radians(flex) * w
                 p = _rot(p, joints[i], axis, ang)
                 for k in range(i + 1, len(joints)): joints[k] = _rot(joints[k][None], joints[i], axis, np.array([np.radians(flex) * amount]))[0]
+        if nm == 'thumb':                                  # a longer thumb: everything past the knuckle slides out along the thumb's own axis
+            ax = pts[0] - pts[-1]; ax /= np.linalg.norm(ax); p = p + ax * 11. * amount * (1 - sstep(J['mcp'] - 8, J['mcp'] + 8, arc))[:, None]
         acc += mem[:, None] * (p - P); wsum += mem
     return P + acc / np.maximum(1., wsum)[:, None]
 

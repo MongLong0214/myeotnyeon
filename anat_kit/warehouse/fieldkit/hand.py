@@ -39,6 +39,9 @@ def b_hand(nt):
     # palmar skin has its own fine network of lines (cells about 2 mm across) and tiny ridges; the dorsal side keeps the master's skin as it was
     net = S.ramp(nt, S.voronoi(nt, v, .5, 'DISTANCE_TO_EDGE'), [(.0, (1, 1, 1, 1)), (.07, (0, 0, 0, 1))])
     ridge = S.ramp(nt, S.noise(nt, S.stretch(nt, v, (1., 1., 1.)), 2.4, 2, .5), [(.4, (0, 0, 0, 1)), (.6, (1, 1, 1, 1))])
+    blot = S.ramp(nt, S.noise(nt, v, .08, 4, .6), [(.35, (0, 0, 0, 1)), (.75, (1, 1, 1, 1))])
+    tone = S.mix(nt, S.math_(nt, 'MULTIPLY', blot, .22), tone, (.78, .38, .32))
+    tone = S.mix(nt, S.math_(nt, 'MULTIPLY', net, S.math_(nt, 'MULTIPLY', pal, .16)), tone, (.45, .22, .18))
     height = S.math_(nt, 'SUBTRACT', height, S.math_(nt, 'MULTIPLY', net, S.math_(nt, 'MULTIPLY', pal, .55)))
     wv = nt.nodes.new('ShaderNodeTexWave'); wv.wave_type = 'BANDS'; wv.inputs['Scale'].default_value = 1.9; wv.inputs['Distortion'].default_value = 7.; wv.inputs['Detail'].default_value = 2.
     nt.links.new(v, wv.inputs['Vector']); rg = S.ramp(nt, wv.outputs['Fac'], [(.35, (0, 0, 0, 1)), (.65, (1, 1, 1, 1))])
