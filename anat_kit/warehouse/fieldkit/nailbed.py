@@ -21,8 +21,8 @@ def nail_top_f(x, z):
     """Upper surface of the fingertip's plate: convex across (it follows the bed) and along (thickest in the middle), thinning where it sinks into the lateral folds."""
     x = np.asarray(x, float); z = np.asarray(z, float)
     u = 2 * (z - .5 * (F.Z_ROOT + F.Z_FREE)) / (F.Z_FREE - F.Z_ROOT)
-    arch = np.clip(1 - u ** 2, 0, 1); side = sstep(F.NAIL_W - 1.5, F.NAIL_W + .1, np.abs(x))
-    return F.bed_y(x, z) + PT * (.58 + .42 * arch) * (1 - .78 * side)
+    arch = np.clip(1 - u ** 2, 0, 1); side = sstep(F.NAIL_W - 1.9, F.NAIL_W - .1, np.abs(x))
+    return F.bed_y(x, z) + PT * (.58 + .42 * arch) * (1 - .92 * side)
 
 
 PLATE_TOP = float(nail_top_f(HX, HZ))

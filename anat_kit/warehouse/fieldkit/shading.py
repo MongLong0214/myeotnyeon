@@ -306,15 +306,15 @@ def build_materials(library):
     M['bronze'] = material('Hook bronze', (.34, .24, .11), rough=.30, metal=1., spec=.6)
     M['blooddrop'] = material('Blood drop', (.30, .006, .01), rough=.10, coat=.6, coat_rough=.05, spec=.6)
     M['blooddark'] = material('Dark blood drop', (.10, .003, .006), rough=.22, coat=.3, coat_rough=.08, spec=.4)
-    M['hot'] = material('Heated needle tip', (.34, .34, .36), rough=.30, metal=1., spec=.6)
+    M['hot'] = material('Heated needle tip', (.74, .74, .76), rough=.22, metal=1., spec=.8)
     nt = M['hot'].node_tree; p = nt.nodes['Principled BSDF']
     tc = nt.nodes.new('ShaderNodeTexCoord'); sp = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(tc.outputs['Object'], sp.inputs[0])
-    glow = math_(nt, 'POWER', math_(nt, 'MAXIMUM', math_(nt, 'SUBTRACT', 1., math_(nt, 'MULTIPLY', sp.outputs['Z'], 1000. / 7.)), 0.), 1.6)      # red-hot over the last 7 mm of the wire, fading toward the hand
+    glow = math_(nt, 'POWER', math_(nt, 'MAXIMUM', math_(nt, 'SUBTRACT', 1., math_(nt, 'MULTIPLY', sp.outputs['Z'], 1000. / 2.4)), 0.), 2.4)      # red-hot over the last 2.4 mm of the wire only; grey steel beyond
     nt.links.new(ramp(nt, glow, [(.0, (.0, .0, .0, 1)), (.3, (.55, .025, .0, 1)), (.7, (.95, .10, .005, 1)), (1., (1., .24, .02, 1))]), p.inputs['Emission Color'])
     nt.links.new(math_(nt, 'MULTIPLY', math_(nt, 'MULTIPLY', glow, value(nt, 'heat', 0.)), 1.5), p.inputs['Emission Strength'])
     M['pen'] = material('Cautery pen body', (.20, .23, .30), rough=.40, sss=.15, sss_radius=(1, 1, 1), coat=.3)
     M['wire'] = material('Cautery needle shaft', (.62, .62, .64), rough=.28, metal=1., spec=.6)
-    M['bloodpool'] = material('Blood pool', (.085, .0025, .005), rough=.30, coat=.2, coat_rough=.12, spec=.35)
+    M['bloodpool'] = material('Blood pool', (.055, .0018, .0035), rough=.42, coat=0., spec=.18)
     M['grip'] = material('Cutter grip', (.50, .035, .04), rough=.5, sss=.2, sss_radius=(1, .4, .3))
     with bpy.data.libraries.load(str(library)) as (src, dst):
         dst.materials = ['Library satin steel']

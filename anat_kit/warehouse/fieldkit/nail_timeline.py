@@ -54,7 +54,7 @@ def tl(f):
     t['clean'] = ramp(f, 700, 746)
     rx = ramp(f, T_PIERCE, T_PIERCE + 7) * (.30 + .20 * welling(f)) if f >= T_PIERCE else 0.
     t['pool_rx'] = rx * (1 + .05 * p * (1 - t['clean'])) * (1 - .80 * t['clean']) * (1 - .25 * late)
-    t['pool_h'] = (.45 - .10 * ramp(f, 560, 700)) * (1 - .55 * t['clean']) if f >= T_PIERCE else 0.
+    t['pool_h'] = (.30 - .10 * ramp(f, 560, 700)) * (1 - .55 * t['clean']) if f >= T_PIERCE else 0.
     t['spurt'] = f - T_PIERCE if T_PIERCE <= f < T_PIERCE + 96 else None
     # cotton 668-752
     t['ap_x'] = float(path(f, [(630, -1.0), (668, -1.0), (680, -3.6), (694, 3.6), (708, -3.6), (722, 3.8), (736, -2.4), (748, 3.)]))
