@@ -8,7 +8,8 @@ MAX_USES = 4
 REGULAR = .12          # relative spread of the gaps below which three or more uses count as a metronome
 
 RECORDINGS = dict(wet='211605', fizz='212178', rush='680616', gurgle='209576',                       # the tube films' cues
-                  heart='332816', sizzle='212178', pop='574752', weld='211605', dab='481075', tick='481935')      # the sound of a throbbing fingertip, a hot wire, a pierced plate, welling blood, cotton
+                  heart='332816', sizzle='212178', pop='574752', weld='211605', dab='481075', tick='481935',
+                  slice='595795', fibres='704771')      # the sound of a throbbing fingertip, a hot wire, a pierced plate, welling blood, cotton; the carpal-tunnel film: a blade drawn through gammon, fibres tearing (both CC0, anat_kit/assets/sfx_cc0)
 
 
 def log_of(cues):

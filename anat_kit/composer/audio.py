@@ -18,7 +18,7 @@ from state import State
 import soundcheck
 CACHE = paths.CACHE; ST = State()
 RATE = 48000; FPS = 30; N = 30 * RATE   # cue frames are output frames
-LIBS = [paths.SRC / 'episodes/anat_cavity/sfx_real/recordings', paths.SRC / 'episodes/anat_wisdom/sfx_real/.sfx-work/recordings']   # copied, with their saved Freesound pages, from the wisdom-tooth and ingrown-toenail libraries
+LIBS = [paths.SRC / 'episodes/anat_cavity/sfx_real/recordings', paths.SRC / 'episodes/anat_wisdom/sfx_real/.sfx-work/recordings', paths.KIT / 'assets/sfx_cc0']   # copied, with their saved Freesound pages, from the wisdom-tooth and ingrown-toenail libraries
 SCORE = paths.SRC / 'episodes/anat_rootcanal/production/.cache/score'
 linear = lambda db: 10 ** (np.asarray(db) / 20)
 rms = lambda x: float(np.sqrt(np.mean(x * x)))
@@ -83,7 +83,8 @@ def room_tone():
 # key: recording, target rms dB, passband, attack, release (the recording of each cue is soundcheck.RECORDINGS: one table, so the check and the mix cannot disagree)
 _TREAT = {'gurgle': (-18, (120, 6000), .03, .12), 'rush': (-19, (300, 7200), .06, .12), 'fizz': (-24, (1500, 12000), .1, .2), 'wet': (-22, (135, 5100), .02, .08),
           'heart': (-23, (38, 160), .30, 1.2), 'sizzle': (-27, (2500, 12000), .02, .15), 'pop': (-18, (250, 5500), .002, .07), 'weld': (-27, (135, 3800), .05, .25),
-          'dab': (-28, (300, 5500), .03, .12), 'tick': (-33, (1500, 8000), .002, .05)}
+          'dab': (-28, (300, 5500), .03, .12), 'tick': (-33, (1500, 8000), .002, .05),
+          'slice': (-23, (140, 6500), .008, .08), 'fibres': (-25, (220, 5600), .05, .22)}
 TREAT = {k: (soundcheck.RECORDINGS[k], *v) for k, v in _TREAT.items()}
 VARY = ((1.00, 0.), (1.05, -1.5), (.95, 1.), (1.08, -2.))      # per use of a recording: pitch factor and level change in dB, so no sound is played the same way twice
 # Cues from the plan: each surge is a rush with a gurgle under it and a fizz as it falls back; quiet gurgles while the contents only slosh.

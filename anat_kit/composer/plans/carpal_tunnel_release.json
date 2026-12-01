@@ -5,7 +5,7 @@
   "kind": "operative_field",
   "field": "carpal_tunnel_palm"
  },
- "status": "needs_build: subject.field carpal_tunnel_palm is not on the fstate.KITS shelf yet, so fstate.problems refuses this plan until fieldkit/palm*.py exist. Camera keys are provisional (the kit defines the real coordinates); the captions, claims, order and frame counts are the plan.",
+ "status": "built: subject.field carpal_tunnel_palm is on the fstate.KITS shelf (fieldkit/palm*.py). Chain of reveals: the cut opens, what is under it, the nerve, why it hurts (section: squeeze), release; every step changes something on screen and the last flows back into frame 0.",
  "claims": [
   {
    "id": "C1",
@@ -57,145 +57,134 @@
    [
     0,
     [
-     0,
-     2,
+     -7,
+     -4,
+     2
+    ],
+    -26,
+    56,
+    68
+   ],
+   [
+    120,
+    [
+     -6,
+     -4,
      0
     ],
-    18,
+    -22,
     58,
-    34
+    64
    ],
    [
-    96,
+    240,
+    [
+     -3,
+     -5,
+     -2
+    ],
+    -12,
+    64,
+    50
+   ],
+   [
+    360,
     [
      0,
-     2,
-     0
-    ],
-    12,
-    62,
-    28
-   ],
-   [
-    192,
-    [
-     1,
-     2,
+     -6,
      -1
     ],
-    8,
-    66,
-    24
-   ],
-   [
-    294,
-    [
-     1,
-     2,
-     -1
-    ],
-    8,
+    -6,
     68,
-    22
+    44
    ]
   ],
   "canal": [
    [
-    294,
+    360,
     [
      0,
-     0,
-     0
+     -17,
+     5
     ],
-    0,
-    12,
-    58
+    -22,
+    28,
+    100
    ],
    [
-    402,
+    440,
     [
      0,
+     -17,
+     5
+    ],
+    -14,
+    22,
+    78
+   ],
+   [
+    510,
+    [
      0,
-     0
+     -17,
+     5
+    ],
+    -6,
+    16,
+    66
+   ],
+   [
+    600,
+    [
+     0,
+     -16.5,
+     5
     ],
     0,
     14,
-    48
+    60
    ],
    [
-    498,
+    660,
     [
      0,
-     0,
-     0
+     -16,
+     5
     ],
     0,
-    16,
-    40
-   ],
-   [
-    606,
-    [
-     0,
-     0,
-     0.5
-    ],
-    0,
-    18,
-    34
-   ],
-   [
-    702,
-    [
-     0,
-     0,
-     0.5
-    ],
-    0,
-    18,
-    34
-   ],
-   [
-    810,
-    [
-     0,
-     0,
-     1
-    ],
-    0,
-    18,
-    38
+    15,
+    58
    ]
   ],
   "last": [
    [
-    810,
+    660,
     [
-     1,
-     2,
+     0,
+     -6,
      -1
     ],
-    8,
-    68,
-    26
+    -8,
+    66,
+    46
    ],
    [
     899,
     [
-     0,
-     2,
-     0
+     -7,
+     -4,
+     2
     ],
-    18,
-    58,
-    34
+    -26,
+    56,
+    68
    ]
   ]
  },
  "steps": [
   {
    "id": "cut",
-   "frames": 96,
+   "frames": 120,
    "caption": [
     "칼날이 손목 인대를",
     "가르기 시작한다"
@@ -203,7 +192,7 @@
    "keyword": "가르기",
    "claim": "C1",
    "pmid": "31773481",
-   "mode": "surg",
+   "mode": "ext",
    "camera": "cut",
    "procedure": "cut_start",
    "new_view": false,
@@ -211,15 +200,15 @@
   },
   {
    "id": "part",
-   "frames": 96,
+   "frames": 120,
    "caption": [
     "갈린 인대 양끝이",
     "벌어진다"
    ],
-   "keyword": "벌어진다",
+   "keyword": "양끝",
    "claim": "C4",
    "pmid": "2794405",
-   "mode": "surg",
+   "mode": "ext",
    "camera": "cut",
    "procedure": "ends_part",
    "new_view": false,
@@ -227,7 +216,7 @@
   },
   {
    "id": "nerve",
-   "frames": 102,
+   "frames": 120,
    "caption": [
     "갈린 틈으로",
     "정중신경이 드러난다"
@@ -235,7 +224,7 @@
    "keyword": "정중신경",
    "claim": "C2",
    "pmid": "2324470",
-   "mode": "surg",
+   "mode": "ext",
    "camera": "cut",
    "procedure": "nerve_bare",
    "new_view": false,
@@ -246,44 +235,8 @@
    }
   },
   {
-   "id": "roof",
-   "frames": 108,
-   "caption": [
-    "손목뼈 위를 인대가",
-    "지붕처럼 덮는다"
-   ],
-   "keyword": "지붕처럼",
-   "claim": "C2",
-   "pmid": "2324470",
-   "mode": "sect",
-   "camera": "canal",
-   "procedure": "roof_section",
-   "new_view": true,
-   "stage": null,
-   "label": {
-    "text": "손목 인대",
-    "at": "ligament"
-   }
-  },
-  {
-   "id": "tendons",
-   "frames": 96,
-   "caption": [
-    "힘줄 아홉 개와 신경이",
-    "한 통로를 지난다"
-   ],
-   "keyword": "아홉",
-   "claim": "C2",
-   "pmid": "2324470",
-   "mode": "sect",
-   "camera": "canal",
-   "procedure": "tunnel_contents",
-   "new_view": false,
-   "stage": null
-  },
-  {
    "id": "squeeze",
-   "frames": 108,
+   "frames": 150,
    "caption": [
     "통로 압력이 오르면",
     "신경이 인대에 눌린다"
@@ -294,28 +247,16 @@
    "mode": "sect",
    "camera": "canal",
    "procedure": "squeeze",
-   "new_view": false,
-   "stage": null
-  },
-  {
-   "id": "blade",
-   "frames": 96,
-   "caption": [
-    "칼날이 신경 위의",
-    "인대만 가른다"
-   ],
-   "keyword": "인대만",
-   "claim": "C1",
-   "pmid": "31773481",
-   "mode": "sect",
-   "camera": "canal",
-   "procedure": "blade_over",
-   "new_view": false,
-   "stage": null
+   "new_view": true,
+   "stage": null,
+   "label": {
+    "text": "손목 인대",
+    "at": "ligament"
+   }
   },
   {
    "id": "widen",
-   "frames": 108,
+   "frames": 150,
    "caption": [
     "인대가 벌어지며",
     "통로가 넓어진다"
@@ -331,7 +272,7 @@
   },
   {
    "id": "relax",
-   "frames": 90,
+   "frames": 240,
    "caption": [
     "신경을 누르던",
     "압력이 내려간다"
@@ -339,7 +280,7 @@
    "keyword": "내려간다",
    "claim": "C3",
    "pmid": "7204435",
-   "mode": "surg",
+   "mode": "ext",
    "camera": "last",
    "procedure": "relax",
    "new_view": true,
@@ -354,6 +295,7 @@
  },
  "tune": {
   "backdrop": 0.8,
-  "travel": 2.5
+  "travel": 2.5,
+  "world": 0.05
  }
 }
