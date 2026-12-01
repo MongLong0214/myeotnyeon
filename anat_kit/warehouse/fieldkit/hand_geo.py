@@ -230,13 +230,14 @@ def palmar_mask(P, N):
 def minor_creases(seed=11):
     """Short, shallow secondary lines of the palm and wrist that follow the major ones, at fixed places outside the clean region: [(points, depth)]."""
     rng = np.random.RandomState(seed); out = []
-    anchors = [(40., -64.), (30., -50.), (22., -30.), (14., -14.), (-8., -60.), (-24., -66.), (-30., -84.), (4., -92.), (-18., -88.), (24., -94.), (44., -88.), (-34., -52.), (-38., -76.),
+    rng2 = np.random.RandomState(5); extra = [(rng2.uniform(-40, 48), rng2.uniform(-96, 30)) for _ in range(70)]
+    anchors = extra + [(40., -64.), (30., -50.), (22., -30.), (14., -14.), (-8., -60.), (-24., -66.), (-30., -84.), (4., -92.), (-18., -88.), (24., -94.), (44., -88.), (-34., -52.), (-38., -76.),
                (18., 16.), (-12., 18.), (-4., 32.), (14., 31.), (-22., 32.), (24., 24.), (8., -48.), (16., -66.), (-22., -52.)]
     for (x, z) in anchors:
         if box(np.array([x]), np.array([z]), CLEAN['x'], CLEAN['z'], soft=4.)[0] > .01: continue
         ang = rng.uniform(-.45, .45) + (0. if z > -10 else rng.choice([0., 1.57], p=[.6, .4]))
         ln = rng.uniform(7., 15.); c, s = math.cos(ang), math.sin(ang)
-        out.append(([(x - c * ln / 2, z - s * ln / 2), (x, z + rng.uniform(-1.2, 1.2)), (x + c * ln / 2, z + s * ln / 2)], rng.uniform(.22, .42)))
+        out.append(([(x - c * ln / 2, z - s * ln / 2), (x, z + rng.uniform(-1.2, 1.2)), (x + c * ln / 2, z + s * ln / 2)], rng.uniform(.14, .26)))
     return out
 
 
@@ -268,11 +269,11 @@ def features(P, N):
     free = 1 - clean
     xy = np.stack([x, z], 1)
     # --- eminences, the cupped palm and its pads
-    disp += pm * (2.8 * gauss(np.hypot((x - 38.) / 15., (z + 34.) / 20.), 1.) - 1.6 * gauss(np.hypot((x - 2.) / 17., (z + 72.) / 16.), 1.)
-                  + 2.1 * gauss(np.hypot((x + 30.) / 9., (z + 42.) / 20.), 1.))
+    disp += pm * (4.6 * gauss(np.hypot((x - 40.) / 17., (z + 40.) / 24.), 1.) + 2.2 * gauss(np.hypot((x - 52.) / 9., (z + 62.) / 10.), 1.) - 1.6 * gauss(np.hypot((x - 2.) / 17., (z + 72.) / 16.), 1.)
+                  + 3.8 * gauss(np.hypot((x + 28.) / 11., (z + 40.) / 24.), 1.))
     for nm in ('index', 'middle', 'ring', 'pinky'):
         mx, my, mz = DIGITS[nm][-1]
-        disp += pm * 1.4 * gauss(np.hypot((x - mx) / 8., (z - (mz + 9.)) / 7.), 1.)
+        disp += pm * 3.0 * gauss(np.hypot((x - mx) / 9., (z - (mz + 9.)) / 8.), 1.)
     # --- the wrist: cords of the long flexor tendons, the pisiform and scaphoid tubercle, the flexor bulk of the forearm
     wr = sstep(-8., 8., z) * pm
     cords = sum(a * gauss((x - cx - s * (z - 20.)) / sw, 1.) for a, cx, sw, s in ((.50, -1.5, 3.4, .0), (.45, 11., 3.0, .02), (.55, -14., 3.6, -.01)))
@@ -302,7 +303,7 @@ def features(P, N):
             bulge = bulge + .5 * gauss(arc - J['pip'], 5.0) * (1 + .7 * (1 - pm))
             bulge = bulge - .35 * gauss(arc - (J['dip'] + J['pip']) / 2, 5.2)
         bulge = bulge + .32 * gauss(arc - J['dip'], 3.6) * (1 + .5 * (1 - pm))
-        bulge = bulge + 1.0 * sstep(5., 14., arc) * (1 - sstep(.8 * L, L, arc))                 # the digit is fuller than the sculpt's thin tube
+        bulge = bulge + (2.0 if nm != 'thumb' else 1.7) * sstep(4., 12., arc) * (1 - sstep(.85 * L, L, arc)) + 1.3 * pm * gauss(arc - 9., 7.)                 # the digit is fuller than the sculpt's thin tube
         disp += w * bulge
         crs = []
         if J['pip'] is not None: crs += [(J['pip'] - 1.4, .3, .7), (J['pip'] + 1.5, .32, .7)]
@@ -352,7 +353,7 @@ def incision_weight(x, z):
 
 # ------------------------------------------------------------------------------------------ pose
 # how the hand rests palm up, against the sculpt's own pose: fingers brought a little together and curled further (degrees: MCP, PIP, DIP flexion; turn about Y at the knuckle, + toward the thumb)
-POSE = dict(index=((9., 8., 6.), -9.), middle=((13., 9., 6.), -3.5), ring=((17., 11., 7.), -1.), pinky=((22., 13., 8.), 9.), thumb=((0., 0., 0.), -13.))
+POSE = dict(index=((3., 2., 1.), -9.), middle=((5., 2., 1.), -3.5), ring=((7., 3., 1.), -1.), pinky=((9., 4., 2.), 9.), thumb=((0., 0., 0.), -13.))
 
 
 def polyline_point(pts, t):

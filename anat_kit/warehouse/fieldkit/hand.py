@@ -31,12 +31,18 @@ def b_hand(nt):
     v = S.coord(nt, 'obj')
     crease = S.attr(nt, 'crease'); vein = S.attr(nt, 'vein'); pal = S.attr(nt, 'palmar')
     tone = S.mix(nt, S.math_(nt, 'MULTIPLY', vein, .38), tone, (.20, .27, .34))
-    tone = S.mix(nt, S.math_(nt, 'MULTIPLY', S.attr(nt, 'flush'), .26), tone, (.80, .36, .27))
+    tone = S.mix(nt, .16, tone, (.66, .44, .36))
+    tone = S.mix(nt, S.math_(nt, 'MULTIPLY', pal, .30), tone, (.80, .40, .35))
+    tone = S.mix(nt, S.math_(nt, 'MULTIPLY', S.attr(nt, 'flush'), .30), tone, (.82, .34, .28))
+    tone = S.mix(nt, S.math_(nt, 'MULTIPLY', S.math_(nt, 'MULTIPLY', crease, pal), .45), tone, (.62, .20, .17))
     tone = S.mix(nt, S.math_(nt, 'MULTIPLY', crease, .30), tone, (.30, .12, .07))
     # palmar skin has its own fine network of lines (cells about 2 mm across) and tiny ridges; the dorsal side keeps the master's skin as it was
     net = S.ramp(nt, S.voronoi(nt, v, .5, 'DISTANCE_TO_EDGE'), [(.0, (1, 1, 1, 1)), (.07, (0, 0, 0, 1))])
     ridge = S.ramp(nt, S.noise(nt, S.stretch(nt, v, (1., 1., 1.)), 2.4, 2, .5), [(.4, (0, 0, 0, 1)), (.6, (1, 1, 1, 1))])
     height = S.math_(nt, 'SUBTRACT', height, S.math_(nt, 'MULTIPLY', net, S.math_(nt, 'MULTIPLY', pal, .55)))
+    wv = nt.nodes.new('ShaderNodeTexWave'); wv.wave_type = 'BANDS'; wv.inputs['Scale'].default_value = 1.9; wv.inputs['Distortion'].default_value = 7.; wv.inputs['Detail'].default_value = 2.
+    nt.links.new(v, wv.inputs['Vector']); rg = S.ramp(nt, wv.outputs['Fac'], [(.35, (0, 0, 0, 1)), (.65, (1, 1, 1, 1))])
+    height = S.math_(nt, 'SUBTRACT', height, S.math_(nt, 'MULTIPLY', rg, S.math_(nt, 'ADD', S.math_(nt, 'MULTIPLY', S.attr(nt, 'tip'), .7), S.math_(nt, 'MULTIPLY', pal, .15))))
     height = S.math_(nt, 'SUBTRACT', height, S.math_(nt, 'MULTIPLY', crease, 1.1))
     return tone, height, rough
 
@@ -53,9 +59,9 @@ def nail_material():
     """The nail plate: pink where the bed shows through, pale at the lunula and the free edge (the attributes 'lun' and 'free' that hand_geo.make_nail writes), the master's own noise and ridges."""
     def b(nt):
         v = S.coord(nt, 'obj')
-        c = S.ramp(nt, S.noise(nt, v, .2, 3), [(.3, (.42, .15, .13)), (.7, (.54, .23, .19))])
-        c = S.mix(nt, S.math_(nt, 'MULTIPLY', S.ramp(nt, S.noise(nt, S.stretch(nt, v, (5, 5, .25)), .6, 3), [(.45, (0, 0, 0, 1)), (.7, (1, 1, 1, 1))]), .16), c, (.62, .38, .32))
-        c = S.mix(nt, S.math_(nt, 'MULTIPLY', S.attr(nt, 'lun'), .6), c, (.70, .50, .44))
+        c = S.ramp(nt, S.noise(nt, v, .2, 3), [(.3, (.55, .22, .18)), (.7, (.68, .33, .27))])
+        c = S.mix(nt, S.math_(nt, 'MULTIPLY', S.ramp(nt, S.noise(nt, S.stretch(nt, v, (5, 5, .25)), .6, 3), [(.45, (0, 0, 0, 1)), (.7, (1, 1, 1, 1))]), .16), c, (.74, .46, .38))
+        c = S.mix(nt, S.math_(nt, 'MULTIPLY', S.attr(nt, 'lun'), .6), c, (.80, .62, .55))
         c = S.mix(nt, S.math_(nt, 'MULTIPLY', S.attr(nt, 'free'), .7), c, (.74, .66, .56))
         ridges = S.math_(nt, 'ADD', S.math_(nt, 'MULTIPLY', S.noise(nt, S.stretch(nt, v, (9, 9, .10)), 1, 3), 1.2), S.math_(nt, 'MULTIPLY', S.noise(nt, v, .8, 3), .3))
         return c, ridges, S.math_(nt, 'ADD', .34, S.math_(nt, 'MULTIPLY', S.noise(nt, v, 2.5, 4, .7), .12))
@@ -119,7 +125,7 @@ def add_drape(coll, M, g):
     ok = (ix >= 0) & (ix < len(gx)) & (iz >= 0) & (iz < len(gz))
     np.minimum.at(H, (ix[ok], iz[ok]), V[m, 1][ok])
     occ = H < 1e8
-    touch = occ & (H - floor < 7.)
+    touch = occ & (H - floor < 11.)
     T0 = _blur(np.where(touch, H - .35, floor), 1.9)
     T0 = np.minimum(np.maximum(T0, floor), np.where(occ, H - .3, 1e9))
     xs = np.concatenate([np.arange(-420, -130, 8.), np.arange(-130, 150, 2.), np.arange(150, 421, 8.)])
@@ -169,10 +175,10 @@ def _basis(az, el, roll=0.):
 
 VIEWS = dict(
     whole=dict(az=0., el=82., aim=(8., 0., -40.), dist=620., height=322., mode='surg', rake=(-90., 90., 60., .6), gain=.9),
-    three_quarter=dict(az=158., el=27., aim=(14., 10., -120.), dist=520., height=215., mode='ext', rake=(-110., 60., -20., .55)),
+    three_quarter=dict(az=150., el=34., aim=(30., 14., -100.), dist=520., height=280., mode='ext', rake=(-110., 60., -20., .55)),
     tops=dict(az=0., el=80., aim=(55., 25., -150.), dist=400., height=110., mode='surg'),
     tips=dict(az=172., el=24., aim=(15., 10., -185.), dist=300., height=70., mode='surg'),
-    palm_base=dict(az=0., el=58., aim=(2., 22., -8.), dist=360., height=128., mode='surg', rake=(-75., 45., 50., .8)),
+    palm_base=dict(az=0., el=62., aim=(8., 20., -22.), dist=400., height=175., mode='surg', rake=(-75., 45., 50., .8)),
 )
 
 
