@@ -35,9 +35,9 @@ def sample_frames(state, count):
     busy = [range(a - 17, b + 2) for a, b in state.dissolves]
     out = []
     for k in range(count):
-        f = round(12 + (860 - 12) * (k + .5) / count)
+        f = round(12 + (state.N - 40 - 12) * (k + .5) / count)
         while any(f in r or f + 15 in r for r in busy): f += 3
-        if f + 15 < 880: out.append(f)
+        if f + 15 < state.N - 20: out.append(f)
     return out
 
 
@@ -91,7 +91,7 @@ def main():
         lacking = [f for f in frames if not (folder / f'{f:04d}.png').exists()]
         if lacking:
             with (cache / 'probe.log').open('a') as log:
-                subprocess.run([BLENDER, '-b', str(cache / os.environ.get('COMPOSER_SCENE', 'scene.blend')), '-P', str(HERE / 'render.py'), '--', '0', '900', '--res', '270', '--spp', args.spp, '--fast', '--skip',
+                subprocess.run([BLENDER, '-b', str(cache / os.environ.get('COMPOSER_SCENE', 'scene.blend')), '-P', str(HERE / 'render.py'), '--', '0', str(state.N), '--res', '270', '--spp', args.spp, '--fast', '--skip',
                                 '--out', str(folder), '--only', *map(str, lacking)], check=True, stdout=log, stderr=subprocess.STDOUT)
         program.base = folder
         return {f: cv2.cvtColor(np.asarray(program.frame(f)), cv2.COLOR_RGB2BGR) for f in frames}

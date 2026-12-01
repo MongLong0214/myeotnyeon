@@ -50,10 +50,11 @@ class Captions(OperativeCaptions):
         img.alpha_composite(ov)
 
 STYLE = Captions(FONTS / 'Pretendard-Bold.otf', FONTS / 'BlackHanSans-Regular.ttf')
-FPS, N = 30, 900          # output: 30.000 s; the action is authored on the output clock
+FPS = 30
 TS = 1.0
 TPS = FPS * TS
 ST = State()
+N = ST.N          # output: the plan's duration_s (30.000 s, 900 frames, unless it says more); the action is authored on the output clock
 CUES = ST.cues
 DISSOLVES = ST.dissolves   # the last one returns to the opening view, so the film loops without a cut
 SUBS = {}   # no scope line in the picture (owner, 29 Nov)
@@ -68,8 +69,8 @@ OPEN_LIFT = 1.0   # exposure lift of the opening second (1 = none); eases back t
 def grade(im, f=None):
     import numpy as np
     a = np.asarray(im, dtype=np.float32) / 255.
-    if f is not None and (f < 54 or f >= 876) and OPEN_LIFT != 1.0:
-        u = min(1., max(0., (f - 30) / 24.)) if f < 54 else min(1., max(0., (894 - f) / 18.))   # the lift returns with the opening shot at the end
+    if f is not None and (f < 54 or f >= N - 24) and OPEN_LIFT != 1.0:
+        u = min(1., max(0., (f - 30) / 24.)) if f < 54 else min(1., max(0., (N - 6 - f) / 18.))   # the lift returns with the opening shot at the end
         g = 1 + (OPEN_LIFT - 1) * (1 - u * u * (3 - 2 * u))
         a = g * a / (1 + (g - 1) * a)          # lifts shadows and mid-tones, leaves the highlights unclipped
     a = np.clip(a * GRADE['gain'], 0, 1) ** GRADE['gamma']
@@ -202,7 +203,7 @@ if __name__ == '__main__':
     writing = CACHE / (name + '.writing.mp4')
     cmd = ['ffmpeg', '-nostdin', '-hide_banner', '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{w}x{h}', '-framerate', str(FPS), '-i', '-',
            '-i', str(CACHE / 'audio.m4a'), '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-preset', 'slow', '-crf', '15' if args.variant == 'final' else '17', '-pix_fmt', 'yuv420p', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709',
-           '-c:a', 'copy', '-t', '30', '-movflags', '+faststart', '-metadata', 'title=Body Inside · ' + ST.plan.get('title', ST.plan.get('topic', '')), str(writing)]
+           '-c:a', 'copy', '-t', f'{N / FPS:g}', '-movflags', '+faststart', '-metadata', 'title=Body Inside · ' + ST.plan.get('title', ST.plan.get('topic', '')), str(writing)]
     with subprocess.Popen(cmd, stdin=subprocess.PIPE) as proc:
         try:
             for f in range(N): proc.stdin.write(program.frame(f).tobytes())
@@ -214,7 +215,8 @@ if __name__ == '__main__':
     movie = EP / (name + '.mp4')
     (EP / (name + '.cuts.json')).write_text(json.dumps(dict(sha256=hashlib.sha256(movie.read_bytes()).hexdigest(), frames=[c[0] for c in CUES[1:]], schedule=program.schedule,
         note='Caption changes (each new caption replaces the last on these frames). The five shot changes are dissolves over ' + ', '.join(f'{a}-{b}' for a, b in DISSOLVES) + ' and have no cut frame.'), ensure_ascii=False, indent=1))
-    full = sorted(set([0, 20, 45, 70, 899] + [c[0] + k for c in CUES for k in (2, 30, 60, 90) if c[0] + k < 899]))[:60]
+    full = sorted(set([0, 20, 45, 70, N - 1] + [c[0] + k for c in CUES for k in (2, 30, 60, 90) if c[0] + k < N - 1]))
+    full = full[:60] if N <= 900 else [full[round(i * (len(full) - 1) / 59)] for i in range(60)] if len(full) > 60 else full      # a longer film's contact sheet keeps its whole length, thinned to 60 tiles
     if args.variant == 'final':
         sheet(program, full, 10, EP / f'sheet_{tag}_full.png')
         sheet(program, [c[0] + 40 for c in CUES[:8]], 8, EP / f'sheet_{tag}.png')

@@ -1,14 +1,14 @@
 """Meshes of a tube_into_body plan: wall and mucosa in section, and per frame the contents, the surge and the sphincter.
 
     python geometry.py static
-    python geometry.py flow A B        frames A..B-1; 900-929 are the loop pre-roll (-30..-1). Run ranges in parallel.
+    python geometry.py flow A B        frames A..B-1; N..N+29 (900-929 in a 30 s film) are the loop pre-roll (-30..-1). Run ranges in parallel.
 """
 import json
 import sys
 import numpy as np
 import paths
 import organs
-from state import State, N
+from state import State
 sys.path.insert(0, str(paths.DEPS)); sys.path.insert(0, str(paths.DEPS / '.cache/deps'))
 import sections as S
 
@@ -41,7 +41,7 @@ def flow(a, b):
     tube = np.minimum(np.maximum(G['tube'] - organs.WALL['tube'], organs.WALL['channel'] - G['path']) - .2, G['face'] + .04)
     up = lm['axis'][2]
     for f in range(a, b):
-        t = f - N - 30 if f >= N else f
+        t = st.film_clock(f)
         o = st.opening(t); swell = 5.5 * o * np.exp(-((x - p2[0]) ** 2 + (y - p2[1]) ** 2) / 14. ** 2)
         surface = st.level(t) + 3.4 * np.sin(.085 * x + .23 * t) + 2.0 * np.sin(.12 * y - .19 * t + 1.) + 1.5 * np.sin(.19 * x + .1 * y + .36 * t) + swell
         S.save('contents%04d' % f, np.minimum(contents, surface - z), body, .7)

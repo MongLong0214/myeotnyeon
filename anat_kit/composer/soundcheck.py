@@ -4,7 +4,10 @@ A mix is refused when one recording is used more than MAX_USES times in the film
 2026 on the fishhook-style mix ("반복되는 퓨슈슉 소리 거슬려"), where one wet recording fired every 34 frames through every step. Sound follows visible events and is sparse;
 silence under the music is allowed. `RECORDINGS` is the one place a cue name is tied to its recording (audio.py reads it).
 """
-MAX_USES = 4
+import math
+
+MAX_USES = 4          # per MAX_USES_SECONDS of film
+MAX_USES_SECONDS = 30
 REGULAR = .12          # relative spread of the gaps below which three or more uses count as a metronome
 
 RECORDINGS = dict(wet='211605', fizz='212178', rush='680616', gurgle='209576',                       # the tube films' cues
@@ -17,13 +20,18 @@ def log_of(cues):
     return [dict(cue=c, recording=RECORDINGS[c], f0=int(a), f1=int(b)) for a, b, c in cues]
 
 
-def misses(log):
-    """Why this cue log is refused, one line each; [] when it passes."""
-    out = []; by = {}
+def max_uses(seconds=MAX_USES_SECONDS):
+    """The most times one recording may be used in a film of this length: MAX_USES for each 30 s, rounded down so the rate is never looser (30 s: 4; 120 s: 16), and never fewer than MAX_USES."""
+    return max(MAX_USES, math.floor(round(MAX_USES * seconds / MAX_USES_SECONDS, 9)))
+
+
+def misses(log, seconds=MAX_USES_SECONDS):
+    """Why this cue log is refused, one line each; [] when it passes. `seconds` is the film's length (plan.duration_s)."""
+    out = []; by = {}; limit = max_uses(seconds)
     for c in log: by.setdefault(c['recording'], []).append(c)
     for rec, uses in sorted(by.items()):
         starts = sorted(u['f0'] for u in uses)
-        if len(uses) > MAX_USES: out.append(f"recording {rec} is used {len(uses)} times in 30 s (at most {MAX_USES}): {sorted({u['cue'] for u in uses})}")
+        if len(uses) > limit: out.append(f"recording {rec} is used {len(uses)} times in {seconds:g} s (at most {limit}{'' if seconds == MAX_USES_SECONDS else f'; {MAX_USES} per {MAX_USES_SECONDS} s'}): {sorted({u['cue'] for u in uses})}")
         if len(starts) >= 3:
             gaps = [b - a for a, b in zip(starts, starts[1:])]; mean = sum(gaps) / len(gaps)
             if mean > 0 and all(abs(g - mean) <= REGULAR * mean for g in gaps): out.append(f"recording {rec} recurs every {round(mean)} frames, a metronome, not a sound for something on screen")

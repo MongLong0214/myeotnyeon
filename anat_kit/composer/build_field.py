@@ -52,6 +52,8 @@ if FIELD != 'carpal_tunnel_palm': tools.tools(M, LIB, COL)
 if FIELD == 'fingertip_pulp': tools.fishhook(M, COL); tools.wire_cutter(M, COL); tools.droplets(M, COL)
 if FIELD == 'subungual_nail': tools.cautery(M, COL); tools.blood_pool(M, COL)
 rig.build(S, COL, HDRI)
+from state import film_frames
+S.frame_end = film_frames(json.loads(Path(os.environ['COMPOSER_PLAN']).read_text())) + 29      # the film's frames and the 30 pre-roll frames (rig.build's 929 is a 30 s film's)
 bpy.context.preferences.filepaths.save_version = 0
 paths.CACHE.mkdir(parents=True, exist_ok=True)
 bpy.ops.wm.save_as_mainfile(filepath=str(paths.CACHE / 'scene.blend'), compress=True)

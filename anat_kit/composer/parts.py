@@ -17,6 +17,7 @@ from pathlib import Path
 import numpy as np
 
 import paths
+from state import film_frames
 
 sys.path.insert(0, str(paths.DEPS)); sys.path.insert(0, str(paths.DEPS / '.cache/deps')); sys.path.insert(0, str(paths.KIT / 'warehouse'))
 
@@ -400,7 +401,7 @@ def action_job(st, fr, parts, a):
 def dynamic(plan, first, last):
     import primitives
     from pstate import PartState
-    fr = frame(plan); parts = heroes(plan); st = PartState(plan, fr)
+    fr = frame(plan); parts = heroes(plan); st = PartState(plan, fr); n = film_frames(plan)      # scene frames n..n+29 are the loop pre-roll
     chain = {}                                                 # a part reshaped twice: the later action starts from the earlier one's end
     jobs = []
     for a in st.actions:
@@ -426,7 +427,7 @@ def dynamic(plan, first, last):
         if first == 0 and not (CACHE / f'act{k}_final.npz').exists():
             f = make(1.); save(f'act{k}_final', f if cutface is None else np.minimum(f, cutface), job['axes'], .5)
         for scene in range(first, last):
-            t = scene - 930 if scene >= 900 else scene
+            t = scene - (n + 30) if scene >= n else scene
             u = st.progress(a, t)
             if u is None or (CACHE / f'act{k}_{scene:04d}.npz').exists(): continue
             f = make(u)

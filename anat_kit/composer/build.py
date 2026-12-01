@@ -20,7 +20,7 @@ LES = np.array(LM['junction']); AXIS = np.array(LM['axis']); Z0 = float(LES[2]);
 D = bpy.data
 bpy.ops.wm.read_factory_settings(use_empty=True)
 S = bpy.context.scene
-S.render.fps = 30; S.frame_start = 0; S.frame_end = 929; S.unit_settings.system = 'METRIC'; S.unit_settings.scale_length = .001
+S.render.fps = 30; S.frame_start = 0; S.frame_end = ST.N + 29; S.unit_settings.system = 'METRIC'; S.unit_settings.scale_length = .001
 S.render.engine = 'CYCLES'; S.cycles.samples = 24; S.cycles.use_denoising = True; S.cycles.denoiser = 'OPENIMAGEDENOISE'
 S.cycles.max_bounces = 6; S.cycles.diffuse_bounces = 2; S.cycles.glossy_bounces = 3; S.cycles.transmission_bounces = 4
 S.render.resolution_x = 1080; S.render.resolution_y = 1920; S.render.resolution_percentage = 100
@@ -140,25 +140,26 @@ def ball(name, loc, r, mat):
 
 stored('wall', 'Wall in section', muscle)
 stored('mucosa', 'Mucosa', mucosa)
-# One mesh per frame for everything that flows. Scene frames 900-929 hold the loop pre-roll (-30..-1).
+# One mesh per frame for everything that flows. Scene frames N..N+29 (900-929 for a 30 s film) hold the loop pre-roll (-30..-1).
 closed = None
-clock = lambda f: f - 930 if f >= 900 else f
-for f in range(930):
+clock = ST.film_clock
+SCENE = ST.N + 30
+for f in range(SCENE):
     visible(stored('contents%04d' % f, 'Contents %04d' % f, acid), [(f, f)])
     if (CACHE / ('surge%04d.npz' % f)).exists(): visible(stored('surge%04d' % f, 'Surge %04d' % f, acid), [(f, f)])
     if ST.opening(clock(f)) > .02: visible(stored('sphincter%04d' % f, 'Sphincter %04d' % f, mucosa), [(f, f)])
     elif closed is None: closed = stored('sphincter%04d' % f, 'Sphincter • closed', mucosa)
 runs, start = [], None
-for f in range(931):
-    shut = f < 930 and ST.opening(clock(f)) <= .02
+for f in range(SCENE + 1):
+    shut = f < SCENE and ST.opening(clock(f)) <= .02
     if shut and start is None: start = f
     if not shut and start is not None: runs.append((start, f - 1)); start = None
 visible(closed, runs)
 # Gas rising through the contents, all film long.
 for i in range(280):
-    f0 = rng.randint(-30, 900); life = rng.randint(22, 44); r = rng.uniform(.6, 2.1)
+    f0 = rng.randint(-30, ST.N); life = rng.randint(22, 44); r = rng.uniform(.6, 2.1)
     x = BODY[0] + rng.uniform(-34, 32); z0 = LM['level'] - rng.uniform(12, 44); z1 = LM['level'] + rng.uniform(-1, 2); y = ST.cut_y(x, z0) + rng.uniform(1.5, 9)
-    lo, hi = max(0, f0), min(929, f0 + life)
+    lo, hi = max(0, f0), min(SCENE - 1, f0 + life)
     if hi <= lo: continue
     o = ball('Gas bubble', (x, y, z0), r, bubble); visible(o, [(lo, hi)])
     for u in (0., .5, 1.):
@@ -168,8 +169,8 @@ for a, p, c, h in ST.episodes:
     for i in range(72):
         f0 = a + 5 + int((p - a) * rng.random() ** 1.3); life = rng.randint(7, 13); r = rng.uniform(.35, 1.0)
         s0 = rng.uniform(-3, 8); travel = rng.uniform(10, 34) * h / 70.; side = rng.uniform(-2.2, 2.2)
-        scene0 = f0 + 930 if f0 < 0 else f0
-        o = ball('Droplet', tuple(LES), r, acid if i % 4 else bubble); visible(o, [(scene0, min(929, scene0 + life))])
+        scene0 = f0 + SCENE if f0 < 0 else f0
+        o = ball('Droplet', tuple(LES), r, acid if i % 4 else bubble); visible(o, [(scene0, min(SCENE - 1, scene0 + life))])
         for u in (0., .5, 1.):
             s = s0 + travel * (u - .35 * u * u); q = LES + AXIS * s
             key(o, 'location', scene0 + round(life * u), (q[0] + side * (.4 + u), q[1] + .9, q[2])); key(o, 'scale', scene0 + round(life * u), (r * (1 - .5 * u),) * 3)

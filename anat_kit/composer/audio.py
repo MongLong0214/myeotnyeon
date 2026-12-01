@@ -1,4 +1,4 @@
-"""Mix recorded CC0 cues, room tone and the circular score for a plan (48 kHz, 30.000 s). Cues follow the plan's actions.
+"""Mix recorded CC0 cues, room tone and the circular score for a plan (48 kHz, the plan's duration_s, 30.000 s by default). Cues follow the plan's actions.
 Every recording is checked against its saved Freesound page (CC0 link) before use."""
 import hashlib
 import json
@@ -17,7 +17,8 @@ import paths
 from state import State
 import soundcheck
 CACHE = paths.CACHE; ST = State()
-RATE = 48000; FPS = 30; N = 30 * RATE   # cue frames are output frames
+RATE = 48000; FPS = 30; N = ST.N * RATE // FPS   # cue frames are output frames; N is the film's length in samples (30 s unless the plan says duration_s)
+LOOP_MAX = 30 * RATE     # the drone recording holds about 50 s: a longer film repeats a loop of at most 30 s, each seamless on its own
 LIBS = [paths.SRC / 'episodes/anat_cavity/sfx_real/recordings', paths.SRC / 'episodes/anat_wisdom/sfx_real/.sfx-work/recordings', paths.KIT / 'assets/sfx_cc0']   # copied, with their saved Freesound pages, from the wisdom-tooth and ingrown-toenail libraries
 SCORE = paths.SRC / 'episodes/anat_rootcanal/production/.cache/score'
 linear = lambda db: 10 ** (np.asarray(db) / 20)
@@ -45,6 +46,22 @@ def envelope(x, attack, release):
             else: x[:n] *= r
 
 def score():
+    """The circular bed, a whole number of seamless loops of at most 30 s (one loop for a 30 s film), with a pluck on each caption change."""
+    k = -(-N // LOOP_MAX); L = -(-N // k)
+    bed = np.tile(loop_bed(L), (k, 1))[:N]
+    avg = uniform_filter1d(np.mean(bed * bed, axis=1), RATE, mode='wrap')
+    bed *= (linear(-27) / np.sqrt(avg))[:, None]
+    notes = {k: sf.read(SCORE / f'pluck-{k}.wav', always_2d=True, dtype='float32')[0] for k in 'dfac'}
+    # One pluck on each caption change and midway through each step, a D that rings over the loop point.
+    marks = sorted(set([c[0] for c in ST.cues] + [(x + y) // 2 for x, y in zip(ST.starts, ST.ends)]))
+    for i, (frame, note) in enumerate(zip(marks, 'dafadcafdacafdafcadfa' * (3 + len(marks) // 21))):
+        part = notes[note].copy(); part *= linear((-17.5, -21, -20, -22)[i % 4]) / np.max(abs(part))
+        envelope(part, .009, .075)
+        pos = round(frame / FPS * RATE); first = min(N - pos, len(part))
+        bed[pos:pos + first] += part[:first]; bed[:len(part) - first] += part[first:]
+    return bed
+
+def loop_bed(N):
     x, sr = sf.read(SCORE / 'drone.wav', always_2d=True, dtype='float32'); assert sr == RATE
     x = filtered(x, (62, 4100))
     start = 2 * RATE; overlap = RATE; margin = round(.016 * RATE)
@@ -57,24 +74,13 @@ def score():
     bed = raw[:N].copy()
     w = (.5 - .5 * np.cos(np.linspace(0, np.pi, overlap)))[:, None]
     bed[:overlap] = raw[N:] * (1 - w) + raw[:overlap] * w
-    avg = uniform_filter1d(np.mean(bed * bed, axis=1), RATE, mode='wrap')
-    bed *= (linear(-27) / np.sqrt(avg))[:, None]
-    notes = {k: sf.read(SCORE / f'pluck-{k}.wav', always_2d=True, dtype='float32')[0] for k in 'dfac'}
-    # One pluck on each cut, a pickup before the airway opens, and a D that rings over the loop point.
-    # One pluck on each caption change and dissolve, a D that rings over the loop point.
-    # One pluck on each caption change and midway through each step, a D that rings over the loop point.
-    marks = sorted(set([c[0] for c in ST.cues] + [(x + y) // 2 for x, y in zip(ST.starts, ST.ends)]))
-    for i, (frame, note) in enumerate(zip(marks, 'dafadcafdacafdafcadfa' * 3)):
-        part = notes[note].copy(); part *= linear((-17.5, -21, -20, -22)[i % 4]) / np.max(abs(part))
-        envelope(part, .009, .075)
-        pos = round(frame / FPS * RATE); first = min(N - pos, len(part))
-        bed[pos:pos + first] += part[:first]; bed[:len(part) - first] += part[first:]
     return bed
 
 def room_tone():
     bed = np.zeros((N, 2)); clip = take('406512'); width = round(.85 * RATE)
-    for i, offset in enumerate((75.8, 76.2, 76.5)):
-        t = round(i * N / 3); end = round((i + 1) * N / 3); n = end - t + width; s = round(offset * RATE)
+    pieces = max(3, round(N / (10 * RATE)))      # three of 10 s in a 30 s film, as before; a longer film takes a piece for every 10 s
+    for i, offset in enumerate((75.8, 76.2, 76.5) * (pieces // 3)):
+        t = round(i * N / pieces); end = round((i + 1) * N / pieces); n = end - t + width; s = round(offset * RATE)
         part = filtered(clip[s:s + n], (68, 3550)); part *= linear(-41) / rms(part)
         envelope(part, width / RATE, width / RATE)
         first = min(n, N - t); bed[t:t + first] += part[:first]; bed[:n - first] += part[first:]

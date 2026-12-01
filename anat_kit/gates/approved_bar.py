@@ -349,6 +349,19 @@ def declare_approved():
 _pool = None
 
 
+SHORTS_MAX_S = 180        # a vertical Short may run to 3 minutes: the length window's upper end is raised to this (the lower end stays the approved masters')
+PER_FILM_S = 30           # the approved masters' count limits (pops) rest on films of about this length; a longer film gets the same rate
+
+
+def for_length(limits, seconds):
+    """The recorded limits as they apply to a film of `seconds`. Everything per second or per minute (cut_rate, replace_rate, busy, longest_still, motion, loudness) is unchanged;
+    the length window ends at SHORTS_MAX_S; a per-film count (pops) grows with the length at the 30 s rate and is never below the recorded limit."""
+    out = {k: dict(v) for k, v in limits.items()}
+    out['duration']['max'] = max(out['duration'].get('max', 0), SHORTS_MAX_S)
+    if 'max' in out['pops']: out['pops']['max'] = max(out['pops']['max'], int(out['pops']['max'] * seconds / PER_FILM_S + 1e-9))
+    return out
+
+
 DRAFT_SKIPS = ('width', 'height', 'detail', 'stable')   # owner, 29 Nov 2026: a 270 x 480 draft is judged on what does not depend on resolution
 
 
@@ -359,7 +372,7 @@ def judge(movie, draft=False):
         _pool = [look(frames(Path(src['root']) / r['file'])[0]) for r in src['approved']]
     row, lk = measure(movie)
     row.update(distances(lk, _pool))
-    found = misses(row, record['limits'])
+    found = misses(row, for_length(record['limits'], row['duration']))
     loose = continuity.undeclared(movie, CUTS)
     if loose is None:
         found.append('cuts: not declared (no MOVIE.cuts.json carrying this file\'s digest)')

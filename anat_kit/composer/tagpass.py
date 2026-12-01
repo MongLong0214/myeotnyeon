@@ -39,7 +39,7 @@ try:
     ST = State(); state = True
 except Exception:
     state = False                                   # a bare test scene: frames are the scene's own
-frames = only or list(range(0, 900, every))
+frames = only or list(range(0, ST.N if state else 900, every))
 for f in frames:
     if state:
         from mathutils import Vector, Matrix

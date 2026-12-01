@@ -20,6 +20,16 @@ PY = sys.executable
 BLENDER = os.environ.get('BLENDER', '/Applications/Blender.app/Contents/MacOS/Blender')
 
 
+CHUNK = 150      # frames per Blender session when rendering plates
+
+
+def flow_ranges(n):
+    """Scene-frame ranges the per-frame mesh programs split the film into: the n film frames and the 30 pre-roll frames after them, in four parts (a 30 s film: 0-233, 233-466, 466-699, 699-930)."""
+    total = n + 30
+    step = -(-total // 4); edges = [min(i * step, total) for i in range(5)]
+    return list(zip(edges, edges[1:]))
+
+
 # What each subject kind runs: the code its per-frame meshes rest on, the program that makes them, and the scene builder.
 PIPES = {
     'tube_into_body': dict(code=('state.py', 'geometry.py', 'organs.py'), geometry='geometry.py', flow='flow', build='build.py', frames=('contents*.npz', 'surge*.npz', 'sphincter*.npz')),
@@ -53,6 +63,8 @@ def refuse(plan):
 
 
 def make(plan_path, work, draft, force=False):
+    sys.path.insert(0, str(HERE))
+    from state import film_frames
     started = time.time()
     plan = json.loads(Path(plan_path).read_text())
     found = refuse(plan)
@@ -100,7 +112,7 @@ def make(plan_path, work, draft, force=False):
         if kind not in ('part_set', 'operative_field') and not (cache / 'landmarks.json').exists(): run([PY, '-c', 'import json, paths, organs; organs.landmarks(json.loads(paths.PLAN.read_text()))'], dict(env, PYTHONPATH=str(HERE)), log)
         if not field and not (cache / 'STATIC_DONE').exists(): run([PY, HERE / pipe['geometry'], 'static'], env, log)
         if not field and not (cache / 'FLOW_DONE').exists():
-            jobs = [subprocess.Popen([PY, str(HERE / pipe['geometry']), pipe['flow'], str(a), str(b)], env=env, stdout=log.open('a'), stderr=subprocess.STDOUT) for a, b in ((0, 233), (233, 466), (466, 699), (699, 930))]
+            jobs = [subprocess.Popen([PY, str(HERE / pipe['geometry']), pipe['flow'], str(a), str(b)], env=env, stdout=log.open('a'), stderr=subprocess.STDOUT) for a, b in flow_ranges(film_frames(plan))]
             if any(j.wait() for j in jobs): raise subprocess.CalledProcessError(1, pipe['geometry'] + ' ' + pipe['flow'])
             (cache / 'FLOW_DONE').write_text('ok')
         # Before any plate: a mesh that jumps between two frames is found here in seconds, not after the render (meshcheck.py).
@@ -108,7 +120,7 @@ def make(plan_path, work, draft, force=False):
         import state
         if not field:      # an operative field has no per-frame meshes to compare: its surfaces are one mesh with shape keys, continuous by construction
             timeline = state.State(plan, json.loads((cache / 'landmarks.json').read_text()))      # the plan's own boundaries, from this plan: the environment of this process does not name it
-            jumped = meshcheck.check(cache, declared=sorted(set(timeline.starts) | set(timeline.ends) | {f for a, b in timeline.dissolves for f in (a, b)}))
+            jumped = meshcheck.check(cache, declared=sorted(set(timeline.starts) | set(timeline.ends) | {f for a, b in timeline.dissolves for f in (a, b)}), n=timeline.N)
         (cache / 'meshcheck.json').write_text(json.dumps(jumped))
         if jumped and not force:
             return dict(blocked='meshcheck', misses=[f"{j['mesh']} jumps at f{j['frame']} ({j['what']} {j['step']} against {j['around']} around it)" for j in jumped], **{'pass': False})
@@ -131,28 +143,29 @@ def make(plan_path, work, draft, force=False):
         name, res, spp = ('draft', '270', '2') if draft else ('final', '1080', '24')   # draft preset: 270 x 480, 2 samples + denoise, no motion blur, --fast
         rendering = time.time()
         import state
+        n = film_frames(plan)
         dissolve_frames = sum(b - a for a, b in state.State(plan, json.loads((cache / 'landmarks.json').read_text())).dissolves)
         for alt in (False, True):
             out = cache / (name + ('_alt' if alt else ''))
-            if len(list(out.glob('[0-9]*.png'))) >= (dissolve_frames if alt else 900): continue
+            if len(list(out.glob('[0-9]*.png'))) >= (dissolve_frames if alt else n): continue
             # A fresh Blender per 150 frames: one long GPU session went black after about 600 frames (29 Nov).
-            for a in ((0,) if alt else range(0, 900, 150)):
-                run(['nice', '-n', '10', BLENDER, '-b', cache / 'scene.blend', '-P', HERE / 'render.py', '--', a, 900 if alt else a + 150, '--res', res, '--spp', spp, '--skip', '--out', out]
+            for a in ((0,) if alt else range(0, n, CHUNK)):
+                run(['nice', '-n', '10', BLENDER, '-b', cache / 'scene.blend', '-P', HERE / 'render.py', '--', a, n if alt else min(a + CHUNK, n), '--res', res, '--spp', spp, '--skip', '--out', out]
                     + (['--alt'] if alt else []) + (['--fast'] if draft else []), env, log)
         # A long GPU session now and then returns a run of plates with a surface gone black (reflux draft, 29 Nov: 852-864). A plate far from
         # the frames either side of its run, while those agree with each other, is rendered again in a fresh Blender.
         import numpy as np
         from PIL import Image
         base = cache / name
-        mean = np.array([np.asarray(Image.open(base / f'{f:04d}.png').convert('L').resize((54, 96)), float) for f in range(900)])
+        mean = np.array([np.asarray(Image.open(base / f'{f:04d}.png').convert('L').resize((54, 96)), float) for f in range(n)])
         step = np.abs(np.diff(mean, axis=0)).mean((1, 2)); limit = 4 * float(np.median(step)) + 2
-        jumps = [i + 1 for i in range(899) if step[i] > limit]
+        jumps = [i + 1 for i in range(n - 1) if step[i] > limit]
         redo = []
         for a, b in zip(jumps, jumps[1:]):
-            if b - a <= 40 and np.abs(mean[a - 1] - mean[min(b, 899)]).mean() < limit: redo += range(a, b)       # out and back: a glitch, not a change of view
+            if b - a <= 40 and np.abs(mean[a - 1] - mean[min(b, n - 1)]).mean() < limit: redo += range(a, b)       # out and back: a glitch, not a change of view
         if redo:
             for f in redo: (base / f'{f:04d}.png').unlink()
-            run(['nice', '-n', '10', BLENDER, '-b', cache / 'scene.blend', '-P', HERE / 'render.py', '--', 0, 900, '--res', res, '--spp', spp, '--skip', '--out', base, '--only', *redo]
+            run(['nice', '-n', '10', BLENDER, '-b', cache / 'scene.blend', '-P', HERE / 'render.py', '--', 0, n, '--res', res, '--spp', spp, '--skip', '--out', base, '--only', *redo]
                 + (['--fast'] if draft else []), env, log)
         render_seconds = round(time.time() - rendering)
         # Blood on screen, measured from the scene's own material tags (tagpass.py), not from colour.
@@ -172,7 +185,7 @@ def make(plan_path, work, draft, force=False):
         send = work / 'draft_send.mp4'
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(movie), '-vf', 'scale=270:480', '-c:v', 'libx264', '-crf', '30', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '64k', '-movflags', '+faststart', str(send)], check=True)
     import soundcheck
-    verdict['misses'] += soundcheck.misses(json.loads((work / 'audio_metrics.json').read_text())['cues'])      # sound only for visible events, sparse, no recording on a metronome
+    verdict['misses'] += soundcheck.misses(json.loads((work / 'audio_metrics.json').read_text())['cues'], seconds=film_frames(plan) / 30)      # sound only for visible events, sparse, no recording on a metronome
     import blood
     tagged = json.loads((cache / 'blood.json').read_text())
     if not field: verdict['misses'] += blood.tag_misses(tagged)

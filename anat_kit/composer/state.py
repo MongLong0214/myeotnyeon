@@ -10,16 +10,40 @@ import numpy as np
 import paths
 
 VOC = json.loads((paths.HERE / 'vocabulary.json').read_text())
-N, FPS, DIST, FADE = 900, 30, 700., 16
+N, FPS, DIST, FADE = 900, 30, 700., 16     # N: the default film (30 s); a plan's own length is film_frames(plan)
+DEFAULT_SECONDS, MAX_SECONDS, MIN_SECONDS = 30, 180, 10     # vertical Shorts run to 3 minutes
+PREROLL = 30                                                # frames of loop pre-roll stored after the film's own frames in the scene
 SCALES = dict(macro=(66., 44.), mid=(175., 112.), wide=(300., 215.))     # field height at the start and the end of a step, mm
 HOLD = 63                                                             # frames: 1.5 s at full opacity plus the caption fades
-LOOP = (880, 898); TITLE_BACK = 888
+LOOP = (880, 898); TITLE_BACK = 888       # the 30 s film's; loop_of(n) and title_back_of(n) are the same offsets from the end of an n-frame film
+
+
+def duration_misses(plan):
+    """Why plan.duration_s is not a film length; [] for no field (30 s) or a whole number of frames between MIN_SECONDS and MAX_SECONDS."""
+    d = (plan or {}).get('duration_s', DEFAULT_SECONDS)
+    if isinstance(d, bool) or not isinstance(d, (int, float)): return [f"duration_s {d!r} is not a number of seconds"]
+    if not MIN_SECONDS <= d <= MAX_SECONDS: return [f"duration_s {d} is outside {MIN_SECONDS}-{MAX_SECONDS} s (vertical Shorts run to {MAX_SECONDS} s)"]
+    if abs(d * FPS - round(d * FPS)) > 1e-6: return [f"duration_s {d} is not a whole number of frames at {FPS} fps"]
+    return []
+
+
+def film_frames(plan=None):
+    """Frames in the plan's film: plan.duration_s (seconds, default 30) at 30 fps. 30 s is 900 frames, as before."""
+    bad = duration_misses(plan)
+    if bad: raise ValueError(bad[0])
+    return round((plan or {}).get('duration_s', DEFAULT_SECONDS) * FPS)
+
+
+def loop_of(n): return (n - 20, n - 2)                      # the dissolve back to the opening view
+def title_back_of(n): return n - 12                         # the frame the opening caption returns on
 
 
 def problems(plan):
     """Every reason this plan cannot be composed, in the planner's words."""
     out = []; steps = plan.get('steps') or []
     if not steps: return ['the plan has no steps']
+    if duration_misses(plan): return duration_misses(plan)
+    N, TITLE_BACK = film_frames(plan), title_back_of(film_frames(plan))
     if (plan.get('subject') or {}).get('kind') == 'part_set':
         import pstate
         return pstate.problems(plan)
@@ -78,10 +102,16 @@ class TubeState:
     basis = (np.array([1., 0, 0]), np.array([0, 1., 0]), np.array([0, 0, 1.]))   # right, forward (the way the camera looks), up
     dist = DIST
     scales = SCALES
+    N = N                 # the film's frames; _clock() sets it from the plan's duration_s (this is the 30 s default for a state built without a plan)
     travel = 1.0          # how far the camera swings round the subject within a shot; the probe raises it for a film that reads too still
 
+    def _clock(self, plan):
+        """The film's length and the frames that hang on its end; N is the default's, so every user of this state reads self.N."""
+        self.N = film_frames(plan); self.loop = loop_of(self.N); self.title_back = title_back_of(self.N)
+
     def _timeline(self, plan, lm):
-        self.plan = plan or json.loads(paths.PLAN.read_text())
+        self.plan = plan or json.loads(paths.PLAN.read_text()); self._clock(self.plan)
+        N = self.N
         self.lm = lm or json.loads((paths.CACHE / 'landmarks.json').read_text())
         tune = paths.CACHE / 'tune.json'
         if tune.exists(): self.travel = float(json.loads(tune.read_text()).get('travel', 1.0))
@@ -94,12 +124,12 @@ class TubeState:
         self.Z0 = self.lm['junction'][2]
         # Captions: one cue per step, and the title again where the film dissolves back to its opening.
         stage = lambda x: tuple(x['stage']) if x.get('stage') else None
-        self.cues = [(a, x['caption'], x['keyword'], stage(x)) for a, x in zip(self.starts, s)] + [(TITLE_BACK, s[0]['caption'], s[0]['keyword'], stage(s[0]))]
+        self.cues = [(a, x['caption'], x['keyword'], stage(x)) for a, x in zip(self.starts, s)] + [(self.title_back, s[0]['caption'], s[0]['keyword'], stage(s[0]))]
         news = [i for i, x in enumerate(s) if i and x.get('new_view')]
-        self.dissolves = [(self.starts[i] - FADE, self.starts[i]) for i in news] + [LOOP]
+        self.dissolves = [(self.starts[i] - FADE, self.starts[i]) for i in news] + [self.loop]
         self.shot_steps = [list(range(a, b)) for a, b in zip([0] + news, news + [len(s)])]
         # Surges: (opens, peak, closed, height). The first one is already rising at frame 0.
-        self.episodes, self.held_open = [], []
+        N = self.N; self.episodes, self.held_open = [], []
         for i, x in enumerate(s):
             for a in x.get('actions', []):
                 if a['do'] == 'surge':
@@ -208,7 +238,7 @@ class TubeState:
         """(shot index, frame on that shot's own clock). `alt` asks for the incoming shot during a dissolve."""
         k = sum(1 for a, b in self.dissolves if f >= b)
         if alt: k = next(i for i, (a, b) in enumerate(self.dissolves) if a <= f < b) + 1
-        return (0, f - N) if k == len(self.shots) else (k, f)
+        return (0, f - self.N) if k == len(self.shots) else (k, f)
 
     def camera(self, shot, t):
         """Aim point, unit direction from the aim to the camera, field height; Catmull-Rom through the shot's keys."""
@@ -231,10 +261,13 @@ class TubeState:
         v = np.asarray(point, float) - (aim + self.dist * d); depth = float(v @ forward)
         return 270 + 960 * float(v @ right) / (depth * height / self.dist), 480 - 960 * float(v @ up) / (depth * height / self.dist)
 
-    @staticmethod
-    def scene_frame(t):
-        """Scene frame that holds this moment's meshes: the loop pre-roll -30..-1 is stored on 900..929."""
-        return N + 30 + t if t < 0 else t
+    def scene_frame(self, t):
+        """Scene frame that holds this moment's meshes: the loop pre-roll -30..-1 is stored on N..N+29 (900..929 for a 30 s film)."""
+        return self.N + PREROLL + t if t < 0 else t
+
+    def film_clock(self, scene):
+        """Film frame (negative in the pre-roll) of a scene frame; the inverse of scene_frame."""
+        return scene - (self.N + PREROLL) if scene >= self.N else scene
 
     # --- what the renderer and the sound mix read ----------------------------------------------------------------
     def drive(self, t):
@@ -244,9 +277,9 @@ class TubeState:
 
     def sound_cues(self):
         """(first frame, last frame, cue) for the mix: each surge is a rush with a gurgle under it and a fizz as it falls back; quiet gurgles while the contents only slosh."""
-        cues = []
+        cues = []; last = self.N - 1; late = self.N - 20
         for a0, pk, c, h in self.episodes:
             lo = max(0, a0)
-            cues += [(lo, min(899, pk + 8), 'rush'), (lo, min(899, lo + 18), 'gurgle'), (min(880, pk), min(899, c), 'fizz'), (min(880, pk + 4), min(899, pk + 16), 'wet')]
+            cues += [(lo, min(last, pk + 8), 'rush'), (lo, min(last, lo + 18), 'gurgle'), (min(late, pk), min(last, c), 'fizz'), (min(late, pk + 4), min(last, pk + 16), 'wet')]
         busy = [(x, y) for x, y, _ in cues]
-        return cues + [(f, f + 20, 'gurgle') for f in range(40, 870, 75) if not any(x - 20 < f < y for x, y in busy)]
+        return cues + [(f, f + 20, 'gurgle') for f in range(40, self.N - 30, 75) if not any(x - 20 < f < y for x, y in busy)]

@@ -3,6 +3,7 @@
  "version": 2,
  "film": {
   "frames": 900,
+  "duration_s": "the plan may set duration_s (seconds, 10-180, whole frames at 30 fps); without it the film is 30 s, 900 frames",
   "fps": 30,
   "loop": "the last view dissolves back to the first step's view, so the first step must already be in motion at frame 0",
   "max_new_views": 4
@@ -106,7 +107,7 @@
  },
  "step": {
   "id": "short ascii name, unique",
-  "frames": "length in frames; captions change only at step starts; every step is at least 63 frames (1.5 s hold plus fades); all steps sum to 900",
+  "frames": "length in frames; captions change only at step starts; every step is at least 63 frames (1.5 s hold plus fades); all steps sum to the film's frames (900, or duration_s x 30)",
   "caption": "two Korean lines (one for the title step), no '한 사례', no '시간 압축', nothing promised as guaranteed",
   "keyword": "a word inside the caption, drawn in the accent colour",
   "stage": "null, or [number, total, short Korean name] for the pill above the caption",

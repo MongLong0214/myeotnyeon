@@ -1,0 +1,113 @@
+"""A plan's duration_s sets the film's length; a 30 s plan (no field) behaves as it always did. No Blender, no render."""
+import copy
+import json
+import sys
+import unittest
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE), str(HERE.parent / 'gates'), str(HERE.parent / 'layout'), str(HERE.parent / 'warehouse')]
+import state
+import fstate
+import soundcheck
+import make
+
+PLANS = HERE / 'plans'
+
+
+def stretched(plan, factor):
+    """The same film at `factor` times the length: every step and camera key scaled."""
+    p = copy.deepcopy(plan); p['duration_s'] = 30 * factor
+    for s in p['steps']: s['frames'] *= factor
+    for keys in p['cameras'].values():
+        for k in keys: k[0] *= factor
+    return p
+
+
+class Thirty(unittest.TestCase):
+    """The hematoma plan: the frame ranges, cue frames and sound cues recorded before duration_s existed."""
+    def setUp(self): self.plan = json.loads((PLANS / 'subungual_hematoma.json').read_text())
+
+    def test_default_is_900_frames(self):
+        self.assertEqual(state.film_frames(self.plan), 900); self.assertEqual(state.film_frames({'duration_s': 30}), 900)
+        self.assertEqual((state.loop_of(900), state.title_back_of(900)), (state.LOOP, state.TITLE_BACK))
+
+    def test_ranges_and_cues_as_before(self):
+        self.assertEqual(fstate.problems(self.plan), [])
+        st = fstate.FieldState(self.plan)
+        self.assertEqual(st.starts, [0, 84, 180, 292, 392, 484, 568, 668, 752]); self.assertEqual(st.ends, [84, 180, 292, 392, 484, 568, 668, 752, 900])
+        self.assertEqual([c[0] for c in st.cues], [0, 84, 164, 292, 392, 484, 552, 668, 752, 888]); self.assertEqual(st.dissolves, [(164, 180), (552, 568), (880, 898)])
+        self.assertEqual(st.sound_cues(), [(0, 524, 'heart'), (407, 413, 'tick'), (407, 431, 'sizzle'), (452, 470, 'sizzle'), (484, 493, 'pop'), (492, 518, 'weld'), (534, 552, 'weld'), (563, 581, 'weld'), (670, 682, 'dab'), (694, 706, 'dab'), (736, 748, 'dab')])
+        self.assertEqual([st.scene_frame(t) for t in (-30, -1, 0, 899)], [900, 929, 0, 899]); self.assertEqual([st.film_clock(s) for s in (900, 929, 0, 899)], [-30, -1, 0, 899])
+
+    def test_audio_samples_and_soundcheck(self):
+        self.assertEqual(state.film_frames(self.plan) * 48000 // 30, 30 * 48000)
+        self.assertEqual(soundcheck.max_uses(30), 4)
+        log = [dict(cue='wet', recording='211605', f0=i * 50 + (i % 2) * 31, f1=i * 50 + 9) for i in range(5)]
+        self.assertEqual(soundcheck.misses(log), ["recording 211605 is used 5 times in 30 s (at most 4): ['wet']"])
+
+    def test_make_chunks_as_before(self):
+        self.assertEqual(make.flow_ranges(900), [(0, 233), (233, 466), (466, 699), (699, 930)])
+        self.assertEqual(list(range(0, 900, make.CHUNK)), [0, 150, 300, 450, 600, 750])
+
+    def test_bar_limits_as_before_at_30_s(self):
+        import approved_bar as bar
+        rec = json.loads(bar.LIMITS.read_text())['limits']; scaled = bar.for_length(rec, 30)
+        self.assertEqual({k: v for k, v in scaled.items() if k != 'duration'}, {k: v for k, v in rec.items() if k != 'duration'})
+        self.assertEqual({k: v for k, v in scaled['duration'].items() if k != 'max'}, {k: v for k, v in rec['duration'].items() if k != 'max'})
+        row = dict(width=1080, height=1920, fps=30.0, duration=30.0, pops=2, cut_rate=0.0, replace_rate=30.0, detail=15., stable=.7, light=50., contrast=18., chroma=20., motion=15., busy=.03,
+                   longest_still=0., lufs=-14., true_peak=-2., silent=0, delta_e=5., lpips=.4)
+        self.assertEqual(bar.misses(row, scaled), bar.misses(row, rec)); self.assertEqual(bar.misses(dict(row, pops=3), scaled), bar.misses(dict(row, pops=3), rec))
+
+
+class TwoMinutes(unittest.TestCase):
+    def setUp(self): self.plan = stretched(json.loads((PLANS / 'carpal_tunnel_release.json').read_text()), 4)
+
+    def test_frames(self):
+        self.assertEqual(state.film_frames(self.plan), 3600); self.assertEqual(state.loop_of(3600), (3580, 3598)); self.assertEqual(state.title_back_of(3600), 3588)
+
+    def test_plan_is_accepted_and_ranges_scale(self):
+        self.assertEqual(fstate.problems(self.plan), [])
+        st = fstate.FieldState(self.plan)
+        self.assertEqual((st.N, st.ends[-1], st.starts[-1]), (3600, 3600, 3600 - 960)); self.assertEqual(st.dissolves[-1], (3580, 3598)); self.assertEqual(st.cues[-1][0], 3588)
+        self.assertEqual(st.scene_frame(-1), 3629); self.assertEqual(st.film_clock(3629), -1); self.assertEqual(st.film_clock(3600), -30)
+        self.assertTrue(st.sound_cues() and all(0 <= a <= b <= 3599 for a, b, _ in st.sound_cues()))
+
+    def test_steps_must_sum_to_the_duration(self):
+        bad = copy.deepcopy(self.plan); bad['steps'][0]['frames'] -= 1
+        self.assertIn('steps sum to 3599 frames, the film is 3600', fstate.problems(bad))
+        old = json.loads((PLANS / 'carpal_tunnel_release.json').read_text()); old['duration_s'] = 120
+        self.assertTrue(any('the film is 3600' in m for m in fstate.problems(old)))
+
+    def test_duration_limits(self):
+        for d in (9, 181, '30', True, 30.01): self.assertTrue(state.duration_misses({'duration_s': d}), d)
+        for d in (10, 30, 120, 180, 30.5): self.assertEqual(state.duration_misses({'duration_s': d}), [], d)
+        self.assertEqual(state.duration_misses({}), [])
+        bad = dict(self.plan, duration_s=181); self.assertEqual(len(state.problems(bad)), 1)
+
+    def test_chunks_and_flow_ranges(self):
+        r = make.flow_ranges(3600)
+        self.assertEqual((r[0][0], r[-1][1]), (0, 3630)); self.assertTrue(all(a[1] == b[0] for a, b in zip(r, r[1:])))
+        chunks = list(range(0, 3600, make.CHUNK)); self.assertEqual((len(chunks), chunks[-1] + make.CHUNK), (24, 3600))
+
+    def test_audio_length(self):
+        self.assertEqual(state.film_frames(self.plan) * 48000 // 30, 120 * 48000)
+
+    def test_soundcheck_scales_and_keeps_the_rate(self):
+        self.assertEqual([soundcheck.max_uses(s) for s in (30, 60, 120, 180)], [4, 8, 16, 24])
+        self.assertEqual(soundcheck.max_uses(10), 4)         # never fewer than 4
+        log = lambda n: [dict(cue='wet', recording='211605', f0=i * 200 + (i % 2) * 31, f1=i * 200 + 9) for i in range(n)]
+        self.assertEqual(soundcheck.misses(log(16), 120), []); self.assertEqual(len(soundcheck.misses(log(17), 120)), 1)
+        self.assertEqual(len(soundcheck.misses(log(5), 30)), 1)      # 30 s still takes 4
+
+    def test_bar_accepts_120_s_and_caps_at_180(self):
+        import approved_bar as bar
+        rec = json.loads(bar.LIMITS.read_text())['limits']
+        for s, ok in ((120, True), (180, True), (181, False), (20, False)):
+            self.assertEqual(not bar.outside(s, bar.for_length(rec, s)['duration']), ok, s)
+        self.assertEqual(bar.for_length(rec, 120)['pops']['max'], 8); self.assertEqual(bar.for_length(rec, 30)['pops']['max'], 2)
+        for k in ('cut_rate', 'replace_rate', 'busy', 'longest_still', 'motion', 'lufs', 'true_peak', 'silent', 'detail', 'stable'):
+            self.assertEqual(bar.for_length(rec, 120)[k], rec[k], k)
+
+
+if __name__ == '__main__': unittest.main()

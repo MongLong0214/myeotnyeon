@@ -11,7 +11,7 @@ import re
 import sys
 import numpy as np
 import paths
-from state import TubeState, N, HOLD, TITLE_BACK, FADE, LOOP
+from state import TubeState, HOLD, FADE, duration_misses, film_frames, title_back_of
 
 sys.path.insert(0, str(paths.KIT / 'warehouse'))
 MODES = ('ext', 'sect', 'surg', 'sect2')
@@ -24,6 +24,7 @@ KITS = {'great_toe_nail_unit': dict(timeline='fieldkit.timeline', operate='field
         'subungual_nail': dict(timeline='fieldkit.nail_timeline', operate='fieldkit.nail_operate', build='finger'),
         'carpal_tunnel_palm': dict(timeline='fieldkit.palm_timeline', operate='fieldkit.palm_operate', build='palm')}
 FIELDS = tuple(KITS)
+MASTER_FRAMES = 900                # the length of every field's own clock; a longer film stretches the steps over it
 JOLTS = (443, 475, 507)           # the toe master's three bites of the nail splitter, on its clock
 
 
@@ -36,6 +37,8 @@ def kit(field):
 
 def problems(plan):
     out = []; steps = plan.get('steps') or []; sub = plan.get('subject') or {}
+    if duration_misses(plan): return duration_misses(plan)
+    N = film_frames(plan); TITLE_BACK = title_back_of(N)
     if sub.get('field') not in FIELDS: return [f"subject.field {sub.get('field')!r} is not an operative field on the shelf: {list(FIELDS)}"]
     PROCEDURES, LANDMARKS, _, _ = kit(sub['field'])
     if sum(s.get('frames', 0) for s in steps) != N: out.append(f"steps sum to {sum(s.get('frames', 0) for s in steps)} frames, the film is {N}")
@@ -72,7 +75,7 @@ class FieldState(TubeState):
     scales = {}
 
     def __init__(self, plan=None, lm=None):
-        self.plan = plan or json.loads(paths.PLAN.read_text()); self.lm = {}
+        self.plan = plan or json.loads(paths.PLAN.read_text()); self.lm = {}; self._clock(self.plan); N = self.N
         self.field = self.plan['subject']['field']; self.windows, self.landmarks, self.sound, jolts = kit(self.field)
         s = self.steps = self.plan['steps']
         self.starts = [int(v) for v in np.cumsum([0] + [x['frames'] for x in s])[:-1]]; self.ends = self.starts[1:] + [N]
@@ -81,9 +84,9 @@ class FieldState(TubeState):
         stage = lambda x: tuple(x['stage']) if x.get('stage') else None
         import importlib
         Tm = importlib.import_module(KITS[self.field]['timeline']); lead = FADE if getattr(Tm, 'CAPTION_LEADS_DISSOLVE', False) else 0
-        self.cues = [(a - (lead if i and x.get('new_view') else 0), x['caption'], x['keyword'], stage(x)) for i, (a, x) in enumerate(zip(self.starts, s))] + [(TITLE_BACK, s[0]['caption'], s[0]['keyword'], stage(s[0]))]; self.lead = lead
+        self.cues = [(a - (lead if i and x.get('new_view') else 0), x['caption'], x['keyword'], stage(x)) for i, (a, x) in enumerate(zip(self.starts, s))] + [(self.title_back, s[0]['caption'], s[0]['keyword'], stage(s[0]))]; self.lead = lead
         news = [i for i, x in enumerate(s) if i and x.get('new_view')]
-        self.dissolves = [(self.starts[i] - FADE, self.starts[i]) for i in news] + [LOOP]
+        self.dissolves = [(self.starts[i] - FADE, self.starts[i]) for i in news] + [self.loop]
         self.shot_steps = [list(range(a, b)) for a, b in zip([0] + news, news + [len(s)])]
         self.modes = [s[g[0]]['mode'] for g in self.shot_steps]
         self.paths = [self.plan['cameras'][s[g[0]]['camera']] for g in self.shot_steps]
@@ -105,7 +108,7 @@ class FieldState(TubeState):
         for i, x in enumerate(self.steps):
             m0, m1 = self.windows[x['procedure']]
             if m0 <= m < m1: return self.starts[i] + (m - m0) * (self.ends[i] - self.starts[i]) / (m1 - m0)
-        return m
+        return m * self.N / MASTER_FRAMES      # outside every step's window: the master's frame at the film's own scale (a 30 s film is the master's length, so unchanged)
 
     # --- camera: the master's (anim.py camera()): an eased move between keys, a faint hand-held drift ---------------
     def camera(self, shot, t):
@@ -143,10 +146,10 @@ class FieldState(TubeState):
         screen and nothing in between (owner, 1 Dec 2026: "반복되는 퓨슈슉 소리 거슬려"); a timeline without them keeps the older rule, which soundcheck.misses refuses for a new film."""
         events = getattr(self.T, 'SOUND_EVENTS', None)
         if events is not None:
-            return sorted((int(round(self.film_frame(a))), min(899, int(round(self.film_frame(b)))), name) for a, b, name in events)
+            return sorted((int(round(self.film_frame(a))), min(self.N - 1, int(round(self.film_frame(b)))), name) for a, b, name in events)
         cues = []
         for i, x in enumerate(self.steps):
-            lo, hi = max(0, self.starts[i]), min(899, self.ends[i] - 1); names = self.sound[x['procedure']]
+            lo, hi = max(0, self.starts[i]), min(self.N - 1, self.ends[i] - 1); names = self.sound[x['procedure']]
             cues.append((lo, min(hi, lo + 26), names[-1]))
             cues += [(f, min(hi, f + 16), names[0]) for f in range(lo + 8, hi - 10, 34)]
         return sorted(cues)

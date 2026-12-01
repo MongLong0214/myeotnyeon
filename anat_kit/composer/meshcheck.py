@@ -51,7 +51,7 @@ def boundaries(cache):
         return []
 
 
-def check(cache, declared=None):
+def check(cache, declared=None, n=900):
     """Jumps in every animated mesh family of `cache`. A mesh that is born or ends on a declared boundary (within a frame of a step
     start or end or a dissolve) is the plan's own change, not a jump: an action's body begins with its step, and a reshaped part is
     swapped for its action mesh there. After its last numbered frame an action lives on as NAME_final.npz, which is read as its
@@ -63,8 +63,8 @@ def check(cache, declared=None):
         m = re.fullmatch(r'(.+?)_?(\d{4})', path.stem)
         families.setdefault(m[1], {})[int(m[2])] = path
     out = []
-    order = list(range(900, 930)) + list(range(900))               # the film's clock: pre-roll, then 0..899
-    clock = lambda s: s - 930 if s >= 900 else s
+    order = list(range(n, n + 30)) + list(range(n))               # the film's clock: pre-roll, then 0..n-1 (n = 900 for a 30 s film)
+    clock = lambda s: s - (n + 30) if s >= n else s
     for name, frames in sorted(families.items()):
         if len(frames) < 8: continue
         volumes = [volume_box(frames[s])[0] if s in frames else 0. for s in order]

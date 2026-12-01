@@ -11,7 +11,7 @@ import sys
 import numpy as np
 
 import paths
-from state import TubeState, N, HOLD, TITLE_BACK, FADE, LOOP
+from state import TubeState, HOLD, FADE, duration_misses, film_frames, title_back_of
 
 sys.path.insert(0, str(paths.KIT / 'warehouse'))
 SCALES = ('macro', 'mid', 'wide')
@@ -101,6 +101,8 @@ def param_problem(name, value, rule):
 
 def problems(plan):
     out = []; steps = plan.get('steps') or []; sub = plan.get('subject') or {}
+    if duration_misses(plan): return duration_misses(plan)
+    N = film_frames(plan); TITLE_BACK = title_back_of(N)
     sets, primitives, families = shelf(); tools = instruments()
     if sub.get('set') not in sets: return [f"subject.set {sub.get('set')!r} is not a mesh set on the shelf: {sorted(sets)}"]
     if sets[sub['set']].get('superseded_by'): return [f"subject.set {sub['set']!r} is kept for cross-section inserts only; a scene uses {sets[sub['set']]['superseded_by']!r}"]
@@ -154,9 +156,9 @@ class PartState(TubeState):
         self.dist = max(700., 2.6 * self.scales['wide'][0])
         self.names = [(p['name'], p['file']) for p in lm['parts']]
         stage = lambda x: tuple(x['stage']) if x.get('stage') else None
-        self.cues = [(a, x['caption'], x['keyword'], stage(x)) for a, x in zip(self.starts, s)] + [(TITLE_BACK, s[0]['caption'], s[0]['keyword'], stage(s[0]))]
+        self.cues = [(a, x['caption'], x['keyword'], stage(x)) for a, x in zip(self.starts, s)] + [(self.title_back, s[0]['caption'], s[0]['keyword'], stage(s[0]))]
         news = [i for i, x in enumerate(s) if i and x.get('new_view')]
-        self.dissolves = [(self.starts[i] - FADE, self.starts[i]) for i in news] + [LOOP]
+        self.dissolves = [(self.starts[i] - FADE, self.starts[i]) for i in news] + [self.loop]
         self.shot_steps = [list(range(a, b)) for a, b in zip([0] + news, news + [len(s)])]
         self.episodes = []
         self._between = {}
@@ -324,7 +326,7 @@ class PartState(TubeState):
 
     def shown(self, a, scene):
         """Which mesh of action `a` a scene frame shows: 'frame', 'final' or None."""
-        t = scene - 930 if scene >= 900 else scene
+        t = self.film_clock(scene)
         if self.progress(a, t) is not None: return 'frame'
         if a.get('removed_by') is not None:
             taker = self.actions[a['removed_by']]
@@ -366,7 +368,7 @@ class PartState(TubeState):
             elif a['family'] == 'deposit':
                 out.append(dict(at=a['at'], dir=self.d0.tolist(), start=start, end=a['end'], count=240, reach=2.6 * r + 6, size=max(.12, a['params'].get('size_mm', 2) * .07), kind='grain', inward=True))
             elif a['family'] == 'flow':
-                out.append(dict(at=a['path'][0], path=a['path'], dir=self.d0.tolist(), start=start, end=N, count=90, reach=2.5 * r + 3, size=max(.25, r * .22), kind='drop'))
+                out.append(dict(at=a['path'][0], path=a['path'], dir=self.d0.tolist(), start=start, end=self.N, count=90, reach=2.5 * r + 3, size=max(.25, r * .22), kind='drop'))
         return out
 
     def shards(self):
@@ -384,7 +386,7 @@ class PartState(TubeState):
     def sound_cues(self):
         cues = []
         for a in self.actions:
-            names = SOUND.get(a['family'], ('wet',)); lo = max(0, a['start']); hi = min(899, a['end'] - 1)
+            names = SOUND.get(a['family'], ('wet',)); lo = max(0, a['start']); hi = min(self.N - 1, a['end'] - 1)
             cues.append((lo, min(hi, lo + 26), names[-1]))
             cues += [(f, min(hi, f + 16), names[0]) for f in range(lo + 8, hi - 10, 34)]
         return sorted(cues)

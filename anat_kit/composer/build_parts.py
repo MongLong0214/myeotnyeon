@@ -20,7 +20,7 @@ ST = State(); LM = ST.lm
 D = bpy.data
 bpy.ops.wm.read_factory_settings(use_empty=True)
 S = bpy.context.scene
-S.render.fps = 30; S.frame_start = 0; S.frame_end = 929; S.unit_settings.system = 'METRIC'; S.unit_settings.scale_length = .001
+S.render.fps = 30; S.frame_start = 0; S.frame_end = ST.N + 29; S.unit_settings.system = 'METRIC'; S.unit_settings.scale_length = .001
 S.render.engine = 'CYCLES'; S.cycles.samples = 24; S.cycles.use_denoising = True; S.cycles.denoiser = 'OPENIMAGEDENOISE'
 S.cycles.max_bounces = 6; S.cycles.diffuse_bounces = 2; S.cycles.glossy_bounces = 3; S.cycles.transmission_bounces = 4
 S.render.resolution_x = 1080; S.render.resolution_y = 1920; S.render.resolution_percentage = 100
@@ -163,7 +163,7 @@ def visible(o, frames):
 
 import os
 ONLY = [int(f) for f in os.environ.get('COMPOSER_ONLY', '').split(',') if f]     # a look test: only these scene frames get their meshes, and the file is scene_preview.blend
-SCENES = ONLY or range(930)
+SCENES = ONLY or range(ST.N + 30)
 for kind in json.loads((CACHE / 'context.json').read_text())['tissues']:
     stored(f'ctx_{kind}', 'Around: ' + kind, around[kind])
 # The set's own parts. A part an action reshapes shows that action's mesh while it runs and its end state afterwards.
@@ -205,7 +205,7 @@ for a in ST.actions:
     o = mesh(f"Instrument: {name} for {a['name']}", v, d['f'], steel); o.rotation_mode = 'QUATERNION'
     frames = []
     for s in SCENES:
-        pose = ST.tool_pose(a, s - 930 if s >= 900 else s)
+        pose = ST.tool_pose(a, ST.film_clock(s))
         if pose is None: continue
         o.location = Vector(pose[0]); o.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(Vector(pose[1]))
         o.keyframe_insert('location', frame=s); o.keyframe_insert('rotation_quaternion', frame=s); frames.append(s)
@@ -214,7 +214,7 @@ for a in ST.actions:
 # Debris: blood and chips leave an opened tissue, grains gather where a deposit forms, drops ride a stream.
 water = fluids.body(shade('Water spray', [(.70, .80, .86), (.84, .91, .95), (.96, .98, 1.)], .03, .3, .03, coat=1., warm=False, glass=.9), GRAIN)
 blood = fluids.body(shade('Blood', **ADDED[4][1]), GRAIN, blood=True); chip = shade('Chip', **dict(TISSUE['organ'], warm=False)); grain = shade('Grain', **ADDED[0][1])
-scene_of = lambda t: int(t) + 930 if t < 0 else int(t)
+scene_of = lambda t: int(t) + ST.N + 30 if t < 0 else int(t)
 for spec in ST.debris() + ST.shards():
     mat = added(ST.actions[spec['deposit']]) if spec['kind'] == 'shard' else dict(blood=blood, chip=chip, grain=grain, water=water).get(spec['kind']) or added(next(a for a in ST.actions if a['family'] == 'flow' and a['path'][0] == spec['at']))
     at, way = Vector(spec['at']), Vector(spec['dir']).normalized()
@@ -236,7 +236,7 @@ for spec in ST.debris() + ST.shards():
         side = (RIGHT * rng.uniform(-1, 1) + UP * rng.uniform(-.6, 1) + way * rng.uniform(.2, 1)).normalized()
         travel = spec['reach'] * rng.uniform(.3, 1.)
         if tool is not None and not burst and ST.tool_pose(tool, f0) is not None: at = Vector(ST.tool_pose(tool, f0)[0])
-        if f0 < -30 or f0 + life > 899 or (ONLY and not any(f0 <= (g - 930 if g >= 900 else g) <= f0 + life for g in ONLY)): continue
+        if f0 < -30 or f0 + life > ST.N - 1 or (ONLY and not any(f0 <= ST.film_clock(g) <= f0 + life for g in ONLY)): continue
         bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, location=at); o = bpy.context.object; o.name = 'Debris ' + spec['kind']; o.data.materials.append(mat)
         for q in o.data.polygons: q.use_smooth = spec['kind'] not in ('chip', 'shard')
         squash = (1., rng.uniform(.45, .8), rng.uniform(.25, .5)) if shard else (1., 1., 1.)      # a flake, not a ball
