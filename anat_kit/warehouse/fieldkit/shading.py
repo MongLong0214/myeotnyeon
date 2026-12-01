@@ -194,6 +194,8 @@ def b_nail(nt):
     c = mix(nt, strength, c, pigment)
     c = mix(nt, math_(nt, 'MULTIPLY', attr(nt, 'scorchm'), value(nt, 'scorch', 0.)), c, (.045, .022, .014))
     c = mix(nt, math_(nt, 'MULTIPLY', attr(nt, 'holem'), value(nt, 'holeopen', 0.)), c, (.10, .004, .008))
+    dots = ramp(nt, voronoi(nt, v, 1.9), [(.0, (1, 1, 1, 1)), (.075, (0, 0, 0, 1))])      # small dried specks of blood round the hole once it has come through
+    c = mix(nt, math_(nt, 'MULTIPLY', math_(nt, 'MULTIPLY', dots, attr(nt, 'speckm')), math_(nt, 'MULTIPLY', value(nt, 'specks', 0.), .9)), c, (.17, .008, .012))
     sep = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(v, sep.inputs[0])
     behind = math_(nt, 'GREATER_THAN', sep.outputs['Z'], value(nt, 'cutz', 99.))
     seep = math_(nt, 'ADD', math_(nt, 'MULTIPLY', noise(nt, stretch(nt, v, (1.2, 1.2, .35)), .9, 4, .65), .5), math_(nt, 'MULTIPLY', math_(nt, 'MULTIPLY', attr(nt, 'kerf'), value(nt, 'cutblood')), .8))

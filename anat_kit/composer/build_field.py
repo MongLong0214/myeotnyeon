@@ -44,10 +44,8 @@ else:
     else: finger_meshes.section('Finger section', 'SECT')
     meshes.drape(); bpy.data.objects['Surgical drape'].location.y = 4.2 * .001      # the toe's drape, lifted to the finger's underside
 tools.tools(M, LIB, COL)
-if FIELD == 'subungual_nail':      # a pink, less glassy plate: the fingertip is seen close and obliquely
-    pn = M['nail'].node_tree.nodes['Principled BSDF']; pn.inputs['Coat Weight'].default_value = .2; pn.inputs['Subsurface Weight'].default_value = .5
 if FIELD == 'fingertip_pulp': tools.fishhook(M, COL); tools.wire_cutter(M, COL); tools.droplets(M, COL)
-if FIELD == 'subungual_nail': tools.cautery(M, COL); tools.blood_pool(M, COL); tools.droplets(M, COL, n=24, fine=True)
+if FIELD == 'subungual_nail': tools.cautery(M, COL); tools.blood_pool(M, COL)
 rig.build(S, COL, HDRI)
 bpy.context.preferences.filepaths.save_version = 0
 paths.CACHE.mkdir(parents=True, exist_ok=True)

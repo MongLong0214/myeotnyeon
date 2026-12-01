@@ -10,12 +10,11 @@ import numpy as np
 from mathutils import Matrix, Vector as V
 from . import finger as F
 from . import nailbed as B
-from .nail_timeline import tl, pen_in, cotton_in, T_PIERCE, D_SPRAY, D_CAUT
+from .nail_timeline import tl, pen_in, cotton_in, T_PIERCE, D_CAUT
 from .timeline import ramp
 from .operate import MM, pose, hide, set_coll, nodeval
 
 O = bpy.data.objects
-SEED = 11
 _B = {}
 
 
@@ -33,22 +32,8 @@ def skin(t):
     """The skin round the nail: red where the pressure is, no other change (the fingertip does not move)."""
     P, ring = base(); n = len(P)
     infl = np.clip(ring * t['red'] * 1.1, 0, 1)
-    for k in ('oozem', 'crust'): setattr_(O['Finger'], k, np.zeros(n))
+    setattr_(O['Finger'], 'oozem', B.bleeds(P[:, 0], P[:, 2]) * (P[:, 1] > 0) * .6); setattr_(O['Finger'], 'crust', np.zeros(n))
     setattr_(O['Finger'], 'inflam', infl)
-
-
-def spray(f, origin):
-    """Drops thrown up from the hole when the wire goes through and on the next two beats of the pulse, flying under gravity (slowed, as the fishhook's)."""
-    rng = np.random.RandomState(SEED); k0 = 0; p0 = origin + np.array([0, .05, 0])
-    for after, count, strength in D_SPRAY:
-        s_ = (f - T_PIERCE - after) / 30.
-        for j in range(count):
-            v = np.array([14 * rng.randn(), 40 + 26 * rng.rand(), 14 * rng.randn() - 4]) * strength
-            if 0 <= s_ < 1.2 and k0 + j < 24:
-                q = p0 + v * s_ + np.array([0, -250., 0]) * s_ * s_
-                if q[1] > origin[1] - .2 or s_ < .05:
-                    dr = O['Drop %d' % (k0 + j)]; dr.matrix_world = Matrix.Translation(V(tuple(q * MM))) @ Matrix.Scale((.17 + .11 * rng.rand()) * (.6 + .4 * strength), 4); hide(dr, False)
-        k0 += count
 
 
 def apply(f, mode):
@@ -61,7 +46,7 @@ def apply(f, mode):
     nodeval('Transverse section of the toe', 'throb', .72 + .28 * t['pulse'])
     nodeval('Transverse section of the toe', 'lens', t['lens']); nodeval('Transverse section of the toe', 'burnd', t['burnd'])
     nodeval('Prepared toe skin', 'ooze', 1.); nodeval('Prepared toe skin', 'blood', 0.); nodeval('Prepared toe skin', 'phenol', 0.)
-    nodeval('Nail plate', 'bruise_amt', t['bruise']); nodeval('Nail plate', 'bfront', t['bfront']); nodeval('Nail plate', 'scorch', t['scorch']); nodeval('Nail plate', 'holeopen', t['hole'])
+    nodeval('Nail plate', 'bruise_amt', t['bruise']); nodeval('Nail plate', 'bfront', t['bfront']); nodeval('Nail plate', 'scorch', t['scorch']); nodeval('Nail plate', 'holeopen', t['hole']); nodeval('Nail plate', 'specks', t['specks'])
     nodeval('Heated needle tip', 'heat', t['heat'])
     if field: skin(t)
     sect = not field
@@ -75,8 +60,8 @@ def apply(f, mode):
     # the blood that wells out of the hole
     if t['pool_rx'] > .02:
         bp = O['Blood pool']; rx = t['pool_rx'] * (.55 if sect else 1)
-        bp.matrix_world = pose(hole - np.array([0, .12, 0]), B.NORMAL, xdir=(1, 0, 0)) @ Matrix.Diagonal((rx, rx * 1.15, max(t['pool_h'], .05), 1)); hide(bp, False)
-    if t['spurt'] is not None: spray(f, hole)
+        sp = 0. if sect else t['spill']      # outside the pool spills toward the fingertip; in the section it is only a bead on the plate
+        bp.matrix_world = pose(hole + np.array([0, -.12, .5 * rx * sp]), B.NORMAL, xdir=(1, 0, 0)) @ Matrix.Diagonal((rx, rx * (1.15 + .7 * sp), max(t['pool_h'], .05), 1)); hide(bp, False)
     # cotton
     if cotton_in(f) and field:
         d = D_CAUT; x, z = t['ap_x'], t['ap_z']

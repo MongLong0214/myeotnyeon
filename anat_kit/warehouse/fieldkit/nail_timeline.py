@@ -52,6 +52,7 @@ def tl(f):
     t['scorch'] = ramp(f, T_TOUCH + 2, T_PIERCE - 4)
     t['burnd'] = B.PT * ramp(f, T_TOUCH + 8, T_PIERCE - 6)
     t['hole'] = float(f >= T_PIERCE)
+    t['specks'] = ramp(f, T_PIERCE + 4, T_PIERCE + 50)
     # blood under the plate: it fills the nail from the proximal side as the pressure builds, throbs, and drains away to a stain
     t['bfront'] = (.98 + .22 * ramp(f, 0, 330)) * (1 - .68 * d) * (1 - .30 * late)
     t['bruise'] = (.72 + .18 * k + (.28 - .18 * k) * p) * (1 - .55 * d) * (1 - .35 * late)
@@ -61,6 +62,7 @@ def tl(f):
     t['clean'] = ramp(f, 700, 746)
     rx = ramp(f, T_PIERCE, T_PIERCE + 7) * (.30 + .20 * welling(f)) if f >= T_PIERCE else 0.
     t['pool_rx'] = rx * (1 + .05 * p * (1 - t['clean'])) * (1 - .80 * t['clean']) * (1 - .25 * late)
+    t['spill'] = ramp(welling(f), 2.5, 6.) * (1 - t['clean'])      # the pool outgrows its bead and runs a little toward the fingertip
     t['pool_h'] = (.30 - .10 * ramp(f, 560, 700)) * (1 - .55 * t['clean']) if f >= T_PIERCE else 0.
     t['spurt'] = f - T_PIERCE if T_PIERCE <= f < T_PIERCE + 96 else None
     # cotton 668-752

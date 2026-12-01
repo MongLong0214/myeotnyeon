@@ -100,6 +100,17 @@ def scorch(x, z):
     return np.exp(-(((np.asarray(x, float) - HX) / 1.25) ** 2 + ((np.asarray(z, float) - HZ) / 1.25) ** 2) ** 1.2)
 
 
+def specks(x, z):
+    """Where dried specks of blood may lie: a few millimetres round the hole, thinning out."""
+    return np.exp(-((((np.asarray(x, float) - HX) / 3.2) ** 2 + ((np.asarray(z, float) - HZ) / 3.0) ** 2)) ** 1.3)
+
+
+def bleeds(x, z):
+    """Skin weights of two tiny bleeds in the lateral nail folds (a crush injury): small red beads, 0-1."""
+    x = np.asarray(x, float); z = np.asarray(z, float)
+    return np.clip(sum(np.exp(-(((x - bx) / .55) ** 2 + ((z - bz) / .6) ** 2) ** 1.2) for bx, bz in ((-(F.NAIL_W + .85), -4.2), (F.NAIL_W + .8, 1.6))), 0, 1)
+
+
 def hole(x, z):
     return np.exp(-(((np.asarray(x, float) - HX) / .48) ** 2 + ((np.asarray(z, float) - HZ) / .48) ** 2) ** 1.5)
 
