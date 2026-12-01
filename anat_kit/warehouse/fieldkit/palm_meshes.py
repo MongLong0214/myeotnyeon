@@ -145,8 +145,10 @@ def tools(M, library, collections):
         dst.objects = list(names)
     ob = dst.objects[0]
     pol = bpy.data.materials.new('Scalpel polished steel'); pol.use_nodes = True; bs = pol.node_tree.nodes['Principled BSDF']
-    bs.inputs['Base Color'].default_value = (.80, .81, .83, 1); bs.inputs['Metallic'].default_value = 1.; bs.inputs['Roughness'].default_value = .26
-    for i in range(len(ob.data.materials)): ob.data.materials[i] = pol
+    bs.inputs['Base Color'].default_value = (.86, .87, .89, 1); bs.inputs['Metallic'].default_value = .92; bs.inputs['Roughness'].default_value = .36
+    edge = bpy.data.materials.new('Scalpel edge'); edge.use_nodes = True; be = edge.node_tree.nodes['Principled BSDF']
+    be.inputs['Base Color'].default_value = (1, 1, 1, 1); be.inputs['Metallic'].default_value = 1.; be.inputs['Roughness'].default_value = .05; be.inputs['Emission Color'].default_value = (1, 1, 1, 1); be.inputs['Emission Strength'].default_value = .6
+    for i in range(len(ob.data.materials)): ob.data.materials[i] = pol if i == 0 else edge
     T.adopt(ob, T.rig('Scalpel'))
     st = M['steel']
     for nm in ('Retractor', 'Retractor 2'):

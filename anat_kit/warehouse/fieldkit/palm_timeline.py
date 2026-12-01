@@ -42,7 +42,7 @@ def tl(f):
     sq = 1.0 if f < 660 else float(path(f, [(660, .55), (900, 0.)]))
     t['squeeze'] = sq
     t['pallor'] = sq                                                         # 1: blanched yellow-white where pressed; 0: the colour of a nerve with blood in it
-    t['bloodamt'] = .5 + .5 * ramp(f, 0, 120)
+    t['bloodamt'] = 1.
     # section view
     t['s_squeeze'] = squeeze_s(f)
     t['s_gap'] = gap_s(f)

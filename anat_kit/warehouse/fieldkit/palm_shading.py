@@ -65,7 +65,7 @@ def b_palm(nt):
     bead = ramp(nt, voronoi(nt, v, 1.0), [(.0, WHT), (.42, BLK)])
     edge = math_(nt, 'MULTIPLY', math_(nt, 'MULTIPLY', band(nt, dz, .05, .2), math_(nt, 'SUBTRACT', 1., band(nt, dz, .9, 1.9))), value(nt, 'bloodamt', 1.))
     bl = math_(nt, 'MAXIMUM', math_(nt, 'MULTIPLY', bead, math_(nt, 'MULTIPLY', edge, ramp(nt, noise(nt, v, .5, 3), [(.3, (.4, .4, .4, 1)), (.7, WHT)]))),
-               math_(nt, 'MULTIPLY', attr(nt, 'blood'), ramp(nt, noise(nt, stretch(nt, v, (1.3, 1., 1.)), .8, 4, .65), [(.35, BLK), (.55, WHT)])))
+               math_(nt, 'MULTIPLY', attr(nt, 'blood'), ramp(nt, noise(nt, v, .45, 3, .6), [(.36, BLK), (.48, WHT)])))
     t2 = mix(nt, math_(nt, 'MULTIPLY', bl, .95), t2, (.20, .003, .007))
     t2 = mix(nt, math_(nt, 'MULTIPLY', math_(nt, 'MULTIPLY', attr(nt, 'blood'), .35), math_(nt, 'MAXIMUM', fat, liga)), t2, (.46, .035, .03))
     pink = math_(nt, 'MULTIPLY', math_(nt, 'MULTIPLY', edge, .5), ramp(nt, noise(nt, v, .7, 3), [(.3, BLK), (.7, WHT)]))
@@ -78,7 +78,7 @@ def b_palm(nt):
                math_(nt, 'ADD', math_(nt, 'MULTIPLY', hf, fat), math_(nt, 'ADD', math_(nt, 'MULTIPLY', hl, ligtop), math_(nt, 'MULTIPLY', hc, ligcut))))
     wet = math_(nt, 'MAXIMUM', wetn, math_(nt, 'MAXIMUM', math_(nt, 'MULTIPLY', derm, .8), math_(nt, 'MAXIMUM', math_(nt, 'MULTIPLY', fat, .95), math_(nt, 'MAXIMUM', math_(nt, 'MULTIPLY', liga, .75), math_(nt, 'MAXIMUM', syn, math_(nt, 'MULTIPLY', bl, 1.0))))))
     r2 = math_(nt, 'SUBTRACT', rough, math_(nt, 'MULTIPLY', math_(nt, 'MAXIMUM', math_(nt, 'MAXIMUM', fat, derm), liga), .22))
-    r2 = math_(nt, 'MULTIPLY', r2, math_(nt, 'SUBTRACT', 1., math_(nt, 'MULTIPLY', math_(nt, 'MAXIMUM', bl, syn), .75)))
+    r2 = math_(nt, 'MULTIPLY', r2, math_(nt, 'SUBTRACT', 1., math_(nt, 'MULTIPLY', math_(nt, 'MAXIMUM', bl, syn), .5)))
     nt.nodes.new('NodeReroute').name = 'wet2'; nt.links.new(wet, nt.nodes['wet2'].inputs[0])
     return t2, h2, r2
 
@@ -154,17 +154,18 @@ def b_wrist(nt):
     col = mix(nt, inside('bone'), col, canc)
     col = mix(nt, math_(nt, 'MULTIPLY', inside('bone'), cort), col, (.94, .90, .80))
     # nine tendons: pearly, each cut across its fascicles, a bluish-white sheath at its rim
-    fas = ramp(nt, voronoi(nt, v, 3.4, 'DISTANCE_TO_EDGE'), [(.0, (.60, .52, .46)), (.10, (.97, .95, .90))])
+    fas = ramp(nt, voronoi(nt, v, 3.4, 'DISTANCE_TO_EDGE'), [(.0, (.74, .64, .50)), (.09, (1.0, .96, .84))])
     ten = mix(nt, band(nt, attr(nt, 'ten'), -.16, -.07), fas, (.50, .38, .34))
     col = mix(nt, inside('ten'), col, ten)
     # the nerve: round fascicles in yellow epineurium, a pale perineurial rim, a pink outer film
-    nf = ramp(nt, voronoi(nt, v, 2.1, 'DISTANCE_TO_EDGE'), [(.0, (.72, .60, .32)), (.12, (.94, .86, .62))])
+    nf = ramp(nt, voronoi(nt, v, 2.1, 'DISTANCE_TO_EDGE'), [(.0, (.78, .58, .16)), (.12, (.99, .86, .38))])
     pal = value(nt, 'pallor', 1.)
     nerve = mix(nt, math_(nt, 'MULTIPLY', pal, .55), nf, (.94, .91, .84))
     nerve = mix(nt, band(nt, attr(nt, 'nrv'), -.25, -.08), nerve, (.78, .52, .46))
     col = mix(nt, inside('nrv'), col, nerve)
     h = math_(nt, 'ADD', noise(nt, v, 1.5, 4), math_(nt, 'MULTIPLY', cells, 1.2))
-    return col, h
+    rough = math_(nt, 'SUBTRACT', .36, math_(nt, 'MAXIMUM', math_(nt, 'MULTIPLY', inside('ten'), .24), math_(nt, 'MULTIPLY', inside('nrv'), .16)))
+    return col, h, rough
 
 
 def add_clipz(m):

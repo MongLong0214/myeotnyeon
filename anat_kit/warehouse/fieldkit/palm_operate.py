@@ -54,7 +54,8 @@ def wound(t, open_):
     Pn = G['P'].copy(); top = G['idx']
     Pn[top, 0] = X.ravel(); Pn[top, 1] = (G['Y0'] - D).ravel(); Pn[top, 2] = Z.ravel()
     O['Palm'].data.vertices.foreach_set('co', (Pn * MM).astype('f').ravel()); O['Palm'].data.update()
-    film = (D > 4.6) * (.30 + .25 * np.sin(X * 1.3 + Z * .6)) * (open_ > 0) * (np.abs(X) < 6.5) * np.clip(t.get('bloodamt', 1), 0, 1)      # a thin film of blood lying in the bed
+    film = (D > 4.6) * (.42 + .2 * np.sin(X * .31 + 1.) * np.sin(Z * .23)) * (open_ > 0) * (np.abs(X) < 7.5)
+    film = np.maximum(film, np.exp(-((Z - t['tip_z']) / 2.5) ** 2) * (D > 4.6) * (np.abs(X - xl) < 2.2) * (open_ > 0))      # blood oozing where the blade has just cut      # a thin film of blood lying in the bed
     pool = (D > 7.5) * .95 * (open_ > 0)                                                                                          # blood pooled low in the parted cut
     blood = np.clip(np.maximum(np.maximum(blood, film), pool), 0, 1)
     for n, v in (('dz', D), ('slope', slope), ('slit', slit), ('blood', blood), ('tension', tension)): setattr_(O['Palm'], n, v, top)

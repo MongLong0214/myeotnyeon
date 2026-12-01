@@ -92,7 +92,7 @@ def depth(X, Z, st):
     D = LIG_TOP * a
     D = D + .06 * np.sin(X * 2.3 + Z * .7) * a * (1 - a) * 4     # the cut skin edge and fat shoulder are not a clean line
     g = gap_of(Z, st); xl = xl_of(Z)
-    gf = g * (1 + .12 * np.sin(Z * 2.9 + 1.3) + .07 * np.sin(Z * 6.1 + .4))       # the cut edges of the ligament are frayed, not ruled
+    gf = g * (1 + .09 * np.sin(Z * 2.1 + 1.3) + .025 * np.sin(Z * 3.4 + .4) + .012 * np.sin(Z * 7.7 + 3.))       # the cut edges of the ligament are frayed, not ruled
     cut = (CANAL_FLOOR - LIG_TOP) * sstep(0, 1, (gf - np.abs(X - xl)) / .30) * (g > .05)
     D = D + cut * a
     # fibres still holding across the gap: thin bridges at fixed places along the cut that let go, one after another, as the edges part
