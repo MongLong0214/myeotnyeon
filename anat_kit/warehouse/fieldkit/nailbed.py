@@ -14,7 +14,18 @@ from . import finger as F
 from .geo import sstep
 
 HX, HZ = .3, -1.4                                   # where the hole goes: the middle of the blood, clear of the lunula and the free edge
-PLATE_TOP = float(F.nail_top(HX, HZ))
+PT = .6                                             # mm: the plate's thickness over its middle (thinner toward the sides and the free edge)
+
+
+def nail_top_f(x, z):
+    """Upper surface of the fingertip's plate: convex across (it follows the bed) and along (thickest in the middle), thinning where it sinks into the lateral folds."""
+    x = np.asarray(x, float); z = np.asarray(z, float)
+    u = 2 * (z - .5 * (F.Z_ROOT + F.Z_FREE)) / (F.Z_FREE - F.Z_ROOT)
+    arch = np.clip(1 - u ** 2, 0, 1); side = sstep(F.NAIL_W - 1.5, F.NAIL_W + .1, np.abs(x))
+    return F.bed_y(x, z) + PT * (.58 + .42 * arch) * (1 - .78 * side)
+
+
+PLATE_TOP = float(nail_top_f(HX, HZ))
 PLATE_BOT = float(F.bed_y(HX, HZ))
 HOLE = np.array([HX, PLATE_TOP, HZ])
 NORMAL = np.array([0., 1., 0.])
@@ -32,10 +43,10 @@ def tip(dist):
 
 
 Z0, ZF = F.Z_ROOT + 3.0, 1.8        # the blood lies from just beyond the lunula (Z0) to its far edge (ZF) when the nail is full
-LENS = .80                          # mm: the trapped blood's thickness at its middle, which lifts the plate off the bed
-HEAD = 1.7                          # mm of head-room the sagittal face has above the nail bed (the shader makes what is above the plate transparent)
+LENS = 1.6                          # mm: the trapped blood's thickness at its middle, which lifts the plate off the bed into a dome
+HEAD = 2.9                          # mm of head-room the sagittal face has above the nail bed (the shader makes what is above the plate transparent)
 AXIS_S = unit((0., .80, -.60))      # the pen's axis in the sagittal plane
-HOLE_S = np.array([.45, float(F.bed_y(0, HZ)) + LENS + F.NAIL_T, HZ])      # where the needle meets the lifted plate in the section (in front of the face, which lies at x = 0)
+HOLE_S = np.array([.45, float(F.bed_y(0, HZ)) + LENS + PT, HZ])      # where the needle meets the lifted plate in the section (in front of the face, which lies at x = 0)
 
 
 def _wob(x):
@@ -43,11 +54,12 @@ def _wob(x):
 
 
 def bruise(x, z):
-    """0-1 soft outline of the blood under the plate: a rounded patch from just beyond the lunula over the bed, short of the sides, with an uneven edge."""
+    """0-1 density of the blood under the plate: a rounded pool from just beyond the lunula, densest proximally, thinning without an edge toward the sides and the front."""
     x = np.asarray(x, float); z = np.asarray(z, float)
-    zm = .5 * (Z0 + ZF); zr = .5 * (ZF - Z0) + .9
-    r = np.sqrt((x / 4.3) ** 2 + ((z - zm) / zr) ** 2) + .09 * np.sin(1.9 * x + .6 * z + .4) + .06 * np.sin(3.3 * z - 1.1 * x)
-    return 1 - sstep(.46, 1.05, r)
+    zm = .5 * (Z0 + ZF) - .6; zr = .5 * (ZF - Z0) + 2.3
+    r = np.sqrt((x / 5.3) ** 2 + ((z - zm) / zr) ** 2) + .035 * np.sin(1.1 * x + .5 * z + .4)
+    prox = 1 - .30 * np.clip((np.asarray(z, float) - Z0) / (ZF - Z0), 0, 1)
+    return (1 - sstep(.10, 1.30, r)) ** .8 * prox
 
 
 def bdepth(x, z):
@@ -61,7 +73,7 @@ def lens_profile(z):
 
 def plate_top(lens):
     """Height of the plate's upper surface over the hole in the lengthwise section: the bed, the blood lens (value `lens`, 0-1) under the plate, the plate's thickness."""
-    return float(F.bed_y(0, HZ)) + LENS * float(lens_profile(HZ)) * lens + F.NAIL_T
+    return float(F.bed_y(0, HZ)) + LENS * float(lens_profile(HZ)) * lens + PT
 
 
 def tip_s(dist, lens):

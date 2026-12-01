@@ -24,7 +24,7 @@ def pulse(f):
 
 def pen_dist(f):
     """mm from the hole along the wire's axis: it slides in beside the nail, settles, comes down slowly, sinks through the plate and is drawn out."""
-    return float(path(f, [(T_ENTER, 12.), (292, 6.), (340, 3.2), (T_TOUCH, .25), (T_TOUCH + 8, 0.), (448, -.18), (T_PIERCE - 8, -.40), (T_PIERCE + 8, -.95), (T_PIERCE + 16, -.95), (T_OUT, 28.)]))
+    return float(path(f, [(T_ENTER, 6.5), (292, 2.6), (340, 1.8), (T_TOUCH, .25), (T_TOUCH + 8, 0.), (448, -.20), (T_PIERCE - 8, -.50), (T_PIERCE + 8, -1.15), (T_PIERCE + 16, -1.15), (T_OUT, 28.)]))
 
 
 def drain(f): return ramp(f, T_PIERCE + 8, 640)
@@ -43,7 +43,7 @@ def tl(f):
     t['heat'] = (.62 + .38 * ramp(f, T_ENTER, T_ENTER + 80)) * (1 - .8 * ramp(f, T_PIERCE + 4, T_OUT)) * (1 + .22 * math.sin(f * 1.9) * ramp(f, T_TOUCH - 20, T_TOUCH)) if T_ENTER <= f < T_OUT else 0.
     t['tremor'] = .06 * math.sin(f * .53) + .04 * math.sin(f * 1.37)
     t['scorch'] = ramp(f, T_TOUCH + 2, T_PIERCE - 4)
-    t['burnd'] = B.F.NAIL_T * ramp(f, T_TOUCH + 8, T_PIERCE - 6)
+    t['burnd'] = B.PT * ramp(f, T_TOUCH + 8, T_PIERCE - 6)
     t['hole'] = float(f >= T_PIERCE)
     # blood under the plate: it fills the nail from the proximal side as the pressure builds, throbs, and drains away to a stain
     t['bfront'] = (.98 + .22 * ramp(f, 0, 330)) * (1 - .68 * d) * (1 - .30 * late)
@@ -59,7 +59,7 @@ def tl(f):
     # cotton 668-752
     t['ap_x'] = float(path(f, [(630, -1.0), (668, -1.0), (680, -3.6), (694, 3.6), (708, -3.6), (722, 3.8), (736, -2.4), (748, 3.)]))
     t['ap_z'] = float(path(f, [(680, -1.8), (708, -1.0), (736, 0.), (752, -.8)]))
-    t['ap_in'] = float(path(f, [(630, 1.), (664, .05), (688, 0.)])) if f < 688 else ramp(f, 756, 772)      # in the picture and above the plate by the time the caption names it
+    t['ap_in'] = float(path(f, [(630, 1.), (664, .05), (688, 0.)])) if f < 688 else ramp(f, 756, 812)      # in the picture and above the plate by the time the caption names it
     return t
 
 
@@ -75,7 +75,7 @@ def blood_out(f): return f >= T_PIERCE
 def bruise_on(f): return tl(f)['bruise'] > .3
 def trapped(f): return tl(f)['lens'] > .5
 def throbbing(f): return f < T_PIERCE
-def cotton_in(f): return 630 <= f < 774
+def cotton_in(f): return 630 <= f < 816
 def hole_open(f): return f >= T_PIERCE + 8
 
 # Per procedure: (what the caption names, predicate on the clock, strict: already on screen when the caption appears, share of the caption's frames it must be on screen)

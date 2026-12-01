@@ -32,7 +32,7 @@ def setattr_(ob, name, arr): ob.data.attributes[name].data.foreach_set('value', 
 def skin(t):
     """The skin round the nail: red where the pressure is, no other change (the fingertip does not move)."""
     P, ring = base(); n = len(P)
-    infl = np.clip(ring * t['red'] * 1.6, 0, 1)
+    infl = np.clip(ring * t['red'] * .7, 0, 1)
     for k in ('oozem', 'crust'): setattr_(O['Finger'], k, np.zeros(n))
     setattr_(O['Finger'], 'inflam', infl)
 

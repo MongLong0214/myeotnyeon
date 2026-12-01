@@ -185,11 +185,11 @@ def b_nail(nt):
     # blood trapped under the plate (a nail with no 'bruise' attribute reads 0 here and is unchanged): it fills from the proximal side (value 'bfront' against the
     # attribute 'bdepth', 0 at its proximal edge and 1 at its far edge), soft edged, darkest at the root of the patch, the plate's own gloss and ridges on top
     m = attr(nt, 'bruise'); bd = attr(nt, 'bdepth')
-    fill = ramp(nt, math_(nt, 'ADD', math_(nt, 'SUBTRACT', bd, value(nt, 'bfront', 0.)), math_(nt, 'MULTIPLY', noise(nt, stretch(nt, v, (1., 1., .7)), .55, 3, .6), .30)), [(-.12, (1, 1, 1, 1)), (.22, (0, 0, 0, 1))])
+    fill = ramp(nt, math_(nt, 'ADD', math_(nt, 'SUBTRACT', bd, value(nt, 'bfront', 0.)), math_(nt, 'MULTIPLY', noise(nt, stretch(nt, v, (1., 1., .7)), .45, 3, .6), .18)), [(-.25, (1, 1, 1, 1)), (.35, (0, 0, 0, 1))])
     edge = ramp(nt, bd, [(.0, (.028, .003, .008)), (.55, (.060, .006, .016)), (1., (.19, .028, .058))])
     mottle = ramp(nt, noise(nt, stretch(nt, v, (1.1, 1.1, .8)), .8, 4, .7), [(.30, (.80, .80, .80)), (.70, (1.20, 1.20, 1.20))])
     pigment = mix(nt, 1., edge, mottle, 'MULTIPLY')
-    soft = ramp(nt, m, [(.0, (0, 0, 0, 1)), (.55, (1, 1, 1, 1))])
+    soft = ramp(nt, m, [(.0, (0, 0, 0, 1)), (.85, (1, 1, 1, 1))])
     strength = math_(nt, 'MULTIPLY', math_(nt, 'MULTIPLY', math_(nt, 'MULTIPLY', soft, fill), value(nt, 'bruise_amt', 0.)), .97)
     c = mix(nt, strength, c, pigment)
     c = mix(nt, math_(nt, 'MULTIPLY', attr(nt, 'scorchm'), value(nt, 'scorch', 0.)), c, (.045, .022, .014))
@@ -231,8 +231,8 @@ def b_sect(nt):
     col = mix(nt, math_(nt, 'MULTIPLY', attr(nt, 'infl'), value(nt, 'throb', 1.)), col, (.66, .05, .07))
     # sagittal face of the fingertip (nailbed.py): the plate over a blood lens over the nail bed. ydn is the height above the bed, lensz the lens's length profile (0-1),
     # nzp the plate's length, hdm where there is head-room above the bed; a face without them reads 0 and is unchanged.
-    ydn = attr(nt, 'ydn'); lt = math_(nt, 'MULTIPLY', math_(nt, 'MULTIPLY', attr(nt, 'lensz'), value(nt, 'lens', 0.)), .80)
-    top = math_(nt, 'ADD', lt, .5)
+    ydn = attr(nt, 'ydn'); lt = math_(nt, 'MULTIPLY', math_(nt, 'MULTIPLY', attr(nt, 'lensz'), value(nt, 'lens', 0.)), 1.6)
+    top = math_(nt, 'ADD', lt, .6)
     hi = lambda a_, b_: math_(nt, 'GREATER_THAN', a_, b_)
     lo = lambda a_, b_: math_(nt, 'LESS_THAN', a_, b_)
     nz = attr(nt, 'nzp')
@@ -289,6 +289,7 @@ def build_materials(library):
     nt.links.new(math_(nt, 'ADD', .18, math_(nt, 'MULTIPLY', nt.nodes['wet'].outputs[0], .8)), p.inputs['Coat Weight'])
     p.inputs['Coat Roughness'].default_value = .09
     M['nail'] = material('Nail plate', None, rough=.24, sss=.3, sss_scale=.9, sss_radius=(1, .5, .35), coat=.5, coat_rough=.14, build=b_nail, bump_strength=.6, bump_dist=.22)
+    M['nailedge_f'] = material('Finger nail wall', (.64, .38, .32), rough=.42, sss=.6, sss_radius=(1, .5, .3))
     M['nailcut'] = material('Nail plate edge', None, rough=.45, sss=.5, sss_radius=(1, .8, .5), build=b_nailcut, bump_strength=.3, bump_dist=.1)
     M['sect'] = material('Transverse section of the toe', None, rough=.36, sss=0., coat=.4, coat_rough=.14, build=b_sect, bump_strength=.3, bump_dist=.25)
     nt = M['sect'].node_tree; N_, L_ = nt.nodes, nt.links
@@ -310,7 +311,7 @@ def build_materials(library):
     tc = nt.nodes.new('ShaderNodeTexCoord'); sp = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(tc.outputs['Object'], sp.inputs[0])
     glow = math_(nt, 'POWER', math_(nt, 'MAXIMUM', math_(nt, 'SUBTRACT', 1., math_(nt, 'MULTIPLY', sp.outputs['Z'], 1000. / 7.)), 0.), 1.6)      # red-hot over the last 7 mm of the wire, fading toward the hand
     nt.links.new(ramp(nt, glow, [(.0, (.0, .0, .0, 1)), (.3, (.55, .025, .0, 1)), (.7, (.95, .10, .005, 1)), (1., (1., .24, .02, 1))]), p.inputs['Emission Color'])
-    nt.links.new(math_(nt, 'MULTIPLY', math_(nt, 'MULTIPLY', glow, value(nt, 'heat', 0.)), 2.2), p.inputs['Emission Strength'])
+    nt.links.new(math_(nt, 'MULTIPLY', math_(nt, 'MULTIPLY', glow, value(nt, 'heat', 0.)), 1.5), p.inputs['Emission Strength'])
     M['pen'] = material('Cautery pen body', (.20, .23, .30), rough=.40, sss=.15, sss_radius=(1, 1, 1), coat=.3)
     M['wire'] = material('Cautery needle shaft', (.62, .62, .64), rough=.28, metal=1., spec=.6)
     M['bloodpool'] = material('Blood pool', (.085, .0025, .005), rough=.30, coat=.2, coat_rough=.12, spec=.35)

@@ -61,9 +61,10 @@ def nail(name, coll):
         r = np.clip((Z - (F.Z_FREE - 2.4)) / 2.4, 0, 1)
         lim = F.NAIL_W - 1.9 * (1 - np.sqrt(1 - r * r))
         return np.clip(X, -lim, lim), Z
-    ob, P, side, lay = H.slab(name, xs, zs, F.nail_top, F.bed_y, [H.M['nail'], H.M['nailcut'], H.M['nailcut'], H.M['nail']], coll, warp=edge)
+    edge_m = H.M.get('nailedge_f', H.M['nailcut'])      # the walls of the plate: skin-pink, not the cream of a cut edge
+    ob, P, side, lay = H.slab(name, xs, zs, B.nail_top_f, F.bed_y, [H.M['nail'], edge_m, edge_m, H.M['nail']], coll, warp=edge)
     z = P[:, 2]; x = P[:, 0]
-    free = sstep(F.Z_FREE - 1.1, F.Z_FREE - .35, z)
+    free = sstep(F.Z_FREE - .75, F.Z_FREE - .08, z) * .85
     at = dict(free=free, dirt=np.exp(-((z - F.Z_FREE + .05) / .25) ** 2), kerf=np.zeros(len(z)), lun=1 - sstep(F.Z_ROOT + 2.1 - .6 * (x / F.NAIL_W) ** 2, F.Z_ROOT + 3.1 - .6 * (x / F.NAIL_W) ** 2, z),
               yel=np.zeros(len(z)))
     at.update(bruise=B.bruise(x, z), bdepth=B.bdepth(x, z), scorchm=B.scorch(x, z), holem=B.hole(x, z))      # blood under the plate, the charred ring, the hole: read by the nail shader, 0 until a clock raises them
