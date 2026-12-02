@@ -74,7 +74,7 @@ python anat_kit/templates/operative/trial.py simple_extraction --work .astra-wor
 
 A delivery-size surgery reference uses the same certification command with a new edition name and `--delivery`. Blender renders the underlying 3-D scenes at 1080 × 1920. Reopening a submitted edition verifies and uses its original movie and verdict.
 
-Use the same work directory after an interruption. Each topic has its own recipe, geometry evidence, composited stills, numbered movies, comparator receipts and terminal GPT-6.2 Astra measurement. The operative reviewer runs through the authenticated Codex CLI in a read-only evidence directory. Sonnet authors the bounded JSON. Existing historical comparisons and audits retain their original reviewer. The cache is shared across both cases. `ANAT_SHARED_WORK` locates the source project. `ANAT_OPERATIVE_MUSIC` can point to the SHA-256-pinned surgery score. The workstation copy is in `.astra-work/operative/assets/music.wav`.
+Use the same work directory after an interruption. Each topic has its own recipe, geometry evidence, composited stills, numbered movies, comparator receipts and terminal GPT-6.2 Astra measurement. The operative reviewer runs through the authenticated Codex CLI in a read-only evidence directory. Sonnet authors the bounded JSON. Existing historical comparisons and audits retain their original reviewer. The cache is shared across both cases. `ANAT_SHARED_WORK` locates the source project. `ANAT_OPERATIVE_MUSIC` can point to the SHA-256-pinned surgery score. The persistent default is `$ANAT_SHARED_WORK/assets/anatomy/operative/music.wav`; a missing file fails with restoration instructions. Temporary paths are refused.
 
 The surgery source, CT mandible, Alembic presets, recordings, licence audit and direct BodyParts3D meshes are pinned in `templates/operative/library.json`. The operative site is marked on the G21 lower-jaw segmentation listed in the Round 2 catalogue. The 39-pose orientation shows the extracted CT surface. The following 36 poses traverse the paired CBCT and canal annotation in DentVoxel case 0008. The factory caches the two source volumes from the public deposit and reconstructs the verified posterior crop. A fresh checkout restores the local render asset from the pinned public source using the installed Python packages or uv. For a manual reproduction, run `prepare_mandible.py all.npy FJ3289.obj ct_mandible.npz` with NumPy, SciPy and scikit-image. Both input digests are checked. The atlas supplies an illustrative scale because the deposit omits voxel spacing. Import a delivered endodontic edit using `catalog.py MOVIE OUTPUT.json`. Its steps enter as candidates and carry the source cut, contact proof and captions. Use `catalog.py MOVIE OUTPUT.json --step file_canal --clip FILE.mp4` to extract a registered step with its original synchronized sound.
 
@@ -181,3 +181,22 @@ The generic part-set scene (`build_parts.py`) wears the same skin (slot `skin`) 
 ```
 
 The nightly's `day.py run` is paused while `factory/DAY_RUN_PAUSED.txt` exists (its first line is the reason); the rest of the nightly, including the audit, runs. Delete the file when the generic path has reproduced the master.
+
+
+Factory hardening preflight (no upload or render):
+
+```sh
+/Users/isaac/projects/verdict-kr/work/.venv/bin/python anat_kit/factory/preflight.py
+```
+
+This checks the production plans through the shared planner/composer/day contract,
+source mappings, caption visibility, event sound, persistent assets and licences,
+then judges the latest local master-quality review draft and runs the full test
+suite (including planner/channel tests). `--movie PATH` selects a current local
+review draft. Exit 0 / READY requires every gate and no owner pause; missing media
+or sources produce NOT READY with reasons. It never removes `DAY_RUN_PAUSED.txt`.
+`day.py run` now renders review drafts with the full master preset and full bar.
+New Korean claims must be mapped to verified sentences in `planner/pubmed_sources.json`;
+unknown PMIDs, mismatched translations and missing mappings fail before rendering.
+
+Recorded effects excluded from Git live in `$ANAT_SHARED_WORK/anat_kit/assets/sfx_cc0/`, with each numbered MP3 beside its CC0 HTML receipt. Preflight reports any missing recording before production.
