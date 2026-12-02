@@ -158,18 +158,21 @@ def paste(total, axes, v, f, pad=3):
         if b - a < 4: return
         cut.append(slice(a, b))
     sub = [axes[k][cut[k]] for k in range(3)]
-    try: field = mesh_field(v, f, sub)
-    except Exception: return                      # a degenerate element (a sliver that no slice crosses) adds nothing
+    field = mesh_field(v, f, sub)
     total[tuple(cut)] = np.maximum(total[tuple(cut)], field)
 
 
 def save(name, field, axes, reduction=.6):
     """Mesh the 0 surface and store it; False when the field is empty."""
     import sections
-    if not (np.asarray(field) > 0).any(): return False
+    empty = CACHE / (name + '.empty')
+    if not np.isfinite(field).all(): raise ValueError(f'{name}: non-finite mesh field')
+    if not (np.asarray(field) > 0).any():
+        (CACHE / (name + '.npz')).unlink(missing_ok=True)
+        empty.write_text('empty isosurface\n'); return False
     sections.CACHE = CACHE
-    try: sections.save(name, field, axes, reduction)
-    except Exception: return False
+    sections.save(name, field, axes, reduction)
+    empty.unlink(missing_ok=True)
     return True
 
 
@@ -317,11 +320,11 @@ def static(plan):
         if a['target'] is not None: chain[a['target']] = key
         stamp = CACHE / f"act{a['index']}.key"
         if not stamp.exists() or stamp.read_text() != key:
-            for old in CACHE.glob(f"act{a['index']}_*.npz"): old.unlink()
+            for old in list(CACHE.glob(f"act{a['index']}_*.npz")) + list(CACHE.glob(f"act{a['index']}_*.empty")): old.unlink()
             stamp.write_text(key)
     for stamp in CACHE.glob('act*.key'):
         if int(stamp.stem[3:]) >= len(st.actions):
-            for old in CACHE.glob(f'{stamp.stem}_*.npz'): old.unlink()
+            for old in list(CACHE.glob(f'{stamp.stem}_*.npz')) + list(CACHE.glob(f'{stamp.stem}_*.empty')): old.unlink()
             stamp.unlink()
     made = []
     if (CACHE / 'context.json').exists(): pass                # the surroundings rest on the subject alone and are kept across plans

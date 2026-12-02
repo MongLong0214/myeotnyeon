@@ -60,6 +60,7 @@ DISSOLVES = ST.dissolves   # the last one returns to the opening view, so the fi
 SUBS = {}   # no scope line in the picture (owner, 29 Nov)
 SAFE = (16, 180, 1064, 1500)   # kit safe area at 1080 x 1920
 BOXES = {}
+CAPTION_BOXES = {}
 GRADE = dict(gain=1.0, gamma=1.10, contrast=0.05, sat=.95, sharp=.75)   # tone and sharpening of the finish; grade.json holds the values measured for the master
 if (Path(__file__).with_name('grade.json')).exists(): GRADE.update(json.loads(Path(__file__).with_name('grade.json').read_text()))
 if (CACHE / 'grade.json').exists(): GRADE.update(json.loads((CACHE / 'grade.json').read_text()))   # this film's own tone, measured by probe.py on sample plates
@@ -149,6 +150,7 @@ class Program:
             lay.putalpha(lay.getchannel('A').point(lambda a: round(a * fade)))
             sy = ty + h + 2 * k
             img.alpha_composite(lay, ((W - lay.width) // 2, sy)); boxes.append(((W - lay.width) // 2, sy, (W + lay.width) // 2, sy + lay.height))
+        CAPTION_BOXES[F] = [[round(v * 2 / k) for v in b] for b in boxes]
         a = self.anchors.get(str(F))
         if a:
             if not (4 < a['x'] < 536 and 300 < a['y'] < 800): raise ValueError(('anchor outside the safe field', F, a))
@@ -213,8 +215,8 @@ if __name__ == '__main__':
     tag = name
     import hashlib
     movie = EP / (name + '.mp4')
-    (EP / (name + '.cuts.json')).write_text(json.dumps(dict(sha256=hashlib.sha256(movie.read_bytes()).hexdigest(), frames=[c[0] for c in CUES[1:]], schedule=program.schedule,
-        note='Caption changes (each new caption replaces the last on these frames). The five shot changes are dissolves over ' + ', '.join(f'{a}-{b}' for a, b in DISSOLVES) + ' and have no cut frame.'), ensure_ascii=False, indent=1))
+    (EP / (name + '.cuts.json')).write_text(json.dumps(dict(sha256=hashlib.sha256(movie.read_bytes()).hexdigest(), frames=[], caption_changes=[dict(frame=c[0], boxes=CAPTION_BOXES.get(c[0]-1, []) + CAPTION_BOXES.get(c[0], [])) for c in CUES[1:]], width=1080, height=1920, schedule=program.schedule,
+        note='Caption changes exempt only the recorded caption text boxes; anatomy is checked on every frame. The five shot changes are dissolves over ' + ', '.join(f'{a}-{b}' for a, b in DISSOLVES) + ' and have no cut frame.'), ensure_ascii=False, indent=1))
     full = sorted(set([0, 20, 45, 70, N - 1] + [c[0] + k for c in CUES for k in (2, 30, 60, 90) if c[0] + k < N - 1]))
     full = full[:60] if N <= 900 else [full[round(i * (len(full) - 1) / 59)] for i in range(60)] if len(full) > 60 else full      # a longer film's contact sheet keeps its whole length, thinned to 60 tiles
     if args.variant == 'final':

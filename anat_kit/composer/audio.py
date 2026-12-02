@@ -19,7 +19,7 @@ import soundcheck
 CACHE = paths.CACHE; ST = State()
 RATE = 48000; FPS = 30; N = ST.N * RATE // FPS   # cue frames are output frames; N is the film's length in samples (30 s unless the plan says duration_s)
 LOOP_MAX = 30 * RATE     # the drone recording holds about 50 s: a longer film repeats a loop of at most 30 s, each seamless on its own
-LIBS = [paths.SRC / 'episodes/anat_cavity/sfx_real/recordings', paths.SRC / 'episodes/anat_wisdom/sfx_real/.sfx-work/recordings', paths.KIT / 'assets/sfx_cc0']   # copied, with their saved Freesound pages, from the wisdom-tooth and ingrown-toenail libraries
+LIBS = [paths.SRC / 'episodes/anat_cavity/sfx_real/recordings', paths.SRC / 'episodes/anat_wisdom/sfx_real/.sfx-work/recordings', paths.SRC / 'anat_kit/assets/sfx_cc0', paths.KIT / 'assets/sfx_cc0']   # copied, with their saved Freesound pages, from the wisdom-tooth and ingrown-toenail libraries
 SCORE = paths.SRC / 'episodes/anat_rootcanal/production/.cache/score'
 linear = lambda db: 10 ** (np.asarray(db) / 20)
 rms = lambda x: float(np.sqrt(np.mean(x * x)))
@@ -127,7 +127,8 @@ def effects():
         pitch, shift = VARY[k % len(VARY)] if cue != 'heart' else VARY[0]
         clip = take(key)
         if cue == 'heart':       # one continuous passage: the recording's own beats, aligned to the throb; it is one use of the recording
-            s = heart_offset(clip); src = clip[s:s + round(dur * RATE)]
+            from cue_audio import periodic
+            src = periodic(clip, ST, f0, f1, ST.T.PULSE_PERIOD, ST.T.PULSE_PHASE, RATE)
         elif cue in ('fizz', 'sizzle'):       # one squirt, run back and forth, makes a steady hiss
             seg = window(clip, .5, k); src = np.concatenate([seg, seg[::-1]] * (1 + round(dur * RATE) // (2 * len(seg))))[:round(dur * RATE)]
         else: src = window(clip, max(dur, .3) * pitch, k)

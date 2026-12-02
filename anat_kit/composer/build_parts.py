@@ -142,9 +142,9 @@ def mesh(name, v, f, mat):
 
 
 def stored(key, name, mat):
-    p = CACHE / (key + '.npz')
-    if not p.exists(): return None
-    d = np.load(p); return mesh(name, d['v'], d['f'], mat)
+    from mesh_files import read
+    data = read(CACHE, key)
+    return None if data is None else mesh(name, *data, mat)
 
 
 def key(o, prop, frame, val):
@@ -174,11 +174,13 @@ for i, part in enumerate(LM['parts']):
         mat = tissues.get(part['slot'], tissues['organ']); k = a['index']
         final = [s for s in SCENES if ST.shown(a, s) == 'final' and not any(ST.shown(b, s) for b in acts if b['index'] > k)]
         o = stored(f'act{k}_final', f"{part['name']} after {a['name']}", mat)
-        if o and final: visible(o, final); covered |= set(final)
+        if o and final: visible(o, final)
+        covered |= set(final)
         for s in SCENES:
             if ST.shown(a, s) == 'frame':
                 o = stored(f'act{k}_{s:04d}', f"{part['name']} {a['name']} {s:04d}", mat)
-                if o: visible(o, [s]); covered.add(s)
+                if o: visible(o, [s])
+                covered.add(s)
     o = stored(f'hero{i}', part['name'], tissues.get(part['slot'], tissues['organ']))
     if o and covered: visible(o, [s for s in SCENES if s not in covered])
 # Bodies an action adds (deposits, streams, shafts, stitches).

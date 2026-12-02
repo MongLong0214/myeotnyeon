@@ -47,19 +47,10 @@ def run(cmd, env, log):
 
 
 def refuse(plan):
-    sys.path.insert(0, str(HERE)); sys.path.insert(0, str(HERE.parent / 'layout')); sys.path.insert(0, str(HERE.parents[1] / 'channel'))
-    import state
-    import operative_captions as oc
-    found = state.problems(plan)
-    for s in plan.get('steps', []):
-        try: oc.refuse_banned(*s.get('caption', []), (s.get('label') or {}).get('text', ''))
-        except ValueError as e: found.append(str(e))
-    title = plan.get('title', '')
-    import re
-    bare = re.sub(r'#\S+', '', title).strip()
-    if re.search(r'과정$', bare) or not re.search(r'(때|면)\s.+(에서|에)\s?생기는 일$', bare):
-        found.append(f'title {bare!r} is not in the approved form "…할 때/하면 …에서 생기는 일" (channel/experiments.py refuses it at upload)')
-    return found
+    # One input contract at every entry point; render never needs a network lookup.
+    sys.path.insert(0, str(HERE.parents[1] / 'planner'))
+    from plan import problems
+    return problems(plan, online=False)
 
 
 def make(plan_path, work, draft, force=False):
@@ -75,7 +66,6 @@ def make(plan_path, work, draft, force=False):
     log = work / 'make.log'
     # The subject's meshes are kept across plans; everything that depends on the plan's timing is rebuilt when the plan changes.
     kind = plan['subject']['kind']; pipe = PIPES[kind]
-    digest = lambda *files: ''.join(hashlib.sha256((HERE / f).read_bytes()).hexdigest() for f in files)
     field = kind == 'operative_field'
     if field:
         subject = hashlib.sha256(json.dumps(plan['subject'], sort_keys=True).encode()).hexdigest()
@@ -85,12 +75,9 @@ def make(plan_path, work, draft, force=False):
     else:
         import organs
         subject = hashlib.sha256(json.dumps(organs.subject(plan), sort_keys=True).encode()).hexdigest()
-    steps = [[s['frames'], s.get('view') or [s.get('mode'), s.get('camera'), s.get('procedure')], s.get('new_view'), s.get('actions'), (s.get('label') or {}).get('at')] for s in plan['steps']]
     # Three stamps, each resting on the one before: per-frame meshes, the scene file, the plates. A change is paid for from where it lands.
-    stamps = dict(geometry=[digest(*pipe['code']), steps, plan.get('cameras')])
-    stamps['scene'] = [stamps['geometry'], digest(pipe['build'], *pipe.get('scene_code', ()))]
-    stamps['plates'] = [stamps['scene'], digest('render.py', *(('render_field.py', *('../warehouse/fieldkit/' + n for n in ('operate.py', 'timeline.py', 'finger_operate.py', 'finger_timeline.py', 'finger.py', 'nail_operate.py', 'nail_timeline.py', 'nailbed.py', 'palm_operate.py', 'palm_timeline.py', 'palm.py'))) if field else ()))]
-    stamps = {k: hashlib.sha256(json.dumps(v, sort_keys=True).encode()).hexdigest() for k, v in stamps.items()}
+    from cachekeys import stamps as cache_stamps
+    stamps = cache_stamps(plan, HERE, pipe)
     if (cache / 'subject.sha').exists() and (cache / 'subject.sha').read_text() != subject: shutil.rmtree(cache); cache.mkdir()
     (cache / 'subject.sha').write_text(subject)
     stale = lambda name: not (cache / f'{name}.sha').exists() or (cache / f'{name}.sha').read_text() != stamps[name]
@@ -99,6 +86,9 @@ def make(plan_path, work, draft, force=False):
             for p in cache.glob(pattern): p.unlink()
         (cache / 'FLOW_DONE').unlink(missing_ok=True)
         if kind == 'part_set': (cache / 'STATIC_DONE').unlink(missing_ok=True)      # which parts are kept as fields depends on the plan's actions; the surroundings do not and stay
+    if stale('audio'):
+        (cache / 'audio.m4a').unlink(missing_ok=True)
+        (work / 'audio_metrics.json').unlink(missing_ok=True)
     if stale('scene'):
         for p in (cache / 'scene.blend', cache / 'instruments.json', cache / 'blood.json', cache / 'audio.m4a', cache / 'tune.json', cache / 'grade.json', cache / 'probe.json'): p.unlink(missing_ok=True)
         shutil.rmtree(cache / 'probe', ignore_errors=True)
@@ -113,7 +103,7 @@ def make(plan_path, work, draft, force=False):
         if not field and not (cache / 'STATIC_DONE').exists(): run([PY, HERE / pipe['geometry'], 'static'], env, log)
         if not field and not (cache / 'FLOW_DONE').exists():
             jobs = [subprocess.Popen([PY, str(HERE / pipe['geometry']), pipe['flow'], str(a), str(b)], env=env, stdout=log.open('a'), stderr=subprocess.STDOUT) for a, b in flow_ranges(film_frames(plan))]
-            if any(j.wait() for j in jobs): raise subprocess.CalledProcessError(1, pipe['geometry'] + ' ' + pipe['flow'])
+            if any([j.wait() for j in jobs]): raise subprocess.CalledProcessError(1, pipe['geometry'] + ' ' + pipe['flow'])
             (cache / 'FLOW_DONE').write_text('ok')
         # Before any plate: a mesh that jumps between two frames is found here in seconds, not after the render (meshcheck.py).
         import meshcheck

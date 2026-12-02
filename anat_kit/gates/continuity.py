@@ -136,11 +136,13 @@ def unexplained(previous, current):
     return np.minimum(np.abs(current - carried), cv2.remap(np.abs(previous - returned), x + back[..., 0], y + back[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE))
 
 
-def step(before, previous, current, after):
+def step(before, previous, current, after, ignored=()):
     change = np.minimum(np.abs(current - previous), unexplained(previous, current))
     moving = cv2.dilate(np.maximum(np.abs(previous - before), np.abs(after - current)), np.ones((5, 5), 'uint8'))
     # Motion that was already under way explains a change; so does one that is gone a frame later.
     excess = np.minimum(np.maximum(0, change - STEP['flank'] * moving), np.abs(after - before))
+    for x0,y0,x1,y1 in ignored:
+        excess[max(0,y0):max(0,y1), max(0,x0):max(0,x1)] = 0
     mask = cv2.morphologyEx((excess > RULE['excursion']).astype('uint8'), cv2.MORPH_OPEN, np.ones((3, 3), 'uint8'))
     count, groups, stats, _ = cv2.connectedComponentsWithStats(mask, connectivity=8)
     if count <= 1:
@@ -150,7 +152,7 @@ def step(before, previous, current, after):
     return float(sums[index]), int(stats[index][4])
 
 
-def measure_steps(movie):
+def measure_steps(movie, caption_changes=(), caption_width=None):
     """[frame, energy, area] for every frame that differs from the one before it in a lasting way."""
     cap = cv2.VideoCapture(str(movie))
     frames, rows, index, size = [], [], 0, 0
@@ -164,7 +166,10 @@ def measure_steps(movie):
             frames = (frames + [cv2.GaussianBlur(cv2.cvtColor(small, cv2.COLOR_BGR2GRAY), (3, 3), .8).astype('float32')])[-4:]
             size = frames[-1].size
             if len(frames) == 4:
-                energy, area = step(*frames)
+                boxes = [box for change in caption_changes if abs(change['frame'] - (index - 1)) <= STEP['near'] for box in change['boxes']]
+                ratio = RULE['width'] / (caption_width or w)
+                boxes = [[round(v * ratio) for v in box] for box in boxes]
+                energy, area = step(*frames, ignored=boxes)
                 rows.append([index - 1, round(energy, 1), area])
             index += 1
     finally:
@@ -206,7 +211,12 @@ def declared(movie, approved=None):
 
 def undeclared(movie, approved=None):
     cuts = declared(movie, approved)
-    return None if cuts is None else judge_steps(measure_steps(movie), cuts)
+    if cuts is None: return None
+    import json
+    from pathlib import Path
+    side = Path(movie).with_suffix('.cuts.json')
+    record = json.loads(side.read_text()) if side.is_file() else {}
+    return judge_steps(measure_steps(movie, record.get('caption_changes', []), record.get('width')), cuts)
 
 
 if __name__ == '__main__':
