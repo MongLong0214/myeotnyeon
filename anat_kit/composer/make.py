@@ -30,13 +30,69 @@ def flow_ranges(n):
     return list(zip(edges, edges[1:]))
 
 
+def review_audio(movie, dest):
+    """Master the encoded AAC in the film's two-channel loudness layout.
+
+    The review copy folds the mix to a common signal for efficient low-rate
+    stereo coding; measure after encoding because AAC changes its peaks.
+    """
+    import numpy as np
+    sys.path.insert(0, str(HERE.parent / 'gates'))
+    from approved_bar import sound
+    pcm = subprocess.check_output(['ffmpeg', '-v', 'error', '-i', str(movie), '-vn', '-ac', '1', '-ar', '22050', '-f', 'f32le', 'pipe:1'])
+    original = np.frombuffer(pcm, dtype='<f4')
+    gain, ceiling = 1., 10 ** (-6. / 20)      # headroom for low-rate AAC reconstruction peaks
+    for _ in range(12):
+        limited = (ceiling * np.tanh(original * gain / ceiling)).astype('<f4')
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', '22050', '-ac', '1', '-i', 'pipe:0',
+                        '-af', 'pan=stereo|c0=c0|c1=c0', '-c:a', 'aac', '-b:a', '16k', str(dest)], input=limited.tobytes(), check=True)
+        measured = sound(dest)
+        if measured is None: raise RuntimeError('could not measure the review audio')
+        error = -14. - measured['lufs']
+        if abs(error) <= .05 and measured['true_peak'] <= -1.5: return measured
+        gain *= 10 ** (error / 20)
+        if measured['true_peak'] > -1.5: ceiling *= 10 ** ((-1.7 - measured['true_peak']) / 20)
+    raise RuntimeError(f'review audio did not meet loudness/peak limits: {measured}')
+
+
+def glitches(mean):
+    """Plates to render again, from the films's plates as small greys (n, h, w): a run of at most 40 frames that jumps away and back (the frames either side of it agree, allowing
+    for the camera's own drift over the run), or a run in which a block of the picture has gone black that the frames either side of it do not have (a surface lost by
+    the GPU: the carpal draft's f416-449, a black block over a third of the section, 1 Dec 2026, which the first test missed because the camera drifted over its 34 frames)."""
+    import numpy as np
+    n = len(mean)
+    step = np.abs(np.diff(mean, axis=0)).mean((1, 2)); med = float(np.median(step)); limit = 4 * med + 2
+    jumps = [i + 1 for i in range(n - 1) if step[i] > limit]
+    redo = []
+    for a, b in zip(jumps, jumps[1:]):
+        if b - a <= 40 and np.abs(mean[a - 1] - mean[min(b, n - 1)]).mean() < limit + 1.5 * med * (b - a): redo += range(a, b)       # out and back: a glitch, not a change of view
+    dark = (mean < 5).mean((1, 2))
+    rise = [i + 1 for i in range(n - 1) if dark[i + 1] - dark[i] > .04]
+    for a in rise:
+        b = next((j for j in range(a + 1, min(n, a + CHUNK + 1)) if dark[j] < dark[a] - .03), None)      # as long as one Blender session (f360-449 of the carpal draft: 90 frames)
+        if b is not None and dark[b] - dark[a - 1] < .02: redo += range(a, b)       # black that comes and goes with no change of view
+    return sorted(set(redo))
+
+
+def transition_glitches(plates, after):
+    """A wipe's incoming plates, including a black run lasting its entire span.
+
+    The incoming shot's first main plate supplies the reference that is absent
+    from an alternate-only range. Continuous edits must not hide GPU failures.
+    """
+    dark = (plates < 5).mean((1, 2))
+    reference = float((after < 5).mean())
+    return sorted(set(glitches(plates)) | set((dark > reference + .04).nonzero()[0].tolist()))
+
+
 # What each subject kind runs: the code its per-frame meshes rest on, the program that makes them, and the scene builder.
 PIPES = {
     'tube_into_body': dict(code=('state.py', 'geometry.py', 'organs.py'), geometry='geometry.py', flow='flow', build='build.py', frames=('contents*.npz', 'surge*.npz', 'sphincter*.npz')),
     'part_set': dict(code=('state.py', 'pstate.py', 'parts.py', '../warehouse/primitives.py'), geometry='parts.py', flow='dynamic', build='build_parts.py', frames=('act*.npz', 'hero*.npz')),
     # The approved ingrown-toenail master as parts (warehouse/fieldkit): no per-frame meshes, the scene file holds the geometry and render_field.py poses it, so nothing sits between the plan and the scene.
     'operative_field': dict(code=('state.py', 'fstate.py'), geometry=None, flow=None, build='build_field.py', frames=(),
-                            scene_code=tuple('../warehouse/fieldkit/' + n for n in ('geo.py', 'shading.py', 'meshes.py', 'tools.py', 'rig.py', 'finger.py', 'finger_meshes.py', 'nailbed.py', 'palm.py', 'palm_meshes.py', 'palm_shading.py'))),
+                            scene_code=tuple('../warehouse/fieldkit/' + n for n in ('geo.py', 'shading.py', 'meshes.py', 'tools.py', 'rig.py', 'finger.py', 'finger_meshes.py', 'nailbed.py', 'palm.py', 'palm_meshes.py', 'palm_shading.py',
+                                                                                         'hand.py', 'hand_geo.py', 'hand_base.json', 'wrist.py', 'wrist_build.py', 'wrist_shading.py'))),
 }
 
 
@@ -62,11 +118,12 @@ def refuse(plan):
     return found
 
 
-def make(plan_path, work, draft, force=False):
+def make(plan_path, work, draft, force=False, spp=None):
     sys.path.insert(0, str(HERE))
     from state import film_frames
     started = time.time()
     plan = json.loads(Path(plan_path).read_text())
+    if spp is not None and spp < 1: raise ValueError('samples per pixel must be positive')
     found = refuse(plan)
     if found: return dict(refused=found, **{'pass': False})
     work.mkdir(parents=True, exist_ok=True); cache = work / 'cache'; cache.mkdir(exist_ok=True)
@@ -85,11 +142,12 @@ def make(plan_path, work, draft, force=False):
     else:
         import organs
         subject = hashlib.sha256(json.dumps(organs.subject(plan), sort_keys=True).encode()).hexdigest()
-    steps = [[s['frames'], s.get('view') or [s.get('mode'), s.get('camera'), s.get('procedure')], s.get('new_view'), s.get('actions'), (s.get('label') or {}).get('at')] for s in plan['steps']]
+    steps = [[s['frames'], s.get('view') or [s.get('mode'), s.get('camera'), s.get('procedure')], s.get('new_view'), s.get('transition'), s.get('actions'), (s.get('label') or {}).get('at')] for s in plan['steps']]
     # Three stamps, each resting on the one before: per-frame meshes, the scene file, the plates. A change is paid for from where it lands.
     stamps = dict(geometry=[digest(*pipe['code']), steps, plan.get('cameras')])
     stamps['scene'] = [stamps['geometry'], digest(pipe['build'], *pipe.get('scene_code', ()))]
-    stamps['plates'] = [stamps['scene'], digest('render.py', *(('render_field.py', *('../warehouse/fieldkit/' + n for n in ('operate.py', 'timeline.py', 'finger_operate.py', 'finger_timeline.py', 'finger.py', 'nail_operate.py', 'nail_timeline.py', 'nailbed.py', 'palm_operate.py', 'palm_timeline.py', 'palm.py'))) if field else ()))]
+    stamps['plates'] = [stamps['scene'], digest('render.py', *(('render_field.py', *('../warehouse/fieldkit/' + n for n in ('operate.py', 'timeline.py', 'finger_operate.py', 'finger_timeline.py', 'finger.py', 'nail_operate.py', 'nail_timeline.py', 'nailbed.py', 'palm_operate.py', 'palm_timeline.py', 'palm.py', 'wrist.py', 'wrist_operate.py', 'wrist_timeline.py'))) if field else ()))]
+    stamps['plates'].append(dict(width=270 if draft else 1080, spp=spp or (2 if draft else 24), fast=draft))
     stamps = {k: hashlib.sha256(json.dumps(v, sort_keys=True).encode()).hexdigest() for k, v in stamps.items()}
     if (cache / 'subject.sha').exists() and (cache / 'subject.sha').read_text() != subject: shutil.rmtree(cache); cache.mkdir()
     (cache / 'subject.sha').write_text(subject)
@@ -105,6 +163,8 @@ def make(plan_path, work, draft, force=False):
     if stale('plates'):
         for d in ('draft', 'draft_alt', 'final', 'final_alt'): shutil.rmtree(cache / d, ignore_errors=True)
         (cache / 'audio.m4a').unlink(missing_ok=True)      # the cues come from the clock the plates run on
+        (cache / 'probe.json').unlink(missing_ok=True)
+        shutil.rmtree(cache / 'probe', ignore_errors=True)      # pose/light code also changes what the probe sees
     for name in stamps: (cache / f'{name}.sha').write_text(stamps[name])
     (cache / 'timing.sha').unlink(missing_ok=True)
     try:
@@ -124,7 +184,7 @@ def make(plan_path, work, draft, force=False):
         (cache / 'meshcheck.json').write_text(json.dumps(jumped))
         if jumped and not force:
             return dict(blocked='meshcheck', misses=[f"{j['mesh']} jumps at f{j['frame']} ({j['what']} {j['step']} against {j['around']} around it)" for j in jumped], **{'pass': False})
-        if not (cache / 'scene.blend').exists(): run(['nice', '-n', '10', BLENDER, '-b', '--factory-startup', '-P', HERE / pipe['build']], env, log)
+        if not (cache / 'scene.blend').exists(): run(['nice', '-n', '10', BLENDER, '-b', '--factory-startup', '--python-exit-code', '1', '-P', HERE / pipe['build']], env, log)
         if kind == 'part_set':
             # No procedure without its tool: every tooled action must have its instrument's mesh in the scene (owner's bar: a steel rod or an empty hand is refused).
             import pstate
@@ -140,17 +200,29 @@ def make(plan_path, work, draft, force=False):
         probe = json.loads((cache / 'probe.json').read_text())
         if probe['misses'] and not force:
             return dict(blocked='probe', probe=probe['graded'], misses=probe['misses'], **{'pass': False})
-        name, res, spp = ('draft', '270', '2') if draft else ('final', '1080', '24')   # draft preset: 270 x 480, 2 samples + denoise, no motion blur, --fast
+        name, res, default_spp = ('draft', '270', 2) if draft else ('final', '1080', 24)
+        spp = str(spp or default_spp)
         rendering = time.time()
+        chunk = CHUNK
+        if field:      # a field's timeline may ask for shorter Blender sessions (the whole-hand release: long runs of section frames went black on the GPU after 60-120 frames)
+            import importlib, fstate
+            chunk = getattr(importlib.import_module(fstate.KITS[plan['subject']['field']]['timeline']), 'RENDER_CHUNK', CHUNK)
         import state
         n = film_frames(plan)
-        dissolve_frames = sum(b - a for a, b in state.State(plan, json.loads((cache / 'landmarks.json').read_text())).dissolves)
+        timeline = state.State(plan, json.loads((cache / 'landmarks.json').read_text()))
+        alt_frames = [f for a, b in timeline.dissolves for f in range(a, b)]
+        dissolve_frames = len(alt_frames)
         for alt in (False, True):
             out = cache / (name + ('_alt' if alt else ''))
             if len(list(out.glob('[0-9]*.png'))) >= (dissolve_frames if alt else n): continue
-            # A fresh Blender per 150 frames: one long GPU session went black after about 600 frames (29 Nov).
-            for a in ((0,) if alt else range(0, n, CHUNK)):
-                run(['nice', '-n', '10', BLENDER, '-b', cache / 'scene.blend', '-P', HERE / 'render.py', '--', a, n if alt else min(a + CHUNK, n), '--res', res, '--spp', spp, '--skip', '--out', out]
+            # Bound incoming transition sessions too: four wipes plus the loop
+            # exceed the whole-hand kit's bounded GPU session length.
+            batches = [(a, min(a + chunk, n), []) for a in range(0, n, chunk)]
+            if alt:
+                groups = [alt_frames[k:k + chunk] for k in range(0, len(alt_frames), chunk)]
+                batches = [(g[0], g[-1] + 1, ['--only', *g]) for g in groups]
+            for a, b, selected in batches:
+                run(['nice', '-n', '10', BLENDER, '--factory-startup', '-b', cache / 'scene.blend', '--python-exit-code', '1', '-P', HERE / 'render.py', '--', a, b, '--res', res, '--spp', spp, '--skip', '--out', out, *selected]
                     + (['--alt'] if alt else []) + (['--fast'] if draft else []), env, log)
         # A long GPU session now and then returns a run of plates with a surface gone black (reflux draft, 29 Nov: 852-864). A plate far from
         # the frames either side of its run, while those agree with each other, is rendered again in a fresh Blender.
@@ -158,19 +230,36 @@ def make(plan_path, work, draft, force=False):
         from PIL import Image
         base = cache / name
         mean = np.array([np.asarray(Image.open(base / f'{f:04d}.png').convert('L').resize((54, 96)), float) for f in range(n)])
-        step = np.abs(np.diff(mean, axis=0)).mean((1, 2)); limit = 4 * float(np.median(step)) + 2
-        jumps = [i + 1 for i in range(n - 1) if step[i] > limit]
-        redo = []
-        for a, b in zip(jumps, jumps[1:]):
-            if b - a <= 40 and np.abs(mean[a - 1] - mean[min(b, n - 1)]).mean() < limit: redo += range(a, b)       # out and back: a glitch, not a change of view
+        redo = glitches(mean)
+        repair_chunk = min(40, chunk)
         if redo:
             for f in redo: (base / f'{f:04d}.png').unlink()
-            run(['nice', '-n', '10', BLENDER, '-b', cache / 'scene.blend', '-P', HERE / 'render.py', '--', 0, n, '--res', res, '--spp', spp, '--skip', '--out', base, '--only', *redo]
-                + (['--fast'] if draft else []), env, log)
+            for k in range(0, len(redo), repair_chunk):      # respect the kit's shorter safe session length during repair too
+                run(['nice', '-n', '10', BLENDER, '--factory-startup', '-b', cache / 'scene.blend', '--python-exit-code', '1', '-P', HERE / 'render.py', '--', 0, n, '--res', res, '--spp', spp, '--skip', '--out', base, '--only', *redo[k:k + repair_chunk]]
+                    + (['--fast'] if draft else []), env, log)
+            checked = np.array([np.asarray(Image.open(base / f'{f:04d}.png').convert('L').resize((54, 96)), float) for f in range(n)])
+            if glitches(checked):
+                return dict(blocked='render glitches remain after repair', frames=glitches(checked), **{'pass': False})
+        if getattr(timeline, 'wipes', []):
+            incoming = cache / (name + '_alt')
+            def bad_incoming():
+                found = []
+                for a, b in timeline.dissolves:
+                    samples = np.array([np.asarray(Image.open(incoming / f'{f:04d}.png').convert('L').resize((54, 96)), float) for f in range(a, b)])
+                    after = np.asarray(Image.open(base / f'{b:04d}.png').convert('L').resize((54, 96)), float)
+                    found += [a + i for i in transition_glitches(samples, after)]
+                return found
+            redo_alt = bad_incoming()
+            for f in redo_alt: (incoming / f'{f:04d}.png').unlink()
+            for k in range(0, len(redo_alt), repair_chunk):
+                run(['nice', '-n', '10', BLENDER, '--factory-startup', '-b', cache / 'scene.blend', '--python-exit-code', '1', '-P', HERE / 'render.py', '--', 0, n, '--res', res, '--spp', spp, '--skip', '--out', incoming, '--alt', '--only', *redo_alt[k:k + repair_chunk]]
+                    + (['--fast'] if draft else []), env, log)
+            if redo_alt and bad_incoming():
+                return dict(blocked='incoming transition glitches remain after repair', frames=bad_incoming(), **{'pass': False})
         render_seconds = round(time.time() - rendering)
         # Blood on screen, measured from the scene's own material tags (tagpass.py), not from colour.
         if field: (cache / 'blood.json').write_text(json.dumps(dict(tagged=[], share=None, peak=None, frames={}, note='unmeasured: the blood of an operative field is a shader value of the skin, not a tagged body')))
-        elif not (cache / 'blood.json').exists(): run([BLENDER, '-b', cache / 'scene.blend', '-P', HERE / 'tagpass.py', '--', cache / 'blood.json'], env, log)
+        elif not (cache / 'blood.json').exists(): run([BLENDER, '--factory-startup', '-b', cache / 'scene.blend', '--python-exit-code', '1', '-P', HERE / 'tagpass.py', '--', cache / 'blood.json'], env, log)
         if not (cache / 'audio.m4a').exists(): run([PY, HERE / 'audio.py'], env, log)
         run([PY, HERE / 'compose.py', 'draft' if draft else 'final'], env, log)
     except subprocess.CalledProcessError as failed:
@@ -183,7 +272,17 @@ def make(plan_path, work, draft, force=False):
     if draft:
         # The copy that is sent for review: 270 x 480, small enough for any message limit (the judged draft is a 540-wide near-lossless file of 70 MB or more).
         send = work / 'draft_send.mp4'
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(movie), '-vf', 'scale=270:480', '-c:v', 'libx264', '-crf', '30', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '64k', '-movflags', '+faststart', str(send)], check=True)
+        seconds = film_frames(plan) / 30
+        # A CRF-only copy exceeded 2.8 MB at two minutes. Reserve room for audio and
+        # the MP4 sample tables, then encode the video to an explicit two-pass budget.
+        rate = max(18000, int(850000 * 8 / seconds) - 16000)
+        preview_track = cache / 'review_audio.m4a'; review_audio(movie, preview_track)
+        enc = ['ffmpeg', '-v', 'error', '-y', '-i', str(movie)]
+        video = ['-vf', 'scale=270:480', '-c:v', 'libx264', '-b:v', str(rate), '-preset', 'slow', '-pix_fmt', 'yuv420p', '-passlogfile', str(cache / 'send-pass')]
+        subprocess.run(enc + video + ['-pass', '1', '-an', '-f', 'null', os.devnull], check=True)
+        subprocess.run(enc + ['-i', str(preview_track)] + video + ['-pass', '2', '-map', '0:v:0', '-map', '1:a:0', '-c:a', 'copy', '-t', str(seconds), '-movflags', '+faststart', str(send)], check=True)
+        if send.stat().st_size >= 1000000:
+            return dict(blocked='review copy exceeds 1 MB', bytes=send.stat().st_size, **{'pass': False})
     import soundcheck
     verdict['misses'] += soundcheck.misses(json.loads((work / 'audio_metrics.json').read_text())['cues'], seconds=film_frames(plan) / 30)      # sound only for visible events, sparse, no recording on a metronome
     import blood
@@ -200,10 +299,11 @@ if __name__ == '__main__':
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('plan', type=Path); ap.add_argument('--work', type=Path, required=True); ap.add_argument('--draft', action='store_true'); ap.add_argument('--check', action='store_true')
     ap.add_argument('--force', action='store_true', help='render even when the probe predicts a bar miss')
+    ap.add_argument('--spp', type=int, help='samples per pixel; the final quality bar still applies in full')
     args = ap.parse_args()
     if args.check:
         found = refuse(json.loads(args.plan.read_text()))
         print(json.dumps(dict(refused=found), ensure_ascii=False, indent=1)); sys.exit(2 if found else 0)
-    result = make(args.plan, args.work.resolve(), args.draft, args.force)
+    result = make(args.plan, args.work.resolve(), args.draft, args.force, args.spp)
     print(json.dumps({k: v for k, v in result.items() if k != 'bar'}, ensure_ascii=False, indent=1))
     sys.exit(2 if result.get('refused') else 0 if result['pass'] else 1)

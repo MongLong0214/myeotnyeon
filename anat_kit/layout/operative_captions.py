@@ -135,9 +135,10 @@ def outline_gaps(tile,reach=round(1.7*S)-1):
     return fill&near_bare
 
 class OperativeCaptions:
-    def __init__(self,bold_font,display_font=None):
+    def __init__(self,bold_font,display_font=None,outline_px=1.7):
         self.bold=str(Path(bold_font))
         self.display=str(Path(display_font or bold_font))
+        self.outline_px=outline_px
 
     @lru_cache(maxsize=32)
     def font(self,size,display=False):
@@ -169,7 +170,7 @@ class OperativeCaptions:
                     items.append(((x,y-b),run,colour,font,'la'))
                     x+=font.getlength(run)
             y+=d-b+9*S
-        draw_outlined(result,items,round(1.7*S))
+        draw_outlined(result,items,round(self.outline_px*S))
         box=result.getbbox()
         if box is None:raise ValueError('Empty caption')
         result=result.crop((max(0,box[0]-8*S),0,min(result.width,box[2]+8*S),min(result.height,box[3]+10*S)))

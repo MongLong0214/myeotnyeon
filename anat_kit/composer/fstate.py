@@ -22,9 +22,16 @@ LANDMARKS = ('tip', 'fold', 'root', 'site')
 KITS = {'great_toe_nail_unit': dict(timeline='fieldkit.timeline', operate='fieldkit.operate', build='toe'),
         'fingertip_pulp': dict(timeline='fieldkit.finger_timeline', operate='fieldkit.finger_operate', build='finger'),
         'subungual_nail': dict(timeline='fieldkit.nail_timeline', operate='fieldkit.nail_operate', build='finger'),
-        'carpal_tunnel_palm': dict(timeline='fieldkit.palm_timeline', operate='fieldkit.palm_operate', build='palm')}
+        'carpal_tunnel_palm': dict(timeline='fieldkit.palm_timeline', operate='fieldkit.palm_operate', build='palm'),
+        'carpal_tunnel_hand': dict(timeline='fieldkit.wrist_timeline', operate='fieldkit.wrist_operate', build='wrist')}
 FIELDS = tuple(KITS)
-MASTER_FRAMES = 900                # the length of every field's own clock; a longer film stretches the steps over it
+MASTER_FRAMES = 900                # the length of a field's own clock unless its timeline names MASTER_FRAMES (the whole-hand release runs on a 2-minute clock); a step stretches its procedure's window
+NEW_VIEWS, NEW_VIEWS_FRAMES = 4, 900     # at most 4 new views in every 30 s of film (a 30 s film: 4, as before; 120 s: 16)
+
+
+def max_new_views(n):
+    """The most new_view dissolves a film of n frames may have: NEW_VIEWS for each 30 s, rounded down, never fewer than NEW_VIEWS."""
+    return max(NEW_VIEWS, n * NEW_VIEWS // NEW_VIEWS_FRAMES)
 JOLTS = (443, 475, 507)           # the toe master's three bites of the nail splitter, on its clock
 
 
@@ -42,7 +49,7 @@ def problems(plan):
     if sub.get('field') not in FIELDS: return [f"subject.field {sub.get('field')!r} is not an operative field on the shelf: {list(FIELDS)}"]
     PROCEDURES, LANDMARKS, _, _ = kit(sub['field'])
     if sum(s.get('frames', 0) for s in steps) != N: out.append(f"steps sum to {sum(s.get('frames', 0) for s in steps)} frames, the film is {N}")
-    if sum(bool(s.get('new_view')) for s in steps[1:]) > 4: out.append('more than 4 new_view dissolves')
+    if sum(bool(s.get('new_view')) for s in steps[1:]) > max_new_views(N): out.append(f'more than {max_new_views(N)} new_view dissolves')
     cams = plan.get('cameras') or {}
     for name, keys in cams.items():
         if len(keys) < 2 or any(len(k) != 5 or len(k[1]) != 3 for k in keys): out.append(f"camera path {name!r}: keys are [frame, [x, y, z] mm, azimuth deg, elevation deg, field height mm], at least two")
@@ -51,6 +58,10 @@ def problems(plan):
         w = f"step {s.get('id', i)}"; ids.append(s.get('id'))
         length = s.get('frames', 0) - (N - TITLE_BACK if i == len(steps) - 1 else 0)
         if length < HOLD: out.append(f"{w}: {length} frames on screen, a caption needs {HOLD} (the last step loses {N - TITLE_BACK} to the returning title)")
+        if 'caption_window' in s:
+            a, b = s['caption_window']
+            if not 0 <= a < b <= length or b - a < HOLD:
+                out.append(f'{w}: caption_window must stay inside its step and hold for {HOLD} frames')
         cap = s.get('caption') or []
         if not 1 <= len(cap) <= 2 or not all(isinstance(c, str) and c.strip() for c in cap): out.append(f"{w}: caption must be one or two lines")
         elif s.get('keyword') not in ' '.join(cap): out.append(f"{w}: keyword {s.get('keyword')!r} is not in the caption")
@@ -58,6 +69,8 @@ def problems(plan):
         if s.get('mode') not in MODES: out.append(f"{w}: mode {s.get('mode')!r} is not one of {list(MODES)}")
         if s.get('camera') not in cams: out.append(f"{w}: camera {s.get('camera')!r} is not in plan.cameras {list(cams)}")
         if i and s.get('new_view') is None: out.append(f"{w}: say new_view true or false")
+        if s.get('transition', 'dissolve') not in ('wipe', 'dissolve'): out.append(f'{w}: transition must be wipe or dissolve')
+        if s.get('transition') == 'wipe' and not s.get('new_view'): out.append(f'{w}: a wipe needs a new camera view')
         if not re.fullmatch(r'\d{6,9}', str(s.get('pmid', ''))): out.append(f"{w}: cites no pmid")
         if s.get('label'):
             labels.append(s['label'].get('text'))
@@ -84,15 +97,23 @@ class FieldState(TubeState):
         stage = lambda x: tuple(x['stage']) if x.get('stage') else None
         import importlib
         Tm = importlib.import_module(KITS[self.field]['timeline']); lead = FADE if getattr(Tm, 'CAPTION_LEADS_DISSOLVE', False) else 0
-        self.cues = [(a - (lead if i and x.get('new_view') else 0), x['caption'], x['keyword'], stage(x)) for i, (a, x) in enumerate(zip(self.starts, s))] + [(self.title_back, s[0]['caption'], s[0]['keyword'], stage(s[0]))]; self.lead = lead
+        self.cues = [(a - (lead if i and x.get('new_view') and x.get('transition') != 'wipe' else 0), x['caption'], x['keyword'], stage(x)) for i, (a, x) in enumerate(zip(self.starts, s))] + [(self.title_back, s[0]['caption'], s[0]['keyword'], stage(s[0]))]; self.lead = lead
+        if getattr(Tm, 'LOOP_CAPTION_AT_END', False): self.cues[-1] = (self.loop[1], *self.cues[-1][1:])
+        self.caption_spans = [(a + x['caption_window'][0], a + x['caption_window'][1]) if 'caption_window' in x
+                              else (self.cues[i][0], self.cues[i + 1][0]) for i, (a, x) in enumerate(zip(self.starts, s))]
+        self.caption_spans.append((self.cues[-1][0], N))
         news = [i for i, x in enumerate(s) if i and x.get('new_view')]
-        self.dissolves = [(self.starts[i] - FADE, self.starts[i]) for i in news] + [self.loop]
+        # A cutaway is revealed with an opaque spatial wipe: each pixel belongs to
+        # one complete shot, so the exterior and cut face never become ghosts.
+        self.wipes = [(self.starts[i] - 32, self.starts[i]) for i in news if s[i].get('transition') == 'wipe']
+        self.dissolves = [(self.starts[i] - (32 if s[i].get('transition') == 'wipe' else FADE), self.starts[i]) for i in news] + [self.loop]
         self.shot_steps = [list(range(a, b)) for a, b in zip([0] + news, news + [len(s)])]
         self.modes = [s[g[0]]['mode'] for g in self.shot_steps]
         self.paths = [self.plan['cameras'][s[g[0]]['camera']] for g in self.shot_steps]
         self.shots = self.paths
         import importlib
         self.T = importlib.import_module(KITS[self.field]['timeline'])
+        self.master_frames = getattr(self.T, 'MASTER_FRAMES', MASTER_FRAMES)
         self.jolts = [self.film_frame(m, jolts) for m in jolts]
         self._callouts()
 
@@ -108,7 +129,7 @@ class FieldState(TubeState):
         for i, x in enumerate(self.steps):
             m0, m1 = self.windows[x['procedure']]
             if m0 <= m < m1: return self.starts[i] + (m - m0) * (self.ends[i] - self.starts[i]) / (m1 - m0)
-        return m * self.N / MASTER_FRAMES      # outside every step's window: the master's frame at the film's own scale (a 30 s film is the master's length, so unchanged)
+        return m * self.N / self.master_frames      # outside every step's window: the clock's frame at the film's own scale (a 30 s film on a 900-frame clock: unchanged)
 
     # --- camera: the master's (anim.py camera()): an eased move between keys, a faint hand-held drift ---------------
     def camera(self, shot, t):
@@ -126,6 +147,18 @@ class FieldState(TubeState):
             if self.modes[shot] == 'surg' and f >= b0: tg = tg + height * .012 * math.exp(-(f - b0) / 4.) * math.cos((f - b0) * .9) * np.array([.3, 0, 1.])
         az = math.radians(float(L(ka[2], kb[2], e)) + .35 * w(1.7, 2.9, 4.4) + 4. * (g - 1) * math.sin(.021 * f)); el = math.radians(float(L(ka[3], kb[3], e)) + .30 * w(5.2, .9, 3.1) + 2.5 * (g - 1) * math.sin(.014 * f + 1.))
         return tg, np.array([math.sin(az) * math.cos(el), math.sin(el), math.cos(az) * math.cos(el)]), float(height)
+
+    def distance(self, height):
+        """Camera to aim, mm, for a field height: the master's fixed 320 mm, unless the timeline's camera_dist backs the camera off for the wide views (the whole hand)."""
+        f = getattr(self.T, 'camera_dist', None)
+        return float(f(height)) if f else self.dist
+
+    def project(self, point, f):
+        """Design-pixel position (540 x 960) of a world point on frame f, at the distance the renderer puts the camera."""
+        aim, d, height = self.camera(*self.shot_of(f)); dist = self.distance(height)
+        forward = -d; right = np.cross(forward, self.basis[2]); right /= np.linalg.norm(right); up = np.cross(right, forward)
+        v = np.asarray(point, float) - (aim + dist * d); depth = float(v @ forward)
+        return 270 + 960 * float(v @ right) / (depth * height / dist), 480 - 960 * float(v @ up) / (depth * height / dist)
 
     def landmark(self, name): return list(self.T.landmark(name))
 
@@ -162,7 +195,7 @@ def visibility_misses(plan):
     if not shown: return []
     out = []; cue_t = [c[0] for c in st.cues]
     for i, x in enumerate(st.steps):
-        a, b = cue_t[i], cue_t[i + 1]; frames = range(a, b)
+        a, b = st.caption_spans[i]; frames = range(a, b)
         for name, pred, strict, share in shown.get(x['procedure'], []):
             on = [bool(pred(st.master_time(t))) for t in frames]
             if sum(on) < share * len(on): out.append(f"step {x['id']}: caption {x['caption']} is up for {len(on)} frames but {name} is on screen on {sum(on)} (needs {share:.0%})")

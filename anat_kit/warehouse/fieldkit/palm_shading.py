@@ -28,10 +28,13 @@ def vshift(nt, v, k):
     return n.outputs[0]
 
 
-def b_palm(nt):
-    """Palm skin (the master's own prepared skin) with the wound cut into it: everything is chosen by the depth below the skin line (attribute dz) and by how steep the surface is."""
+def b_palm(nt, base=None, layers=None, blood=None):
+    """Palm skin (the master's own prepared skin) with the wound cut into it: everything is chosen by the depth below the skin line (attribute dz) and by how steep the surface is.
+    `base` replaces the skin (shading.b_toe) with another builder of (tone, height, rough); `layers(nt, colour, dz, v)` adds tissue over the cut layers, under the blood;
+    `blood` gives the four blood colours (slit, film multiply, pooled, beads) in place of this field's own."""
+    BL = blood or ((.16, .004, .007), (.19, .014, .014), (.075, .002, .004), (.11, .002, .005))
     v = coord(nt, 'obj')
-    tone, height, rough = S.b_toe(nt)
+    tone, height, rough = (base or S.b_toe)(nt)
     dz = attr(nt, 'dz'); slope = attr(nt, 'slope'); wetn = nt.nodes['wet'].outputs[0]
     wall = band(nt, slope, .35, .9)
     # layers by depth: cut dermis (pale, with a bead of blood at its edge), fat, the ligament's face and its cut edge, the canal's lining
@@ -71,19 +74,20 @@ def b_palm(nt):
     t2 = mix(nt, math_(nt, 'MULTIPLY', math_(nt, 'MULTIPLY', net, netm), math_(nt, 'MAXIMUM', ligtop, fat)), t2, (.55, .07, .07))
     strand = ramp(nt, noise(nt, stretch(nt, v, (.025, 14., 2.)), 1.0, 2, .5), [(.56, BLK), (.64, WHT)])
     t2 = mix(nt, math_(nt, 'MULTIPLY', math_(nt, 'MULTIPLY', strand, ligtop), .55), t2, (1., .99, .96))
+    if layers: t2 = layers(nt, t2, dz, v)
     # --- blood: always dark red, never pink. A thin film (the tissue seen through it, darkened and reddened: a multiply) lies in the wound bed and thickens into dark pooled blood where it is deep;
     # beads stand along the cut skin edges; a line of fresh blood follows the blade (slit). Matte-glossy: wet, but not a mirror.
     slit = attr(nt, 'slit')
-    t2 = mix(nt, math_(nt, 'MULTIPLY', slit, .9), t2, (.16, .004, .007))
+    t2 = mix(nt, math_(nt, 'MULTIPLY', slit, .9), t2, BL[0])
     bead = ramp(nt, voronoi(nt, v, 1.5), [(.0, WHT), (.26, WHT), (.34, BLK)])
     edge = math_(nt, 'MULTIPLY', math_(nt, 'MULTIPLY', band(nt, dz, .05, .2), math_(nt, 'SUBTRACT', 1., band(nt, dz, .9, 1.9))), value(nt, 'bloodamt', 1.))
     beads = math_(nt, 'MULTIPLY', bead, math_(nt, 'MULTIPLY', edge, ramp(nt, noise(nt, v, .5, 3), [(.3, (.55, .55, .55, 1)), (.6, WHT)])))
     nz = ramp(nt, noise(nt, v, .45, 3, .6), [(.28, (.22, .22, .22, 1)), (.60, WHT)])
     amt = math_(nt, 'MULTIPLY', attr(nt, 'blood'), nz)
     cover = band(nt, amt, .12, .26); thick = band(nt, amt, .62, .85)
-    t2 = mix(nt, cover, t2, (.19, .014, .014), 'MULTIPLY')
-    t2 = mix(nt, thick, t2, (.075, .002, .004))
-    t2 = mix(nt, math_(nt, 'MULTIPLY', beads, .97), t2, (.11, .002, .005))
+    t2 = mix(nt, cover, t2, BL[1], 'MULTIPLY')
+    t2 = mix(nt, thick, t2, BL[2])
+    t2 = mix(nt, math_(nt, 'MULTIPLY', beads, .97), t2, BL[3])
     bl = math_(nt, 'MAXIMUM', math_(nt, 'MAXIMUM', beads, math_(nt, 'MULTIPLY', cover, .85)), thick)
     # --- height and gloss
     hf = math_(nt, 'ADD', math_(nt, 'MULTIPLY', ramp(nt, cells, [(.0, (.0, .0, .0, 1)), (.22, WHT)]), 2.6), math_(nt, 'MULTIPLY', math_(nt, 'SUBTRACT', 1., math_(nt, 'MULTIPLY', voronoi(nt, v, 1.05), 1.3)), 1.4))

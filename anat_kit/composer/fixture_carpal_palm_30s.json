@@ -1,0 +1,301 @@
+{
+ "topic": "손목터널 유리술",
+ "title": "손목 인대를 가르면 손목 속에서 생기는 일 #손목터널증후군 #수술",
+ "subject": {
+  "kind": "operative_field",
+  "field": "carpal_tunnel_palm"
+ },
+ "status": "test fixture: the 30 s open-field draft of the carpal-tunnel release on fieldkit/palm*.py (carpal_tunnel_palm), kept so the palm kit and 30 s timing stay tested; the film itself is plans/carpal_tunnel_release.json on the whole hand",
+ "claims": [
+  {
+   "id": "C1",
+   "statement_ko": "손목터널증후군의 수술은 손목 인대(횡수근인대)를 가르는 것이고, 열린 수술과 내시경 수술이 있다",
+   "pmid": "31773481",
+   "locator": "Shin EK. Endoscopic Versus Open Carpal Tunnel Release. Curr Rev Musculoskelet Med 2019;12(4):509-14 (surgical treatment requires division of the transverse carpal ligament, open or endoscopic)",
+   "source": {
+    "title": "Endoscopic Versus Open Carpal Tunnel Release",
+    "journal": "Curr Rev Musculoskelet Med",
+    "year": "2019"
+   }
+  },
+  {
+   "id": "C2",
+   "statement_ko": "손목 인대는 굽힘 힘줄 아홉 개와 정중신경이 지나는 손목 통로를 지붕처럼 덮는다",
+   "pmid": "2324470",
+   "locator": "Seradge H, Seradge E. Median innervated hypothenar muscle: anomalous branch of median nerve in the carpal tunnel. J Hand Surg Am 1990;15:356-9 (the flexor retinaculum protects 9 forearm flexor tendons and the median nerve as they pass through the carpal tunnel)",
+   "source": {
+    "title": "Median innervated hypothenar muscle: anomalous branch of median nerve in the carpal tunnel",
+    "journal": "J Hand Surg Am",
+    "year": "1990"
+   }
+  },
+  {
+   "id": "C3",
+   "statement_ko": "손목터널증후군 환자의 통로 압력은 정상보다 높고 손목을 꺾으면 더 오르며, 인대를 가르면 압력이 곧바로 내려간다",
+   "pmid": "7204435",
+   "locator": "Gelberman RH et al. The carpal tunnel syndrome. A study of carpal canal pressures. J Bone Joint Surg Am 1981;63(3):380-3 (neutral 32 mmHg vs 2.5 in controls, 94 with 90 degrees of flexion; release brought an immediate and sustained reduction in pressure)",
+   "source": {
+    "title": "The carpal tunnel syndrome. A study of carpal canal pressures",
+    "journal": "J Bone Joint Surg Am",
+    "year": "1981"
+   }
+  },
+  {
+   "id": "C4",
+   "statement_ko": "인대를 가르면 통로 안 내용물이 손바닥 쪽으로 밀려 나오며 통로 부피가 커진다",
+   "pmid": "2794405",
+   "locator": "Richman JA et al. Carpal tunnel syndrome: morphologic changes after release of the transverse carpal ligament. J Hand Surg Am 1989;14(5):852-7 (carpal canal volume +24.2% at 6 weeks; contents displaced 3.5 mm anteriorly)",
+   "source": {
+    "title": "Carpal tunnel syndrome: morphologic changes after release of the transverse carpal ligament",
+    "journal": "J Hand Surg Am",
+    "year": "1989"
+   }
+  }
+ ],
+ "cameras": {
+  "cut": [
+   [
+    0,
+    [
+     -7,
+     -4,
+     2
+    ],
+    -26,
+    56,
+    68
+   ],
+   [
+    120,
+    [
+     -6,
+     -4,
+     0
+    ],
+    -22,
+    58,
+    64
+   ],
+   [
+    240,
+    [
+     -3,
+     -5,
+     -2
+    ],
+    -12,
+    64,
+    50
+   ],
+   [
+    360,
+    [
+     0,
+     -6,
+     -1
+    ],
+    -6,
+    68,
+    44
+   ]
+  ],
+  "canal": [
+   [
+    360,
+    [
+     0,
+     -13,
+     5
+    ],
+    -20,
+    26,
+    62
+   ],
+   [
+    440,
+    [
+     0,
+     -11.5,
+     5
+    ],
+    -12,
+    20,
+    50
+   ],
+   [
+    510,
+    [
+     0,
+     -11,
+     5
+    ],
+    -6,
+    16,
+    45
+   ],
+   [
+    600,
+    [
+     0,
+     -11,
+     5
+    ],
+    0,
+    14,
+    41
+   ],
+   [
+    660,
+    [
+     0,
+     -11,
+     5
+    ],
+    0,
+    15,
+    40
+   ]
+  ],
+  "last": [
+   [
+    660,
+    [
+     0,
+     -6,
+     -1
+    ],
+    -8,
+    66,
+    46
+   ],
+   [
+    899,
+    [
+     -7,
+     -4,
+     2
+    ],
+    -26,
+    56,
+    68
+   ]
+  ]
+ },
+ "steps": [
+  {
+   "id": "cut",
+   "frames": 120,
+   "caption": [
+    "칼날이 손목 인대를",
+    "가르기 시작한다"
+   ],
+   "keyword": "가르기",
+   "claim": "C1",
+   "pmid": "31773481",
+   "mode": "ext",
+   "camera": "cut",
+   "procedure": "cut_start",
+   "new_view": false,
+   "stage": null
+  },
+  {
+   "id": "part",
+   "frames": 120,
+   "caption": [
+    "갈린 인대 양끝이",
+    "벌어진다"
+   ],
+   "keyword": "양끝",
+   "claim": "C4",
+   "pmid": "2794405",
+   "mode": "ext",
+   "camera": "cut",
+   "procedure": "ends_part",
+   "new_view": false,
+   "stage": null
+  },
+  {
+   "id": "nerve",
+   "frames": 120,
+   "caption": [
+    "갈린 틈으로",
+    "정중신경이 드러난다"
+   ],
+   "keyword": "정중신경",
+   "claim": "C2",
+   "pmid": "2324470",
+   "mode": "ext",
+   "camera": "cut",
+   "procedure": "nerve_bare",
+   "new_view": false,
+   "stage": null,
+   "label": {
+    "text": "정중신경",
+    "at": "nerve"
+   }
+  },
+  {
+   "id": "squeeze",
+   "frames": 150,
+   "caption": [
+    "통로 압력이 오르면",
+    "신경이 인대에 눌린다"
+   ],
+   "keyword": "눌린다",
+   "claim": "C3",
+   "pmid": "7204435",
+   "mode": "sect",
+   "camera": "canal",
+   "procedure": "squeeze",
+   "new_view": true,
+   "stage": null,
+   "label": {
+    "text": "손목 인대",
+    "at": "ligament"
+   }
+  },
+  {
+   "id": "widen",
+   "frames": 150,
+   "caption": [
+    "인대가 벌어지며",
+    "통로가 넓어진다"
+   ],
+   "keyword": "넓어진다",
+   "claim": "C4",
+   "pmid": "2794405",
+   "mode": "sect",
+   "camera": "canal",
+   "procedure": "tunnel_widen",
+   "new_view": false,
+   "stage": null
+  },
+  {
+   "id": "relax",
+   "frames": 240,
+   "caption": [
+    "신경을 누르던",
+    "압력이 내려간다"
+   ],
+   "keyword": "내려간다",
+   "claim": "C3",
+   "pmid": "7204435",
+   "mode": "ext",
+   "camera": "last",
+   "procedure": "relax",
+   "new_view": true,
+   "stage": null
+  }
+ ],
+ "grade": {
+  "gain": 1.0,
+  "gamma": 0.8355,
+  "contrast": 0.1187,
+  "sat": 0.95
+ },
+ "tune": {
+  "backdrop": 0.8,
+  "travel": 2.5,
+  "world": 0.05
+ }
+}

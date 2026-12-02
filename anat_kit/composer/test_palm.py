@@ -12,7 +12,7 @@ import soundcheck
 from fieldkit import palm as P
 from fieldkit import palm_timeline as T
 
-PLAN = json.loads((HERE / 'plans/carpal_tunnel_release.json').read_text())
+PLAN = json.loads((HERE / 'fixture_carpal_palm_30s.json').read_text())
 
 
 class Palm(unittest.TestCase):

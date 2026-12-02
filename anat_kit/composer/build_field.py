@@ -32,6 +32,9 @@ if FIELD == 'carpal_tunnel_palm':
     palm_shading.add(M); meshes.M.update(M)
     PM.hand('FIELD'); PM.nerve('FIELD'); PM.tendons('FIELD'); PM.wrist_face('SECT'); PM.drape()
     PM.tools(M, LIB, COL)
+elif FIELD == 'carpal_tunnel_hand':      # the palm field set into the whole hand (fieldkit/wrist_build.py): hand, wound patch, nerve, tendons, cut face, drape, instruments
+    from fieldkit import wrist_build
+    wrist_build.build(S, COL, M, LIB)
 elif FIELD == 'great_toe_nail_unit':
     # the master's own materials for the toe's shader values that render_field.py drives by name
     meshes.toe('Toe', 'FIELD')
@@ -48,7 +51,7 @@ else:
     if FIELD == 'subungual_nail': finger_meshes.section_sag('Finger section', 'SECT')      # lengthwise: plate, blood lens, bed, bone
     else: finger_meshes.section('Finger section', 'SECT')
     meshes.drape(); bpy.data.objects['Surgical drape'].location.y = 4.2 * .001      # the toe's drape, lifted to the finger's underside
-if FIELD != 'carpal_tunnel_palm': tools.tools(M, LIB, COL)
+if FIELD not in ('carpal_tunnel_palm', 'carpal_tunnel_hand'): tools.tools(M, LIB, COL)
 if FIELD == 'fingertip_pulp': tools.fishhook(M, COL); tools.wire_cutter(M, COL); tools.droplets(M, COL)
 if FIELD == 'subungual_nail': tools.cautery(M, COL); tools.blood_pool(M, COL)
 rig.build(S, COL, HDRI)
