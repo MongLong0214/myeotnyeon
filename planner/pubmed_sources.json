@@ -1,0 +1,464 @@
+{
+  "_about": "NCBI PubMed identity checked 2026-12-02; exact Korean claims mapped to reviewed source sentences. Unmapped claims fail closed. Expand this corpus before scheduling new topics.",
+  "records": {
+    "10780570": {
+      "title": "Endoscopic evaluation of gastro-esophageal reflux disease.",
+      "journal": "Yale J Biol Med",
+      "year": "1999",
+      "retracted": false,
+      "verified_at": "2026-12-02",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/10780570/",
+      "sentences": {
+        "s1": {
+          "text": "The \"L.A.\" (Los Angeles) classification describes four grades of esophagitis severity (A to D), based on the extent of esophageal lesions known as \"mucosal breaks,\" but it does not record the presence or severity of other GERD lesions.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/10780570/",
+          "section": "abstract"
+        }
+      },
+      "claims": [
+        {
+          "statement_ko": "역류성 식도염의 중증도(LA 분류 A-D)는 점막 결손이라 부르는 식도 병변의 범위로 나눈다.",
+          "sentences": [
+            "s1"
+          ]
+        }
+      ]
+    },
+    "10983736": {
+      "title": "Esomeprazole.",
+      "journal": "Drugs",
+      "year": "2000",
+      "retracted": false,
+      "verified_at": "2026-12-02",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/10983736/",
+      "sentences": {
+        "s1": {
+          "text": "In 2 large randomised, double-blind multicentre trials esomeprazole 20 and/or 40mg for 8 weeks produced higher healing rates of erosive oesophagitis and better symptom control than omeprazole 20 mg in patients with GORD.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/10983736/",
+          "section": "abstract"
+        }
+      },
+      "claims": [
+        {
+          "statement_ko": "2건의 대규모 무작위 이중맹검 다기관 시험에서, 에소메프라졸 20mg 및/또는 40mg을 8주 투여하면 GORD 환자에서 미란성 식도염 치유율과 증상 조절이 오메프라졸 20mg보다 더 좋았다.",
+          "sentences": [
+            "s1"
+          ]
+        }
+      ]
+    },
+    "11417775": {
+      "title": "Fishhook removal.",
+      "journal": "Am Fam Physician",
+      "year": "2001",
+      "retracted": false,
+      "verified_at": "2026-12-02",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/11417775/",
+      "sentences": {
+        "s1": {
+          "text": "The fishhook is advanced through the skin.",
+          "url": "https://www.aafp.org/afp/2001/0601/p2231",
+          "section": "full text"
+        },
+        "s2": {
+          "text": "The barb is then cut off and the remaining hook is backed out through the entry wound.",
+          "url": "https://www.aafp.org/afp/2001/0601/p2231",
+          "section": "full text"
+        }
+      },
+      "claims": [
+        {
+          "statement_ko": "낚싯바늘을 피부 밖으로 밀어 낸 뒤 미늘을 자르고 되돌려 뺀다",
+          "sentences": [
+            "s1",
+            "s2"
+          ]
+        }
+      ]
+    },
+    "2324470": {
+      "title": "Median innervated hypothenar muscle: anomalous branch of median nerve in the carpal tunnel.",
+      "journal": "J Hand Surg Am",
+      "year": "1990",
+      "retracted": false,
+      "verified_at": "2026-12-02",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/2324470/",
+      "sentences": {},
+      "claims": []
+    },
+    "2794405": {
+      "title": "Carpal tunnel syndrome: morphologic changes after release of the transverse carpal ligament.",
+      "journal": "J Hand Surg Am",
+      "year": "1989",
+      "retracted": false,
+      "verified_at": "2026-12-02",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/2794405/",
+      "sentences": {
+        "s1": {
+          "text": "There was a 24.2 +/- 11.6% increase in carpal canal volume 6 weeks after carpal tunnel release (p less than 0.001).",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/2794405/",
+          "section": "abstract"
+        },
+        "s2": {
+          "text": "There was an anterior displacement of carpal canal contents 3.5 +/- 1.9 mm from its original position 6 weeks after operation (p less than 0.001).",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/2794405/",
+          "section": "abstract"
+        }
+      },
+      "claims": [
+        {
+          "statement_ko": "인대를 가르면 통로 안 내용물이 손바닥 쪽으로 밀려 나오며 통로 부피가 커진다",
+          "sentences": [
+            "s1",
+            "s2"
+          ]
+        }
+      ]
+    },
+    "28257716": {
+      "title": "The Risks and Benefits of Long-term Use of Proton Pump Inhibitors: Expert Review and Best Practice Advice From the American Gastroenterological Association.",
+      "journal": "Gastroenterology",
+      "year": "2017",
+      "retracted": false,
+      "verified_at": "2026-12-02",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/28257716/",
+      "sentences": {
+        "s1": {
+          "text": "Patients with GERD and acid-related complications (ie, erosive esophagitis or peptic stricture) should take a PPI for short-term healing, maintenance of healing, and long-term symptom control.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/28257716/",
+          "section": "abstract"
+        }
+      },
+      "claims": [
+        {
+          "statement_ko": "미란성 식도염이 있는 환자는 치유와 그 유지, 증상 조절을 위해 양성자펌프억제제(PPI)를 복용해야 한다는 권고가 있다.",
+          "sentences": [
+            "s1"
+          ]
+        }
+      ]
+    },
+    "28521699": {
+      "title": "Food and Gastroesophageal Reflux Disease.",
+      "journal": "Curr Med Chem",
+      "year": "2019",
+      "retracted": false,
+      "verified_at": "2026-12-02",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/28521699/",
+      "sentences": {
+        "s1": {
+          "text": "Transient lower esophageal sphincter relaxation episodes and a decreased lower esophageal sphincter pressure are the main mechanisms involved.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/28521699/",
+          "section": "abstract"
+        }
+      },
+      "claims": [
+        {
+          "statement_ko": "하부식도조임근의 일시적 이완과 낮아진 조임근 압력이 역류의 주된 기전이다.",
+          "sentences": [
+            "s1"
+          ]
+        }
+      ]
+    },
+    "29037470": {
+      "title": "Pathophysiology of Gastroesophageal Reflux Disease.",
+      "journal": "Gastroenterology",
+      "year": "2018",
+      "retracted": false,
+      "verified_at": "2026-12-02",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/29037470/",
+      "sentences": {
+        "s1": {
+          "text": "The gastric refluxate is a noxious material that injures the esophagus and elicits symptoms.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/29037470/",
+          "section": "abstract"
+        }
+      },
+      "claims": [
+        {
+          "statement_ko": "역류한 위 내용물은 식도를 손상시키고 증상을 일으키는 해로운 물질이다.",
+          "sentences": [
+            "s1"
+          ]
+        }
+      ]
+    },
+    "29132520": {
+      "title": "Gastroesophageal Reflux Disease.",
+      "journal": "Prim Care",
+      "year": "2017",
+      "retracted": false,
+      "verified_at": "2026-12-02",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/29132520/",
+      "sentences": {
+        "s1": {
+          "text": "Gastroesophageal reflux disease (GERD) is a gastrointestinal motility disorder that results from the reflux of stomach contents into the esophagus or oral cavity resulting in symptoms or complications.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/29132520/",
+          "section": "abstract"
+        },
+        "s2": {
+          "text": "GERD affects quality of life and may cause erosive esophagitis, esophageal strictures, and Barrett esophagus, a precursor to esophageal adenocarcinoma.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/29132520/",
+          "section": "abstract"
+        },
+        "s3": {
+          "text": "GERD is a clinical diagnosis and is most effectively treated with proton-pump inhibitors (PPIs).",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/29132520/",
+          "section": "abstract"
+        }
+      },
+      "claims": [
+        {
+          "statement_ko": "위식도역류질환(GERD)은 위 속 내용물이 식도나 구강으로 역류해 증상이나 합병증이 생기는 위장관 운동 질환이다.",
+          "sentences": [
+            "s1"
+          ]
+        },
+        {
+          "statement_ko": "GERD는 삶의 질에 영향을 주며, 미란성 식도염, 식도 협착, 바렛 식도(식도선암의 전구 병변)를 일으킬 수 있다.",
+          "sentences": [
+            "s2"
+          ]
+        },
+        {
+          "statement_ko": "GERD는 임상적으로 진단하며, 양성자펌프억제제(PPI)로 가장 효과적으로 치료한다.",
+          "sentences": [
+            "s3"
+          ]
+        }
+      ]
+    },
+    "31361106": {
+      "title": "Ingrown Toenail Management.",
+      "journal": "Am Fam Physician",
+      "year": "2019",
+      "retracted": false,
+      "verified_at": "2026-12-02",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/31361106/",
+      "sentences": {
+        "s1": {
+          "text": "Equally effective treatments for ingrown toenails are partial nail avulsion followed by phenolization or direct surgical excision of the nail matrix.",
+          "url": "https://www.aafp.org/afp/2019/0801/p158",
+          "section": "full text"
+        }
+      },
+      "claims": [
+        {
+          "statement_ko": "파고든 발톱 가장자리를 부분적으로 제거하고 페놀을 바른다",
+          "sentences": [
+            "s1"
+          ]
+        }
+      ]
+    },
+    "31773481": {
+      "title": "Endoscopic Versus Open Carpal Tunnel Release.",
+      "journal": "Curr Rev Musculoskelet Med",
+      "year": "2019",
+      "retracted": false,
+      "verified_at": "2026-12-02",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/31773481/",
+      "sentences": {
+        "s1": {
+          "text": "Surgical treatment requires division of the transverse carpal ligament, which can be performed through open and endoscopic means.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/31773481/",
+          "section": "abstract"
+        }
+      },
+      "claims": [
+        {
+          "statement_ko": "손목터널증후군의 수술은 손목 인대(횡수근인대)를 가르는 것이고, 열린 수술과 내시경 수술이 있다",
+          "sentences": [
+            "s1"
+          ]
+        }
+      ]
+    },
+    "33351048": {
+      "title": "Gastroesophageal Reflux Disease: A Review.",
+      "journal": "JAMA",
+      "year": "2020",
+      "retracted": false,
+      "verified_at": "2026-12-02",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/33351048/",
+      "sentences": {
+        "s1": {
+          "text": "PPI use remains the dominant treatment, but long-term therapy requires follow-up and reevaluation for potential adverse effects.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/33351048/",
+          "section": "abstract"
+        }
+      },
+      "claims": [
+        {
+          "statement_ko": "PPI는 여전히 주된 치료이지만, 장기 치료에는 잠재적 부작용에 대한 추적 관찰과 재평가가 필요하다.",
+          "sentences": [
+            "s1"
+          ]
+        }
+      ]
+    },
+    "35123084": {
+      "title": "AGA Clinical Practice Update on the Personalized Approach to the Evaluation and Management of GERD: Expert Review.",
+      "journal": "Clin Gastroenterol Hepatol",
+      "year": "2022",
+      "retracted": false,
+      "verified_at": "2026-12-02",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/35123084/",
+      "sentences": {
+        "s1": {
+          "text": "As many as one-half of all patients with suspected gastroesophageal reflux disease (GERD) do not derive benefit from acid suppression.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/35123084/",
+          "section": "abstract"
+        }
+      },
+      "claims": [
+        {
+          "statement_ko": "GERD가 의심되는 환자의 최대 절반은 산 억제로 도움을 받지 못한다.",
+          "sentences": [
+            "s1"
+          ]
+        }
+      ]
+    },
+    "35302451": {
+      "title": "Up in Flames: The Safety of Electrocautery Trephination of Subungual Hematomas with Acrylic Nails.",
+      "journal": "West J Emerg Med",
+      "year": "2022",
+      "retracted": false,
+      "verified_at": "2026-12-02",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/35302451/",
+      "sentences": {
+        "s1": {
+          "text": "It is generally considered standard of practice to relieve this accumulation by means of trephination with a hollow tip needle, a heated paper clip, or electrocautery.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/35302451/",
+          "section": "abstract"
+        }
+      },
+      "claims": [
+        {
+          "statement_ko": "손톱 밑에 고인 피는 속이 빈 바늘, 달군 클립 또는 전기 소작기로 손톱에 구멍을 내어 뺀다",
+          "sentences": [
+            "s1"
+          ]
+        }
+      ]
+    },
+    "40562014": {
+      "title": "Pathophysiology of Gastroesophageal Reflux Disease.",
+      "journal": "Digestion",
+      "year": "2026",
+      "retracted": false,
+      "verified_at": "2026-12-02",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40562014/",
+      "sentences": {
+        "s1": {
+          "text": "Gastroesophageal reflux disease (GERD) is a prevalent gastrointestinal disorder caused by the retrograde flow of gastric contents into the esophagus, leading to bothersome symptoms and complications.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/40562014/",
+          "section": "abstract"
+        },
+        "s2": {
+          "text": "Mucosal damage is exacerbated by prolonged exposure to acid and bile, pepsin activity, and impaired esophageal volume and chemical clearance.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/40562014/",
+          "section": "abstract"
+        }
+      },
+      "claims": [
+        {
+          "statement_ko": "위 내용물이 식도로 거꾸로 흘러 불편한 증상과 합병증을 일으키는 것이 위식도역류질환이다.",
+          "sentences": [
+            "s1"
+          ]
+        },
+        {
+          "statement_ko": "산과 담즙에 오래 노출되고 펩신이 작용하면 점막 손상이 심해진다.",
+          "sentences": [
+            "s2"
+          ]
+        }
+      ]
+    },
+    "7204435": {
+      "title": "The carpal tunnel syndrome. A study of carpal canal pressures.",
+      "journal": "J Bone Joint Surg Am",
+      "year": "1981",
+      "retracted": false,
+      "verified_at": "2026-12-02",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/7204435/",
+      "sentences": {
+        "s1": {
+          "text": "We measured intracarpal canal pressures with the wick catheter in fifteen patients with carpal tunnel syndrome and in twelve control subjects.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/7204435/",
+          "section": "abstract"
+        },
+        "s2": {
+          "text": "The mean pressure in the carpal canal was elevated significantly in the patients.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/7204435/",
+          "section": "abstract"
+        },
+        "s3": {
+          "text": "When the wrist was in neutral position, the mean pressure was thirty-two millimeters of mercury.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/7204435/",
+          "section": "abstract"
+        },
+        "s4": {
+          "text": "With 90 degrees of wrist flexion the pressure increased to ninety-four millimeters of mercury, while with 90 degrees of wrist extension the mean pressure was 110 millimeters of mercury.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/7204435/",
+          "section": "abstract"
+        },
+        "s5": {
+          "text": "The pressure in the control subjects with the wrist in neutral position was 2.5 millimeters of mercury; with wrist flexion the pressure rose to thirty-one millimeters of mercury, and with wrist extension it increased to thirty millimeters of mercury.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/7204435/",
+          "section": "abstract"
+        },
+        "s6": {
+          "text": "Carpal tunnel release brought about an immediate and sustained reduction in pressure.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/7204435/",
+          "section": "abstract"
+        }
+      },
+      "claims": [
+        {
+          "statement_ko": "손목터널증후군 환자의 통로 압력은 정상보다 높고 손목을 꺾으면 더 오르며, 인대를 가르면 압력이 곧바로 내려간다",
+          "sentences": [
+            "s1",
+            "s2",
+            "s3",
+            "s4",
+            "s5",
+            "s6"
+          ]
+        }
+      ]
+    },
+    "29494114": {
+      "title": "Subungual Hematoma Drainage",
+      "journal": "StatPearls",
+      "year": "2025",
+      "retracted": false,
+      "verified_at": "2026-12-02",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/29494114/",
+      "sentences": {
+        "s1": {
+          "text": "Accumulating blood increases pressure on the nail bed, causing significant pain.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/29494114/",
+          "section": "abstract"
+        },
+        "s2": {
+          "text": "Simple trephination, which involves creating a small hole in the nail, typically relieves most hematomas.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/29494114/",
+          "section": "abstract"
+        }
+      },
+      "claims": [
+        {
+          "statement_ko": "손톱 밑에 고인 피는 압력을 높여 통증을 만들고, 손톱에 작은 구멍을 내면 대부분 풀린다",
+          "sentences": [
+            "s1",
+            "s2"
+          ]
+        }
+      ]
+    }
+  }
+}

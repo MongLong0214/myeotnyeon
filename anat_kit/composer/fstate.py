@@ -142,33 +142,10 @@ class FieldState(TubeState):
     def drive(self, t): return {}
 
     def sound_cues(self):
-        """(first frame, last frame, cue) for the mix. A field whose timeline names its SOUND_EVENTS (clock frame, last clock frame, cue) gets exactly those, sound for what is on
-        screen and nothing in between (owner, 1 Dec 2026: "반복되는 퓨슈슉 소리 거슬려"); a timeline without them keeps the older rule, which soundcheck.misses refuses for a new film."""
-        events = getattr(self.T, 'SOUND_EVENTS', None)
-        if events is not None:
-            return sorted((int(round(self.film_frame(a))), min(self.N - 1, int(round(self.film_frame(b)))), name) for a, b, name in events)
-        cues = []
-        for i, x in enumerate(self.steps):
-            lo, hi = max(0, self.starts[i]), min(self.N - 1, self.ends[i] - 1); names = self.sound[x['procedure']]
-            cues.append((lo, min(hi, lo + 26), names[-1]))
-            cues += [(f, min(hi, f + 16), names[0]) for f in range(lo + 8, hi - 10, 34)]
-        return sorted(cues)
+        from event_cues import field_cues
+        return field_cues(self)
 
 
 def visibility_misses(plan):
-    """Caption windows whose named instrument or event is not on screen: for each procedure's items (the field timeline's SHOWN), the share of the caption's frames
-    on which it is visible, and whether it already is on the first frame. Labels that start before their landmark's event (EVENTS) are listed too. Fields whose timeline names none are not checked."""
-    st = FieldState(plan); T = st.T; shown = getattr(T, 'SHOWN', None)
-    if not shown: return []
-    out = []; cue_t = [c[0] for c in st.cues]
-    for i, x in enumerate(st.steps):
-        a, b = cue_t[i], cue_t[i + 1]; frames = range(a, b)
-        for name, pred, strict, share in shown.get(x['procedure'], []):
-            on = [bool(pred(st.master_time(t))) for t in frames]
-            if sum(on) < share * len(on): out.append(f"step {x['id']}: caption {x['caption']} is up for {len(on)} frames but {name} is on screen on {sum(on)} (needs {share:.0%})")
-            if strict and not on[0]: out.append(f"step {x['id']}: {name} is not on screen on the caption's first frame {a}")
-    events = getattr(T, 'EVENTS', {})
-    for (s, e, text, *_), x in zip(st.callouts, [x for x in st.steps if x.get('label')]):
-        ev = events.get(x['label']['at'])
-        if ev is not None and s < st.film_frame(ev): out.append(f"label {text!r} starts at film frame {s}, before its landmark exists (clock {ev})")
-    return out
+    from caption_visibility import misses
+    return misses(FieldState(plan))

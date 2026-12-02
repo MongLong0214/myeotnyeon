@@ -95,3 +95,7 @@ SHOWN = dict(hook_view=[('hook', hook_in, True, .8)], barb_lodged=[('hook', hook
 CAPTION_LEADS_DISSOLVE = True       # a caption changes when the picture starts to dissolve into the next view, not after it
 # A label may show only once its landmark exists: the clock frame of the event that makes it true.
 EVENTS = dict(barb=0, entry=330, exit=T_PIERCE + 16, wound=712)
+
+# Needle contact, breakthrough, cutters closing, withdrawal, cotton contact.
+SOUND_EVENTS = [(224,250,'wet'), (274,288,'wet'), (T_PIERCE,T_PIERCE+9,'pop'),
+                (T_CUT,T_CUT+7,'tick'), (598,690,'wet'), (722,738,'dab'), (754,770,'dab')]

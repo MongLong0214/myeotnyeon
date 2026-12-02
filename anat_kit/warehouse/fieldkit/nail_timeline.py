@@ -89,9 +89,37 @@ def hole_open(f): return f >= T_PIERCE + 8
 
 # Per procedure: (what the caption names, predicate on the clock, strict: already on screen when the caption appears, share of the caption's frames it must be on screen)
 SHOWN = dict(bruise_view=[('bruise', bruise_on, True, .9)], throb=[('bruise', bruise_on, True, .9), ('throb', throbbing, True, .9)], press_in=[('blood under the plate', trapped, True, .9)],
-             heat_up=[('wire', pen_in, True, .9), ('heated tip', hot_tip, True, .9)], burn=[('wire', pen_in, True, .9), ('scorched spot', scorching, False, .6)],
+             heat_up=[('wire', pen_in, True, .9), ('heated tip', hot_tip, True, .9)], burn=[('wire', pen_in, True, .9), ('scorched spot', scorching, True, 1.)],
              spurt=[('blood', blood_out, True, .9)], drain=[('blood', blood_out, True, .9), ('bruise', bruise_on, True, .9)],
              clean=[('cotton', cotton_in, True, .8)], after=[('hole', hole_open, True, .9)])
 CAPTION_LEADS_DISSOLVE = True        # a caption changes when the picture starts to dissolve into the next view, not after it
 # A label may show only once its landmark exists: the clock frame of the event that makes it true.
 EVENTS = dict(bruise=0, edge=0, lens=0, hole=T_PIERCE + 8)
+
+
+def visible(name, f, mode):
+    """Visibility/state used by both the renderer and the caption gate."""
+    if name == 'cotton': return cotton_in(f) and mode in ('ext','surg')
+    if name == 'hole': return tl(f)['hole'] > 0
+    if name == 'scorched spot': return pen_in(f) and tl(f)['scorch'] > 0
+    predicates = {'wire':pen_in, 'heated tip':hot_tip, 'bruise':bruise_on,
+                  'blood under the plate':trapped, 'throb':throbbing,
+                  'blood':blood_out, 'hole':hole_open}
+    return predicates[name](f)
+
+
+def visible_point(name, f, mode):
+    """World point of a named item, using the renderer's poses (millimetres)."""
+    import numpy as np
+    from . import finger as F
+    t = tl(f); section = mode not in ('ext','surg')
+    if name in ('wire','heated tip'):
+        return B.tip_s(t['pen'],t['lens']) if section else B.tip(t['pen'])
+    if name == 'cotton':
+        x,z=t['ap_x'],t['ap_z']
+        return np.array([x,float(F.nail_top(max(-4.8,min(4.8,x)),z))+.55,z]) + D_CAUT*95*t['ap_in']
+    if name in ('hole','scorched spot','blood'):
+        p=B.HOLE_S.copy() if section else B.HOLE.copy()
+        if section: p[1]=B.plate_top(t['lens'])
+        return p
+    return B.landmark_point('lens' if name=='blood under the plate' else 'bruise')

@@ -32,8 +32,9 @@ class Check(unittest.TestCase):
 
     def test_the_old_cue_rule_fails(self):
         """The fishhook's mix: the same wet recording every 34 frames in every step. The check refuses it (that published film is left alone; a new one would be refused)."""
-        old = fstate.FieldState(FISH).sound_cues()
-        self.assertIsNone(getattr(fstate.FieldState(FISH).T, 'SOUND_EVENTS', None))
+        st = fstate.FieldState(FISH)
+        old = [(f, min(hi - 1, f + 16), 'wet') for lo, hi in zip(st.starts, st.ends) for f in range(lo + 8, hi - 10, 34)]
+        self.assertEqual(soundcheck.misses(soundcheck.log_of(st.sound_cues())), [])
         found = soundcheck.misses(soundcheck.log_of(old))
         self.assertTrue(any('times in 30 s' in m for m in found), found); self.assertTrue(any('metronome' in m or 'every' in m for m in found) or len(old) > 20, found)
 

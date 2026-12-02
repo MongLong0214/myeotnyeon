@@ -384,9 +384,5 @@ class PartState(TubeState):
         return out
 
     def sound_cues(self):
-        cues = []
-        for a in self.actions:
-            names = SOUND.get(a['family'], ('wet',)); lo = max(0, a['start']); hi = min(self.N - 1, a['end'] - 1)
-            cues.append((lo, min(hi, lo + 26), names[-1]))
-            cues += [(f, min(hi, f + 16), names[0]) for f in range(lo + 8, hi - 10, 34)]
-        return sorted(cues)
+        from event_cues import action_cues, plan_cues
+        return plan_cues(self.plan) if hasattr(self, 'plan') else action_cues(self.actions, self.N)

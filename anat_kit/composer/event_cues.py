@@ -1,0 +1,86 @@
+"""SFX windows for continuous, visible actions; never fill quiet time with a loop."""
+ACTION_SOUND = dict(incise='slice', excise='slice', rupture='pop', bore='sizzle', ablate='sizzle',
+                    insert='wet', suture='fibres', staple='tick', deploy='tick', flow='rush',
+                    erode='fizz', deposit='tick')
+
+
+def action_cues(actions, n):
+    events = []
+    for a in sorted(actions, key=lambda a: a['start']):
+        cue = ACTION_SOUND.get(a['family'])
+        if not cue: continue  # swelling/colour alone has no recorded contact sound
+        lo, hi = max(0, a['start']), min(n - 1, a['end'] - 1)
+        if hi <= lo: continue
+        identity = (a['family'], a.get('target'), a.get('instrument'), tuple(a.get('at', ())))
+        # One uninterrupted action can span several caption steps. Its sound spans
+        # the same interval, instead of retriggering at caption boundaries.
+        if events and events[-1][3] == identity and lo <= events[-1][1] + 1:
+            events[-1][1] = hi
+        else: events.append([lo, hi, cue, identity])
+    return [(a,b,c) for a,b,c,_ in events]
+
+
+def field_cues(st):
+    events = getattr(st.T, 'SOUND_EVENTS', None)
+    if events is None:
+        raise ValueError(f'{st.field}: timeline must declare SOUND_EVENTS for visible events')
+    result = []
+    # Intersect the event with each procedure actually selected by the plan.
+    # No fallback scaling can invent a sound for an omitted procedure.
+    for a, b, cue in events:
+        spans=[]
+        for i,x in enumerate(st.steps):
+            lo,hi=st.windows[x['procedure']]; left,right=max(a,lo),min(b,hi)
+            if right <= left: continue
+            scale=(st.ends[i]-st.starts[i])/(hi-lo)
+            spans.append((st.starts[i]+(left-lo)*scale,st.starts[i]+(right-lo)*scale))
+        merged=[]
+        for lo,hi in sorted(spans):
+            if merged and lo <= merged[-1][1]: merged[-1][1]=max(hi,merged[-1][1])
+            else: merged.append([lo,hi])
+        result.extend((max(0,round(lo)), min(st.N-1,round(hi)),cue) for lo,hi in merged if hi>lo)
+    return sorted(result)
+
+
+def tube_events(plan):
+    from state import film_frames
+    n=film_frames(plan); start=0; events=[]
+    for i,step in enumerate(plan['steps']):
+        for a in step.get('actions',[]):
+            if a['do']!='surge': continue
+            times=int(a.get('times',1)); span=step['frames']/times
+            for k in range(times):
+                lo=start+round(k*span)+(6 if i or k else -14)
+                end=min(start+round((k+1)*span)-8,n-34)
+                events.append((lo,lo+min(46,round(.36*(end-lo))),end,float(a.get('height_mm',60))))
+        start+=step['frames']
+    return events
+
+
+def tube_cues(events,n):
+    """Accent the first rise, strongest later rise, and final retreat; quiet between."""
+    if not events: return []
+    first=events[0]; out=[(max(0,first[0]),min(n-1,first[1]+8),'rush')]
+    if len(events)>1:
+        strongest=max(events[1:],key=lambda e:e[3])
+        out.append((max(0,strongest[0]),min(n-1,strongest[1]+8),'gurgle'))
+    last=events[-1]; out.append((max(0,last[1]),min(n-1,last[2]),'fizz'))
+    return sorted(out)
+
+
+def plan_cues(plan):
+    """Same cues as the rendered state, with no geometry or disk cache needed."""
+    from state import film_frames
+    kind=plan['subject']['kind']; n=film_frames(plan)
+    if kind=='operative_field':
+        from fstate import FieldState
+        return FieldState(plan).sound_cues()
+    if kind=='tube_into_body': return tube_cues(tube_events(plan),n)
+    from pstate import shelf
+    held=shelf()[1]; start=0; actions=[]
+    for step in plan['steps']:
+        for a in step['actions']:
+            actions.append(dict(family=held[a['do']]['family'],start=start,end=start+step['frames'],
+                                target=a.get('at') or (a.get('from'),a.get('to')),instrument=a.get('instrument')))
+        start+=step['frames']
+    return action_cues(actions,n)

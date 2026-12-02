@@ -10,7 +10,7 @@ import numpy as np
 from mathutils import Matrix, Vector as V
 from . import finger as F
 from . import nailbed as B
-from .nail_timeline import tl, pen_in, cotton_in, T_PIERCE, D_CAUT
+from .nail_timeline import tl, pen_in, cotton_in, visible, T_PIERCE, D_CAUT
 from .timeline import ramp
 from .operate import MM, pose, hide, set_coll, nodeval
 
@@ -63,7 +63,7 @@ def apply(f, mode):
         sp = 0. if sect else t['spill']      # outside the pool spills toward the fingertip; in the section it is only a bead on the plate
         bp.matrix_world = pose(hole + np.array([0, -.12, .5 * rx * sp]), B.NORMAL, xdir=(1, 0, 0)) @ Matrix.Diagonal((rx, rx * (1.15 + .7 * sp), max(t['pool_h'], .05), 1)); hide(bp, False)
     # cotton
-    if cotton_in(f) and field:
+    if visible('cotton', f, mode):
         d = D_CAUT; x, z = t['ap_x'], t['ap_z']
         tip = np.array([x, float(F.nail_top(max(-4.8, min(4.8, x)), z)) + .55, z]) + d * 95 * t['ap_in']
         ap = O['Applicator']; ap.matrix_world = pose(tip, d, spin=math.radians(4.5 * max(0, f - 640))); hide(ap, False)

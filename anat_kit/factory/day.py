@@ -1,6 +1,6 @@
 """One Body Inside episode a day: pick a topic, plan it, fetch the parts it lacks, render the draft, judge it, hand it over.
 
-    python anat_kit/factory/day.py run [--date YYYY-MM-DD] [--topic TOPIC] [--tries 3]    a judged 270 x 480 draft for that upload date
+    python anat_kit/factory/day.py run [--date YYYY-MM-DD] [--topic TOPIC] [--tries 3]    a master-quality review draft for that upload date
     python anat_kit/factory/day.py verdict DATE approved|rejected ["the owner's words"]   what the owner said about the draft
     python anat_kit/factory/day.py master DATE                                            the 1080 x 1920 master of an approved draft, against the full bar
     python anat_kit/factory/day.py status                                                 the ledger in a few lines
@@ -78,7 +78,7 @@ def candidates(ledger, now):
     # The episode before this one: the factory's latest, else the latest upload on record.
     previous = next((r['topic'] for r in reversed(ledger) if r['status'] in QUEUED + ('published', 'in_work')), None) or (uploads[-1] if uploads else '')
     out = []
-    for entry in (weigh(ranking['top']) if SIGNALS.exists() else ranking['top']):
+    for entry in weigh(ranking['top']):
         topic = entry['topic']; last = by_topic.get(topic)
         if topic in made or any(word in topic for word in NEVER): continue
         if last and (last['status'] in QUEUED + ('published', 'in_work') or last.get('capability') == now): continue      # made, queued, being made by hand, or already failed with this factory
@@ -94,7 +94,7 @@ KIND_SCHEMA = {'type': 'object', 'required': ['topics'], 'additionalProperties':
 
 
 def kinds(topics):
-    """{topic: acute_event | invasive_procedure | calm_procedure | explainer_only}: what an episode on the topic would centre on. A topic not yet named is asked once and kept; an unnamed topic weighs 1."""
+    """{topic: acute_event | invasive_procedure | calm_procedure | explainer_only}: what an episode on the topic would centre on. A topic not yet named is asked once and kept; an unnamed topic is excluded until classified."""
     known = json.loads(KINDS.read_text()) if KINDS.exists() else {}
     new = [t for t in topics if t not in known]
     if new:
@@ -161,9 +161,11 @@ def weights(signals):
 
 def weigh(entries):
     """Ranking entries re-ordered by predicted views times the weight of their kind: the owner's topic verdicts, re-fitted on the 48 h results."""
-    signals = json.loads(SIGNALS.read_text()); named = kinds([e['topic'] for e in entries]); weight = weights(signals)
+    entries = [e for e in entries if not any(w in e['topic'] for w in NEVER)]
+    signals = json.loads(SIGNALS.read_text()) if SIGNALS.exists() else dict(weights={},verdicts=[]); named = kinds([e['topic'] for e in entries]); weight = weights(signals)
     refused = {v['topic'] for v in signals['verdicts'] if v['verdict'] == 'rejected'}
-    kept = [e for e in entries if e['topic'] not in refused]
+    kept = [e for e in entries if e['topic'] not in refused and named.get(e['topic']) in ('acute_event', 'invasive_procedure')
+            and not any(w in e['topic'] for w in NEVER)]
     boost = signals.get('boosts', {})      # topics whose procedure is an outlier on several competitor Shorts channels (research/growth/tubelab_2026-12-01/)
     return sorted(kept, key=lambda e: -float(e.get('pred_views', 1)) * weight.get(named.get(e['topic']), 1.0) * boost.get(e['topic'], 1.0))
 
@@ -176,8 +178,18 @@ def shows(plan_path):
     """What the plan itself puts on screen, from its action families: procedure, acute_event or explainer_only."""
     import pstate
     held = pstate.shelf()[1]; made = json.loads(Path(plan_path).read_text())
-    families = {held.get(a['do'], {}).get('family', a['do']) for s in made['steps'] for a in s['actions']}
+    if made['subject']['kind'] == 'operative_field': return 'procedure'
+    families = {held.get(a['do'], {}).get('family', a['do']) for s in made['steps'] for a in s.get('actions', [])}
     return 'procedure' if families & set(PROCEDURE) else 'acute_event' if families & set(ACUTE) else 'explainer_only'
+
+
+def check_plan(path):
+    """The planner → composer → daily contract, without building or rendering."""
+    import make
+    made = json.loads(Path(path).read_text())
+    misses = make.refuse(made)
+    return dict(**{'pass': not misses}, reasons=misses,
+                shows=shows(path) if not misses else None)
 
 
 def slug_of(topic, plan_path):
@@ -236,9 +248,13 @@ def run(day, topic=None, tries=3, log=print, force=False):
             else: plan_path = write_plan(topic, work / 'plan.json', log)
         except plan.Refused as refusal:
             record(status='refused', stage='plan', reasons=[str(refusal)[:600]], seconds=round(time.time() - started), **base); log(f'{topic}: plan refused: {str(refusal)[:200]}'); continue
-        base['shows'] = shows(plan_path)
+        checked = check_plan(plan_path)
+        if not checked['pass']:
+            record(status='refused', stage='plan', reasons=checked['reasons'], **base)
+            log(f'{topic}: validation refused: {checked["reasons"]}'); continue
+        base['shows'] = checked['shows']
         try:
-            result = make.make(plan_path, work, draft=True, force=force)      # force: render although the probe predicts a miss; the bar still judges the film
+            result = make.make(plan_path, work, draft=False, force=force)      # force: render although the probe predicts a miss; the bar still judges the film
         except Exception as crash:                      # a crash is a result too: it is written down, and the next topic is tried
             record(status='missed', stage='crash', reasons=[f'{type(crash).__name__}: {str(crash)[:400]}'], seconds=round(time.time() - started), **base); log(f'{topic}: crash: {crash}'); continue
         if not result['pass']:
@@ -246,7 +262,7 @@ def run(day, topic=None, tries=3, log=print, force=False):
             reasons = result.get('refused') or result.get('misses') or [result.get('blocked', ''), result.get('tail', '')[-300:]]
             record(status='missed', stage=stage, reasons=reasons, bar=result.get('bar'), seconds=round(time.time() - started), **base); log(f'{topic}: {stage}: {reasons}'); continue
         made = json.loads(Path(plan_path).read_text())
-        episode = dict(base, status='draft_ready', title=made['title'], draft=result['movie'], send=result.get('send'), sheet=str(work / 'sheet_draft.png'), bar=result['bar'], skipped_until_master=result['skipped_until_master'],
+        episode = dict(base, status='draft_ready', title=made['title'], draft=result['movie'], send=result.get('send'), sheet=str(work / 'sheet_master.png'), bar=result['bar'], skipped_until_master=result['skipped_until_master'],
                        description=description(made, work), pmids=sorted({c['pmid'] for c in made['claims']}), seconds=round(time.time() - started),
                        experiment=dict(variable='topic', value=topic, hypothesis='engagedViews/views >= 0.42 (channel best) on a topic the factory made cold'))
         (work / 'episode.json').write_text(json.dumps(episode, ensure_ascii=False, indent=1))
@@ -312,9 +328,11 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0]); sub = parser.add_subparsers(dest='cmd', required=True)
     p = sub.add_parser('run'); p.add_argument('--date', default=str(date.today() + timedelta(days=2))); p.add_argument('--topic'); p.add_argument('--tries', type=int, default=3); p.add_argument('--force', action='store_true', help='render even when the probe predicts a bar miss (the probe reads within about a quarter of the film); the bar still decides')
     p = sub.add_parser('verdict'); p.add_argument('date'); p.add_argument('word', choices=['approved', 'rejected']); p.add_argument('said', nargs='?', default='')
-    sub.add_parser('master').add_argument('date'); sub.add_parser('status'); sub.add_parser('weights'); sub.add_parser('wait').add_argument('date')
+    sub.add_parser('check').add_argument('plan', type=Path); sub.add_parser('master').add_argument('date'); sub.add_parser('status'); sub.add_parser('weights'); sub.add_parser('wait').add_argument('date')
     args = parser.parse_args()
     os.environ['PATH'] += os.pathsep + str(Path.home() / '.local/bin')       # launchd's PATH lacks the claude CLI the planner calls
+    if args.cmd == 'check':
+        checked = check_plan(args.plan); print(json.dumps(checked, ensure_ascii=False, indent=1)); sys.exit(0 if checked['pass'] else 2)
     if args.cmd == 'run':
         sys.exit(0 if run(args.date, args.topic, args.tries, force=args.force) else 2)
     if args.cmd == 'wait':

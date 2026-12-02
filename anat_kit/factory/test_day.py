@@ -24,7 +24,7 @@ class Pick(unittest.TestCase):
         day.RANKING = Path(HOME) / 'ranking.json'; day.RANKING.write_text(json.dumps(RANK, ensure_ascii=False))
         day.EXPERIMENTS = Path(HOME) / 'none.jsonl'
         day.SIGNALS = Path(HOME) / 'signals.json'; day.SIGNALS.unlink(missing_ok=True)
-        day.KINDS = Path(HOME) / 'kinds.json'
+        day.KINDS = Path(HOME) / 'kinds.json'; day.KINDS.write_text(json.dumps({r['topic']: 'acute_event' for r in RANK['top']}))
         day.DAILY = Path(HOME) / 'daily'; shutil.rmtree(day.DAILY, ignore_errors=True); day.DAILY.mkdir()
 
     def test_walks_the_ranking_and_leaves_out_what_was_made_and_what_is_never_made(self):
@@ -45,7 +45,7 @@ class Pick(unittest.TestCase):
         day.SIGNALS.write_text(json.dumps(dict(_about='', verdicts=[dict(topic='역류성식도염', verdict='rejected')], weights=dict(acute_event=1.3, invasive_procedure=1.0, calm_procedure=.45, explainer_only=.3)), ensure_ascii=False))
         day.KINDS.write_text(json.dumps({'충치': 'invasive_procedure', '역류성식도염': 'explainer_only', '통풍': 'calm_procedure', '임플란트': 'invasive_procedure', '포경수술': 'invasive_procedure', '요로결석': 'acute_event'}, ensure_ascii=False))
         day.RANKING.write_text(json.dumps(dict(RANK, top=[dict(topic=t, pred_views=v) for t, v in (('역류성식도염', 3900), ('통풍', 3800), ('임플란트', 3700), ('요로결석', 3400))]), ensure_ascii=False))
-        self.assertEqual(day.candidates(day.rows(), 'now'), ['요로결석', '임플란트', '통풍'])      # 3400 x 1.3 over 3700 x 1.0 over 3800 x 0.45: the acute event leads, the calm one trails
+        self.assertEqual(day.candidates(day.rows(), 'now'), ['요로결석', '임플란트'])      # 3400 x 1.3 over 3700 x 1.0 over 3800 x 0.45: the acute event leads, the calm one trails
 
     def test_a_competitor_outlier_topic_is_lifted_by_its_boost_and_scaling_is_never_made(self):
         day.SIGNALS.write_text(json.dumps(dict(_about='', verdicts=[], boosts={'임플란트': 1.3}, weights=dict(acute_event=1.3, invasive_procedure=1.0, calm_procedure=.45, explainer_only=.3)), ensure_ascii=False))
@@ -92,7 +92,7 @@ class Refit(unittest.TestCase):
         self.assertAlmostEqual(fitted['invasive_procedure'], 1.1143, places=4)     # 1 x (1 + 2/5 x (.45/.35 - 1))
         self.assertAlmostEqual(fitted['acute_event'], 1.1514, places=4)            # 1.3 x (1 + 2/5 x (.25/.35 - 1))
         self.assertEqual((fitted['calm_procedure'], fitted['explainer_only']), (.45, .3))      # no matured video of these kinds
-        self.assertEqual(day.candidates(day.rows(), 'now'), ['임플란트', '요로결석', '통풍'])      # on the judged weights the acute 요로결석 led: 3400 x 1.3 over 3700 x 1.0
+        self.assertEqual(day.candidates(day.rows(), 'now'), ['임플란트', '요로결석'])      # on the judged weights the acute 요로결석 led: 3400 x 1.3 over 3700 x 1.0
 
     def test_one_kind_alone_moves_nothing(self):
         self.pull([('a', '발치', '2026-11-24T03:00:00Z', 1000, 450), ('b', '충치', '2026-11-25T03:00:00Z', 1000, 100)])

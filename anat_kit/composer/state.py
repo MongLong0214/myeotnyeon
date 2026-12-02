@@ -129,16 +129,11 @@ class TubeState:
         self.dissolves = [(self.starts[i] - FADE, self.starts[i]) for i in news] + [self.loop]
         self.shot_steps = [list(range(a, b)) for a, b in zip([0] + news, news + [len(s)])]
         # Surges: (opens, peak, closed, height). The first one is already rising at frame 0.
-        N = self.N; self.episodes, self.held_open = [], []
+        from event_cues import tube_events
+        N = self.N; self.episodes = tube_events(self.plan); self.held_open = []
         for i, x in enumerate(s):
-            for a in x.get('actions', []):
-                if a['do'] == 'surge':
-                    times = int(a.get('times', 1)); span = x['frames'] / times
-                    for k in range(times):
-                        a0 = self.starts[i] + round(k * span) + (6 if (i or k) else -14)
-                        close = min(self.starts[i] + round((k + 1) * span) - 8, N - 34)
-                        self.episodes.append((a0, a0 + min(46, round(.36 * (close - a0))), close, float(a.get('height_mm', 60))))   # up fast, down over the longer part: a column that drops in ten frames reads as a one-frame change (bar, 29 Nov)
-                if a['do'] == 'sphincter' and a.get('state') == 'open': self.held_open.append((self.starts[i], self.ends[i]))
+            if any(a['do'] == 'sphincter' and a.get('state') == 'open' for a in x.get('actions', [])):
+                self.held_open.append((self.starts[i], self.ends[i]))
 
         def ramp(start, keyed):
             keys = [(0, start)]
@@ -276,10 +271,5 @@ class TubeState:
         return {'Mucosa': dict(reach=reach, erosion=erosion), 'Gastric acid': dict(acidity=self.acidity(t))}
 
     def sound_cues(self):
-        """(first frame, last frame, cue) for the mix: each surge is a rush with a gurgle under it and a fizz as it falls back; quiet gurgles while the contents only slosh."""
-        cues = []; last = self.N - 1; late = self.N - 20
-        for a0, pk, c, h in self.episodes:
-            lo = max(0, a0)
-            cues += [(lo, min(last, pk + 8), 'rush'), (lo, min(last, lo + 18), 'gurgle'), (min(late, pk), min(last, c), 'fizz'), (min(late, pk + 4), min(last, pk + 16), 'wet')]
-        busy = [(x, y) for x, y, _ in cues]
-        return cues + [(f, f + 20, 'gurgle') for f in range(40, self.N - 30, 75) if not any(x - 20 < f < y for x, y in busy)]
+        from event_cues import tube_cues
+        return tube_cues(self.episodes, self.N)

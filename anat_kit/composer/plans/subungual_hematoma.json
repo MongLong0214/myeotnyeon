@@ -8,7 +8,7 @@
  "claims": [
   {
    "id": "C1",
-   "statement_ko": "손톱 밑에 고인 피는 달군 바늘이나 클립, 전기 소작기로 손톱에 작은 구멍을 내어 뺀다",
+   "statement_ko": "손톱 밑에 고인 피는 속이 빈 바늘, 달군 클립 또는 전기 소작기로 손톱에 구멍을 내어 뺀다",
    "pmid": "35302451",
    "locator": "Blereau C, Radloff S, Grisham J. Up in Flames: The Safety of Electrocautery Trephination of Subungual Hematomas with Acrylic Nails. West J Emerg Med 2022;23(2):183-5 (trephination with a hollow tip needle, a heated paper clip, or electrocautery relieves the blood under the nail)",
    "source": {
@@ -272,10 +272,10 @@
    "id": "burn",
    "frames": 92,
    "caption": [
-    "바늘 끝으로 손톱을",
-    "태우며 뚫는다"
+    "달군 바늘을",
+    "손톱 안으로 누른다"
    ],
-   "keyword": "태우며",
+   "keyword": "누른다",
    "claim": "C1",
    "pmid": "35302451",
    "mode": "sect",

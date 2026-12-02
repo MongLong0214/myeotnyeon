@@ -89,3 +89,9 @@ def landmark(name):
     if name == 'root': return (5.4, ysurf(5.4, -7.6) + .2, -7.6)                                        # under the proximal fold
     if name == 'site': return (6.8, float(K.bed_y(6.8, K.ZS)), K.ZS)                                    # where the strip was
     raise KeyError(name)
+
+# Contact events, on the same master clock as tl(): two injections, the elevator,
+# the splitter's continuous pass, extraction, and three irregular cotton dabs.
+SOUND_EVENTS = [(208,236,'wet'), (266,280,'wet'), (342,385,'slice'),
+                (441,518,'fibres'), (608,644,'wet'),
+                (700,712,'dab'), (734,744,'dab'), (756,764,'dab')]

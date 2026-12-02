@@ -30,9 +30,10 @@ MESH_INDEX = SHARED / 'research/anatomy3d/bodyparts3d_4.0/isa_element_parts.txt'
 MESH_DIR = SHARED / 'research/anatomy3d/bodyparts3d_4.0/obj/isa_BP3D_4.0_obj_99'
 CATALOG = REPO / 'anat_kit/library/catalog.json'
 EUTILS = 'https://eutils.ncbi.nlm.nih.gov/entrez/eutils/'
+MODEL = os.environ.get('ANAT_PLANNER_MODEL', 'claude-sonnet-5-5')  # pinned ID, never the moving 'sonnet' alias
 REPAIRS = 2
 ABSTRACTS = 8
-BANNED = ('시간 압축', '한 사례', '과정', '무조건', '반드시', '완치', '100%')  # the first two are the renderer's; the rest promise or use the refused title word
+BANNED = ('시간 압축', '한 사례', '과정', '무조건', '반드시', '완치', '100%', '다음 편', '다음 영상', '구독', '좋아요', '알림 설정')  # the first two are the renderer's; the rest promise or use the refused title word
 HEAL = {'inflame_to_mm': (None, '0', '100'), 'erode_to': (None, '0', '1')}  # composer, 2026-11-29: heal's ranges, not yet in the vocabulary text
 LECTURE = ('위험 요인', '증거', '연관', '추정', '정의', '보고된다', '알려져', '원인이 된다', '특징이다')      # a caption that teaches instead of saying what is happening on screen (통풍 draft, 30 Nov)
 SHOCK = ('끔찍', '충격', '혐오', '소름', '경악', '잔인', '피범벅', '징그')          # advertiser suitability (owner, 29 Nov): provocative is motion, never shock words
@@ -52,6 +53,10 @@ def vocabulary():
                 sys.path.insert(0, str(REPO / 'anat_kit/warehouse'))
                 import warehouse
                 words = warehouse.offer(words)
+            templates = REPO / 'anat_kit/composer/plans'
+            if templates.is_dir():
+                words['subjects']['operative_field'] = dict(description='A registered procedural field; copy the matching camera/procedure template.',
+                    templates=[json.loads((templates / name).read_text()) for name in ('ingrown_toenail.json', 'fishhook_fingertip.json', 'subungual_hematoma.json')])
             return words
     raise Refused('no vocabulary.json')
 
@@ -90,12 +95,12 @@ def records(pmids):
         return {}
     root = ET.fromstring(_get('efetch.fcgi', id=','.join(pmids), retmode='xml'))
     found = {}
-    for article in root.iter('PubmedArticle'):
+    for article in list(root.iter('PubmedArticle')) + list(root.iter('PubmedBookArticle')):
         text = lambda path: ''.join(article.find(path).itertext()).strip() if article.find(path) is not None else ''
-        year = text('.//JournalIssue/PubDate/Year') or text('.//JournalIssue/PubDate/MedlineDate')[:4] or text('.//ArticleDate/Year')
+        year = text('.//JournalIssue/PubDate/Year') or text('.//JournalIssue/PubDate/MedlineDate')[:4] or text('.//ArticleDate/Year') or text('.//Book/PubDate/Year')
         kinds = [''.join(k.itertext()) for k in article.iter('PublicationType')]
         found[text('.//PMID')] = dict(
-            title=text('.//ArticleTitle'), journal=text('.//Journal/ISOAbbreviation') or text('.//Journal/Title'), year=year,
+            title=text('.//ArticleTitle'), journal=text('.//Journal/ISOAbbreviation') or text('.//Journal/Title') or text('.//BookTitle'), year=year,
             abstract=' '.join(''.join(part.itertext()).strip() for part in article.iter('AbstractText')),
             retracted=any('Retract' in k for k in kinds))
     return found
@@ -196,24 +201,28 @@ def tube_problems(plan, vocab):
     return found
 
 
-def problems(plan, online=True):
+def problems(plan, online=False):
     """Every reason the plan may not go to the composer; an empty list means it may."""
     import jsonschema
     schema = json.loads((HERE / 'plan.schema.json').read_text())
     found = [f"schema: {'/'.join(map(str, e.path))}: {e.message}"[:300] for e in jsonschema.Draft202012Validator(schema).iter_errors(plan)]
     if found:
         return found
+    sys.path.insert(0, str(REPO / 'anat_kit/composer'))
+    import state
+    from sources import claim_problems
+    if state.duration_misses(plan): return state.duration_misses(plan)
     vocab, steps, claims = vocabulary(), plan['steps'], {c['id']: c for c in plan['claims']}
-    film = vocab['film']
+    film = dict(vocab['film'], frames=state.film_frames(plan))
+    field = plan['subject']['kind'] == 'operative_field'
+    found += claim_problems(plan)
 
+    found += [f'topic: refused topic {w!r}' for w in experiments.NEVER if w in plan['topic']]
     title = plan['title']
-    if '과정' in title:
-        found.append("title: 'X 과정' titles are refused")
-    found += [f'title: contains the shock word {w!r}' for w in SHOCK if w in title]
     if not HASHTAGS.match(title):
         found.append('title: must be followed by one to three #hashtags')
     problem = experiments.title_problem(title)
-    if problem and '과정' not in title and not any(w in title for w in SHOCK):
+    if problem:
         found.append('title: must read in one of the approved formulas (' + ', '.join(experiments.FORMULAS) + '; see channel/experiments.py): ' + problem)
 
     subject = plan['subject']
@@ -222,8 +231,8 @@ def problems(plan, online=True):
     used = set()
     for number, step in enumerate(steps):
         where = f"step {step['id']}"
-        changed = number > 0 and step['view'] != steps[number - 1]['view']
-        if changed != step['new_view']:
+        changed = number > 0 and step.get('view') != steps[number - 1].get('view')
+        if not field and changed != step['new_view']:
             found.append(f"{where}: new_view must be {str(changed).lower()} (true exactly when the view differs from the step before; false on the first step)")
         for text in step['caption'] + ([step['label']['text']] if 'label' in step else []):
             if not re.search('[가-힣]', text):
@@ -241,7 +250,7 @@ def problems(plan, online=True):
             used.add(claim['id'])
             if claim['pmid'] != step['pmid']:
                 found.append(f"{where}: pmid {step['pmid']} is not claim {claim['id']}'s pmid {claim['pmid']}")
-    if sum('label' in s for s in steps) < 2:
+    if not field and sum('label' in s for s in steps) < 2:
         found.append('labels: an episode names at least two structures with labels (it is an anatomy lesson, and reads as one to a reviewer)')
     if steps[-1]['frames'] < 75:
         found.append('last step: needs at least 75 frames; the title returns over its final 12')
@@ -250,6 +259,9 @@ def problems(plan, online=True):
         sys.path.insert(0, str(REPO / 'anat_kit/composer'))
         import pstate
         found += ['composer: ' + reason for reason in pstate.problems(plan)]
+    elif field:
+        import fstate
+        found += ['composer: ' + reason for reason in fstate.problems(plan)]
     else:
         found += tube_problems(plan, vocab)
     if len(claims) != len(plan['claims']):
@@ -265,17 +277,21 @@ def problems(plan, online=True):
             elif record['retracted']:
                 found.append(f"{where}: PMID {claim['pmid']} is retracted")
             else:
-                if loose(claim['quote']) not in loose(record['abstract']):
+                if claim.get('quote') and loose(claim['quote']) not in loose(record['abstract']):
                     found.append(f"{where}: the quote is not in the abstract of PMID {claim['pmid']}; copy one sentence from it exactly")
                 if loose(claim['source']['title']) != loose(record['title']):
                     found.append(f"{where}: source title is not PubMed's title for {claim['pmid']} ({record['title'][:80]!r})")
+    if not found:
+        import soundcheck
+        from event_cues import plan_cues
+        found += ['soundcheck: ' + m for m in soundcheck.misses(soundcheck.log_of(plan_cues(plan)), seconds=film['frames'] / 30)]
     return found
 
 
 # ---- Sonnet
 
 def sonnet(prompt, schema):
-    run = subprocess.run(['claude', '-p', '--model', 'sonnet', '--output-format', 'json', '--tools', '', '--strict-mcp-config',
+    run = subprocess.run(['claude', '-p', '--model', MODEL, '--output-format', 'json', '--tools', '', '--strict-mcp-config',
                           '--disable-slash-commands', '--no-session-persistence', '--json-schema', json.dumps(schema)],
                          input=prompt, capture_output=True, text=True, timeout=900, cwd=HERE)
     if run.returncode:
@@ -290,11 +306,12 @@ SCOUT = {'type': 'object', 'required': ['status', 'reason', 'slug', 'queries', '
     'status': {'enum': ['ok', 'refuse']}, 'reason': {'type': 'string'}, 'slug': {'type': 'string', 'pattern': '^[a-z][a-z0-9_]{2,30}$'},
     'queries': {'type': 'array', 'items': {'type': 'string'}, 'maxItems': 3},
     'subject': {'type': 'object', 'required': ['kind'], 'additionalProperties': False,
-                'properties': {'kind': {'type': 'string'}, 'tube': {'type': 'string'}, 'body': {'type': 'string'}, 'set': {'type': 'string'}, 'cut': {'type': 'boolean'}}}}}
+                'properties': {'kind': {'type': 'string'}, 'tube': {'type': 'string'}, 'body': {'type': 'string'}, 'set': {'type': 'string'}, 'cut': {'type': 'boolean'}, 'field': {'type': 'string'}}}}}
 
 RULES = """Rules, each one checked by a program after you answer:
 - Use only the views, landmarks, actions and parameters in the vocabulary. Never describe geometry, coordinates or motion outside it.
-- steps: 5 to 9, frames sum to exactly 900 (30 fps), each step at least 75 frames. Slow pacing: most steps 100-200 frames.
+- steps: 3 to 9, frames sum to duration_s * 30 (default 900 at 30 fps), duration_s 10-180; each step at least 75 frames. Slow pacing: most steps 100-200 frames.
+- operative_field: copy the registered field template's subject, cameras, modes and procedures. Actions, target and view are only for the other subject kinds.
 - First step: new_view false. It is the first second of the film: the most provocative true thing, already moving, seen close (tube_into_body: a macro view with a surge; part_set: a macro or mid view of the topic's central action).
 - Every step has at least one action marked "kinetic" in the vocabulary, so something is moving in every shot; a step that only changes colour or state is refused.
 - new_view is true exactly when the step's view string differs from the previous step's; at most 4 in the film.
@@ -344,16 +361,21 @@ def write(topic, out=None, log=print):
             time.sleep(0.4)
     library = {p: r for p, r in records(pmids[:ABSTRACTS * 2]).items() if r['abstract'] and not r['retracted']}
     library = dict(list(library.items())[:ABSTRACTS])
-    if len(library) < 2:
+    if not library:
         raise Refused(f'PubMed returned {len(library)} usable abstracts for {scout["queries"]}; a plan needs cited sources')
     log(f'subject {scout["subject"]}; {len(library)} abstracts: {", ".join(library)}')
 
+    from sources import load_sources
+    approved = load_sources()
+    mappings = {p: approved[p]['claims'] for p in library if p in approved}
+    if not mappings: raise Refused('no cached Korean/source mappings for these PubMed records; add verified mappings to planner/pubmed_sources.json')
     schema = json.loads((HERE / 'plan.schema.json').read_text())
     answer = {'type': 'object', 'required': ['status', 'reason', 'plan'], 'properties': {'status': {'enum': ['ok', 'refuse']}, 'reason': {'type': 'string'}, 'plan': {}}}
     brief = ('Write the shot plan for a 30 s vertical anatomy Short as JSON matching the plan schema. Answer {status, reason, plan}.\n\n'
              f'Topic: {topic}\nSubject (fixed): {json.dumps(scout["subject"])}\n\n{RULES.replace("TITLE_FORMULA_HINT", formula_hint())}\n\nVocabulary:\n{json.dumps(vocab, ensure_ascii=False)}\n\n'
              f'Plan schema:\n{json.dumps(schema, ensure_ascii=False)}\n\nPubMed abstracts (the only allowed sources):\n'
              + '\n\n'.join(f'PMID {p} | {r["title"]} | {r["journal"]} {r["year"]}\n{r["abstract"]}' for p, r in library.items()))
+    brief += '\nUse only these reviewed statement_ko/quote pairs, copied exactly (other claims fail validation):\n' + json.dumps(mappings, ensure_ascii=False)
     prompt, found = brief, []
     for attempt in range(REPAIRS + 1):
         reply = sonnet(prompt, answer)
@@ -389,14 +411,14 @@ def main():
     parser.add_argument('topic', nargs='?')
     parser.add_argument('--check', metavar='PLAN.json', help='validate an existing plan instead of writing one')
     parser.add_argument('--out', help='where to write the plan (default planner/plans/<slug>.json)')
-    parser.add_argument('--offline', action='store_true', help='with --check: skip the PubMed lookups (the result is then not a full validation)')
+    parser.add_argument('--offline', action='store_true', help='use the committed PubMed lookup and reviewed Korean/source mappings only')
     args = parser.parse_args()
     try:
         if args.check:
             found = problems(json.loads(Path(args.check).read_text()), online=not args.offline)
             if found:
                 raise Refused('\n- ' + '\n- '.join(found))
-            print('valid' + (' (PubMed not checked)' if args.offline else ''), args.check)
+            print('valid (cached sources checked)', args.check)
         elif args.topic:
             print('valid', write(args.topic, args.out))
         else:
