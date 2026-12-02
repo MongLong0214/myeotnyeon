@@ -13,9 +13,17 @@ WORK = Path(os.environ.get('ANAT_SHARED_WORK', '/Users/isaac/projects/verdict-kr
 WISDOM = WORK / 'episodes/anat_wisdom'
 DB = WORK / 'research/anatomy3d/bodyparts3d_4.0'
 FONTS = WORK / 'branding/_src/public/fonts'
-cached_music = KIT.parent/'.astra-work/operative/assets/music.wav'
-MUSIC = Path(os.environ.get('ANAT_OPERATIVE_MUSIC', cached_music if cached_music.exists()
-                            else '/private/tmp/sol-anat-wisdom-v3/music.wav'))
+MUSIC = Path(os.environ.get('ANAT_OPERATIVE_MUSIC', WORK / 'assets/anatomy/operative/music.wav'))
+
+
+def music_path(path=None):
+    music = Path(path) if path is not None else MUSIC
+    if any(part in ('tmp', 'private/tmp') for part in music.resolve().parts):
+        raise ValueError('ANAT_OPERATIVE_MUSIC must name a persistent asset, not /tmp')
+    if not music.is_file():
+        raise FileNotFoundError(f'Operative music missing: {music}. Restore the licensed asset there or set ANAT_OPERATIVE_MUSIC to a persistent file.')
+    return music
+
 SCENE = WISDOM / 'astra_surgery/draft5/surgery_draft5.blend'
 RECORDINGS = WISDOM / 'sfx_real/.sfx-work/recordings'
 FPS = 30
@@ -100,6 +108,7 @@ def timeline(case, rows, retest=False):
 
 
 def assets(case,retest=False):
+    music_path()
     uses = {str(cue[0]) for name in LIB['cases'][case]['steps'] for cue in LIB['steps'][name]['sfx']}
     expected = {SCENE: LIB['archive'][str(SCENE.relative_to(WISDOM))], MUSIC: LIB['music_sha256']}
     expected.update({WISDOM/name: LIB['archive'][name] for name in ['LICENCE_AUDIT.md','sfx_real/SOURCES_AUDIO.md']})

@@ -166,14 +166,41 @@ class Hardening(unittest.TestCase):
         import improve
         with self.assertRaises(subprocess.CalledProcessError):
             improve.run_job([sys.executable,'-c','raise SystemExit(2)'],timeout=3)
-        with tempfile.TemporaryDirectory() as d:
-            pidfile=Path(d)/'pid'
-            code="import subprocess,sys,time; p=subprocess.Popen([sys.executable,'-c','import time; time.sleep(30)']); open(sys.argv[1],'w').write(str(p.pid)); time.sleep(30)"
-            with self.assertRaises(subprocess.TimeoutExpired):
-                improve.run_job([sys.executable,'-c',code,str(pidfile)],timeout=.5)
-            pid=int(pidfile.read_text())
-            status=subprocess.run(['ps','-o','stat=','-p',str(pid)],capture_output=True,text=True).stdout.strip()
-            self.assertTrue(not status or status.startswith('Z'),status)
+        for timeout in (False, True):
+            with self.subTest(timeout=timeout), tempfile.TemporaryDirectory() as d:
+                pidfile=Path(d)/'pid'
+                code="import subprocess,sys,time; p=subprocess.Popen([sys.executable,'-c','import time; time.sleep(30)'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); open(sys.argv[1],'w').write(str(p.pid)); "
+                code += 'time.sleep(30)' if timeout else 'raise SystemExit(2)'
+                with self.assertRaises(subprocess.TimeoutExpired if timeout else subprocess.CalledProcessError):
+                    improve.run_job([sys.executable,'-c',code,str(pidfile)],timeout=.5)
+                pid=int(pidfile.read_text())
+                status=subprocess.run(['ps','-o','stat=','-p',str(pid)],capture_output=True,text=True).stdout.strip()
+                self.assertTrue(not status or status.startswith('Z'),status)
+
+        # Exercise nightly itself: analytics and audits succeed, but the episode
+        # failing or timing out must still produce a failing nightly exit.
+        from contextlib import ExitStack, nullcontext
+        import improve_calibration, improve_metrics
+        sys.path.insert(0,str(ROOT/'channel/analytics'))
+        import anatomy_perf
+        for failure in (subprocess.CalledProcessError(2,['day']),subprocess.TimeoutExpired(['day'],1)):
+            with self.subTest(failure=type(failure).__name__), ExitStack() as stack:
+                for name,value in dict(locked=nullcontext(),records=[],classify={},calibration_line='',enforcement='',day_run_pause=None).items():
+                    stack.enter_context(patch.object(improve,name,return_value=value))
+                for name in ('append','escalate','save_registry','store','atomic'):
+                    stack.enter_context(patch.object(improve,name))
+                stack.enter_context(patch.object(improve,'REGISTRY',types.SimpleNamespace(read_text=lambda:'[]')))
+                stack.enter_context(patch.object(improve_calibration,'update'))
+                stack.enter_context(patch.object(improve_metrics,'ingest',return_value=[]))
+                stack.enter_context(patch.object(improve_metrics,'experiment',return_value=''))
+                stack.enter_context(patch.object(anatomy_perf,'load'))
+                stack.enter_context(patch.object(anatomy_perf,'lines',return_value=[]))
+                stack.enter_context(patch.object(subprocess,'run',return_value=subprocess.CompletedProcess([],0,'ok','')))
+                stack.enter_context(patch.object(improve,'run_job',side_effect=failure))
+                stack.enter_context(patch('builtins.print'))
+                with self.assertRaises(SystemExit) as exit:
+                    improve.nightly(pull=False)
+                self.assertTrue(exit.exception.code)
 
     def test_12_refusal_comparison_requires_same_population(self):
         import daily

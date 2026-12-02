@@ -237,6 +237,22 @@ def backlog(names, weights, scouts, needs, record):
     return sorted(items.values(), key=lambda i: -i['score'])
 
 
+def refusal_regressed(before, after):
+    """Only compare the same complete topic cohort, fixed model and criteria.
+
+    Legacy rows lack this provenance and remain in the ledger as incomparable.
+    A change in population is not evidence of a capability regression.
+    """
+    if not before: return False
+    keys = ('topics', 'model', 'criteria')
+    if any(not before.get(k) or not after.get(k) for k in keys): return False
+    if sorted(before['topics']) != sorted(after['topics']): return False
+    if any(before[k] != after[k] for k in ('model','criteria')): return False
+    if before.get('measured_topics') != after.get('measured_topics'): return False
+    if 'measured_topics' in after and sorted(after['measured_topics']) != sorted(after['topics']): return False
+    return after['rate'] > before['rate'] and not (after.get('correction') and after.get('corrects') == before.get('date'))
+
+
 def run(top=30, fill=8, offline=False, log=print):
     ranked = topics(top); names = [t for t, _ in ranked]
     high = max(w for _, w in ranked); weights = {t: w / high for t, w in ranked}
@@ -281,30 +297,33 @@ def run(top=30, fill=8, offline=False, log=print):
     record = W.manifest()
 
     shown = W.offer(vocabulary, record)
-    again = [t for t in names if t in scouts and scouts[t]['refused'] and t in touched]
+    import plan
+    criteria = sha([plan.SCOUT, plan.RULES, 'scout-v2-fixed-cohort'])
+    context = dict(model=plan.MODEL, criteria=criteria)
+    again = names  # remeasure the complete fixed cohort under today's model/criteria
     if again and not offline:
         log(f'scout again, with the shelf: {len(again)} topics')
         for topic, refusal in scout_many(again, shown, log).items():
-            scouts[topic].update(refused=refusal, shown=sha(shown), date=time.strftime('%Y-%m-%d'))
+            scouts.setdefault(topic, dict(baseline=refusal)).update(refused=refusal, shown=sha(shown), date=time.strftime('%Y-%m-%d'), measurement=context)
         dump(SCOUTS, scouts)
 
     ranked_backlog = backlog(names, weights, scouts, needs, record)
     dump(BACKLOG, dict(_about='Ranked by topic weight x frequency (daily.py). status: open | on shelf | refused: why | render-side miss.', top=top, items=ranked_backlog))
-    measured = [t for t in names if t in scouts]
+    measured = [t for t in names if scouts.get(t, {}).get('measurement') == context and scouts[t].get('shown') == sha(shown)]
     refused = [t for t in names if t not in scouts or scouts[t]['refused']]
     base = [t for t in names if t not in scouts or scouts[t]['baseline']]
-    line = dict(date=time.strftime('%Y-%m-%d %H:%M'), top=top, measured=len(measured), baseline_refused=len(base), refused=len(refused), rate=round(len(refused) / len(names), 3),
+    line = dict(date=time.strftime('%Y-%m-%d %H:%M'), topics=sorted(names), measured_topics=sorted(measured), **context, top=top, measured=len(measured), baseline_refused=len(base), refused=len(refused), rate=round(len(refused) / len(names), 3),
                 shelf=dict(assets=len(record['assets']), primitives=len(record['primitives']), could_not_source=len(record['refused'])), shown=sha(shown))
     history = [json.loads(l) for l in RATE.read_text().splitlines()] if RATE.exists() else []
-    before = next((h for h in reversed(history) if h['top'] == top), None)
-    if not before or {k: before[k] for k in ('refused', 'shown', 'measured')} != {k: line[k] for k in ('refused', 'shown', 'measured')}:
+    before = next((h for h in reversed(history) if h.get('topics') == line['topics'] and h.get('model') == line['model'] and h.get('criteria') == line['criteria']), None)
+    if not before or {k: before[k] for k in ('refused', 'shown', 'measured', 'measured_topics')} != {k: line[k] for k in ('refused', 'shown', 'measured', 'measured_topics')}:
         with RATE.open('a') as out:
             out.write(json.dumps(line, ensure_ascii=False) + '\n')
     unmapped = unmapped_owner_lines()
     log(f"top {top}: refused {len(base)} -> {len(refused)} of {len(names)} ({line['rate']:.0%}); shelf {line['shelf']}; open needs {sum(i['status'] == 'open' for i in ranked_backlog)}")
     for i, text in unmapped.items():
         log(f'OWNER LINE WITHOUT A TEST {i}: {text[:120]}')
-    rose = bool(before and line['measured'] >= before['measured'] and line['rate'] > before['rate'])
+    rose = refusal_regressed(before, line)
     if rose:
         log(f"REFUSAL RATE ROSE: {before['rate']} -> {line['rate']}")
     return dict(line, still_refused=refused, rose=rose, unmapped=sorted(unmapped))

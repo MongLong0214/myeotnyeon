@@ -5,6 +5,7 @@ import os
 import re
 import shutil
 import subprocess
+import signal
 import tempfile
 import sys
 from collections import Counter, defaultdict
@@ -365,6 +366,25 @@ def day_run_pause():
     return ((marker.read_text().strip().splitlines() or ["no reason recorded"])[0]) if marker.exists() else None
 
 
+def run_job(cmd, timeout):
+    """Own a process group; kill remaining children on failure or timeout."""
+    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                            text=True, start_new_session=True)
+    try:
+        stdout, stderr = proc.communicate(timeout=timeout)
+    except (subprocess.TimeoutExpired, KeyboardInterrupt):
+        try: os.killpg(proc.pid, signal.SIGKILL)
+        except ProcessLookupError: pass
+        proc.communicate()
+        raise
+    result = subprocess.CompletedProcess(cmd, proc.returncode, stdout, stderr)
+    if proc.returncode:
+        try: os.killpg(proc.pid, signal.SIGKILL)
+        except ProcessLookupError: pass
+    result.check_returncode()
+    return result
+
+
 def nightly(pull=True):
     from improve_calibration import update
     from improve_metrics import ingest, experiment
@@ -435,9 +455,11 @@ def nightly(pull=True):
             *audience,
         ]
         bar = subprocess.run([sys.executable, KIT / "gates/approved_bar.py", "sync"], capture_output=True, text=True)
+        if bar.returncode: failure = failure or "Approved bar sync failed"
         lines.append(bar.stdout.strip().splitlines()[-1] if bar.returncode == 0 and bar.stdout.strip()
                      else "Approved bar: sync failed (" + (bar.stderr.strip().splitlines() or ["no output"])[-1] + ").")
         shelf = subprocess.run([sys.executable, KIT / "warehouse/daily.py"], capture_output=True, text=True)  # exit 3: refusal rate rose or an owner line has no test
+        if shelf.returncode: failure = failure or "Parts warehouse failed"
         lines.append("Parts warehouse: " + ((shelf.stdout.strip().splitlines() or ["no output"])[-1] if shelf.returncode in (0, 3)
                                             else "run failed (" + (shelf.stderr.strip().splitlines() or ["no output"])[-1] + ")"))
         # The day's episode: a judged draft for the day after tomorrow, on whatever topic the ranking and the shelf allow (factory/day.py).
@@ -446,13 +468,17 @@ def nightly(pull=True):
             if day_run_pause():
                 lines.append("Episode: paused (" + day_run_pause()[:200] + ").")
                 raise _Paused
-            made = subprocess.run([sys.executable, KIT / "factory/day.py", "run", "--tries", "2"], capture_output=True, text=True, timeout=4 * 3600)
+            made = run_job([sys.executable, KIT / "factory/day.py", "run", "--tries", "2"], timeout=4 * 3600)
             lines.append("Episode: " + ((made.stdout.strip().splitlines() or ["no output"])[-1][:300] if made.returncode in (0, 2)
                                         else "run failed (" + (made.stderr.strip().splitlines() or ["no output"])[-1][:200] + ")"))
         except _Paused:
             pass
         except subprocess.TimeoutExpired:
-            lines.append("Episode: run stopped after four hours.")
+            failure = failure or "Episode timed out"
+            lines.append("Episode: run stopped after four hours; its process group was killed.")
+        except (subprocess.CalledProcessError, OSError) as error:
+            failure = failure or f"Episode failed: {type(error).__name__}"
+            lines.append(f"Episode: failed ({type(error).__name__}; exit {getattr(error, 'returncode', 'n/a')}).")
         atomic(FACTORY / "IMPROVE_LOG.md", "\n".join(lines) + "\n")
     print("\n".join(lines))
     if failure:

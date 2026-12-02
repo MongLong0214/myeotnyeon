@@ -14,7 +14,7 @@ import numpy as np
 import soundfile as sf
 from PIL import Image, ImageDraw
 
-from recipe import FONTS, FPS, KIT, LIB, MUSIC, RECORDINGS, digest, read, save
+from recipe import FONTS, FPS, KIT, LIB, MUSIC, RECORDINGS, digest, read, save, music_path
 
 sys.path.insert(0,str(KIT/'layout'))
 from operative_captions import OperativeCaptions, caption_alpha, schedule, schedule_misses
@@ -127,7 +127,7 @@ def paint_frame(folder,f,count,caption,stage,marker,settings,before=None):
 def mix_audio(path, segments, steps):
     frames=sum(end-start for _,start,end,*_ in segments)
     length=frames*(RATE//FPS)
-    bed,sr=sf.read(MUSIC,dtype='float32',always_2d=True)
+    bed,sr=sf.read(music_path(MUSIC),dtype='float32',always_2d=True)
     width=RATE//2
     if sr!=RATE or len(bed)<length+width:
         raise ValueError('Score stem does not cover edit')

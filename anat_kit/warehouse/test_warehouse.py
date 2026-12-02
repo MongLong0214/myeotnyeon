@@ -227,13 +227,11 @@ class Loop(unittest.TestCase):
         self.assertEqual(ranked['action:b']['status'], 'on shelf')
         self.assertTrue(ranked['bar:label flashes']['status'].startswith('render-side'))
 
-    def test_refusal_rate_never_rose(self):
+    def test_refusal_regression_compares_fixed_cohorts(self):
         history = [json.loads(l) for l in daily.RATE.read_text().splitlines()] if daily.RATE.exists() else []
-        for top in {h['top'] for h in history}:
-            rows = [h for h in history if h['top'] == top]
-            # A rise is a failure unless the later row is a correction of the earlier measurement and says so: on 29 Nov the 53% row was found to rest on
-            # sets that were not the anatomy they named (audit.py); the honest 60% is recorded as a correction, not hidden.
-            self.assertFalse([(a, b) for a, b in zip(rows, rows[1:]) if b['measured'] >= a['measured'] and b['rate'] > a['rate'] and not (b.get('correction') and b.get('corrects') == a['date'])], top)
+        for i, row in enumerate(history):
+            comparable = next((old for old in reversed(history[:i]) if all(row.get(k) and old.get(k) == row[k] for k in ('topics','model','criteria'))), None)
+            self.assertFalse(daily.refusal_regressed(comparable, row), row)
 
 
 class Mouth(unittest.TestCase):
