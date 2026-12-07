@@ -24,7 +24,8 @@ FACING = ('trephine', 'neural_implant', 'insertion_needle')     # instruments wh
 CRUST = ('calculus', 'tartar', 'plaque', 'stone', 'wax', 'crust')            # what a removal takes off: if the plan laid none down first, it was already there
 FLAP_HINGE = .8                                                               # primitives.FLAP_HINGE
 FLAP_ANGLE = math.radians(128.)                                               # how far a flap is turned back about its hinge
-LIFT0, DESCENT, STAGGER = 6.5, 34, 44                                         # a thread comes down to the cortex from this high (mm) over this many frames; threads go in this many frames apart
+LIFT0, DESCENT, STAGGER, ARRIVE = 6.5, 30, 46, 12
+HIGH = 2.2 * LIFT0                                                             # mm a thread and the needle are held while out of the picture                                         # a thread comes down to the cortex from this high (mm) over this many frames; threads go in this many frames apart
 PREROLL = 30                                                                # the first step's action starts this many frames before the film
 # Sound: recorded cues the mix already holds (audio.TREAT), by what the action does.
 SOUND = dict(deposit=('fizz', 'wet'), flow=('rush', 'gurgle'), swell=('wet',), constrict=('wet',), erode=('fizz', 'wet'), incise=('wet', 'rush'), rupture=('wet', 'rush'),
@@ -333,7 +334,9 @@ class PartState(TubeState):
         u = self.progress(a, t)
         if u is None: return None
         p = a['params']; at, axis, into = (np.array(a[k], float) for k in ('at', 'axis', 'into')); f = a['family']
-        if f in ('insert', 'bore', 'trephine'): tip = at + into * float(p.get('depth_mm', 12)) * u
+        if f == 'trephine':      # the crown sinks with the cut (primitives.TREPHINE_LEAD: the cut starts above the landmark's plane)
+            D = float(p.get('depth_mm', 7)); lead = 5.5; tip = at + into * min(D, (D + lead) * min(1., u / .6) - lead)      # primitives.TREPHINE_LEAD: it comes down on the bone as the cut sinks
+        elif f in ('insert', 'bore'): tip = at + into * float(p.get('depth_mm', 12)) * u
         elif f == 'ablate': tip = at + axis * float(p.get('length_mm', 16)) * u
         elif f == 'incise': tip = at + axis * (float(p.get('length_mm', 22)) * (u - .5) - (.8 if p.get('sweep') else 0.)) + into * min(float(p.get('depth_mm', 6)), 5.) * .75      # the blade is in the cut, not over it
         elif f == 'excise' and p.get('flap'):      # round the arc over the top, as the cut goes (primitives.field), then drawn back from the finished cut
@@ -377,16 +380,20 @@ class PartState(TubeState):
         n = max(int(a['params'].get('count', 6)), 1); return a['start'] + 12 + i * min(STAGGER, (a['end'] - a['start'] - 60) // n)
 
     def thread_lift(self, a, i, t):
-        """mm that thread i is held above the cortex on frame t: high before it comes down, 0 once it is in (it stays)."""
-        v = min(1., max(0., (t - self.thread_clock(a, i)) / DESCENT)); return LIFT0 * (1 - (3 * v ** 2 - 2 * v ** 3))
+        """mm that thread i is held above the cortex on frame t: out of the picture (HIGH) before its turn, brought down to LIFT0 with the needle over the ARRIVE frames before, lowered to 0 over DESCENT frames, and there it stays."""
+        t0 = self.thread_clock(a, i)
+        if t < t0:
+            v = min(1., max(0., (t - (t0 - ARRIVE)) / ARRIVE)); return HIGH + (LIFT0 - HIGH) * (3 * v ** 2 - 2 * v ** 3)
+        v = min(1., max(0., (t - t0) / DESCENT)); return LIFT0 * (1 - (3 * v ** 2 - 2 * v ** 3))
 
     def needle_lift(self, a, i, t):
-        """mm the needle's tip is above where thread i's tip lies in the tissue: with the thread while it comes down, then drawn back out of the picture."""
-        w = min(1., max(0., (t - (self.thread_clock(a, i) + DESCENT + 4)) / 12.)); return max(self.thread_lift(a, i, t), 1.4 * LIFT0 * (3 * w ** 2 - 2 * w ** 3))
+        """mm the needle's tip is above where thread i's tip lies in the tissue: with the thread while it comes in and goes down, then drawn back out of the picture (HIGH)."""
+        t0 = self.thread_clock(a, i); w = min(1., max(0., (t - (t0 + DESCENT + 4)) / 12.))
+        return max(self.thread_lift(a, i, t), HIGH * (3 * w ** 2 - 2 * w ** 3))
 
     def needle_thread(self, a, t):
-        """Index of the thread the needle is working on at film frame t (the last one whose turn has come), or None before the first."""
-        n = int(a['params'].get('count', 6)); live = [i for i in range(n) if t >= self.thread_clock(a, i) - 8]
+        """Index of the thread the needle is working on at film frame t (the last one whose arrival has begun), or None before the first."""
+        n = int(a['params'].get('count', 6)); live = [i for i in range(n) if t >= self.thread_clock(a, i) - ARRIVE]
         return live[-1] if live else None
 
     def dimple(self, a, i, t):
@@ -399,11 +406,12 @@ class PartState(TubeState):
         """([firing 0..1 for each thread], how strongly pulses run up the threads) at film frame t. Nothing fires until the signals step starts; then each thread's contacts fire in bursts of their own."""
         step = next((i for i, x in enumerate(self.steps) if x['id'] == 'signals'), None)
         if step is None: step = max((a['step'] for a in self.actions if a['family'] == 'thread'), default=0) + 1
-        start = self.starts[step] if step < len(self.starts) else self.N; on = min(1., max(0., (t - start + 6) / 24.))
+        start = self.starts[step] if step < len(self.starts) else self.N; on = min(1., max(0., (t - start + 6) / 40.))
         out = []
         for i in range(count):
-            rng = np.random.default_rng(101 + i); times = np.cumsum(rng.uniform(6, 26, 80)) + start - 4 + 10 * i
-            out.append(float(on * min(1., sum(np.exp(-(t - T) / 5.) for T in times if 0 <= t - T < 40))))
+            rng = np.random.default_rng(101 + i); times = np.cumsum(rng.uniform(10, 30, 60)) + start - 4 + 12 * i
+            fire = sum((1 - np.exp(-(t - T) / 2.2)) * np.exp(-(t - T) / 8.) for T in times if 0 <= t - T < 60)      # a spike rises over a few frames and fades over many: never a one-frame flash
+            out.append(float(on * min(1., .9 * fire)))
         return out, on
 
     def shown(self, a, scene):

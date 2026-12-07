@@ -454,9 +454,9 @@ if thread_actions:
     pb = pial.node_tree.nodes['Principled BSDF']; ng = with_spikes(pial); tcn = pial.node_tree.nodes.new('ShaderNodeTexCoord'); total = None
     for i, e in enumerate(ent_pts):
         dist_ = pial.node_tree.nodes.new('ShaderNodeVectorMath'); dist_.operation = 'DISTANCE'; pial.node_tree.links.new(tcn.outputs['Object'], dist_.inputs[0]); dist_.inputs[1].default_value = tuple(e)
-        near_ = math_node(pial.node_tree, 'DIVIDE', dist_.outputs['Value'], .55); sq_ = math_node(pial.node_tree, 'POWER', near_, 2.); fall_ = math_node(pial.node_tree, 'EXPONENT', math_node(pial.node_tree, 'MULTIPLY', sq_, -1.))
+        near_ = math_node(pial.node_tree, 'DIVIDE', dist_.outputs['Value'], .4); sq_ = math_node(pial.node_tree, 'POWER', near_, 2.); fall_ = math_node(pial.node_tree, 'EXPONENT', math_node(pial.node_tree, 'MULTIPLY', sq_, -1.))
         term = math_node(pial.node_tree, 'MULTIPLY', fall_, ng.outputs[f'p{i}']); total = term if total is None else math_node(pial.node_tree, 'ADD', total, term)
-    glow_into(pial, pb, math_node(pial.node_tree, 'MULTIPLY', total, 5.))
+    glow_into(pial, pb, math_node(pial.node_tree, 'MULTIPLY', total, 3.))
     artery, _ = principled('Pial artery', (.50, .018, .016), .32, 0., 0.); vein, _ = principled('Pial vein', (.17, .035, .09), .34, 0., 0.)
     amber, ab = principled('Thread polymer', (.78, .46, .10), .22, 0., .6)
     nt_ = amber.node_tree; ng2 = with_spikes(amber); tc2 = nt_.nodes.new('ShaderNodeTexCoord'); hgt = nt_.nodes.new('ShaderNodeVectorMath'); hgt.operation = 'DOT_PRODUCT'; nt_.links.new(tc2.outputs['Object'], hgt.inputs[0]); hgt.inputs[1].default_value = tuple(ST.d0)
@@ -508,7 +508,7 @@ if thread_actions:
             tob.parent = pulse; frames = []
             for sc in SCENES:
                 t = ST.film_clock(sc); t0 = ST.thread_clock(a, i)
-                if (variant == 'micro' and not (t0 - 6 <= t < after + 16)) or (variant == 'macro' and not (t >= after - 16)): continue
+                if (variant == 'micro' and not (t0 - pstate.ARRIVE <= t < after + 16)) or (variant == 'macro' and not (t >= after - 16)): continue
                 tob.location = -into * ST.thread_lift(a, i, t) if variant == 'micro' else Vector((0, 0, 0)); tob.keyframe_insert('location', frame=sc); frames.append(sc)
             visible(tob, frames); visible(pads, frames)
     nv, nf = micro.needle_mesh(); needle_mat, _ = principled('Fine needle steel', (.80, .82, .86), .24, .8, 0.); needle = mesh('Insertion needle (fine)', nv, nf, needle_mat); needle.rotation_mode = 'QUATERNION'; needle.parent = pulse; frames = []
@@ -516,7 +516,7 @@ if thread_actions:
         t = ST.film_clock(sc); i = ST.needle_thread(a, t)
         if i is None or t >= after + 16: continue
         lift = ST.needle_lift(a, i, t)
-        if lift >= 1.38 * pstate.LIFT0 and t > ST.thread_clock(a, n_thr - 1): continue
+        if lift >= .999 * pstate.HIGH and t > ST.thread_clock(a, n_thr - 1): continue
         tip = Vector(data[f'p{i}'][-1]) - into * lift; needle.location = tip; needle.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(Vector(data[f'p{i}'][8]) - Vector(data[f'p{i}'][-1]))      # along the thread's shank, through the entry
         needle.keyframe_insert('location', frame=sc); needle.keyframe_insert('rotation_quaternion', frame=sc); frames.append(sc)
     visible(needle, frames)

@@ -166,7 +166,7 @@ def lathe(profile, sides=24):
 def needle_mesh():
     """The fine needle of the insertion head in its guide tube, tip at the origin and running up +Z: 0.1 mm across over its working length (drawn at the scale of the threads), cut at a slant at the tip, widening
     to a guide tube above."""
-    v, f = lathe([(0, 0), (.015, 0), (.05, .35), (.09, 1.4), (.09, 9.), (.2, 9.1), (.24, 9.6), (.4, 9.7), (.4, 16.), (0, 16.)], 28)
+    v, f = lathe([(0, 0), (.015, 0), (.05, .35), (.09, 1.4), (.09, 15.), (.4, 15.1), (.4, 22.), (0, 22.)], 28)
     return v, f
 
 

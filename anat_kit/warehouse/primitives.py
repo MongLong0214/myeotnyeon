@@ -271,8 +271,9 @@ def field(family, base, axes, u, at, axis=(0, 0, 1), into=(1, 0, 0), seed=7, **p
         return base.astype('f')
     if family == 'trephine':
         down = rx * into[0] + ry * into[1] + rz * into[2]; off = np.sqrt(np.maximum(r ** 2 - down ** 2, 0)); R = p['radius_mm']
-        kerf = np.minimum.reduce([(1.3 + .6 * u) - np.abs(off - R), p['depth_mm'] * min(1., u / .6) - down, down + 4.0])          # the ring goes through the plate first (a little wider as the cutter works),
-        core = np.minimum.reduce([R - off, p['depth_mm'] * min(1., max(0., (u - .55) / .3)) - down, down + 4.0])                  # then the disc inside it is gone from the plate: disc_mesh draws it lifting away
+        D, lead = p['depth_mm'], TREPHINE_LEAD         # the plane the cut sinks from starts `lead` mm above the landmark, so that a bone that rises above the landmark's plane is not shaved off in the first frame
+        kerf = np.minimum.reduce([(1.3 + .6 * u) - np.abs(off - R), (D + lead) * min(1., u / .6) - lead - down, down + 8.0])          # the ring goes through the plate first (a little wider as the cutter works),
+        core = np.minimum.reduce([R - off, (D + lead) * min(1., max(0., (u - .55) / .3)) - lead - down, down + 8.0])                  # then the disc inside it is gone from the plate: disc_mesh draws it lifting away
         return np.minimum(base, -np.maximum(kerf, core)).astype('f')
     if family == 'swell':
         return (base + p['amount_mm'] * u * np.exp(-(r / p['radius_mm']) ** 2)).astype('f')
@@ -313,6 +314,7 @@ def field(family, base, axes, u, at, axis=(0, 0, 1), into=(1, 0, 0), seed=7, **p
     return np.minimum(base, -slit).astype('f')
 
 
+TREPHINE_LEAD = 5.5      # mm above the landmark at which a trephine's cut starts to sink
 FLAP_HINGE = .8      # a turned flap hangs from a chord this share of the radius below the landmark
 
 
