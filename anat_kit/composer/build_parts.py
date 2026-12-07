@@ -422,6 +422,23 @@ def state_of(a, t):
 pulse = D.objects.new('Cortex pulse', None); S.collection.objects.link(pulse)      # everything laid on the cortex or the dura rises and settles with it
 for sc in SCENES:
     beat = (sc * 70. / 60. / 30.) % 1.; pl = math.exp(-((beat - .14) / .1) ** 2) + .4 * math.exp(-((beat - .40) / .12) ** 2); key(pulse, 'scale', sc, (1. + PULSE * pl,) * 3)
+# ---- parts that belong to shots of one scale. render.py shows a collection only while the camera's field is within its field_min .. field_max (mm).
+# During a dissolve one film frame is rendered twice, with the outgoing camera and with the incoming one, from the same scene: a part that must be in one of the two
+# pictures only cannot be switched by frame, it pops in the other (brain-implant runs 11, 13, 14: the close-up cortex and vessels in the macro shot, the scalp's blood across the close shot).
+close_c = wide_c = S.collection
+_close = [ST.camera(*ST.shot_of(b0 + 20))[2] for x, b0 in zip(ST.steps, ST.starts) if str(x.get('view', '')).startswith('micro')]
+if _close:
+    close_c = D.collections.new('Close shots only'); close_c['field_max'] = 3. * max(_close); S.collection.children.link(close_c)
+    wide_c = D.collections.new('Wider shots only'); wide_c['field_min'] = 3. * max(_close); S.collection.children.link(wide_c)
+
+
+def to_collection(ob, c):
+    """Move an object the builder linked to the scene into `c`."""
+    if c is not S.collection:
+        for old in list(ob.users_collection): old.objects.unlink(ob)
+        c.objects.link(ob)
+
+
 # ---- close work on the cortex: the threads lowered one by one by a fine needle, the dimple, the glow of the contacts
 thread_actions = [a for a in ST.actions if a['family'] == 'thread' and (CACHE / f"thr{a['index']}.npz").exists()]
 if thread_actions:
@@ -468,7 +485,7 @@ if thread_actions:
     pad_mats = []
     for i in range(n_thr):
         gm, gb = principled(f'Contact {i}', (1., .74, .28), .2, 1., 0.); gg = with_spikes(gm); glow_into(gm, gb, math_node(gm.node_tree, 'ADD', math_node(gm.node_tree, 'MULTIPLY', gg.outputs[f'p{i}'], 10.), .0), (.45, .85, 1.)); pad_mats.append(gm)
-    coll = S.collection; centre_c = np.array(a['at'], float); half = 8.
+    coll = close_c; centre_c = np.array(a['at'], float); half = 8.
     brain_v, brain_f, off_ = [], [], 0
     for i_, p_ in enumerate(LM['parts']):      # the whole cortex under the window: the gyri are separate meshes and the window spans their joins
         if p_['slot'] != 'brain': continue
@@ -476,14 +493,10 @@ if thread_actions:
     hv = dict(v=np.concatenate(brain_v), f=np.concatenate(brain_f))
     pat, info = micro.patch(coll, 'Pial window', hv['v'], hv['f'], centre_c, np.array(TOWARD), np.array(RIGHT), np.array(UP), half, .05, pial, ent_pts)
     pat.parent = pulse
-    window = lambda t: t >= a['start'] - 15      # inside the dissolve into the close shot (start - 16 .. start): at start - 20 the vessels came on in the macro shot, an undeclared change (run 11, f1210)
+    window = lambda t: t >= a['start'] - 20      # before the dissolve into the close shot begins; these parts are in the close shots' collection, so a wider shot never shows them
     pn_ = pial.node_tree; pval = pn_.nodes.new('ShaderNodeValue'); pval.name = 'fade'; pn_.links.new(pval.outputs[0], pn_.nodes['Principled BSDF'].inputs['Alpha'])
-    fading = [(pn_, pval)]
-    for vm in (artery, vein):      # the close-up vessels come up with the window, not in one frame: at full strength from their first frame they were an undeclared change in the macro shot (runs 11 and 13)
-        vn = vm.node_tree; vv = vn.nodes.new('ShaderNodeValue'); vv.name = 'fade'; vn.links.new(vv.outputs[0], vn.nodes['Principled BSDF'].inputs['Alpha']); fading.append((vn, vv))
     for sc in SAMPLE:      # the close window takes over from the macro cortex over the dissolve
-        for tree, value in fading:
-            value.outputs[0].default_value = min(1., max(0., (ST.film_clock(sc) - (a['start'] - 15)) / 13.)); tree.keyframe_insert(data_path='nodes["fade"].outputs[0].default_value', frame=sc)
+        pval.outputs[0].default_value = min(1., max(0., (ST.film_clock(sc) - (a['start'] - 20)) / 17.)); pn_.keyframe_insert(data_path='nodes["fade"].outputs[0].default_value', frame=sc)
     visible(pat, [sc for sc in SCENES if window(ST.film_clock(sc))])
     for i in range(n_thr):
         sk = pat.data.shape_keys.key_blocks[f'Dimple {i}']
@@ -498,7 +511,7 @@ if thread_actions:
         c_h = centre_c - tan_up * 1.0; pts_h = []
         for sh in np.linspace(-2.6, 2.6, 70):
             q = c_h + tan_r * sh + tan_up * .22 * math.sin(sh * 1.5); hit = patch_surf.snap(q, lift=.03); pts_h.append(hit[0] if hit else q)
-        hv_, hf_ = micro.tube_arrays(micro.chaikin(np.array(pts_h), 1), .035, 8); hair_ob = mesh('Human hair for scale', hv_, hf_, tissues['hair']); hair_ob.parent = pulse
+        hv_, hf_ = micro.tube_arrays(micro.chaikin(np.array(pts_h), 1), .035, 8); hair_ob = mesh('Human hair for scale', hv_, hf_, tissues['hair']); hair_ob.parent = pulse; to_collection(hair_ob, close_c)
         visible(hair_ob, [sc for sc in SCENES if window(ST.film_clock(sc))])
     rake = D.lights.new('Micro raking light', 'SPOT'); rake.shadow_soft_size = 1.2; rake.color = (1., .95, .88); rake.spot_size = math.radians(40); rake.spot_blend = .6
     cam_aim, cam_d, _ = ST.camera(*ST.shot_of(a['start'] + 100)); side_ = np.cross(np.array(cam_d), np.array(TOWARD)); side_ /= np.linalg.norm(side_ + 1e-9)
@@ -509,12 +522,12 @@ if thread_actions:
     signals_step = next((i_ for i_, x in enumerate(ST.steps) if x['id'] == 'signals'), a['step'] + 1)
     after = ST.starts[signals_step + 1] if signals_step + 1 < len(ST.starts) else ST.N      # the step that follows the close work: a macro view, where the threads are drawn at their macro width
     for variant, draw in (('micro', 1.), ('macro', pstate.DRAWN['macro'])):
-        for i, (tob, pads, path, entry) in enumerate(micro.threads(coll, data, draw, amber, pad_mats)):
+        for i, (tob, pads, path, entry) in enumerate(micro.threads(close_c if variant == 'micro' else wide_c, data, draw, amber, pad_mats)):
             tob.parent = pulse; frames = []
             for sc in SCENES:
                 t = ST.film_clock(sc); t0 = ST.thread_clock(a, i)
-                # the widths change on the frame the macro shot is fully in: in the close shot the change was a jump (run 13, f1755)
-                if (variant == 'micro' and not (t0 - pstate.ARRIVE <= t < after)) or (variant == 'macro' and not (t >= after)): continue
+                # both widths from the thread's arrival: each is in the collection of the shots that draw it
+                if not (t0 - pstate.ARRIVE <= t): continue
                 tob.location = -into * ST.thread_lift(a, i, t) if variant == 'micro' else Vector((0, 0, 0)); tob.keyframe_insert('location', frame=sc); frames.append(sc)
             visible(tob, frames); visible(pads, frames)
     nv, nf = micro.needle_mesh(); needle_mat, _ = principled('Fine needle steel', (.80, .82, .86), .24, .8, 0.); needle = mesh('Insertion needle (fine)', nv, nf, needle_mat); needle.rotation_mode = 'QUATERNION'; needle.parent = pulse; frames = []
@@ -571,7 +584,7 @@ for a in ST.actions:      # blood: a wet film on each lip of a cut skin, the cut
     part = a['on']
     if part not in cuts_seen:
         hv = np.load(CACHE / f'hero{part}.npz'); cuts_seen[part] = dress.Surface(hv['v'], hv['f'], TOWARD)
-    skin_surface = cuts_seen[part]; rng_ = np.random.default_rng(31 + a['index']); coll = S.collection
+    skin_surface = cuts_seen[part]; rng_ = np.random.default_rng(31 + a['index']); coll = wide_c      # blood on the skin is not in the close shots: the rim's lay between that camera and the cortex as a dark red bar (run 11)
     later = [b for b in ST.actions if b.get('target') == a.get('target') and b['index'] > a['index']]
     stop_clock = min([b['start'] + ((b['end'] - b['start']) // 2 if b['params'].get('flap') else 0) for b in later] or [ST.N + 400])      # what a later cut of the same skin replaces goes with it
     L_ = float(a['params'].get('length_mm', 22))
@@ -581,18 +594,13 @@ for a in ST.actions:      # blood: a wet film on each lip of a cut skin, the cut
         t0 = a['start'] - (ST.preroll if a['step'] == 0 else 0)
         return next((t for t in range(t0, a['end'] + 1) if fn(t) >= level), a['end'])
 
-    def close(t):
-        """Whether film frame t is in a micro (close) shot or the dissolve into it: the blood on the scalp's rim lies between that camera and the cortex and crossed the picture as a dark red bar (run 11)."""
-        ends = list(ST.starts[1:]) + [ST.N]
-        return any(str(x.get('view', '')).startswith('micro') and b0 - 15 <= t < b1 - 15 for x, b0, b1 in zip(ST.steps, ST.starts, ends))
-
     def smear_on(ob, fn, until=None):
         """Show a ribbon as far as fn(film frame) says (0..1) on every sampled frame; hidden while nothing of it is there or after `until`."""
         shown = []
         for sc in SAMPLE:
             t = ST.film_clock(sc); g = fn(t)
             if g > .004 and (until is None or t < until): dress.grow(ob, sc, g); shown.append(sc)
-        visible(ob, [sc for sc in SCENES if (fn(ST.film_clock(sc)) > .004) and (until is None or ST.film_clock(sc) < until) and not close(ST.film_clock(sc))])
+        visible(ob, [sc for sc in SCENES if (fn(ST.film_clock(sc)) > .004) and (until is None or ST.film_clock(sc) < until)])
 
     def run_from(point, length, born, width, ob_name='Blood run', until=None):
         pts, nrm = dress.run_path(skin_surface, point, np.array(UP), np.array(RIGHT), length, rng_); n = len(pts)

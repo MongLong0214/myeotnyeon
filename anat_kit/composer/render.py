@@ -67,6 +67,9 @@ def apply(f, alt):
                 for k in range(3): nodes[name].inputs[k].default_value = value[k]
             else: nodes[name].outputs[0].default_value = value
     aim, d, height = ST.camera(shot, t)
+    for c in D.collections:      # parts of shots of one scale only (build_parts): shown while this camera's field (mm) is within the collection's field_min .. field_max
+        lo, hi = c.get('field_min'), c.get('field_max')
+        if lo is not None or hi is not None: c.hide_render = not ((lo or 0.) <= height <= (hi if hi is not None else 1e9))
     aim, d = Vector(aim), Vector(d).normalized()
     right, up = (Vector(v) for v in ST.frame_up(np.array(d), getattr(ST, '_roll', 0.)))
     cam.matrix_world = Matrix.Translation(aim + ST.dist * d) @ Matrix((right, up, d)).transposed().to_4x4()
