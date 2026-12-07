@@ -69,20 +69,48 @@ def last_of(ledger):
     return by_topic, by_date
 
 
+_INPUTS = {}
+
+
+def inputs(stage):
+    """A digest of what a failure at `stage` depends on in this factory: the planner's rules and the vocabulary for a plan, the geometry, scene, render, probe and sparse code and the shelf for a build or probe, the gates and the
+    composer for a bar. A topic that failed is tried again when this changes, not when some other file does."""
+    if stage not in _INPUTS:
+        import cachekeys
+        comp, manifest = KIT / 'composer', KIT / 'warehouse/manifest.json'
+        if stage == 'plan': files = [REPO / 'planner/plan.py', REPO / 'planner/vocabulary.json', REPO / 'planner/plan.schema.json', REPO / 'planner/sources.py', comp / 'vocabulary.json', manifest]
+        elif stage in ('bar', 'compose'): files = [*sorted((KIT / 'gates').glob('approved_bar*')), KIT / 'gates/continuity.py', comp / 'compose.py', *sorted((KIT / 'layout').glob('*.py'))]
+        else:
+            roots = [comp, KIT, KIT / 'warehouse', KIT / 'library', KIT / 'layout']
+            files = cachekeys.closure([comp / n for n in ('state.py', 'parts.py', 'geometry.py', 'build.py', 'build_parts.py', 'build_field.py', 'render.py', 'render_field.py', 'probe.py', 'sparse.py', 'meshcheck.py')], roots) + [manifest]
+        _INPUTS[stage] = hashlib.sha256(''.join(hashlib.sha256(f.read_bytes()).hexdigest() for f in sorted(set(files)) if f.is_file()).encode()).hexdigest()[:12]
+    return _INPUTS[stage]
+
+
+def refused_now():
+    """Topics the nightly's scout refused under the shelf as it stands: nothing can be tried until the shelf changes (warehouse/daily.py writes scouts.json each night)."""
+    import daily
+    scouts = json.loads(daily.SCOUTS.read_text()) if daily.SCOUTS.exists() else {}
+    shown = daily.shown_hash()
+    return {t for t, s in scouts.items() if s.get('refused') and s.get('shown') == shown}
+
+
 def candidates(ledger, now):
-    """Ranked topics the factory may try today, best first."""
+    """Ranked topics the factory may try today, best first. A failed topic waits for the inputs of its own failure to change (`inputs`); rows from before that field kept the old rule (the capability stamp)."""
     ranking = json.loads(RANKING.read_text())
     made = set(ranking.get('made_or_in_production', {}))
     uploads = [json.loads(line)['topic'] for line in EXPERIMENTS.read_text().splitlines() if line.strip()] if EXPERIMENTS.exists() else []
     made |= set(uploads)
     by_topic, _ = last_of(ledger)
+    infeasible = refused_now()
     # The episode before this one: the factory's latest, else the latest upload on record.
     previous = next((r['topic'] for r in reversed(ledger) if r['status'] in QUEUED + ('published', 'in_work')), None) or (uploads[-1] if uploads else '')
     out = []
     for entry in weigh(ranking['top']):
         topic = entry['topic']; last = by_topic.get(topic)
-        if topic in made or any(word in topic for word in NEVER): continue
-        if last and (last['status'] in QUEUED + ('published', 'in_work') or last.get('capability') == now): continue      # made, queued, being made by hand, or already failed with this factory
+        if topic in made or any(word in topic for word in NEVER) or topic in infeasible: continue
+        if last and last['status'] in QUEUED + ('published', 'in_work'): continue      # made, queued or being made by hand
+        if last and last['status'] in ('missed', 'refused') and (last['inputs'] == inputs(last.get('stage') or 'build') if 'inputs' in last else last.get('capability') == now): continue      # already failed on exactly these inputs
         if any(w in topic for w in DENTAL) and any(w in previous for w in DENTAL): continue
         out.append(topic)
     return out
@@ -267,18 +295,18 @@ def run(day, topic=None, tries=3, log=print, force=False, draft=True):
                 plan_path = kept; log(f'{topic}: the plan from the earlier attempt still passes every check; kept (its meshes are kept with it)')
             else: plan_path = write_plan(topic, work / 'plan.json', log)
         except plan.Refused as refusal:
-            record(status='refused', stage='plan', reasons=[str(refusal)[:600]], seconds=round(time.time() - started), **base); log(f'{topic}: plan refused: {str(refusal)[:200]}'); continue
+            record(status='refused', stage='plan', inputs=inputs('plan'), reasons=[str(refusal)[:600]], seconds=round(time.time() - started), **base); log(f'{topic}: plan refused: {str(refusal)[:200]}'); continue
         checked = check_plan(plan_path)
         if not checked['pass']:
-            record(status='refused', stage='plan', reasons=checked['reasons'], **base)
+            record(status='refused', stage='plan', inputs=inputs('plan'), reasons=checked['reasons'], **base)
             log(f'{topic}: validation refused: {checked["reasons"]}'); continue
         base['shows'] = checked['shows']
         planned = round(time.time() - started)
         result = make.make(plan_path, work, draft=draft, force=force, log_to=log)      # force: render although the probe predicts a bar miss; the bar still judges the film. make() never raises: a crash or a timeout comes back as blocked/stage/error
         if not result['pass']:
-            stage = 'compose' if result.get('refused') else 'probe' if result.get('blocked') == 'probe' else 'build' if result.get('blocked') else 'bar'
+            stage = 'compose' if result.get('refused') else result['blocked'] if result.get('blocked') in ('probe', 'sparse') else 'build' if result.get('blocked') else 'bar'
             reasons = result.get('refused') or result.get('misses') or [result.get('blocked', ''), result.get('tail', '')[-300:]]
-            record(status='missed', stage=stage, where=result.get('stage'), error=result.get('error'), reasons=reasons, bar=result.get('bar'), plan_seconds=planned, stages=result.get('stages'), seconds=round(time.time() - started), **base); log(f'{topic}: {stage}: {reasons}'); continue
+            record(status='missed', stage=stage, inputs=inputs(stage), where=result.get('stage'), error=result.get('error'), reasons=reasons, bar=result.get('bar'), plan_seconds=planned, stages=result.get('stages'), seconds=round(time.time() - started), **base); log(f'{topic}: {stage}: {reasons}'); continue
         made = json.loads(Path(plan_path).read_text())
         episode = dict(base, status='draft_ready', title=made['title'], draft=result['movie'], send=result.get('send'), sheet=str(work / ('sheet_draft.png' if draft else 'sheet_master.png')), bar=result['bar'], skipped_until_master=result['skipped_until_master'], plan_seconds=planned, stages=result.get('stages'),
                        description=description(made, work), pmids=sorted({c['pmid'] for c in made['claims'] if c.get('pmid')}), seconds=round(time.time() - started),

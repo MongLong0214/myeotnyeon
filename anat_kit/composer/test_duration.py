@@ -1,10 +1,13 @@
 """A plan's duration_s sets the film's length; a 30 s plan (no field) behaves as it always did. No Blender, no render."""
 import copy
+import os
+import tempfile
 import json
 import sys
 import unittest
 from pathlib import Path
 
+os.environ['ANAT_STATE'] = tempfile.mkdtemp()      # before proc and runstate are imported: a test never waits on, or takes, the real render lock
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent / 'gates'), str(HERE.parent / 'layout'), str(HERE.parent / 'warehouse')]
 import state
@@ -101,8 +104,7 @@ class Thirty(unittest.TestCase):
         self.assertEqual(state.safe_window(lambda f: (270., 900.), 100, 8, 400), 100)      # nowhere fits: kept, and the composer refuses it
 
     def test_make_reports_a_crash_by_stage_and_error_with_seconds_per_stage(self):
-        import proc, tempfile, os
-        os.environ['ANAT_STATE'] = tempfile.mkdtemp()
+        import proc
         def slow(*a, **k):
             make.WHERE[0] = 'render'; make.STAGES['render'] = 12.5; raise proc.Timeout(['blender'], 3600)
         def broken(*a, **k):
@@ -114,6 +116,15 @@ class Thirty(unittest.TestCase):
             make._make = broken; result = make.make(Path('/x/plan.json'), Path('/x'), True)
             self.assertEqual((result['stage'], result['error']), ('compose', 'KeyError')); self.assertEqual(make.stage_of(['b', 'render.py'])[0], 'render')
         finally: make._make = real
+
+    def test_the_sparse_pass_covers_the_seam_every_dissolve_every_shot_start_and_a_periodic_beat(self):
+        spans = make.sparse_windows([0, 150, 300], [(130, 150), (280, 300), (880, 898)], 900)
+        covered = {f for a, b in spans for f in range(a, b)}
+        for f in list(range(0, 6)) + list(range(874, 900)) + list(range(127, 153)) + list(range(277, 303)) + list(range(150 - 4, 150 + 4)):
+            self.assertIn(f, covered, f)
+        self.assertTrue(all(any(f in range(a, b) for a, b in spans) for f in (75, 76, 82, 450, 457)))      # a beat every 75 frames shows within 8 frames
+        self.assertLess(len(covered), 400)      # sparse: under half of the film
+        self.assertEqual(spans, sorted(spans)); self.assertTrue(all(spans[i][1] < spans[i + 1][0] for i in range(len(spans) - 1)))
 
     def test_make_chunks_as_before(self):
         self.assertEqual(make.flow_ranges(900), [(0, 233), (233, 466), (466, 699), (699, 930)])

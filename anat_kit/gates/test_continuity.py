@@ -101,5 +101,20 @@ class DeclaredCuts(unittest.TestCase):
             self.assertIsNone(continuity.declared(movie))
 
 
+class WindowOfAFilm(unittest.TestCase):
+    def test_a_surface_that_appears_inside_a_window_is_found_unless_it_is_declared(self):
+        """The sparse pass judges a few frames of a film: frame numbers start at the window's first, and a declared cut explains the change."""
+        import numpy as np
+        rng = np.random.default_rng(5)
+        pictures = []
+        for k in range(14):
+            p = np.full((480, 270, 3), 90, np.uint8); p += rng.integers(0, 3, p.shape, dtype=np.uint8)
+            if k >= 7: p[100:300, 60:200] = (20, 30, 40)
+            pictures.append(p)
+        found = continuity.judge_steps(continuity.measure_pictures(pictures, first=300), [])
+        self.assertTrue(found and all(305 <= f <= 309 for f in found), found)
+        self.assertEqual(continuity.judge_steps(continuity.measure_pictures(pictures, first=300), found), [])
+
+
 if __name__ == '__main__':
     unittest.main()

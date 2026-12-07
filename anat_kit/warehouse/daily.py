@@ -35,8 +35,9 @@ MEMORY = Path(os.environ.get('ANAT_OWNER_MEMORY', Path.home() / '.claude/project
 WORKTREES = Path(os.environ.get('ANAT_WORKTREES', W.REPO.parent))
 NEEDS_MD = W.REPO / 'planner/NEEDS.md'
 STATE = Path(os.environ.get('ANAT_WAREHOUSE_STATE', HERE))
-SCOUTS, NEEDS, BACKLOG, DEFECTS = (STATE / n for n in ('scouts.json', 'needs.json', 'backlog.json', 'owner_defects.json'))
 sys.path.insert(0, str(HERE.parent)); import runstate
+NEEDS, DEFECTS = (STATE / n for n in ('needs.json', 'owner_defects.json'))      # curated by people: tracked
+SCOUTS, BACKLOG = (Path(os.environ.get('ANAT_WAREHOUSE_OUT') or runstate.DIR) / n for n in ('scouts.json', 'backlog.json'))      # written every night: run state, outside the tree
 RATE = Path(os.environ.get('ANAT_REFUSAL_RATE') or runstate.path('refusal_rate.jsonl'))      # append-only run state, outside the git tree
 
 
@@ -46,6 +47,11 @@ def load(path, default):
 
 def dump(path, value):
     path.write_text(json.dumps(value, ensure_ascii=False, indent=1) + '\n')
+
+
+def shown_hash():
+    """The digest scouts.json records as `shown`: the vocabulary the composer offers with today's shelf."""
+    return sha(W.offer(W.composer_vocabulary(), W.manifest()))
 
 
 def sha(value):

@@ -84,6 +84,45 @@ def persistent(flagged, first, again):
     return [f for f in flagged if np.abs(again[f] - first[f]).mean() > 1.0 or (again[f] < 5).mean() > .02]
 
 
+def sparse_windows(starts, dissolves, N):
+    spans = [(0, 6), (N - 26, N)]
+    spans += [(max(0, a - 3), min(N, b + 3)) for a, b in dissolves]
+    spans += [(max(0, s - 4), s + 4) for s in starts[1:]]
+    spans += [(f, f + 8) for f in range(75, N - 30, 75)]
+    spans.sort(); merged = []
+    for a, b in spans:
+        if merged and a <= merged[-1][1]: merged[-1] = (merged[-1][0], max(merged[-1][1], b))
+        else: merged.append((a, b))
+    return merged
+
+
+def drop_stale_plates(cache, plan):
+    """Delete the plates of the shots whose content changed since they were rendered, and all of them when the film's surroundings or grade changed: a fix to one shot costs that shot (and the shots after it, which build on it).
+
+    cache/plates_state.json holds what the plates in the cache were rendered from: the digest of tune.json and grade.json and cachekeys.step_keys. No record means unknown: all go.
+    """
+    from cachekeys import step_keys
+    digest = lambda name: hashlib.sha256((cache / name).read_bytes()).hexdigest() if (cache / name).exists() else ''
+    now = dict(tune=digest('tune.json'), grade=digest('grade.json'), steps=step_keys(plan), frames=[s['frames'] for s in plan['steps']])
+    record = cache / 'plates_state.json'
+    old = json.loads(record.read_text()) if record.exists() else None
+    folders = [cache / d for d in ('draft', 'draft_alt', 'final', 'final_alt')]
+    if not old or old['tune'] != now['tune'] or old['grade'] != now['grade']:
+        for d in folders: shutil.rmtree(d, ignore_errors=True)
+    else:
+        starts = [sum(now['frames'][:i]) for i in range(len(now['frames']))] + [sum(now['frames'])]
+        n = starts[-1]
+        changed = [i for i in range(len(now['steps'])) if i >= len(old['steps']) or old['steps'][i] != now['steps'][i]]
+        for i in changed:
+            span = range(starts[i], starts[i + 1])
+            incoming = list(range(max(0, starts[i] - 32), starts[i])) + (list(range(n - 20, n - 2)) if i == 0 else [])      # the dissolve or wipe into this shot, and the loop seam into the first
+            for d, frames in ((cache / 'draft', span), (cache / 'final', span), (cache / 'draft_alt', incoming), (cache / 'final_alt', incoming)):
+                for f in frames: (d / f'{f:04d}.png').unlink(missing_ok=True)
+        if len(old['steps']) > len(now['steps']) or old['frames'] and sum(old['frames']) != n:
+            for d in folders: shutil.rmtree(d, ignore_errors=True)
+    record.write_text(json.dumps(now))
+
+
 def incoming_is_checked(timeline):
     """Every film with a dissolve has its incoming plates checked for a surface lost by the GPU, not only films with wipes."""
     return bool(getattr(timeline, 'dissolves', []))
@@ -112,7 +151,7 @@ PIPES = {
 
 
 # What each program is, for its time limit and for the stage a failure is reported under.
-STAGE_OF = (('render.py', 'render', 'render_chunk'), ('probe.py', 'probe', 'probe'), ('tagpass.py', 'tags', 'blender_scene'), ('audio.py', 'audio', 'ffmpeg'), ('compose.py', 'compose', 'render_chunk'),
+STAGE_OF = (('sparse.py', 'sparse', 'render_chunk'), ('render.py', 'render', 'render_chunk'), ('probe.py', 'probe', 'probe'), ('tagpass.py', 'tags', 'blender_scene'), ('audio.py', 'audio', 'ffmpeg'), ('compose.py', 'compose', 'render_chunk'),
             ('build', 'scene', 'blender_scene'), ('geometry.py', 'geometry', 'geometry'), ('parts.py', 'geometry', 'geometry'), ('organs', 'geometry', 'geometry'))
 STAGES, WHERE = {}, [None]      # seconds spent per stage in this make() call, and the stage that is running
 
@@ -192,13 +231,16 @@ def _make(plan_path, work, draft, force=False, spp=None):
     if stale('audio'):
         (cache / 'audio.m4a').unlink(missing_ok=True)
         (work / 'audio_metrics.json').unlink(missing_ok=True)
+    kept_tune = False
     if stale('scene'):
-        for p in (cache / 'scene.blend', cache / 'instruments.json', cache / 'blood.json', cache / 'audio.m4a', cache / 'tune.json', cache / 'grade.json', cache / 'probe.json'): p.unlink(missing_ok=True)
+        # The same code with another picture (an edited step): the surroundings and grade found for this film still stand, so the plates of the shots that did not change stay valid (step_keys below).
+        kept_tune = not stale('plates') and (cache / 'tune.json').exists() and (cache / 'grade.json').exists()
+        for p in (cache / 'scene.blend', cache / 'instruments.json', cache / 'blood.json', cache / 'audio.m4a', cache / 'probe.json', cache / 'sparse.json') + (() if kept_tune else (cache / 'tune.json', cache / 'grade.json')): p.unlink(missing_ok=True)
         shutil.rmtree(cache / 'probe', ignore_errors=True)
     if stale('plates'):
         for d in ('draft', 'draft_alt', 'final', 'final_alt'): shutil.rmtree(cache / d, ignore_errors=True)
         (cache / 'audio.m4a').unlink(missing_ok=True)      # the cues come from the clock the plates run on
-        (cache / 'probe.json').unlink(missing_ok=True)
+        (cache / 'probe.json').unlink(missing_ok=True); (cache / 'sparse.json').unlink(missing_ok=True); (cache / 'plates_state.json').unlink(missing_ok=True)
         shutil.rmtree(cache / 'probe', ignore_errors=True)      # pose/light code also changes what the probe sees
     for name in stamps: (cache / f'{name}.sha').write_text(stamps[name])
     (cache / 'timing.sha').unlink(missing_ok=True)
@@ -233,10 +275,22 @@ def _make(plan_path, work, draft, force=False, spp=None):
         # whether the film moves enough. A film the probe finds too still is not rendered (force=True renders it anyway).
         if plan.get('tune'): (cache / 'tune.json').write_text(json.dumps(plan['tune']))      # the plan fixes the surroundings (backdrop) and the camera travel instead of letting the probe solve them
         if plan.get('grade'): (cache / 'grade.json').write_text(json.dumps(plan['grade']))      # the plan's own finish (the fishhook's, say): the probe measures with it and keeps it
-        if not (cache / 'probe.json').exists(): run([PY, HERE / 'probe.py'] + (['--keep-grade'] if plan.get('grade') else []), env, log)
+        # A film that has been probed keeps the surroundings and grade it was probed with (the probe's solve is a feedback loop: a small change of the picture moved gamma 1.06 -> 0.83 on the brain-implant film), so a master is the draft's film.
+        kept_tune = (cache / 'tune.json').exists() and (cache / 'grade.json').exists()
+        if not (cache / 'probe.json').exists(): run([PY, HERE / 'probe.py'] + (['--keep-grade'] if plan.get('grade') or kept_tune else []), env, log)
+        if kept_tune and json.loads((cache / 'probe.json').read_text())['misses'] and not force:      # the kept surroundings do not suit the edited film: solve them again, once (the plates then follow the new grade)
+            for p in (cache / 'tune.json', cache / 'grade.json', cache / 'probe.json'): p.unlink(missing_ok=True)
+            shutil.rmtree(cache / 'probe', ignore_errors=True); kept_tune = False
+            run([PY, HERE / 'probe.py'] + (['--keep-grade'] if plan.get('grade') else []), env, log)
         probe = json.loads((cache / 'probe.json').read_text())
         if probe['misses'] and not force:
             return dict(blocked='probe', probe=probe['graded'], misses=probe['misses'], **{'pass': False})
+        drop_stale_plates(cache, plan)      # before anything reads a plate: the sparse pass below and the full render both work on plates that match the plan
+        # Before the full draft: the frames around every event, boundary and the loop seam, rendered into the same cache and judged by the bar's discontinuity checks.
+        if draft:
+            if not (cache / 'sparse.json').exists(): run([PY, HERE / 'sparse.py'], env, log)
+            found = json.loads((cache / 'sparse.json').read_text())['findings']
+            if found and not force: return dict(blocked='sparse', misses=found, **{'pass': False})
         name, res, default_spp = ('draft', '270', 2) if draft else ('final', '1080', 24)
         spp = str(spp or default_spp)
         rendering = time.time()
