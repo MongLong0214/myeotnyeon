@@ -58,6 +58,25 @@ def tube_events(plan):
     return events
 
 
+FALL_MM_PER_FRAME=3.6   # meshcheck on the reflux hook's geometry: a 60 mm surge falling in 17 frames (3.5 mm/frame) and 64 mm (3.8) show no lurch, 67 mm (3.9) lurches at f95 and 70 mm (4.1) too, 7 Dec 2026
+
+
+def fall_misses(plan):
+    """Surges whose column would have to fall faster than the mesh can show: the fall is the part of an episode after its rise, less the 12 frames the sphincter takes to close (state.climb)."""
+    if plan.get('subject',{}).get('kind')!='tube_into_body': return []
+    out=[]; events=tube_events(plan); k=0
+    for step in plan['steps']:
+        for a in step.get('actions',[]):
+            if a['do']!='surge': continue
+            for _ in range(int(a.get('times',1))):
+                lo,peak,end,height=events[k]; k+=1
+                fall=max(1,end-12-peak)
+                if height/fall>FALL_MM_PER_FRAME:
+                    out.append(f"step {step['id']}: a {height:g} mm surge falls {height/fall:.1f} mm/frame over {fall} frames (at most {FALL_MM_PER_FRAME}); use fewer times, a lower height_mm or more frames")
+                    break
+    return out
+
+
 def tube_cues(events,n):
     """Accent the first rise, strongest later rise, and final retreat; quiet between."""
     if not events: return []

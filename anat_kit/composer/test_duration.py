@@ -75,6 +75,15 @@ class Thirty(unittest.TestCase):
         self.assertEqual(make.persistent([45, 46], broken, fixed), [45, 46])
         self.assertEqual(make.persistent([45], film, broken), [45])      # dark in part
 
+    def test_a_surge_that_must_fall_too_fast_is_refused_before_any_geometry(self):
+        import event_cues
+        plan = json.loads((Path(__file__).resolve().parents[2] / 'planner/plans/reflux.json').read_text())
+        self.assertEqual(event_cues.fall_misses(plan), [])      # the reflux plan whose meshes passed meshcheck (60 mm falling in 17 frames)
+        fast = copy.deepcopy(plan); fast['steps'][0]['actions'][0]['height_mm'] = 70      # 4.1 mm/frame: lurch at f95 on 7 Dec 2026
+        found = event_cues.fall_misses(fast)
+        self.assertEqual(len(found), 1); self.assertIn('step hook', found[0]); self.assertIn('4.1 mm/frame', found[0])
+        self.assertEqual(event_cues.fall_misses(dict(plan, subject=dict(kind='part_set'))), [])
+
     def test_make_chunks_as_before(self):
         self.assertEqual(make.flow_ranges(900), [(0, 233), (233, 466), (466, 699), (699, 930)])
         self.assertEqual(list(range(0, 900, make.CHUNK)), [0, 150, 300, 450, 600, 750])

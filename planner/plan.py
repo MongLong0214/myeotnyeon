@@ -235,6 +235,8 @@ def problems(plan, online=False):
     film = dict(vocab['film'], frames=state.film_frames(plan))
     field = plan['subject']['kind'] == 'operative_field'
     found += claim_problems(plan)
+    from event_cues import fall_misses
+    found += fall_misses(plan)
 
     found += [f'topic: refused topic {w!r}' for w in experiments.NEVER if w in plan['topic']]
     title = plan['title']
