@@ -197,6 +197,8 @@ def tube_problems(plan, vocab):
             found.append(f'{where}: view {landmark_problem(mark)}')
         if 'label' in step and landmark_problem(step['label']['at']):
             found.append(f"{where}: label at {landmark_problem(step['label']['at'])}")
+        if 'label' in step and subject['kind'] == 'tube_into_body' and step['label']['at'] == 'body' and scale != 'wide' and mark not in ('body', 'fluid'):
+            found.append(f"{where}: a label at the body is off the picture in a {scale} view of {mark!r} (the composer refused it at f372 of the 7 Dec reflux draft); use a wide view or a view of the body or fluid")
         for action in step['actions']:
             rule = vocab['actions'].get(action['do'])
             if not rule:
@@ -361,6 +363,7 @@ RULES = """Rules, each one checked by a program after you answer:
 - operative_field: copy the registered field template's subject, cameras, modes and procedures. Actions, target and view are only for the other subject kinds.
 - First step: new_view false. It is the first second of the film: the most provocative true thing, already moving, seen close (tube_into_body: a macro view with a surge; part_set: a macro or mid view of the topic's central action).
 - part_set: at most a quarter of the frames may sit in steps whose actions only change tissue (deposit, erode, constrict, swell, flow, rupture); every other step has an instrument action working in frame. The film is judged on how much of the picture moves.
+- tube_into_body: a label at "body" needs a wide view or a view of the body or fluid; in any other view the body is off the picture.
 - Every step has at least one action marked "kinetic" in the vocabulary, so something is moving in every shot; a step that only changes colour or state is refused.
 - new_view is true exactly when the step's view string differs from the previous step's; at most 4 in the film.
 - caption: one or two Korean lines, each at most 14 characters, nothing promised or guaranteed, ending in the plain form the approved films use (…한다, …된다, …생긴다), never …요 or …니다. keyword is a word inside the caption.

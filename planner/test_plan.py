@@ -61,6 +61,13 @@ class Refusals(unittest.TestCase):
         self.assertIn('stillness: 83%', plan.still_misses(film((120, ['plaque']), (120, ['plaque']), (150, ['place']), (170, ['drain']), (170, ['drain']), (170, ['drain'])), vocab)[0])
         self.assertEqual(plan.still_misses(dict(GOOD), vocab), [])      # tube_into_body is not judged by this rule
 
+    def test_a_body_label_in_a_view_that_puts_the_body_off_the_picture_is_refused(self):
+        """7 Dec 2026 reflux: 'mid:whole' with a label at 'body' put the anchor at y 926 and the composer stopped the probe; the approved plans label the body in a wide view or a view of the body."""
+        def view(p, v):
+            step = next(s for s in p['steps'] if s.get('label', {}).get('at') == 'body'); step['view'] = v
+        self.assertIn('label at the body is off the picture', self.broken(lambda p: view(p, 'mid:whole')))
+        self.assertNotIn('off the picture', self.broken(lambda p: view(p, 'mid:fluid')))
+
     def test_refusals(self):
         cases = {
             'X 과정': lambda p: p.update(title='역류성식도염 진행 과정 #식도'),
