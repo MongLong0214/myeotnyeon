@@ -285,6 +285,7 @@ for i, part in enumerate(LM['parts']):
 # Bodies an action adds (deposits, streams, shafts, stitches).
 for a in ST.actions:
     if a.get('target') is not None: continue
+    if a.get('spares') or (a['family'] == 'insert' and a.get('instrument')): continue      # no body of its own: a removal that only takes a crust off, an instrument put in (the instrument is drawn below); parts.dynamic makes no mesh for them, and a missing mesh is a failed build
     mat = added(a); k = a['index']
     o = stored(f'act{k}_final', f"{a['name']} done", mat)
     if o: visible(o, [s for s in SCENES if ST.shown(a, s) == 'final'])

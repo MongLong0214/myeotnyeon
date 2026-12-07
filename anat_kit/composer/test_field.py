@@ -30,7 +30,7 @@ class FieldPlan(unittest.TestCase):
     def test_refusals(self):
         for edit, words in ((lambda p: p['steps'][2].update(mode='cutaway'), 'mode'), (lambda p: p['steps'][3].update(procedure='bone_saw'), 'procedure'),
                             (lambda p: p['steps'][2].update(camera='drone'), 'camera'), (lambda p: p['steps'][1]['label'].update(at='heel'), 'label'),
-                            (lambda p: p['steps'][4].update(pmid=''), 'pmid'), (lambda p: p['steps'][0].update(frames=80), 'frames')):
+                            (lambda p: p['steps'][4].update(pmid='12'), 'pmid'), (lambda p: p['steps'][0].update(frames=80), 'frames')):
             bad = copy.deepcopy(PLAN); edit(bad)
             self.assertTrue(any(words in found for found in state.problems(bad)), words)
 
