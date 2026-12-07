@@ -760,33 +760,6 @@
    },
    "acquired": "2026-11-29"
   },
-  "scalpel": {
-   "kind": "instrument",
-   "label": "수술용 메스",
-   "tags": [
-    "제왕절개"
-   ],
-   "licence": "original",
-   "provenance": "Already in anat_kit/library/catalog.json as 'scalpel_15' (status candidate): Original parametric model authored in this repository (anat_kit/library/instruments.py). No third-party geometry.",
-   "objects": [
-    "Scalpel No. 15 on No. 3 handle"
-   ],
-   "catalog_id": "scalpel_15",
-   "status": "in_catalog",
-   "need": {
-    "kind": "instrument",
-    "name": "scalpel",
-    "label_ko": "수술용 메스",
-    "terms": [
-     "scalpel",
-     "surgical knife"
-    ],
-    "family": "none",
-    "draws": "",
-    "topic": "제왕절개"
-   },
-   "acquired": "2026-11-29"
-  },
   "gallbladder_duct_site": {
    "kind": "subject",
    "label": "담낭",
@@ -923,34 +896,6 @@
     "family": "none",
     "draws": "",
     "topic": "담낭절제술"
-   },
-   "acquired": "2026-11-29"
-  },
-  "surgical_scalpel": {
-   "kind": "instrument",
-   "label": "수술용 칼",
-   "tags": [
-    "thumb arthritis surgery"
-   ],
-   "licence": "original",
-   "provenance": "Already in anat_kit/library/catalog.json as 'scalpel_15' (status candidate): Original parametric model authored in this repository (anat_kit/library/instruments.py). No third-party geometry.",
-   "objects": [
-    "Scalpel No. 15 on No. 3 handle"
-   ],
-   "catalog_id": "scalpel_15",
-   "status": "in_catalog",
-   "need": {
-    "kind": "instrument",
-    "name": "surgical_scalpel",
-    "label_ko": "수술용 칼",
-    "terms": [
-     "scalpel",
-     "surgical knife",
-     "surgical blade"
-    ],
-    "family": "none",
-    "draws": "",
-    "topic": "thumb arthritis surgery"
    },
    "acquired": "2026-11-29"
   },
@@ -5379,205 +5324,66 @@
    },
    "acquired": "2026-12-07"
   },
-  "neural_implant": {
-   "kind": "instrument",
-   "label": "뇌 임플란트",
-   "tags": [
-    "neural_implant",
-    "뉴럴링크 뇌 임플란트 이식"
-   ],
-   "licence": "original",
-   "provenance": "Original parametric model authored in this repository (anat_kit/warehouse/instruments.py, generator 'neural_implant'). No third-party geometry. Sizes are published nominal sizes, each listed with its source and not yet checked against a maker drawing.",
-   "generator": "neural_implant",
-   "dimension_sources": [
-    {
-     "what": "disc 23 mm across, 3.5 mm thick with its dome",
-     "source": "PMID 31642810 states a 3072-channel package of less than 23 x 18.5 x 2 mm; the sealed housing is drawn as a 23 mm round puck with a cap, deeper than the package it holds",
-     "verified": false
-    }
-   ],
-   "objects": [
-    "neural_implant"
-   ],
-   "normalised": {
-    "units": "mm",
-    "scale": 1.0,
-    "up": "+Z (working end at z=0 or the far end)",
-    "size_mm": [
-     27.1,
-     23.13,
-     3.95
-    ],
-    "tip_mm": [
-     0,
-     0,
-     0
-    ]
-   },
-   "files": [
-    {
-     "path": "assets/neural_implant/part0.npz",
-     "sha256": "a6fb6e1f77c8aae0973de5160add39738d8bc8cc90d53135b0f715794ca212e0",
-     "bytes": 20157
-    }
-   ],
-   "smoke": {
-    "pictures": [
-     "smoke/neural_implant/0000.png"
-    ],
-    "sha256": "9b3b2959563d1fa67d51905d7240a5f40307681d03fa4d582fff096ddaf019bb",
-    "size": [
-     270,
-     480
-    ],
-    "coverage": 0.0704,
-    "edge_pixels": 0,
-    "contrast": 17.57
-   },
-   "status": "smoke",
-   "need": {
-    "kind": "instrument",
-    "name": "neural_implant",
-    "label_ko": "뇌 임플란트",
-    "terms": [
-     "neural implant",
-     "brain implant"
-    ],
-    "family": "none",
-    "draws": "",
-    "topic": "뉴럴링크 뇌 임플란트 이식"
-   },
-   "acquired": "2026-12-07"
-  },
-  "skin_incision_blade": {
-   "kind": "instrument",
-   "label": "두피 절개 메스",
-   "tags": [
-    "scalpel_blade",
-    "뉴럴링크 뇌 임플란트 이식"
-   ],
-   "licence": "original",
-   "provenance": "Original parametric model authored in this repository (anat_kit/warehouse/instruments.py, generator 'scalpel_blade'). No third-party geometry. Sizes are published nominal sizes, each listed with its source and not yet checked against a maker drawing.",
-   "generator": "scalpel_blade",
-   "dimension_sources": [
-    {
-     "what": "blade 6.4 mm wide at the belly, 22 mm long, 0.45 mm thick",
-     "source": "size 10 surgical blades are about 6 mm wide and 0.4 mm thick; nominal size from the cited class of product; not checked against a maker drawing in this build",
-     "verified": false
-    },
-    {
-     "what": "handle 7.5 mm wide, 110 mm",
-     "source": "a standard flat scalpel handle",
-     "verified": false
-    }
-   ],
-   "objects": [
-    "scalpel_blade"
-   ],
-   "normalised": {
-    "units": "mm",
-    "scale": 1.0,
-    "up": "+Z (working end at z=0 or the far end)",
-    "size_mm": [
-     5.47,
-     7.8,
-     138.0
-    ]
-   },
-   "files": [
-    {
-     "path": "assets/skin_incision_blade/part0.npz",
-     "sha256": "b598969b1d58f700abb0555813a81ca8be2aa91ed14ae09021444cbc6de43d67",
-     "bytes": 17151
-    }
-   ],
-   "smoke": {
-    "pictures": [
-     "smoke/skin_incision_blade/0000.png"
-    ],
-    "sha256": "fb89a7f519bb1152bfd66f3f1de3159855f27c2ffe67d844800eaed624d692d0",
-    "size": [
-     270,
-     480
-    ],
-    "coverage": 0.052,
-    "edge_pixels": 0,
-    "contrast": 10.43
-   },
-   "status": "smoke",
-   "need": {
-    "kind": "instrument",
-    "name": "skin_incision_blade",
-    "label_ko": "두피 절개 메스",
-    "terms": [
-     "scalpel blade",
-     "incision blade"
-    ],
-    "family": "none",
-    "draws": "",
-    "topic": "뉴럴링크 뇌 임플란트 이식"
-   },
-   "acquired": "2026-12-07"
-  },
   "cranial_trephine": {
    "kind": "instrument",
    "label": "두개골 천공기",
    "tags": [
-    "cranial_trephine",
+    "trephine",
     "뉴럴링크 뇌 임플란트 이식"
    ],
    "licence": "original",
-   "provenance": "Original parametric model authored in this repository (anat_kit/warehouse/instruments.py, generator 'cranial_trephine'). No third-party geometry. Sizes are published nominal sizes, each listed with its source and not yet checked against a maker drawing.",
-   "generator": "cranial_trephine",
+   "provenance": "Original parametric model authored in this repository (anat_kit/warehouse/instruments.py, generator 'trephine'). No third-party geometry. Sizes are published nominal sizes, each listed with its source and not yet checked against a maker drawing.",
+   "generator": "trephine",
    "dimension_sources": [
     {
-     "what": "rim 24 mm outside diameter, 12 mm cup, 24 teeth",
-     "source": "round cranial cutters are sold across about 8-30 mm; the size is drawn to match a coin-sized opening",
+     "what": "crown 14 mm outside, 11.4 mm inside, 13 mm deep, 12 saw teeth",
+     "source": "nominal size from the cited class of product; not checked against a maker drawing in this build",
      "verified": false
     },
     {
-     "what": "shank 6.4 mm",
+     "what": "shaft 6 mm, 60 mm",
      "source": "nominal size from the cited class of product; not checked against a maker drawing in this build",
      "verified": false
     }
    ],
    "objects": [
-    "cranial_trephine"
+    "trephine"
    ],
    "normalised": {
     "units": "mm",
     "scale": 1.0,
     "up": "+Z (working end at z=0 or the far end)",
     "size_mm": [
-     25.0,
-     24.38,
-     71.6
+     14.0,
+     14.0,
+     81.0
     ],
     "tip_mm": [
      0,
      0,
      0
-    ]
+    ],
+    "rim_mm": 7.0
    },
    "files": [
     {
      "path": "assets/cranial_trephine/part0.npz",
-     "sha256": "1d9f96343db1490e32c70f9a2f98e03ed04fda5d3db005bf6cbdd749bd369105",
-     "bytes": 5504
+     "sha256": "42a5739ad246e5a03dbaa5d9883163c6903accb0c52ee40e3f7d62d3c7766e89",
+     "bytes": 28352
     }
    ],
    "smoke": {
     "pictures": [
      "smoke/cranial_trephine/0000.png"
     ],
-    "sha256": "526a8342f103fb3ca2dcd06c3d211086cde31c01168a44d37bf00a83a55f871d",
+    "sha256": "f7b104ef90867dbd10f87186678c6ad443b0d219b95dbbd6c67b5d70b7490537",
     "size": [
      270,
      480
     ],
-    "coverage": 0.1403,
+    "coverage": 0.1046,
     "edge_pixels": 0,
-    "contrast": 22.17
+    "contrast": 27.85
    },
    "status": "smoke",
    "need": {
@@ -5598,56 +5404,56 @@
    "kind": "instrument",
    "label": "삽입 바늘",
    "tags": [
-    "insertion_needle",
+    "robot_needle_head",
     "뉴럴링크 뇌 임플란트 이식"
    ],
    "licence": "original",
-   "provenance": "Original parametric model authored in this repository (anat_kit/warehouse/instruments.py, generator 'insertion_needle'). No third-party geometry. Sizes are published nominal sizes, each listed with its source and not yet checked against a maker drawing.",
-   "generator": "insertion_needle",
+   "provenance": "Original parametric model authored in this repository (anat_kit/warehouse/instruments.py, generator 'robot_needle_head'). No third-party geometry. Sizes are published nominal sizes, each listed with its source and not yet checked against a maker drawing.",
+   "generator": "robot_needle_head",
    "dimension_sources": [
     {
-     "what": "shaft drawn 0.7 mm across, 16 mm long",
-     "source": "a scale model for visibility: the real needle of a thread inserter is far finer and is not drawn at its size",
-     "verified": false
-    },
-    {
-     "what": "housing 6 mm across",
-     "source": "schematic",
+     "what": "needle 0.64 mm, guide cannula 2.5 mm, housing 15 x 12 mm",
+     "source": "nominal size from the cited class of product; not checked against a maker drawing in this build",
      "verified": false
     }
    ],
    "objects": [
-    "insertion_needle"
+    "robot_needle_head"
    ],
    "normalised": {
     "units": "mm",
     "scale": 1.0,
     "up": "+Z (working end at z=0 or the far end)",
     "size_mm": [
-     11.2,
-     29.15,
-     100.41
+     15.0,
+     12.45,
+     62.99
+    ],
+    "tip_mm": [
+     0,
+     0,
+     0
     ]
    },
    "files": [
     {
      "path": "assets/insertion_needle/part0.npz",
-     "sha256": "4a06c3ac0391016c5bd5bc95c99355ed8c9b356c00e1fad111106295454cc0b1",
-     "bytes": 5862
+     "sha256": "f1ff31abcc164dfa0ec8dcb03d7dd89b948de633f52c56caf249a6ed0f80e6c6",
+     "bytes": 19936
     }
    ],
    "smoke": {
     "pictures": [
      "smoke/insertion_needle/0000.png"
     ],
-    "sha256": "1bb958299e1d90ed58e1c8c2944e5af5d859bf6c919e4b05c79160f473462011",
+    "sha256": "cac54be6739b182080712ba7f1cbec7e53e162583130eeffdb2e9c4a1b5c5286",
     "size": [
      270,
      480
     ],
-    "coverage": 0.0668,
+    "coverage": 0.1468,
     "edge_pixels": 0,
-    "contrast": 26.05
+    "contrast": 29.18
    },
    "status": "smoke",
    "need": {
@@ -5662,6 +5468,175 @@
     "family": "none",
     "draws": "",
     "topic": "뉴럴링크 뇌 임플란트 이식"
+   },
+   "acquired": "2026-12-07"
+  },
+  "neural_implant": {
+   "kind": "instrument",
+   "label": "뇌 임플란트",
+   "tags": [
+    "seated_implant",
+    "뉴럴링크 뇌 임플란트 이식"
+   ],
+   "licence": "original",
+   "provenance": "Original parametric model authored in this repository (anat_kit/warehouse/instruments.py, generator 'seated_implant'). No third-party geometry. Sizes are published nominal sizes, each listed with its source and not yet checked against a maker drawing.",
+   "generator": "seated_implant",
+   "dimension_sources": [
+    {
+     "what": "can 23 mm across, 7.6 mm tall, sealed, seam groove and port; no lugs, the thread bundle leaves the underside",
+     "source": "nominal size from the cited class of product; not checked against a maker drawing in this build",
+     "verified": false
+    }
+   ],
+   "objects": [
+    "seated_implant"
+   ],
+   "normalised": {
+    "units": "mm",
+    "scale": 1.0,
+    "up": "+Z (working end at z=0 or the far end)",
+    "size_mm": [
+     23.0,
+     23.0,
+     9.0
+    ],
+    "tip_mm": [
+     0,
+     0,
+     0
+    ]
+   },
+   "files": [
+    {
+     "path": "assets/neural_implant/part0.npz",
+     "sha256": "52d6dfa3265008a4f1c3c5b15263cccfb72976bfbfece5ff03ae0d0e28c05a02",
+     "bytes": 14419
+    }
+   ],
+   "smoke": {
+    "pictures": [
+     "smoke/neural_implant/0000.png"
+    ],
+    "sha256": "be833a10e0a8160e21f785e12991fbf75863b2a3076aabc86f91b1bd8a8ca0c3",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.1599,
+    "edge_pixels": 0,
+    "contrast": 24.23
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "instrument",
+    "name": "neural_implant",
+    "label_ko": "뇌 임플란트",
+    "terms": [
+     "neural implant",
+     "brain implant"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "뉴럴링크 뇌 임플란트 이식"
+   },
+   "acquired": "2026-12-07"
+  },
+  "scalpel": {
+   "kind": "instrument",
+   "label": "수술용 메스",
+   "tags": [
+    "뉴럴링크 뇌 임플란트 이식"
+   ],
+   "licence": "original",
+   "provenance": "Already in anat_kit/library/catalog.json as 'scalpel_15' (status candidate): Original parametric model authored in this repository (anat_kit/library/instruments.py). No third-party geometry. Exported from the library builder (anat_kit/warehouse/library_tool.py) with its bevels and grind applied: working tip at the origin, long axis +Z.",
+   "objects": [
+    "Scalpel No. 15 on No. 3 handle"
+   ],
+   "catalog_id": "scalpel_15",
+   "normalised": {
+    "units": "mm",
+    "scale": 1.0,
+    "up": "+Z (working end at z=0)",
+    "tip_mm": [
+     0,
+     0,
+     0
+    ],
+    "size_mm": [
+     9.6,
+     2.5,
+     139.0
+    ]
+   },
+   "files": [
+    {
+     "path": "assets/scalpel/part0.npz",
+     "sha256": "80f909a269b78377988ac9ed56256da9f17b3b0308aa1fb7d9c8f848f06a5915",
+     "bytes": 151005
+    }
+   ],
+   "status": "exported",
+   "need": {
+    "kind": "instrument",
+    "name": "scalpel",
+    "label_ko": "수술용 메스",
+    "terms": [
+     "scalpel",
+     "surgical knife"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "뉴럴링크 뇌 임플란트 이식"
+   },
+   "acquired": "2026-12-07"
+  },
+  "surgical_scalpel": {
+   "kind": "instrument",
+   "label": "수술용 칼",
+   "tags": [
+    "thumb arthritis surgery"
+   ],
+   "licence": "original",
+   "provenance": "Already in anat_kit/library/catalog.json as 'scalpel_15' (status candidate): Original parametric model authored in this repository (anat_kit/library/instruments.py). No third-party geometry. Exported from the library builder (anat_kit/warehouse/library_tool.py) with its bevels and grind applied: working tip at the origin, long axis +Z.",
+   "objects": [
+    "Scalpel No. 15 on No. 3 handle"
+   ],
+   "catalog_id": "scalpel_15",
+   "normalised": {
+    "units": "mm",
+    "scale": 1.0,
+    "up": "+Z (working end at z=0)",
+    "tip_mm": [
+     0,
+     0,
+     0
+    ],
+    "size_mm": [
+     9.6,
+     2.5,
+     139.0
+    ]
+   },
+   "files": [
+    {
+     "path": "assets/surgical_scalpel/part0.npz",
+     "sha256": "80f909a269b78377988ac9ed56256da9f17b3b0308aa1fb7d9c8f848f06a5915",
+     "bytes": 151005
+    }
+   ],
+   "status": "exported",
+   "need": {
+    "kind": "instrument",
+    "name": "surgical_scalpel",
+    "label_ko": "수술용 칼",
+    "terms": [
+     "scalpel",
+     "surgical knife",
+     "surgical blade"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "thumb arthritis surgery"
    },
    "acquired": "2026-12-07"
   }

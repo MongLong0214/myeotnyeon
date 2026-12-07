@@ -344,8 +344,9 @@ for a in ST.actions:      # a small warm lamp over the opening while threads go 
     if a['family'] != 'thread': continue
     lamp = D.lights.new('Thread lamp', 'POINT'); lamp.shadow_soft_size = 1.5; lamp.color = (1., .93, .82); lo = D.objects.new('Thread lamp', lamp); S.collection.objects.link(lo)
     lo.location = Vector(a['at']) + TOWARD * 16 + UP * 5
-    for sc in sorted({0, *[s_ for s_ in SCENES if ST.film_clock(s_) in (a['start'] - 1, a['start'], a['end'] - 1, a['end'])]}):
-        lamp.energy = 0. if not (a['start'] <= ST.film_clock(sc) < a['end']) else 9000. * K * K / 60.; lamp.keyframe_insert('energy', frame=sc)
+    for sc in SCENES:      # it comes up over 24 frames before the threads and goes down over the 12 after them: a lamp that switched on in one frame was a hard cut
+        c = ST.film_clock(sc); on = min(1., max(0., (c - (a['start'] - 24)) / 24.)) * min(1., max(0., 1. - (c - a['end']) / 12.))
+        lamp.energy = on * 2400. * K * K / 60.; lamp.keyframe_insert('energy', frame=sc)
 # Debris: blood and chips leave an opened tissue, grains gather where a deposit forms, drops ride a stream.
 water = fluids.body(shade('Water spray', [(.70, .80, .86), (.84, .91, .95), (.96, .98, 1.)], .03, .3, .03, coat=1., warm=False, glass=.9), GRAIN)
 blood = fluids.body(shade('Blood', **ADDED[4][1]), GRAIN, blood=True); grain = shade('Grain', **ADDED[0][1])

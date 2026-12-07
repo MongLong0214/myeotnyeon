@@ -25,7 +25,7 @@ CRUST = ('calculus', 'tartar', 'plaque', 'stone', 'wax', 'crust')            # w
 PREROLL = 30                                                                # the first step's action starts this many frames before the film
 # Sound: recorded cues the mix already holds (audio.TREAT), by what the action does.
 SOUND = dict(deposit=('fizz', 'wet'), flow=('rush', 'gurgle'), swell=('wet',), constrict=('wet',), erode=('fizz', 'wet'), incise=('wet', 'rush'), rupture=('wet', 'rush'),
-             excise=('wet', 'rush'), bore=('fizz', 'rush'), ablate=('fizz', 'rush'), insert=('wet',), deploy=('wet',), suture=('wet',), staple=('wet',),)
+             excise=('wet', 'rush'), bore=('fizz', 'rush'), ablate=('fizz', 'rush'), insert=('wet',), deploy=('wet',), suture=('wet',), staple=('wet',))
 
 
 def instruments():
@@ -364,15 +364,18 @@ class PartState(TubeState):
         return float(p.get('radius_mm', p.get('spread_mm', p.get('length_mm', 10) / 2)))
 
     def heat(self, t):
-        """(point, radius, amount 0..1): the reddened spot on film frame t; tissue that is swollen or opened stays red."""
-        best = None
+        """(point, radius, amount 0..1): the reddened spot on film frame t; tissue that is swollen or opened stays red. Every action that has begun to open or swell contributes its own
+        spot in proportion to how red it is, so that the redness moves from one action's place to the next without a frame where it jumps (the retract-to-drill hand-over was a hard cut)."""
+        spots = []
         for a in self.actions:
             if a['family'] not in WOUND + ('swell', 'deposit', 'constrict'): continue
             u = self.progress(a, t)
             amount = (1. if t >= a['end'] else 0.) if u is None else min(1., u * 1.6)
             if a['family'] == 'swell' and u is not None: amount *= 1 + .12 * math.sin(t * .42)
-            if amount > 0 and (best is None or a['start'] >= best[3]): best = (a['at'], 1.7 * self.radius(a) + 4, min(1., amount) * (.55 if a['family'] in ('deposit', 'constrict') else 1.), a['start'])
-        return best[:3] if best else ([0., 0, 0], 1., 0.)
+            if amount > 0: spots.append((np.array(a['at'], float), 1.7 * self.radius(a) + 4, min(1., amount) * (.55 if a['family'] in ('deposit', 'constrict') else 1.)))
+        if not spots: return [0., 0, 0], 1., 0.
+        weight = np.array([x[2] for x in spots]); at = sum(w * x[0] for w, x in zip(weight, spots)) / weight.sum(); radius = float(sum(w * x[1] for w, x in zip(weight, spots)) / weight.sum())
+        return at.tolist(), radius, float(weight.max())
 
     def drive(self, t):
         at, radius, amount = self.heat(t)

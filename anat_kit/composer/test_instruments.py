@@ -47,7 +47,9 @@ class Facing(unittest.TestCase):
     def test_a_cutter_and_an_implant_meet_the_work_face_on_and_a_needle_comes_in_slanted(self):
         st = self.state(); base = dict(index=0, step=1, start=100, end=200, params=dict(depth_mm=6, radius_mm=8), at=[0, 0, 0], axis=[0, 1, 0], into=[-1., 0, 0], target=None)
         facing = st.tool_pose(dict(base, family='trephine', instrument='cranial_trephine'), 150)[1]
-        slanted = st.tool_pose(dict(base, family='insert', instrument='insertion_needle', into=[-.6, 0, -.8]), 150)[1]
+        slanted = st.tool_pose(dict(base, family='insert', instrument='aspiration_needle', into=[-.6, 0, -.8]), 150)[1]
+        robot = st.tool_pose(dict(base, family='insert', instrument='insertion_needle'), 150)[1]
+        self.assertGreater(float(robot @ st.d0), .45)                   # the robot's needle head comes down the opening toward the cortex, not across the field
         self.assertGreater(float(facing @ st.d0), .45)                 # its round face looks toward the lens, tilted up so the cut round it is seen
         self.assertLess(float(slanted @ st.d0), .3)                    # a needle stands up from the work
 
