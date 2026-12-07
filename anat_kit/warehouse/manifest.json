@@ -5325,7 +5325,7 @@
      "mid_field_mm": 112,
      "lift": {
       "mid": -0.16,
-      "micro": -0.1
+      "micro": 0.03
      },
      "score": "pad",
      "preroll_frames": 60,

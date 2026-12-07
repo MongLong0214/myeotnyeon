@@ -616,7 +616,7 @@ for a in ST.actions:      # blood: a wet film on each lip of a cut skin, the cut
             ob = dress.ribbon(coll, 'Blood film', pts, nrm, dress.film_radii(n_, rng_, .9) * taper_, [.4] * n_, blood); smear_on(ob, grown, stop_clock)
         mid = [(np.array(p) + np.array(q)) / 2 for p, q in zip(left, right_)]; nmid = [(np.array(p) + np.array(q)) / 2 for p, q in zip(nl, nr)]
         span = [float(np.linalg.norm(np.array(p) - np.array(q))) for p, q in zip(left, right_)]
-        ob = dress.ribbon(coll, 'Blood in the cut', [m - np.array(n) * 1.5 for m, n in zip(mid, nmid)], nmid, [max(.2, .55 * w) for w in span], [.22] * n_, blood); smear_on(ob, grown, stop_clock)      # blood lies in the floor of the cut and leaves its walls to be seen: filled to the brim it read as a red jelly capsule (run 10)
+        ob = dress.ribbon(coll, 'Blood in the cut', [m - np.array(n) * 1.5 for m, n in zip(mid, nmid)], nmid, [max(.2, .9 * w) for w in span], [.10] * n_, blood); smear_on(ob, grown, stop_clock)      # blood lies in the floor of the cut and leaves its walls to be seen: filled to the brim it read as a red jelly capsule (run 10)
         for y, length, width in ((.03, 15., 1.7), (.2, 9., 1.2), (.46, 6., 1.0)):      # runs from the low end of the cut and from two points of its lips
             k = int(y * (n_ - 1)); start = (left if k % 2 == 0 else right_)[k]
             run_from(start, length, when(grown, y), width, until=stop_clock)      # a run on skin that a later cut takes away goes with that skin: it hung in the air over the skull opening and crossed the close shot as a dark red bar (run 11)
