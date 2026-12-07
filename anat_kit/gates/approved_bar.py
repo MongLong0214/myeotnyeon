@@ -442,7 +442,11 @@ def bare_amber_edge(bgr):
                     out |= pad[reach + dy:reach + dy + h, reach + dx:reach + dx + w]
         return out
     ring = grow(glyph, 2) & ~grow(glyph, 1) & ~glyph & ~white      # the outline is 1.7 px wide: this ring lies inside it
-    return int((ring & (.299 * r + .587 * g + .114 * b >= 100)).sum())
+    # A draft is judged on a yuv420p file: chroma at half resolution takes the amber out of a glyph's one-pixel rim, the rim fails the colour test above,
+    # and the ring then lies on the glyph itself. A bright ring pixel with ink within two pixels of it is that rim, with its outline beside it; a word with
+    # no outline on a bright backdrop has no ink there. (An outlined word measured 1 to 54 with only its pixel alignment changed; brain-implant runs 11, 12.)
+    lum = .299 * r + .587 * g + .114 * b
+    return int((ring & (lum >= 100) & ~grow(lum < 100, 2)).sum())
 
 
 def outlines(movie):
