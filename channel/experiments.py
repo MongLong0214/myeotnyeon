@@ -26,11 +26,14 @@ BASELINES = {'pC7AKOn8K5A': dict(topic='신경치료', engaged=0.42, avg_view_pc
 #   when:  "...할 때/하면 ...에서 생기는 일"        own 신경치료 6,640 views (4.4x our median); 바디툰 "인도에 여행을 가면 몸에서 벌어지는 일" 3.3M; flop rate 12% vs 30% for other shapes (51 titles, 4 channels)
 #   clock: "...N시간/일/개월 뒤(만에) ..."          time jump to the consequence; 7 titles on 3 channels, median 7.3x their channel median; 칼 끝의 인류사 5 of its 6 top videos. Untested on this channel
 #   doubt: "...다고?"                              13 titles on 2 channels, median 1.15x (바디툰 1.37M, 몸속이야기 3D flat). Untested on this channel
+#   question: "[familiar situation], 왜/어떻게 [counter-intuitive act]?"   market study of 7 Dec 2026 (the growth research report of that day): a Korean channel with this format and our topics gets a median of about 139,000 views a Short against our 1,600, and its first line is always a plain question on a contradiction;
+#             our own best recent video is titled as one ("손목터널증후군, 왜 인대를 자를까?"). The film then answers the question step by step and ends on the answer.
 # A title in two formulas counts as the first of clock, doubt, when. "X 과정" stays refused (owner), and so do the shock words (advertiser suitability, owner 29 Nov; the policy's "unsatisfying or off-putting content" names shock value).
 FORMULAS = {
     'clock': re.compile(r'(몇|\d+)\s?(분|시간|일|주|개월|달|년)\s?(뒤|후|만에|이 지나|째)'),
     'doubt': re.compile(r'다고\?!?$'),
     'when': re.compile(r'(때|면)\s.+(에서|에)\s?생기는 일$'),
+    'question': re.compile(r'(왜|어떻게|뭘|무슨).{2,}[까나가지]\?!?$'),      # a plain question built on a contradiction a layperson feels at once (7 Dec 2026, below)
 }
 SHOCK = ('끔찍', '충격', '혐오', '소름', '경악', '잔인', '피범벅', '징그')
 NEVER = ('포경', '스케일링')      # owner, 27 Nov and 30 Nov

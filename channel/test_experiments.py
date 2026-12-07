@@ -43,12 +43,19 @@ class Titles(unittest.TestCase):
         self.assertEqual(experiments.formula_of('충치를 때울 때 치아 속에서 생기는 일 #충치 #치과'), 'when')
         self.assertEqual(experiments.formula_of('낚싯바늘을 그냥 두면 3일 뒤 손끝에서 생기는 일 #낚싯바늘'), 'clock')
         self.assertEqual(experiments.formula_of('멀쩡한 다리뼈를 일부러 부러뜨린다고? #사지연장'), 'doubt')
+        self.assertEqual(experiments.formula_of('뇌에 칩을 심는데, 왜 사람 손이 아니라 로봇이 꽂을까? #뉴럴링크'), 'question')
+        self.assertEqual(experiments.formula_of('머리카락보다 가는 실을 뇌에 어떻게 꽂을까? #뇌임플란트'), 'question')
+        self.assertEqual(experiments.formula_of('손목터널증후군, 왜 인대를 자를까?'), 'question')
         self.assertIsNone(experiments.formula_of('매복 사랑니 수술'))
+        self.assertIsNone(experiments.formula_of('뇌 임플란트가 뭔지 아세요 #뇌'))      # a question word and no question
 
     def test_refusals_stay(self):
         for title in ('기관절개술 과정 #기관절개술', '매복 사랑니 수술', '스케일링을 할 때 치아에서 생기는 일', '포경수술을 하면 몸에서 생기는 일', '충격 그 자체를 보면 눈에서 생기는 일', '가' * 61 + '을 하면 몸에서 생기는 일'):
             self.assertIsNotNone(experiments.title_problem(title), title)
         self.assertIsNone(experiments.title_problem('기관절개술을 할 때 목 속에서 생기는 일 #기관절개술 #수술'))
+        self.assertIsNone(experiments.title_problem('뇌에 칩을 심는데, 왜 사람 손이 아니라 로봇이 꽂을까? #뉴럴링크 #뇌임플란트'))      # the question form is approved (7 Dec 2026)
+        self.assertIsNotNone(experiments.title_problem('스케일링은 왜 아플까? #스케일링'))      # the owner's refused words stay refused in any form
+        self.assertIsNotNone(experiments.title_problem('뇌 수술은 왜 끔찍할까? #뇌수술'))
 
     def test_rotation_warns_on_over_half_and_picks_the_least_used(self):
         when = '충치를 때울 때 치아 속에서 생기는 일'
