@@ -84,6 +84,16 @@ class Thirty(unittest.TestCase):
         self.assertEqual(len(found), 1); self.assertIn('step hook', found[0]); self.assertIn('4.1 mm/frame', found[0])
         self.assertEqual(event_cues.fall_misses(dict(plan, subject=dict(kind='part_set'))), [])
 
+    def test_a_dissolve_without_a_wipe_has_its_incoming_plates_checked(self):
+        import numpy as np, types
+        self.assertTrue(make.incoming_is_checked(types.SimpleNamespace(dissolves=[(880, 898)], wipes=[])))
+        self.assertFalse(make.incoming_is_checked(types.SimpleNamespace(dissolves=[], wipes=[])))
+        rng = np.random.default_rng(3)
+        incoming = np.array([np.full((96, 54), 60.) + rng.normal(0, .3, (96, 54)) for _ in range(18)])
+        after = np.full((96, 54), 60.)
+        incoming[:, 20:70, 25:50] = 0.      # a laparoscope rendered black over a sixth of the picture for the whole loop dissolve (f880-897, 7 Dec 2026)
+        self.assertEqual(make.transition_glitches(incoming, after), list(range(18)))
+
     def test_make_chunks_as_before(self):
         self.assertEqual(make.flow_ranges(900), [(0, 233), (233, 466), (466, 699), (699, 930)])
         self.assertEqual(list(range(0, 900, make.CHUNK)), [0, 150, 300, 450, 600, 750])

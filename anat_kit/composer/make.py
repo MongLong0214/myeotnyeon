@@ -82,6 +82,11 @@ def persistent(flagged, first, again):
     return [f for f in flagged if np.abs(again[f] - first[f]).mean() > 1.0 or (again[f] < 5).mean() > .02]
 
 
+def incoming_is_checked(timeline):
+    """Every film with a dissolve has its incoming plates checked for a surface lost by the GPU, not only films with wipes."""
+    return bool(getattr(timeline, 'dissolves', []))
+
+
 def transition_glitches(plates, after):
     """A wipe's incoming plates, including a black run lasting its entire span.
 
@@ -240,7 +245,7 @@ def make(plan_path, work, draft, force=False, spp=None):
             left = persistent(glitches(checked), first, checked)
             if left:
                 return dict(blocked='render glitches remain after repair', frames=left, **{'pass': False})
-        if getattr(timeline, 'wipes', []):
+        if incoming_is_checked(timeline):      # every film's incoming plates, not only a wipe's: the gallbladder draft's loop dissolve (f880-897) carried a laparoscope rendered black, 7 Dec 2026
             incoming = cache / (name + '_alt')
             def bad_incoming():
                 found = []
@@ -249,13 +254,16 @@ def make(plan_path, work, draft, force=False, spp=None):
                     after = np.asarray(Image.open(base / f'{b:04d}.png').convert('L').resize((54, 96)), float)
                     found += [a + i for i in transition_glitches(samples, after)]
                 return found
+            grey = lambda f: np.asarray(Image.open(incoming / f'{f:04d}.png').convert('L').resize((54, 96)), float)
             redo_alt = bad_incoming()
+            first_alt = {f: grey(f) for f in redo_alt}
             for f in redo_alt: (incoming / f'{f:04d}.png').unlink()
             for k in range(0, len(redo_alt), repair_chunk):
                 run(['nice', '-n', '10', BLENDER, '--factory-startup', '-b', cache / 'scene.blend', '--python-exit-code', '1', '-P', HERE / 'render.py', '--', 0, n, '--res', res, '--spp', spp, '--skip', '--out', incoming, '--alt', '--only', *redo_alt[k:k + repair_chunk]]
                     + (['--fast'] if draft else []), env, log)
-            if redo_alt and bad_incoming():
-                return dict(blocked='incoming transition glitches remain after repair', frames=bad_incoming(), **{'pass': False})
+            left_alt = [f for f in bad_incoming() if f not in first_alt or np.abs(grey(f) - first_alt[f]).mean() > 1.0 or (grey(f) < 5).mean() > .02] if redo_alt else []      # as for the main plates: a plate that renders the same twice is the picture
+            if left_alt:
+                return dict(blocked='incoming transition glitches remain after repair', frames=left_alt, **{'pass': False})
         render_seconds = round(time.time() - rendering)
         # Blood on screen, measured from the scene's own material tags (tagpass.py), not from colour.
         if field: (cache / 'blood.json').write_text(json.dumps(dict(tagged=[], share=None, peak=None, frames={}, note='unmeasured: the blood of an operative field is a shader value of the skin, not a tagged body')))
