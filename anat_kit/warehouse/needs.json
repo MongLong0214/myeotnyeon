@@ -1407,5 +1407,178 @@
     "topic": "맹장수술"
    }
   ]
+ },
+ "뉴럴링크 뇌 임플란트 이식": {
+  "curated": true,
+  "note": "Worked out by hand on 7 Dec 2026 (owner's topic pick): the head set is BodyParts3D skin of the head, skull bones and the left cortex gyri; the three instruments are instruments.py generators; the actions are shelf primitives of the families incise, excise, trephine, thread and insert.",
+  "needs": [
+   {
+    "kind": "subject",
+    "name": "left_motor_cortex_site",
+    "label_ko": "왼쪽 운동피질 부위",
+    "topic": "뉴럴링크 뇌 임플란트 이식",
+    "family": "none",
+    "draws": "",
+    "terms": [
+     "skin of head",
+     "external ear",
+     "eyebrow",
+     "frontal bone",
+     "left parietal bone",
+     "left temporal bone",
+     "occipital bone",
+     "left precentral gyrus",
+     "left postcentral gyrus",
+     "left superior frontal gyrus",
+     "left middle frontal gyrus",
+     "left inferior frontal gyrus",
+     "left superior parietal lobule",
+     "left supramarginal gyrus"
+    ],
+    "view": {
+     "d": [
+      1,
+      0,
+      0
+     ],
+     "up": [
+      0,
+      0,
+      1
+     ],
+     "macro_field_mm": 60,
+     "note": "the head in left profile: the camera on the patient's left (+x of the source frame), the crown up; a macro shot is 60 mm of field (the wound and the opening fill the picture), a mid shot the whole head",
+     "micro_field_mm": 12,
+     "look": {
+      "world": 0.3,
+      "key_size": 4.5,
+      "key": 1.4,
+      "fill": 0.8,
+      "drape": true,
+      "backdrop_cols": [
+       [
+        0.008,
+        0.022,
+        0.03
+       ],
+       [
+        0.02,
+        0.055,
+        0.07
+       ],
+       [
+        0.045,
+        0.11,
+        0.13
+       ]
+      ],
+      "mirror": 2.2
+     }
+    }
+   },
+   {
+    "kind": "instrument",
+    "name": "cranial_trephine",
+    "label_ko": "두개골 천공기",
+    "terms": [
+     "cranial trephine",
+     "trephine"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "뉴럴링크 뇌 임플란트 이식"
+   },
+   {
+    "kind": "instrument",
+    "name": "insertion_needle",
+    "label_ko": "삽입 바늘",
+    "terms": [
+     "insertion needle",
+     "thread inserter",
+     "robotic needle"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "뉴럴링크 뇌 임플란트 이식"
+   },
+   {
+    "kind": "instrument",
+    "name": "neural_implant",
+    "label_ko": "뇌 임플란트",
+    "terms": [
+     "neural implant",
+     "brain implant"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "뉴럴링크 뇌 임플란트 이식"
+   },
+   {
+    "kind": "instrument",
+    "name": "scalpel",
+    "label_ko": "수술용 메스",
+    "terms": [
+     "scalpel",
+     "surgical knife"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "뉴럴링크 뇌 임플란트 이식"
+   },
+   {
+    "kind": "action",
+    "name": "incise_scalp",
+    "label_ko": "두피 절개",
+    "terms": [],
+    "family": "incise",
+    "draws": "A straight cut opens along the scalp and deepens until its edges part.",
+    "topic": "뉴럴링크 뇌 임플란트 이식"
+   },
+   {
+    "kind": "action",
+    "name": "retract_scalp",
+    "label_ko": "두피 젖힘",
+    "terms": [],
+    "family": "excise",
+    "draws": "A round patch of scalp around the landmark is cut free and lifted away, uncovering the skull beneath it.",
+    "topic": "뉴럴링크 뇌 임플란트 이식"
+   },
+   {
+    "kind": "action",
+    "name": "drill_skull_disc",
+    "label_ko": "두개골 원판 천공",
+    "terms": [],
+    "family": "trephine",
+    "draws": "A coin-sized round window is drilled through the skull: a ring is cut through the bone, then the disc inside it is lifted away, leaving a clean round opening.",
+    "topic": "뉴럴링크 뇌 임플란트 이식"
+   },
+   {
+    "kind": "action",
+    "name": "lay_electrode_threads",
+    "label_ko": "전극 실 삽입",
+    "terms": [],
+    "family": "thread",
+    "draws": "Very fine flexible electrode threads, each with tiny contacts along its tip, are laid one after another from the cortex surface into the brain and stay there.",
+    "topic": "뉴럴링크 뇌 임플란트 이식"
+   },
+   {
+    "kind": "action",
+    "name": "seat_implant_disc",
+    "label_ko": "임플란트 안착",
+    "terms": [],
+    "family": "insert",
+    "draws": "A flat implant disc the size of a coin is lowered straight into the round opening in the skull and sits flush in it.",
+    "topic": "뉴럴링크 뇌 임플란트 이식"
+   },
+   {
+    "kind": "action",
+    "name": "insert_thread_needle",
+    "label_ko": "바늘 삽입",
+    "terms": [],
+    "family": "insert",
+    "draws": "A very fine needle carried by a robot arm advances into the brain surface at the landmark and draws back.",
+    "topic": "뉴럴링크 뇌 임플란트 이식"
+   }
+  ]
  }
 }

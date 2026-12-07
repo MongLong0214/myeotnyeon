@@ -191,6 +191,126 @@ def _forceps():
     return join(box((1.2, 9, 120), (-2.2, 0, 60)), box((1.2, 9, 120), (2.2, 0, 60)), box((5.6, 9, 12), (0, 0, 114)))
 
 
+def lathe(loop, sides=48):
+    """Closed solid of revolution about z from a closed (r, z) outline; a point with r == 0 is a pole on the axis. Watertight, so it can be cut."""
+    tm = _tm(); loop = [(float(r), float(z)) for r, z in loop]
+    if loop[0] == loop[-1]: loop = loop[:-1]
+    a = np.linspace(0, 2 * np.pi, sides, endpoint=False); verts, rings = [], []
+    for r, z in loop:
+        if r <= 0:
+            rings.append([len(verts)] * sides); verts.append((0, 0, z))
+        else:
+            rings.append(list(range(len(verts), len(verts) + sides))); verts += [(r * np.cos(t), r * np.sin(t), z) for t in a]
+    faces = []
+    for i in range(len(loop)):
+        p, q = rings[i], rings[(i + 1) % len(loop)]
+        for k in range(sides):
+            k2 = (k + 1) % sides
+            for tri in ((p[k], q[k], q[k2]), (p[k], q[k2], p[k2])):
+                if len(set(tri)) == 3: faces.append(tri)
+    mesh = tm.Trimesh(np.array(verts), np.array(faces), process=False)
+    if mesh.volume < 0: mesh.invert()
+    return mesh
+
+
+def cut(first, *rest):
+    """first minus every other solid, by the Manifold engine that Blender's own MANIFOLD boolean solver also uses."""
+    rest = [r for r in rest if r is not None]
+    return _tm().boolean.difference([first, *rest], engine='manifold') if rest else first
+
+
+def fuse(*parts):
+    return _tm().boolean.union([p for p in parts if p is not None], engine='manifold')
+
+
+def _prism(points, depth, at=(0, 0, 0), rotate=None):
+    """A polygon given in x, y extruded depth along z, then turned (4 x 4 matrix) and moved."""
+    shapely = __import__('shapely.geometry', fromlist=['Polygon'])
+    made = _tm().creation.extrude_polygon(shapely.Polygon(points), depth)
+    if rotate is not None: made.apply_transform(rotate)
+    made.apply_translation(at); return made
+
+
+def _rounded(width, depth, corner, height, z0=0.0, segs=8):
+    """Upright block with rounded vertical edges."""
+    shapely = __import__('shapely.geometry', fromlist=['box'])
+    outline = shapely.box(-width / 2, -depth / 2, width / 2, depth / 2).buffer(-corner, quad_segs=segs).buffer(corner, quad_segs=segs)
+    made = _tm().creation.extrude_polygon(outline, height); made.apply_translation([0, 0, z0]); return made
+
+
+def _trephine():
+    """Cranial trephine: a hollow cutting crown with twelve saw teeth, vent windows, a stepped neck, a knurled shaft and a hex drive."""
+    tm = _tm(); ro, ri, h, teeth = 7.0, 5.7, 13.0, 12
+    crown = lathe([(ri, 0), (ro, 0), (ro, h), (3.6, h + 5), (3.0, h + 5), (ri - .6, h + .6), (ri, h - .2)], 72)
+    gap = _prism([(-1.55, -.2), (1.55, -.2), (1.55, 0), (-1.55, 2.2)], ro + 1.5, rotate=tm.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]))
+    cutters = []
+    for k in range(teeth):
+        c = gap.copy(); c.apply_transform(tm.transformations.rotation_matrix(2 * np.pi * k / teeth, [0, 0, 1])); cutters.append(c)
+    for a in (0, np.pi):                                                                                # two chip-clearance windows
+        win = tm.creation.box(extents=(2.2, 4, 5)); win.apply_translation([0, ro, 8.5]); win.apply_transform(tm.transformations.rotation_matrix(a, [0, 0, 1])); cutters.append(win)
+    crown = cut(crown, *cutters)
+    shaft = lathe([(0, h + 4.5), (3.4, h + 4.5), (3.4, h + 9), (4.4, h + 9.8), (4.4, h + 12), (3.0, h + 12.8), (3.0, h + 52), (3.6, h + 53), (3.6, h + 60), (0, h + 60)], 48)
+    rings = [lathe([(2.6, h + 14 + 1.6 * k), (3.2, h + 14 + 1.6 * k), (3.2, h + 14.7 + 1.6 * k), (2.6, h + 14.7 + 1.6 * k)], 48) for k in range(7)]
+    shaft = cut(shaft, *rings)
+    hexd = tm.creation.cylinder(radius=3.6 / np.cos(np.pi / 6), height=8, sections=6); hexd.apply_translation([0, 0, h + 64])
+    pin = tm.creation.cylinder(radius=1.1, height=10, sections=16); pin.apply_transform(tm.transformations.rotation_matrix(np.pi / 2, [1, 0, 0])); pin.apply_translation([0, 0, h + 38])
+    return cut(fuse(crown, shaft, hexd), pin)
+
+
+def _robot_needle_head():
+    """Robotic insertion head: sharpened needle in a hollow cannula, guide funnel, clamp collar with four screws, housing with window recesses, cooling slits, hex-socket screws and a ribbed cable gland. Tip at the origin."""
+    tm = _tm(); cr = 1.25
+    needle = lathe([(0, 0), (.32, 0), (.32, 22), (0, 22)], 24)
+    bevel = tm.creation.box(extents=(4, 4, 6)); bevel.apply_translation([0, 0, -3]); bevel.apply_transform(tm.transformations.rotation_matrix(np.radians(75), [0, 1, 0])); bevel.apply_translation([0, 0, 1.2])   # the lancet bevel of a cut needle
+    needle = cut(needle, bevel)
+    cannula = cut(lathe([(0, 8), (cr, 8), (cr, 22), (cr + .1, 22.4), (cr + .1, 24), (0, 24)], 32), lathe([(0, 7.9), (.72, 7.9), (.72, 24.1), (0, 24.1)], 24))
+    funnel = cut(lathe([(.72, 24), (cr + .1, 24), (3.6, 28.5), (3.6, 30), (.72, 30)], 40), lathe([(0, 23.9), (.75, 23.9), (3.0, 29.3), (3.0, 30.1), (0, 30.1)], 40))
+    collar = cut(lathe([(0, 24.6), (4.4, 24.6), (4.4, 29.2), (0, 29.2)], 48), lathe([(0, 24.5), (1.6, 24.5), (1.6, 29.3), (0, 29.3)], 24))
+    screws = []
+    for k in range(4):
+        s = tm.creation.cylinder(radius=.55, height=1.6, sections=16); s.apply_transform(tm.transformations.rotation_matrix(np.pi / 2, [0, 1, 0])); s.apply_translation([4.4, 0, 26.9])
+        s.apply_transform(tm.transformations.rotation_matrix(k * np.pi / 2, [0, 0, 1])); screws.append(s)
+    nose = _rounded(11, 9, .6, 7, 22.2)
+    housing = _rounded(15, 12, 2.2, 26, 29.2)
+    cuts = [tm.creation.box(extents=(9, 1.2, 14)) for _ in (0, 1)]
+    cuts[0].apply_translation([0, 6, 43]); cuts[1].apply_translation([0, -6, 43])
+    for z in (33, 40, 47, 54):
+        for sx in (7.5, -7.5):
+            slit = tm.creation.box(extents=(1.5, 7, .7)); slit.apply_translation([sx, 0, z]); cuts.append(slit)
+    housing = cut(housing, *cuts)
+    bosses = []
+    for sx, sz in ((5.3, 31.5), (-5.3, 31.5), (5.3, 52), (-5.3, 52)):
+        b = tm.creation.cylinder(radius=1.15, height=.9, sections=20); b.apply_transform(tm.transformations.rotation_matrix(np.pi / 2, [1, 0, 0])); b.apply_translation([sx, 6.0, sz]); bosses.append(b)
+    gland = lathe([(0, 55.0), (3.0, 55.0), (3.0, 58), (2.0, 59), (2.0, 63), (0, 63)], 40)
+    gland = cut(gland, *[lathe([(1.6, 59.4 + .7 * k), (2.2, 59.4 + .7 * k), (2.2, 59.6 + .7 * k), (1.6, 59.6 + .7 * k)], 40) for k in range(5)])
+    body = fuse(needle, cannula, funnel, collar, nose, housing, gland, *bosses, *screws)
+    sockets = []
+    for sx, sz in ((5.3, 31.5), (-5.3, 31.5), (5.3, 52), (-5.3, 52)):
+        k = tm.creation.cylinder(radius=.7, height=1.2, sections=6); k.apply_transform(tm.transformations.rotation_matrix(np.pi / 2, [1, 0, 0])); k.apply_translation([sx, 6.9, sz]); sockets.append(k)
+    return cut(body, *sockets)
+
+
+def _seated_implant():
+    """The puck of a skull-seated implant: no suture lugs and no side lead (the thread bundle leaves its underside; the threads action draws it)."""
+    return _implant_puck(ears=False)
+
+
+def _implant_puck(ears=True):
+    """Cranial-implant puck: low rounded can with a seam groove, recessed lid, a port boss, three suture lugs with holes and a lead stub."""
+    tm = _tm(); r = 11.5
+    can = lathe([(0, 0), (r - 1, 0), (r, 1.2), (r, 6.4), (r - 1.2, 7.6), (0, 7.6)], 96)
+    grooves = [lathe([(r - .05, 3.6), (r + .5, 3.6), (r + .5, 4.0), (r - .05, 4.0)], 96), lathe([(3.0, 7.0), (r - 3.0, 7.0), (r - 3.0, 7.7), (3.0, 7.7)], 96)]
+    can = cut(can, *grooves)
+    lugs = []
+    for a in ((0, 120, 240) if ears else ()):
+        lug = _rounded(7, 6, 2.4, 1.1, .45); lug.apply_translation([r + 2.0, 0, 0])
+        hole = tm.creation.cylinder(radius=1.1, height=3, sections=20); hole.apply_translation([r + 3.0, 0, 1.0])
+        lug = cut(lug, hole); lug.apply_transform(tm.transformations.rotation_matrix(np.radians(a), [0, 0, 1])); lugs.append(lug)
+    port = lathe([(0, 7.4), (2.4, 7.4), (2.4, 8.6), (1.8, 9.0), (0, 9.0)], 40)
+    stub = tm.creation.cylinder(radius=1.4, height=6, sections=24); stub.apply_transform(tm.transformations.rotation_matrix(-np.pi / 2, [1, 0, 0])); stub.apply_translation([0, r + 1.5, 3.4])
+    return fuse(can, port, *([stub] if ears else []), *lugs)
+
+
 N = 'nominal size from the cited class of product; not checked against a maker drawing in this build'
 DIMS = {
     'bronchoscope': (_scope(5.0), ['bronchoscope', 'flexible bronchoscope'], {'insertion tube OD 5.0 mm': 'flexible bronchoscopes are sold with 4.9-6.0 mm insertion tubes (maker catalogues)', 'shown length 220 of a 600 mm working length': N}),
@@ -231,7 +351,17 @@ DIMS = {
     'electrocautery_pencil': (_pencil, ['electrocautery', 'cautery', 'electrosurgical pencil', 'bovie', 'radiofrequency probe', 'ablation probe'], {'blade electrode 2.5 x 25 mm': 'the standard blade electrode'}),
     'hernia_mesh': (_mesh_patch, ['hernia mesh', 'surgical mesh', 'mesh patch'], {'150 x 100 mm, 5 mm cells': 'flat meshes are sold 6 x 11 to 30 x 30 cm; cells drawn coarse'}),
     'tissue_forceps': (_forceps, ['forceps', 'tissue forceps', 'grasper', 'tweezers'], {'120 mm': 'Adson pattern length'}),
+    'trephine': (_trephine, ['trephine', 'cranial trephine', 'bone trephine', 'craniotomy trephine', 'trepan'], {'crown 14 mm outside, 11.4 mm inside, 13 mm deep, 12 saw teeth': N, 'shaft 6 mm, 60 mm': N}),
+    'robot_needle_head': (_robot_needle_head, ['robot needle head', 'needle inserter', 'insertion head', 'robotic inserter', 'implant inserter'], {'needle 0.64 mm, guide cannula 2.5 mm, housing 15 x 12 mm': N}),
+    'seated_implant': (_seated_implant, ['neural implant', 'skull implant', 'seated implant'], {'can 23 mm across, 7.6 mm tall, sealed, seam groove and port; no lugs, the thread bundle leaves the underside': N}),
+    'implant_puck': (_implant_puck, ['implant puck', 'neural implant', 'brain implant', 'cranial implant', 'implant housing'], {'can 23 mm across, 7.6 mm tall, three suture lugs': N}),
 }
+
+
+TIPS = {'trephine': [0, 0, 0], 'seated_implant': [0, 0, 0], 'implant_puck': [0, 0, 0], 'robot_needle_head': [0, 0, 0]}      # where the working end is when it is not the narrower end (the cutter's teeth are its widest part; the implant's face is as wide as its back)
+
+
+RIMS = {'trephine': 7.0}      # outer radius of a cutter's crown in mm: the composer scales the tool to the window it is asked to cut
 
 
 def find(words):

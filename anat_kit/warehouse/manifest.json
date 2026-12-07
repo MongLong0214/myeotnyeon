@@ -5067,6 +5067,603 @@
     "topic": "신장 절제술"
    },
    "acquired": "2026-11-30"
+  },
+  "left_motor_cortex_site": {
+   "kind": "subject",
+   "label": "왼쪽 운동피질 부위",
+   "tags": [
+    "bone",
+    "brain",
+    "hair",
+    "skin",
+    "뉴럴링크 뇌 임플란트 이식"
+   ],
+   "licence": "CC-BY-4.0",
+   "credit": "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International",
+   "provenance": "BodyParts3D Release 4.0, The Database Center for Life Science (DBCLS), isa_BP3D_4.0_obj_99, downloaded 2026-11-21T01:55:41Z. lic.html (last updated 2025/02/25) states Creative Commons Attribution 4.0 International; README_e.html carries one stale link to by-sa/2.1/jp next to the same CC BY 4.0 text. The licence page is the record used. Changes: decimated to at most 30000 faces a part, recentred, no reshaping; skin cropped to the part of it above z = 1400 mm of the source frame (a plane cut, cap left open).",
+   "source": {
+    "name": "bodyparts3d",
+    "release": "4.0",
+    "licence_page_sha256": "3769e8473417021089670c7a98dcfd5668480378215436f7e9aea79c8e4b029d",
+    "parts": [
+     {
+      "part": "skin",
+      "fma": "FMA7163",
+      "file": "FJ2810",
+      "crop_above_z_mm": 1400.0,
+      "sha256": "682f402206f15592acdeaae8ffb6b34c3e5c3267fa4685e63d2e4920ef2a80e0",
+      "faces_source": 25012,
+      "watertight": false,
+      "faces": 25012,
+      "slot": "skin"
+     },
+     {
+      "part": "external ear",
+      "fma": "FMA52781",
+      "file": "FJ2811",
+      "sha256": "b56003f405585b23220d6fe6ad350abdb7ec5152eaee7dc81093af592860477b",
+      "faces_source": 2910,
+      "watertight": false,
+      "faces": 2910,
+      "slot": "skin"
+     },
+     {
+      "part": "eyebrow",
+      "fma": "FMA54237",
+      "file": "FJ2812",
+      "sha256": "8be35d6a7c6c6195bc439f08d8edd7f4de7998b8491beb0bea973746e09036d2",
+      "faces_source": 7912,
+      "watertight": false,
+      "faces": 7912,
+      "slot": "hair"
+     },
+     {
+      "part": "frontal bone",
+      "fma": "FMA52734",
+      "file": "FJ3200",
+      "sha256": "48583dbbeab8ae243aa4c266b44ca5b26b9c4e1e79976819cfdf5dcb59ec5772",
+      "faces_source": 14510,
+      "watertight": false,
+      "faces": 14510,
+      "slot": "bone"
+     },
+     {
+      "part": "left parietal bone",
+      "fma": "FMA52789",
+      "file": "FJ3274",
+      "sha256": "45ab8d9b21c1854c9ea744137560020004e694eba3217a0a3fa0876d02207f65",
+      "faces_source": 13210,
+      "watertight": false,
+      "faces": 13210,
+      "slot": "bone"
+     },
+     {
+      "part": "left temporal bone",
+      "fma": "FMA52739",
+      "file": "FJ3281",
+      "sha256": "0dd858a59e8f4f004871f55411f4048bd6a69e4ec55cf6daa08ae34a5dbd974a",
+      "faces_source": 4936,
+      "watertight": false,
+      "faces": 4936,
+      "slot": "bone"
+     },
+     {
+      "part": "occipital bone",
+      "fma": "FMA52735",
+      "file": "FJ3309",
+      "sha256": "c0262a08591e48504c8a53302525377e0c4ad1c165456475f3bb80aab6202d44",
+      "faces_source": 12450,
+      "watertight": false,
+      "faces": 12450,
+      "slot": "bone"
+     },
+     {
+      "part": "left precentral gyrus",
+      "fma": "FMA72662",
+      "file": "FJ1800",
+      "sha256": "9f375219acb0aed075860e5afe3562be19bde6061a007d3096d52f96aa59e944",
+      "faces_source": 4042,
+      "watertight": false,
+      "faces": 4042,
+      "slot": "brain"
+     },
+     {
+      "part": "left postcentral gyrus",
+      "fma": "FMA72666",
+      "file": "FJ1797",
+      "sha256": "e05f6ec80fa902f5334cc5e8c029359674d39c39a90f86476a6d1d190ca1f30a",
+      "faces_source": 3604,
+      "watertight": false,
+      "faces": 3604,
+      "slot": "brain"
+     },
+     {
+      "part": "left superior frontal gyrus",
+      "fma": "FMA72654",
+      "file": "FJ1833",
+      "sha256": "b1705a60646438f5c1bd8d215c738f90e7aed9c9360a8ab94993a1e6b5649851",
+      "faces_source": 6452,
+      "watertight": false,
+      "faces": 6452,
+      "slot": "brain"
+     },
+     {
+      "part": "left middle frontal gyrus",
+      "fma": "FMA72656",
+      "file": "FJ1787",
+      "sha256": "de3c1098d95fc81060b72603e72a4a2a55529b0fb82063dbd0dfc4f3955d720c",
+      "faces_source": 3416,
+      "watertight": false,
+      "faces": 3416,
+      "slot": "brain"
+     },
+     {
+      "part": "left inferior frontal gyrus",
+      "fma": "FMA72658",
+      "file": "FJ1744",
+      "sha256": "3de90fe338da50f60859e591089e5882cf8ce2df2d0e4acbfc5dae7364c184a5",
+      "faces_source": 3290,
+      "watertight": false,
+      "faces": 3290,
+      "slot": "brain"
+     },
+     {
+      "part": "left superior parietal lobule",
+      "fma": "FMA72672",
+      "file": "FJ1835",
+      "sha256": "6d1cc1963191120c07eb557c728b4cd00ccf63467b3858a408a6b5ba4564719c",
+      "faces_source": 5364,
+      "watertight": false,
+      "faces": 5364,
+      "slot": "brain"
+     },
+     {
+      "part": "left supramarginal gyrus",
+      "fma": "FMA72668",
+      "file": "FJ1841",
+      "sha256": "895a1e9e5eaed7443d9fe9544fefede9db219aaf38d30a4674cde778e1bdfb8e",
+      "faces_source": 2344,
+      "watertight": false,
+      "faces": 2344,
+      "slot": "brain"
+     }
+    ]
+   },
+   "objects": [
+    "skin",
+    "external ear",
+    "eyebrow",
+    "frontal bone",
+    "left parietal bone",
+    "left temporal bone",
+    "occipital bone",
+    "left precentral gyrus",
+    "left postcentral gyrus",
+    "left superior frontal gyrus",
+    "left middle frontal gyrus",
+    "left inferior frontal gyrus",
+    "left superior parietal lobule",
+    "left supramarginal gyrus"
+   ],
+   "normalised": {
+    "units": "mm",
+    "scale": 1.0,
+    "up": "+Z",
+    "origin_mm": [
+     -0.675,
+     -90.28,
+     1520.68
+    ],
+    "size_mm": [
+     167.5,
+     229.9,
+     241.4
+    ],
+    "slots": {
+     "FJ2810": "skin",
+     "FJ2811": "skin",
+     "FJ2812": "hair",
+     "FJ3200": "bone",
+     "FJ3274": "bone",
+     "FJ3281": "bone",
+     "FJ3309": "bone",
+     "FJ1800": "brain",
+     "FJ1797": "brain",
+     "FJ1833": "brain",
+     "FJ1787": "brain",
+     "FJ1744": "brain",
+     "FJ1835": "brain",
+     "FJ1841": "brain"
+    },
+    "nearest_gap_mm": [
+     0.06,
+     0.22,
+     0.06,
+     0.05,
+     0.02,
+     0.1,
+     0.05,
+     0.04,
+     0.04,
+     0.08,
+     0.06,
+     0.06,
+     0.17,
+     0.12
+    ]
+   },
+   "files": [
+    {
+     "path": "assets/left_motor_cortex_site/left_motor_cortex_site.obj",
+     "sha256": "c071b1f5e6963427f2ddd4bdf5ecb4870d0f77ac6759424e984a2359c2c83522",
+     "bytes": 4157104
+    }
+   ],
+   "smoke": {
+    "pictures": [
+     "smoke/left_motor_cortex_site/0000.png"
+    ],
+    "sha256": "97113482b6e6146f6f4b32adc6eda8513a63a2184c3c7513604dd4bede8ed458",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.2803,
+    "edge_pixels": 0,
+    "contrast": 25.35
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "subject",
+    "name": "left_motor_cortex_site",
+    "label_ko": "왼쪽 운동피질 부위",
+    "topic": "뉴럴링크 뇌 임플란트 이식",
+    "family": "none",
+    "draws": "",
+    "terms": [
+     "skin of head",
+     "external ear",
+     "eyebrow",
+     "frontal bone",
+     "left parietal bone",
+     "left temporal bone",
+     "occipital bone",
+     "left precentral gyrus",
+     "left postcentral gyrus",
+     "left superior frontal gyrus",
+     "left middle frontal gyrus",
+     "left inferior frontal gyrus",
+     "left superior parietal lobule",
+     "left supramarginal gyrus"
+    ],
+    "view": {
+     "d": [
+      1,
+      0,
+      0
+     ],
+     "up": [
+      0,
+      0,
+      1
+     ],
+     "macro_field_mm": 60,
+     "note": "the head in left profile: the camera on the patient's left (+x of the source frame), the crown up; a macro shot is 60 mm of field (the wound and the opening fill the picture), a mid shot the whole head",
+     "micro_field_mm": 12,
+     "look": {
+      "world": 0.3,
+      "key_size": 4.5,
+      "key": 1.4,
+      "fill": 0.8,
+      "drape": true,
+      "backdrop_cols": [
+       [
+        0.008,
+        0.022,
+        0.03
+       ],
+       [
+        0.02,
+        0.055,
+        0.07
+       ],
+       [
+        0.045,
+        0.11,
+        0.13
+       ]
+      ],
+      "mirror": 2.2
+     }
+    }
+   },
+   "acquired": "2026-12-07"
+  },
+  "neural_implant": {
+   "kind": "instrument",
+   "label": "뇌 임플란트",
+   "tags": [
+    "neural_implant",
+    "뉴럴링크 뇌 임플란트 이식"
+   ],
+   "licence": "original",
+   "provenance": "Original parametric model authored in this repository (anat_kit/warehouse/instruments.py, generator 'neural_implant'). No third-party geometry. Sizes are published nominal sizes, each listed with its source and not yet checked against a maker drawing.",
+   "generator": "neural_implant",
+   "dimension_sources": [
+    {
+     "what": "disc 23 mm across, 3.5 mm thick with its dome",
+     "source": "PMID 31642810 states a 3072-channel package of less than 23 x 18.5 x 2 mm; the sealed housing is drawn as a 23 mm round puck with a cap, deeper than the package it holds",
+     "verified": false
+    }
+   ],
+   "objects": [
+    "neural_implant"
+   ],
+   "normalised": {
+    "units": "mm",
+    "scale": 1.0,
+    "up": "+Z (working end at z=0 or the far end)",
+    "size_mm": [
+     27.1,
+     23.13,
+     3.95
+    ],
+    "tip_mm": [
+     0,
+     0,
+     0
+    ]
+   },
+   "files": [
+    {
+     "path": "assets/neural_implant/part0.npz",
+     "sha256": "a6fb6e1f77c8aae0973de5160add39738d8bc8cc90d53135b0f715794ca212e0",
+     "bytes": 20157
+    }
+   ],
+   "smoke": {
+    "pictures": [
+     "smoke/neural_implant/0000.png"
+    ],
+    "sha256": "9b3b2959563d1fa67d51905d7240a5f40307681d03fa4d582fff096ddaf019bb",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.0704,
+    "edge_pixels": 0,
+    "contrast": 17.57
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "instrument",
+    "name": "neural_implant",
+    "label_ko": "뇌 임플란트",
+    "terms": [
+     "neural implant",
+     "brain implant"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "뉴럴링크 뇌 임플란트 이식"
+   },
+   "acquired": "2026-12-07"
+  },
+  "skin_incision_blade": {
+   "kind": "instrument",
+   "label": "두피 절개 메스",
+   "tags": [
+    "scalpel_blade",
+    "뉴럴링크 뇌 임플란트 이식"
+   ],
+   "licence": "original",
+   "provenance": "Original parametric model authored in this repository (anat_kit/warehouse/instruments.py, generator 'scalpel_blade'). No third-party geometry. Sizes are published nominal sizes, each listed with its source and not yet checked against a maker drawing.",
+   "generator": "scalpel_blade",
+   "dimension_sources": [
+    {
+     "what": "blade 6.4 mm wide at the belly, 22 mm long, 0.45 mm thick",
+     "source": "size 10 surgical blades are about 6 mm wide and 0.4 mm thick; nominal size from the cited class of product; not checked against a maker drawing in this build",
+     "verified": false
+    },
+    {
+     "what": "handle 7.5 mm wide, 110 mm",
+     "source": "a standard flat scalpel handle",
+     "verified": false
+    }
+   ],
+   "objects": [
+    "scalpel_blade"
+   ],
+   "normalised": {
+    "units": "mm",
+    "scale": 1.0,
+    "up": "+Z (working end at z=0 or the far end)",
+    "size_mm": [
+     5.47,
+     7.8,
+     138.0
+    ]
+   },
+   "files": [
+    {
+     "path": "assets/skin_incision_blade/part0.npz",
+     "sha256": "b598969b1d58f700abb0555813a81ca8be2aa91ed14ae09021444cbc6de43d67",
+     "bytes": 17151
+    }
+   ],
+   "smoke": {
+    "pictures": [
+     "smoke/skin_incision_blade/0000.png"
+    ],
+    "sha256": "fb89a7f519bb1152bfd66f3f1de3159855f27c2ffe67d844800eaed624d692d0",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.052,
+    "edge_pixels": 0,
+    "contrast": 10.43
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "instrument",
+    "name": "skin_incision_blade",
+    "label_ko": "두피 절개 메스",
+    "terms": [
+     "scalpel blade",
+     "incision blade"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "뉴럴링크 뇌 임플란트 이식"
+   },
+   "acquired": "2026-12-07"
+  },
+  "cranial_trephine": {
+   "kind": "instrument",
+   "label": "두개골 천공기",
+   "tags": [
+    "cranial_trephine",
+    "뉴럴링크 뇌 임플란트 이식"
+   ],
+   "licence": "original",
+   "provenance": "Original parametric model authored in this repository (anat_kit/warehouse/instruments.py, generator 'cranial_trephine'). No third-party geometry. Sizes are published nominal sizes, each listed with its source and not yet checked against a maker drawing.",
+   "generator": "cranial_trephine",
+   "dimension_sources": [
+    {
+     "what": "rim 24 mm outside diameter, 12 mm cup, 24 teeth",
+     "source": "round cranial cutters are sold across about 8-30 mm; the size is drawn to match a coin-sized opening",
+     "verified": false
+    },
+    {
+     "what": "shank 6.4 mm",
+     "source": "nominal size from the cited class of product; not checked against a maker drawing in this build",
+     "verified": false
+    }
+   ],
+   "objects": [
+    "cranial_trephine"
+   ],
+   "normalised": {
+    "units": "mm",
+    "scale": 1.0,
+    "up": "+Z (working end at z=0 or the far end)",
+    "size_mm": [
+     25.0,
+     24.38,
+     71.6
+    ],
+    "tip_mm": [
+     0,
+     0,
+     0
+    ]
+   },
+   "files": [
+    {
+     "path": "assets/cranial_trephine/part0.npz",
+     "sha256": "1d9f96343db1490e32c70f9a2f98e03ed04fda5d3db005bf6cbdd749bd369105",
+     "bytes": 5504
+    }
+   ],
+   "smoke": {
+    "pictures": [
+     "smoke/cranial_trephine/0000.png"
+    ],
+    "sha256": "526a8342f103fb3ca2dcd06c3d211086cde31c01168a44d37bf00a83a55f871d",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.1403,
+    "edge_pixels": 0,
+    "contrast": 22.17
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "instrument",
+    "name": "cranial_trephine",
+    "label_ko": "두개골 천공기",
+    "terms": [
+     "cranial trephine",
+     "trephine"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "뉴럴링크 뇌 임플란트 이식"
+   },
+   "acquired": "2026-12-07"
+  },
+  "insertion_needle": {
+   "kind": "instrument",
+   "label": "삽입 바늘",
+   "tags": [
+    "insertion_needle",
+    "뉴럴링크 뇌 임플란트 이식"
+   ],
+   "licence": "original",
+   "provenance": "Original parametric model authored in this repository (anat_kit/warehouse/instruments.py, generator 'insertion_needle'). No third-party geometry. Sizes are published nominal sizes, each listed with its source and not yet checked against a maker drawing.",
+   "generator": "insertion_needle",
+   "dimension_sources": [
+    {
+     "what": "shaft drawn 0.7 mm across, 16 mm long",
+     "source": "a scale model for visibility: the real needle of a thread inserter is far finer and is not drawn at its size",
+     "verified": false
+    },
+    {
+     "what": "housing 6 mm across",
+     "source": "schematic",
+     "verified": false
+    }
+   ],
+   "objects": [
+    "insertion_needle"
+   ],
+   "normalised": {
+    "units": "mm",
+    "scale": 1.0,
+    "up": "+Z (working end at z=0 or the far end)",
+    "size_mm": [
+     11.2,
+     29.15,
+     100.41
+    ]
+   },
+   "files": [
+    {
+     "path": "assets/insertion_needle/part0.npz",
+     "sha256": "4a06c3ac0391016c5bd5bc95c99355ed8c9b356c00e1fad111106295454cc0b1",
+     "bytes": 5862
+    }
+   ],
+   "smoke": {
+    "pictures": [
+     "smoke/insertion_needle/0000.png"
+    ],
+    "sha256": "1bb958299e1d90ed58e1c8c2944e5af5d859bf6c919e4b05c79160f473462011",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.0668,
+    "edge_pixels": 0,
+    "contrast": 26.05
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "instrument",
+    "name": "insertion_needle",
+    "label_ko": "삽입 바늘",
+    "terms": [
+     "insertion needle",
+     "thread inserter",
+     "robotic needle"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "뉴럴링크 뇌 임플란트 이식"
+   },
+   "acquired": "2026-12-07"
   }
  },
  "primitives": {
@@ -7448,6 +8045,259 @@
     "topic": "혈전제거술"
    },
    "acquired": "2026-11-30"
+  },
+  "incise_scalp": {
+   "kind": "action",
+   "family": "incise",
+   "params": {
+    "length_mm": "2-60: length of the cut",
+    "depth_mm": "1-20: depth of the cut",
+    "gap_mm": "1-3: how far the edges part"
+   },
+   "draws": "A straight cut opens along the scalp and deepens until its edges part.",
+   "label": "두피 절개",
+   "tags": [
+    "뉴럴링크 뇌 임플란트 이식"
+   ],
+   "licence": "original",
+   "provenance": "Parametric distance-field primitive authored in this repository (anat_kit/warehouse/primitives.py); no third-party geometry. Sizes and rates come from the plan, which cites them.",
+   "call": "primitives.field('incise', base, axes, u, at, **params)",
+   "smoke": {
+    "pictures": [
+     "smoke/incise_scalp/0000.png",
+     "smoke/incise_scalp/0001.png",
+     "smoke/incise_scalp/0002.png"
+    ],
+    "sha256": "99108b15763e3fb1ed93b666edd184ae13ab9a6e6bae61c9fd5aefbbbd3355c7",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.264,
+    "edge_pixels": 0,
+    "contrast": 36.68
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "action",
+    "name": "incise_scalp",
+    "label_ko": "두피 절개",
+    "terms": [],
+    "family": "incise",
+    "draws": "A straight cut opens along the scalp and deepens until its edges part.",
+    "topic": "뉴럴링크 뇌 임플란트 이식"
+   },
+   "acquired": "2026-12-07"
+  },
+  "retract_scalp": {
+   "kind": "action",
+   "family": "excise",
+   "params": {
+    "radius_mm": "2-40: radius of the piece taken out"
+   },
+   "draws": "A round patch of scalp around the landmark is cut free and lifted away, uncovering the skull beneath it.",
+   "label": "두피 젖힘",
+   "tags": [
+    "뉴럴링크 뇌 임플란트 이식"
+   ],
+   "licence": "original",
+   "provenance": "Parametric distance-field primitive authored in this repository (anat_kit/warehouse/primitives.py); no third-party geometry. Sizes and rates come from the plan, which cites them.",
+   "call": "primitives.field('excise', base, axes, u, at, **params)",
+   "smoke": {
+    "pictures": [
+     "smoke/retract_scalp/0000.png",
+     "smoke/retract_scalp/0001.png",
+     "smoke/retract_scalp/0002.png"
+    ],
+    "sha256": "b6adfb2260bffb5708e07d98d18d7c2472922a3577dc02e60316ee3c22e15f40",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.2566,
+    "edge_pixels": 0,
+    "contrast": 29.16
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "action",
+    "name": "retract_scalp",
+    "label_ko": "두피 젖힘",
+    "terms": [],
+    "family": "excise",
+    "draws": "A round patch of scalp around the landmark is cut free and lifted away, uncovering the skull beneath it.",
+    "topic": "뉴럴링크 뇌 임플란트 이식"
+   },
+   "acquired": "2026-12-07"
+  },
+  "drill_skull_disc": {
+   "kind": "action",
+   "family": "trephine",
+   "params": {
+    "radius_mm": "4-16: radius of the disc cut out",
+    "depth_mm": "2-12: thickness of the bone cut through"
+   },
+   "draws": "A coin-sized round window is drilled through the skull: a ring is cut through the bone, then the disc inside it is lifted away, leaving a clean round opening.",
+   "label": "두개골 원판 천공",
+   "tags": [
+    "뉴럴링크 뇌 임플란트 이식"
+   ],
+   "licence": "original",
+   "provenance": "Parametric distance-field primitive authored in this repository (anat_kit/warehouse/primitives.py); no third-party geometry. Sizes and rates come from the plan, which cites them.",
+   "call": "primitives.field('trephine', base, axes, u, at, **params)",
+   "smoke": {
+    "pictures": [
+     "smoke/drill_skull_disc/0000.png",
+     "smoke/drill_skull_disc/0001.png",
+     "smoke/drill_skull_disc/0002.png"
+    ],
+    "sha256": "4ab41237a98121e82d4fbb7bdc79c3ebbec8bd2675d95c4c5f007f2bb01c1f8f",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.2693,
+    "edge_pixels": 0,
+    "contrast": 25.9
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "action",
+    "name": "drill_skull_disc",
+    "label_ko": "두개골 원판 천공",
+    "terms": [],
+    "family": "trephine",
+    "draws": "A coin-sized round window is drilled through the skull: a ring is cut through the bone, then the disc inside it is lifted away, leaving a clean round opening.",
+    "topic": "뉴럴링크 뇌 임플란트 이식"
+   },
+   "acquired": "2026-12-07"
+  },
+  "lay_electrode_threads": {
+   "kind": "action",
+   "family": "thread",
+   "params": {
+    "count": "1-96: threads placed",
+    "length_mm": "2-12: how deep each one reaches into the tissue",
+    "spread_mm": "2-16: radius of the area they cover"
+   },
+   "draws": "Very fine flexible electrode threads, each with tiny contacts along its tip, are laid one after another from the cortex surface into the brain and stay there.",
+   "label": "전극 실 삽입",
+   "tags": [
+    "뉴럴링크 뇌 임플란트 이식"
+   ],
+   "licence": "original",
+   "provenance": "Parametric distance-field primitive authored in this repository (anat_kit/warehouse/primitives.py); no third-party geometry. Sizes and rates come from the plan, which cites them.",
+   "call": "primitives.field('thread', base, axes, u, at, **params)",
+   "smoke": {
+    "pictures": [
+     "smoke/lay_electrode_threads/0000.png",
+     "smoke/lay_electrode_threads/0001.png",
+     "smoke/lay_electrode_threads/0002.png"
+    ],
+    "sha256": "103398876088d00a3688fc38f2a8acd2db2a6378515563e80d2218280099ae5f",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.2478,
+    "edge_pixels": 0,
+    "contrast": 30.79
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "action",
+    "name": "lay_electrode_threads",
+    "label_ko": "전극 실 삽입",
+    "terms": [],
+    "family": "thread",
+    "draws": "Very fine flexible electrode threads, each with tiny contacts along its tip, are laid one after another from the cortex surface into the brain and stay there.",
+    "topic": "뉴럴링크 뇌 임플란트 이식"
+   },
+   "acquired": "2026-12-07"
+  },
+  "seat_implant_disc": {
+   "kind": "action",
+   "family": "insert",
+   "params": {
+    "radius_mm": "1-8: radius of the shaft",
+    "depth_mm": "2-150: how far it goes in"
+   },
+   "draws": "A flat implant disc the size of a coin is lowered straight into the round opening in the skull and sits flush in it.",
+   "label": "임플란트 안착",
+   "tags": [
+    "뉴럴링크 뇌 임플란트 이식"
+   ],
+   "licence": "original",
+   "provenance": "Parametric distance-field primitive authored in this repository (anat_kit/warehouse/primitives.py); no third-party geometry. Sizes and rates come from the plan, which cites them.",
+   "call": "primitives.field('insert', base, axes, u, at, **params)",
+   "smoke": {
+    "pictures": [
+     "smoke/seat_implant_disc/0000.png",
+     "smoke/seat_implant_disc/0001.png",
+     "smoke/seat_implant_disc/0002.png"
+    ],
+    "sha256": "389ef2a49d51a2a99d9f7a80a2ad60648cdeca580aca2438d8312d4f7481f2e9",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.1542,
+    "edge_pixels": 0,
+    "contrast": 29.53
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "action",
+    "name": "seat_implant_disc",
+    "label_ko": "임플란트 안착",
+    "terms": [],
+    "family": "insert",
+    "draws": "A flat implant disc the size of a coin is lowered straight into the round opening in the skull and sits flush in it.",
+    "topic": "뉴럴링크 뇌 임플란트 이식"
+   },
+   "acquired": "2026-12-07"
+  },
+  "insert_thread_needle": {
+   "kind": "action",
+   "family": "insert",
+   "params": {
+    "radius_mm": "1-8: radius of the shaft",
+    "depth_mm": "2-150: how far it goes in"
+   },
+   "draws": "A very fine needle carried by a robot arm advances into the brain surface at the landmark and draws back.",
+   "label": "바늘 삽입",
+   "tags": [
+    "뉴럴링크 뇌 임플란트 이식"
+   ],
+   "licence": "original",
+   "provenance": "Parametric distance-field primitive authored in this repository (anat_kit/warehouse/primitives.py); no third-party geometry. Sizes and rates come from the plan, which cites them.",
+   "call": "primitives.field('insert', base, axes, u, at, **params)",
+   "smoke": {
+    "pictures": [
+     "smoke/insert_thread_needle/0000.png",
+     "smoke/insert_thread_needle/0001.png",
+     "smoke/insert_thread_needle/0002.png"
+    ],
+    "sha256": "12108c56ac4cc3813a9731109a13d2500b4ac689687d359371125c34f273c841",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.1542,
+    "edge_pixels": 0,
+    "contrast": 29.53
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "action",
+    "name": "insert_thread_needle",
+    "label_ko": "바늘 삽입",
+    "terms": [],
+    "family": "insert",
+    "draws": "A very fine needle carried by a robot arm advances into the brain surface at the landmark and draws back.",
+    "topic": "뉴럴링크 뇌 임플란트 이식"
+   },
+   "acquired": "2026-12-07"
   }
  },
  "refused": {

@@ -1,13 +1,14 @@
 """SFX windows for continuous, visible actions; never fill quiet time with a loop."""
 ACTION_SOUND = dict(incise='slice', excise='slice', rupture='pop', bore='sizzle', ablate='sizzle',
                     insert='wet', suture='fibres', staple='tick', deploy='tick', flow='rush',
-                    erode='fizz', deposit='tick')
+                    erode='fizz', deposit='tick', trephine='sizzle', thread='tick')
 
 
 def action_cues(actions, n):
     events = []
     for a in sorted(actions, key=lambda a: a['start']):
         cue = ACTION_SOUND.get(a['family'])
+        if a['family'] == 'insert': cue = 'pop' if 'implant' in (a.get('instrument') or '') else 'dab' if 'needle' in (a.get('instrument') or '') else cue      # an implant clicks into its seat, a needle touches: one recording for one kind of event
         if not cue: continue  # swelling/colour alone has no recorded contact sound
         lo, hi = max(0, a['start']), min(n - 1, a['end'] - 1)
         if hi <= lo: continue

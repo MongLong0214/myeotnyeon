@@ -117,6 +117,24 @@ class Shelf(unittest.TestCase):
             if part['kind'] == 'instrument' and part['status'] == 'smoke':
                 self.assertTrue(part['licence'] == 'original' and part['dimension_sources'], name)
 
+    def test_the_cut_hard_surface_instruments_are_closed_toothed_and_tipped_at_the_origin(self):
+        """A trephine is a toothed crown, not a tube; the heads are watertight so the composer can cut with them; each has its working end at z = 0."""
+        import instruments
+        W.deps()
+        import trimesh
+        for name in ('trephine', 'robot_needle_head', 'implant_puck'):
+            v, f, _ = instruments.build(name)
+            mesh = trimesh.Trimesh(v, f)
+            self.assertTrue(mesh.is_watertight and mesh.volume > 0, name)
+            self.assertAlmostEqual(float(v[:, 2].min()), 0.0, delta=0.05, msg=name)
+        v, f, _ = instruments.build('trephine')
+        rim = v[(np.hypot(v[:, 0], v[:, 1]) > 6.9) & (v[:, 2] < 2.6)]
+        self.assertTrue((rim[:, 2] < 0.05).any() and (rim[:, 2] > 2.0).any(), 'the crown rim must rise and fall in saw teeth')
+        self.assertGreaterEqual(len({round(float(a), 1) for a in np.arctan2(rim[rim[:, 2] < 0.05][:, 1], rim[rim[:, 2] < 0.05][:, 0])}), 12)
+        self.assertEqual(instruments.find(['cranial', 'trephine']), 'trephine')
+        self.assertEqual(instruments.find(['brain', 'implant', 'puck']), 'implant_puck')
+        self.assertEqual(instruments.find(['robot', 'needle', 'head']), 'robot_needle_head')
+
     def test_a_synthesised_sound_is_audible_and_says_so(self):
         import sounds
         name, samples = sounds.make(['heartbeat'])
@@ -176,17 +194,17 @@ class Primitives(unittest.TestCase):
         axes = [np.arange(-20, 20.5, 1.0)] * 3
         x, y, z = np.ix_(*axes)
         ball = (12 - np.sqrt(x ** 2 + y ** 2 + z ** 2)).astype('f')
-        for family in ('swell', 'erode', 'constrict', 'incise', 'bore', 'rupture', 'ablate', 'excise'):
+        for family in ('swell', 'erode', 'constrict', 'incise', 'bore', 'rupture', 'ablate', 'excise', 'trephine'):
             self.assertTrue(((primitives.field(family, ball, axes, 0, (-12, 0, 0)) > 0) == (ball > 0)).all(), family)      # the surface meshed at 0
-        for family in ('deposit', 'suture', 'staple'):
+        for family in ('deposit', 'suture', 'staple', 'thread'):
             self.assertFalse((primitives.field(family, ball, axes, 0, (-12, 0, 0)) > 0).any(), family)
         self.assertFalse((primitives.field('flow', None, axes, 0, [(0, 0, -10), (0, 0, 10)]) > 0).any())
 
     def test_directions(self):
         self.assertGreater(volumes('swell')[-1], volumes('swell')[0])
-        for family in ('deposit', 'suture', 'staple', 'insert', 'deploy'):
+        for family in ('deposit', 'suture', 'staple', 'insert', 'deploy', 'thread'):
             self.assertGreater(volumes(family)[-1], volumes(family)[0], family)
-        for family in ('erode', 'constrict', 'incise', 'bore', 'rupture', 'ablate', 'excise'):
+        for family in ('erode', 'constrict', 'incise', 'bore', 'rupture', 'ablate', 'excise', 'trephine'):
             self.assertLess(volumes(family)[-1], volumes(family)[0], family)
 
     def test_parameters_are_written_like_the_vocabulary(self):
@@ -199,13 +217,52 @@ class Primitives(unittest.TestCase):
             primitives.field('swell', np.zeros((2, 2, 2)), [np.arange(2.0)] * 3, 1, (0, 0, 0), speed=3)
 
 
+class BrainImplant(unittest.TestCase):
+    """The parts of the 7 Dec 2026 brain-computer-interface topic: a skull is drilled to a clean round window, threads are drawn at their own width, the head set's view is fixed."""
+
+    def test_the_trephine_cuts_a_ring_first_and_then_lifts_the_disc_it_has_freed(self):
+        axes = [np.arange(-16, 16.5, .5)] * 3; x, y, z = np.ix_(*axes)
+        plate = np.minimum(4 - np.abs(x), 15 - np.sqrt(y ** 2 + z ** 2))
+        cut = lambda u: primitives.field('trephine', plate, axes, u, (-4, 0, 0), into=(1, 0, 0), radius_mm=8, depth_mm=8)
+        middle = lambda f: f[int(round((0 + 16) / .5)), int(round(16 / .5)), int(round(16 / .5))]          # the centre of the disc, 0 mm deep
+        self.assertGreater(middle(cut(.5)), 0)                      # the ring is through, the disc inside it still stands
+        self.assertLess(middle(cut(1.)), 0)                         # and at the end it is gone
+        ring = cut(.6)[int(round((-2 + 16) / .5)), int(round(16 / .5 + 8 / .5)), int(round(16 / .5))]
+        self.assertLess(ring, 0)                                    # a point on the ring's radius, 2 mm in, is cut
+
+    def test_a_thread_is_drawn_finer_than_a_hair_and_ends_in_the_tissue(self):
+        axes = [np.arange(-24, 24.5, .5)] * 3; x, y, z = np.ix_(*axes); ball = (14 - np.sqrt(x ** 2 + y ** 2 + z ** 2)).astype('f')
+        v, f = primitives.thread_mesh(ball, axes, 1., (-14, 0, 0), axis=(0, 0, 1), into=(1, 0, 0), count=8, length_mm=5, spread_mm=5)
+        self.assertGreater(len(f), 500)
+        self.assertLess(primitives.THREAD_RADIUS * 2, .2)          # a ribbon a few hair-widths across at most: drawn larger than life so a 270-pixel draft shows it
+        self.assertEqual(primitives.thread_mesh(ball, axes, 0., (-14, 0, 0), count=8)[1].shape[0], 0)      # nothing before the first thread is born
+        tips = [t['path'][-1] for t in primitives.threads(ball, axes, (-14, 0, 0), into=(1, 0, 0), count=8, length_mm=5, spread_mm=5)]
+        self.assertTrue(all(np.linalg.norm(t) < 14 for t in tips))   # every tip is inside the ball
+
+    def test_the_head_is_one_set_with_the_skin_of_the_head_cropped_from_the_whole_body_skin(self):
+        record = W.manifest()['assets'].get('left_motor_cortex_site')
+        if not record: self.skipTest('the head set is not registered on this machine')
+        skin = next(p for p in record['source']['parts'] if p['part'] == 'skin')
+        self.assertEqual((skin['file'], skin['crop_above_z_mm']), ('FJ2810', 1400.0))
+        self.assertIn('cropped', record['provenance'])
+        self.assertEqual({p['slot'] for p in record['source']['parts']}, {'skin', 'hair', 'bone', 'brain'})      # skin and ears, eyebrows, skull bones, cortex gyri
+        self.assertEqual(record['need']['view']['d'], [1, 0, 0])
+
+    def test_the_cutter_and_the_implant_meet_the_work_with_their_working_face(self):
+        record = W.manifest()['assets']
+        for name in ('cranial_trephine', 'neural_implant'):
+            if name not in record: self.skipTest(f'{name} is not registered on this machine')
+            self.assertEqual(record[name]['normalised']['tip_mm'], [0, 0, 0], name)
+            self.assertEqual(record[name]['licence'], 'original')
+
+
 class Loop(unittest.TestCase):
     @unittest.skipUnless(daily.MEMORY.exists(), "the owner's memory folder is not on this machine")
     def test_every_owner_line_is_classified(self):
         self.assertEqual(daily.unmapped_owner_lines(), {})
 
     def test_every_parts_defect_names_tests_that_exist(self):
-        mine = {n for case in (Licences, Shelf, Primitives, Loop) for n in dir(case) if n.startswith('test_')}
+        mine = {n for case in (Licences, Shelf, Primitives, BrainImplant, Loop) for n in dir(case) if n.startswith('test_')}
         for line, entry in daily.load(daily.DEFECTS, {})['lines'].items():
             self.assertIn(entry['scope'], {'parts', 'process', 'render', 'bar', 'directive'}, line)
             self.assertTrue(entry['tests'] or entry['scope'] not in ('parts', 'process'), line)

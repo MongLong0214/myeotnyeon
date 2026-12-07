@@ -48,8 +48,8 @@ SMOKE = (270, 480)
 ACCEPTS = {'bodyparts3d': {'CC-BY-4.0'}, 'zanatomy': set(), 'nih3d': {'CC0-1.0', 'CC-BY-4.0'}, 'smithsonian': {'CC0-1.0'},
            'polyhaven': {'CC0-1.0'}, 'ambientcg': {'CC0-1.0'}, 'freesound': {'CC0-1.0', 'CC-BY-4.0', 'CC-BY-3.0'}, 'original': {'original'}, 'factory_template': {'CC-BY-4.0'}}
 NEEDS_CREDIT = {'CC-BY-4.0', 'CC-BY-3.0'}
-TISSUES = (('skin', 'skin|dermis|epidermis|nail fold'), ('tooth', 'tooth|incisor|molar|canine'), ('cartilage', 'cartilage|meniscus|disc'), ('artery', 'artery|aorta|arterial'), ('vein', 'vein|vena|venous'),
-           ('nerve', 'nerve|plexus|ganglion'), ('muscle', 'muscle|sphincter|diaphragm'), ('valve', 'valve|cusp|leaflet'),
+TISSUES = (('hair', 'eyebrow|hair'), ('skin', 'skin|dermis|epidermis|nail fold|ear'), ('tooth', 'tooth|incisor|molar|canine'), ('cartilage', 'cartilage|meniscus|disc'), ('artery', 'artery|aorta|arterial'), ('vein', 'vein|vena|venous'),
+           ('nerve', 'nerve|plexus|ganglion'), ('brain', 'gyrus|lobule|cerebral|cerebrum|cortex'), ('muscle', 'muscle|sphincter|diaphragm'), ('valve', 'valve|cusp|leaflet'),
            ('bone', 'bone|phalanx|vertebra|rib|skull|mandible|maxilla|femur|tibia|fibula|humerus|radius|ulna|scapula|clavicle|sternum|patella|sacrum|trapezium|scaphoid|calcaneus|talus|carpal|tarsal|concha|vomer'))
 
 
@@ -185,6 +185,16 @@ def nearest_gaps(clouds):
     return [min(float(trees[j].query(c[:: max(1, len(c) // 4000)])[0].min()) for j in range(len(clouds)) if j != i) for i, c in enumerate(clouds)]
 
 
+# A term that names part of one BodyParts3D element: the index name it is filed under, and the plane that keeps the part (z in the source frame, mm; the head's skin is a piece of the whole-body skin FJ2810, 'skin of head' is its upper end).
+# The cut is a crop of the DBCLS mesh and nothing is reshaped; the provenance says so (CC BY 4.0 asks for the change to be stated).
+CROPS = {'skin of head': ('skin', 1400.0)}
+
+
+def crop_above(mesh, z):
+    """The part of a mesh at or above z (source mm), cut open at the plane."""
+    return mesh.slice_plane([0, 0, z], [0, 0, 1], cap=False)
+
+
 TOOTH_WORDS = {'tooth', 'teeth', 'enamel', 'dentin', 'dentine', 'pulp', 'molar', 'cementum'}      # not 'canal' or 'crown': 'anal canal' and 'ear canal' were registered as a molar (29 Nov)
 TOOTH_CACHE = Path(os.environ.get('ANAT_TOOTH_CACHE', REPO.parent / 'anat-kit-pipeline/.astra-work/restorative/cache'))
 TOOTH_PARTS = (('m1', 'dentin of lower first molar, cut lengthwise', 'tooth'), ('enamel', 'enamel', 'tooth'), ('pulp', 'pulp chamber and root canals', 'nerve'),
@@ -224,14 +234,17 @@ def acquire_subject(need):
     if problem:
         raise Refused(problem)
     names, parts, missing = bp3d_index(), [], []
+    cropped = {}
     for term in need.get('terms') or []:
-        name = bp3d_match(term, names)
+        crop = CROPS.get(' '.join(str(term).lower().split()))
+        name = crop[0] if crop and crop[0] in names else bp3d_match(term, names)
+        if crop and name == crop[0]: cropped[name] = crop[1]
         if not name:
             missing.append(f'{term!r} (nearest BodyParts3D names: {bp3d_near(term, names)[:6]})')
         elif len(names[name]['files']) > 64:
             missing.append(f'{term!r} matches {name!r}, a class of {len(names[name]["files"])} meshes; name the parts')
         else:
-            parts += [dict(part=name, fma=names[name]['fma'], file=f) for f in names[name]['files'] if f not in [p['file'] for p in parts]]
+            parts += [dict(part=name, fma=names[name]['fma'], file=f, **({'crop_above_z_mm': cropped[name]} if name in cropped else {})) for f in names[name]['files'] if f not in [p['file'] for p in parts]]
     if not parts:
         zanatomy = f' Z-Anatomy ({licence_id((ZANATOMY / "License.txt").read_text(errors="replace")) if (ZANATOMY / "License.txt").exists() else "not on disk"}) is not accepted.'
         raise Refused('no accepted source has ' + ('; '.join(missing) or 'any named part') + '.' + zanatomy + ' Nothing was modelled in its place.')
@@ -248,6 +261,7 @@ def acquire_subject(need):
         if not source.exists():
             raise Refused(f'{part["file"]}.obj is in the BodyParts3D index and not in {BP3D_OBJ}')
         mesh = trimesh.load_mesh(source, process=True)
+        if 'crop_above_z_mm' in part: mesh = crop_above(mesh, part['crop_above_z_mm'])
         part.update(sha256=sha256(source), faces_source=int(len(mesh.faces)), watertight=bool(mesh.is_watertight))
         v, f = np.asarray(mesh.vertices, 'f'), np.asarray(mesh.faces, 'i')
         if len(f) > FACES:
@@ -275,7 +289,8 @@ def acquire_subject(need):
     record = dict(
         kind='subject', label=need.get('label_ko') or name, tags=sorted({need.get('topic', ''), *[p['slot'] for p in parts]} - {''}), licence=licence, credit=credit,
         provenance=f'BodyParts3D Release 4.0, The Database Center for Life Science (DBCLS), isa_BP3D_4.0_obj_99, downloaded {(BP3D / "downloaded_at.txt").read_text().strip()}. '
-                   f'{note} Changes: decimated to at most {FACES} faces a part, recentred, no reshaping.',
+                   f'{note} Changes: decimated to at most {FACES} faces a part, recentred, no reshaping'
+                   + ''.join(f"; {p['part']} cropped to the part of it above z = {p['crop_above_z_mm']:g} mm of the source frame (a plane cut, cap left open)" for p in parts if 'crop_above_z_mm' in p) + '.',
         source=dict(name='bodyparts3d', release='4.0', licence_page_sha256=sha256(BP3D / 'lic.html'), parts=parts),
         objects=[p['part'] for p in parts],
         normalised=dict(units='mm', scale=1.0, up='+Z', origin_mm=[round(float(c), 3) for c in origin], size_mm=[round(float(c), 1) for c in hi - lo],
@@ -318,6 +333,12 @@ def smithsonian(term):
             if 'CC0' in json.dumps((r.get('content') or {}).get('descriptiveNonRepeating', {}).get('metadata_usage', {}))]
 
 
+def library_instruments():
+    """Catalogue ids that library/instruments.py can build."""
+    sys.path.insert(0, str(HERE.parent / 'library'))
+    return {'scalpel_15', 'tissue_forceps_adson', 'elevator_straight', 'extraction_forceps_150', 'needle_holder_crile_wood'}
+
+
 def acquire_instrument(need):
     """The catalogue's own instrument when the need names it, else one built here from published sizes (instruments.py)."""
     import instruments
@@ -326,6 +347,14 @@ def acquire_instrument(need):
     held = [i for i, a in catalogue.items() if a.get('kind') == 'instrument' and named and named <= set(words(i + ' ' + ' '.join(a.get('objects', []))))]
     if held:
         asset = catalogue[held[0]]
+        import library_tool
+        if held[0] in library_instruments():      # the library builds it: give the entry its mesh (a catalogue entry without one is never drawn, and a plan then shows a smooth rod)
+            name = slug(need['name']); folder = STORE / 'assets' / name; folder.mkdir(parents=True, exist_ok=True); out = folder / 'part0.npz'
+            try: size = library_tool.export(held[0], out)
+            except RuntimeError as error: raise Refused(str(error))
+            return 'assets', name, dict(kind='instrument', label=need.get('label_ko') or held[0], tags=sorted({need.get('topic', '')} - {''}), licence=asset['licence'], provenance=f'Already in anat_kit/library/catalog.json as {held[0]!r} (status {asset["status"]}): ' + asset['provenance'] + ' Exported from the library builder (anat_kit/warehouse/library_tool.py) with its bevels and grind applied: working tip at the origin, long axis +Z.',
+                                        objects=asset.get('objects', []), catalog_id=held[0], normalised=dict(units='mm', scale=1.0, up='+Z (working end at z=0)', tip_mm=[0, 0, 0], size_mm=size),
+                                        files=[dict(path=str(out.relative_to(STORE)), sha256=sha256(out), bytes=out.stat().st_size)], status='exported')
         return 'assets', slug(need['name']), dict(kind='instrument', label=need.get('label_ko') or held[0], tags=sorted({need.get('topic', '')} - {''}), licence=asset['licence'],
                                                    provenance=f'Already in anat_kit/library/catalog.json as {held[0]!r} (status {asset["status"]}): ' + asset['provenance'],
                                                    objects=asset.get('objects', []), catalog_id=held[0], status='in_catalog')
@@ -340,7 +369,7 @@ def acquire_instrument(need):
     return 'assets', name, dict(kind='instrument', label=need.get('label_ko') or kind, tags=sorted({need.get('topic', ''), kind} - {''}), licence='original',
                                 provenance=f'Original parametric model authored in this repository (anat_kit/warehouse/instruments.py, generator {kind!r}). No third-party geometry. '
                                            'Sizes are published nominal sizes, each listed with its source and not yet checked against a maker drawing.',
-                                generator=kind, dimension_sources=sources, objects=[kind], normalised=dict(units='mm', scale=1.0, up='+Z (working end at z=0 or the far end)', size_mm=[round(float(c), 2) for c in v.max(0) - v.min(0)]),
+                                generator=kind, dimension_sources=sources, objects=[kind], normalised=dict(units='mm', scale=1.0, up='+Z (working end at z=0 or the far end)', size_mm=[round(float(c), 2) for c in v.max(0) - v.min(0)], **({'tip_mm': instruments.TIPS[kind]} if kind in instruments.TIPS else {}), **({'rim_mm': instruments.RIMS[kind]} if kind in instruments.RIMS else {})),
                                 files=[dict(path=str((folder / 'part0.npz').relative_to(STORE)), sha256=sha256(folder / 'part0.npz'), bytes=(folder / 'part0.npz').stat().st_size)], smoke=smoke, status='smoke')
 
 
@@ -534,7 +563,9 @@ def acquire(need, log=print):
 
 def has(need, record=None):
     record = record or manifest()
-    return slug(need.get('name', '')) in record['primitives' if need.get('kind') == 'action' else 'assets']
+    held = record['primitives' if need.get('kind') == 'action' else 'assets'].get(slug(need.get('name', '')))
+    if held and held.get('kind') == 'instrument' and not held.get('files') and held.get('catalog_id') in library_instruments(): return False      # a catalogue entry the library can build has no mesh yet: it is not on the shelf until it has been exported
+    return held is not None
 
 
 def offer(vocabulary, record=None):

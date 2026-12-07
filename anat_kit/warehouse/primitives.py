@@ -39,12 +39,16 @@ FAMILIES = {
                    draws='tissue is destroyed along a track from the landmark (laser, cautery, drill, rasp, scaler, liposuction), leaving a groove that lengthens'),
     'excise': dict(params={'radius_mm': '2-40: radius of the piece taken out'},
                    draws='a piece of tissue around the landmark is cut free and is gone, the cut sweeping across it (resection, removal, extraction)'),
+    'trephine': dict(params={'radius_mm': '4-16: radius of the disc cut out', 'depth_mm': '2-12: thickness of the bone cut through'},
+                     draws='a round window is drilled through a plate of bone: a ring is cut first, then the disc inside it is gone, leaving a clean round opening'),
+    'thread': dict(params={'count': '1-96: threads placed', 'length_mm': '2-12: how deep each one reaches into the tissue', 'spread_mm': '2-16: radius of the area they cover', 'hair': '0-1: 1 lays one human hair across the area, for scale'},
+                   draws='very fine flexible threads, each with tiny contacts along its tip, are laid one after another from the surface into the tissue and stay there'),
     'flow': dict(params={'radius_mm': '1-12: thickness of the stream', 'ripples': '0-6: travelling bulges along it'},
                  draws='a stream of fluid (blood, urine, acid, pus) advances along the path from its start and keeps moving; never an instrument'),
 }
 DEFAULTS = dict(suture=dict(length_mm=24, count=6, bite_mm=5), staple=dict(length_mm=24, count=8, bite_mm=4), insert=dict(radius_mm=2, depth_mm=12), deploy=dict(radius_mm=6, length_mm=16),
                 ablate=dict(radius_mm=3, length_mm=16), excise=dict(radius_mm=7), erode=dict(amount_mm=5, radius_mm=8), bore=dict(radius_mm=3, depth_mm=12), swell=dict(amount_mm=5, radius_mm=9), constrict=dict(amount_mm=5, length_mm=8), incise=dict(length_mm=22, depth_mm=7, gap_mm=2),
-                rupture=dict(radius_mm=7), deposit=dict(count=40, size_mm=2, spread_mm=10, shape='needle'), flow=dict(radius_mm=3, ripples=3))
+                rupture=dict(radius_mm=7), trephine=dict(radius_mm=12, depth_mm=7), thread=dict(count=24, length_mm=6, spread_mm=8, hair=0), deposit=dict(count=40, size_mm=2, spread_mm=10, shape='needle'), flow=dict(radius_mm=3, ripples=3))
 
 
 def _unit(v):
@@ -75,6 +79,119 @@ def pieces(base, axes, at, seed=7, **params):
         scale = 0.6 + 0.8 * rng.random(); way = _unit(rng.normal(size=3)) if p['shape'] == 'needle' else np.array([0., 0., 1.])
         out.append((i / count, np.asarray(centre, float), float(scale), way))
     return out
+
+
+THREAD_RADIUS = 0.02       # mm: a ribbon 0.04 mm across, finer than a hair; the real threads are finer still (their width is not in the sources and is not stated)
+CONTACT_RADIUS = 0.07      # mm: the contact pads along a thread's tip (wider than the thread that carries them)
+HAIR_RADIUS = 0.035        # mm: a human hair, 70 micrometres across (the scale a thread is shown against)
+HUB = 6.5                  # mm above the surface where the threads' other ends meet: the underside of the device that seats in the skull opening
+
+
+def threads(base, axes, at, axis=(0, 0, 1), into=(1, 0, 0), seed=7, **params):
+    """The threads of a `thread` action, each laid from its own moment: [{born, span, path (n x 3 mm), beads (m x 3 mm), arc (n)}]. Every thread leaves the surface
+    at a point near `at` (settled on `base`'s surface when the base is given), runs into the tissue along `into` with a little splay, and its other end lies
+    along the surface away from the entry (opposite `axis`), rising off it like a ribbon on its way to the device. Contacts sit along the last 60 % of the part in the tissue."""
+    p = dict(DEFAULTS['thread'], **params); count = int(p['count']); depth = float(p['length_mm'])
+    rng = np.random.default_rng(seed); at = np.asarray(at, float); into = _unit(into)
+    axis = _unit(np.asarray(axis, float) - (np.asarray(axis, float) @ into) * into); across = np.cross(into, axis)
+    points = np.zeros((0, 3))
+    if base is not None:
+        surface = np.argwhere(np.abs(base) < 1.5 * float(axes[0][1] - axes[0][0]))
+        if len(surface): points = np.stack([np.asarray(axes[k], float)[surface[:, k]] for k in range(3)], 1)
+    span = min(.5, 6. / max(count, 1)); out = []
+    for i in range(count):
+        a, r = rng.uniform(0, 2 * np.pi), p['spread_mm'] * np.sqrt(rng.uniform(.04, 1))
+        entry = at + r * (np.cos(a) * axis + np.sin(a) * across)
+        if len(points): entry = points[np.argmin(((points - entry) ** 2).sum(1))]
+        way = _unit(into + .22 * rng.normal(size=3))
+        hub = at - into * HUB + across * .8 * (rng.random() - .5)
+        run = np.linspace(0, 1, 9); sag = across * (rng.random() - .5) * 1.4
+        lead_path = [hub + (entry - into * .3 - hub) * t + sag * np.sin(np.pi * t) for t in run[:-1]]
+        shank = [entry + way * depth * t for t in np.linspace(0, 1, 7)]
+        path = np.array(lead_path + shank)
+        arc = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))])
+        entered = arc[len(lead_path)]
+        beads = np.array([entry + way * depth * t for t in np.linspace(.4, 1, 8)])
+        out.append(dict(born=i / count * (1 - span), span=span, path=path, beads=beads, arc=arc, entered=float(entered)))
+    return out
+
+
+def _tube(path, radius, sides=5):
+    path = np.asarray(path, float); tangent = np.gradient(path, axis=0); tangent /= np.linalg.norm(tangent, axis=1)[:, None] + 1e-12
+    ref = np.array([0, 0, 1.]) if abs(tangent[0, 2]) < .9 else np.array([1., 0, 0]); normal = np.cross(tangent[0], ref); normal /= np.linalg.norm(normal) + 1e-12
+    rings = []
+    for centre, t in zip(path, tangent):
+        normal = normal - t * (normal @ t); normal /= np.linalg.norm(normal) + 1e-12; other = np.cross(t, normal); a = np.linspace(0, 2 * np.pi, sides, endpoint=False)
+        rings.append(centre + radius * (np.cos(a)[:, None] * normal + np.sin(a)[:, None] * other))
+    v = np.concatenate(rings + [path[:1], path[-1:]]); f = []
+    for i in range(len(path) - 1):
+        for k in range(sides):
+            a, b = i * sides + k, i * sides + (k + 1) % sides
+            f += [(a, b, a + sides), (b, b + sides, a + sides)]
+    first, last = len(path) * sides, len(path) * sides + 1      # end caps: a closed body, so that its volume is a volume (meshcheck reads volumes; an open tube's depends on where it lies)
+    for k in range(sides):
+        a, b = k, (k + 1) % sides; c, d = (len(path) - 1) * sides + k, (len(path) - 1) * sides + (k + 1) % sides
+        f += [(first, b, a), (last, c, d)]
+    return v, np.array(f, int).reshape(-1, 3)
+
+
+def _bead(centre, radius, rings=5, sides=8):
+    lat = np.linspace(0, np.pi, rings + 2)[1:-1]; a = np.linspace(0, 2 * np.pi, sides, endpoint=False)
+    v = [centre + [0, 0, radius]] + [centre + radius * np.array([np.sin(t) * np.cos(b), np.sin(t) * np.sin(b), np.cos(t)]) for t in lat for b in a] + [centre - [0, 0, radius]]
+    f = [(0, 1 + k, 1 + (k + 1) % sides) for k in range(sides)]
+    for r in range(rings - 1):
+        for k in range(sides):
+            i, j = 1 + r * sides + k, 1 + r * sides + (k + 1) % sides
+            f += [(i, i + sides, j), (j, i + sides, j + sides)]
+    last = len(v) - 1; f += [(last, 1 + (rings - 1) * sides + (k + 1) % sides, 1 + (rings - 1) * sides + k) for k in range(sides)]
+    return np.array(v), np.array(f, int)
+
+
+def hair_mesh(base, axes, at, axis=(0, 0, 1), into=(1, 0, 0), seed=7, draw=1., **params):
+    """(vertices, faces) of one human hair lying across the area the threads cover, laid on the surface (so a thread can be seen against it)."""
+    p = dict(DEFAULTS['thread'], **params); at = np.asarray(at, float); into = _unit(into)
+    axis = _unit(np.asarray(axis, float) - (np.asarray(axis, float) @ into) * into); across = np.cross(into, axis)
+    line = [at + across * (t - .5) * 2.4 * p['spread_mm'] - axis * .35 * p['spread_mm'] for t in np.linspace(0, 1, 30)]
+    if base is not None:
+        surface = np.argwhere(np.abs(base) < 1.5 * float(axes[0][1] - axes[0][0]))
+        if len(surface):
+            points = np.stack([np.asarray(axes[k], float)[surface[:, k]] for k in range(3)], 1)
+            line = [points[np.argmin(((points - q) ** 2).sum(1))] - into * HAIR_RADIUS * draw * .8 for q in line]
+    return _tube(np.array(line), HAIR_RADIUS * draw, 6)
+
+
+def thread_mesh(base, axes, u, at, axis=(0, 0, 1), into=(1, 0, 0), seed=7, draw=1., **params):
+    """(vertices, faces) in mm of every thread laid by the time u (0..1): drawn at their own width, not at the grid's. Each is grown from its far end into the tissue."""
+    vs, fs, offset = [], [], 0
+    for t in threads(base, axes, at, axis, into, seed, **params):
+        grown = min(1., max(0., (u - t['born']) / t['span']))
+        if grown <= 0: continue
+        reach = grown * t['arc'][-1]; n = int(np.searchsorted(t['arc'], reach, side='right'))
+        if n < 2: continue
+        cut = np.vstack([t['path'][:n], [np.interp(reach, t['arc'], t['path'][:, k]) for k in range(3)]]) if reach > t['arc'][n - 1] else t['path'][:n]
+        parts = [_tube(cut, THREAD_RADIUS * draw)]
+        for centre in t['beads']:
+            end = float(np.argmin(np.linalg.norm(t['path'] - centre, axis=1)))
+            if t['arc'][int(end)] <= reach: parts.append(_bead(centre, CONTACT_RADIUS * draw))
+        for v, f in parts:
+            vs.append(v); fs.append(f + offset); offset += len(v)
+    if not vs: return np.zeros((0, 3), 'f'), np.zeros((0, 3), 'i')
+    return np.concatenate(vs).astype('f'), np.concatenate(fs).astype('i')
+
+
+def disc_mesh(radius, thickness, sides=64):
+    """The disc a `trephine` frees, as a closed cylinder (vertices, faces) in mm: its outer face centred on the origin facing +z, the disc running to z = -thickness; the rim is rounded off a little."""
+    a = np.linspace(0, 2 * np.pi, sides, endpoint=False); c, s_ = np.cos(a), np.sin(a); bevel = min(.5, thickness / 4)
+    rings = [(0., radius - bevel), (-bevel, radius), (-thickness + bevel, radius), (-thickness, radius - bevel)]
+    v = [np.array([0., 0., 0.])] + [np.stack([r * c, r * s_, np.full(sides, z)], 1) for z, r in rings] + [np.array([0., 0., -thickness])]
+    v = np.vstack([np.atleast_2d(x) for x in v]); f = [(0, 1 + k, 1 + (k + 1) % sides) for k in range(sides)]
+    for ring in range(3):
+        for k in range(sides):
+            i, j = 1 + ring * sides + k, 1 + ring * sides + (k + 1) % sides
+            f += [(i, i + sides, j), (j, i + sides, j + sides)]
+    last = len(v) - 1; base = 1 + 3 * sides
+    f += [(last, base + (k + 1) % sides, base + k) for k in range(sides)]
+    return v.astype('f'), np.array(f, 'i')
 
 
 def field(family, base, axes, u, at, axis=(0, 0, 1), into=(1, 0, 0), seed=7, **params):
@@ -121,6 +238,17 @@ def field(family, base, axes, u, at, axis=(0, 0, 1), into=(1, 0, 0), seed=7, **p
     if family == 'insert':
         off = np.sqrt(np.maximum(r ** 2 - down ** 2, 0))
         return np.minimum.reduce([p['radius_mm'] - off, p['depth_mm'] * u - down, down + 20.0]).astype('f')
+    if family == 'thread':
+        out = np.full(shape, -1e3); h = float(axes[0][1] - axes[0][0])
+        for t in threads(base, axes, at, axis, into, seed, **p):
+            grown = min(1., max(0., (u - t['born']) / t['span']))
+            if grown <= 0: continue
+            reach = grown * t['arc'][-1]
+            for a, b, s0, s1 in zip(t['path'][:-1], t['path'][1:], t['arc'][:-1], t['arc'][1:]):
+                if s0 >= reach: break
+                d, _ = _segment(x, y, z, a, b)
+                out = np.maximum(out, max(THREAD_RADIUS, .75 * h) - d)      # the grid cannot hold a thread at its own width: drawn here no thinner than a voxel (thread_mesh draws the true width)
+        return np.broadcast_to(out, shape).astype('f')
     if family == 'deploy':
         off = np.sqrt(np.maximum(r ** 2 - along ** 2, 0)); now = p['radius_mm'] * (0.3 + 0.7 * u)
         return np.minimum(0.8 - np.abs(off - now), p['length_mm'] * (0.8 + 0.2 * u) / 2 - np.abs(along)).astype('f')
@@ -141,6 +269,11 @@ def field(family, base, axes, u, at, axis=(0, 0, 1), into=(1, 0, 0), seed=7, **p
     base = np.asarray(base, float)
     if u == 0:
         return base.astype('f')
+    if family == 'trephine':
+        down = rx * into[0] + ry * into[1] + rz * into[2]; off = np.sqrt(np.maximum(r ** 2 - down ** 2, 0)); R = p['radius_mm']
+        kerf = np.minimum.reduce([(1.3 + .6 * u) - np.abs(off - R), p['depth_mm'] * min(1., u / .6) - down, down + 4.0])          # the ring goes through the plate first (a little wider as the cutter works),
+        core = np.minimum.reduce([R - off, p['depth_mm'] * min(1., max(0., (u - .55) / .3)) - down, down + 4.0])                  # then the disc inside it is gone from the plate: disc_mesh draws it lifting away
+        return np.minimum(base, -np.maximum(kerf, core)).astype('f')
     if family == 'swell':
         return (base + p['amount_mm'] * u * np.exp(-(r / p['radius_mm']) ** 2)).astype('f')
     if family == 'ablate':
@@ -175,10 +308,13 @@ def demo(family, u, h=0.5, alone=False):
     ball = 14 - np.sqrt(x ** 2 + y ** 2 + z ** 2)
     if family == 'constrict':
         return field(family, np.minimum(7 - np.sqrt(x ** 2 + y ** 2), 20 - np.abs(z)), axes, u, (0, 0, 0)), axes
+    if family == 'trephine':      # a plate of bone, 8 mm thick and wider than the disc, cut from its outer face
+        plate = np.minimum(4 - np.abs(x), 22 - np.sqrt(y ** 2 + z ** 2))
+        return field(family, plate, axes, u, (-4, 0, 0), into=(1, 0, 0)), axes
     if family == 'flow':
         turn = np.linspace(0, 3 * np.pi, 40); path = np.stack([10 * np.cos(turn), 10 * np.sin(turn), np.linspace(-18, 18, 40)], 1)
         return field(family, None, axes, u, path), axes
-    if family in ('deposit', 'suture', 'staple', 'insert', 'deploy'):
+    if family in ('deposit', 'suture', 'staple', 'insert', 'deploy', 'thread'):
         added = field(family, ball, axes, u, (-14, 0, 0))
         return (added if alone else np.maximum(ball, added)), axes
     if family == 'ablate':

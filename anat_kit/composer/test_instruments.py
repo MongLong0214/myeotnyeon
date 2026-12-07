@@ -40,6 +40,26 @@ class Pose(unittest.TestCase):
         self.assertAlmostEqual(float(np.linalg.norm(st.tool_pose(a, 150)[1])), 1.)
 
 
+class Facing(unittest.TestCase):
+    def state(self):
+        st = object.__new__(pstate.PartState); st.d0 = np.array([1., 0, 0]); st.up = np.array([0, 0, 1.]); st.right = np.array([0, 1., 0]); return st
+
+    def test_a_cutter_and_an_implant_meet_the_work_face_on_and_a_needle_comes_in_slanted(self):
+        st = self.state(); base = dict(index=0, step=1, start=100, end=200, params=dict(depth_mm=6, radius_mm=8), at=[0, 0, 0], axis=[0, 1, 0], into=[-1., 0, 0], target=None)
+        facing = st.tool_pose(dict(base, family='trephine', instrument='cranial_trephine'), 150)[1]
+        slanted = st.tool_pose(dict(base, family='insert', instrument='insertion_needle', into=[-.6, 0, -.8]), 150)[1]
+        self.assertGreater(float(facing @ st.d0), .45)                 # its round face looks toward the lens, tilted up so the cut round it is seen
+        self.assertLess(float(slanted @ st.d0), .3)                    # a needle stands up from the work
+
+    def test_sound_is_one_window_for_each_event_and_a_kind_of_event_is_one_recording(self):
+        st = object.__new__(pstate.PartState); st.N = 1800
+        st.actions = [dict(family='incise', start=10, end=200), dict(family='thread', start=300, end=480), dict(family='insert', start=900, end=1000, instrument='insertion_needle'),
+                      dict(family='insert', start=1100, end=1200, instrument='neural_implant'), dict(family='trephine', start=1300, end=1500)]
+        cues = st.sound_cues()
+        self.assertEqual([c[2] for c in cues], ['slice', 'tick', 'dab', 'pop', 'sizzle'])          # a blade, a thread, a needle touching, an implant clicking home, a cutter: five kinds, five recordings
+        self.assertEqual([(a, b) for a, b, _ in cues], [(10, 199), (300, 479), (900, 999), (1100, 1199), (1300, 1499)])
+
+
 class DepositSurface(unittest.TestCase):
     def test_every_point_a_deposit_can_settle_on_is_bare_target_surface(self):
         import parts

@@ -39,6 +39,7 @@
     "whole": "the whole set (views only)",
     "part:NAME": "the surface of the named part that faces the camera (in section: its middle on the cut); NAME is copied exactly from the set's parts",
     "between:A:B": "the narrowest gap between two parts of the set (a joint space, a junction)",
+    "over:A:B": "the point of part A's surface that lies straight over part B as the camera sees it (the scalp over the cortex, the skull over the cortex); a shot or an action on A at the place where B is under it",
     "along:NAME": "only for a flow's at: the path down the length of the named part (reverse: true runs it upward)"
    },
    "views": "SCALE:LANDMARK with the scales macro, mid, wide sized to the set (wide shows the whole set); the first step is macro or mid",
@@ -54,7 +55,8 @@
  "views": {
   "_grammar": "view = SCALE:LANDMARK. Every view is a longitudinal cutaway with a slow push-in and drift; consecutive steps with the same view string share one continuous camera move. A step with new_view=true starts with a 16-frame dissolve (at most 4 in a film). The camera follows a surge when the step has one.",
   "scales": {
-   "macro": "44-62 mm of field height",
+   "micro": "6-9 mm of field height: one thread, its contacts and a hair beside it (a part_set film only; the set may fix the number)",
+    "macro": "44-62 mm of field height",
    "mid": "110-170 mm",
    "wide": "230-300 mm"
   }

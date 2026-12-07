@@ -14,16 +14,18 @@ import paths
 from state import TubeState, HOLD, FADE, duration_misses, film_frames, title_back_of
 
 sys.path.insert(0, str(paths.KIT / 'warehouse'))
-SCALES = ('macro', 'mid', 'wide')
-RESHAPE = ('swell', 'constrict', 'incise', 'rupture', 'erode', 'bore', 'ablate', 'excise')
-WOUND = ('incise', 'rupture', 'erode', 'bore', 'ablate', 'excise')           # tissue is opened: debris and blood leave the landmark
-TOOLED = ('insert', 'bore', 'ablate', 'incise', 'excise')                     # done with an instrument: the plan names it and the scene draws its mesh, never a bare rod or nothing
-WET = ('scaler', 'handpiece', 'bur', 'drill', 'phaco', 'ultrasonic', 'saw')   # instruments that run under a water spray and vibrate
+SCALES = ('micro', 'macro', 'mid', 'wide')
+DRAWN = dict(micro=1., macro=3.2, mid=6., wide=8.)      # how many times its true width a thread, a contact and a hair are drawn in a shot of this scale: the same factor for all three, so a thread is always shown against the hair at the proportion that is true; only a micro shot shows them at their own size
+RESHAPE = ('swell', 'constrict', 'incise', 'rupture', 'erode', 'bore', 'ablate', 'excise', 'trephine')
+WOUND = ('incise', 'rupture', 'erode', 'bore', 'ablate', 'excise', 'trephine')           # tissue is opened: debris and blood leave the landmark
+TOOLED = ('insert', 'bore', 'ablate', 'incise', 'excise', 'trephine')                     # done with an instrument: the plan names it and the scene draws its mesh, never a bare rod or nothing
+WET = ('scaler', 'handpiece', 'bur', 'drill', 'phaco', 'ultrasonic', 'saw', 'trephine')   # instruments that run under a water spray and vibrate
+FACING = ('trephine', 'neural_implant', 'insertion_needle')     # instruments whose round face meets the work square on: they come in along the view, not slanted from above like a needle
 CRUST = ('calculus', 'tartar', 'plaque', 'stone', 'wax', 'crust')            # what a removal takes off: if the plan laid none down first, it was already there
 PREROLL = 30                                                                # the first step's action starts this many frames before the film
 # Sound: recorded cues the mix already holds (audio.TREAT), by what the action does.
 SOUND = dict(deposit=('fizz', 'wet'), flow=('rush', 'gurgle'), swell=('wet',), constrict=('wet',), erode=('fizz', 'wet'), incise=('wet', 'rush'), rupture=('wet', 'rush'),
-             excise=('wet', 'rush'), bore=('fizz', 'rush'), ablate=('fizz', 'rush'), insert=('wet',), deploy=('wet',), suture=('wet',), staple=('wet',))
+             excise=('wet', 'rush'), bore=('fizz', 'rush'), ablate=('fizz', 'rush'), insert=('wet',), deploy=('wet',), suture=('wet',), staple=('wet',),)
 
 
 def instruments():
@@ -84,12 +86,12 @@ def landmark_problem(mark, names, path=False):
     if kind == 'whole' and not rest: return None
     if kind == 'part' or (path and kind == 'along'):
         return None if part_index(names, rest) is not None else f'{mark!r}: {rest!r} is not one part of the set {[n[0] for n in names]}'
-    if kind == 'between':
+    if kind in ('between', 'over'):
         a, _, b = rest.partition(':')
         if part_index(names, a) is None or part_index(names, b) is None or part_index(names, a) == part_index(names, b):
-            return f'{mark!r}: between:A:B needs two different parts of the set {[n[0] for n in names]}'
+            return f'{mark!r}: {kind}:A:B needs two different parts of the set {[n[0] for n in names]}'
         return None
-    return f"{mark!r} is not a landmark (whole, part:NAME, between:A:B{', along:NAME' if path else ''})"
+    return f"{mark!r} is not a landmark (whole, part:NAME, between:A:B, over:A:B{', along:NAME' if path else ''})"
 
 
 def param_problem(name, value, rule):
@@ -178,9 +180,20 @@ class PartState(TubeState):
             self._between[(a, b)] = tuple(np.array(v) for v in cached[f'{a}:{b}'])
         return self._between[(a, b)]
 
+    def _over(self, a, b):
+        cached = self.lm.setdefault('over', {})
+        if f'{a}:{b}' not in cached:
+            import parts
+            heroes = parts.heroes(self.plan); cached[f'{a}:{b}'] = parts.over(heroes, a, b, self.lm['parts'][b]['face'], self.d0).tolist()
+            (paths.CACHE / 'landmarks.json').write_text(json.dumps(self.lm))
+        return np.array(cached[f'{a}:{b}'])
+
     def place(self, mark):
         """(point, axis, part index or None) of a landmark."""
         kind, _, rest = str(mark).partition(':'); P = self.lm['parts']
+        if kind == 'over':
+            a, _, b = rest.partition(':'); i, j = part_index(self.names, a), part_index(self.names, b)
+            return self._over(i, j), self.up, i
         if kind == 'whole': return np.array(self.lm['centre']), self.up, None
         if kind in ('part', 'along'):
             i = part_index(self.names, rest); return np.array(P[i]['face']), np.array(P[i]['axis']), i
@@ -232,7 +245,7 @@ class PartState(TubeState):
             spots = [self.project(p, f) for f in range(a, a + 61)]
             side = 'right' if spots[30][0] < 270 else 'left'
             reach = 31 * len(x['label']['text']) + 66             # the label box (25 px a glyph plus padding) and its clearance from the point
-            safe = all(8 < px < 532 and 310 < py < 790 and (px < 516 - reach if side == 'right' else px > 24 + reach) for px, py in spots)
+            safe = all(8 < px < 532 and 310 < py < 790 and (px < 460 - reach if side == 'right' else px > 24 + reach) for px, py in spots)      # the right edge from x = 460 is where the Shorts like bar and buttons sit, and the bottom strip below y = 790: nothing is placed there
             if safe: self.callouts.append((a, a + 60, x['label']['text'], tuple(p), side))
             else: self.dropped.append(dict(step=x['id'], label=x['label']['text'], at=[round(v) for v in spots[30]]))
 
@@ -256,7 +269,8 @@ class PartState(TubeState):
                     wall = self.lm['parts'][part].get('wall') if part is not None else None
                     flat = axis - (axis @ self.d0) * self.d0; flat = flat / (np.linalg.norm(flat) + 1e-9)
                     into = -self.d0
-                    if family in ('insert', 'deploy'):
+                    facing = any(w in (a.get('instrument') or '') for w in FACING)
+                    if family in ('insert', 'deploy') and not facing:
                         into = axis * (-1 if axis @ self.up > 0 else 1) if wall else -(.8 * self.up + .6 * self.d0)
                         into = into / np.linalg.norm(into)
                     if family == 'constrict' and part is not None: point = np.array(self.lm['parts'][part]['centre'])   # a tube narrows around its own middle
@@ -268,6 +282,7 @@ class PartState(TubeState):
                     act['on'] = part
                     act.update(at=np.asarray(point, float).tolist(), axis=(axis if family in ('constrict', 'deploy') else flat).tolist(), into=into.tolist(),
                                target=part if family in RESHAPE and not lining else None, lining=bool(lining))
+                if family == 'thread': act['draw'] = DRAWN[str(x.get('view', 'macro')).partition(':')[0]]
                 self.actions.append(act)
         self._removals()
 
@@ -309,13 +324,14 @@ class PartState(TubeState):
         u = self.progress(a, t)
         if u is None: return None
         p = a['params']; at, axis, into = (np.array(a[k], float) for k in ('at', 'axis', 'into')); f = a['family']
-        if f in ('insert', 'bore'): tip = at + into * float(p.get('depth_mm', 12)) * u
+        if f in ('insert', 'bore', 'trephine'): tip = at + into * float(p.get('depth_mm', 12)) * u
         elif f == 'ablate': tip = at + axis * float(p.get('length_mm', 16)) * u
         elif f == 'incise': tip = at + axis * float(p.get('length_mm', 22)) * (u - .5)
         else: tip = at + axis * self.radius(a) * (2 * u - 1)
         hollow = a['target'] is None and f == 'insert' and abs(float(into @ self.d0)) < .5
         # Up and out of the picture, a little away from the lens: with the handle toward the camera the shank filled the frame, out of focus (스케일링 draft, 29 Nov).
         handle = -into if hollow else self.up * .8 + self.right * .32 - into * .22 - self.d0 * .25
+        if any(w in a['instrument'] for w in FACING): handle = self.d0 * .5 + self.up * .8 + self.right * .15      # face-on to the work, tilted up so the lens sees the cut round it
         handle = handle / np.linalg.norm(handle)
         tip = tip + handle * .3
         start = a['start'] - (PREROLL if a['step'] == 0 else 0)
@@ -323,6 +339,15 @@ class PartState(TubeState):
         tip = tip + handle * 70. * away
         if any(w in a['instrument'] for w in WET): tip = tip + np.cross(handle, self.d0) * .22 * math.sin(t * 2.9) + handle * .1 * math.sin(t * 4.3)
         return tip, handle
+
+    def disc_pose(self, a, t):
+        """(centre, tilt, spin) of the disc a trephine frees on film frame t, or None while it is still in the bone or out of the picture: it rests in its ring until the cut is through,
+        then tips up, turns and rises out of the opening, toward the lens and up out of the shot. tilt and spin are radians about the screen's right axis and the disc's own axis."""
+        u = self.progress(a, t)
+        if u is None or u < .55: return None
+        v = min(1., max(0., (u - .6) / .4)); at = np.array(a['at'], float); toward = -np.array(a['into'], float)
+        centre = at + toward * (.15 + 16. * v ** 2) + self.up * (130. * v ** 2.2) + self.right * (30. * v ** 2)
+        return centre, 1.0 * v ** 1.4, 2.6 * v
 
     def shown(self, a, scene):
         """Which mesh of action `a` a scene frame shows: 'frame', 'final' or None."""
@@ -360,8 +385,24 @@ class PartState(TubeState):
             start = a['start'] - (PREROLL if a['step'] == 0 else 0); r = self.radius(a)
             if a['family'] in WOUND:
                 # A little blood, as in the approved ingrown-toenail film (owner, 29 Nov): small drops at the opening, never a spray or a pool. gates/blood.py holds the amount.
-                out.append(dict(at=a['at'], dir=(-np.array(a['into'])).tolist(), start=start, end=a['end'], count=45, reach=1.6 * r + 4, size=max(.2, r * .07), kind='blood'))
-                out.append(dict(at=a['at'], dir=(-np.array(a['into'])).tolist(), start=start, end=a['end'], count=60, reach=3. * r + 6, size=max(.3, r * .11), kind='chip'))
+                out.append(dict(at=a['at'], dir=(-np.array(a['into'])).tolist(), start=start, end=a['end'], count=45, reach=1.6 * r + 4, size=max(.15, r * .04), kind='blood'))
+                slot = self.lm['parts'][a['on']]['slot'] if a.get('on') is not None else 'organ'
+                if slot in ('bone', 'tooth'):      # bone dust and chips fly from a cut bone; a blade through skin throws nothing
+                    out.append(dict(at=a['at'], dir=(-np.array(a['into'])).tolist(), start=start, end=a['end'], count=150, reach=3. * r + 6, size=max(.12, r * .035), kind='chip', slot=slot))
+            if a['family'] in ('incise', 'excise') and a.get('instrument') and a.get('on') is not None and self.lm['parts'][a['on']]['slot'] == 'skin':
+                # A cut skin bleeds along its edges: beads of blood come up one after another where the blade has been, swell, and stay; some run down. An incision bleeds along both lips of the cut,
+                # a flap cut free along its whole rim. They stay until the same tissue is cut again.
+                later = [b['start'] for b in self.actions if b.get('target') == a.get('target') and b['index'] > a['index']]; stop = min(later) if later else self.N - 1
+                rng = np.random.default_rng(31 + a['index']); axis = np.array(a['axis'], float); side = np.cross(axis, np.array(a['into'], float)); side /= np.linalg.norm(side) + 1e-9
+                if a['family'] == 'incise':
+                    length = float(a['params'].get('length_mm', 22)); gap = float(a['params'].get('gap_mm', 2)); count = 40
+                    spots = [(np.array(a['at'], float) + axis * length * ((k + .5) / count - .5) + side * (1 if k % 2 else -1) * (gap * .6 + .3 + .5 * rng.random()), (k + .5) / count, 1 if k % 2 else -1) for k in range(count)]
+                else:
+                    R = float(a['params'].get('radius_mm', 7)); count = 56
+                    spots = [(np.array(a['at'], float) + R * (np.cos(t) * axis + np.sin(t) * side), k / count, 0) for k, t in enumerate(np.linspace(0, 2 * np.pi, count, endpoint=False))]
+                for k, (p_, born, edge) in enumerate(spots):
+                    out.append(dict(kind='bead', edge=edge, start=int(start + born * (a['end'] - start) * .9), end=int(stop), size=float(.5 + .6 * rng.random()), at=p_.tolist(), dir=[0, 0, 1], count=1, reach=0., tool=None,
+                                    part=a.get('target'), run=float(2. + 4. * rng.random()) if rng.random() < .4 else 0.))
             if a.get('instrument') and any(w in a['instrument'] for w in WET):       # a powered tip runs under water: a fine spray leaves it
                 out.append(dict(at=a['at'], dir=(-np.array(a['into'])).tolist(), start=start, end=a['end'], count=320, reach=3. * r + 10, size=max(.16, r * .06), kind='water', tool=a['index']))
             if a['family'] in WOUND: pass

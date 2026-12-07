@@ -170,7 +170,7 @@ def weigh(entries):
     return sorted(kept, key=lambda e: -float(e.get('pred_views', 1)) * weight.get(named.get(e['topic']), 1.0) * boost.get(e['topic'], 1.0))
 
 
-PROCEDURE = ('incise', 'bore', 'ablate', 'excise', 'suture', 'staple', 'insert', 'deploy')
+PROCEDURE = ('incise', 'bore', 'ablate', 'excise', 'suture', 'staple', 'insert', 'deploy', 'trephine')
 ACUTE = ('rupture', 'constrict', 'flow', 'deposit', 'surge')
 
 
@@ -207,6 +207,13 @@ def slug_of(topic, plan_path):
     return (plan['subject'].get('set') or 'tube') + '_' + hashlib.sha256(topic.encode()).hexdigest()[:6]
 
 
+def curated_needs(topic):
+    """The parts a person named for a topic in warehouse/needs.json (entry marked `"curated": true`), else None: the model names the missing parts only for a topic nobody has worked out."""
+    import daily
+    entry = daily.load(daily.NEEDS, {}).get(topic)
+    return entry['needs'] if entry and entry.get('curated') else None
+
+
 def write_plan(topic, out, log):
     """A valid plan at `out`, going to the warehouse once for parts the planner says are missing. Raises plan.Refused."""
     import plan
@@ -217,7 +224,7 @@ def write_plan(topic, out, log):
         if not reason.startswith(('the composer vocabulary cannot show this topic', 'Sonnet refused')): raise
         import daily
         import warehouse
-        needs = daily.extract({topic: reason}, warehouse.manifest()).get(topic, [])
+        needs = curated_needs(topic) or daily.extract({topic: reason}, warehouse.manifest()).get(topic, [])
         got = []
         for need in needs:
             if warehouse.has(need): continue

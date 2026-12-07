@@ -29,7 +29,7 @@ HOLLOW = (('stomach', 4.0), ('esophagus|oesophagus', 3.0), ('colon|rectum|duoden
           ('ureter', 1.2), ('urethra', 1.5), ('trachea', 2.0), ('bronch', 1.5), ('aorta', 2.0), ('artery|arterial', 1.2), ('vein|vena', 0.9), ('duct', 1.0))
 ORDER = ('bone', 'tooth', 'cartilage', 'artery', 'vein', 'nerve', 'organ', 'valve', 'muscle')     # where two elements overlap in the source, the earlier one keeps the space
 SKIN = 2.2                       # thickness of the skin band at the edge of the soft tissue, mm
-RESHAPE = ('swell', 'constrict', 'incise', 'rupture', 'erode', 'bore', 'ablate', 'excise')
+RESHAPE = ('swell', 'constrict', 'incise', 'rupture', 'erode', 'bore', 'ablate', 'excise', 'trephine')
 
 
 def warehouse():
@@ -162,8 +162,8 @@ def paste(total, axes, v, f, pad=3):
     total[tuple(cut)] = np.maximum(total[tuple(cut)], field)
 
 
-def save(name, field, axes, reduction=.6):
-    """Mesh the 0 surface and store it; False when the field is empty."""
+def save(name, field, axes, reduction=.6, smooth=0):
+    """Mesh the 0 surface and store it; False when the field is empty. smooth: Taubin iterations on the stored mesh (a grid of about a millimetre leaves terraces on a gentle slope: contour ripples all over a scalp)."""
     import sections
     empty = CACHE / (name + '.empty')
     if not np.isfinite(field).all(): raise ValueError(f'{name}: non-finite mesh field')
@@ -173,7 +173,33 @@ def save(name, field, axes, reduction=.6):
     sections.CACHE = CACHE
     sections.save(name, field, axes, reduction)
     empty.unlink(missing_ok=True)
+    if smooth:
+        import trimesh
+        d = np.load(CACHE / (name + '.npz')); m = trimesh.Trimesh(d['v'], d['f'], process=False)
+        trimesh.smoothing.filter_taubin(m, lamb=.5, nu=-.53, iterations=smooth)
+        np.savez_compressed(CACHE / (name + '.npz'), v=np.array(m.vertices, 'f'), f=np.array(m.faces, 'i'))
     return True
+
+
+FOLDS = dict(depth=2.2, width=.17, correlation=5.0, seed=11)
+
+
+def cortex_folds(v, f, cell=1.5, extent=130.):
+    """The cortex of BodyParts3D is a set of smooth gyral segments; this gives it folds. The surface is subdivided twice (smooth loop subdivision) and each vertex is pushed in along its normal by
+    a groove: the grooves are the contour lines of one smooth three-dimensional noise (the same for every part of the cortex, so the folds run on across neighbouring gyri), which wander, branch and
+    close the way sulci do. Returns (vertices, faces). A smooth surface is displaced by at most FOLDS['depth'] mm."""
+    import trimesh
+    from scipy import ndimage as ndi
+    rng = np.random.default_rng(FOLDS['seed']); n = int(2 * extent / cell)
+    field = ndi.gaussian_filter(rng.normal(size=(n, n, n)).astype('f'), FOLDS['correlation'] / cell, mode='wrap'); field = (field - field.mean()) / field.std()
+    welded = trimesh.Trimesh(np.asarray(v, float), np.asarray(f, int), process=True); trimesh.repair.fix_normals(welded)      # the stored triangles are not welded: a subdivision of a mesh with split seams tears them
+    v2, f2 = trimesh.remesh.subdivide(welded.vertices, welded.faces); v2, f2 = trimesh.remesh.subdivide(v2, f2)
+    m = trimesh.Trimesh(v2, f2, process=True); m = trimesh.smoothing.filter_taubin(m, lamb=.5, nu=-.53, iterations=12) or m; v2, f2 = np.asarray(m.vertices), np.asarray(m.faces); normals = m.vertex_normals
+    if float(((v2 - v2.mean(0)) * normals).sum(1).mean()) < 0: normals = -normals          # outward
+    idx = (v2 + extent) / cell
+    g = ndi.map_coordinates(field, idx.T, order=1, mode='nearest')
+    groove = np.exp(-(g / FOLDS['width']) ** 2)
+    return (v2 - normals * (FOLDS['depth'] * groove)[:, None]).astype('f'), np.asarray(f2, 'i')
 
 
 # ---- the frame: view, cut, scales, landmarks
@@ -217,11 +243,17 @@ def frame(plan):
         up = np.array([0, 0, 1.]) - d[2] * d
         if np.linalg.norm(up) > .3: up /= np.linalg.norm(up)
         else: up = axes3[0] - (axes3[0] @ d) * d; up /= np.linalg.norm(up)
+    fixed = (rec.get('need') or {}).get('view')       # a set whose natural side is known says so (the head: its left profile); the measured view of a symmetric head is arbitrary
+    if fixed:
+        d = np.array(fixed['d'], float); d /= np.linalg.norm(d); up = np.array(fixed['up'], float); up = up - (up @ d) * d; up /= np.linalg.norm(up)
     right = np.cross(-d, up); right /= np.linalg.norm(right)
     rel = cloud - centre
     tall, wide = float(np.ptp(rel @ up)), float(np.ptp(rel @ right))
     whole = max(tall * 1.5, wide * 1.3 * 16 / 9)
-    scales = dict(wide=whole, mid=max(whole * .52, 30.), macro=max(whole * .24, 16.))
+    scales = dict(wide=whole, mid=max(whole * .52, 30.), macro=max(whole * .24, 16.), micro=max(whole * .02, 4.))
+    fixed = (rec.get('need') or {}).get('view') or {}
+    if fixed.get('micro_field_mm'): scales['micro'] = float(fixed['micro_field_mm'])
+    if fixed.get('macro_field_mm'): scales['macro'] = float(fixed['macro_field_mm'])      # a set that is worked on at the scale of a wound says how much a macro shot shows
     cut = bool(plan['subject'].get('cut'))
     from scipy import ndimage as ndi
     step = max(.5, extent / 240); a, b, depth_s = rel @ right, rel @ up, rel @ d
@@ -234,7 +266,8 @@ def frame(plan):
     # little wider, so the set stands against the drape inside a frame of cut body wall. With the body kept behind it the picture was
     # one dark mass and the surroundings' value could not move the contrast (요로결석 probe, 29 Nov: 14.7 at every setting).
     deep = in_body and depth.get('mean_mm', 0) > 40
-    window = dict(outline=outline.round(2).tolist(), step=step, a0=a0, b0=b0, pad=(.06 * extent + 4.) if deep else (.035 * extent + 1.5), flare=.2 if deep else .28,
+    skinned = any(p['slot'] == 'skin' for p in parts)      # a set that holds its own skin stands clear of the body around it: the rim of context skin, fat and hair beside the silhouette showed as fins
+    window = dict(outline=outline.round(2).tolist(), step=step, a0=a0, b0=b0, pad=(.06 * extent + 4.) if deep else (.10 * extent + 4.) if skinned else (.035 * extent + 1.5), flare=.2 if deep else .28,
                   floor=-1e4 if deep else 0. if cut else float(depth_s.min()) - 1., deep=bool(deep))
     out = dict(set=plan['subject']['set'], origin=origin.tolist(), centre=centre.tolist(), extent=extent, lo=lo.tolist(), hi=hi.tolist(), in_body=in_body, skin_depth=depth,
                d=d.tolist(), up=up.tolist(), right=right.tolist(), window=window, scales={k: [1.18 * v, .80 * v] for k, v in scales.items()}, cut=cut, parts=[])
@@ -262,6 +295,16 @@ def between(parts, a, b):
     return (va[i] + vb[near[i]]) / 2, way / (np.linalg.norm(way) + 1e-9)
 
 
+def over(parts, a, b, face, d):
+    """The point of part a's surface that lies straight over part b as the camera sees it: along the line through b's camera-facing point `face` toward the camera `d`, the outermost vertex of a
+    within a few millimetres of the line (the widest search that finds one). So the scalp over the cortex, the skull over the cortex."""
+    va = parts[a]['v']; rel = va - np.asarray(face, float); along = rel @ d; off = np.linalg.norm(rel - along[:, None] * d[None], axis=1)
+    for reach in (3., 6., 12., 25.):
+        near = np.where(off < reach)[0]
+        if len(near): return va[near[along[near].argmax()]]
+    return va[off.argmin()]
+
+
 def window_field(fr, axes):
     """Positive inside the window cut into the body: a pit that follows the set's outline as the camera sees it, flaring toward
     the camera so its walls show the layers, with its floor just behind the set (at the cut, when the set is shown in section)."""
@@ -287,9 +330,27 @@ def hero_grid(fr, part, reach=6.):
     return [np.arange(a - reach, b + reach, h, dtype='f') for a, b in zip(part['lo'], part['hi'])]
 
 
+SCALP = 4.5      # mm: the skin of the head is a double-walled shell of almost no thickness in BodyParts3D; a part of slot 'skin' is made a solid layer this thick under its outer surface (scalp: skin, connective tissue and galea)
+
+
+def scalp_field(hero, axes):
+    """A layer SCALP mm thick under the outer surface of a double-walled skin shell: the region between the outer wall and the deeper of the two walls is the shell, the inside of the head is the part of a line
+    from outside that has crossed both (as flesh() reads the whole body); the outer envelope is the two together, and the layer is the envelope's own outer SCALP mm."""
+    import trimesh
+    from scipy import ndimage as ndi
+    count = crossings(trimesh.Trimesh(hero['v'], hero['f'], process=False), axes)
+    shell = ndi.binary_closing(count % 2 == 1, structure=np.ones((1, 3, 3), bool))           # between the two walls
+    envelope = np.zeros_like(shell)
+    for k in range(shell.shape[2]):                                                          # each horizontal section of the head is a closed ring: filled, it is the head
+        if shell[:, :, k].any(): envelope[:, :, k] = ndi.binary_fill_holes(shell[:, :, k])
+    envelope = ndi.median_filter(envelope.astype(np.uint8), size=(3, 3, 3)) > 0
+    h = float(axes[0][1] - axes[0][0]); depth = signed(envelope, h, 1.0)
+    return np.minimum(depth, SCALP - depth).astype('f')
+
+
 def hero_field(fr, hero, part, axes):
     """A part of the set as a field: whole, or in section (a hollow organ keeps its wall only)."""
-    f = mesh_field(hero['v'], hero['f'], axes)
+    f = scalp_field(hero, axes) if part['name'] == 'skin' else mesh_field(hero['v'], hero['f'], axes)
     if not fr['cut']: return f
     if part['wall']:
         wall = min(part['wall'], .3 * float(f.max()))
@@ -303,10 +364,11 @@ def static(plan):
     st = PartState(plan, fr)
     reshaped = {a['target'] for a in st.actions if a['family'] in RESHAPE}
     for i, (hero, part) in enumerate(zip(parts, fr['parts'])):
-        if fr['cut'] or i in reshaped:
+        if fr['cut'] or i in reshaped or part['name'] == 'skin':
             axes = hero_grid(fr, part); f = hero_field(fr, hero, part, axes)
             np.savez_compressed(CACHE / f'herofield{i}.npz', f=f, x=axes[0], y=axes[1], z=axes[2])
-            save(f'hero{i}', f, axes, .5)
+            save(f'hero{i}', f, axes, .5, smooth=30 if part['name'] == 'skin' else 0)
+        elif part['slot'] == 'brain': v, f = cortex_folds(hero['v'], hero['f']); np.savez_compressed(CACHE / f'hero{i}.npz', v=v, f=f)
         else: np.savez_compressed(CACHE / f'hero{i}.npz', v=hero['v'].astype('f'), f=hero['f'].astype('i'))
     # Per-frame meshes are kept by what made them: an action whose own inputs (its primitive, numbers, place, span, and the reshapes
     # before it on the same part) and the meshing code are unchanged keeps its files, so a retry or a fix recomputes only the beats
@@ -388,12 +450,16 @@ def action_job(st, fr, parts, a):
         path = np.array(a['path']); reach = p['radius_mm'] * 1.4 + 2; h = float(np.clip(p['radius_mm'] / 4, .3, 1.2))
         lo, hi = path.min(0) - reach, path.max(0) + reach
     else:
-        reach = {'deposit': p.get('spread_mm', 10) + 2 * p.get('size_mm', 2) + 2, 'suture': p.get('length_mm', 24) + 6, 'staple': p.get('length_mm', 24) + 6,
+        reach = {'deposit': p.get('spread_mm', 10) + 2 * p.get('size_mm', 2) + 2, 'thread': p.get('spread_mm', 8) + p.get('length_mm', 6) + 16, 'suture': p.get('length_mm', 24) + 6, 'staple': p.get('length_mm', 24) + 6,
                  'insert': p.get('depth_mm', 12) + 24, 'deploy': max(p.get('radius_mm', 6), p.get('length_mm', 16)) + 4}[a['family']]
-        h = float(np.clip(reach / 70, .18, .8)); at = np.array(a['at']); lo, hi = at - reach, at + reach
+        h = float(np.clip(reach / 70, .18, .8)) if a['family'] != 'thread' else float(np.clip(reach / 60, .3, .8)); at = np.array(a['at']); lo, hi = at - reach, at + reach
     axes = [np.arange(x, y, h, dtype='f') for x, y in zip(lo, hi)]
     base = None
-    if a['family'] == 'deposit':                               # pieces settle on the bare surface of the part they belong to, never in or on another tissue
+    if a['family'] == 'thread':                                # threads leave the bare surface of the part they are laid on, as deposits settle on theirs
+        on = a.get('on'); mine = np.full(tuple(map(len, axes)), -1e3, 'f'); rest = np.full(tuple(map(len, axes)), -1e3, 'f')
+        for i, hero in enumerate(parts): paste(mine if on is None or i == on else rest, axes, hero['v'], hero['f'])
+        base = deposit_base(mine, rest, float(axes[0][1] - axes[0][0]))
+    elif a['family'] == 'deposit':                               # pieces settle on the bare surface of the part they belong to, never in or on another tissue
         on = a.get('on'); mine = np.full(tuple(map(len, axes)), -1e3, 'f'); rest = np.full(tuple(map(len, axes)), -1e3, 'f')
         for i, hero in enumerate(parts): paste(mine if on is None or i == on else rest, axes, hero['v'], hero['f'])
         base = deposit_base(mine, rest, float(axes[0][1] - axes[0][0]))
@@ -419,7 +485,20 @@ def dynamic(plan, first, last):
         if a['family'] == 'insert' and a.get('instrument'): continue      # the instrument's own mesh goes in; no bare shaft is made
         if a.get('spares'): continue                                      # a removal that only takes a crust off makes no mesh of its own
         where = a['path'] if a['family'] == 'flow' else a['at']
+        smooth = 30 if a.get('target') is not None and parts[a['target']]['name'] == 'skin' else 0
+        if a['family'] == 'trephine' and first == 0:      # the disc this cut frees: one mesh, posed frame by frame by the scene (pstate.disc_pose)
+            p = dict(primitives.DEFAULTS['trephine'], **a['params']); v, f = primitives.disc_mesh(p['radius_mm'] - 1.4, p['depth_mm']); np.savez_compressed(CACHE / f'act{k}_disc.npz', v=v, f=f)
         make = lambda u: primitives.field(a['family'], job['base'], job['axes'], u, where, axis=a['axis'], into=a['into'], seed=7 + k, **a['params'])
+        if a['family'] == 'thread':      # threads are finer than any grid: their meshes are drawn at their own width (primitives.thread_mesh), not meshed from a field
+            put = lambda name, u: np.savez_compressed(CACHE / f'{name}.npz', **dict(zip('vf', primitives.thread_mesh(job['base'], job['axes'], u, where, axis=a['axis'], into=a['into'], seed=7 + k, draw=a.get('draw', 1.), **a['params']))))
+            if first == 0 and a['params'].get('hair'): np.savez_compressed(CACHE / f'act{k}_hair.npz', **dict(zip('vf', primitives.hair_mesh(job['base'], job['axes'], where, axis=a['axis'], into=a['into'], seed=7 + k, draw=a.get('draw', 1.), **a['params']))))
+            if first == 0 and not (CACHE / f'act{k}_final.npz').exists(): put(f'act{k}_final', 1.)
+            for scene in range(first, last):
+                t = scene - (n + 30) if scene >= n else scene
+                u = st.progress(a, t)
+                if u is None or (CACHE / f'act{k}_{scene:04d}.npz').exists(): continue
+                put(f'act{k}_{scene:04d}', u)
+            continue
         if a.get('lining'):
             x, y, z = np.ix_(*job['axes']); r = np.sqrt((x - where[0]) ** 2 + (y - where[1]) ** 2 + (z - where[2]) ** 2)
             p = dict(primitives.DEFAULTS['swell'], **a['params']); bell = np.exp(-(r / p.get('radius_mm', p.get('length_mm', 9))) ** 2); outside = -job['base']
@@ -428,13 +507,13 @@ def dynamic(plan, first, last):
         if first == 0 and a['family'] == 'deposit' and not a.get('lining'):          # where and when each piece is: read by the scene to throw shards from the piece that is coming off
             (CACHE / f'act{k}_pieces.json').write_text(json.dumps([[born, centre.tolist()] for born, centre, _, _ in primitives.pieces(job['base'], job['axes'], where, seed=7 + k, **a['params'])]))
         if first == 0 and not (CACHE / f'act{k}_final.npz').exists():
-            f = make(1.); save(f'act{k}_final', f if cutface is None else np.minimum(f, cutface), job['axes'], .5)
+            f = make(1.); save(f'act{k}_final', f if cutface is None else np.minimum(f, cutface), job['axes'], .5, smooth=smooth)
         for scene in range(first, last):
             t = scene - (n + 30) if scene >= n else scene
             u = st.progress(a, t)
             if u is None or (CACHE / f'act{k}_{scene:04d}.npz').exists(): continue
             f = make(u)
-            save(f'act{k}_{scene:04d}', f if cutface is None else np.minimum(f, cutface), job['axes'], .5)
+            save(f'act{k}_{scene:04d}', f if cutface is None else np.minimum(f, cutface), job['axes'], .5, smooth=smooth)
     print('dynamic', first, last, flush=True)
 
 
