@@ -62,6 +62,19 @@ class Thirty(unittest.TestCase):
         incoming[:, 10:50, 5:50] = 0.      # an entire incoming wipe range can be bad, with no healthy alternate frame on either side
         self.assertEqual(make.transition_glitches(incoming, film[72]), list(range(32)))
 
+    def test_a_plate_that_renders_the_same_twice_is_the_picture_not_a_fault(self):
+        import numpy as np
+        rng = np.random.default_rng(2); n = 120
+        film = np.array([np.full((96, 54), 120.) + f * .35 + rng.normal(0, .3, (96, 54)) for f in range(n)])
+        film[40:60, 20:60, 10:40] += 60.      # an instrument that dips into the shot and out again: flagged as out and back
+        self.assertEqual(make.glitches(film), list(range(40, 60)))
+        again = film + rng.normal(0, .3, film.shape)      # rendered again: the same picture
+        self.assertEqual(make.persistent(make.glitches(again), film, again), [])
+        broken = film.copy(); broken[40:60, 10:50, 5:50] = 0.
+        fixed = film.copy(); fixed[45:50] += 30.      # a different picture the second time round: still suspect
+        self.assertEqual(make.persistent([45, 46], broken, fixed), [45, 46])
+        self.assertEqual(make.persistent([45], film, broken), [45])      # dark in part
+
     def test_make_chunks_as_before(self):
         self.assertEqual(make.flow_ranges(900), [(0, 233), (233, 466), (466, 699), (699, 930)])
         self.assertEqual(list(range(0, 900, make.CHUNK)), [0, 150, 300, 450, 600, 750])

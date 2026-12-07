@@ -74,6 +74,14 @@ def glitches(mean):
     return sorted(set(redo))
 
 
+def persistent(flagged, first, again):
+    """Of the plates still flagged after they were rendered again, those that are a render fault and not the picture: a frame that comes out the same twice (a dab that goes in and out,
+    a swab sweeping through the shot) is what the scene shows; a GPU fault does not repeat, so a frame that differs from its first render, or that is dark in part, still counts.
+    first, again: small greys (n, h, w), the plates before and after the repair. Found on the fishhook film, 7 Dec 2026: f702-789 (the swab's dabs) were rendered three times and refused each time."""
+    import numpy as np
+    return [f for f in flagged if np.abs(again[f] - first[f]).mean() > 1.0 or (again[f] < 5).mean() > .02]
+
+
 def transition_glitches(plates, after):
     """A wipe's incoming plates, including a black run lasting its entire span.
 
@@ -223,13 +231,15 @@ def make(plan_path, work, draft, force=False, spp=None):
         redo = glitches(mean)
         repair_chunk = min(40, chunk)
         if redo:
+            first = mean.copy()
             for f in redo: (base / f'{f:04d}.png').unlink()
             for k in range(0, len(redo), repair_chunk):      # respect the kit's shorter safe session length during repair too
                 run(['nice', '-n', '10', BLENDER, '--factory-startup', '-b', cache / 'scene.blend', '--python-exit-code', '1', '-P', HERE / 'render.py', '--', 0, n, '--res', res, '--spp', spp, '--skip', '--out', base, '--only', *redo[k:k + repair_chunk]]
                     + (['--fast'] if draft else []), env, log)
             checked = np.array([np.asarray(Image.open(base / f'{f:04d}.png').convert('L').resize((54, 96)), float) for f in range(n)])
-            if glitches(checked):
-                return dict(blocked='render glitches remain after repair', frames=glitches(checked), **{'pass': False})
+            left = persistent(glitches(checked), first, checked)
+            if left:
+                return dict(blocked='render glitches remain after repair', frames=left, **{'pass': False})
         if getattr(timeline, 'wipes', []):
             incoming = cache / (name + '_alt')
             def bad_incoming():
