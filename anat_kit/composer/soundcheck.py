@@ -12,7 +12,8 @@ REGULAR = .12          # relative spread of the gaps below which three or more u
 
 RECORDINGS = dict(wet='211605', fizz='212178', rush='680616', gurgle='209576',                       # the tube films' cues
                   heart='332816', sizzle='212178', pop='574752', weld='211605', dab='481075', tick='481935',
-                  slice='595795', fibres='704771')      # the sound of a throbbing fingertip, a hot wire, a pierced plate, welling blood, cotton; the carpal-tunnel film: a blade drawn through gammon, fibres tearing (both CC0, anat_kit/assets/sfx_cc0)
+                  slice='595795', fibres='704771',
+                  drill='707344', pierce='456772', snap='640672')      # the brain-implant film: a dental slow handpiece (a drill turning in bone), a pin pushed through cloth, tongs clicked shut      # the sound of a throbbing fingertip, a hot wire, a pierced plate, welling blood, cotton; the carpal-tunnel film: a blade drawn through gammon, fibres tearing (both CC0, anat_kit/assets/sfx_cc0)
 
 
 def log_of(cues):

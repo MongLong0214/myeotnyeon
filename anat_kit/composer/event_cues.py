@@ -1,18 +1,18 @@
 """SFX windows for continuous, visible actions; never fill quiet time with a loop."""
 ACTION_SOUND = dict(incise='slice', excise='slice', rupture='pop', bore='sizzle', ablate='sizzle',
                     insert='wet', suture='fibres', staple='tick', deploy='tick', flow='rush',
-                    erode='fizz', deposit='tick', trephine='sizzle', thread='tick')
+                    erode='fizz', deposit='tick', trephine='drill', thread='tick')
 
 
 CONTACT_FRAMES = 12      # frames into a step at which its tool is on the work (pstate.tool_pose brings it in over the first 14)
-HOLD_S = dict(slice=1.4, sizzle=3.0, wet=.7, dab=.5, tick=.25, pop=.5, fibres=1.2, rush=2.0, fizz=1.5)      # seconds each contact sounds
+HOLD_S = dict(slice=1.4, sizzle=3.0, drill=3.0, wet=.7, dab=.5, pierce=.4, tick=.25, snap=.3, pop=.5, fibres=1.2, rush=2.0, fizz=1.5)      # seconds each contact sounds
 
 
 def action_cues(actions, n):
     events = []
     for a in sorted(actions, key=lambda a: a['start']):
         cue = ACTION_SOUND.get(a['family'])
-        if a['family'] == 'insert': cue = 'tick' if 'implant' in (a.get('instrument') or '') else 'dab' if 'needle' in (a.get('instrument') or '') else 'slice' if 'scalpel' in (a.get('instrument') or '') else cue      # an implant clicks into its seat, a needle touches: one recording for one kind of event
+        if a['family'] == 'insert': cue = 'snap' if 'implant' in (a.get('instrument') or '') else 'pierce' if 'needle' in (a.get('instrument') or '') else 'slice' if 'scalpel' in (a.get('instrument') or '') else cue      # an implant clicks into its seat, a needle touches: one recording for one kind of event
         if not cue: continue  # swelling/colour alone has no recorded contact sound
         lo, hi = max(0, a['start']), min(n - 1, a['end'] - 1)
         if hi <= lo: continue
