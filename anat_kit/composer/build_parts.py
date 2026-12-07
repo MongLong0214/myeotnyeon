@@ -478,8 +478,12 @@ if thread_actions:
     pat.parent = pulse
     window = lambda t: t >= a['start'] - 15      # inside the dissolve into the close shot (start - 16 .. start): at start - 20 the vessels came on in the macro shot, an undeclared change (run 11, f1210)
     pn_ = pial.node_tree; pval = pn_.nodes.new('ShaderNodeValue'); pval.name = 'fade'; pn_.links.new(pval.outputs[0], pn_.nodes['Principled BSDF'].inputs['Alpha'])
+    fading = [(pn_, pval)]
+    for vm in (artery, vein):      # the close-up vessels come up with the window, not in one frame: at full strength from their first frame they were an undeclared change in the macro shot (runs 11 and 13)
+        vn = vm.node_tree; vv = vn.nodes.new('ShaderNodeValue'); vv.name = 'fade'; vn.links.new(vv.outputs[0], vn.nodes['Principled BSDF'].inputs['Alpha']); fading.append((vn, vv))
     for sc in SAMPLE:      # the close window takes over from the macro cortex over the dissolve
-        pval.outputs[0].default_value = min(1., max(0., (ST.film_clock(sc) - (a['start'] - 15)) / 13.)); pn_.keyframe_insert(data_path='nodes["fade"].outputs[0].default_value', frame=sc)
+        for tree, value in fading:
+            value.outputs[0].default_value = min(1., max(0., (ST.film_clock(sc) - (a['start'] - 15)) / 13.)); tree.keyframe_insert(data_path='nodes["fade"].outputs[0].default_value', frame=sc)
     visible(pat, [sc for sc in SCENES if window(ST.film_clock(sc))])
     for i in range(n_thr):
         sk = pat.data.shape_keys.key_blocks[f'Dimple {i}']
@@ -509,7 +513,8 @@ if thread_actions:
             tob.parent = pulse; frames = []
             for sc in SCENES:
                 t = ST.film_clock(sc); t0 = ST.thread_clock(a, i)
-                if (variant == 'micro' and not (t0 - pstate.ARRIVE <= t < after)) or (variant == 'macro' and not (t >= after - 15)): continue
+                # the widths change on the frame the macro shot is fully in: in the close shot the change was a jump (run 13, f1755)
+                if (variant == 'micro' and not (t0 - pstate.ARRIVE <= t < after)) or (variant == 'macro' and not (t >= after)): continue
                 tob.location = -into * ST.thread_lift(a, i, t) if variant == 'micro' else Vector((0, 0, 0)); tob.keyframe_insert('location', frame=sc); frames.append(sc)
             visible(tob, frames); visible(pads, frames)
     nv, nf = micro.needle_mesh(); needle_mat, _ = principled('Fine needle steel', (.80, .82, .86), .24, .8, 0.); needle = mesh('Insertion needle (fine)', nv, nf, needle_mat); needle.rotation_mode = 'QUATERNION'; needle.parent = pulse; frames = []
