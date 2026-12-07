@@ -183,6 +183,16 @@ def shows(plan_path):
     return 'procedure' if families & set(PROCEDURE) else 'acute_event' if families & set(ACUTE) else 'explainer_only'
 
 
+def template_of(plan, version):
+    """The fields improve_metrics.experiment() compares published episodes on, as this factory makes them. template: the composer subject the film
+    was made from (kind/field or kind/set); template_version: the capability stamp of the factory that rendered it; hook_type: what the opening step
+    shows (its procedure, else its view, else its id). factory/ops/queue.py record copies them from episode.json into the upload ledger at publish."""
+    sub, first = plan['subject'], plan['steps'][0]
+    name = sub.get('field') or sub.get('set')
+    return dict(template=f"{sub['kind']}/{name}" if name else sub['kind'], template_version=version,
+                hook_type=first.get('procedure') or first.get('view') or first['id'])
+
+
 def check_plan(path):
     """The planner → composer → daily contract, without building or rendering."""
     import make
@@ -264,7 +274,7 @@ def run(day, topic=None, tries=3, log=print, force=False):
         made = json.loads(Path(plan_path).read_text())
         episode = dict(base, status='draft_ready', title=made['title'], draft=result['movie'], send=result.get('send'), sheet=str(work / 'sheet_master.png'), bar=result['bar'], skipped_until_master=result['skipped_until_master'],
                        description=description(made, work), pmids=sorted({c['pmid'] for c in made['claims']}), seconds=round(time.time() - started),
-                       experiment=dict(variable='topic', value=topic, hypothesis='engagedViews/views >= 0.42 (channel best) on a topic the factory made cold'))
+                       experiment=dict(variable='topic', value=topic, hypothesis='engagedViews/views >= 0.42 (channel best) on a topic the factory made cold'), **template_of(made, now))
         (work / 'episode.json').write_text(json.dumps(episode, ensure_ascii=False, indent=1))
         record(**{k: v for k, v in episode.items() if k not in ('description', 'sheet')})
         log(json.dumps({k: episode[k] for k in ('date', 'topic', 'title', 'draft', 'seconds')}, ensure_ascii=False))
@@ -308,9 +318,10 @@ def master(day, log=print):
     keep = {k: row[k] for k in ('date', 'topic', 'capability', 'work', 'title')}
     if not result['pass']:
         return record(status='master_missed', reasons=result.get('misses') or [result.get('blocked')], bar=result.get('bar'), **keep)
-    episode = json.loads((work / 'episode.json').read_text()); episode.update(status='master_ready', master=result['movie'], bar=result['bar'])
+    made = template_of(json.loads((work / 'plan.json').read_text()), capability())      # the factory that rendered the master, which is the file published
+    episode = json.loads((work / 'episode.json').read_text()); episode.update(status='master_ready', master=result['movie'], bar=result['bar'], **made)
     (work / 'episode.json').write_text(json.dumps(episode, ensure_ascii=False, indent=1))
-    return record(status='master_ready', master=result['movie'], bar=result['bar'], **keep)
+    return record(status='master_ready', master=result['movie'], bar=result['bar'], **made, **keep)
 
 
 def status():

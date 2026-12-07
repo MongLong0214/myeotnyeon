@@ -60,6 +60,23 @@ class Pick(unittest.TestCase):
         with self.assertRaises(SystemExit):
             day.master('2026-12-02')
 
+    def test_a_master_records_its_template_version_and_hook_type_for_the_experiment_step(self):
+        work = Path(tempfile.mkdtemp())
+        plan = dict(subject=dict(kind='operative_field', field='fingertip_pulp'), steps=[dict(id='hook', procedure='hook_view')])
+        (work / 'plan.json').write_text(json.dumps(plan))
+        (work / 'episode.json').write_text(json.dumps(dict(topic='낚싯바늘', status='approved')))
+        day.record(date='2026-12-03', topic='낚싯바늘', status='approved', capability='draft', work=str(work), title='t', draft='d')
+        fake = type(sys)('make'); fake.make = lambda *a, **k: {'pass': True, 'movie': str(work / 'master.mp4'), 'bar': {}}
+        real, day.capability = day.capability, lambda: 'stamp'
+        sys.modules['make'] = fake
+        try: row = day.master('2026-12-03')
+        finally: day.capability = real; sys.modules.pop('make')
+        expected = dict(template='operative_field/fingertip_pulp', template_version='stamp', hook_type='hook_view')
+        self.assertEqual({k: row[k] for k in expected}, expected)
+        episode = json.loads((work / 'episode.json').read_text())
+        self.assertEqual({k: episode[k] for k in expected}, expected)
+        self.assertEqual(day.template_of(dict(subject=dict(kind='part_set', set='knee'), steps=[dict(id='a', view='macro:joint')]), 'v')['hook_type'], 'macro:joint')
+
 
 MADE = {'발치': 'invasive_procedure', '충치': 'invasive_procedure', '디스크파열': 'acute_event', '관절염발작': 'acute_event'}
 PRIOR = dict(acute_event=1.3, invasive_procedure=1.0, calm_procedure=.45, explainer_only=.3)
