@@ -262,7 +262,7 @@ def run(day, topic=None, tries=3, log=print, force=False, draft=True):
         base = dict(date=day, topic=topic, capability=now, work=str(work))
         try:
             kept = work / 'plan.json'
-            if kept.exists() and json.loads(kept.read_text()).get('topic') == topic and not plan.problems(json.loads(kept.read_text())):
+            if kept.exists() and json.loads(kept.read_text()).get('topic') == topic and not plan.problems(json.loads(kept.read_text())) and not plan.label_misses(json.loads(kept.read_text())):
                 plan_path = kept; log(f'{topic}: the plan from the earlier attempt still passes every check; kept (its meshes are kept with it)')
             else: plan_path = write_plan(topic, work / 'plan.json', log)
         except plan.Refused as refusal:
