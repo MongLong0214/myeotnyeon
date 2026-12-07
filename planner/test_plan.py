@@ -50,6 +50,17 @@ class Refusals(unittest.TestCase):
     def test_the_question_title_form_is_approved(self):
         self.assertEqual(self.broken(lambda p: p.update(title='위산이 올라오는데, 왜 식도 끝을 조일까? #역류성식도염')), '')
 
+    def test_a_part_set_film_that_mostly_changes_tissue_is_refused_before_any_geometry(self):
+        """Probe measurements, 7 Dec 2026: steps that only deposit, erode, constrict or flow move 0.001-0.02 of the picture (floor 0.0236 for the film); the implant, extraction, paracentesis and stone films were refused at the probe."""
+        vocab = dict(actions={n: dict(family=f) for n, f in dict(drill='bore', plaque='deposit', decay='erode', place='insert', drain='flow', clip='staple').items()})
+        def film(*steps): return dict(subject=dict(kind='part_set'), steps=[dict(frames=n, actions=[dict(do=a) for a in acts]) for n, acts in steps])
+        passing = film((100, ['drill', 'plaque']), (150, ['plaque']), (220, ['clip']), (230, ['place']), (200, ['place']))      # the gallbladder film's 17 % of tissue-only frames
+        self.assertEqual(plan.still_misses(passing, vocab), [])
+        implant = film((145, ['drill']), (140, ['plaque']), (155, ['decay']), (150, ['drill']), (155, ['place']), (155, ['place']))      # 33 %
+        self.assertIn('stillness: 33%', plan.still_misses(implant, vocab)[0])
+        self.assertIn('stillness: 83%', plan.still_misses(film((120, ['plaque']), (120, ['plaque']), (150, ['place']), (170, ['drain']), (170, ['drain']), (170, ['drain'])), vocab)[0])
+        self.assertEqual(plan.still_misses(dict(GOOD), vocab), [])      # tube_into_body is not judged by this rule
+
     def test_refusals(self):
         cases = {
             'X 과정': lambda p: p.update(title='역류성식도염 진행 과정 #식도'),

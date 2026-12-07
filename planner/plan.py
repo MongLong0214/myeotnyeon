@@ -220,6 +220,22 @@ def tube_problems(plan, vocab):
     return found
 
 
+# Families that change the tissue without an instrument moving in the picture. Probe measurements of 7 Dec 2026 (share of the picture that moves, per step): deposit 0.008-0.020, erode 0.014,
+# constrict 0.004-0.019, flow 0.001-0.021 against 0.02-0.14 where an instrument works in frame. The bar's floor on the whole film is 0.0236.
+SLOW_FAMILIES = ('deposit', 'erode', 'constrict', 'swell', 'flow', 'rupture')
+SLOW_SHARE = .25      # the gallbladder film that passed the probe had 17 % of its frames in such steps; the implant (33 %), extraction (44 %), paracentesis (70 %) and stone (100 %) films did not
+
+
+def still_misses(plan, vocab):
+    """part_set films whose steps mostly change tissue with nothing working in frame: the probe found them too still (motion and busy under the floor) after the geometry was built."""
+    if plan['subject']['kind'] != 'part_set': return []
+    total = sum(s['frames'] for s in plan['steps'])
+    slow = sum(s['frames'] for s in plan['steps'] if all(vocab['actions'].get(a['do'], {}).get('family') in SLOW_FAMILIES for a in s['actions']))
+    if slow > SLOW_SHARE * total:
+        return [f"stillness: {round(100 * slow / total)}% of the film is in steps that only change tissue ({', '.join(SLOW_FAMILIES)}); at most {round(100 * SLOW_SHARE)}%. Give the other steps an instrument action (insert, bore, ablate, incise, excise, staple, suture, deploy) working in frame"]
+    return []
+
+
 def problems(plan, online=False):
     """Every reason the plan may not go to the composer; an empty list means it may."""
     import jsonschema
@@ -237,6 +253,7 @@ def problems(plan, online=False):
     found += claim_problems(plan)
     from event_cues import fall_misses
     found += fall_misses(plan)
+    found += still_misses(plan, vocab)
 
     found += [f'topic: refused topic {w!r}' for w in experiments.NEVER if w in plan['topic']]
     title = plan['title']
@@ -343,6 +360,7 @@ RULES = """Rules, each one checked by a program after you answer:
 - steps: 3 to 9, frames sum to duration_s * 30 (default 900 at 30 fps), duration_s 10-180; each step at least 75 frames. Slow pacing: most steps 100-200 frames.
 - operative_field: copy the registered field template's subject, cameras, modes and procedures. Actions, target and view are only for the other subject kinds.
 - First step: new_view false. It is the first second of the film: the most provocative true thing, already moving, seen close (tube_into_body: a macro view with a surge; part_set: a macro or mid view of the topic's central action).
+- part_set: at most a quarter of the frames may sit in steps whose actions only change tissue (deposit, erode, constrict, swell, flow, rupture); every other step has an instrument action working in frame. The film is judged on how much of the picture moves.
 - Every step has at least one action marked "kinetic" in the vocabulary, so something is moving in every shot; a step that only changes colour or state is refused.
 - new_view is true exactly when the step's view string differs from the previous step's; at most 4 in the film.
 - caption: one or two Korean lines, each at most 14 characters, nothing promised or guaranteed, ending in the plain form the approved films use (…한다, …된다, …생긴다), never …요 or …니다. keyword is a word inside the caption.
