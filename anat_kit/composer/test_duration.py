@@ -7,6 +7,7 @@ import sys
 import unittest
 from pathlib import Path
 
+os.environ['ANAT_STATE'] = tempfile.mkdtemp()      # before proc and runstate are imported: a test never waits on, or takes, the real render lock
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent / 'gates'), str(HERE.parent / 'layout'), str(HERE.parent / 'warehouse')]
 import state
@@ -103,8 +104,7 @@ class Thirty(unittest.TestCase):
         self.assertEqual(state.safe_window(lambda f: (270., 900.), 100, 8, 400), 100)      # nowhere fits: kept, and the composer refuses it
 
     def test_make_reports_a_crash_by_stage_and_error_with_seconds_per_stage(self):
-        import proc, tempfile, os
-        os.environ['ANAT_STATE'] = tempfile.mkdtemp()
+        import proc
         def slow(*a, **k):
             make.WHERE[0] = 'render'; make.STAGES['render'] = 12.5; raise proc.Timeout(['blender'], 3600)
         def broken(*a, **k):

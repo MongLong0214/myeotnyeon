@@ -11,6 +11,7 @@ import types
 import unittest
 from unittest.mock import patch
 
+os.environ['ANAT_STATE'] = tempfile.mkdtemp()      # a test never waits on, or takes, the real render lock
 ROOT = Path(__file__).resolve().parents[2]
 for folder in ('planner', 'channel', 'anat_kit', 'anat_kit/factory', 'anat_kit/composer', 'anat_kit/warehouse', 'anat_kit/gates', 'anat_kit/layout'):
     sys.path.insert(0, str(ROOT / folder))
