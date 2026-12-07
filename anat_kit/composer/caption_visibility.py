@@ -20,7 +20,9 @@ def misses(st):
             if name in rules and any(w in text for w in words): selected[name] = rules[name]
         for name, predicate, strict, share in selected.values():
             on = []
-            for f in range(max(0,cues[i]), min(st.N,cues[i+1])):
+            # The caption's own window when the plan gives one (caption_window), else from its cue to the next.
+            a, b = st.caption_spans[i] if hasattr(st, 'caption_spans') else (cues[i], cues[i+1])
+            for f in range(max(0,a), min(st.N,b)):
                 layers = [st.shot_of(f)]
                 if any(a <= f < b for a,b in st.dissolves): layers.append(st.shot_of(f,alt=True))
                 def visible(layer):
@@ -32,9 +34,10 @@ def misses(st):
                     import numpy as np
                     aim, direction, height = st.camera(shot,t)
                     forward=-direction; right=np.cross(forward,st.basis[2]); right/=np.linalg.norm(right); up=np.cross(right,forward)
-                    v=np.asarray(point(name,clock,mode))-aim-st.dist*direction; depth=float(v@forward)
+                    dist = st.distance(height) if hasattr(st, 'distance') else st.dist      # the renderer's camera distance (the whole hand backs off)
+                    v=np.asarray(point(name,clock,mode))-aim-dist*direction; depth=float(v@forward)
                     if depth<=0: return False
-                    x=270+960*float(v@right)/(depth*height/st.dist); y=480-960*float(v@up)/(depth*height/st.dist)
+                    x=270+960*float(v@right)/(depth*height/dist); y=480-960*float(v@up)/(depth*height/dist)
                     return 0<=x<=540 and 0<=y<=960
                 # Dissolve carries both pictures. A caption may refer to its incoming
                 # picture, but a mode which hides the named object cannot pass.

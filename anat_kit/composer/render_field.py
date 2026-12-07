@@ -35,6 +35,7 @@ if not args.cpu:
     prefs = bpy.context.preferences.addons['cycles'].preferences; prefs.compute_device_type = 'METAL'; prefs.refresh_devices()
     for d in prefs.devices: d.use = d.type == 'METAL'
     c.device = 'GPU'
+    c.denoising_use_gpu = True      # OIDN on Metal avoids returning every native plate to the busy CPU
 else: c.device = 'CPU'
 # tune.json from the probe: 'backdrop' scales the drape's colour, 'world' the light of the room
 TUNE = json.loads((paths.CACHE / 'tune.json').read_text()) if (paths.CACHE / 'tune.json').exists() else {}
@@ -51,7 +52,7 @@ def apply(f, alt):
     operate.apply(ST.master_time(t), mode)
     aim, d, height = ST.camera(shot, t)
     forward = -d; right = np.cross(forward, ST.basis[2]); right /= np.linalg.norm(right); up = np.cross(right, forward)
-    rig.place(mode, aim, right, up, d, ST.dist, height, nodof=args.nodof or True)
+    rig.place(mode, aim, right, up, d, ST.distance(height), height, nodof=args.nodof or True)
     getattr(operate, 'after_place', lambda m: None)(mode)
     bpy.context.view_layer.update()
     return f'shot {shot} {mode}'

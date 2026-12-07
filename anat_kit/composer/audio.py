@@ -170,7 +170,21 @@ def main():
             allowance = np.maximum(ceiling - np.max(abs(ambient + music), axis=1), .004)
             sfx = allowance[:, None] * np.tanh(sfx / allowance[:, None]); program = ambient + music + sfx
         gain += error
-    else: raise ValueError(m)
+    else:
+        # A long film whose sound is sparse (soundcheck) takes its loudness from the score, so the gain that brings it to -14 LUFS lifts the score's plucks over the true-peak
+        # ceiling, which limiting the effects alone cannot fix. Only then are the score's own peaks softened as well; a film that met the limits above never comes here.
+        music0 = music; sfx0 = sfx
+        for attempt in range(14):
+            ceiling = linear(-3.2 - gain)
+            bed = ceiling * np.tanh((ambient + music0) / ceiling); music = bed - ambient
+            allowance = np.maximum(ceiling - np.max(abs(bed), axis=1), .004)
+            sfx = allowance[:, None] * np.tanh(sfx0 / allowance[:, None]); program = bed + sfx
+            sf.write(wav, program * linear(gain), RATE, subtype='PCM_24')
+            subprocess.run(['ffmpeg', '-v', 'error', '-nostdin', '-y', '-i', str(wav), '-c:a', 'aac', '-b:a', '320k', str(dest)], check=True)
+            m = loudness(dest); error = -14 - float(m['input_i'])
+            if abs(error) < .05 and float(m['input_tp']) <= -1.5: break
+            gain += error
+        else: raise ValueError(m)
     first = program[:round(.1 * RATE)] * linear(gain)
     seg = np.sqrt(uniform_filter1d(np.mean((music * linear(gain)) ** 2, axis=1), round(.1 * RATE), mode='wrap'))
     metrics = dict(sample_rate=RATE, samples=N, integrated_lufs=float(m['input_i']), true_peak_dbtp=float(m['input_tp']),

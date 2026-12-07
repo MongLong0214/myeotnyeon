@@ -46,6 +46,22 @@ class Thirty(unittest.TestCase):
         log = [dict(cue='wet', recording='211605', f0=i * 50 + (i % 2) * 31, f1=i * 50 + 9) for i in range(5)]
         self.assertEqual(soundcheck.misses(log), ["recording 211605 is used 5 times in 30 s (at most 4): ['wet']"])
 
+    def test_glitch_runs_are_found(self):
+        import numpy as np
+        rng = np.random.default_rng(1); n = 120
+        film = np.array([np.full((96, 54), 120.) + f * .35 + rng.normal(0, .3, (96, 54)) for f in range(n)])      # a slow drift, no change of view
+        self.assertEqual(make.glitches(film), [])
+        bad = film.copy(); bad[40:74, 10:50, 5:50] = 0.                                                              # a block gone black for 34 frames while the camera drifts
+        self.assertEqual(make.glitches(bad), list(range(40, 74)))
+        long = film.copy(); long[20:110, 5:90, 3:52] = 0.                                                            # 90 frames of a session gone black (the carpal draft's f360-449)
+        self.assertEqual(make.glitches(long), list(range(20, 110)))
+        cut = film.copy(); cut[60:] -= 60.                                                                          # a change of view that stays: not a glitch
+        self.assertEqual(make.glitches(cut), [])
+        incoming = film[40:72].copy()
+        self.assertEqual(make.transition_glitches(incoming, film[72]), [])
+        incoming[:, 10:50, 5:50] = 0.      # an entire incoming wipe range can be bad, with no healthy alternate frame on either side
+        self.assertEqual(make.transition_glitches(incoming, film[72]), list(range(32)))
+
     def test_make_chunks_as_before(self):
         self.assertEqual(make.flow_ranges(900), [(0, 233), (233, 466), (466, 699), (699, 930)])
         self.assertEqual(list(range(0, 900, make.CHUNK)), [0, 150, 300, 450, 600, 750])
@@ -61,7 +77,7 @@ class Thirty(unittest.TestCase):
 
 
 class TwoMinutes(unittest.TestCase):
-    def setUp(self): self.plan = stretched(json.loads((PLANS / 'carpal_tunnel_release.json').read_text()), 4)
+    def setUp(self): self.plan = stretched(json.loads((HERE / 'fixture_carpal_palm_30s.json').read_text()), 4)
 
     def test_frames(self):
         self.assertEqual(state.film_frames(self.plan), 3600); self.assertEqual(state.loop_of(3600), (3580, 3598)); self.assertEqual(state.title_back_of(3600), 3588)
@@ -76,7 +92,7 @@ class TwoMinutes(unittest.TestCase):
     def test_steps_must_sum_to_the_duration(self):
         bad = copy.deepcopy(self.plan); bad['steps'][0]['frames'] -= 1
         self.assertIn('steps sum to 3599 frames, the film is 3600', fstate.problems(bad))
-        old = json.loads((PLANS / 'carpal_tunnel_release.json').read_text()); old['duration_s'] = 120
+        old = json.loads((HERE / 'fixture_carpal_palm_30s.json').read_text()); old['duration_s'] = 120
         self.assertTrue(any('the film is 3600' in m for m in fstate.problems(old)))
 
     def test_duration_limits(self):
@@ -99,6 +115,18 @@ class TwoMinutes(unittest.TestCase):
         log = lambda n: [dict(cue='wet', recording='211605', f0=i * 200 + (i % 2) * 31, f1=i * 200 + 9) for i in range(n)]
         self.assertEqual(soundcheck.misses(log(16), 120), []); self.assertEqual(len(soundcheck.misses(log(17), 120)), 1)
         self.assertEqual(len(soundcheck.misses(log(5), 30)), 1)      # 30 s still takes 4
+
+    def test_new_views_and_the_field_clock_scale(self):
+        self.assertEqual([fstate.max_new_views(n) for n in (300, 900, 1800, 3600, 5400)], [4, 4, 8, 16, 24])
+        many = copy.deepcopy(self.plan)
+        for s in many['steps'][1:]: s['new_view'] = True
+        self.assertFalse(any('new_view' in m for m in fstate.problems(many)))      # 5 views in 2 minutes: within 16
+        st = fstate.FieldState(self.plan); self.assertEqual(st.master_frames, 900)      # a field without MASTER_FRAMES keeps the 900-frame clock, stretched
+        self.assertAlmostEqual(st.master_time(st.starts[1] + 4), 120 + 1)
+        thirty = json.loads((HERE / 'fixture_carpal_palm_30s.json').read_text())
+        for s in thirty['steps'][1:]: s['new_view'] = True
+        self.assertTrue(any('more than 4 new_view' in m for m in fstate.problems(thirty)))
+        self.assertEqual(fstate.FieldState(json.loads((HERE / 'fixture_carpal_palm_30s.json').read_text())).distance(40.), 320.)
 
     def test_bar_accepts_120_s_and_caps_at_180(self):
         import approved_bar as bar

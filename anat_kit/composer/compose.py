@@ -49,7 +49,7 @@ class Captions(OperativeCaptions):
         if op < 1: ov.putalpha(ov.getchannel('A').point(lambda a: round(a * op)))
         img.alpha_composite(ov)
 
-STYLE = Captions(FONTS / 'Pretendard-Bold.otf', FONTS / 'BlackHanSans-Regular.ttf')
+STYLE = Captions(FONTS / 'Pretendard-Bold.otf', FONTS / 'BlackHanSans-Regular.ttf', outline_px=3.0)      # keep the full two-pixel edge dark after resampling/encoding over bright steel
 FPS = 30
 TS = 1.0
 TPS = FPS * TS
@@ -103,9 +103,12 @@ class Program:
         for f in range(N):
             i = max(n for n, c in enumerate(CUES) if c[0] <= f)
             end = CUES[i + 1][0] if i + 1 < len(CUES) else N
-            alpha = caption_alpha(1. if i == 0 else (f - CUES[i][0]) / FPS, 1. if i == len(CUES) - 1 else (end - f) / FPS)
+            start = CUES[i][0]
+            if hasattr(ST, 'caption_spans'): start, end = ST.caption_spans[i]
+            settled = i == 0 or (i == len(CUES) - 1 and start >= ST.loop[1])
+            alpha = caption_alpha(1. if settled else (f - start) / FPS, 1. if i == len(CUES) - 1 else (end - f) / FPS) if start <= f < end else 0.
             mark = self.anchors.get(str(f))
-            out.append(('|'.join(CUES[i][1]), alpha, mark['label'] if mark else None, mark['opacity'] if mark else 0.))
+            out.append(('|'.join(CUES[i][1]) if start <= f < end else None, alpha, mark['label'] if mark else None, mark['opacity'] if mark else 0.))
         return out
 
     def overlay(self, f):
@@ -115,7 +118,14 @@ class Program:
         i = max(n for n, c in enumerate(CUES) if c[0] <= f + 1e-6)
         start, lines, word, stage = CUES[i]
         end = CUES[i + 1][0] if i + 1 < len(CUES) else N
-        elapsed = 1. if i == 0 else (f - start) / TPS          # the title is already settled at frame 0
+        if hasattr(ST, 'caption_spans'): start, end = ST.caption_spans[i]
+        if not start <= f < end:
+            img = Image.new('RGBA', (W, H)); BOXES[F] = []
+            a = self.anchors.get(str(F))
+            if a: STYLE.callout(img, a)
+            return img
+        settled = i == 0 or (i == len(CUES) - 1 and start >= ST.loop[1])
+        elapsed = 1. if settled else (f - start) / TPS        # the opening caption is identical on both sides of the loop
         remaining = 1. if i == len(CUES) - 1 else (end - f) / TPS  # and stays up across the loop
         img = Image.new('RGBA', (W, H)); boxes = []
         title = STYLE.title(tuple(lines), word)
@@ -175,7 +185,13 @@ class Program:
         for a, b in DISSOLVES:
             if a <= t < b:
                 other = self.plate(self.alt, f).resize(plate.size, Image.Resampling.LANCZOS)
-                w = (t - a + .5) / (b - a); plate = Image.blend(plate, other, w * w * (3 - 2 * w))
+                w = (t - a + .5) / (b - a); ease = w * w * (3 - 2 * w)
+                if (a, b) in getattr(ST, 'wipes', []):
+                    mask = Image.new('L', plate.size)
+                    edge = round(plate.width * ease)
+                    if edge: ImageDraw.Draw(mask).rectangle((0, 0, edge - 1, plate.height), fill=255)
+                    plate = Image.composite(other, plate, mask)
+                else: plate = Image.blend(plate, other, ease)
         plate = Image.fromarray(camera_finish(grade(plate, f), seed=f, sharp=GRADE['sharp']))
         ov = self.overlay(f)
         plate.paste(ov, (0, 0), ov)
@@ -215,8 +231,16 @@ if __name__ == '__main__':
     tag = name
     import hashlib
     movie = EP / (name + '.mp4')
-    (EP / (name + '.cuts.json')).write_text(json.dumps(dict(sha256=hashlib.sha256(movie.read_bytes()).hexdigest(), frames=[], caption_changes=[dict(frame=c[0], boxes=CAPTION_BOXES.get(c[0]-1, []) + CAPTION_BOXES.get(c[0], [])) for c in CUES[1:]], width=1080, height=1920, schedule=program.schedule,
-        note='Caption changes exempt only the recorded caption text boxes; anatomy is checked on every frame. The five shot changes are dissolves over ' + ', '.join(f'{a}-{b}' for a, b in DISSOLVES) + ' and have no cut frame.'), ensure_ascii=False, indent=1))
+    caption_edges = sorted({f for span in getattr(ST, 'caption_spans', []) for f in span if 0 < f < N}) or [c[0] for c in CUES[1:]]
+    wipes = getattr(ST, 'wipes', [])
+    # Every frame along an opaque wipe intentionally replaces a moving strip of
+    # the image: the authored edit interval is declared, not post-hoc detected frames.
+    # make.py still checks every raw plate for black blocks before composition.
+    # A caption appearing or leaving exempts only its own text boxes; anatomy is checked on every frame.
+    wipe_frames = sorted({f for a, b in wipes for f in range(a, b)})
+    (EP / (name + '.cuts.json')).write_text(json.dumps(dict(sha256=hashlib.sha256(movie.read_bytes()).hexdigest(), frames=wipe_frames,
+        caption_changes=[dict(frame=f, boxes=CAPTION_BOXES.get(f - 1, []) + CAPTION_BOXES.get(f, [])) for f in caption_edges], width=1080, height=1920, schedule=program.schedule, wipes=wipes,
+        note='frames: the declared opaque wipes. caption_changes: caption appearances and disappearances, which exempt only the recorded caption text boxes. Continuous shot transitions: ' + ', '.join(f'{a}-{b}' for a, b in DISSOLVES)), ensure_ascii=False, indent=1))
     full = sorted(set([0, 20, 45, 70, N - 1] + [c[0] + k for c in CUES for k in (2, 30, 60, 90) if c[0] + k < N - 1]))
     full = full[:60] if N <= 900 else [full[round(i * (len(full) - 1) / 59)] for i in range(60)] if len(full) > 60 else full      # a longer film's contact sheet keeps its whole length, thinned to 60 tiles
     if args.variant == 'final':

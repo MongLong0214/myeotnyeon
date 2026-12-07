@@ -314,16 +314,16 @@ def features(P, N):
             bulge = bulge + .5 * gauss(arc - J['pip'], 5.0) * (1 + .7 * (1 - pm))
             bulge = bulge - .35 * gauss(arc - (J['dip'] + J['pip']) / 2, 5.2)
         bulge = bulge + .32 * gauss(arc - J['dip'], 3.6) * (1 + .5 * (1 - pm))
-        bulge = bulge + (2.0 if nm != 'thumb' else 1.7) * sstep(4., 12., arc) * (1 - sstep(.85 * L, L, arc)) + 1.3 * pm * gauss(arc - 9., 7.)                 # the digit is fuller than the sculpt's thin tube
+        bulge = bulge + (2.0 if nm != 'thumb' else 2.3) * sstep(4., 12., arc) * (1 - sstep(.85 * L, L, arc)) + 1.3 * pm * gauss(arc - 9., 7.)
         disp += w * bulge
         crs = []
-        if J['pip'] is not None: crs += [(J['pip'] - 1.4, .3, .7), (J['pip'] + 1.5, .32, .7)]
-        crs += [(J['dip'] + .4, .28, .7), (J['mcp'], .4, 1.0)]
+        if J['pip'] is not None: crs += [(J['pip'] - 1.1 - .25 * k, .22, .43), (J['pip'] + 1.6, .12, .32)]
+        crs += [(J['dip'] + .4, .20, .40), (J['mcp'], .28, .65)]
         for j, (t0, dep, wd) in enumerate(crs):
             wav = np.sin(P[:, 0] * .9 + 2.1 * j + 3 * k) * .35                      # the line wanders across the finger, and breaks near its ends
             lat = (1 - sstep(5.5, 9.5, d)) * (.7 + .3 * np.sin(P[:, 0] * 1.3 + j + k))
             c = gauss(arc - t0 + wav, wd) * w * pfin * lat
-            crease += c; disp -= dep * c
+            crease += .55 * c; disp -= dep * c
     crease = np.clip(crease, 0, 1)
     # --- dorsal knuckles (the heads of the metacarpals)
     for nm in ('index', 'middle', 'ring', 'pinky'):
@@ -388,7 +388,7 @@ def pose(P, amount=1.):
         mem = (1 - sstep(R - 3.5, R, d)) * (arc > -4.)
         dvec = pts[0] - pts[-1]; dvec[1] = 0.; dvec /= np.linalg.norm(dvec)
         steps = []
-        if nm == 'thumb': steps = [(J['mcp'], 0., adduct, 6., 10.)]
+        if nm == 'thumb': steps = [(J['mcp'], 7., adduct, 6., 10.), (J['dip'], 4., 0., 3., 3.)]
         else: steps = [(L, f1, adduct, 8., 2.), (J['pip'], f2, 0., 4., 4.), (J['dip'], f3, 0., 3., 3.)]
         p = P.copy(); joints = [polyline_point(pts, t) for (t, *_r) in steps]; dv = dvec.copy()
         for i, (t, flex, turn, lo, hi) in enumerate(steps):
@@ -404,7 +404,7 @@ def pose(P, amount=1.):
                 p = _rot(p, joints[i], axis, ang)
                 for k in range(i + 1, len(joints)): joints[k] = _rot(joints[k][None], joints[i], axis, np.array([np.radians(flex) * amount]))[0]
         if nm == 'thumb':                                  # a longer thumb: everything past the knuckle slides out along the thumb's own axis
-            ax = pts[0] - pts[-1]; ax /= np.linalg.norm(ax); p = p + ax * 17. * amount * (1 - sstep(J['mcp'] - 8, J['mcp'] + 8, arc))[:, None]
+            ax = pts[0] - pts[-1]; ax /= np.linalg.norm(ax); p = p + ax * 10. * amount * (1 - sstep(J['mcp'] - 8, J['mcp'] + 8, arc))[:, None]
         acc += mem[:, None] * (p - P); wsum += mem
     return P + acc / np.maximum(1., wsum)[:, None]
 

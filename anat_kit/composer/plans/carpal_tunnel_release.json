@@ -1,11 +1,12 @@
 {
  "topic": "손목터널 유리술",
+ "duration_s": 120,
  "title": "손목 인대를 가르면 손목 속에서 생기는 일 #손목터널증후군 #수술",
  "subject": {
   "kind": "operative_field",
-  "field": "carpal_tunnel_palm"
+  "field": "carpal_tunnel_hand"
  },
- "status": "built: subject.field carpal_tunnel_palm is on the fstate.KITS shelf (fieldkit/palm*.py). Chain of reveals: the cut opens, what is under it, the nerve, why it hurts (section: squeeze), release; every step changes something on screen and the last flows back into frame 0.",
+ "status": "120-second whole-hand open carpal tunnel release; captions have explicit visible-event windows; section and exterior share the theatre lighting.",
  "claims": [
   {
    "id": "C1",
@@ -21,12 +22,12 @@
   {
    "id": "C2",
    "statement_ko": "손목 인대는 굽힘 힘줄 아홉 개와 정중신경이 지나는 손목 통로를 지붕처럼 덮는다",
-   "pmid": "2324470",
-   "locator": "Seradge H, Seradge E. Median innervated hypothenar muscle: anomalous branch of median nerve in the carpal tunnel. J Hand Surg Am 1990;15:356-9 (the flexor retinaculum protects 9 forearm flexor tendons and the median nerve as they pass through the carpal tunnel)",
+   "pmid": "37732109",
+   "locator": "Honis HR et al. Anatomical considerations of US-guided carpal tunnel release in daily clinical practice. J Ultrason 2023. PMCID PMC10508271, Normal anatomy of the carpal tunnel: an open compartment containing nine flexor tendons and the median nerve, framed by carpal bones and the flexor retinaculum.",
    "source": {
-    "title": "Median innervated hypothenar muscle: anomalous branch of median nerve in the carpal tunnel",
-    "journal": "J Hand Surg Am",
-    "year": "1990"
+    "title": "Anatomical considerations of US-guided carpal tunnel release in daily clinical practice",
+    "journal": "J Ultrason",
+    "year": "2023"
    }
   },
   {
@@ -50,241 +51,815 @@
     "journal": "J Hand Surg Am",
     "year": "1989"
    }
+  },
+  {
+   "id": "C5",
+   "statement_ko": "손목터널증후군은 정중신경이 맡은 엄지, 검지, 중지와 약지 절반의 손바닥 쪽이 저리고 아프다",
+   "pmid": "28075090",
+   "locator": "Wipperman J, Goerl K. Carpal Tunnel Syndrome: Diagnosis and Management. Am Fam Physician 2016;94(12):993-9 (pain and paresthesias in the distribution of the median nerve: the palmar aspect of the thumb, index and middle fingers, and radial half of the ring finger)",
+   "source": {
+    "title": "Carpal Tunnel Syndrome: Diagnosis and Management",
+    "journal": "Am Fam Physician",
+    "year": "2016"
+   }
+  },
+  {
+   "id": "C6",
+   "statement_ko": "열린 손목터널 유리술에 리도카인 국소마취가 사용된다",
+   "pmid": "37978533",
+   "locator": "Kotb MM, Omar UF, Khalifa AA. Safety and efficacy of a modified WALANT technique using undiluted adrenaline during open surgical carpal tunnel release. J Orthop Surg Res 2023;18:875 (8 cc of 2% lidocaine with epinephrine injected; open CTR; average operative time 9.5 +- 1.87 min)",
+   "source": {
+    "title": "Safety and efficacy of a modified WALANT technique using undiluted adrenaline during open surgical carpal tunnel release: a prospective report of 308 procedures",
+    "journal": "J Orthop Surg Res",
+    "year": "2023"
+   }
+  },
+  {
+   "id": "C7",
+   "statement_ko": "열린 수술은 손바닥 아래를 세로로 절개하고, 피하 지방을 벌린 뒤 손바닥 근막을 가르고, 인대를 척측에서 조심스럽게 끝까지 가른다",
+   "pmid": "32524170",
+   "locator": "Ayache A et al. [Surgical treatment of carpal tunnel syndrome: open release of the flexor retinaculum]. Oper Orthop Traumatol 2020;32(3):219-35 (proximal longitudinal incision of the palm; subcutaneous dissection and incision of the palmar aponeurosis; careful ulnar incision of the transverse carpal ligament; complete release of the flexor retinaculum)",
+   "source": {
+    "title": "Surgical treatment of carpal tunnel syndrome: open release of the flexor retinaculum and hypothenar fat flap for revision surgery",
+    "journal": "Oper Orthop Traumatol",
+    "year": "2020"
+   }
+  },
+  {
+   "id": "C8",
+   "statement_ko": "열린 수술 뒤 피부는 나일론 실로 한 땀씩 떼어 꿰매기도 한다(단속 봉합)",
+   "pmid": "40901161",
+   "locator": "Arabzadeh A et al. Comparison of two skin closure techniques in open carpal tunnel release: a randomized controlled trial. Ann Med Surg 2025;87(9):5542-50 (interrupted non-absorbable nylon sutures, one of the two closures compared)",
+   "source": {
+    "title": "Comparison of two skin closure techniques in open carpal tunnel release: a randomized controlled trial on postoperative pillar pain and scar quality",
+    "journal": "Ann Med Surg (Lond)",
+    "year": "2025"
+   }
   }
  ],
  "cameras": {
-  "cut": [
+  "hook": [
    [
     0,
     [
-     -7,
-     -4,
-     2
+     10.0,
+     0.0,
+     -48.0
     ],
-    -26,
-    56,
-    68
+    0,
+    80,
+    300
    ],
    [
-    120,
+    45,
     [
-     -6,
-     -4,
-     0
+     -2.0,
+     12.0,
+     -20.0
     ],
-    -22,
-    58,
-    64
+    0,
+    72,
+    165
    ],
    [
-    240,
+    180,
     [
-     -3,
-     -5,
-     -2
+     -10.0,
+     21.0,
+     -4.0
     ],
-    -12,
-    64,
-    50
-   ],
-   [
-    360,
-    [
-     0,
-     -6,
-     -1
-    ],
-    -6,
-    68,
-    44
+    0,
+    52,
+    74
    ]
   ],
-  "canal": [
+  "main": [
    [
-    360,
+    570,
     [
-     0,
-     -13,
-     5
+     12.0,
+     0.0,
+     -62.0
     ],
-    -20,
-    26,
-    62
+    0,
+    78,
+    300
    ],
    [
-    440,
+    660,
     [
-     0,
-     -11.5,
-     5
+     12.0,
+     0.0,
+     -62.0
+    ],
+    0,
+    78,
+    300
+   ],
+   [
+    800,
+    [
+     12.0,
+     0.0,
+     -64.0
+    ],
+    3,
+    80,
+    292
+   ],
+   [
+    880,
+    [
+     -6.0,
+     20.0,
+     -18.0
+    ],
+    0,
+    58,
+    150
+   ],
+   [
+    1050,
+    [
+     -8.0,
+     21.0,
+     -18.0
+    ],
+    2,
+    60,
+    140
+   ],
+   [
+    1320,
+    [
+     -10.0,
+     22.0,
+     -13.0
+    ],
+    -2,
+    63,
+    110
+   ],
+   [
+    1450,
+    [
+     -10.6,
+     21.5,
+     -11.0
+    ],
+    -3,
+    66,
+    72
+   ],
+   [
+    1560,
+    [
+     -10.6,
+     21.0,
+     -11.0
+    ],
+    -4,
+    66,
+    60
+   ],
+   [
+    1770,
+    [
+     -10.6,
+     20.5,
+     -11.5
+    ],
+    22,
+    47,
+    52
+   ],
+   [
+    1950,
+    [
+     -10.8,
+     19.5,
+     -11.0
+    ],
+    16,
+    49,
+    47
+   ],
+   [
+    2310,
+    [
+     -11.0,
+     19.5,
+     -11.0
     ],
     -12,
-    20,
-    50
-   ],
-   [
-    510,
-    [
-     0,
-     -11,
-     5
-    ],
-    -6,
-    16,
+    50,
     45
    ],
    [
-    600,
+    2490,
     [
-     0,
-     -11,
-     5
+     -10.5,
+     19.5,
+     -12.0
     ],
-    0,
-    14,
-    41
+    -16,
+    52,
+    45
    ],
    [
-    660,
+    2650,
     [
-     0,
-     -11,
-     5
+     -10.0,
+     19.5,
+     -12.0
+    ],
+    -10,
+    50,
+    42
+   ],
+   [
+    2730,
+    [
+     -9.0,
+     18.0,
+     -16.0
+    ],
+    -6,
+    58,
+    70
+   ],
+   [
+    2790,
+    [
+     -4.0,
+     14.0,
+     -28.0
+    ],
+    -3,
+    68,
+    130
+   ],
+   [
+    2850,
+    [
+     10.0,
+     0.0,
+     -50.0
     ],
     0,
-    15,
-    40
+    80,
+    290
+   ],
+   [
+    2910,
+    [
+     10.0,
+     0.0,
+     -50.0
+    ],
+    0,
+    80,
+    290
+   ],
+   [
+    3150,
+    [
+     -9.0,
+     18.0,
+     -8.0
+    ],
+    0,
+    48,
+    90
+   ],
+   [
+    3178,
+    [
+     -10.5,
+     22.5,
+     -10.0
+    ],
+    0,
+    64,
+    58
+   ],
+   [
+    3395,
+    [
+     -10.5,
+     22.5,
+     -10.0
+    ],
+    -3,
+    66,
+    54
+   ],
+   [
+    3460,
+    [
+     -6.0,
+     18.0,
+     -22.0
+    ],
+    -2,
+    70,
+    120
+   ],
+   [
+    3500,
+    [
+     10.0,
+     0.0,
+     -48.0
+    ],
+    0,
+    80,
+    310
+   ],
+   [
+    3600,
+    [
+     10.0,
+     0.0,
+     -48.0
+    ],
+    0,
+    80,
+    310
    ]
   ],
-  "last": [
+  "why": [
    [
-    660,
+    150,
     [
-     0,
-     -6,
-     -1
+     -8.5,
+     9.5,
+     -6.0
     ],
-    -8,
-    66,
-    46
+    -6,
+    28,
+    100
    ],
    [
-    899,
+    250,
     [
-     -7,
-     -4,
-     2
+     -8.5,
+     8.5,
+     -6.0
     ],
-    -26,
-    56,
-    68
+    -8,
+    25,
+    94
+   ],
+   [
+    360,
+    [
+     -9.5,
+     9.0,
+     -6.0
+    ],
+    -4,
+    20,
+    78
+   ],
+   [
+    540,
+    [
+     -9.5,
+     9.5,
+     -6.0
+    ],
+    -2,
+    18,
+    60
+   ],
+   [
+    570,
+    [
+     -9.5,
+     9.5,
+     -6.0
+    ],
+    -2,
+    18,
+    60
+   ]
+  ],
+  "widen": [
+   [
+    2900,
+    [
+     -8.5,
+     9.5,
+     -6.0
+    ],
+    -6,
+    27,
+    100
+   ],
+   [
+    2930,
+    [
+     -8.5,
+     8.5,
+     -6.0
+    ],
+    -7,
+    25,
+    94
+   ],
+   [
+    3105,
+    [
+     -9.5,
+     9.5,
+     -6.0
+    ],
+    -4,
+    20,
+    70
+   ],
+   [
+    3150,
+    [
+     -9.5,
+     9.5,
+     -6.0
+    ],
+    -4,
+    20,
+    70
    ]
   ]
  },
  "steps": [
   {
-   "id": "cut",
-   "frames": 120,
+   "id": "hook",
+   "frames": 180,
    "caption": [
-    "칼날이 손목 인대를",
-    "가르기 시작한다"
+    "손바닥 아래를",
+    "칼날이 가른다"
    ],
-   "keyword": "가르기",
+   "keyword": "칼날",
+   "claim": "C7",
+   "pmid": "32524170",
+   "mode": "ext",
+   "camera": "hook",
+   "procedure": "hook",
+   "new_view": false,
+   "stage": null,
+   "caption_window": [
+    0,
+    145
+   ]
+  },
+  {
+   "id": "anatomy",
+   "frames": 180,
+   "caption": [
+    "손목 인대 밑으로",
+    "힘줄 9개와 신경이 지난다"
+   ],
+   "keyword": "신경",
+   "claim": "C2",
+   "pmid": "37732109",
+   "mode": "sect",
+   "camera": "why",
+   "procedure": "anatomy",
+   "new_view": true,
+   "stage": null,
+   "label": {
+    "text": "정중신경",
+    "at": "nerve_sect"
+   },
+   "caption_window": [
+    12,
+    180
+   ],
+   "transition": "wipe"
+  },
+  {
+   "id": "squeeze",
+   "frames": 210,
+   "caption": [
+    "통로 압력이 오르면",
+    "신경이 짓눌린다"
+   ],
+   "keyword": "압력",
+   "claim": "C3",
+   "pmid": "7204435",
+   "mode": "sect",
+   "camera": "why",
+   "procedure": "squeeze",
+   "new_view": false,
+   "stage": null,
+   "caption_window": [
+    0,
+    178
+   ]
+  },
+  {
+   "id": "numb",
+   "frames": 240,
+   "caption": [
+    "엄지와 검지, 중지가",
+    "저리고 아프다"
+   ],
+   "keyword": "저리고",
+   "claim": "C5",
+   "pmid": "28075090",
+   "mode": "ext",
+   "camera": "main",
+   "procedure": "numb",
+   "new_view": true,
+   "stage": null,
+   "caption_window": [
+    90,
+    240
+   ],
+   "transition": "wipe"
+  },
+  {
+   "id": "inject",
+   "frames": 240,
+   "caption": [
+    "리도카인을 주사해",
+    "손바닥을 마취한다"
+   ],
+   "keyword": "주사",
+   "claim": "C6",
+   "pmid": "37978533",
+   "mode": "ext",
+   "camera": "main",
+   "procedure": "inject",
+   "new_view": false,
+   "stage": [
+    1,
+    6,
+    "마취"
+   ],
+   "caption_window": [
+    70,
+    200
+   ]
+  },
+  {
+   "id": "incise",
+   "frames": 270,
+   "caption": [
+    "손바닥 아래를",
+    "세로로 절개한다"
+   ],
+   "keyword": "절개",
+   "claim": "C7",
+   "pmid": "32524170",
+   "mode": "ext",
+   "camera": "main",
+   "procedure": "incise",
+   "new_view": false,
+   "stage": [
+    2,
+    6,
+    "절개"
+   ],
+   "caption_window": [
+    54,
+    222
+   ]
+  },
+  {
+   "id": "fat",
+   "frames": 240,
+   "caption": [
+    "벌린 틈으로",
+    "노란 지방이 드러난다"
+   ],
+   "keyword": "지방",
+   "claim": "C7",
+   "pmid": "32524170",
+   "mode": "surg",
+   "camera": "main",
+   "procedure": "fat",
+   "new_view": false,
+   "stage": [
+    3,
+    6,
+    "박리"
+   ],
+   "caption_window": [
+    60,
+    240
+   ]
+  },
+  {
+   "id": "fascia",
+   "frames": 210,
+   "caption": [
+    "지방 밑 손바닥 근막을",
+    "길게 가른다"
+   ],
+   "keyword": "근막",
+   "claim": "C7",
+   "pmid": "32524170",
+   "mode": "surg",
+   "camera": "main",
+   "procedure": "fascia",
+   "new_view": false,
+   "stage": [
+    3,
+    6,
+    "박리"
+   ],
+   "caption_window": [
+    53,
+    140
+   ]
+  },
+  {
+   "id": "ligament",
+   "frames": 180,
+   "caption": [
+    "가로 결이 선",
+    "손목 인대가 드러난다"
+   ],
+   "keyword": "손목",
+   "claim": "C2",
+   "pmid": "37732109",
+   "mode": "surg",
+   "camera": "main",
+   "procedure": "ligament",
+   "new_view": false,
+   "stage": [
+    4,
+    6,
+    "인대"
+   ],
+   "label": {
+    "text": "손목 인대",
+    "at": "ligament"
+   },
+   "caption_window": [
+    30,
+    180
+   ]
+  },
+  {
+   "id": "release",
+   "frames": 360,
+   "caption": [
+    "칼날이 인대를",
+    "한 올씩 끊어 낸다"
+   ],
+   "keyword": "끊어",
    "claim": "C1",
    "pmid": "31773481",
-   "mode": "ext",
-   "camera": "cut",
-   "procedure": "cut_start",
+   "mode": "surg",
+   "camera": "main",
+   "procedure": "release",
    "new_view": false,
-   "stage": null
+   "stage": [
+    4,
+    6,
+    "인대"
+   ],
+   "caption_window": [
+    18,
+    312
+   ]
   },
   {
    "id": "part",
-   "frames": 120,
+   "frames": 180,
    "caption": [
-    "갈린 인대 양끝이",
+    "끊긴 인대 양끝이",
     "벌어진다"
    ],
    "keyword": "양끝",
    "claim": "C4",
    "pmid": "2794405",
-   "mode": "ext",
-   "camera": "cut",
+   "mode": "surg",
+   "camera": "main",
    "procedure": "ends_part",
    "new_view": false,
-   "stage": null
+   "stage": [
+    4,
+    6,
+    "인대"
+   ],
+   "caption_window": [
+    0,
+    180
+   ]
   },
   {
    "id": "nerve",
-   "frames": 120,
+   "frames": 240,
    "caption": [
-    "갈린 틈으로",
-    "정중신경이 드러난다"
+    "인대 아래 정중신경이",
+    "압박에서 벗어난다"
    ],
-   "keyword": "정중신경",
-   "claim": "C2",
-   "pmid": "2324470",
-   "mode": "ext",
-   "camera": "cut",
-   "procedure": "nerve_bare",
-   "new_view": false,
-   "stage": null,
-   "label": {
-    "text": "정중신경",
-    "at": "nerve"
-   }
-  },
-  {
-   "id": "squeeze",
-   "frames": 150,
-   "caption": [
-    "통로 압력이 오르면",
-    "신경이 인대에 눌린다"
-   ],
-   "keyword": "눌린다",
+   "keyword": "압박",
    "claim": "C3",
    "pmid": "7204435",
-   "mode": "sect",
-   "camera": "canal",
-   "procedure": "squeeze",
-   "new_view": true,
+   "mode": "surg",
+   "camera": "main",
+   "procedure": "nerve_round",
+   "new_view": false,
+   "stage": [
+    5,
+    6,
+    "감압"
+   ],
+   "caption_window": [
+    30,
+    220
+   ]
+  },
+  {
+   "id": "overview",
+   "frames": 180,
+   "caption": [
+    "손바닥 한 줄 틈으로",
+    "인대를 끝까지 풀었다"
+   ],
+   "keyword": "끝까지",
+   "claim": "C7",
+   "pmid": "32524170",
+   "mode": "surg",
+   "camera": "main",
+   "procedure": "overview",
+   "new_view": false,
    "stage": null,
-   "label": {
-    "text": "손목 인대",
-    "at": "ligament"
-   }
+   "caption_window": [
+    0,
+    148
+   ]
   },
   {
    "id": "widen",
-   "frames": 150,
+   "frames": 240,
    "caption": [
-    "인대가 벌어지며",
+    "갈라진 인대 사이로",
     "통로가 넓어진다"
    ],
    "keyword": "넓어진다",
    "claim": "C4",
    "pmid": "2794405",
    "mode": "sect",
-   "camera": "canal",
-   "procedure": "tunnel_widen",
-   "new_view": false,
-   "stage": null
+   "camera": "widen",
+   "procedure": "widen",
+   "new_view": true,
+   "stage": null,
+   "caption_window": [
+    12,
+    200
+   ],
+   "transition": "wipe"
   },
   {
-   "id": "relax",
-   "frames": 240,
+   "id": "suture",
+   "frames": 270,
    "caption": [
-    "신경을 누르던",
-    "압력이 내려간다"
+    "나일론 실로",
+    "피부를 한 땀씩 꿰맨다"
    ],
-   "keyword": "내려간다",
-   "claim": "C3",
-   "pmid": "7204435",
+   "keyword": "꿰맨다",
+   "claim": "C8",
+   "pmid": "40901161",
    "mode": "ext",
-   "camera": "last",
-   "procedure": "relax",
+   "camera": "main",
+   "procedure": "suture",
    "new_view": true,
-   "stage": null
+   "stage": [
+    6,
+    6,
+    "봉합"
+   ],
+   "caption_window": [
+    22,
+    230
+   ],
+   "transition": "wipe"
+  },
+  {
+   "id": "closed",
+   "frames": 180,
+   "caption": [
+    "손바닥의 절개선을",
+    "한 땀씩 닫았다"
+   ],
+   "keyword": "닫았다",
+   "claim": "C8",
+   "pmid": "40901161",
+   "mode": "ext",
+   "camera": "main",
+   "procedure": "closed",
+   "new_view": false,
+   "stage": null,
+   "caption_window": [
+    0,
+    158
+   ]
   }
  ],
  "grade": {
