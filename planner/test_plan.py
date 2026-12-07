@@ -74,7 +74,8 @@ class Refusals(unittest.TestCase):
         bad = json.loads((Path(__file__).parents[1] / 'anat_kit/composer/fixture_reflux_label_off_picture.json').read_text())
         found = plan.label_misses(bad)
         self.assertEqual(len(found), 1); self.assertIn("step cause: the label '하부식도괄약근'", found[0])
-        self.assertEqual(plan.label_misses(dict(GOOD, subject=dict(kind='part_set'))), [])
+        field = json.loads((Path(__file__).parents[1] / 'anat_kit/composer/plans/ingrown_toenail.json').read_text())
+        self.assertEqual(plan.label_misses(field), [])      # an operative field is simulated by its own timeline; the approved plan's labels stay on the picture
 
     def test_refusals(self):
         cases = {

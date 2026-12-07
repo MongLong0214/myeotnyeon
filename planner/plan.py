@@ -241,13 +241,13 @@ def still_misses(plan, vocab):
 
 
 def label_misses(plan):
-    """Label runs the composer would refuse for leaving the safe field (tube_into_body): its own camera and landmarks, seconds, no render. Run in a fresh process with its own work directory."""
-    if plan.get('subject', {}).get('kind') != 'tube_into_body' or not any(s.get('label') for s in plan.get('steps', [])): return []
+    """Label runs the composer would refuse for leaving the safe field (every subject kind): its own camera and landmarks, seconds, no render. Run in a fresh process with its own work directory."""
+    if not any(s.get('label') for s in plan.get('steps', [])): return []
     import subprocess, tempfile
     with tempfile.TemporaryDirectory() as work:
         (Path(work) / 'plan.json').write_text(json.dumps(plan))
         env = dict(os.environ, COMPOSER_WORK=work, COMPOSER_PLAN=str(Path(work) / 'plan.json'), PYTHONPATH=os.pathsep.join([str(REPO / 'anat_kit/composer'), os.environ.get('PYTHONPATH', '')]))
-        run = proc.run([sys.executable, str(REPO / 'anat_kit/composer/labelcheck.py'), str(Path(work) / 'plan.json')], env=env, capture=True, text=True, timeout=proc.TIMEOUT['check'], check=False)
+        run = proc.run([sys.executable, str(REPO / 'anat_kit/composer/simulate.py'), str(Path(work) / 'plan.json')], env=env, capture=True, text=True, timeout=proc.TIMEOUT['check'], check=False)
     if run.returncode: return [f'labels: the composer could not place them: {run.stderr.strip()[-300:]}']
     return json.loads(run.stdout.strip().splitlines()[-1])
 
