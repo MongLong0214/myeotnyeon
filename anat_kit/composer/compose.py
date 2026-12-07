@@ -61,24 +61,6 @@ SUBS = {}   # no scope line in the picture (owner, 29 Nov)
 SAFE = (16, 180, 1064, 1500)   # kit safe area at 1080 x 1920
 BOXES = {}
 CAPTION_BOXES = {}
-try:      # a set whose pictures are pale under the captions (a cortex close-up, bright steel) asks for a dark gradient behind them: look.caption_scrim = its strength at the top edge
-    import parts as _P
-    SCRIM = float((((_P.record(json.loads(paths.PLAN.read_text())).get('need') or {}).get('view') or {}).get('look') or {}).get('caption_scrim') or 0.)
-except Exception: SCRIM = 0.
-_SCRIMS = {}
-
-
-def scrim(plate):
-    """The plate with its top darkened under the captions: SCRIM over the caption band, nothing from 44 % of the height down. The same on every frame, so it never flickers."""
-    if not SCRIM: return plate
-    w, h = plate.size
-    if (w, h) not in _SCRIMS:
-        import numpy as np
-        y = np.clip((np.arange(h) / h - .24) / .20, 0., 1.); a = (1. - y * y * (3. - 2. * y)) * SCRIM      # full over the caption band (the top 24 %), eased to nothing by 44 %
-        _SCRIMS[(w, h)] = Image.fromarray(np.repeat((a * 255).round().astype('uint8')[:, None], w, 1), 'L')
-    return Image.composite(Image.new('RGB', (w, h), (10, 6, 6)), plate, _SCRIMS[(w, h)])
-
-
 GRADE = dict(gain=1.0, gamma=1.10, contrast=0.05, sat=.95, sharp=.75)   # tone and sharpening of the finish; grade.json holds the values measured for the master
 if (Path(__file__).with_name('grade.json')).exists(): GRADE.update(json.loads(Path(__file__).with_name('grade.json').read_text()))
 if (CACHE / 'grade.json').exists(): GRADE.update(json.loads((CACHE / 'grade.json').read_text()))   # this film's own tone, measured by probe.py on sample plates
@@ -211,7 +193,6 @@ class Program:
                     plate = Image.composite(other, plate, mask)
                 else: plate = Image.blend(plate, other, ease)
         plate = Image.fromarray(camera_finish(grade(plate, f), seed=f, sharp=GRADE['sharp']))
-        plate = scrim(plate)
         ov = self.overlay(f)
         plate.paste(ov, (0, 0), ov)
         return plate
