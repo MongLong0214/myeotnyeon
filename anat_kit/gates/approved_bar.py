@@ -406,7 +406,6 @@ def labels(movie):
 # Amber edge pixels with no dark outline, per frame, above which a settled caption frame fails (counted at 540 x 960, the design size).
 # Measured on the nailhema draft, 1 Dec 2026: 34-131 on the frames of captions whose amber word lacked an outline, 1-16 on the same captions once outlined.
 BARE_AMBER_LIMIT = 25
-LOOP_TAIL = 28            # frames before the end of the film where a caption is still settled (the loop dissolve starts 20 frames before the end)
 
 
 def bare_amber_edge(bgr):
@@ -443,7 +442,11 @@ def bare_amber_edge(bgr):
                     out |= pad[reach + dy:reach + dy + h, reach + dx:reach + dx + w]
         return out
     ring = grow(glyph, 2) & ~grow(glyph, 1) & ~glyph & ~white      # the outline is 1.7 px wide: this ring lies inside it
-    return int((ring & (.299 * r + .587 * g + .114 * b >= 100)).sum())
+    # A draft is judged on a yuv420p file: chroma at half resolution takes the amber out of a glyph's one-pixel rim, the rim fails the colour test above,
+    # and the ring then lies on the glyph itself. A bright ring pixel with ink within two pixels of it is that rim, with its outline beside it; a word with
+    # no outline on a bright backdrop has no ink there. (An outlined word measured 1 to 54 with only its pixel alignment changed; brain-implant runs 11, 12.)
+    lum = .299 * r + .587 * g + .114 * b
+    return int((ring & (lum >= 100) & ~grow(lum < 100, 2)).sum())
 
 
 def outlines(movie):
@@ -463,8 +466,7 @@ def outlines(movie):
     found = []
     for first, end in zip(starts, starts[1:] + [total]):
         worst = (0, first)
-        # The film's last frames dissolve back to the opening view with the opening caption fading in over them (state.loop_of: N - 20 .. N - 2): the last sample stays before that.
-        for f in (first + 10, (first + end) // 2, end - (LOOP_TAIL if end == total else 8)):
+        for f in (first + 10, (first + end) // 2, end - 8):
             if not first + 8 <= f <= end - 6:
                 continue
             cap.set(cv2.CAP_PROP_POS_FRAMES, f)

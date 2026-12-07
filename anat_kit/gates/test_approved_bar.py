@@ -234,6 +234,33 @@ class AmberOutline(unittest.TestCase):
             self.assertTrue(ok)
             self.assertEqual(bar.bare_amber_edge(decoded) > bar.BARE_AMBER_LIMIT, miss)
 
+    FONTS = Path('/Users/isaac/projects/verdict-kr/work/branding/_src/public/fonts')
+
+    def caption(self, outline_px, dx=0, dy=0):
+        """A caption as the composer draws it (the real typeface, antialiased) on a bright backdrop, its corner at an even or odd pixel."""
+        import numpy as np
+        from PIL import Image
+        import operative_captions as oc
+        style = oc.OperativeCaptions(self.FONTS / 'Pretendard-Bold.otf', self.FONTS / 'BlackHanSans-Regular.ttf', outline_px=outline_px)
+        tile = style.title(('뇌에 칩을 심는데,', '왜 로봇이 꽂을까?'), '로봇')
+        tile = tile.resize((round(tile.width / oc.S), round(tile.height / oc.S)), Image.Resampling.LANCZOS)
+        picture = Image.new('RGBA', (540, 960), (*self.BACKDROP[::-1], 255)); picture.alpha_composite(tile, ((540 - tile.width) // 2 + dx, 150 + dy))
+        return np.ascontiguousarray(np.array(picture.convert('RGB'))[..., ::-1])
+
+    @unittest.skipUnless((FONTS / 'Pretendard-Bold.otf').exists(), 'caption fonts not installed')
+    def test_an_outlined_word_read_through_420_passes_wherever_its_pixels_fall(self):
+        """Chroma at half resolution takes the amber out of a glyph's one-pixel rim. The rim then failed the colour test and was counted as bare backdrop:
+        a fully outlined word measured 1 to 54 with nothing but its pixel alignment changed (brain-implant runs 11 and 12, 7 Dec 2026; limit 25).
+        A bright pixel with ink within two pixels of it is the glyph's own rim; a word with no outline on a bright backdrop has no ink there and is still found."""
+        import cv2
+        for dx, dy in ((0, 0), (1, 1)):
+            for outline_px, miss in ((3., False), (0., True)):
+                picture = self.caption(outline_px, dx, dy)
+                through = cv2.cvtColor(cv2.cvtColor(picture, cv2.COLOR_BGR2YUV_I420), cv2.COLOR_YUV2BGR_I420)
+                for name, frame in (('as drawn', picture), ('through 4:2:0', through)):
+                    with self.subTest(dx=dx, dy=dy, outline_px=outline_px, frame=name):
+                        self.assertEqual(bar.bare_amber_edge(frame) > bar.BARE_AMBER_LIMIT, miss)
+
     def test_a_skin_coloured_backdrop_is_not_a_glyph(self):
         import numpy as np
         picture = np.full((960, 540, 3), self.BACKDROP, np.uint8)
