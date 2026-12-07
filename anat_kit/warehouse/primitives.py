@@ -17,7 +17,7 @@ FAMILIES = {
                   draws='the tissue at the landmark swells outward and stays swollen'),
     'constrict': dict(params={'amount_mm': '0-8: how far the wall closes in', 'length_mm': '3-40: length of the narrowed stretch'},
                       draws='a stretch of the tube or vessel narrows around the landmark'),
-    'incise': dict(params={'length_mm': '2-60: length of the cut', 'depth_mm': '1-20: depth of the cut', 'gap_mm': '1-3: how far the edges part'},
+    'incise': dict(params={'length_mm': '2-60: length of the cut', 'depth_mm': '1-20: depth of the cut', 'gap_mm': '1-12: how far the edges part', 'sweep': '0-1: 1 cuts from the landmark\'s start toward the blade, the edges parting behind it'},
                    draws='a straight cut opens along the surface from the landmark and deepens'),
     'rupture': dict(params={'radius_mm': '1-20: size of the tear'}, draws='the wall tears open at the landmark with a ragged edge that widens'),
     'erode': dict(params={'amount_mm': '0-8: how deep the surface is eaten away', 'radius_mm': '3-40: how wide the eaten patch is'},
@@ -37,17 +37,17 @@ FAMILIES = {
                    draws='a tubular device (stent, balloon, valve frame, port) opens outward from a crimped radius to its full radius at the landmark'),
     'ablate': dict(params={'radius_mm': '1-10: radius of the removed track', 'length_mm': '1-60: length of the track'},
                    draws='tissue is destroyed along a track from the landmark (laser, cautery, drill, rasp, scaler, liposuction), leaving a groove that lengthens'),
-    'excise': dict(params={'radius_mm': '2-40: radius of the piece taken out'},
+    'excise': dict(params={'radius_mm': '2-40: radius of the piece taken out', 'flap': '0-1: 1 cuts the round free along its top in the first half and leaves it hinged along its lower edge, to be turned back (flap_field draws it)'},
                    draws='a piece of tissue around the landmark is cut free and is gone, the cut sweeping across it (resection, removal, extraction)'),
     'trephine': dict(params={'radius_mm': '4-16: radius of the disc cut out', 'depth_mm': '2-12: thickness of the bone cut through'},
                      draws='a round window is drilled through a plate of bone: a ring is cut first, then the disc inside it is gone, leaving a clean round opening'),
-    'thread': dict(params={'count': '1-96: threads placed', 'length_mm': '2-12: how deep each one reaches into the tissue', 'spread_mm': '2-16: radius of the area they cover', 'hair': '0-1: 1 lays one human hair across the area, for scale'},
+    'thread': dict(params={'count': '1-96: threads placed', 'length_mm': '2-12: how deep each one reaches into the tissue', 'spread_mm': '1-16: radius of the area they cover', 'hair': '0-1: 1 lays one human hair across the area, for scale'},
                    draws='very fine flexible threads, each with tiny contacts along its tip, are laid one after another from the surface into the tissue and stay there'),
     'flow': dict(params={'radius_mm': '1-12: thickness of the stream', 'ripples': '0-6: travelling bulges along it'},
                  draws='a stream of fluid (blood, urine, acid, pus) advances along the path from its start and keeps moving; never an instrument'),
 }
 DEFAULTS = dict(suture=dict(length_mm=24, count=6, bite_mm=5), staple=dict(length_mm=24, count=8, bite_mm=4), insert=dict(radius_mm=2, depth_mm=12), deploy=dict(radius_mm=6, length_mm=16),
-                ablate=dict(radius_mm=3, length_mm=16), excise=dict(radius_mm=7), erode=dict(amount_mm=5, radius_mm=8), bore=dict(radius_mm=3, depth_mm=12), swell=dict(amount_mm=5, radius_mm=9), constrict=dict(amount_mm=5, length_mm=8), incise=dict(length_mm=22, depth_mm=7, gap_mm=2),
+                ablate=dict(radius_mm=3, length_mm=16), excise=dict(radius_mm=7, flap=0), erode=dict(amount_mm=5, radius_mm=8), bore=dict(radius_mm=3, depth_mm=12), swell=dict(amount_mm=5, radius_mm=9), constrict=dict(amount_mm=5, length_mm=8), incise=dict(length_mm=22, depth_mm=7, gap_mm=2, sweep=0),
                 rupture=dict(radius_mm=7), trephine=dict(radius_mm=12, depth_mm=7), thread=dict(count=24, length_mm=6, spread_mm=8, hair=0), deposit=dict(count=40, size_mm=2, spread_mm=10, shape='needle'), flow=dict(radius_mm=3, ripples=3))
 
 
@@ -81,7 +81,7 @@ def pieces(base, axes, at, seed=7, **params):
     return out
 
 
-THREAD_RADIUS = 0.02       # mm: a ribbon 0.04 mm across, finer than a hair; the real threads are finer still (their width is not in the sources and is not stated)
+THREAD_RADIUS = 0.03       # mm: a ribbon 0.06 mm across, a little finer than a hair (0.07); the real threads are finer still (their width is not in the sources and is not stated)
 CONTACT_RADIUS = 0.07      # mm: the contact pads along a thread's tip (wider than the thread that carries them)
 HAIR_RADIUS = 0.035        # mm: a human hair, 70 micrometres across (the scale a thread is shown against)
 HUB = 6.5                  # mm above the surface where the threads' other ends meet: the underside of the device that seats in the skull opening
@@ -103,7 +103,7 @@ def threads(base, axes, at, axis=(0, 0, 1), into=(1, 0, 0), seed=7, **params):
         a, r = rng.uniform(0, 2 * np.pi), p['spread_mm'] * np.sqrt(rng.uniform(.04, 1))
         entry = at + r * (np.cos(a) * axis + np.sin(a) * across)
         if len(points): entry = points[np.argmin(((points - entry) ** 2).sum(1))]
-        way = _unit(into + .22 * rng.normal(size=3))
+        way = _unit(into + .07 * rng.normal(size=3))
         hub = at - into * HUB + across * .8 * (rng.random() - .5)
         run = np.linspace(0, 1, 9); sag = across * (rng.random() - .5) * 1.4
         lead_path = [hub + (entry - into * .3 - hub) * t + sag * np.sin(np.pi * t) for t in run[:-1]]
@@ -279,6 +279,12 @@ def field(family, base, axes, u, at, axis=(0, 0, 1), into=(1, 0, 0), seed=7, **p
     if family == 'ablate':
         d, _ = _segment(x, y, z, at, at + axis * p['length_mm'] * u)
         return np.minimum(base, d - p['radius_mm'] * min(1.0, u * 8)).astype('f')
+    if family == 'excise' and p.get('flap'):      # a ring cut along the arc over the top (the blade goes round it), then the disc above the hinge chord is a flap of its own
+        R = p['radius_mm']; h = FLAP_HINGE * R; psi0 = float(np.arccos(-FLAP_HINGE))
+        ang = np.arctan2(across, along); front = -psi0 + 2 * psi0 * min(1., u / .5)
+        kerf = np.minimum.reduce([.55 - np.abs(r - R), front - ang, ang + psi0 + .05, along + h + .6])
+        core = np.minimum(R - r, along + h) if u >= .5 else np.full(shape, -1e3)
+        return np.minimum(base, -np.maximum(kerf, core)).astype('f')
     if family == 'excise':
         return np.minimum(base, -np.minimum(p['radius_mm'] - r, p['radius_mm'] * (2 * u - 1) - along)).astype('f')
     if family == 'erode':
@@ -296,9 +302,27 @@ def field(family, base, axes, u, at, axis=(0, 0, 1), into=(1, 0, 0), seed=7, **p
         return np.minimum(base, r - p['radius_mm'] * u ** .5 * ragged).astype('f')        # a tear opens fast, then widens slowly
     depth = rx * into[0] + ry * into[1] + rz * into[2]                       # incise
     side = np.cross(axis, into); across = rx * side[0] + ry * side[1] + rz * side[2]
+    if p.get('sweep'):      # a blade drawn along the line: cut from its start (s = -length/2) to the blade at u; the edges part behind it (a lens, blunt at both ends) and stay parted
+        L = p['length_mm']; run = s + L / 2; front = L * u; y = np.clip(run / L, 0, 1)
+        behind = 1 - np.exp(-np.maximum(front - run, 0) / 1.0)                 # edges open over the millimetre behind the tip
+        width = p['gap_mm'] / 2 * (4 * y * (1 - y) + 1e-6) ** .16 * behind
+        slit = np.minimum.reduce([front - run, run + .6, width - np.abs(across), p['depth_mm'] * min(1., .25 + u * 2.) - depth, depth + 4.0])
+        return np.minimum(base, -slit).astype('f')
     slit = np.minimum.reduce([p['length_mm'] * u / 2 - np.abs(s), p['gap_mm'] * (0.3 + 0.7 * u) / 2 * np.clip(1 - np.abs(s) / (p['length_mm'] * u / 2 + 1e-6), 0, 1) ** .5 - np.abs(across),
                               p['depth_mm'] * u - depth, depth + 4.0])
     return np.minimum(base, -slit).astype('f')
+
+
+FLAP_HINGE = .8      # a turned flap hangs from a chord this share of the radius below the landmark
+
+
+def flap_field(base, axes, at, axis, into, **params):
+    """The solid piece an `excise` with flap=1 frees: `base` (the intact surface layer) inside the round and above the hinge chord. Meshed and posed by the scene; the hinge line lies
+    FLAP_HINGE * radius below `at` along `axis`, across the ring's plane."""
+    p = dict(DEFAULTS['excise'], **params); R = p['radius_mm']
+    x, y, z = np.ix_(*[np.asarray(a, float) for a in axes]); at = np.asarray(at, float); axis = _unit(axis)
+    rx, ry, rz = x - at[0], y - at[1], z - at[2]; r = np.sqrt(rx ** 2 + ry ** 2 + rz ** 2); s = rx * axis[0] + ry * axis[1] + rz * axis[2]
+    return np.minimum.reduce([np.asarray(base, float), np.broadcast_to(R - r, np.shape(base)), np.broadcast_to(s + FLAP_HINGE * R, np.shape(base))]).astype('f')
 
 
 def demo(family, u, h=0.5, alone=False):

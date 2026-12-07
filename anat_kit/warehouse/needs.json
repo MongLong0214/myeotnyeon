@@ -1578,6 +1578,15 @@
     "family": "insert",
     "draws": "A very fine needle carried by a robot arm advances into the brain surface at the landmark and draws back.",
     "topic": "뉴럴링크 뇌 임플란트 이식"
+   },
+   {
+    "kind": "action",
+    "name": "open_dura",
+    "label_ko": "경막 절개",
+    "terms": [],
+    "family": "insert",
+    "draws": "A scalpel blade is pressed into the dura at the landmark and drawn across it; the membrane then opens in four folds, uncovering the brain surface under it.",
+    "topic": "뉴럴링크 뇌 임플란트 이식"
    }
   ]
  }
