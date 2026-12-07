@@ -5639,6 +5639,107 @@
     "topic": "thumb arthritis surgery"
    },
    "acquired": "2026-12-07"
+  },
+  "dental_extraction_forceps": {
+   "kind": "instrument",
+   "label": "발치 겸자",
+   "tags": [
+    "발치"
+   ],
+   "licence": "original",
+   "provenance": "Already in anat_kit/library/catalog.json as 'extraction_forceps_150' (status candidate): Original parametric model authored in this repository (anat_kit/library/instruments.py). No third-party geometry. Exported from the library builder (anat_kit/warehouse/library_tool.py) with its bevels and grind applied: working tip at the origin, long axis +Z.",
+   "objects": [
+    "Extraction forceps labial arm",
+    "Extraction forceps palatal arm"
+   ],
+   "catalog_id": "extraction_forceps_150",
+   "normalised": {
+    "units": "mm",
+    "scale": 1.0,
+    "up": "+Z (working end at z=0)",
+    "tip_mm": [
+     0,
+     0,
+     0
+    ],
+    "size_mm": [
+     14.48,
+     30.5,
+     170.0
+    ]
+   },
+   "files": [
+    {
+     "path": "assets/dental_extraction_forceps/part0.npz",
+     "sha256": "7197c5f7892a82f366aa62b1cfe77d33590cb3872e5e361a593f007d8aad2a70",
+     "bytes": 437227
+    }
+   ],
+   "status": "exported",
+   "need": {
+    "kind": "instrument",
+    "name": "dental_extraction_forceps",
+    "label_ko": "발치 겸자",
+    "terms": [
+     "dental extraction forceps",
+     "tooth extraction forceps",
+     "extraction forceps"
+    ],
+    "family": "none",
+    "draws": "Beaked forceps whose jaws grip the tooth crown and neck to lift it out of the socket.",
+    "topic": "발치"
+   },
+   "acquired": "2026-12-07"
+  },
+  "dental_elevator": {
+   "kind": "instrument",
+   "label": "치과 엘리베이터",
+   "tags": [
+    "발치"
+   ],
+   "licence": "original",
+   "provenance": "Already in anat_kit/library/catalog.json as 'elevator_straight' (status candidate): Original parametric model authored in this repository (anat_kit/library/instruments.py). No third-party geometry. Exported from the library builder (anat_kit/warehouse/library_tool.py) with its bevels and grind applied: working tip at the origin, long axis +Z.",
+   "objects": [
+    "Straight dental elevator"
+   ],
+   "catalog_id": "elevator_straight",
+   "normalised": {
+    "units": "mm",
+    "scale": 1.0,
+    "up": "+Z (working end at z=0)",
+    "tip_mm": [
+     0,
+     0,
+     0
+    ],
+    "size_mm": [
+     14.0,
+     14.0,
+     150.0
+    ]
+   },
+   "files": [
+    {
+     "path": "assets/dental_elevator/part0.npz",
+     "sha256": "42ff7d6273cc7444640b8380268923d3210c9c47993dfb08e94c1d29565ce75a",
+     "bytes": 87948
+    }
+   ],
+   "status": "exported",
+   "need": {
+    "kind": "instrument",
+    "name": "dental_elevator",
+    "label_ko": "치과 엘리베이터",
+    "terms": [
+     "dental elevator",
+     "tooth elevator",
+     "root elevator"
+    ],
+    "family": "none",
+    "draws": "A slim-bladed lever whose tip is slid between tooth and socket wall to loosen the tooth.",
+    "topic": "발치"
+   },
+   "acquired": "2026-12-07"
   }
  },
  "primitives": {
@@ -8273,6 +8374,173 @@
     "topic": "뉴럴링크 뇌 임플란트 이식"
    },
    "acquired": "2026-12-07"
+  },
+  "extract_tooth": {
+   "kind": "action",
+   "family": "excise",
+   "params": {
+    "radius_mm": "2-40: radius of the piece taken out"
+   },
+   "draws": "The lower molar is loosened and lifted out of its socket in the gum and is gone, leaving an empty socket.",
+   "label": "치아 뽑기",
+   "tags": [
+    "발치"
+   ],
+   "licence": "original",
+   "provenance": "Parametric distance-field primitive authored in this repository (anat_kit/warehouse/primitives.py); no third-party geometry. Sizes and rates come from the plan, which cites them.",
+   "call": "primitives.field('excise', base, axes, u, at, **params)",
+   "smoke": {
+    "pictures": [
+     "smoke/extract_tooth/0000.png",
+     "smoke/extract_tooth/0001.png",
+     "smoke/extract_tooth/0002.png"
+    ],
+    "sha256": "141eb5f42ee5aeaa72bd2a779f5fff136084b582f453530c877e998a2c0e4cab",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.2566,
+    "edge_pixels": 0,
+    "contrast": 29.16
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "action",
+    "name": "extract_tooth",
+    "label_ko": "치아 뽑기",
+    "terms": [],
+    "family": "excise",
+    "draws": "The lower molar is loosened and lifted out of its socket in the gum and is gone, leaving an empty socket.",
+    "topic": "발치"
+   },
+   "acquired": "2026-12-07"
+  },
+  "pool_ascitic_fluid": {
+   "kind": "action",
+   "family": "flow",
+   "params": {
+    "radius_mm": "1-12: thickness of the stream",
+    "ripples": "0-6: travelling bulges along it"
+   },
+   "draws": "Pale yellow fluid streams into the peritoneal cavity and keeps filling the space around the bowel and liver.",
+   "label": "복수 고임",
+   "tags": [
+    "복수천자"
+   ],
+   "licence": "original",
+   "provenance": "Parametric distance-field primitive authored in this repository (anat_kit/warehouse/primitives.py); no third-party geometry. Sizes and rates come from the plan, which cites them.",
+   "call": "primitives.field('flow', base, axes, u, at, **params)",
+   "smoke": {
+    "pictures": [
+     "smoke/pool_ascitic_fluid/0000.png",
+     "smoke/pool_ascitic_fluid/0001.png",
+     "smoke/pool_ascitic_fluid/0002.png"
+    ],
+    "sha256": "95c824a71ca423a73d2b8f6e65c6b85398d443838404734eedf0775f34e1de35",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.2161,
+    "edge_pixels": 0,
+    "contrast": 31.32
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "action",
+    "name": "pool_ascitic_fluid",
+    "label_ko": "복수 고임",
+    "terms": [],
+    "family": "flow",
+    "draws": "Pale yellow fluid streams into the peritoneal cavity and keeps filling the space around the bowel and liver.",
+    "topic": "복수천자"
+   },
+   "acquired": "2026-12-07"
+  },
+  "insert_paracentesis_needle": {
+   "kind": "action",
+   "family": "insert",
+   "params": {
+    "radius_mm": "1-8: radius of the shaft",
+    "depth_mm": "2-150: how far it goes in"
+   },
+   "draws": "An aspiration needle advances straight through the abdominal wall into the fluid-filled peritoneal cavity.",
+   "label": "천자 바늘 삽입",
+   "tags": [
+    "복수천자"
+   ],
+   "licence": "original",
+   "provenance": "Parametric distance-field primitive authored in this repository (anat_kit/warehouse/primitives.py); no third-party geometry. Sizes and rates come from the plan, which cites them.",
+   "call": "primitives.field('insert', base, axes, u, at, **params)",
+   "smoke": {
+    "pictures": [
+     "smoke/insert_paracentesis_needle/0000.png",
+     "smoke/insert_paracentesis_needle/0001.png",
+     "smoke/insert_paracentesis_needle/0002.png"
+    ],
+    "sha256": "f7c9e0582dfb8ce0c9bb880e432de95fb28e99d64607259bb1e40bef5e156a21",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.1542,
+    "edge_pixels": 0,
+    "contrast": 29.53
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "action",
+    "name": "insert_paracentesis_needle",
+    "label_ko": "천자 바늘 삽입",
+    "terms": [],
+    "family": "insert",
+    "draws": "An aspiration needle advances straight through the abdominal wall into the fluid-filled peritoneal cavity.",
+    "topic": "복수천자"
+   },
+   "acquired": "2026-12-07"
+  },
+  "drain_ascitic_fluid": {
+   "kind": "action",
+   "family": "flow",
+   "params": {
+    "radius_mm": "1-12: thickness of the stream",
+    "ripples": "0-6: travelling bulges along it"
+   },
+   "draws": "Pale yellow fluid streams out of the peritoneal cavity along the needle and keeps flowing out of the body.",
+   "label": "복수 배출",
+   "tags": [
+    "복수천자"
+   ],
+   "licence": "original",
+   "provenance": "Parametric distance-field primitive authored in this repository (anat_kit/warehouse/primitives.py); no third-party geometry. Sizes and rates come from the plan, which cites them.",
+   "call": "primitives.field('flow', base, axes, u, at, **params)",
+   "smoke": {
+    "pictures": [
+     "smoke/drain_ascitic_fluid/0000.png",
+     "smoke/drain_ascitic_fluid/0001.png",
+     "smoke/drain_ascitic_fluid/0002.png"
+    ],
+    "sha256": "98baf48ac099ee9abd44fa152ac89f7a3a0ff654d865d1e49492b2fb3828beff",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.2161,
+    "edge_pixels": 0,
+    "contrast": 31.32
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "action",
+    "name": "drain_ascitic_fluid",
+    "label_ko": "복수 배출",
+    "terms": [],
+    "family": "flow",
+    "draws": "Pale yellow fluid streams out of the peritoneal cavity along the needle and keeps flowing out of the body.",
+    "topic": "복수천자"
+   },
+   "acquired": "2026-12-07"
   }
  },
  "refused": {
@@ -9152,6 +9420,25 @@
    "reason": "smoke render of leg_artery_site: the part covers 2.2% of the frame (3.0%-85% expected) (/Users/isaac/projects/verdict-kr/work/anat_kit/warehouse/smoke/leg_artery_site/0000.png)",
    "date": "2026-11-30",
    "capability": "d9c87ed481"
+  },
+  "subject:peritoneal_cavity_site": {
+   "need": {
+    "kind": "subject",
+    "name": "peritoneal_cavity_site",
+    "label_ko": "복강",
+    "terms": [
+     "abdominal wall",
+     "peritoneal cavity",
+     "liver",
+     "small intestine"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "복수천자"
+   },
+   "reason": "no accepted source has 'abdominal wall' (nearest BodyParts3D names: ['muscle of anterior abdominal wall', 'wall of atrium', 'abdominal aorta', 'wall of ventricle', 'wall of left atrium', 'wall of right atrium']); 'peritoneal cavity' (nearest BodyParts3D names: ['cavity of atrium', 'anatomical cavity', 'cavity of ventricle', 'peritoneal mesentery', 'cavity of organ part', 'cavity of left atrium']); 'liver' (nearest BodyParts3D names: ['segment of liver', 'caudate lobe of liver', 'left duct of caudate lobe of liver', 'region of anterior sector of left liver (in-vivo)', 'region of anterior sector of right liver (in-vivo)', 'region of posterior sector of right liver (in-vivo)']); 'small intestine' (nearest BodyParts3D names: ['zone of small intestine', 'mesentery of small intestine', 'small cardiac vein', 'small saphenous vein', 'left small saphenous vein', 'segment of large intestine']). Z-Anatomy (CC-BY-SA) is not accepted. Nothing was modelled in its place.",
+   "date": "2026-12-07",
+   "capability": "0df9c1bc7d"
   }
  }
 }
