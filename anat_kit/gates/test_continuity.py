@@ -116,5 +116,21 @@ class WindowOfAFilm(unittest.TestCase):
         self.assertEqual(continuity.judge_steps(continuity.measure_pictures(pictures, first=300), found), [])
 
 
+class AWindowOfAFilm(unittest.TestCase):
+    """The sparse pass judges windows of a film. A frame at a window's edge must not be reported for want of the neighbours the whole film has."""
+    PIXELS = 129600
+
+    def test_the_tail_of_a_movement_that_began_before_the_window_is_not_a_change_of_its_own(self):
+        whole = dict(pixels=self.PIXELS, rows=[[775, 101222.3, 1645], [776, 51211.0, 1479], [777, 86377.7, 1342], [778, 25223.6, 863], [779, 0.0, 0], [780, 0.0, 0], [781, 0.0, 0], [782, 0.0, 0]])
+        window = dict(whole, rows=whole['rows'][3:])                      # the rows a window of pictures f776-f783 yields: its first row is f778
+        self.assertEqual(continuity.judge_steps(whole), [])              # the bar, on the whole film (brain-implant run 13)
+        self.assertEqual(continuity.judge_steps(window), [778])          # the same frame, judged without the rows before it
+        self.assertEqual(continuity.judge_window(window), [])
+
+    def test_a_change_inside_the_window_is_still_reported(self):
+        window = dict(pixels=self.PIXELS, rows=[[10, 300.0, 40], [11, 280.0, 35], [12, 50000.0, 900], [13, 310.0, 30], [14, 290.0, 45]])
+        self.assertEqual(continuity.judge_window(window), [12])
+
+
 if __name__ == '__main__':
     unittest.main()

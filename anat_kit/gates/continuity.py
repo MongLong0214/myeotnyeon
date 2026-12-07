@@ -202,6 +202,17 @@ def judge_steps(measured, declared=()):
     return found
 
 
+def judge_window(measured, declared=()):
+    """judge_steps on a window of a film: only the frames whose two rows before and two rows after are in the window.
+
+    A row at the edge of a window has fewer neighbours to be compared with than it has in the whole film, so the tail of a movement that began before the window read
+    as a change of its own. Brain-implant run 14, 7 Dec 2026: f778, the last frame of a trephine leaving the picture (25,224 after 86,378 and 51,211), was reported from
+    the window f776-f783, whose first row is f778; the bar passes that frame on the whole film.
+    """
+    have = {row[0] for row in measured['rows']}
+    return [frame for frame in judge_steps(measured, declared) if {frame - 2, frame - 1, frame + 1, frame + 2} <= have]
+
+
 def declared(movie, approved=None):
     """The cut frames its maker declared: MOVIE.cuts.json beside the file, else the approved list by digest.
 
