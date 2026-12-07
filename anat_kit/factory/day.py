@@ -28,13 +28,14 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 KIT = HERE.parent
 REPO = KIT.parent
-for folder in (KIT / 'composer', KIT / 'warehouse', REPO / 'planner', REPO / '.astra-work/kit-deps'):
+for folder in (KIT, KIT / 'composer', KIT / 'warehouse', REPO / 'planner', REPO / '.astra-work/kit-deps'):
     sys.path.insert(0, str(folder))
+import runstate
 SHARED = Path(os.environ.get('ANAT_SHARED_WORK', '/Users/isaac/projects/verdict-kr/work'))
 RANKING = SHARED / 'research/growth/topicrank/ranking_latest.json'
 DAILY = SHARED / 'channel/analytics/daily'                         # api_pull.py writes api_<date>_anatomy.json here, several times a day
 EXPERIMENTS = SHARED / 'channel/experiments.jsonl'
-LEDGER = Path(os.environ.get('ANAT_FACTORY_LEDGER', HERE / 'episodes.jsonl'))
+LEDGER = Path(os.environ.get('ANAT_FACTORY_LEDGER') or runstate.path('episodes.jsonl'))      # outside the git tree, shared by every worktree: a checkout cannot revert it
 WORK = Path(os.environ.get('ANAT_FACTORY_WORK', REPO / '.astra-work/factory'))
 NEVER = ('포경', '스케일링')                                        # owner, 27 Nov (포경) and 30 Nov (스케일링, thrown out whole)
 DENTAL = ('치아', '충치', '사랑니', '임플란트', '스케일링', '라미네이트', '신경치료', '교정', '잇몸', '상악동', '발치')   # owner, 27 Nov: not a dental channel, so never two in a row
@@ -88,7 +89,7 @@ def candidates(ledger, now):
 
 
 SIGNALS = HERE / 'topic_signals.json'
-KINDS = HERE / 'kinds.json'
+KINDS = Path(os.environ.get('ANAT_FACTORY_KINDS') or runstate.path('kinds.json'))
 KIND_SCHEMA = {'type': 'object', 'required': ['topics'], 'additionalProperties': False, 'properties': {'topics': {'type': 'array', 'items': {
     'type': 'object', 'required': ['topic', 'kind'], 'additionalProperties': False, 'properties': {'topic': {'type': 'string'}, 'kind': {'enum': ['acute_event', 'invasive_procedure', 'calm_procedure', 'explainer_only']}}}}}}
 
@@ -272,16 +273,14 @@ def run(day, topic=None, tries=3, log=print, force=False, draft=True):
             record(status='refused', stage='plan', reasons=checked['reasons'], **base)
             log(f'{topic}: validation refused: {checked["reasons"]}'); continue
         base['shows'] = checked['shows']
-        try:
-            result = make.make(plan_path, work, draft=draft, force=force)      # force: render although the probe predicts a miss; the bar still judges the film
-        except Exception as crash:                      # a crash is a result too: it is written down, and the next topic is tried
-            record(status='missed', stage='crash', reasons=[f'{type(crash).__name__}: {str(crash)[:400]}'], seconds=round(time.time() - started), **base); log(f'{topic}: crash: {crash}'); continue
+        planned = round(time.time() - started)
+        result = make.make(plan_path, work, draft=draft, force=force, log_to=log)      # force: render although the probe predicts a bar miss; the bar still judges the film. make() never raises: a crash or a timeout comes back as blocked/stage/error
         if not result['pass']:
             stage = 'compose' if result.get('refused') else 'probe' if result.get('blocked') == 'probe' else 'build' if result.get('blocked') else 'bar'
             reasons = result.get('refused') or result.get('misses') or [result.get('blocked', ''), result.get('tail', '')[-300:]]
-            record(status='missed', stage=stage, reasons=reasons, bar=result.get('bar'), seconds=round(time.time() - started), **base); log(f'{topic}: {stage}: {reasons}'); continue
+            record(status='missed', stage=stage, where=result.get('stage'), error=result.get('error'), reasons=reasons, bar=result.get('bar'), plan_seconds=planned, stages=result.get('stages'), seconds=round(time.time() - started), **base); log(f'{topic}: {stage}: {reasons}'); continue
         made = json.loads(Path(plan_path).read_text())
-        episode = dict(base, status='draft_ready', title=made['title'], draft=result['movie'], send=result.get('send'), sheet=str(work / ('sheet_draft.png' if draft else 'sheet_master.png')), bar=result['bar'], skipped_until_master=result['skipped_until_master'],
+        episode = dict(base, status='draft_ready', title=made['title'], draft=result['movie'], send=result.get('send'), sheet=str(work / ('sheet_draft.png' if draft else 'sheet_master.png')), bar=result['bar'], skipped_until_master=result['skipped_until_master'], plan_seconds=planned, stages=result.get('stages'),
                        description=description(made, work), pmids=sorted({c['pmid'] for c in made['claims'] if c.get('pmid')}), seconds=round(time.time() - started),
                        experiment=dict(variable='topic', value=topic, hypothesis='engagedViews/views >= 0.42 (channel best) on a topic the factory made cold'), **template_of(made, now))
         (work / 'episode.json').write_text(json.dumps(episode, ensure_ascii=False, indent=1))

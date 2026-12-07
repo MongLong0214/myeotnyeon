@@ -22,6 +22,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
+sys.path.insert(0, str(REPO / 'anat_kit'))
+import proc
 sys.path.insert(0, str(REPO / '.astra-work/kit-deps'))
 sys.path.insert(0, str(REPO / 'channel'))
 import experiments      # the one title rule: formulas, refused words, rotation
@@ -245,7 +247,7 @@ def label_misses(plan):
     with tempfile.TemporaryDirectory() as work:
         (Path(work) / 'plan.json').write_text(json.dumps(plan))
         env = dict(os.environ, COMPOSER_WORK=work, COMPOSER_PLAN=str(Path(work) / 'plan.json'), PYTHONPATH=os.pathsep.join([str(REPO / 'anat_kit/composer'), os.environ.get('PYTHONPATH', '')]))
-        run = subprocess.run([sys.executable, str(REPO / 'anat_kit/composer/labelcheck.py'), str(Path(work) / 'plan.json')], env=env, capture_output=True, text=True, timeout=300)
+        run = proc.run([sys.executable, str(REPO / 'anat_kit/composer/labelcheck.py'), str(Path(work) / 'plan.json')], env=env, capture=True, text=True, timeout=proc.TIMEOUT['check'], check=False)
     if run.returncode: return [f'labels: the composer could not place them: {run.stderr.strip()[-300:]}']
     return json.loads(run.stdout.strip().splitlines()[-1])
 
@@ -350,9 +352,9 @@ def problems(plan, online=False):
 
 def sonnet(prompt, schema):
     try:
-        run = subprocess.run(['claude', '-p', '--model', MODEL, '--output-format', 'json', '--tools', '', '--strict-mcp-config',
-                              '--disable-slash-commands', '--no-session-persistence', '--json-schema', json.dumps(schema)],
-                             input=prompt, capture_output=True, text=True, timeout=900, cwd=HERE)
+        run = proc.run(['claude', '-p', '--model', MODEL, '--output-format', 'json', '--tools', '', '--strict-mcp-config',
+                        '--disable-slash-commands', '--no-session-persistence', '--json-schema', json.dumps(schema)],
+                       input=prompt, capture=True, text=True, timeout=proc.TIMEOUT['claude'], cwd=HERE, check=False)
     except subprocess.TimeoutExpired:      # a model that does not answer is a refusal with a reason, written to the ledger, not a crash that leaves no row (7 Dec 2026: the plan call hung for 900 s)
         raise Refused('claude -p gave no answer in 900 s')
     if run.returncode:

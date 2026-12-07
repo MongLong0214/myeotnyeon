@@ -472,7 +472,12 @@ def smoke_render(name, frames, spp=16, least=0.03):
     lo, hi, view = view_of([np.load(e['file'])['v'] for frame in frames for e in frame])
     job = out / 'job.json'
     job.write_text(json.dumps(dict(out=str(out), res=SMOKE, spp=spp, lo=lo, hi=hi, view=view, frames=frames)))
-    run = subprocess.run(['nice', '-n', '10', BLENDER, '-b', '--factory-startup', '-P', str(HERE / 'smoke.py'), '--', str(job)], capture_output=True, text=True)
+    sys.path.insert(0, str(HERE.parent)); import proc
+    try:
+        with proc.render_lock(f'smoke {name}'):
+            run = proc.run(['nice', '-n', '10', BLENDER, '-b', '--factory-startup', '-P', str(HERE / 'smoke.py'), '--', str(job)], timeout=proc.TIMEOUT['smoke'], capture=True, text=True, check=False)
+    except proc.Timeout:
+        raise Refused(f'smoke render of {name} timed out after {proc.TIMEOUT["smoke"]} s')
     pictures = sorted(out.glob('[0-9]*.png'))
     if run.returncode or len(pictures) != len(frames):
         raise Refused(f'smoke render of {name} failed: ' + (run.stderr or run.stdout)[-400:])

@@ -35,7 +35,9 @@ MEMORY = Path(os.environ.get('ANAT_OWNER_MEMORY', Path.home() / '.claude/project
 WORKTREES = Path(os.environ.get('ANAT_WORKTREES', W.REPO.parent))
 NEEDS_MD = W.REPO / 'planner/NEEDS.md'
 STATE = Path(os.environ.get('ANAT_WAREHOUSE_STATE', HERE))
-SCOUTS, NEEDS, BACKLOG, RATE, DEFECTS = (STATE / n for n in ('scouts.json', 'needs.json', 'backlog.json', 'refusal_rate.jsonl', 'owner_defects.json'))
+SCOUTS, NEEDS, BACKLOG, DEFECTS = (STATE / n for n in ('scouts.json', 'needs.json', 'backlog.json', 'owner_defects.json'))
+sys.path.insert(0, str(HERE.parent)); import runstate
+RATE = Path(os.environ.get('ANAT_REFUSAL_RATE') or runstate.path('refusal_rate.jsonl'))      # append-only run state, outside the git tree
 
 
 def load(path, default):

@@ -11,6 +11,7 @@ import unittest
 from pathlib import Path
 
 HOME = tempfile.mkdtemp()
+os.environ['ANAT_STATE'] = HOME      # run state of a test never touches the real directory
 os.environ['ANAT_FACTORY_LEDGER'] = str(Path(HOME) / 'episodes.jsonl')
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import day

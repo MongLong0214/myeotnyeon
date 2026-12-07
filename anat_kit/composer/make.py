@@ -16,6 +16,8 @@ import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+import proc
 PY = sys.executable
 BLENDER = os.environ.get('BLENDER', '/Applications/Blender.app/Contents/MacOS/Blender')
 
@@ -39,13 +41,13 @@ def review_audio(movie, dest):
     import numpy as np
     sys.path.insert(0, str(HERE.parent / 'gates'))
     from approved_bar import sound
-    pcm = subprocess.check_output(['ffmpeg', '-v', 'error', '-i', str(movie), '-vn', '-ac', '1', '-ar', '22050', '-f', 'f32le', 'pipe:1'])
+    pcm = proc.run(['ffmpeg', '-v', 'error', '-i', str(movie), '-vn', '-ac', '1', '-ar', '22050', '-f', 'f32le', 'pipe:1'], timeout=proc.TIMEOUT['ffmpeg'], capture=True).stdout
     original = np.frombuffer(pcm, dtype='<f4')
     gain, ceiling = 1., 10 ** (-6. / 20)      # headroom for low-rate AAC reconstruction peaks
     for _ in range(12):
         limited = (ceiling * np.tanh(original * gain / ceiling)).astype('<f4')
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', '22050', '-ac', '1', '-i', 'pipe:0',
-                        '-af', 'pan=stereo|c0=c0|c1=c0', '-c:a', 'aac', '-b:a', '16k', str(dest)], input=limited.tobytes(), check=True)
+        proc.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', '22050', '-ac', '1', '-i', 'pipe:0',
+                        '-af', 'pan=stereo|c0=c0|c1=c0', '-c:a', 'aac', '-b:a', '16k', str(dest)], input=limited.tobytes(), timeout=proc.TIMEOUT['ffmpeg'])
         measured = sound(dest)
         if measured is None: raise RuntimeError('could not measure the review audio')
         error = -14. - measured['lufs']
@@ -109,10 +111,25 @@ PIPES = {
 }
 
 
+# What each program is, for its time limit and for the stage a failure is reported under.
+STAGE_OF = (('render.py', 'render', 'render_chunk'), ('probe.py', 'probe', 'probe'), ('tagpass.py', 'tags', 'blender_scene'), ('audio.py', 'audio', 'ffmpeg'), ('compose.py', 'compose', 'render_chunk'),
+            ('build', 'scene', 'blender_scene'), ('geometry.py', 'geometry', 'geometry'), ('parts.py', 'geometry', 'geometry'), ('organs', 'geometry', 'geometry'))
+STAGES, WHERE = {}, [None]      # seconds spent per stage in this make() call, and the stage that is running
+
+
+def stage_of(cmd):
+    text = ' '.join(map(str, cmd))
+    return next(((name, limit) for key, name, limit in STAGE_OF if key in text), ('other', 'blender_scene'))
+
+
 def run(cmd, env, log):
-    with log.open('a') as out:
-        out.write('\n$ ' + ' '.join(map(str, cmd)) + '\n'); out.flush()
-        subprocess.run(list(map(str, cmd)), env=env, stdout=out, stderr=subprocess.STDOUT, check=True)
+    name, limit = stage_of(cmd); WHERE[0] = name; began = time.monotonic()
+    try:
+        with log.open('a') as out:
+            out.write('\n$ ' + ' '.join(map(str, cmd)) + '\n'); out.flush()
+            proc.run(cmd, timeout=proc.TIMEOUT[limit], env=env, stdout=out, stderr=subprocess.STDOUT)
+    finally:
+        STAGES[name] = round(STAGES.get(name, 0) + time.monotonic() - began, 1)
 
 
 def refuse(plan):
@@ -122,7 +139,22 @@ def refuse(plan):
     return problems(plan, online=False)
 
 
-def make(plan_path, work, draft, force=False, spp=None):
+def make(plan_path, work, draft, force=False, spp=None, log_to=print):
+    """Compose a plan into a movie and judge it. Holds the machine's render lock (runs queue) and reports seconds per stage ('queued' is the wait for the lock)."""
+    plan_name = Path(plan_path).parent.name
+    with proc.render_lock(f'make {plan_name}', log_to) as waited:
+        STAGES.clear(); WHERE[0] = None; started = time.monotonic()
+        try:
+            result = _make(plan_path, work, draft, force, spp)
+        except proc.Timeout as slow:
+            result = dict(blocked=f'timeout after {slow.timeout:g} s in {WHERE[0]}', stage=WHERE[0], error='Timeout', **{'pass': False})
+        except Exception as crash:
+            result = dict(blocked=f'{type(crash).__name__}: {str(crash)[:300]}', stage=WHERE[0], error=type(crash).__name__, **{'pass': False})
+    result['stages'] = dict(STAGES, queued=waited, other_seconds=round(time.monotonic() - started - sum(STAGES.values()), 1))
+    return result
+
+
+def _make(plan_path, work, draft, force=False, spp=None):
     sys.path.insert(0, str(HERE))
     from state import film_frames
     started = time.time()
@@ -175,8 +207,10 @@ def make(plan_path, work, draft, force=False, spp=None):
         if kind not in ('part_set', 'operative_field') and not (cache / 'landmarks.json').exists(): run([PY, '-c', 'import json, paths, organs; organs.landmarks(json.loads(paths.PLAN.read_text()))'], dict(env, PYTHONPATH=str(HERE)), log)
         if not field and not (cache / 'STATIC_DONE').exists(): run([PY, HERE / pipe['geometry'], 'static'], env, log)
         if not field and not (cache / 'FLOW_DONE').exists():
-            jobs = [subprocess.Popen([PY, str(HERE / pipe['geometry']), pipe['flow'], str(a), str(b)], env=env, stdout=log.open('a'), stderr=subprocess.STDOUT) for a, b in flow_ranges(film_frames(plan))]
-            if any([j.wait() for j in jobs]): raise subprocess.CalledProcessError(1, pipe['geometry'] + ' ' + pipe['flow'])
+            WHERE[0] = 'geometry'; began = time.monotonic()
+            try:
+                with log.open('a') as out: proc.run_all([[PY, HERE / pipe['geometry'], pipe['flow'], a, b] for a, b in flow_ranges(film_frames(plan))], timeout=proc.TIMEOUT['geometry'], env=env, stdout=out)
+            finally: STAGES['geometry'] = round(STAGES.get('geometry', 0) + time.monotonic() - began, 1)
             (cache / 'FLOW_DONE').write_text('ok')
         # Before any plate: a mesh that jumps between two frames is found here in seconds, not after the render (meshcheck.py).
         import meshcheck
@@ -270,8 +304,10 @@ def make(plan_path, work, draft, force=False, spp=None):
         elif not (cache / 'blood.json').exists(): run([BLENDER, '--factory-startup', '-b', cache / 'scene.blend', '--python-exit-code', '1', '-P', HERE / 'tagpass.py', '--', cache / 'blood.json'], env, log)
         if not (cache / 'audio.m4a').exists(): run([PY, HERE / 'audio.py'], env, log)
         run([PY, HERE / 'compose.py', 'draft' if draft else 'final'], env, log)
+    except proc.Timeout as slow:
+        return dict(blocked=f'timeout after {slow.timeout:g} s in {WHERE[0]}', stage=WHERE[0], error='Timeout', log=str(log), tail=log.read_text()[-1500:], **{'pass': False})
     except subprocess.CalledProcessError as failed:
-        return dict(blocked=' '.join(map(str, failed.cmd))[-200:], log=str(log), tail=log.read_text()[-1500:], **{'pass': False})
+        return dict(blocked=' '.join(map(str, failed.cmd))[-200:], stage=WHERE[0], error='CalledProcessError', log=str(log), tail=log.read_text()[-1500:], **{'pass': False})
     sys.path.insert(0, str(HERE.parent / 'gates'))
     import approved_bar
     movie = work / ('draft.mp4' if draft else 'master.mp4')
@@ -287,8 +323,8 @@ def make(plan_path, work, draft, force=False, spp=None):
         preview_track = cache / 'review_audio.m4a'; review_audio(movie, preview_track)
         enc = ['ffmpeg', '-v', 'error', '-y', '-i', str(movie)]
         video = ['-vf', 'scale=270:480', '-c:v', 'libx264', '-b:v', str(rate), '-preset', 'slow', '-pix_fmt', 'yuv420p', '-passlogfile', str(cache / 'send-pass')]
-        subprocess.run(enc + video + ['-pass', '1', '-an', '-f', 'null', os.devnull], check=True)
-        subprocess.run(enc + ['-i', str(preview_track)] + video + ['-pass', '2', '-map', '0:v:0', '-map', '1:a:0', '-c:a', 'copy', '-t', str(seconds), '-movflags', '+faststart', str(send)], check=True)
+        proc.run(enc + video + ['-pass', '1', '-an', '-f', 'null', os.devnull], timeout=proc.TIMEOUT['ffmpeg'])
+        proc.run(enc + ['-i', str(preview_track)] + video + ['-pass', '2', '-map', '0:v:0', '-map', '1:a:0', '-c:a', 'copy', '-t', str(seconds), '-movflags', '+faststart', str(send)], timeout=proc.TIMEOUT['ffmpeg'])
         if send.stat().st_size >= 1000000:
             return dict(blocked='review copy exceeds 1 MB', bytes=send.stat().st_size, **{'pass': False})
     import soundcheck

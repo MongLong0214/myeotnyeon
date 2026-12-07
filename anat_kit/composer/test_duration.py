@@ -100,6 +100,21 @@ class Thirty(unittest.TestCase):
         self.assertEqual(state.safe_window(drift, 300, 8, 400), 300)      # already fine: untouched
         self.assertEqual(state.safe_window(lambda f: (270., 900.), 100, 8, 400), 100)      # nowhere fits: kept, and the composer refuses it
 
+    def test_make_reports_a_crash_by_stage_and_error_with_seconds_per_stage(self):
+        import proc, tempfile, os
+        os.environ['ANAT_STATE'] = tempfile.mkdtemp()
+        def slow(*a, **k):
+            make.WHERE[0] = 'render'; make.STAGES['render'] = 12.5; raise proc.Timeout(['blender'], 3600)
+        def broken(*a, **k):
+            make.WHERE[0] = 'compose'; raise KeyError('x')
+        real = make._make
+        try:
+            make._make = slow; result = make.make(Path('/x/plan.json'), Path('/x'), True)
+            self.assertEqual((result['pass'], result['stage'], result['error']), (False, 'render', 'Timeout')); self.assertEqual(result['stages']['render'], 12.5); self.assertIn('queued', result['stages'])
+            make._make = broken; result = make.make(Path('/x/plan.json'), Path('/x'), True)
+            self.assertEqual((result['stage'], result['error']), ('compose', 'KeyError')); self.assertEqual(make.stage_of(['b', 'render.py'])[0], 'render')
+        finally: make._make = real
+
     def test_make_chunks_as_before(self):
         self.assertEqual(make.flow_ranges(900), [(0, 233), (233, 466), (466, 699), (699, 930)])
         self.assertEqual(list(range(0, 900, make.CHUNK)), [0, 150, 300, 450, 600, 750])
