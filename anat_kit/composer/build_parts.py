@@ -476,10 +476,10 @@ if thread_actions:
     hv = dict(v=np.concatenate(brain_v), f=np.concatenate(brain_f))
     pat, info = micro.patch(coll, 'Pial window', hv['v'], hv['f'], centre_c, np.array(TOWARD), np.array(RIGHT), np.array(UP), half, .05, pial, ent_pts)
     pat.parent = pulse
-    window = lambda t: t >= a['start'] - 20
+    window = lambda t: t >= a['start'] - 15      # inside the dissolve into the close shot (start - 16 .. start): at start - 20 the vessels came on in the macro shot, an undeclared change (run 11, f1210)
     pn_ = pial.node_tree; pval = pn_.nodes.new('ShaderNodeValue'); pval.name = 'fade'; pn_.links.new(pval.outputs[0], pn_.nodes['Principled BSDF'].inputs['Alpha'])
     for sc in SAMPLE:      # the close window takes over from the macro cortex over the dissolve
-        pval.outputs[0].default_value = min(1., max(0., (ST.film_clock(sc) - (a['start'] - 20)) / 17.)); pn_.keyframe_insert(data_path='nodes["fade"].outputs[0].default_value', frame=sc)
+        pval.outputs[0].default_value = min(1., max(0., (ST.film_clock(sc) - (a['start'] - 15)) / 13.)); pn_.keyframe_insert(data_path='nodes["fade"].outputs[0].default_value', frame=sc)
     visible(pat, [sc for sc in SCENES if window(ST.film_clock(sc))])
     for i in range(n_thr):
         sk = pat.data.shape_keys.key_blocks[f'Dimple {i}']
@@ -509,7 +509,7 @@ if thread_actions:
             tob.parent = pulse; frames = []
             for sc in SCENES:
                 t = ST.film_clock(sc); t0 = ST.thread_clock(a, i)
-                if (variant == 'micro' and not (t0 - pstate.ARRIVE <= t < after + 16)) or (variant == 'macro' and not (t >= after - 16)): continue
+                if (variant == 'micro' and not (t0 - pstate.ARRIVE <= t < after)) or (variant == 'macro' and not (t >= after - 15)): continue
                 tob.location = -into * ST.thread_lift(a, i, t) if variant == 'micro' else Vector((0, 0, 0)); tob.keyframe_insert('location', frame=sc); frames.append(sc)
             visible(tob, frames); visible(pads, frames)
     nv, nf = micro.needle_mesh(); needle_mat, _ = principled('Fine needle steel', (.80, .82, .86), .24, .8, 0.); needle = mesh('Insertion needle (fine)', nv, nf, needle_mat); needle.rotation_mode = 'QUATERNION'; needle.parent = pulse; frames = []
@@ -576,19 +576,24 @@ for a in ST.actions:      # blood: a wet film on each lip of a cut skin, the cut
         t0 = a['start'] - (ST.preroll if a['step'] == 0 else 0)
         return next((t for t in range(t0, a['end'] + 1) if fn(t) >= level), a['end'])
 
+    def close(t):
+        """Whether film frame t is in a micro (close) shot or the dissolve into it: the blood on the scalp's rim lies between that camera and the cortex and crossed the picture as a dark red bar (run 11)."""
+        ends = list(ST.starts[1:]) + [ST.N]
+        return any(str(x.get('view', '')).startswith('micro') and b0 - 15 <= t < b1 - 15 for x, b0, b1 in zip(ST.steps, ST.starts, ends))
+
     def smear_on(ob, fn, until=None):
         """Show a ribbon as far as fn(film frame) says (0..1) on every sampled frame; hidden while nothing of it is there or after `until`."""
         shown = []
         for sc in SAMPLE:
             t = ST.film_clock(sc); g = fn(t)
             if g > .004 and (until is None or t < until): dress.grow(ob, sc, g); shown.append(sc)
-        visible(ob, [sc for sc in SCENES if (fn(ST.film_clock(sc)) > .004) and (until is None or ST.film_clock(sc) < until)])
+        visible(ob, [sc for sc in SCENES if (fn(ST.film_clock(sc)) > .004) and (until is None or ST.film_clock(sc) < until) and not close(ST.film_clock(sc))])
 
-    def run_from(point, length, born, width, ob_name='Blood run'):
+    def run_from(point, length, born, width, ob_name='Blood run', until=None):
         pts, nrm = dress.run_path(skin_surface, point, np.array(UP), np.array(RIGHT), length, rng_); n = len(pts)
         pts = dress.smooth_path(pts); widths = width * (.75 + .5 * np.abs(dress.wobble(n, rng_, .5, 3))) * np.concatenate([np.linspace(.9, 1., n // 3 + 1), np.linspace(1., .7, n - n // 3 - 1)])
         widths[-4:] *= np.array([1.15, 1.5, 1.7, .6]); heights = .22 + .34 * widths / width * .5
-        ob = dress.ribbon(coll, ob_name, pts, nrm, widths, heights, blood); smear_on(ob, lambda t: min(1., max(0., (t - born) / 130.)) ** .55)
+        ob = dress.ribbon(coll, ob_name, pts, nrm, widths, heights, blood); smear_on(ob, lambda t: min(1., max(0., (t - born) / 130.)) ** .55, until)
 
     if a['family'] == 'incise':
         (left, right_), (nl, nr) = dress.lips(skin_surface, a, rng_); front = lambda t: state_of(a, t)
@@ -601,14 +606,15 @@ for a in ST.actions:      # blood: a wet film on each lip of a cut skin, the cut
         ob = dress.ribbon(coll, 'Blood in the cut', [m - np.array(n) * 1.5 for m, n in zip(mid, nmid)], nmid, [max(.2, .55 * w) for w in span], [.22] * n_, blood); smear_on(ob, grown, stop_clock)      # blood lies in the floor of the cut and leaves its walls to be seen: filled to the brim it read as a red jelly capsule (run 10)
         for y, length, width in ((.03, 15., 1.7), (.2, 9., 1.2), (.46, 6., 1.0)):      # runs from the low end of the cut and from two points of its lips
             k = int(y * (n_ - 1)); start = (left if k % 2 == 0 else right_)[k]
-            run_from(start, length, when(grown, y), width)
+            run_from(start, length, when(grown, y), width, until=stop_clock)      # a run on skin that a later cut takes away goes with that skin: it hung in the air over the skull opening and crossed the close shot as a dark red bar (run 11)
         low = skin_surface.snap(np.array(a['at']) - np.array(a['axis']) * (L_ / 2 + 2.0), lift=0.)
     else:
         pts, nrm = dress.ring(skin_surface, a); n_ = len(pts); psi0 = math.acos(-.8)
         arc = lambda t: min(1., state_of(a, t) / .5)
         ob = dress.ribbon(coll, 'Blood film', pts, nrm, dress.film_radii(n_, rng_, 1.1), [.45] * n_, blood); smear_on(ob, arc)
-        for psi, length, width in ((-1.57, 11., 1.3), (-2.35, 7., 1.1), (1.2, 8.5, 1.1), (2.4, 13., 1.6)):      # runs leave the sides and the low ends of the arc and go on down the skin outside the opening
+        for psi, length, width in ((-1.57, 11., 1.3), (-2.35, 7., 1.1), (1.2, 8.5, 1.1), (2.4, 13., 1.6), (-.8, 9., 1.2), (.4, 10., 1.4), (-.2, 7., 1.0), (1.9, 9., 1.2)):      # runs leave the sides and the low ends of the arc and go on down the skin outside the opening
             k = int(round((psi + psi0) / (2 * psi0) * (n_ - 1))); k = max(0, min(n_ - 1, k)); out = np.array(pts[k]) + (np.array(pts[k]) - np.array(a['at'])) / (np.linalg.norm(np.array(pts[k]) - np.array(a['at'])) + 1e-9) * .6
+            if float((np.array(pts[k]) - np.array(a['at'])) @ np.array(UP)) > -.25 * float(np.linalg.norm(np.array(pts[k]) - np.array(a['at']))): continue      # only from the low side: a run that starts above the opening would cross it
             run_from(out, length, when(arc, (psi + psi0) / (2 * psi0)), width)
         low = skin_surface.snap(np.array(pts[0]) + (np.array(pts[0]) - np.array(a['at'])) * .12 - np.array(UP) * 2.6, lift=0.)
     if low is not None:      # the pool: blood that has run to the lowest place and spread flat
