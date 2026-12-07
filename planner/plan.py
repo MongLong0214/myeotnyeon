@@ -37,6 +37,7 @@ BANNED = ('시간 압축', '한 사례', '과정', '무조건', '반드시', '�
 HEAL = {'inflame_to_mm': (None, '0', '100'), 'erode_to': (None, '0', '1')}  # composer, 2026-11-29: heal's ranges, not yet in the vocabulary text
 LECTURE = ('위험 요인', '증거', '연관', '추정', '정의', '보고된다', '알려져', '원인이 된다', '특징이다')      # a caption that teaches instead of saying what is happening on screen (통풍 draft, 30 Nov)
 SHOCK = ('끔찍', '충격', '혐오', '소름', '경악', '잔인', '피범벅', '징그')          # advertiser suitability (owner, 29 Nov): provocative is motion, never shock words
+STEPS_PER_30S = 9      # the schema's ceiling is the 180 s film's; problems() applies the film's own
 HASHTAGS = re.compile(r'^[^#]+( #[0-9A-Za-z가-힣]+){1,3}$')
 
 
@@ -228,6 +229,9 @@ def problems(plan, online=False):
     subject = plan['subject']
     if sum(s['frames'] for s in steps) != film['frames']:
         found.append(f"timing: steps sum to {sum(s['frames'] for s in steps)} frames, the film is {film['frames']}")
+    most = max(STEPS_PER_30S, film['frames'] * STEPS_PER_30S // 900)      # 9 steps in 30 s, as before; a longer film the same density
+    if len(steps) > most:
+        found.append(f"timing: {len(steps)} steps; a {film['frames'] // 30} s film has at most {most} ({STEPS_PER_30S} per 30 s)")
     used = set()
     for number, step in enumerate(steps):
         where = f"step {step['id']}"

@@ -459,6 +459,157 @@
           ]
         }
       ]
+    },
+    "37732109": {
+      "title": "Anatomical considerations of US-guided carpal tunnel release in daily clinical practice.",
+      "journal": "J Ultrason",
+      "year": "2023",
+      "retracted": false,
+      "verified_at": "2026-12-07",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/37732109/",
+      "sentences": {
+        "s1": {
+          "text": "The CT is an open compartment containing nine flexor tendons and the MN, framed by the carpal bones and the FLR.",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10508271/",
+          "section": "full text"
+        },
+        "s2": {
+          "text": "The FLR is attached radially to the scaphoid and the trapezium tubercle (eminentia carpalis radialis) and ulnarly to the triquetrum bone and the hook of hamate (eminentia carpalis ulnaris)(20,21).",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10508271/",
+          "section": "full text"
+        }
+      },
+      "claims": [
+        {
+          "statement_ko": "손목 인대는 굽힘 힘줄 아홉 개와 정중신경이 지나는 손목 통로를 지붕처럼 덮는다",
+          "sentences": [
+            "s1",
+            "s2"
+          ]
+        }
+      ]
+    },
+    "28075090": {
+      "title": "Carpal Tunnel Syndrome: Diagnosis and Management.",
+      "journal": "Am Fam Physician",
+      "year": "2016",
+      "retracted": false,
+      "verified_at": "2026-12-07",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/28075090/",
+      "sentences": {
+        "s1": {
+          "text": "Classically, patients with the condition experience pain and paresthesias in the distribution of the median nerve, which includes the palmar aspect of the thumb, index and middle fingers, and radial half of the ring finger.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/28075090/",
+          "section": "abstract"
+        }
+      },
+      "claims": [
+        {
+          "statement_ko": "손목터널증후군은 정중신경이 맡은 엄지, 검지, 중지와 약지 절반의 손바닥 쪽이 저리고 아프다",
+          "sentences": [
+            "s1"
+          ]
+        }
+      ]
+    },
+    "37978533": {
+      "title": "Safety and efficacy of a modified WALANT technique using undiluted adrenaline during open surgical carpal tunnel release: a prospective report of 308 procedures.",
+      "journal": "J Orthop Surg Res",
+      "year": "2023",
+      "retracted": false,
+      "verified_at": "2026-12-07",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/37978533/",
+      "sentences": {
+        "s1": {
+          "text": "Open surgical CTR was performed as a daycare procedure by the same surgeon.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/37978533/",
+          "section": "abstract"
+        },
+        "s2": {
+          "text": "The mWALANT injectable mixture was prepared by mixing 8 CC of 2% lidocaine HCl + 1 CC of 0.25 mg/1 ml epinephrine without dilution (2.5 times the concentration used in the original WALANT technique).",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/37978533/",
+          "section": "abstract"
+        }
+      },
+      "claims": [
+        {
+          "statement_ko": "열린 손목터널 유리술에 리도카인 국소마취가 사용된다",
+          "sentences": [
+            "s1",
+            "s2"
+          ]
+        }
+      ]
+    },
+    "32524170": {
+      "title": "[Surgical treatment of carpal tunnel syndrome: open release of the flexor retinaculum and hypothenar fat flap for revision surgery].",
+      "journal": "Oper Orthop Traumatol",
+      "year": "2020",
+      "retracted": false,
+      "verified_at": "2026-12-07",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/32524170/",
+      "sentences": {
+        "s1": {
+          "text": "Decompression of the median nerve by complete release of the flexor retinaculum and the distal antebrachial fascia.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/32524170/",
+          "section": "abstract"
+        },
+        "s2": {
+          "text": "Proximal longitudinal incision of the palm.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/32524170/",
+          "section": "abstract"
+        },
+        "s3": {
+          "text": "Subcutaneous dissection and incision of the palmar aponeurosis.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/32524170/",
+          "section": "abstract"
+        },
+        "s4": {
+          "text": "Careful ulnar incision of the transverse carpal ligament.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/32524170/",
+          "section": "abstract"
+        }
+      },
+      "claims": [
+        {
+          "statement_ko": "열린 수술은 손바닥 아래를 세로로 절개하고, 피하 지방을 벌린 뒤 손바닥 근막을 가르고, 인대를 척측에서 조심스럽게 끝까지 가른다",
+          "sentences": [
+            "s1",
+            "s2",
+            "s3",
+            "s4"
+          ]
+        }
+      ]
+    },
+    "40901161": {
+      "title": "Comparison of two skin closure techniques in open carpal tunnel release: a randomized controlled trial on postoperative pillar pain and scar quality.",
+      "journal": "Ann Med Surg (Lond)",
+      "year": "2025",
+      "retracted": false,
+      "verified_at": "2026-12-07",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40901161/",
+      "sentences": {
+        "s1": {
+          "text": "This study aimed to compare the effect of two different skin closure methods, subcuticular absorbable monocryl sutures versus interrupted non-absorbable nylon sutures, on postoperative pillar pain and scar quality.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/40901161/",
+          "section": "abstract"
+        },
+        "s2": {
+          "text": "Group 2 received interrupted nylon sutures.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/40901161/",
+          "section": "abstract"
+        }
+      },
+      "claims": [
+        {
+          "statement_ko": "열린 수술 뒤 피부는 나일론 실로 한 땀씩 떼어 꿰매기도 한다(단속 봉합)",
+          "sentences": [
+            "s1",
+            "s2"
+          ]
+        }
+      ]
     }
   }
 }

@@ -177,8 +177,8 @@
   "steps": {
    "type": "array",
    "minItems": 3,
-   "maxItems": 9,
-   "description": "Frames sum to duration_s * 30 (default 900).",
+   "maxItems": 54,
+   "description": "Frames sum to duration_s * 30 (default 900). At most 9 steps for every 30 s of film (planner/plan.py checks the film's own limit; 54 is the 180 s ceiling).",
    "items": {
     "type": "object",
     "additionalProperties": false,
@@ -316,6 +316,30 @@
      "procedure": {
       "type": "string",
       "minLength": 1
+     },
+     "caption_window": {
+      "type": "array",
+      "prefixItems": [
+       {
+        "type": "integer",
+        "minimum": 0
+       },
+       {
+        "type": "integer",
+        "minimum": 1
+       }
+      ],
+      "minItems": 2,
+      "maxItems": 2,
+      "description": "operative_field: [first, end) frame of the caption inside its step, when the caption should not span the whole step; the composer checks it holds long enough."
+     },
+     "transition": {
+      "type": "string",
+      "enum": [
+       "dissolve",
+       "wipe"
+      ],
+      "description": "operative_field: how a new_view step enters; 'wipe' is an opaque spatial wipe for a cutaway (default dissolve)."
      }
     }
    }
