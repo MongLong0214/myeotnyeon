@@ -1,6 +1,6 @@
 """One Body Inside episode a day: pick a topic, plan it, fetch the parts it lacks, render the draft, judge it, hand it over.
 
-    python anat_kit/factory/day.py run [--date YYYY-MM-DD] [--topic TOPIC] [--tries 3]    a master-quality review draft for that upload date
+    python anat_kit/factory/day.py run [--date YYYY-MM-DD] [--topic TOPIC] [--tries 3]    a judged 270 x 480 draft for that upload date (the 1080 x 1920 master is the `master` command's)
     python anat_kit/factory/day.py verdict DATE approved|rejected ["the owner's words"]   what the owner said about the draft
     python anat_kit/factory/day.py master DATE                                            the 1080 x 1920 master of an approved draft, against the full bar
     python anat_kit/factory/day.py status                                                 the ledger in a few lines
@@ -241,7 +241,8 @@ def description(plan, work):
     return '\n'.join(lines)
 
 
-def run(day, topic=None, tries=3, log=print, force=False):
+def run(day, topic=None, tries=3, log=print, force=False, draft=True):
+    """One day's episode. `draft` (the default, the owner's standing rule: a draft is always the first picture of a film) renders the 270 x 480 plates at 2 samples and judges them with the draft bar; the 1080 x 1920 master of an approved draft is the `master` command's, never this one's."""
     import make
     import plan
     ledger = rows(); now = capability()
@@ -265,7 +266,7 @@ def run(day, topic=None, tries=3, log=print, force=False):
             log(f'{topic}: validation refused: {checked["reasons"]}'); continue
         base['shows'] = checked['shows']
         try:
-            result = make.make(plan_path, work, draft=False, force=force)      # force: render although the probe predicts a miss; the bar still judges the film
+            result = make.make(plan_path, work, draft=draft, force=force)      # force: render although the probe predicts a miss; the bar still judges the film
         except Exception as crash:                      # a crash is a result too: it is written down, and the next topic is tried
             record(status='missed', stage='crash', reasons=[f'{type(crash).__name__}: {str(crash)[:400]}'], seconds=round(time.time() - started), **base); log(f'{topic}: crash: {crash}'); continue
         if not result['pass']:
@@ -273,7 +274,7 @@ def run(day, topic=None, tries=3, log=print, force=False):
             reasons = result.get('refused') or result.get('misses') or [result.get('blocked', ''), result.get('tail', '')[-300:]]
             record(status='missed', stage=stage, reasons=reasons, bar=result.get('bar'), seconds=round(time.time() - started), **base); log(f'{topic}: {stage}: {reasons}'); continue
         made = json.loads(Path(plan_path).read_text())
-        episode = dict(base, status='draft_ready', title=made['title'], draft=result['movie'], send=result.get('send'), sheet=str(work / 'sheet_master.png'), bar=result['bar'], skipped_until_master=result['skipped_until_master'],
+        episode = dict(base, status='draft_ready', title=made['title'], draft=result['movie'], send=result.get('send'), sheet=str(work / ('sheet_draft.png' if draft else 'sheet_master.png')), bar=result['bar'], skipped_until_master=result['skipped_until_master'],
                        description=description(made, work), pmids=sorted({c['pmid'] for c in made['claims'] if c.get('pmid')}), seconds=round(time.time() - started),
                        experiment=dict(variable='topic', value=topic, hypothesis='engagedViews/views >= 0.42 (channel best) on a topic the factory made cold'), **template_of(made, now))
         (work / 'episode.json').write_text(json.dumps(episode, ensure_ascii=False, indent=1))

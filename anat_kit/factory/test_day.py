@@ -78,6 +78,17 @@ class Pick(unittest.TestCase):
         self.assertEqual(day.template_of(dict(subject=dict(kind='part_set', set='knee'), steps=[dict(id='a', view='macro:joint')]), 'v')['hook_type'], 'macro:joint')
 
 
+class Draft(unittest.TestCase):
+    """`run` renders a draft (270 x 480, 2 samples, the draft bar); the 1080 x 1920 master is only the `master` command's, after the owner's verdict."""
+
+    def test_run_defaults_to_a_draft_and_master_is_the_explicit_command(self):
+        import inspect
+        self.assertIs(inspect.signature(day.run).parameters['draft'].default, True)
+        self.assertIn('draft=False', inspect.getsource(day.master))
+        self.assertNotIn('draft=False', inspect.getsource(day.run))
+        self.assertIn('draft=draft', inspect.getsource(day.run))
+
+
 MADE = {'발치': 'invasive_procedure', '충치': 'invasive_procedure', '디스크파열': 'acute_event', '관절염발작': 'acute_event'}
 PRIOR = dict(acute_event=1.3, invasive_procedure=1.0, calm_procedure=.45, explainer_only=.3)
 
