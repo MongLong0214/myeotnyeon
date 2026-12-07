@@ -5319,15 +5319,15 @@
        ]
       ],
       "mirror": 2.2,
-      "spot": 42,
+      "spot": 34,
       "spot_blend": 1.0
      },
-     "mid_field_mm": 105,
+     "mid_field_mm": 112,
      "lift": {
-      "mid": -0.1,
+      "mid": -0.16,
       "micro": -0.1
      },
-     "preroll_frames": 700,
+     "preroll_frames": 60,
      "tilt": {
       "micro": [
        -0.55,

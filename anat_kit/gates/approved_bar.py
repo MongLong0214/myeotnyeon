@@ -406,6 +406,7 @@ def labels(movie):
 # Amber edge pixels with no dark outline, per frame, above which a settled caption frame fails (counted at 540 x 960, the design size).
 # Measured on the nailhema draft, 1 Dec 2026: 34-131 on the frames of captions whose amber word lacked an outline, 1-16 on the same captions once outlined.
 BARE_AMBER_LIMIT = 25
+LOOP_TAIL = 28            # frames before the end of the film where a caption is still settled (the loop dissolve starts 20 frames before the end)
 
 
 def bare_amber_edge(bgr):
@@ -462,7 +463,8 @@ def outlines(movie):
     found = []
     for first, end in zip(starts, starts[1:] + [total]):
         worst = (0, first)
-        for f in (first + 10, (first + end) // 2, end - 8):
+        # The film's last frames dissolve back to the opening view with the opening caption fading in over them (state.loop_of: N - 20 .. N - 2): the last sample stays before that.
+        for f in (first + 10, (first + end) // 2, end - (LOOP_TAIL if end == total else 8)):
             if not first + 8 <= f <= end - 6:
                 continue
             cap.set(cv2.CAP_PROP_POS_FRAMES, f)

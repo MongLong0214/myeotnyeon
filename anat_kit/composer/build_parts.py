@@ -28,6 +28,7 @@ S.render.resolution_x = 1080; S.render.resolution_y = 1920; S.render.resolution_
 S.render.image_settings.file_format = 'PNG'; S.render.use_persistent_data = True
 S.view_settings.view_transform = 'AgX'
 rng = random.Random(907)
+PULSE = .00012     # how much the cortex swells with each heartbeat: a scale about the set's origin, which for a BodyParts3D head lies at the feet (about 1.6 m away), so .00012 is 0.2 mm at the cortex, 1.5 % of the 12 mm close shot. Run 10 had .0065: 10 mm, the whole close shot thrown a quarter of its height twice a beat (18 hard cuts, 3 pops)
 RIGHT, UP, TOWARD = Vector(LM['right']), Vector(LM['up']), Vector(LM['d'])     # screen right, screen up, from the subject to the camera
 try:      # a set may say how its theatre is lit: a hard, small key over a dark room, as in the approved operative films (look: world strength, key size and strength, fill strength)
     import parts as _P
@@ -187,7 +188,7 @@ TISSUE = dict(
     nerve=dict(cols=[(.74, .64, .30), (.86, .78, .44), (.93, .88, .60)], rough=.35, scale=.4, relief=.2, coat=.3, sss=.2),
     muscle=dict(cols=[(.34, .08, .07), (.55, .17, .14), (.72, .32, .26)], rough=.3, scale=.16, relief=.9, coat=.5, sss=.2, imagefile='leather_red_02_disp_1k.jpg', stretch=(1, 1, .25)),
     organ=dict(cols=[(.42, .13, .12), (.58, .24, .21), (.72, .36, .32)], rough=.25, scale=.22, relief=.35, coat=.5, sss=.3, imagefile='clinical_attached.png', usage='color'),
-    brain=dict(cols=[(.58, .43, .39), (.74, .58, .52), (.85, .72, .64)], rough=.2, scale=.5, relief=1.4, coat=.9, sss=.4, vessels=.8, occlusion=3., warm=False),      # the heat that reddens a wound stays off the cortex: it is pink-grey and wet, not raw      # a wet, pink-grey cortex
+    brain=dict(cols=[(.66, .50, .46), (.80, .65, .59), (.90, .78, .71)], rough=.32, scale=.5, relief=1.4, coat=.5, sss=.4, vessels=.45, occlusion=1.2, warm=False),      # the heat that reddens a wound stays off the cortex: it is pink-grey and wet, not raw      # a wet, pink-grey cortex
     hair=dict(cols=[(.30, .20, .10), (.42, .29, .15), (.55, .40, .22)], rough=.35, scale=2., relief=.1, coat=.3, warm=False),      # a brown-blond hair: dark enough to read as hair, light enough to show against a cortex
     valve=dict(cols=[(.72, .56, .50), (.84, .70, .64), (.92, .82, .78)], rough=.3, scale=.3, relief=.2, coat=.4, sss=.3),
     fat=dict(cols=[(.50, .28, .06), (.76, .52, .18), (.92, .76, .38)], rough=.2, scale=1.1, relief=1.2, coat=.75, sss=.25, imagefile='coral_gravel_disp_1k.jpg'),
@@ -359,8 +360,8 @@ for i, part in enumerate(LM['parts']):
     if part['slot'] == 'brain':          # the cortex rises and settles with each heartbeat (about 0.4 mm at 70 beats a minute; the surface is the thing that moves, so it is the surface that is scaled)
         for ob in [x for x in D.objects if x.type == 'MESH' and (x.name == part['name'] or x.name.startswith(part['name'] + ' '))]:
             for sc in SCENES:
-                beat = (sc * 70. / 60. / 30.) % 1.; pulse = math.exp(-((beat - .12) / .07) ** 2) + .45 * math.exp(-((beat - .36) / .09) ** 2)
-                key(ob, 'scale', sc, (1. + .0065 * pulse,) * 3)
+                beat = (sc * 70. / 60. / 30.) % 1.; pulse = math.exp(-((beat - .14) / .1) ** 2) + .4 * math.exp(-((beat - .40) / .12) ** 2)
+                key(ob, 'scale', sc, (1. + PULSE * pulse,) * 3)
 # Bodies an action adds (deposits, streams, shafts, stitches).
 for a in ST.actions:
     if a.get('target') is not None: continue
@@ -420,7 +421,7 @@ def state_of(a, t):
 
 pulse = D.objects.new('Cortex pulse', None); S.collection.objects.link(pulse)      # everything laid on the cortex or the dura rises and settles with it
 for sc in SCENES:
-    beat = (sc * 70. / 60. / 30.) % 1.; pl = math.exp(-((beat - .12) / .07) ** 2) + .45 * math.exp(-((beat - .36) / .09) ** 2); key(pulse, 'scale', sc, (1. + .0065 * pl,) * 3)
+    beat = (sc * 70. / 60. / 30.) % 1.; pl = math.exp(-((beat - .14) / .1) ** 2) + .4 * math.exp(-((beat - .40) / .12) ** 2); key(pulse, 'scale', sc, (1. + PULSE * pl,) * 3)
 # ---- close work on the cortex: the threads lowered one by one by a fine needle, the dimple, the glow of the contacts
 thread_actions = [a for a in ST.actions if a['family'] == 'thread' and (CACHE / f"thr{a['index']}.npz").exists()]
 if thread_actions:
@@ -597,7 +598,7 @@ for a in ST.actions:      # blood: a wet film on each lip of a cut skin, the cut
             ob = dress.ribbon(coll, 'Blood film', pts, nrm, dress.film_radii(n_, rng_, .9) * taper_, [.4] * n_, blood); smear_on(ob, grown, stop_clock)
         mid = [(np.array(p) + np.array(q)) / 2 for p, q in zip(left, right_)]; nmid = [(np.array(p) + np.array(q)) / 2 for p, q in zip(nl, nr)]
         span = [float(np.linalg.norm(np.array(p) - np.array(q))) for p, q in zip(left, right_)]
-        ob = dress.ribbon(coll, 'Blood in the cut', [m - np.array(n) * 1.5 for m, n in zip(mid, nmid)], nmid, [max(.2, w - .9) for w in span], [.45] * n_, blood); smear_on(ob, grown, stop_clock)
+        ob = dress.ribbon(coll, 'Blood in the cut', [m - np.array(n) * 1.5 for m, n in zip(mid, nmid)], nmid, [max(.2, .55 * w) for w in span], [.22] * n_, blood); smear_on(ob, grown, stop_clock)      # blood lies in the floor of the cut and leaves its walls to be seen: filled to the brim it read as a red jelly capsule (run 10)
         for y, length, width in ((.03, 15., 1.7), (.2, 9., 1.2), (.46, 6., 1.0)):      # runs from the low end of the cut and from two points of its lips
             k = int(y * (n_ - 1)); start = (left if k % 2 == 0 else right_)[k]
             run_from(start, length, when(grown, y), width)
