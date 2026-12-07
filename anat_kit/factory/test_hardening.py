@@ -84,15 +84,19 @@ class Hardening(unittest.TestCase):
         burn.update(caption=['바늘 끝으로 손톱을', '태우며 뚫는다'], keyword='태우며')
         self.assertTrue(any('scorch' in s for s in fstate.visibility_misses(p)))
 
-    def test_05_claims_need_cached_pmid_and_translation(self):
+    def test_05_claims_are_checked_against_the_cached_record_when_there_is_one(self):
+        """Owner, 7 Dec 2026: a source is optional. A statement needs no reviewed mapping and a plan needs no claim; a pmid that is given is still a PubMed id, and a cached record must not be retracted or contradict the claim's source."""
         p = json.loads((ROOT / 'planner/plans/reflux.json').read_text())
         p['claims'][0]['statement_ko'] = '위산은 뼈를 자라게 한다'
-        self.assertTrue(any('statement_ko' in s for s in plan.problems(p, online=False)))
+        self.assertFalse(any('statement_ko' in s for s in plan.problems(p, online=False)))      # no reviewed mapping is required any more
         p = fixture(); p['claims'] = []
-        self.assertTrue(make.refuse(p))
+        for s in p['steps']: s.pop('claim', None); s.pop('pmid', None)
+        self.assertFalse([m for m in make.refuse(p) if 'claim' in m or 'pmid' in m])
         p = fixture(); p['claims'][0]['pmid'] = '999999999'
         for s in p['steps']: s['pmid'] = '999999999'
-        self.assertTrue(any('pmid' in s.lower() for s in make.refuse(p)))
+        self.assertTrue(any('pmid' in s.lower() for s in make.refuse(p)))      # not a PubMed id
+        p = fixture(); p['claims'][0]['source']['year'] = '1901'
+        self.assertTrue(any('source year differs' in s for s in make.refuse(p)))      # the cached record says otherwise
 
     def test_06_cta_and_calm_topics_are_excluded(self):
         for phrase in ('다음 편에서 계속된다', '구독을 누른다', '좋아요 눌러 준다'):

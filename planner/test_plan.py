@@ -24,6 +24,22 @@ class Refusals(unittest.TestCase):
         self.assertIn('title: must read', self.broken(lambda p: p.update(title='역류성식도염의 모든 것 #식도')))
         self.assertIn('hashtags', self.broken(lambda p: p.update(title='충치를 때울 때 치아 속에서 생기는 일')))
 
+    def test_owner_rule_of_7_december_a_well_known_step_needs_no_source_and_a_figure_needs_one(self):
+        def bare(p):      # no claim anywhere, no step cites one: the scalp cut, the opening, closing of any procedure
+            p['claims'] = []
+            for step in p['steps']: step.pop('claim', None); step.pop('pmid', None)
+        self.assertEqual(self.broken(bare), '')
+        def numbered(p, note):
+            bare(p); p['steps'][0]['caption'] = ['실이 3072개', '전극을 단다']; p['steps'][0]['keyword'] = '전극을'
+            if note: p['claims'] = [dict(id='C1', statement_ko='배열 하나에 전극이 최대 3072개 있다', note='Neuralink, 2019, 백서')]
+        self.assertIn('the number 3072 in the caption is in no claim', self.broken(lambda p: numbered(p, False)))
+        self.assertNotIn('the number 3072', self.broken(lambda p: numbered(p, True)))                       # a figure written in a claim that has a note is a figure someone can point to
+        self.assertIn('is not in the claims table', self.broken(lambda p: (bare(p), p['steps'][1].update(claim='C4'))))      # a step that cites a claim that is not there is still wrong
+        self.assertIn('says where it comes from', self.broken(lambda p: p['claims'].append(dict(id='C9', statement_ko='근거 없는 주장이다'))))      # a claim without a pmid names its source
+
+    def test_the_question_title_form_is_approved(self):
+        self.assertEqual(self.broken(lambda p: p.update(title='위산이 올라오는데, 왜 식도 끝을 조일까? #역류성식도염')), '')
+
     def test_refusals(self):
         cases = {
             'X 과정': lambda p: p.update(title='역류성식도염 진행 과정 #식도'),
@@ -42,7 +58,6 @@ class Refusals(unittest.TestCase):
             'only for': lambda p: (p['subject'].update(body='FJ2573'), p['steps'][5].update(target='FJ2573')),
             'is not Korean': lambda p: p['steps'][1].update(caption=['LES opens'], keyword='LES'),
             'refused phrase': lambda p: p['steps'][5].update(caption=['반드시 낫는다'], keyword='낫는다'),
-            'depicted by no step': lambda p: p['steps'][3].update(claim='C3', pmid='29037470'),
         }
         for expected, change in cases.items():
             with self.subTest(expected):

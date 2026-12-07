@@ -71,7 +71,7 @@ def problems(plan):
         if i and s.get('new_view') is None: out.append(f"{w}: say new_view true or false")
         if s.get('transition', 'dissolve') not in ('wipe', 'dissolve'): out.append(f'{w}: transition must be wipe or dissolve')
         if s.get('transition') == 'wipe' and not s.get('new_view'): out.append(f'{w}: a wipe needs a new camera view')
-        if not re.fullmatch(r'\d{6,9}', str(s.get('pmid', ''))): out.append(f"{w}: cites no pmid")
+        if s.get('pmid') and not re.fullmatch(r'\d{6,9}', str(s.get('pmid'))): out.append(f"{w}: pmid {s.get('pmid')!r} is not a PubMed id")      # a step may cite none (owner, 7 Dec 2026)
         if s.get('label'):
             labels.append(s['label'].get('text'))
             if s['label'].get('at') not in LANDMARKS: out.append(f"{w}: label at {s['label'].get('at')!r} is not one of {list(LANDMARKS)}")

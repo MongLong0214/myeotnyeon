@@ -104,15 +104,13 @@
   },
   "claims": {
    "type": "array",
-   "minItems": 1,
+   "minItems": 0,
    "items": {
     "type": "object",
     "additionalProperties": false,
     "required": [
      "id",
-     "statement_ko",
-     "pmid",
-     "source"
+     "statement_ko"
     ],
     "properties": {
      "id": {
@@ -122,26 +120,23 @@
      "statement_ko": {
       "type": "string",
       "minLength": 6,
-      "description": "The medical claim in Korean, saying no more than the quote."
+      "description": "The fact in Korean, with the figure in it if there is one."
      },
      "pmid": {
       "type": "string",
-      "pattern": "^[1-9][0-9]{0,7}$"
+      "pattern": "^[1-9][0-9]{0,7}$",
+      "description": "Only for a claim from a PubMed abstract given to you; never from memory."
      },
      "quote": {
       "type": "string",
-      "minLength": 40,
-      "description": "Sentence copied verbatim from the PubMed abstract of pmid. plan.py fetches the abstract and refuses a quote that is not in it."
+      "minLength": 20,
+      "description": "Only for a claim from a PubMed abstract: the sentence copied verbatim from the abstract of pmid."
      },
      "source": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-       "title",
-       "journal",
-       "year"
-      ],
-      "description": "Filled by plan.py from PubMed, never by the model.",
+      "required": [],
+      "description": "Filled by plan.py from PubMed for a claim with a pmid, never by the model.",
       "properties": {
        "title": {
         "type": "string"
@@ -158,20 +153,13 @@
      "locator": {
       "type": "string",
       "minLength": 10
-     }
-    },
-    "anyOf": [
-     {
-      "required": [
-       "quote"
-      ]
      },
-     {
-      "required": [
-       "locator"
-      ]
+     "note": {
+      "type": "string",
+      "minLength": 6,
+      "description": "Where a claim that is not from PubMed comes from: who said it and where (manufacturer or trial announcement, reputable news, textbook, paper), with the year or the address. A number in a caption must be written in a claim with a note, a pmid or a locator."
      }
-    ]
+    }
    }
   },
   "steps": {
@@ -188,8 +176,6 @@
      "caption",
      "keyword",
      "stage",
-     "claim",
-     "pmid",
      "new_view"
     ],
     "properties": {
@@ -248,7 +234,7 @@
      "claim": {
       "type": "string",
       "pattern": "^C[0-9]+$",
-      "description": "The claim this step depicts."
+      "description": "The claim this step depicts, if it depicts one; the well-known steps of a procedure (the cut, the opening, closing) carry none."
      },
      "pmid": {
       "type": "string",

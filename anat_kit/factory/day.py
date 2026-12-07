@@ -232,8 +232,9 @@ def description(plan, work):
     """The upload description: sources only (owner, 21 Nov), then the asset credits the licences require."""
     lines = ['출처']
     for claim in plan['claims']:
-        source = claim['source']
-        lines.append(f"- {source['title']} {source['journal']} {source['year']}. PMID {claim['pmid']}")
+        source = claim.get('source')
+        if source and claim.get('pmid'): lines.append(f"- {source['title']} {source['journal']} {source['year']}. PMID {claim['pmid']}")
+        elif claim.get('note'): lines.append(f"- {claim['note']}")      # a fact from another credible source (owner, 7 Dec 2026): the note says where
     context = work / 'cache/context.json'
     credit = json.loads(context.read_text()).get('credit') if context.exists() else 'BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International'
     lines += ['', '3D 해부 모델: ' + credit + ' (https://creativecommons.org/licenses/by/4.0/), 단면·색·움직임은 변형', '효과음: Freesound CC0 녹음']
@@ -273,7 +274,7 @@ def run(day, topic=None, tries=3, log=print, force=False):
             record(status='missed', stage=stage, reasons=reasons, bar=result.get('bar'), seconds=round(time.time() - started), **base); log(f'{topic}: {stage}: {reasons}'); continue
         made = json.loads(Path(plan_path).read_text())
         episode = dict(base, status='draft_ready', title=made['title'], draft=result['movie'], send=result.get('send'), sheet=str(work / 'sheet_master.png'), bar=result['bar'], skipped_until_master=result['skipped_until_master'],
-                       description=description(made, work), pmids=sorted({c['pmid'] for c in made['claims']}), seconds=round(time.time() - started),
+                       description=description(made, work), pmids=sorted({c['pmid'] for c in made['claims'] if c.get('pmid')}), seconds=round(time.time() - started),
                        experiment=dict(variable='topic', value=topic, hypothesis='engagedViews/views >= 0.42 (channel best) on a topic the factory made cold'), **template_of(made, now))
         (work / 'episode.json').write_text(json.dumps(episode, ensure_ascii=False, indent=1))
         record(**{k: v for k, v in episode.items() if k not in ('description', 'sheet')})

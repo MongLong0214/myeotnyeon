@@ -135,7 +135,7 @@ def problems(plan):
                 else: out += [f"{w}: {a['do']} {p}" for p in (landmark_problem(m, names, path=True) for m in marks) if p]
                 if 'at' in a and not str(a['at']).startswith('along:'): out.append(f"{w}: {a['do']} is a flow: at must be along:NAME")
             elif landmark_problem(a.get('at'), names) or a.get('at') == 'whole': out.append(f"{w}: {a['do']} at {landmark_problem(a.get('at'), names) or 'whole is not a place; name a part or the gap between two'}")
-        if not re.fullmatch(r'\d{6,9}', str(s.get('pmid', ''))): out.append(f"{w}: cites no pmid")
+        if s.get('pmid') and not re.fullmatch(r'\d{6,9}', str(s.get('pmid'))): out.append(f"{w}: pmid {s.get('pmid')!r} is not a PubMed id")      # a step may cite none (owner, 7 Dec 2026: the well-known steps of a procedure need no source)
         if s.get('label'):
             labels.append(s['label'].get('text'))
             if landmark_problem(s['label'].get('at'), names): out.append(f"{w}: label at {landmark_problem(s['label'].get('at'), names)}")

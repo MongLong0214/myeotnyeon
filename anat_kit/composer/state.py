@@ -73,7 +73,7 @@ def problems(plan):
             if extra: out.append(f"{w}: action {a.get('do')} has unknown parameters {sorted(extra)}")
         if not any(VOC['actions'].get(a.get('do'), {}).get('kinetic') for a in s.get('actions', [])): out.append(f"{w}: nothing moves; a step needs an action marked kinetic in the vocabulary")
         claims = any(a.get('do') in ('surge', 'inflame', 'erode', 'heal', 'suppress_acid') for a in s.get('actions', []))
-        if claims and i and not re.fullmatch(r'\d{6,9}', str(s.get('pmid', ''))): out.append(f"{w}: shows a process and cites no pmid")
+        if claims and i and s.get('pmid') and not re.fullmatch(r'\d{6,9}', str(s.get('pmid'))): out.append(f"{w}: pmid {s.get('pmid')!r} is not a PubMed id")      # a step may cite none (owner, 7 Dec 2026)
         if s.get('label'):
             labels.append(s['label'].get('text'))
             if not re.fullmatch(r'junction|body|fluid|whole|tube\+\d+', s['label'].get('at', '')): out.append(f"{w}: label.at {s['label'].get('at')!r} is not a landmark")

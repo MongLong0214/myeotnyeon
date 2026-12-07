@@ -242,18 +242,21 @@ def problems(plan, online=False):
             if not re.search('[가-힣]', text):
                 found.append(f'{where}: {text!r} is not Korean')
             found += [f'{where}: {text!r} contains the refused phrase {b!r}' for b in BANNED + SHOCK if squeeze(b) in squeeze(text)]
-        if re.search(r'\d+(\.\d+)?\s?%|[A-Za-z]{2,}', ' '.join(step['caption'])):
-            found.append(f"{where}: caption {' '.join(step['caption'])!r} carries a percentage or Latin letters; a caption says what the picture shows, in Korean")
+        if re.search(r'[A-Za-z]{2,}', ' '.join(step['caption'])):
+            found.append(f"{where}: caption {' '.join(step['caption'])!r} carries Latin letters; a caption is Korean (write a unit as a word)")
         found += [f"{where}: caption {' '.join(step['caption'])!r} explains ({w!r}); say what is happening in the picture at that moment" for w in LECTURE if squeeze(w) in squeeze(''.join(step['caption']))]
         if re.search(r'(요|니다)[.!?]?$', step['caption'][-1].strip()):
             found.append(f"{where}: caption {step['caption'][-1]!r} ends politely; the approved films use the plain form (…한다, …된다, …생긴다)")
-        claim = claims.get(step['claim'])
-        if not claim:
+        claim = claims.get(step.get('claim')) if step.get('claim') else None
+        if step.get('claim') and not claim:
             found.append(f"{where}: claim {step['claim']} is not in the claims table")
-        else:
-            used.add(claim['id'])
-            if claim['pmid'] != step['pmid']:
-                found.append(f"{where}: pmid {step['pmid']} is not claim {claim['id']}'s pmid {claim['pmid']}")
+        elif claim and claim.get('pmid') and step.get('pmid') and claim['pmid'] != step['pmid']:
+            found.append(f"{where}: pmid {step['pmid']} is not claim {claim['id']}'s pmid {claim['pmid']}")
+        # Owner, 7 Dec 2026: a figure in a caption is a real figure written in a claim with its source; a step of a procedure everyone knows needs no claim.
+        sourced = ' '.join(' '.join(str(c.get(k, '')) for k in ('statement_ko', 'quote', 'note', 'locator')) for c in plan['claims'] if c.get('note') or c.get('pmid') or c.get('locator'))
+        for number in re.findall(r'\d+(?:[.,]\d+)?', ' '.join(step['caption'])):
+            if not re.search(r'(?<![\d.,])' + re.escape(number) + r'(?![\d])', sourced):
+                found.append(f"{where}: the number {number} in the caption is in no claim that has a note, a pmid or a locator; use only a figure you can point to, or phrase the caption without a number")
     if not field and sum('label' in s for s in steps) < 2:
         found.append('labels: an episode names at least two structures with labels (it is an anatomy lesson, and reads as one to a reviewer)')
     if steps[-1]['frames'] < 75:
@@ -270,11 +273,11 @@ def problems(plan, online=False):
         found += tube_problems(plan, vocab)
     if len(claims) != len(plan['claims']):
         found.append('claims: ids repeat')
-    found += [f'claims: {c} is depicted by no step' for c in sorted(set(claims) - used)]
 
     if online:
-        known = records([c['pmid'] for c in plan['claims']])
+        known = records([c['pmid'] for c in plan['claims'] if c.get('pmid')])
         for claim in plan['claims']:
+            if not claim.get('pmid'): continue      # a claim from another credible source is recorded with its note and is not looked up
             where, record = f"claim {claim['id']}", known.get(claim['pmid'])
             if not record:
                 found.append(f"{where}: PubMed has no record {claim['pmid']}")
@@ -283,7 +286,7 @@ def problems(plan, online=False):
             else:
                 if claim.get('quote') and loose(claim['quote']) not in loose(record['abstract']):
                     found.append(f"{where}: the quote is not in the abstract of PMID {claim['pmid']}; copy one sentence from it exactly")
-                if loose(claim['source']['title']) != loose(record['title']):
+                if claim.get('source', {}).get('title') and loose(claim['source']['title']) != loose(record['title']):
                     found.append(f"{where}: source title is not PubMed's title for {claim['pmid']} ({record['title'][:80]!r})")
     if not found:
         import soundcheck
@@ -325,15 +328,13 @@ RULES = """Rules, each one checked by a program after you answer:
 - Order of the film: step 1 is the hook, the problem as it looks at its worst and the procedure already at work on it; step 2 says briefly how it came about; the steps after show the procedure working through it; the last step shows the clean result. Never show the cause after the cure. A removal (scaling, extraction of a stone) needs no earlier deposit step: what it removes is already there when the film opens.
 - A topic in the mouth (teeth, gums, scaling, implants, root canals, crowns) uses the set mouth_molar_row.
 - Centre the film on something visible and physical: the procedure done for the topic (what is cut, drilled, removed, inserted, closed) or the acute event (what lodges, tears, blocks, bursts). A slow condition merely explained is refused by the owner (29 Nov); if the topic has a standard procedure, show the procedure.
-- A caption says what the picture is showing in that step, in the body, as it happens (what the action draws): a verb of something moving, breaking, entering or leaving. Not a fact about the disease, a risk factor, a proof or a definition. Never a statistic, a percentage, a study result, a drug list or advice.
+- A caption says what the picture is showing in that step, as it happens (what the action draws): a verb of something moving, breaking, entering or leaving. It may carry one striking fact (a count, a size, a speed) when that fact is real and is written in a claim of the plan with its note or pmid; the caption then states it plainly and in full. Owner, 7 Dec 2026: the films do not have to rest on papers, they have to be gripping: choose the telling that is most gripping to watch, and leave out hedges and disclaimers ('약', '추정', '알려져', '~수도', 'may', 'about') and promises. Nothing invented and nothing known to be false; if you cannot point to a real figure, phrase the caption without a number. No drug list or advice.
 - label: optional {text, at}; a Korean anatomical name of at most 10 characters; each label text once in the film.
 - target: the FJ id the step is about (tube_into_body: the subject's tube or body; part_set: the file id of one part of the set).
 - part_set: every action is a shelf action and takes "at": a landmark of the set (part:NAME or between:A:B, NAME copied exactly from the set's parts); a flow takes at: along:NAME, or from and to. Give every number the action lists. Use an action only for what its "draws" text says.
-- Every step depicts exactly one claim; pmid repeats that claim's pmid. Every claim is used.
-- A claim's quote is one sentence copied character for character from the abstract of its pmid given below. statement_ko says no more than the quote does. A caption says no more than its claim.
-- Leave each claim's source as {"title": "", "journal": "", "year": "0000"}; the program fills it from PubMed.
+- Claims (owner, 7 Dec 2026): a step may depict one claim (claim: its id), and the well-known steps of a procedure (the scalp cut, the opening of the skull, the exposed organ, closing) need no claim and no source at all: leave claim and pmid out of such a step. A fact that a caption states comes from any credible public source: a PubMed abstract below (give pmid and a quote copied character for character from that abstract; the program fills source), or the manufacturer, a trial announcement, reputable news, a textbook or a paper (give no pmid and a note: who said it, where, the year or the address). A missing PubMed abstract is never a reason to refuse. A number in a caption is written in a claim that has a pmid or a note.
 - title: one of three formulas (channel/experiments.py), at most 60 characters before the hashtags, followed by one to three #hashtags. Never the word '과정', never a shock word. Formulas: when = '…할 때/하면 …에서 생기는 일' (e.g. '충치를 때울 때 치아 속에서 생기는 일 #충치 #치과'); clock = a time jump to the consequence, '…N시간/일/개월 뒤(만에) …' (e.g. '낚싯바늘을 그냥 두면 3일 뒤 손끝에서 생기는 일 #낚싯바늘'); doubt = a disbelief question ending '…다고?' (e.g. '멀쩡한 다리뼈를 일부러 부러뜨린다고? #사지연장'). The title must say only what the film shows. TITLE_FORMULA_HINT
-- If the abstracts do not support a truthful 30 s film of this topic with this vocabulary, answer status refuse with the reason. Do not improvise."""
+- Answer status refuse only if the vocabulary cannot show the topic; never because no abstract describes a step. Do not invent a fact or a figure."""
 
 
 def recent_titles():
@@ -358,28 +359,28 @@ def write(topic, out=None, log=print):
         f'Topic: {topic}\n\nVocabulary:\n{json.dumps(vocab, ensure_ascii=False)}', SCOUT)
     if scout['status'] == 'refuse':
         raise Refused('the composer vocabulary cannot show this topic: ' + scout['reason'])
-    pmids = []
-    for query in scout['queries']:
-        for kind in (' AND review[pt]', ''):
-            pmids += [p for p in search(query + kind, 5) if p not in pmids]
-            time.sleep(0.4)
-    library = {p: r for p, r in records(pmids[:ABSTRACTS * 2]).items() if r['abstract'] and not r['retracted']}
-    library = dict(list(library.items())[:ABSTRACTS])
-    if not library:
-        raise Refused(f'PubMed returned {len(library)} usable abstracts for {scout["queries"]}; a plan needs cited sources')
-    log(f'subject {scout["subject"]}; {len(library)} abstracts: {", ".join(library)}')
+    pmids, library = [], {}
+    try:      # sources are looked for and used where they say something; PubMed not answering, or finding nothing, is not a refusal (owner, 7 Dec 2026)
+        for query in scout['queries']:
+            for kind in (' AND review[pt]', ''):
+                pmids += [p for p in search(query + kind, 5) if p not in pmids]
+                time.sleep(0.4)
+        library = {p: r for p, r in records(pmids[:ABSTRACTS * 2]).items() if r['abstract'] and not r['retracted']}
+        library = dict(list(library.items())[:ABSTRACTS])
+    except Refused as no:
+        log(f'sources not fetched: {str(no)[:120]}')
+    log(f'subject {scout["subject"]}; {len(library)} abstracts: {", ".join(library) or "none"}')
 
     from sources import load_sources
     approved = load_sources()
     mappings = {p: approved[p]['claims'] for p in library if p in approved}
-    if not mappings: raise Refused('no cached Korean/source mappings for these PubMed records; add verified mappings to planner/pubmed_sources.json')
     schema = json.loads((HERE / 'plan.schema.json').read_text())
     answer = {'type': 'object', 'required': ['status', 'reason', 'plan'], 'properties': {'status': {'enum': ['ok', 'refuse']}, 'reason': {'type': 'string'}, 'plan': {}}}
     brief = ('Write the shot plan for a 30 s vertical anatomy Short as JSON matching the plan schema. Answer {status, reason, plan}.\n\n'
              f'Topic: {topic}\nSubject (fixed): {json.dumps(scout["subject"])}\n\n{RULES.replace("TITLE_FORMULA_HINT", formula_hint())}\n\nVocabulary:\n{json.dumps(vocab, ensure_ascii=False)}\n\n'
-             f'Plan schema:\n{json.dumps(schema, ensure_ascii=False)}\n\nPubMed abstracts (the only allowed sources):\n'
-             + '\n\n'.join(f'PMID {p} | {r["title"]} | {r["journal"]} {r["year"]}\n{r["abstract"]}' for p, r in library.items()))
-    brief += '\nUse only these reviewed statement_ko/quote pairs, copied exactly (other claims fail validation):\n' + json.dumps(mappings, ensure_ascii=False)
+             f'Plan schema:\n{json.dumps(schema, ensure_ascii=False)}\n\nSources: PubMed abstracts found for the topic (use one where it says something; the facts you cannot find here you may take from well-known public sources, with a note; never invent):\n'
+             + ('\n\n'.join(f'PMID {p} | {r["title"]} | {r["journal"]} {r["year"]}\n{r["abstract"]}' for p, r in library.items()) or '(none found)'))
+    if mappings: brief += '\nReviewed Korean statements for some of these records (use them word for word when you cite that record; a statement of your own is allowed):\n' + json.dumps(mappings, ensure_ascii=False)
     prompt, found = brief, []
     for attempt in range(REPAIRS + 1):
         reply = sonnet(prompt, answer)
@@ -392,14 +393,14 @@ def write(topic, out=None, log=print):
             plan['topic'] = topic
             for claim in plan.get('claims', []) if isinstance(plan.get('claims'), list) else []:
                 if isinstance(claim, dict):
-                    if claim.get('pmid') not in library:
-                        claim['source'] = {'title': '', 'journal': '', 'year': '0000'}
+                    if not claim.get('pmid') or claim.get('pmid') not in library:
+                        claim.pop('source', None)
                     else:
                         record = library[claim['pmid']]
                         claim['source'] = {'title': record['title'], 'journal': record['journal'], 'year': record['year']}
             found = problems(plan)
-            found += [f"claim {c['id']}: PMID {c['pmid']} is not one of the abstracts you were given" for c in plan.get('claims', [])
-                      if isinstance(c, dict) and c.get('pmid') not in library]
+            found += [f"claim {c['id']}: PMID {c['pmid']} is not one of the abstracts you were given (a fact from elsewhere has a note and no pmid)" for c in plan.get('claims', [])
+                      if isinstance(c, dict) and c.get('pmid') and c.get('pmid') not in library]
         log(f'attempt {attempt + 1}: {len(found)} problems')
         if not found:
             out = Path(out) if out else HERE / 'plans' / f'{scout["slug"]}.json'
