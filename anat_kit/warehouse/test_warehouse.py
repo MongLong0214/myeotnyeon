@@ -117,6 +117,24 @@ class Shelf(unittest.TestCase):
             if part['kind'] == 'instrument' and part['status'] == 'smoke':
                 self.assertTrue(part['licence'] == 'original' and part['dimension_sources'], name)
 
+    def test_the_cut_hard_surface_instruments_are_closed_toothed_and_tipped_at_the_origin(self):
+        """A trephine is a toothed crown, not a tube; the heads are watertight so the composer can cut with them; each has its working end at z = 0."""
+        import instruments
+        W.deps()
+        import trimesh
+        for name in ('trephine', 'robot_needle_head', 'implant_puck'):
+            v, f, _ = instruments.build(name)
+            mesh = trimesh.Trimesh(v, f)
+            self.assertTrue(mesh.is_watertight and mesh.volume > 0, name)
+            self.assertAlmostEqual(float(v[:, 2].min()), 0.0, delta=0.05, msg=name)
+        v, f, _ = instruments.build('trephine')
+        rim = v[(np.hypot(v[:, 0], v[:, 1]) > 6.9) & (v[:, 2] < 2.6)]
+        self.assertTrue((rim[:, 2] < 0.05).any() and (rim[:, 2] > 2.0).any(), 'the crown rim must rise and fall in saw teeth')
+        self.assertGreaterEqual(len({round(float(a), 1) for a in np.arctan2(rim[rim[:, 2] < 0.05][:, 1], rim[rim[:, 2] < 0.05][:, 0])}), 12)
+        self.assertEqual(instruments.find(['cranial', 'trephine']), 'trephine')
+        self.assertEqual(instruments.find(['brain', 'implant', 'puck']), 'implant_puck')
+        self.assertEqual(instruments.find(['robot', 'needle', 'head']), 'robot_needle_head')
+
     def test_a_synthesised_sound_is_audible_and_says_so(self):
         import sounds
         name, samples = sounds.make(['heartbeat'])
