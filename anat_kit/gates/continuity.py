@@ -152,28 +152,39 @@ def step(before, previous, current, after, ignored=()):
     return float(sums[index]), int(stats[index][4])
 
 
-def measure_steps(movie, caption_changes=(), caption_width=None):
-    """[frame, energy, area] for every frame that differs from the one before it in a lasting way."""
+def read_movie(movie):
+    """The movie's frames as BGR arrays, in order."""
     cap = cv2.VideoCapture(str(movie))
-    frames, rows, index, size = [], [], 0, 0
     try:
         while True:
             ok, data = cap.read()
             if not ok:
                 break
-            h, w = data.shape[:2]
-            small = cv2.resize(data, (RULE['width'], round(h * RULE['width'] / w)), interpolation=cv2.INTER_AREA)
-            frames = (frames + [cv2.GaussianBlur(cv2.cvtColor(small, cv2.COLOR_BGR2GRAY), (3, 3), .8).astype('float32')])[-4:]
-            size = frames[-1].size
-            if len(frames) == 4:
-                boxes = [box for change in caption_changes if abs(change['frame'] - (index - 1)) <= STEP['near'] for box in change['boxes']]
-                ratio = RULE['width'] / (caption_width or w)
-                boxes = [[round(v * ratio) for v in box] for box in boxes]
-                energy, area = step(*frames, ignored=boxes)
-                rows.append([index - 1, round(energy, 1), area])
-            index += 1
+            yield data
     finally:
         cap.release()
+
+
+def measure_steps(movie, caption_changes=(), caption_width=None):
+    """[frame, energy, area] for every frame that differs from the one before it in a lasting way."""
+    return measure_pictures(read_movie(movie), caption_changes, caption_width)
+
+
+def measure_pictures(pictures, caption_changes=(), caption_width=None, first=0):
+    """The same measurement on consecutive BGR pictures whose first has film frame number `first` (a window of a film, not the whole of it)."""
+    frames, rows, index, size = [], [], first, 0
+    for data in pictures:
+        h, w = data.shape[:2]
+        small = cv2.resize(data, (RULE['width'], round(h * RULE['width'] / w)), interpolation=cv2.INTER_AREA)
+        frames = (frames + [cv2.GaussianBlur(cv2.cvtColor(small, cv2.COLOR_BGR2GRAY), (3, 3), .8).astype('float32')])[-4:]
+        size = frames[-1].size
+        if len(frames) == 4:
+            boxes = [box for change in caption_changes if abs(change['frame'] - (index - 1)) <= STEP['near'] for box in change['boxes']]
+            ratio = RULE['width'] / (caption_width or w)
+            boxes = [[round(v * ratio) for v in box] for box in boxes]
+            energy, area = step(*frames, ignored=boxes)
+            rows.append([index - 1, round(energy, 1), area])
+        index += 1
     if not rows:
         raise ValueError('too few readable frames for a continuity check')
     return dict(pixels=size, rows=rows)

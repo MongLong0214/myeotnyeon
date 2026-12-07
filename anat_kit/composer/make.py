@@ -84,6 +84,18 @@ def persistent(flagged, first, again):
     return [f for f in flagged if np.abs(again[f] - first[f]).mean() > 1.0 or (again[f] < 5).mean() > .02]
 
 
+def sparse_windows(starts, dissolves, N):
+    spans = [(0, 6), (N - 26, N)]
+    spans += [(max(0, a - 3), min(N, b + 3)) for a, b in dissolves]
+    spans += [(max(0, s - 4), s + 4) for s in starts[1:]]
+    spans += [(f, f + 8) for f in range(75, N - 30, 75)]
+    spans.sort(); merged = []
+    for a, b in spans:
+        if merged and a <= merged[-1][1]: merged[-1] = (merged[-1][0], max(merged[-1][1], b))
+        else: merged.append((a, b))
+    return merged
+
+
 def incoming_is_checked(timeline):
     """Every film with a dissolve has its incoming plates checked for a surface lost by the GPU, not only films with wipes."""
     return bool(getattr(timeline, 'dissolves', []))
@@ -112,7 +124,7 @@ PIPES = {
 
 
 # What each program is, for its time limit and for the stage a failure is reported under.
-STAGE_OF = (('render.py', 'render', 'render_chunk'), ('probe.py', 'probe', 'probe'), ('tagpass.py', 'tags', 'blender_scene'), ('audio.py', 'audio', 'ffmpeg'), ('compose.py', 'compose', 'render_chunk'),
+STAGE_OF = (('sparse.py', 'sparse', 'render_chunk'), ('render.py', 'render', 'render_chunk'), ('probe.py', 'probe', 'probe'), ('tagpass.py', 'tags', 'blender_scene'), ('audio.py', 'audio', 'ffmpeg'), ('compose.py', 'compose', 'render_chunk'),
             ('build', 'scene', 'blender_scene'), ('geometry.py', 'geometry', 'geometry'), ('parts.py', 'geometry', 'geometry'), ('organs', 'geometry', 'geometry'))
 STAGES, WHERE = {}, [None]      # seconds spent per stage in this make() call, and the stage that is running
 
@@ -193,12 +205,12 @@ def _make(plan_path, work, draft, force=False, spp=None):
         (cache / 'audio.m4a').unlink(missing_ok=True)
         (work / 'audio_metrics.json').unlink(missing_ok=True)
     if stale('scene'):
-        for p in (cache / 'scene.blend', cache / 'instruments.json', cache / 'blood.json', cache / 'audio.m4a', cache / 'tune.json', cache / 'grade.json', cache / 'probe.json'): p.unlink(missing_ok=True)
+        for p in (cache / 'scene.blend', cache / 'instruments.json', cache / 'blood.json', cache / 'audio.m4a', cache / 'tune.json', cache / 'grade.json', cache / 'probe.json', cache / 'sparse.json'): p.unlink(missing_ok=True)
         shutil.rmtree(cache / 'probe', ignore_errors=True)
     if stale('plates'):
         for d in ('draft', 'draft_alt', 'final', 'final_alt'): shutil.rmtree(cache / d, ignore_errors=True)
         (cache / 'audio.m4a').unlink(missing_ok=True)      # the cues come from the clock the plates run on
-        (cache / 'probe.json').unlink(missing_ok=True)
+        (cache / 'probe.json').unlink(missing_ok=True); (cache / 'sparse.json').unlink(missing_ok=True)
         shutil.rmtree(cache / 'probe', ignore_errors=True)      # pose/light code also changes what the probe sees
     for name in stamps: (cache / f'{name}.sha').write_text(stamps[name])
     (cache / 'timing.sha').unlink(missing_ok=True)
@@ -237,6 +249,11 @@ def _make(plan_path, work, draft, force=False, spp=None):
         probe = json.loads((cache / 'probe.json').read_text())
         if probe['misses'] and not force:
             return dict(blocked='probe', probe=probe['graded'], misses=probe['misses'], **{'pass': False})
+        # Before the full draft: the frames around every event, boundary and the loop seam, rendered into the same cache and judged by the bar's discontinuity checks.
+        if draft:
+            if not (cache / 'sparse.json').exists(): run([PY, HERE / 'sparse.py'], env, log)
+            found = json.loads((cache / 'sparse.json').read_text())['findings']
+            if found and not force: return dict(blocked='sparse', misses=found, **{'pass': False})
         name, res, default_spp = ('draft', '270', 2) if draft else ('final', '1080', 24)
         spp = str(spp or default_spp)
         rendering = time.time()

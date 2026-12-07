@@ -276,7 +276,7 @@ def run(day, topic=None, tries=3, log=print, force=False, draft=True):
         planned = round(time.time() - started)
         result = make.make(plan_path, work, draft=draft, force=force, log_to=log)      # force: render although the probe predicts a bar miss; the bar still judges the film. make() never raises: a crash or a timeout comes back as blocked/stage/error
         if not result['pass']:
-            stage = 'compose' if result.get('refused') else 'probe' if result.get('blocked') == 'probe' else 'build' if result.get('blocked') else 'bar'
+            stage = 'compose' if result.get('refused') else result['blocked'] if result.get('blocked') in ('probe', 'sparse') else 'build' if result.get('blocked') else 'bar'
             reasons = result.get('refused') or result.get('misses') or [result.get('blocked', ''), result.get('tail', '')[-300:]]
             record(status='missed', stage=stage, where=result.get('stage'), error=result.get('error'), reasons=reasons, bar=result.get('bar'), plan_seconds=planned, stages=result.get('stages'), seconds=round(time.time() - started), **base); log(f'{topic}: {stage}: {reasons}'); continue
         made = json.loads(Path(plan_path).read_text())
