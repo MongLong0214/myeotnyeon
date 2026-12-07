@@ -5296,6 +5296,7 @@
      "note": "the head in left profile: the camera on the patient's left (+x of the source frame), the crown up; a macro shot is 60 mm of field (the wound and the opening fill the picture), a mid shot the whole head",
      "micro_field_mm": 5.0,
      "look": {
+      "caption_scrim": 0.5,
       "world": 0.12,
       "key_size": 3.0,
       "key": 1.0,
