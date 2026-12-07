@@ -22,6 +22,10 @@ LOOP_MAX = 30 * RATE     # the drone recording holds about 50 s: a longer film r
 LIBS = [paths.SRC / 'episodes/anat_cavity/sfx_real/recordings', paths.SRC / 'episodes/anat_wisdom/sfx_real/.sfx-work/recordings', paths.SRC / 'anat_kit/assets/sfx_cc0', paths.KIT / 'assets/sfx_cc0']   # copied, with their saved Freesound pages, from the wisdom-tooth and ingrown-toenail libraries
 SCORE = paths.SRC / 'episodes/anat_rootcanal/production/.cache/score'
 linear = lambda db: 10 ** (np.asarray(db) / 20)
+try:      # a set may ask for the quiet pad instead of the drone under its films (view.score = 'pad')
+    import json as _json, parts as _P
+    SCORE_KIND = ((_P.record(_json.loads(paths.PLAN.read_text())).get('need') or {}).get('view') or {}).get('score')
+except Exception: SCORE_KIND = None
 rms = lambda x: float(np.sqrt(np.mean(x * x)))
 def filtered(x, limits):
     return sosfilt(butter(2, limits, fs=RATE, btype='bandpass', output='sos'), x, axis=0)
@@ -47,17 +51,26 @@ def envelope(x, attack, release):
 
 def score():
     """The circular bed, a whole number of seamless loops of at most 30 s (one loop for a 30 s film), with a pluck on each caption change."""
-    k = -(-N // LOOP_MAX); L = -(-N // k)
-    bed = np.tile(loop_bed(L), (k, 1))[:N]
-    avg = uniform_filter1d(np.mean(bed * bed, axis=1), RATE, mode='wrap')
-    bed *= (linear(-27) / np.sqrt(avg))[:, None]
+    pad = SCORE_KIND == 'pad'
+    if pad:      # music, and quieter than the drone was: it lies under the film (owner, 8 Dec 2026: "Bgm을 좀 어울리는걸 은은하게 깔아")
+        import bgm
+        bed = bgm.pad(N, RATE).astype('float64'); bed *= linear(-35) / rms(bed)
+    else:
+        k = -(-N // LOOP_MAX); L = -(-N // k)
+        bed = np.tile(loop_bed(L), (k, 1))[:N]
+        avg = uniform_filter1d(np.mean(bed * bed, axis=1), RATE, mode='wrap')
+        bed *= (linear(-27) / np.sqrt(avg))[:, None]
     notes = {k: sf.read(SCORE / f'pluck-{k}.wav', always_2d=True, dtype='float32')[0] for k in 'dfac'}
     # One pluck on each caption change and midway through each step, a D that rings over the loop point.
     marks = sorted(set([c[0] for c in ST.cues] + [(x + y) // 2 for x, y in zip(ST.starts, ST.ends)]))
     for i, (frame, note) in enumerate(zip(marks, 'dafadcafdacafdafcadfa' * (3 + len(marks) // 21))):
-        part = notes[note].copy(); part *= linear((-17.5, -21, -20, -22)[i % 4]) / np.max(abs(part))
+        pos = round(frame / FPS * RATE)
+        if pad:      # a pluck is a note of the chord under it, and sits back
+            fits = [x for x in 'dfac' if dict(d=2, f=5, a=9, c=0)[x] in bgm.chord_at(pos, N, RATE)]
+            if note not in fits: note = fits[i % len(fits)]
+        part = notes[note].copy(); part *= linear((-17.5, -21, -20, -22)[i % 4] - (5 if pad else 0)) / np.max(abs(part))
         envelope(part, .009, .075)
-        pos = round(frame / FPS * RATE); first = min(N - pos, len(part))
+        first = min(N - pos, len(part))
         bed[pos:pos + first] += part[:first]; bed[:len(part) - first] += part[first:]
     return bed
 

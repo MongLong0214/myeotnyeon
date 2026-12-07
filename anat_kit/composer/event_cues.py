@@ -12,7 +12,7 @@ def action_cues(actions, n):
     events = []
     for a in sorted(actions, key=lambda a: a['start']):
         cue = ACTION_SOUND.get(a['family'])
-        if a['family'] == 'insert': cue = 'pop' if 'implant' in (a.get('instrument') or '') else 'dab' if 'needle' in (a.get('instrument') or '') else cue      # an implant clicks into its seat, a needle touches: one recording for one kind of event
+        if a['family'] == 'insert': cue = 'tick' if 'implant' in (a.get('instrument') or '') else 'dab' if 'needle' in (a.get('instrument') or '') else 'slice' if 'scalpel' in (a.get('instrument') or '') else cue      # an implant clicks into its seat, a needle touches: one recording for one kind of event
         if not cue: continue  # swelling/colour alone has no recorded contact sound
         lo, hi = max(0, a['start']), min(n - 1, a['end'] - 1)
         if hi <= lo: continue
