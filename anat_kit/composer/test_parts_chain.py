@@ -53,12 +53,13 @@ class Chain(unittest.TestCase):
                 np.savez_compressed(Path(tmp) / 'herofield0.npz', f=field, x=axes[0], y=axes[1], z=axes[2])
                 parts.dynamic({}, 0, 3)
                 parts.dynamic({}, 900, 902)                                                                                # pre-roll: nothing is in progress, nothing may fail
-                made = {p.name for p in Path(tmp).glob('act*')}
+                made = {p.name for p in Path(tmp).glob('act*')} | {p.name for p in Path(tmp).glob('thr*')}
             finally:
                 parts.CACHE, parts.frame, parts.heroes, pstate.PartState = keep
         for a in kinds:
             files = [m for m in made if m.startswith(f"act{a['index']}_")]
-            if a.get('spares') or (a['family'] == 'insert' and a.get('instrument')): self.assertEqual(files, [], a['family'])
+            if a['family'] == 'thread': self.assertIn(f"thr{a['index']}.npz", made, 'a thread action writes where its threads lie (each thread is a rigid piece of the scene), not per-frame meshes')
+            elif a.get('spares') or (a['family'] == 'insert' and a.get('instrument')): self.assertEqual(files, [], a['family'])
             else: self.assertTrue(files, f"{a['family']} made no mesh")
         self.assertIn(f'act{n + 3}_pieces.json', made)                                                                     # the crust says where its pieces are
 

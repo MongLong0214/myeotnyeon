@@ -7,6 +7,7 @@
 import argparse, json, math, sys, time
 from pathlib import Path
 import bpy
+import numpy as np
 from mathutils import Vector
 from bpy_extras.object_utils import world_to_camera_view
 HERE = Path(__file__).resolve().parent
@@ -67,9 +68,9 @@ def apply(f, alt):
             else: nodes[name].outputs[0].default_value = value
     aim, d, height = ST.camera(shot, t)
     aim, d = Vector(aim), Vector(d).normalized()
-    right = (-d).cross(Vector(ST.basis[2])).normalized(); up = right.cross(-d)
+    right, up = (Vector(v) for v in ST.frame_up(np.array(d), getattr(ST, '_roll', 0.)))
     cam.matrix_world = Matrix.Translation(aim + ST.dist * d) @ Matrix((right, up, d)).transposed().to_4x4()
-    cam.data.lens = 32 * ST.dist / height; cam.data.dof.focus_distance = ST.dist - 2
+    cam.data.lens = 32 * ST.dist / height; cam.data.dof.focus_distance = ST.dist - min(2., .15 * height)
     bpy.context.view_layer.update()
     return 'shot %d' % shot
 

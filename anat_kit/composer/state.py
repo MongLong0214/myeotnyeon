@@ -258,14 +258,28 @@ class TubeState:
             m1 = (p2 - col[i - 1]) / (T[i + 1] - T[i - 1]) * h if i > 0 else p2 - p1
             m2 = (col[i + 2] - p1) / (T[i + 2] - T[i]) * h if i + 2 < len(T) else p2 - p1
             v.append(float((2 * u ** 3 - 3 * u ** 2 + 1) * p1 + (u ** 3 - 2 * u ** 2 + u) * m1 + (-2 * u ** 3 + 3 * u ** 2) * p2 + (u ** 3 - u ** 2) * m2))
-        height, x, y, z, ang, el = v
+        height, x, y, z, ang, el = v[:6]
         R, Fw, U = self.basis
-        return np.array([x, y, z]), math.sin(ang) * math.cos(el) * R - math.cos(ang) * math.cos(el) * Fw + math.sin(el) * U, height
+        d = math.sin(ang) * math.cos(el) * R - math.cos(ang) * math.cos(el) * Fw + math.sin(el) * U
+        self._roll = self.upright(d, v[6]) if len(v) > 6 else 0.
+        return np.array([x, y, z]), d, height
+
+    def upright(self, d, amount):
+        """Roll of the camera about its view axis (radians) that turns the world direction `self.plumb` (if the set names one) to point up the picture, by `amount` (0..1) of the way."""
+        plumb = getattr(self, 'plumb', None)
+        if plumb is None or not amount: return 0.
+        forward = -np.asarray(d, float); right = np.cross(forward, self.basis[2]); right /= np.linalg.norm(right); up = np.cross(right, forward)
+        return float(amount) * math.atan2(float(plumb @ right), float(plumb @ up))
+
+    def frame_up(self, d, roll=0.):
+        """(right, up) of the picture for a view direction and a roll."""
+        forward = -np.asarray(d, float); right = np.cross(forward, self.basis[2]); right /= np.linalg.norm(right); up = np.cross(right, forward)
+        c, s_ = math.cos(roll), math.sin(roll); return c * right - s_ * up, s_ * right + c * up
 
     def project(self, point, f):
         """Design-pixel position (540 x 960) of a world point on frame f."""
         aim, d, height = self.camera(*self.shot_of(f))
-        forward = -d; right = np.cross(forward, self.basis[2]); right /= np.linalg.norm(right); up = np.cross(right, forward)
+        forward = -d; right, up = self.frame_up(d, getattr(self, '_roll', 0.))
         v = np.asarray(point, float) - (aim + self.dist * d); depth = float(v @ forward)
         return 270 + 960 * float(v @ right) / (depth * height / self.dist), 480 - 960 * float(v @ up) / (depth * height / self.dist)
 

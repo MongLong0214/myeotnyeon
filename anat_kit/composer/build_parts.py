@@ -14,6 +14,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / 'warehouse'))
 import paths
 from state import State
+import dress
 WORK = paths.SRC; CACHE = paths.CACHE
 ASSETS = WORK / 'episodes/anat_wisdom/astra_surgery/assets'
 ST = State(); LM = ST.lm
@@ -70,12 +71,49 @@ def wall_mix(nt, colour, cut, vector=None):
         local = nodes.new('ShaderNodeMapRange'); local.interpolation_type = 'SMOOTHSTEP'; link(near.outputs['Value'], local.inputs[0])
         local.inputs['From Min'].default_value = cut['reach']; local.inputs['From Max'].default_value = cut['reach'] + 3.; local.inputs['To Min'].default_value = 1.; local.inputs['To Max'].default_value = 0.
         both = nodes.new('ShaderNodeMath'); both.operation = 'MULTIPLY'; link(wall.outputs[0], both.inputs[0]); link(local.outputs[0], both.inputs[1]); mask = both.outputs[0]
-    cells = nodes.new('ShaderNodeTexVoronoi'); cells.inputs['Scale'].default_value = cut.get('cells', .6); link(vector or tc.outputs['Object'], cells.inputs['Vector'])
-    inner = nodes.new('ShaderNodeValToRGB'); r = inner.color_ramp; dark, light = cut.get('inner', ((.30, .07, .05), (.80, .46, .36)))
-    r.elements[0].position = .18; r.elements[0].color = (*dark, 1); r.elements[1].position = .62; r.elements[1].color = (*light, 1)
-    link(cells.outputs['Distance'], inner.inputs[0])
-    mixed = nodes.new('ShaderNodeMixRGB'); link(mask, mixed.inputs[0]); link(colour, mixed.inputs[1]); link(inner.outputs[0], mixed.inputs[2])
+    if cut.get('layers'):
+        inner_colour = layered(nt, cut['layers'], vector or tc.outputs['Object'])
+    else:
+        cells = nodes.new('ShaderNodeTexVoronoi'); cells.inputs['Scale'].default_value = cut.get('cells', .6); link(vector or tc.outputs['Object'], cells.inputs['Vector'])
+        inner = nodes.new('ShaderNodeValToRGB'); r = inner.color_ramp; dark, light = cut.get('inner', ((.30, .07, .05), (.80, .46, .36)))
+        r.elements[0].position = .18; r.elements[0].color = (*dark, 1); r.elements[1].position = .62; r.elements[1].color = (*light, 1)
+        link(cells.outputs['Distance'], inner.inputs[0]); inner_colour = inner.outputs[0]
+    mixed = nodes.new('ShaderNodeMixRGB'); link(mask, mixed.inputs[0]); link(colour, mixed.inputs[1]); link(inner_colour, mixed.inputs[2])
     return mixed.outputs[0]
+
+
+def layered(nt, kind, vector):
+    """What a cut wall shows by depth: the mesh attribute `depth` is the distance (mm) from the nearest original surface of the layer, so both faces of a plate read alike and its middle is deepest.
+    scalp: pale dermis at the skin and the galea, yellow fat lobules between; bone: ivory compact tables, red spongy diploe between them."""
+    nodes = nt.nodes; link = nt.links.new
+    attr = nodes.new('ShaderNodeAttribute'); attr.attribute_name = 'depth'
+    cells = nodes.new('ShaderNodeTexVoronoi'); link(vector, cells.inputs['Vector'])
+    fine = nodes.new('ShaderNodeTexNoise'); link(vector, fine.inputs['Vector']); fine.inputs['Scale'].default_value = 5.; fine.inputs['Detail'].default_value = 3.
+    ramp = nodes.new('ShaderNodeValToRGB'); c = ramp.color_ramp
+    if kind == 'scalp':
+        cells.inputs['Scale'].default_value = 1.1; span = 2.3
+        stops = [(0., (.88, .62, .54)), (.30, (.84, .56, .47)), (.46, (.93, .72, .30)), (1., (.97, .79, .38))]; edge, pit = (.74, .45, .16), None
+    else:
+        cells.inputs['Scale'].default_value = 2.4; span = 2.0
+        stops = [(0., (.94, .89, .77)), (.20, (.91, .85, .72)), (.34, (.80, .38, .30)), (1., (.62, .16, .11))]; edge, pit = None, (.26, .04, .03)
+    math_ = nodes.new('ShaderNodeMath'); math_.operation = 'DIVIDE'; math_.inputs[1].default_value = span; link(attr.outputs['Fac'], math_.inputs[0])
+    wob = nodes.new('ShaderNodeMath'); wob.operation = 'MULTIPLY_ADD'; wob.inputs[1].default_value = .12; link(fine.outputs['Fac'], wob.inputs[0]); link(math_.outputs[0], wob.inputs[2])
+    for k, (pos, col) in enumerate(stops):
+        if k < 2: e = c.elements[k]; e.position = pos; e.color = (*col, 1)
+        else: c.elements.new(pos).color = (*col, 1)
+    link(wob.outputs[0], ramp.inputs[0]); colour = ramp.outputs[0]
+    deep = nodes.new('ShaderNodeMapRange'); deep.interpolation_type = 'SMOOTHSTEP'; deep.inputs['From Min'].default_value = .26; deep.inputs['From Max'].default_value = .40; link(wob.outputs[0], deep.inputs[0])
+    if edge:       # fat lobules: darker seams between cells, only where there is fat
+        seam = nodes.new('ShaderNodeMapRange'); seam.interpolation_type = 'SMOOTHSTEP'; seam.inputs['From Min'].default_value = .35; seam.inputs['From Max'].default_value = .75; link(cells.outputs['Distance'], seam.inputs[0])
+        w = nodes.new('ShaderNodeMath'); w.operation = 'MULTIPLY'; w.inputs[1].default_value = .55; link(seam.outputs[0], w.inputs[0])
+        w2 = nodes.new('ShaderNodeMath'); w2.operation = 'MULTIPLY'; link(w.outputs[0], w2.inputs[0]); link(deep.outputs[0], w2.inputs[1])
+        mix = nodes.new('ShaderNodeMixRGB'); link(w2.outputs[0], mix.inputs[0]); link(colour, mix.inputs[1]); mix.inputs[2].default_value = (*edge, 1); colour = mix.outputs[0]
+    if pit:        # spongy bone: dark marrow cavities at the cell centres, only in the diploe
+        hole = nodes.new('ShaderNodeMapRange'); hole.interpolation_type = 'SMOOTHSTEP'; hole.inputs['From Min'].default_value = .10; hole.inputs['From Max'].default_value = .36
+        hole.inputs['To Min'].default_value = 1.; hole.inputs['To Max'].default_value = 0.; link(cells.outputs['Distance'], hole.inputs[0])
+        w2 = nodes.new('ShaderNodeMath'); w2.operation = 'MULTIPLY'; link(hole.outputs[0], w2.inputs[0]); link(deep.outputs[0], w2.inputs[1])
+        mix = nodes.new('ShaderNodeMixRGB'); link(w2.outputs[0], mix.inputs[0]); link(colour, mix.inputs[1]); mix.inputs[2].default_value = (*pit, 1); colour = mix.outputs[0]
+    return colour
 
 
 def shade(name, cols, rough, scale, relief=.3, coat=0, sss=0, imagefile=None, usage='bump', stretch=(1, 1, 1), warm=True, metal=0., glass=0., glow=0., vessels=0., cut=None, sulci=0., occlusion=0.):
@@ -141,7 +179,7 @@ def shade(name, cols, rough, scale, relief=.3, coat=0, sss=0, imagefile=None, us
 
 
 TISSUE = dict(
-    bone=dict(cols=[(.72, .62, .46), (.85, .77, .61), (.93, .88, .76)], rough=.5, scale=.9, relief=.35, coat=.08, sss=.12),
+    bone=dict(cols=[(.78, .68, .50), (.88, .80, .64), (.94, .88, .74)], rough=.36, scale=.9, relief=.4, coat=.3, sss=.12, warm=False),      # ivory compact bone, wet from the field
     tooth=dict(cols=[(.80, .76, .62), (.90, .87, .76), (.96, .94, .86)], rough=.2, scale=.4, relief=.1, coat=.5, sss=.2),
     cartilage=dict(cols=[(.62, .70, .74), (.76, .82, .85), (.88, .92, .93)], rough=.25, scale=.3, relief=.15, coat=.5, sss=.25),
     artery=dict(cols=[(.50, .04, .04), (.68, .09, .07), (.80, .16, .12)], rough=.3, scale=.4, relief=.2, coat=.4, sss=.2),
@@ -164,7 +202,7 @@ tissues = {name: shade(name.capitalize(), **spec) for name, spec in TISSUE.items
 def b_scalp(nt):
     """The skin of a shaved scalp under the theatre light: pink-beige tone with faint capillary mottling and a trace of iodine wash, pores and fine creases as height."""
     S = FIELD_SHADING; v = S.coord(nt, 'obj')
-    tone = S.ramp(nt, S.noise(nt, v, .05, 5, .65), [(.25, (.60, .38, .30)), (.5, (.72, .48, .39)), (.75, (.80, .58, .48))])
+    tone = S.ramp(nt, S.noise(nt, v, .05, 5, .65), [(.25, (.50, .27, .20)), (.5, (.63, .37, .29)), (.75, (.73, .47, .37))])
     red = S.ramp(nt, S.noise(nt, v, .35, 4, .7), [(.45, (0, 0, 0, 1)), (.75, (1, 1, 1, 1))])
     tone = S.mix(nt, S.math_(nt, 'MULTIPLY', red, .28), tone, (.66, .26, .22))
     wash = S.ramp(nt, S.noise(nt, v, .03, 4, .6), [(.30, (0, 0, 0, 1)), (.70, (1, 1, 1, 1))])
@@ -175,10 +213,28 @@ def b_scalp(nt):
     return tone, S.math_(nt, 'ADD', S.math_(nt, 'MULTIPLY', pores, .8), S.math_(nt, 'MULTIPLY', fine, .6))
 
 
-def scalp_material(cut):
-    mat = FIELD_SHADING.material('Scalp', None, rough=.46, sss=.8, sss_scale=1.3, coat=.25, coat_rough=.14, sheen=.25, build=b_scalp, bump_strength=.3, bump_dist=.12)
+def raw_underside(nt, colour):
+    """The face of a turned flap that was against the skull: raw, wet, pearly pink-white fascia with red blood-stained patches. It is the face whose object-space normal looks away from the camera."""
+    nodes = nt.nodes; link = nt.links.new
+    tc = nodes.new('ShaderNodeTexCoord'); dot = nodes.new('ShaderNodeVectorMath'); dot.operation = 'DOT_PRODUCT'; link(tc.outputs['Normal'], dot.inputs[0]); dot.inputs[1].default_value = tuple(ST.d0)
+    inner = nodes.new('ShaderNodeMapRange'); inner.interpolation_type = 'SMOOTHSTEP'; link(dot.outputs['Value'], inner.inputs[0])
+    inner.inputs['From Min'].default_value = -.25; inner.inputs['From Max'].default_value = -.65; inner.inputs['To Min'].default_value = 0.; inner.inputs['To Max'].default_value = 1.
+    n1 = nodes.new('ShaderNodeTexNoise'); n1.inputs['Scale'].default_value = .35; n1.inputs['Detail'].default_value = 4.; link(tc.outputs['Object'], n1.inputs['Vector'])
+    pearly = nodes.new('ShaderNodeValToRGB'); r = pearly.color_ramp; r.elements[0].position = .35; r.elements[0].color = (.74, .30, .27, 1); r.elements[1].position = .62; r.elements[1].color = (.94, .80, .74, 1)
+    link(n1.outputs['Fac'], pearly.inputs[0])
+    n2 = nodes.new('ShaderNodeTexNoise'); n2.inputs['Scale'].default_value = .55; n2.inputs['Detail'].default_value = 3.; link(tc.outputs['Object'], n2.inputs['Vector'])
+    stain = nodes.new('ShaderNodeMapRange'); stain.interpolation_type = 'SMOOTHSTEP'; stain.inputs['From Min'].default_value = .52; stain.inputs['From Max'].default_value = .66; link(n2.outputs['Fac'], stain.inputs[0])
+    soft = nodes.new('ShaderNodeMath'); soft.operation = 'MULTIPLY'; soft.inputs[1].default_value = .55; link(stain.outputs[0], soft.inputs[0])
+    blot = nodes.new('ShaderNodeMixRGB'); link(soft.outputs[0], blot.inputs[0]); link(pearly.outputs[0], blot.inputs[1]); blot.inputs[2].default_value = (.46, .035, .03, 1)
+    mixed = nodes.new('ShaderNodeMixRGB'); link(inner.outputs[0], mixed.inputs[0]); link(colour, mixed.inputs[1]); link(blot.outputs[0], mixed.inputs[2])
+    return mixed.outputs[0]
+
+
+def scalp_material(cut, raw=False):
+    mat = FIELD_SHADING.material('Scalp', None, rough=.46, sss=.8, sss_scale=1.3, coat=.25, coat_rough=.14, sheen=.25, build=b_scalp, bump_strength=.7, bump_dist=.22)
     nt = mat.node_tree; bsdf = nt.nodes['Principled BSDF']; source = bsdf.inputs['Base Color'].links[0].from_socket
     colour = wall_mix(nt, source, cut)
+    if raw: colour = raw_underside(nt, colour); bsdf.inputs['Roughness'].default_value = .3; bsdf.inputs['Coat Weight'].default_value = .6
     group = nt.nodes.new('ShaderNodeGroup'); group.node_tree = heat; nt.links.new(colour, group.inputs[0]); nt.links.new(group.outputs[0], bsdf.inputs['Base Color'])
     return mat
 
@@ -194,7 +250,7 @@ ADDED = (('crystal|urate', dict(cols=[(.80, .82, .80), (.92, .93, .90), (1, 1, .
          ('gallstone|bile', dict(cols=[(.20, .26, .06), (.36, .40, .12), (.52, .50, .20)], rough=.3, scale=.9, relief=.4, coat=.4, warm=False)),
          ('stone|calcul|tartar', dict(cols=[(.42, .32, .14), (.62, .50, .26), (.78, .68, .42)], rough=.5, scale=1., relief=.6, coat=.15, warm=False)),
          ('plaque|pus', dict(cols=[(.74, .68, .40), (.86, .80, .54), (.93, .90, .70)], rough=.3, scale=.8, relief=.3, coat=.5, warm=False)),
-         ('blood|bleed|perfus|hemorrh', dict(cols=[(.30, .0, .0), (.48, .02, .02), (.62, .05, .04)], rough=.06, scale=.3, relief=.05, coat=.9, warm=False, glass=.25)),
+         ('blood|bleed|perfus|hemorrh', dict(cols=[(.24, .004, .004), (.38, .009, .008), (.52, .028, .022)], rough=.07, scale=.3, relief=.03, coat=1., warm=False)),
          ('urine|urin', dict(cols=[(.70, .56, .10), (.84, .72, .20), (.92, .84, .36)], rough=.05, scale=.3, relief=.05, coat=.9, warm=False, glass=.6)),
          ('acid|reflux|gastric', dict(cols=[(.34, .40, .02), (.44, .52, .04), (.56, .62, .10)], rough=.07, scale=.3, relief=.05, coat=.8, warm=False, glass=.5, glow=.06)),
          ('electrode', dict(cols=[(.60, .42, .10), (.88, .68, .20), (1., .86, .45)], rough=.22, scale=.3, relief=.02, coat=.4, warm=False, metal=.55, glow=.35)),      # amber polymer ribbon with gold contacts
@@ -224,6 +280,29 @@ def mesh(name, v, f, mat):
     me = D.meshes.new(name); me.from_pydata(v.tolist(), [], f.tolist()); me.update()
     ob = D.objects.new(name, me); S.collection.objects.link(ob); me.materials.append(mat)
     me.polygons.foreach_set('use_smooth', np.ones(len(me.polygons), bool)); return ob
+
+
+FIELD_OF = {}
+
+
+def add_depth(o, i):
+    """Mesh attribute `depth`: the original field of part i (distance in mm from its nearest surface, positive inside) at each vertex, read by the layered cut walls (layered()). Trilinear on the part's grid."""
+    if o is None: return o
+    if i not in FIELD_OF:
+        path = CACHE / f'herofield{i}.npz'; d = np.load(path) if path.exists() else None
+        FIELD_OF[i] = None if d is None else ([np.asarray(d[k], float) for k in 'xyz'], np.asarray(d['f'], float))
+    if FIELD_OF[i] is None: return o
+    axes, f = FIELD_OF[i]; me = o.data; n = len(me.vertices); v = np.zeros(n * 3); me.vertices.foreach_get('co', v); v = v.reshape(n, 3)
+    h = float(axes[0][1] - axes[0][0]); g = np.stack([(v[:, k] - axes[k][0]) / h for k in range(3)], 1); i0 = np.floor(g).astype(int); t = g - i0
+    out = np.zeros(n)
+    for dx in (0, 1):
+        for dy in (0, 1):
+            for dz in (0, 1):
+                idx = [np.clip(i0[:, k] + dd, 0, f.shape[k] - 1) for k, dd in enumerate((dx, dy, dz))]
+                w = (t[:, 0] if dx else 1 - t[:, 0]) * (t[:, 1] if dy else 1 - t[:, 1]) * (t[:, 2] if dz else 1 - t[:, 2])
+                out += w * f[idx[0], idx[1], idx[2]]
+    attr = me.attributes.new('depth', 'FLOAT', 'POINT'); attr.data.foreach_set('value', np.clip(out, 0., 6.).astype('f'))
+    return o
 
 
 def stored(key, name, mat):
@@ -258,24 +337,24 @@ for i, part in enumerate(LM['parts']):
     for a in acts:
         mat = tissues.get(part['slot'], tissues['organ']); k = a['index']
         final = [s for s in SCENES if ST.shown(a, s) == 'final' and not any(ST.shown(b, s) for b in acts if b['index'] > k)]
-        o = stored(f'act{k}_final', f"{part['name']} after {a['name']}", mat)
+        o = add_depth(stored(f'act{k}_final', f"{part['name']} after {a['name']}", mat), i)
         if o: visible(o, final)      # an empty run still hides it: an action that starts the frame its predecessor ends leaves no frame for the predecessor's end state, which must not stay on screen
         covered |= set(final)
         for s in SCENES:
             if ST.shown(a, s) == 'frame':
-                o = stored(f'act{k}_{s:04d}', f"{part['name']} {a['name']} {s:04d}", mat)
+                o = add_depth(stored(f'act{k}_{s:04d}', f"{part['name']} {a['name']} {s:04d}", mat), i)
                 if o: visible(o, [s])
                 covered.add(s)
     cuts = [a for a in acts if a['family'] == 'trephine']; material = tissues.get(part['slot'], tissues['organ']); worn = False
     if cuts and part['slot'] == 'bone':
-        material = shade('Bone cut', **dict(TISSUE['bone'], cut=dict(axis=tuple(ST.d0), at=tuple(cuts[0]['at']), reach=float(cuts[0]['params'].get('radius_mm', 12)) + 2.5, cells=2.2 / GRAIN))); worn = True
+        material = shade('Bone cut', **dict(TISSUE['bone'], cut=dict(axis=tuple(ST.d0), at=tuple(cuts[0]['at']), reach=float(cuts[0]['params'].get('radius_mm', 12)) + 2.5, layers='bone'))); worn = True
     elif acts and part['slot'] == 'skin':      # a scalp that is cut: its own skin, and the dermis and fat in the wall of the wound
         reach = max(float(a['params'].get('radius_mm', a['params'].get('length_mm', 20) / 2)) for a in acts) + 3.
-        material = scalp_material(dict(axis=tuple(ST.d0), at=tuple(acts[0]['at']), reach=reach, inner=((.55, .12, .10), (.93, .74, .50)), cells=.9 / GRAIN)); worn = True
+        material = scalp_material(dict(axis=tuple(ST.d0), at=tuple(acts[0]['at']), reach=reach, layers='scalp')); worn = True
     if worn:
         for ob in D.objects:
             if ob.type == 'MESH' and ob.name.startswith(part['name'] + ' '): ob.data.materials.clear(); ob.data.materials.append(material)
-    o = stored(f'hero{i}', part['name'], material)
+    o = add_depth(stored(f'hero{i}', part['name'], material), i)
     if o and covered: visible(o, [s for s in SCENES if s not in covered])
     if part['slot'] == 'brain':          # the cortex rises and settles with each heartbeat (about 0.4 mm at 70 beats a minute; the surface is the thing that moves, so it is the surface that is scaled)
         for ob in [x for x in D.objects if x.type == 'MESH' and (x.name == part['name'] or x.name.startswith(part['name'] + ' '))]:
@@ -285,7 +364,7 @@ for i, part in enumerate(LM['parts']):
 # Bodies an action adds (deposits, streams, shafts, stitches).
 for a in ST.actions:
     if a.get('target') is not None: continue
-    if a.get('spares') or (a['family'] == 'insert' and a.get('instrument')): continue      # no body of its own: a removal that only takes a crust off, an instrument put in (the instrument is drawn below); parts.dynamic makes no mesh for them, and a missing mesh is a failed build
+    if a.get('spares') or (a['family'] in ('insert', 'thread') and (a.get('instrument') or a['family'] == 'thread')): continue      # no body of its own: a removal that only takes a crust off, an instrument put in (the instrument is drawn below); parts.dynamic makes no mesh for them, and a missing mesh is a failed build
     mat = added(a); k = a['index']
     o = stored(f'act{k}_final', f"{a['name']} done", mat)
     if o: visible(o, [s for s in SCENES if ST.shown(a, s) == 'final'])
@@ -293,11 +372,6 @@ for a in ST.actions:
         if ST.shown(a, s) == 'frame':
             o = stored(f'act{k}_{s:04d}', f"{a['name']} {s:04d}", mat)
             if o: visible(o, [s])
-for a in ST.actions:      # a human hair laid beside the threads, for scale, for as long as the thread action runs
-    hair_file = CACHE / f"act{a['index']}_hair.npz"
-    if a['family'] != 'thread' or not hair_file.exists(): continue
-    d = np.load(hair_file); o = mesh('Human hair for scale', d['v'], d['f'], tissues['hair'])
-    visible(o, [s_ for s_ in SCENES if a['start'] - (30 if a['step'] == 0 else 0) <= ST.film_clock(s_) < a['end']])
 # Instruments: the warehouse's mesh for each action that names one, tip at the work, moved frame by frame along what the action does.
 import pstate
 from mathutils import Quaternion
@@ -305,9 +379,11 @@ steel = FIELD['steel']
 drawn = {}
 tools = pstate.instruments()
 import warehouse as _W
+micro_needles = []
 for a in ST.actions:
     name = a.get('instrument')
     if not name or name not in tools: continue
+    if 'needle' in name and ST.steps[a['step']]['view'].startswith('micro'): micro_needles.append(a); continue      # the fine needle of micro.py takes its place in a close shot
     d = np.load(_W.STORE / tools[name]['files'][0]['path']); v = pstate.working_end(d['v'], (tools[name].get('normalised') or {}).get('tip_mm'))
     if a['family'] == 'trephine': v = v * (float(a['params'].get('radius_mm', 12)) + 1.) / float((tools[name].get('normalised') or {}).get('rim_mm', 12.))      # the cutter is the size of the window it cuts (its crown 1 mm outside the cut)
     o = mesh(f"Instrument: {name} for {a['name']}", v, d['f'], steel); o.rotation_mode = 'QUATERNION'
@@ -327,7 +403,124 @@ for a in ST.actions:
             if ST.film_clock(s_) >= a['end'] - 11:
                 o.location = Vector(pose[0]); o.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(Vector(pose[1]))
                 o.keyframe_insert('location', frame=s_); o.keyframe_insert('rotation_quaternion', frame=s_); frames.append(s_)
-    if frames: visible(o, frames); drawn[a['index']] = o.name
+    visible(o, frames)
+    if frames: drawn[a['index']] = o.name
+SAMPLE = sorted(SCENES) if ONLY else sorted(set(list(range(0, ST.N + 30, 3)) + [0, ST.N - 1, ST.N, ST.N + 29]))      # frames a keyed value is written on (it is piecewise linear in between)
+
+
+def track(owner, prop, fn, frames=None):
+    for sc in (frames if frames is not None else SAMPLE): key(owner, prop, sc, fn(ST.film_clock(sc)))
+
+
+def state_of(a, t):
+    """How far an action has run on film frame t: its progress while it runs, 1 after it, 0 before."""
+    u = ST.progress(a, t)
+    return (1. if t >= a['end'] else 0.) if u is None else u
+
+
+pulse = D.objects.new('Cortex pulse', None); S.collection.objects.link(pulse)      # everything laid on the cortex or the dura rises and settles with it
+for sc in SCENES:
+    beat = (sc * 70. / 60. / 30.) % 1.; pl = math.exp(-((beat - .12) / .07) ** 2) + .45 * math.exp(-((beat - .36) / .09) ** 2); key(pulse, 'scale', sc, (1. + .0065 * pl,) * 3)
+# ---- close work on the cortex: the threads lowered one by one by a fine needle, the dimple, the glow of the contacts
+thread_actions = [a for a in ST.actions if a['family'] == 'thread' and (CACHE / f"thr{a['index']}.npz").exists()]
+if thread_actions:
+    import micro
+    a = thread_actions[0]; k = a['index']; data = np.load(CACHE / f'thr{k}.npz'); n_thr = sum(1 for key_ in data.files if key_.startswith('p'))
+    into = Vector(a['into']).normalized(); at_c = Vector(a['at']); cortex_i = a['on'] if a.get('on') is not None else next(i for i, p_ in enumerate(LM['parts']) if p_['slot'] == 'brain')
+    spikes = micro.spikes_group(n_thr); Wc = lambda t: min(1., max(0., t))
+
+    def with_spikes(mat):
+        g = mat.node_tree.nodes.new('ShaderNodeGroup'); g.node_tree = spikes; return g
+
+    def principled(name, base, rough, metal=0., coat=0.):
+        m = D.materials.new(name); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']
+        b.inputs['Base Color'].default_value = (*base, 1); b.inputs['Roughness'].default_value = rough; b.inputs['Metallic'].default_value = metal; b.inputs['Coat Weight'].default_value = coat; b.inputs['Coat Roughness'].default_value = .05
+        return m, b
+
+    def glow_into(mat, bsdf, strength_socket, colour=(.30, .72, 1.)):
+        nt = mat.node_tree; nt.links.new(strength_socket, bsdf.inputs['Emission Strength']); bsdf.inputs['Emission Color'].default_value = (*colour, 1)
+
+    def math_node(nt, op, a_=None, b_=None, c_=None):
+        n = nt.nodes.new('ShaderNodeMath'); n.operation = op
+        for k_, v_ in enumerate((a_, b_, c_)):
+            if v_ is None: continue
+            if hasattr(v_, 'is_output'): nt.links.new(v_, n.inputs[k_])
+            else: n.inputs[k_].default_value = v_
+        return n.outputs[0]
+
+    ent_pts = [np.asarray(data[f'p{i}'][8], float) for i in range(n_thr)]
+    # the pial surface: wet, pale pink-grey, a clear sheen over it
+    pial = shade('Pial surface', cols=[(.50, .26, .23), (.64, .38, .33), (.76, .52, .46)], rough=.14, scale=7., relief=.03, coat=.7, warm=False)
+    pb = pial.node_tree.nodes['Principled BSDF']; ng = with_spikes(pial); tcn = pial.node_tree.nodes.new('ShaderNodeTexCoord'); total = None
+    for i, e in enumerate(ent_pts):
+        dist_ = pial.node_tree.nodes.new('ShaderNodeVectorMath'); dist_.operation = 'DISTANCE'; pial.node_tree.links.new(tcn.outputs['Object'], dist_.inputs[0]); dist_.inputs[1].default_value = tuple(e)
+        near_ = math_node(pial.node_tree, 'DIVIDE', dist_.outputs['Value'], .55); sq_ = math_node(pial.node_tree, 'POWER', near_, 2.); fall_ = math_node(pial.node_tree, 'EXPONENT', math_node(pial.node_tree, 'MULTIPLY', sq_, -1.))
+        term = math_node(pial.node_tree, 'MULTIPLY', fall_, ng.outputs[f'p{i}']); total = term if total is None else math_node(pial.node_tree, 'ADD', total, term)
+    glow_into(pial, pb, math_node(pial.node_tree, 'MULTIPLY', total, 5.))
+    artery, _ = principled('Pial artery', (.50, .018, .016), .32, 0., 0.); vein, _ = principled('Pial vein', (.17, .035, .09), .34, 0., 0.)
+    amber, ab = principled('Thread polymer', (.78, .46, .10), .22, 0., .6)
+    nt_ = amber.node_tree; ng2 = with_spikes(amber); tc2 = nt_.nodes.new('ShaderNodeTexCoord'); hgt = nt_.nodes.new('ShaderNodeVectorMath'); hgt.operation = 'DOT_PRODUCT'; nt_.links.new(tc2.outputs['Object'], hgt.inputs[0]); hgt.inputs[1].default_value = tuple(ST.d0)
+    above = math_node(nt_, 'SUBTRACT', hgt.outputs['Value'], float(at_c @ Vector(ST.d0)))      # height over the cortex surface at the threads
+    wave_ = math_node(nt_, 'MULTIPLY', math_node(nt_, 'POWER', math_node(nt_, 'MULTIPLY_ADD', math_node(nt_, 'SINE', math_node(nt_, 'MULTIPLY', math_node(nt_, 'SUBTRACT', math_node(nt_, 'MULTIPLY', above, .55), math_node(nt_, 'MULTIPLY', ng2.outputs['clock'], 1.5)), 2 * math.pi)), .5, .5), 10.), ng2.outputs['wave'])
+    mask_ = nt_.nodes.new('ShaderNodeMapRange'); nt_.links.new(above, mask_.inputs[0]); mask_.inputs['From Min'].default_value = -.1; mask_.inputs['From Max'].default_value = .8
+    glow_into(amber, ab, math_node(nt_, 'MULTIPLY', math_node(nt_, 'MULTIPLY', wave_, mask_.outputs[0]), 5.))
+    pad_mats = []
+    for i in range(n_thr):
+        gm, gb = principled(f'Contact {i}', (1., .74, .28), .2, 1., 0.); gg = with_spikes(gm); glow_into(gm, gb, math_node(gm.node_tree, 'ADD', math_node(gm.node_tree, 'MULTIPLY', gg.outputs[f'p{i}'], 10.), .0), (.45, .85, 1.)); pad_mats.append(gm)
+    coll = S.collection; centre_c = np.array(a['at'], float); half = 8.
+    brain_v, brain_f, off_ = [], [], 0
+    for i_, p_ in enumerate(LM['parts']):      # the whole cortex under the window: the gyri are separate meshes and the window spans their joins
+        if p_['slot'] != 'brain': continue
+        z_ = np.load(CACHE / f'hero{i_}.npz'); brain_v.append(z_['v']); brain_f.append(z_['f'] + off_); off_ += len(z_['v'])
+    hv = dict(v=np.concatenate(brain_v), f=np.concatenate(brain_f))
+    pat, info = micro.patch(coll, 'Pial window', hv['v'], hv['f'], centre_c, np.array(TOWARD), np.array(RIGHT), np.array(UP), half, .05, pial, ent_pts)
+    pat.parent = pulse
+    window = lambda t: t >= a['start'] - 20
+    pn_ = pial.node_tree; pval = pn_.nodes.new('ShaderNodeValue'); pval.name = 'fade'; pn_.links.new(pval.outputs[0], pn_.nodes['Principled BSDF'].inputs['Alpha'])
+    for sc in SAMPLE:      # the close window takes over from the macro cortex over the dissolve
+        pval.outputs[0].default_value = min(1., max(0., (ST.film_clock(sc) - (a['start'] - 20)) / 17.)); pn_.keyframe_insert(data_path='nodes["fade"].outputs[0].default_value', frame=sc)
+    visible(pat, [sc for sc in SCENES if window(ST.film_clock(sc))])
+    for i in range(n_thr):
+        sk = pat.data.shape_keys.key_blocks[f'Dimple {i}']
+        for sc in (SCENES if ONLY else [x for x in range(0, ST.N + 30) if window(ST.film_clock(x))]):
+            sk.value = ST.dimple(a, i, ST.film_clock(sc)); sk.keyframe_insert('value', frame=sc)
+    patch_surf = dress.Surface(np.array([pp.co[:] for pp in pat.data.vertices]), np.array([list(q.vertices) for q in pat.data.polygons]), TOWARD)
+    for ob in micro.vessels(coll, np.random.default_rng(5), patch_surf, centre_c, np.array(RIGHT), np.array(UP), np.array(TOWARD), half, ent_pts, artery, vein):
+        ob.parent = pulse; visible(ob, [sc for sc in SCENES if window(ST.film_clock(sc))])
+    if a['params'].get('hair'):      # a human hair (70 micrometres) lies on the cortex in front of the threads, for scale
+        cam_aim, cam_d, _ = ST.camera(*ST.shot_of(a['start'] + 100)); r_, u_ = ST.frame_up(np.array(cam_d), getattr(ST, '_roll', 0.)); plumb_ = np.array(TOWARD)
+        tan_up = u_ - (u_ @ plumb_) * plumb_; tan_up /= np.linalg.norm(tan_up); tan_r = r_ - (r_ @ plumb_) * plumb_; tan_r /= np.linalg.norm(tan_r)
+        c_h = centre_c - tan_up * 1.0; pts_h = []
+        for sh in np.linspace(-2.6, 2.6, 70):
+            q = c_h + tan_r * sh + tan_up * .22 * math.sin(sh * 1.5); hit = patch_surf.snap(q, lift=.03); pts_h.append(hit[0] if hit else q)
+        hv_, hf_ = micro.tube_arrays(micro.chaikin(np.array(pts_h), 1), .035, 8); hair_ob = mesh('Human hair for scale', hv_, hf_, tissues['hair']); hair_ob.parent = pulse
+        visible(hair_ob, [sc for sc in SCENES if window(ST.film_clock(sc))])
+    rake = D.lights.new('Micro raking light', 'SPOT'); rake.shadow_soft_size = 1.2; rake.color = (1., .95, .88); rake.spot_size = math.radians(40); rake.spot_blend = .6
+    cam_aim, cam_d, _ = ST.camera(*ST.shot_of(a['start'] + 100)); side_ = np.cross(np.array(cam_d), np.array(TOWARD)); side_ /= np.linalg.norm(side_ + 1e-9)
+    rake_o = D.objects.new('Micro raking light', rake); S.collection.objects.link(rake_o); rake_o.location = Vector(centre_c) + TOWARD * 2.5 + Vector(side_) * 11.
+    rake_o.rotation_euler = (Vector(centre_c) + TOWARD * 1.5 - rake_o.location).to_track_quat('-Z', 'Y').to_euler()
+    for sc in SCENES:      # it comes up with the close shot (a lamp that switched on in a frame would be a cut)
+        t = ST.film_clock(sc); rake.energy = 2600. * min(1., max(0., (t - (a['start'] - 24)) / 24.)); rake.keyframe_insert('energy', frame=sc)
+    signals_step = next((i_ for i_, x in enumerate(ST.steps) if x['id'] == 'signals'), a['step'] + 1)
+    after = ST.starts[signals_step + 1] if signals_step + 1 < len(ST.starts) else ST.N      # the step that follows the close work: a macro view, where the threads are drawn at their macro width
+    for variant, draw in (('micro', 1.), ('macro', pstate.DRAWN['macro'])):
+        for i, (tob, pads, path, entry) in enumerate(micro.threads(coll, data, draw, amber, pad_mats)):
+            tob.parent = pulse; frames = []
+            for sc in SCENES:
+                t = ST.film_clock(sc); t0 = ST.thread_clock(a, i)
+                if (variant == 'micro' and not (t0 - 6 <= t < after + 16)) or (variant == 'macro' and not (t >= after - 16)): continue
+                tob.location = -into * ST.thread_lift(a, i, t) if variant == 'micro' else Vector((0, 0, 0)); tob.keyframe_insert('location', frame=sc); frames.append(sc)
+            visible(tob, frames); visible(pads, frames)
+    nv, nf = micro.needle_mesh(); needle_mat, _ = principled('Fine needle steel', (.80, .82, .86), .24, .8, 0.); needle = mesh('Insertion needle (fine)', nv, nf, needle_mat); needle.rotation_mode = 'QUATERNION'; needle.parent = pulse; frames = []
+    for sc in SCENES:
+        t = ST.film_clock(sc); i = ST.needle_thread(a, t)
+        if i is None or t >= after + 16: continue
+        lift = ST.needle_lift(a, i, t)
+        if lift >= 1.38 * pstate.LIFT0 and t > ST.thread_clock(a, n_thr - 1): continue
+        tip = Vector(data[f'p{i}'][-1]) - into * lift; needle.location = tip; needle.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(Vector(data[f'p{i}'][8]) - Vector(data[f'p{i}'][-1]))      # along the thread's shank, through the entry
+        needle.keyframe_insert('location', frame=sc); needle.keyframe_insert('rotation_quaternion', frame=sc); frames.append(sc)
+    visible(needle, frames)
+    for b_ in micro_needles: drawn[b_['index']] = needle.name
 (CACHE / 'instruments.json').write_text(json.dumps(drawn))
 # The disc a trephine frees: it rests in its ring, then tips up and rises out of the opening (pstate.disc_pose). Bone: pale outer table, red diploe at the rim.
 for a in ST.actions:
@@ -340,7 +533,7 @@ for a in ST.actions:
         centre, tilt, spin = pose
         o.location = Vector(centre); o.rotation_quaternion = Quaternion(RIGHT, tilt) @ q0 @ Quaternion((0, 0, 1), spin)
         o.keyframe_insert('location', frame=s_); o.keyframe_insert('rotation_quaternion', frame=s_); frames.append(s_)
-    if frames: visible(o, frames)
+    visible(o, frames)
 for a in ST.actions:      # a small warm lamp over the opening while threads go in, so that the fine work is lit as under the surgeon's own light (the hole is deep and the key light slants)
     if a['family'] != 'thread': continue
     lamp = D.lights.new('Thread lamp', 'POINT'); lamp.shadow_soft_size = 1.5; lamp.color = (1., .93, .82); lo = D.objects.new('Thread lamp', lamp); S.collection.objects.link(lo)
@@ -348,9 +541,121 @@ for a in ST.actions:      # a small warm lamp over the opening while threads go 
     for sc in SCENES:      # it comes up over 24 frames before the threads and goes down over the 12 after them: a lamp that switched on in one frame was a hard cut
         c = ST.film_clock(sc); on = min(1., max(0., (c - (a['start'] - 24)) / 24.)) * min(1., max(0., 1. - (c - a['end']) / 12.))
         lamp.energy = on * 2400. * K * K / 60.; lamp.keyframe_insert('energy', frame=sc)
+# ---- the flap an excise leaves hinged, and the blood at every cut of the skin
+blood = fluids.body(shade('Blood', **ADDED[4][1]), GRAIN, mottle=.45, ripple=.7, rim=.03, blood=True)
+_bb = blood.node_tree.nodes['Principled BSDF']; _bb.inputs['Roughness'].default_value = .2; _bb.inputs['Coat Weight'].default_value = .45; _bb.inputs['Coat Roughness'].default_value = .12      # wet, but its highlight is a glint, not a white sheet
+UNIT = lambda v: Vector(v).normalized()
+for a in ST.actions:      # the flap: the solid the cut frees, turned back about its hinge chord (primitives.FLAP_HINGE below the landmark)
+    flap_file = CACHE / f"act{a['index']}_flap.npz"
+    if a['family'] != 'excise' or not a['params'].get('flap') or not flap_file.exists(): continue
+    d = np.load(flap_file); R = float(a['params'].get('radius_mm', 7)); axis = np.array(a['axis'], float); axis /= np.linalg.norm(axis)
+    hinge = np.array(a['at'], float) - axis * pstate.FLAP_HINGE * R; side = Vector(np.cross(axis, np.array(a['into'], float))).normalized()
+    flap_mat = scalp_material(dict(axis=tuple(ST.d0), at=tuple(a['at']), reach=R + 6., layers='scalp'), raw=True)
+    o = add_depth(mesh(f"Scalp flap turned back by {a['name']}", d['v'], d['f'], flap_mat), a['target'])
+    o.data.transform(Matrix.Translation(-Vector(hinge))); o.location = Vector(hinge); o.rotation_mode = 'QUATERNION'; frames = []
+    for sc in SCENES:
+        ang = ST.flap_angle(a, ST.film_clock(sc))
+        if ang is None: continue
+        o.rotation_quaternion = Quaternion(side, -ang); o.keyframe_insert('rotation_quaternion', frame=sc); frames.append(sc)
+    if frames: o.keyframe_insert('location', frame=frames[0])
+    visible(o, frames)
+cuts_seen = {}
+for a in ST.actions:      # blood: a wet film on each lip of a cut skin, the cut filled, a few runs over the skin, a pool on the low side
+    if a['family'] not in ('incise', 'excise') or not a.get('instrument') or a.get('on') is None or LM['parts'][a['on']]['slot'] != 'skin': continue
+    part = a['on']
+    if part not in cuts_seen:
+        hv = np.load(CACHE / f'hero{part}.npz'); cuts_seen[part] = dress.Surface(hv['v'], hv['f'], TOWARD)
+    skin_surface = cuts_seen[part]; rng_ = np.random.default_rng(31 + a['index']); coll = S.collection
+    later = [b for b in ST.actions if b.get('target') == a.get('target') and b['index'] > a['index']]
+    stop_clock = min([b['start'] + ((b['end'] - b['start']) // 2 if b['params'].get('flap') else 0) for b in later] or [ST.N + 400])      # what a later cut of the same skin replaces goes with it
+    L_ = float(a['params'].get('length_mm', 22))
+
+    def when(fn, level):
+        """First film frame at which fn(t) reaches level (the action's end when it never does before)."""
+        t0 = a['start'] - (ST.preroll if a['step'] == 0 else 0)
+        return next((t for t in range(t0, a['end'] + 1) if fn(t) >= level), a['end'])
+
+    def smear_on(ob, fn, until=None):
+        """Show a ribbon as far as fn(film frame) says (0..1) on every sampled frame; hidden while nothing of it is there or after `until`."""
+        shown = []
+        for sc in SAMPLE:
+            t = ST.film_clock(sc); g = fn(t)
+            if g > .004 and (until is None or t < until): dress.grow(ob, sc, g); shown.append(sc)
+        visible(ob, [sc for sc in SCENES if (fn(ST.film_clock(sc)) > .004) and (until is None or ST.film_clock(sc) < until)])
+
+    def run_from(point, length, born, width, ob_name='Blood run'):
+        pts, nrm = dress.run_path(skin_surface, point, np.array(UP), np.array(RIGHT), length, rng_); n = len(pts)
+        pts = dress.smooth_path(pts); widths = width * (.75 + .5 * np.abs(dress.wobble(n, rng_, .5, 3))) * np.concatenate([np.linspace(.9, 1., n // 3 + 1), np.linspace(1., .7, n - n // 3 - 1)])
+        widths[-4:] *= np.array([1.15, 1.5, 1.7, .6]); heights = .22 + .34 * widths / width * .5
+        ob = dress.ribbon(coll, ob_name, pts, nrm, widths, heights, blood); smear_on(ob, lambda t: min(1., max(0., (t - born) / 130.)) ** .55)
+
+    if a['family'] == 'incise':
+        (left, right_), (nl, nr) = dress.lips(skin_surface, a, rng_); front = lambda t: state_of(a, t)
+        grown = lambda t: max(0., min(1., (L_ * front(t) - 1.2) / L_)); n_ = len(left); gap_ = float(a['params'].get('gap_mm', 2))
+        for pts, nrm in ((left, nl), (right_, nr)):      # a glossy film over each lip
+            taper_ = np.clip(np.sin(np.pi * (np.arange(n_) + .5) / n_) ** .5, .12, 1.)      # a film that thins out to nothing where the cut closes at its ends
+            ob = dress.ribbon(coll, 'Blood film', pts, nrm, dress.film_radii(n_, rng_, .9) * taper_, [.4] * n_, blood); smear_on(ob, grown, stop_clock)
+        mid = [(np.array(p) + np.array(q)) / 2 for p, q in zip(left, right_)]; nmid = [(np.array(p) + np.array(q)) / 2 for p, q in zip(nl, nr)]
+        span = [float(np.linalg.norm(np.array(p) - np.array(q))) for p, q in zip(left, right_)]
+        ob = dress.ribbon(coll, 'Blood in the cut', [m - np.array(n) * 1.5 for m, n in zip(mid, nmid)], nmid, [max(.2, w - .9) for w in span], [.45] * n_, blood); smear_on(ob, grown, stop_clock)
+        for y, length, width in ((.03, 15., 1.7), (.2, 9., 1.2), (.46, 6., 1.0)):      # runs from the low end of the cut and from two points of its lips
+            k = int(y * (n_ - 1)); start = (left if k % 2 == 0 else right_)[k]
+            run_from(start, length, when(grown, y), width)
+        low = skin_surface.snap(np.array(a['at']) - np.array(a['axis']) * (L_ / 2 + 2.0), lift=0.)
+    else:
+        pts, nrm = dress.ring(skin_surface, a); n_ = len(pts); psi0 = math.acos(-.8)
+        arc = lambda t: min(1., state_of(a, t) / .5)
+        ob = dress.ribbon(coll, 'Blood film', pts, nrm, dress.film_radii(n_, rng_, 1.1), [.45] * n_, blood); smear_on(ob, arc)
+        for psi, length, width in ((-1.57, 11., 1.3), (-2.35, 7., 1.1), (1.2, 8.5, 1.1), (2.4, 13., 1.6)):      # runs leave the sides and the low ends of the arc and go on down the skin outside the opening
+            k = int(round((psi + psi0) / (2 * psi0) * (n_ - 1))); k = max(0, min(n_ - 1, k)); out = np.array(pts[k]) + (np.array(pts[k]) - np.array(a['at'])) / (np.linalg.norm(np.array(pts[k]) - np.array(a['at'])) + 1e-9) * .6
+            run_from(out, length, when(arc, (psi + psi0) / (2 * psi0)), width)
+        low = skin_surface.snap(np.array(pts[0]) + (np.array(pts[0]) - np.array(a['at'])) * .12 - np.array(UP) * 2.6, lift=0.)
+    if low is not None:      # the pool: blood that has run to the lowest place and spread flat
+        pool = dress.puddle(coll, 'Blood pool', low[0], skin_surface, np.array(RIGHT), np.array(UP), 3.4, 1.9, .55, rng_, blood)
+        t_pool = a['start'] - (ST.preroll if a['step'] == 0 else 0) + (a['end'] - a['start']) * .45; fade = ST.N + 800 if a['family'] == 'incise' else ST.N + 400
+        track(pool, 'scale', lambda t: (lambda g: (.05 + .95 * g, .05 + .95 * g, .3 + .7 * g))(min(1., max(0., (t - t_pool) / 140.)) ** .7)); visible(pool, [sc for sc in SCENES if t_pool <= ST.film_clock(sc) < fade])
+
+# ---- the dura under the bone disc: a pale membrane over the cortex that is cut across and folded back in four petals
+trephines = [a for a in ST.actions if a['family'] == 'trephine']
+dura_cuts = [a for a in ST.actions if a['family'] == 'insert' and a.get('instrument') and 'scalpel' in a['instrument'] and ST.steps[a['step']]['id'] == 'dura_open']
+if trephines and dura_cuts:
+    t_a, cut_a = trephines[0], dura_cuts[0]; R_d = float(t_a['params'].get('radius_mm', 12)) - .35; c_d = np.array(t_a['at'], float)
+    brain_v, brain_f, off_ = [], [], 0
+    for i_, p_ in enumerate(LM['parts']):
+        if p_['slot'] != 'brain': continue
+        z_ = np.load(CACHE / f'hero{i_}.npz'); brain_v.append(z_['v']); brain_f.append(z_['f'] + off_); off_ += len(z_['v'])
+    cortex = dress.Surface(np.concatenate(brain_v), np.concatenate(brain_f), TOWARD)
+    dura_mat = shade('Dura', cols=[(.66, .60, .56), (.80, .74, .68), (.90, .86, .80)], rough=.3, scale=4., relief=.15, coat=.7, vessels=.5, warm=False)
+    dn_ = dura_mat.node_tree; dval = dn_.nodes.new('ShaderNodeValue'); dval.name = 'fade'; dn_.links.new(dval.outputs[0], dn_.nodes['Principled BSDF'].inputs['Alpha'])
+    rings, per = 16, 22; ax_r, ax_u = np.array(RIGHT), np.array(UP)
+    lay_ = {}
+    def dura_point(r, th):
+        q = c_d + (math.cos(th) * ax_r + math.sin(th) * ax_u) * r; hit = cortex.snap(q, lift=.5)
+        return hit[0] if hit else q
+    t_open = lambda t: min(1., max(0., (state_of(cut_a, t) - .35) / .45))
+    t_show = t_a['start'] + .55 * (t_a['end'] - t_a['start'])
+    for sc in SAMPLE:      # it shows through the opening as the disc comes away, not in one frame
+        dval.outputs[0].default_value = .94 * min(1., max(0., (ST.film_clock(sc) - t_show) / 22.)); dn_.keyframe_insert(data_path='nodes["fade"].outputs[0].default_value', frame=sc)
+    for k in range(4):
+        th0, th1 = k * math.pi / 2 + .012, (k + 1) * math.pi / 2 - .012; mid = (th0 + th1) / 2
+        radial = math.cos(mid) * ax_r + math.sin(mid) * ax_u; hinge = c_d + radial * R_d; hinge_p = dura_point(R_d, mid)
+        rows = [[dura_point(R_d * (j / rings) ** .9, th0 + (th1 - th0) * i / per) for i in range(per + 1)] for j in range(rings + 1)]
+        V = np.array([p_ for row in rows for p_ in row]) - hinge_p; F = []
+        for j in range(rings):
+            for i in range(per): a_ = j * (per + 1) + i; F += [(a_, a_ + 1, a_ + per + 2), (a_, a_ + per + 2, a_ + per + 1)]
+        o = mesh(f'Dura petal {k}', V, np.array(F), dura_mat); sol = o.modifiers.new('Thickness', 'SOLIDIFY'); sol.thickness = .3; sol.offset = -1.; o.location = Vector(hinge_p); o.rotation_mode = 'QUATERNION'; o.parent = pulse
+        axis_ = Vector(np.cross(np.array(TOWARD), radial)).normalized(); frames = []
+        for sc in SCENES:
+            t = ST.film_clock(sc)
+            if t < t_show: continue
+            ang = 1.7 * (3 * min(1., max(0., t_open(t) * 1.0 - k * .05)) ** 2 - 2 * min(1., max(0., t_open(t) * 1.0 - k * .05)) ** 3)
+            gone = min(1., max(0., (t - (cut_a['end'] - 10)) / 26.)); sc_ = max(.001, 1. - (3 * gone ** 2 - 2 * gone ** 3))      # the surgeon draws the folded petals aside, out of the field
+            if gone >= 1.: continue
+            o.rotation_quaternion = Quaternion(axis_, ang); o.scale = (sc_,) * 3; o.keyframe_insert('rotation_quaternion', frame=sc); o.keyframe_insert('scale', frame=sc); frames.append(sc)
+        visible(o, frames)
 # Debris: blood and chips leave an opened tissue, grains gather where a deposit forms, drops ride a stream.
 water = fluids.body(shade('Water spray', [(.70, .80, .86), (.84, .91, .95), (.96, .98, 1.)], .03, .3, .03, coat=1., warm=False, glass=.9), GRAIN)
-blood = fluids.body(shade('Blood', **ADDED[4][1]), GRAIN, blood=True); grain = shade('Grain', **ADDED[0][1])
+grain = shade('Grain', **ADDED[0][1])
 chips = {}
 
 
@@ -361,39 +666,7 @@ def chip_of(slot):
 
 
 scene_of = lambda t: int(t) + ST.N + 30 if t < 0 else int(t)
-hero_skin = {}; film_last = {}; film_low = {}
 for spec in ST.debris() + ST.shards():
-    if spec['kind'] == 'bead':          # blood at a cut edge: a glossy film that follows the edge (a tube between the points the blade or the knife has passed, closing up behind it), runs that follow gravity, a pool on the low side
-        if spec['part'] not in hero_skin: hero_skin[spec['part']] = np.load(CACHE / f"hero{spec['part']}.npz")['v']
-        v = hero_skin[spec['part']]; p0 = np.array(spec['at']); rel = v - p0; along = rel @ np.array(TOWARD); off = np.linalg.norm(rel - along[:, None] * np.array(TOWARD)[None], axis=1)
-        near = np.where(off < 2.5)[0]
-        if not len(near) or spec['end'] >= ST.N: continue
-        top = v[near[along[near].argmax()]] + np.array(TOWARD) * .12
-        first = scene_of(max(0, spec['start'])); last_frame = scene_of(spec['end']); r_ = .38 + .18 * spec['size']
-        group = (spec['end'], spec['edge'])
-        def grow(ob, f0, size0, size1, frames=18):
-            key(ob, 'scale', f0, size0); key(ob, 'scale', f0 + frames, size1); key(ob, 'scale', last_frame, size1)
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, location=tuple(top)); joint = bpy.context.object; joint.name = 'Blood film'; joint.data.materials.append(blood)
-        for q in joint.data.polygons: q.use_smooth = True
-        visible(joint, range(first, last_frame + 1)); grow(joint, first, (.1, .1, .1), (r_ * 1.0, r_ * 1.0, r_ * .8))
-        if group in film_last:      # the stretch of film from the last point of this edge to this one
-            prev = film_last[group]; d = top - prev
-            if 0 < np.linalg.norm(d) < 9.:
-                bpy.ops.mesh.primitive_cylinder_add(vertices=10, radius=r_, depth=1., location=tuple((top + prev) / 2)); seg = bpy.context.object; seg.name = 'Blood film'; seg.data.materials.append(blood)
-                for q in seg.data.polygons: q.use_smooth = True
-                seg.rotation_mode = 'QUATERNION'; seg.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(Vector(d)); seg.scale = (1, 1, float(np.linalg.norm(d)))
-                visible(seg, range(first, last_frame + 1)); key(seg, 'scale', first, (.05, .05, float(np.linalg.norm(d)))); key(seg, 'scale', first + 12, (1, 1, float(np.linalg.norm(d)))); key(seg, 'scale', last_frame, (1, 1, float(np.linalg.norm(d))))
-        film_last[group] = top
-        if spec.get('run'):      # a run: a long thin pool of blood that creeps down the skin under gravity (the screen's down) and stays
-            L = spec['run'] * 1.4; bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, location=tuple(top)); run_ob = bpy.context.object; run_ob.name = 'Blood run'; run_ob.data.materials.append(blood)
-            for q in run_ob.data.polygons: q.use_smooth = True
-            visible(run_ob, range(first + 6, last_frame + 1))
-            for f_, grown in ((first + 6, .02), (first + 6 + 160, 1.), (last_frame, 1.)):
-                run_ob.location = Vector(top) - UP * (L * grown / 2) + TOWARD * .05; run_ob.scale = (.16, .55 * r_ + .15, max(L * grown / 2, .01))
-                run_ob.keyframe_insert('location', frame=f_); run_ob.keyframe_insert('scale', frame=f_)
-        low = film_low.get(spec['end'])
-        if low is None or float(top @ np.array(UP)) < low[0]: film_low[spec['end']] = (float(top @ np.array(UP)), top, first, last_frame)
-        continue
     mat = added(ST.actions[spec['deposit']]) if spec['kind'] == 'shard' else dict(blood=blood, chip=chip_of(spec.get('slot', 'organ')), grain=grain, water=water).get(spec['kind']) or added(next(a for a in ST.actions if a['family'] == 'flow' and a['path'][0] == spec['at']))
     at, way = Vector(spec['at']), Vector(spec['dir']).normalized()
     tool = next((a for a in ST.actions if a['index'] == spec.get('tool')), None)
@@ -432,11 +705,6 @@ for spec in ST.debris() + ST.shards():
                 p = at + side * travel * (u - .25 * u * u) - UP * travel * .9 * u * u
                 key(o, 'rotation_euler', frame, tuple(w * u for w in spin))
             key(o, 'location', frame, tuple(p)); key(o, 'scale', frame, tuple(r * q * (1 - (.45 if not shard else .2) * u) for q in squash))
-for _, (zlow, point, first_, last_) in film_low.items():      # where blood collects: the low side of the field
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=10, location=tuple(point)); pool = bpy.context.object; pool.name = 'Blood pool'; pool.data.materials.append(blood)
-    for q in pool.data.polygons: q.use_smooth = True
-    pool.location = Vector(point) - UP * 1.2 + TOWARD * .05; visible(pool, range(first_ + 40, last_ + 1))
-    key(pool, 'scale', first_ + 40, (.1, .1, .1)); key(pool, 'scale', first_ + 200, (.35, 5., 1.8)); key(pool, 'scale', last_, (.35, 5., 1.8))
 # Drape behind, world and lights of the dental scenes, scaled to this subject and turned to this view.
 drape = shade('Backdrop', LOOK.get('backdrop_cols') or [(.02, .08, .11), (.06, .20, .25), (.14, .38, .44)], .55, .28, 3.5, coat=.15, warm=False, imagefile='leather_red_02_rough_1k.jpg')
 far = 1.6 * LM['extent'] + 60
@@ -471,7 +739,12 @@ bg.inputs[1].default_value = LOOK.get('world', .45)
 if LOOK.get('mirror'):      # the room is dark for the light that falls on things but bright for what a steel surface reflects: a surgical room, and a blade that shines instead of showing a grey slab
     lp = wn.nodes.new('ShaderNodeLightPath'); mixer = wn.nodes.new('ShaderNodeMath'); mixer.operation = 'MULTIPLY_ADD'; mixer.inputs[1].default_value = float(LOOK['mirror']); mixer.inputs[2].default_value = LOOK.get('world', .45)
     wn.links.new(lp.outputs['Is Glossy Ray'], mixer.inputs[0]); wn.links.new(mixer.outputs[0], bg.inputs[1])
-area('Operatory softbox', (-12, 23, 26), 7200 * LOOK.get('key', 1.), LOOK.get('key_size', 13), (1, .925, .81))
+if LOOK.get('spot'):      # a surgeon's light: a hard pool of light on the site that falls off into the dark of the room (look: spot = radius in mm of the lit field on the subject)
+    site = Vector(ST.actions[0]['at']) if ST.actions else CENTRE; key_pos = CENTRE + (RIGHT * -12 + TOWARD * 23 + UP * 26) * K; throw = (site - key_pos).length
+    sp = D.lights.new('Operatory spot', 'SPOT'); sp.energy = 4. * 7200 * LOOK.get('key', 1.) * K * K; sp.shadow_soft_size = LOOK.get('key_size', 13) * K / 2.; sp.color = (1, .925, .81)
+    sp.spot_size = 2 * math.atan(float(LOOK['spot']) / throw); sp.spot_blend = LOOK.get('spot_blend', .85)
+    so = D.objects.new('Operatory spot', sp); S.collection.objects.link(so); so.location = key_pos; so.rotation_euler = (site - key_pos).to_track_quat('-Z', 'Y').to_euler()
+else: area('Operatory softbox', (-12, 23, 26), 7200 * LOOK.get('key', 1.), LOOK.get('key_size', 13), (1, .925, .81))
 area('Cool rim', (11, -4, 18), 3600, 7, (.73, .84, 1), 15)
 area('Low fill', (8, 15, -9), 1500 * LOOK.get('fill', 1.), 12, (1, .78, .65))
 cam = D.objects.new('Macro camera', D.cameras.new('Macro optics')); S.collection.objects.link(cam); S.camera = cam
