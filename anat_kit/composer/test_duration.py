@@ -122,8 +122,10 @@ class Thirty(unittest.TestCase):
         covered = {f for a, b in spans for f in range(a, b)}
         for f in list(range(0, 6)) + list(range(874, 900)) + list(range(127, 153)) + list(range(277, 303)) + list(range(150 - 4, 150 + 4)):
             self.assertIn(f, covered, f)
+        for a, b in ((130, 150), (150 - 4, 150 + 4), (75, 83)):      # each meant window is judged with full neighbours: four pictures before it and three after
+            self.assertTrue(all(f in covered for f in range(a - 4, b + 3)), (a, b))
         self.assertTrue(all(any(f in range(a, b) for a, b in spans) for f in (75, 76, 82, 450, 457)))      # a beat every 75 frames shows within 8 frames
-        self.assertLess(len(covered), 400)      # sparse: under half of the film
+        self.assertLess(len(covered), 450)      # sparse: under half of the film
         self.assertEqual(spans, sorted(spans)); self.assertTrue(all(spans[i][1] < spans[i + 1][0] for i in range(len(spans) - 1)))
 
     def test_make_chunks_as_before(self):

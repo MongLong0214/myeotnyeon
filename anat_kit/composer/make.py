@@ -89,7 +89,8 @@ def sparse_windows(starts, dissolves, N):
     spans += [(max(0, a - 3), min(N, b + 3)) for a, b in dissolves]
     spans += [(max(0, s - 4), s + 4) for s in starts[1:]]
     spans += [(f, f + 8) for f in range(75, N - 30, 75)]
-    spans.sort(); merged = []
+    # judge_window reports a frame only with two rows either side in the window, so the frames meant are covered with four pictures before and three after
+    spans = sorted((max(0, a - 4), min(N, b + 3)) for a, b in spans); merged = []
     for a, b in spans:
         if merged and a <= merged[-1][1]: merged[-1] = (merged[-1][0], max(merged[-1][1], b))
         else: merged.append((a, b))
