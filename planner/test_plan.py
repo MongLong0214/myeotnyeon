@@ -68,6 +68,14 @@ class Refusals(unittest.TestCase):
         self.assertIn('label at the body is off the picture', self.broken(lambda p: view(p, 'mid:whole')))
         self.assertNotIn('off the picture', self.broken(lambda p: view(p, 'mid:fluid')))
 
+    def test_a_label_run_that_leaves_the_picture_is_found_before_any_geometry(self):
+        """The 7 Dec 2026 reflux plan: the camera follows the surge up the tube, so the junction label (f164-224) is off the safe field for 52 of its 61 frames; the approved plan's labels stay on it."""
+        self.assertEqual(plan.label_misses(GOOD), [])
+        bad = json.loads((Path(__file__).parents[1] / 'anat_kit/composer/fixture_reflux_label_off_picture.json').read_text())
+        found = plan.label_misses(bad)
+        self.assertEqual(len(found), 1); self.assertIn("step cause: the label '하부식도괄약근'", found[0])
+        self.assertEqual(plan.label_misses(dict(GOOD, subject=dict(kind='part_set'))), [])
+
     def test_refusals(self):
         cases = {
             'X 과정': lambda p: p.update(title='역류성식도염 진행 과정 #식도'),

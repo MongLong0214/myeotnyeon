@@ -1,0 +1,215 @@
+{
+ "topic": "역류성식도염",
+ "title": "위산을 가라앉히고 56일 뒤 식도 점막에서 생기는 일 #역류성식도염 #식도염",
+ "subject": {
+  "kind": "tube_into_body",
+  "tube": "FJ2563",
+  "body": "FJ2564"
+ },
+ "duration_s": 30,
+ "claims": [
+  {
+   "id": "C1",
+   "statement_ko": "하부식도괄약근이 일시적으로 풀리는 것이 이 병의 주된 기전으로 여겨진다.",
+   "pmid": "16798392",
+   "quote": "Transient relaxation of the lower oesophageal sphincter is believed to be the primary mechanism of the disease although the underlying cause remains uncertain.",
+   "source": {
+    "title": "Gastro-oesophageal reflux disease.",
+    "journal": "Lancet",
+    "year": "2006"
+   }
+  },
+  {
+   "id": "C2",
+   "statement_ko": "2건의 대규모 무작위 이중맹검 다기관 시험에서, 에소메프라졸 20mg 및/또는 40mg을 8주 투여하면 GORD 환자에서 미란성 식도염 치유율과 증상 조절이 오메프라졸 20mg보다 더 좋았다.",
+   "pmid": "10983736",
+   "quote": "In 2 large randomised, double-blind multicentre trials esomeprazole 20 and/or 40mg for 8 weeks produced higher healing rates of erosive oesophagitis and better symptom control than omeprazole 20 mg in patients with GORD.",
+   "source": {
+    "title": "Esomeprazole.",
+    "journal": "Drugs",
+    "year": "2000"
+   }
+  }
+ ],
+ "steps": [
+  {
+   "id": "hook",
+   "frames": 120,
+   "caption": [
+    "위산이 식도를 타고",
+    "치솟는다"
+   ],
+   "keyword": "치솟는다",
+   "stage": null,
+   "new_view": false,
+   "target": "FJ2563",
+   "view": "macro:junction",
+   "actions": [
+    {
+     "do": "surge",
+     "height_mm": 80,
+     "times": 1
+    },
+    {
+     "do": "inflame",
+     "to_mm": 80
+    },
+    {
+     "do": "erode",
+     "to": 0.7
+    }
+   ],
+   "label": {
+    "text": "식도",
+    "at": "tube+20"
+   }
+  },
+  {
+   "id": "cause",
+   "frames": 150,
+   "caption": [
+    "괄약근이 풀리며",
+    "내용물이 거슬러 오른다"
+   ],
+   "keyword": "풀리며",
+   "stage": null,
+   "claim": "C1",
+   "pmid": "16798392",
+   "new_view": false,
+   "target": "FJ2563",
+   "view": "macro:junction",
+   "actions": [
+    {
+     "do": "surge",
+     "height_mm": 60,
+     "times": 1
+    },
+    {
+     "do": "inflame",
+     "to_mm": 80
+    },
+    {
+     "do": "erode",
+     "to": 0.7
+    }
+   ],
+   "label": {
+    "text": "하부식도괄약근",
+    "at": "junction"
+   }
+  },
+  {
+   "id": "pale",
+   "frames": 150,
+   "caption": [
+    "진한 위산이",
+    "옅어진다"
+   ],
+   "keyword": "옅어진다",
+   "stage": null,
+   "new_view": true,
+   "target": "FJ2564",
+   "view": "mid:fluid",
+   "actions": [
+    {
+     "do": "suppress_acid"
+    },
+    {
+     "do": "surge",
+     "height_mm": 40,
+     "times": 1
+    }
+   ],
+   "label": {
+    "text": "위",
+    "at": "body"
+   }
+  },
+  {
+   "id": "mend",
+   "frames": 170,
+   "caption": [
+    "갈라진 점막이",
+    "아물어 간다"
+   ],
+   "keyword": "아물어",
+   "stage": null,
+   "new_view": true,
+   "target": "FJ2563",
+   "view": "macro:tube+30",
+   "actions": [
+    {
+     "do": "heal",
+     "inflame_to_mm": 50,
+     "erode_to": 0.3
+    },
+    {
+     "do": "surge",
+     "height_mm": 30,
+     "times": 1
+    },
+    {
+     "do": "suppress_acid"
+    }
+   ]
+  },
+  {
+   "id": "calm",
+   "frames": 150,
+   "caption": [
+    "붉은 점막이",
+    "가라앉는다"
+   ],
+   "keyword": "가라앉는다",
+   "stage": null,
+   "new_view": false,
+   "target": "FJ2563",
+   "view": "macro:tube+30",
+   "actions": [
+    {
+     "do": "heal",
+     "inflame_to_mm": 25,
+     "erode_to": 0.05
+    },
+    {
+     "do": "surge",
+     "height_mm": 20,
+     "times": 1
+    },
+    {
+     "do": "suppress_acid"
+    }
+   ]
+  },
+  {
+   "id": "clear",
+   "frames": 160,
+   "caption": [
+    "붉은 기가 사라진",
+    "점막이 드러난다"
+   ],
+   "keyword": "드러난다",
+   "stage": null,
+   "claim": "C2",
+   "pmid": "10983736",
+   "new_view": true,
+   "target": "FJ2563",
+   "view": "wide:whole",
+   "actions": [
+    {
+     "do": "heal",
+     "inflame_to_mm": 0,
+     "erode_to": 0
+    },
+    {
+     "do": "surge",
+     "height_mm": 20,
+     "times": 1
+    },
+    {
+     "do": "suppress_acid"
+    }
+   ]
+  }
+ ]
+}

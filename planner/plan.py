@@ -238,6 +238,18 @@ def still_misses(plan, vocab):
     return []
 
 
+def label_misses(plan):
+    """Label runs the composer would refuse for leaving the safe field (tube_into_body): its own camera and landmarks, seconds, no render. Run in a fresh process with its own work directory."""
+    if plan.get('subject', {}).get('kind') != 'tube_into_body' or not any(s.get('label') for s in plan.get('steps', [])): return []
+    import subprocess, tempfile
+    with tempfile.TemporaryDirectory() as work:
+        (Path(work) / 'plan.json').write_text(json.dumps(plan))
+        env = dict(os.environ, COMPOSER_WORK=work, COMPOSER_PLAN=str(Path(work) / 'plan.json'), PYTHONPATH=os.pathsep.join([str(REPO / 'anat_kit/composer'), os.environ.get('PYTHONPATH', '')]))
+        run = subprocess.run([sys.executable, str(REPO / 'anat_kit/composer/labelcheck.py'), str(Path(work) / 'plan.json')], env=env, capture_output=True, text=True, timeout=300)
+    if run.returncode: return [f'labels: the composer could not place them: {run.stderr.strip()[-300:]}']
+    return json.loads(run.stdout.strip().splitlines()[-1])
+
+
 def problems(plan, online=False):
     """Every reason the plan may not go to the composer; an empty list means it may."""
     import jsonschema
@@ -449,6 +461,7 @@ def write(topic, out=None, log=print, duration_s=None):
                         record = library[claim['pmid']]
                         claim['source'] = {'title': record['title'], 'journal': record['journal'], 'year': record['year']}
             found = problems(plan)
+            if not found: found = label_misses(plan)
             found += [f"claim {c['id']}: PMID {c['pmid']} is not one of the abstracts you were given (a fact from elsewhere has a note and no pmid)" for c in plan.get('claims', [])
                       if isinstance(c, dict) and c.get('pmid') and c.get('pmid') not in library]
         log(f'attempt {attempt + 1}: {len(found)} problems')
