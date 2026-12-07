@@ -94,6 +94,12 @@ class Thirty(unittest.TestCase):
         incoming[:, 20:70, 25:50] = 0.      # a laparoscope rendered black over a sixth of the picture for the whole loop dissolve (f880-897, 7 Dec 2026)
         self.assertEqual(make.transition_glitches(incoming, after), list(range(18)))
 
+    def test_a_label_run_moves_to_frames_where_its_anchor_is_on_the_picture(self):
+        drift = lambda f: (270., 900. if 60 <= f <= 140 else 500.)      # the anchor is off the bottom of the picture between frames 60 and 140
+        self.assertEqual(state.safe_window(drift, 100, 8, 400), 141)      # the nearest start whose whole run is on the picture
+        self.assertEqual(state.safe_window(drift, 300, 8, 400), 300)      # already fine: untouched
+        self.assertEqual(state.safe_window(lambda f: (270., 900.), 100, 8, 400), 100)      # nowhere fits: kept, and the composer refuses it
+
     def test_make_chunks_as_before(self):
         self.assertEqual(make.flow_ranges(900), [(0, 233), (233, 466), (466, 699), (699, 930)])
         self.assertEqual(list(range(0, 900, make.CHUNK)), [0, 150, 300, 450, 600, 750])

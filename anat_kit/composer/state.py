@@ -34,6 +34,18 @@ def film_frames(plan=None):
     return round((plan or {}).get('duration_s', DEFAULT_SECONDS) * FPS)
 
 
+def in_field(x, y): return 4 < x < 536 and 300 < y < 800      # the composer's safe field for a label anchor, design pixels
+
+
+def safe_window(project, a, lo, hi, length=60):
+    """First frame, searching outward from `a` within [lo, hi], where the anchor `project(f)` stays in the safe field for the whole label run (a..a+length). The camera moves during a step, so the middle of
+    the step is not always where the landmark is on the picture (7 Dec 2026 reflux: a junction label at y 846 at f203). None fits: `a` is kept and the composer refuses it."""
+    for d in range(0, max(a - lo, hi - a) + 1):
+        for c in ((a,) if d == 0 else (a - d, a + d)):
+            if lo <= c <= hi and all(in_field(*project(f)) for f in range(c, c + length + 1)): return c
+    return a
+
+
 def loop_of(n): return (n - 20, n - 2)                      # the dissolve back to the opening view
 def title_back_of(n): return n - 12                         # the frame the opening caption returns on
 
@@ -153,6 +165,7 @@ class TubeState:
         for i, x in enumerate(s):
             if x.get('label'):
                 a = self.starts[i] + max(8, (x['frames'] - 61) // 2); p = self.landmark(x['label']['at'])
+                a = safe_window(lambda f: self.project(p, f), a, self.starts[i] + 8, self.ends[i] - 61)
                 px = self.project(p, a + 30)[0]
                 self.callouts.append((a, a + 60, x['label']['text'], tuple(p), 'right' if px < 300 else 'left'))
 
