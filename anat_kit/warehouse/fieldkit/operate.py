@@ -75,6 +75,9 @@ def apply(f, mode):
     field = mode in ('ext', 'surg')
     set_coll('FIELD', not field); set_coll('SECT', field); set_coll('TOOLS', True)
     O['Distal phalanx (BodyParts3D FJ3182)'].hide_render = True
+    # The skin's shader values belong to the frame, not to the frames rendered before it in this Blender session: the cut views show the same skin,
+    # so a dissolve's incoming plate (a fresh session) and the plate that takes over from it (after the field frames) must agree.
+    nodeval('Prepared toe skin', 'ooze', t['ooze']); nodeval('Prepared toe skin', 'blood', t['blood']); nodeval('Prepared toe skin', 'phenol', t['phenol'])
     if not field:
         O['Nail strip section'].hide_render = mode == 'sect2'
         strip_shape('Nail strip section', t, f)
