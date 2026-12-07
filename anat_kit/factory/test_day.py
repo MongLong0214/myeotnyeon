@@ -27,6 +27,7 @@ class Pick(unittest.TestCase):
         day.SIGNALS = Path(HOME) / 'signals.json'; day.SIGNALS.unlink(missing_ok=True)
         day.KINDS = Path(HOME) / 'kinds.json'; day.KINDS.write_text(json.dumps({r['topic']: 'acute_event' for r in RANK['top']}))
         day.DAILY = Path(HOME) / 'daily'; shutil.rmtree(day.DAILY, ignore_errors=True); day.DAILY.mkdir()
+        day.refused_now = lambda: set()      # the nightly's scout, which the tests below set when they need it
 
     def test_walks_the_ranking_and_leaves_out_what_was_made_and_what_is_never_made(self):
         self.assertEqual(day.candidates(day.rows(), 'now'), ['역류성식도염', '통풍', '임플란트', '요로결석'])
@@ -35,6 +36,21 @@ class Pick(unittest.TestCase):
         day.record(date='2026-12-02', topic='역류성식도염', status='missed', stage='bar', capability='now')
         self.assertNotIn('역류성식도염', day.candidates(day.rows(), 'now'))
         self.assertIn('역류성식도염', day.candidates(day.rows(), 'later'))
+
+    def test_a_failure_waits_for_the_inputs_of_its_own_failure_not_for_any_commit(self):
+        day.inputs = lambda stage: {'bar': 'bar-1', 'build': 'build-1', 'plan': 'plan-1'}[stage]
+        day.record(date='2026-12-02', topic='역류성식도염', status='missed', stage='bar', inputs='bar-1', capability='old')
+        day.record(date='2026-12-02', topic='통풍', status='missed', stage='build', inputs='build-1', capability='old')
+        day.record(date='2026-12-02', topic='임플란트', status='refused', stage='plan', inputs='plan-1', capability='old')
+        self.assertEqual(day.candidates(day.rows(), 'a-new-commit'), ['요로결석'])      # a new capability stamp changes nothing for them
+        day.inputs = lambda stage: {'bar': 'bar-2', 'build': 'build-1', 'plan': 'plan-1'}[stage]      # the gates changed: only the bar failure is tried again
+        self.assertEqual(day.candidates(day.rows(), 'a-new-commit'), ['역류성식도염', '요로결석'])
+        day.inputs = lambda stage: {'bar': 'bar-2', 'build': 'build-2', 'plan': 'plan-2'}[stage]
+        self.assertEqual(day.candidates(day.rows(), 'a-new-commit'), ['역류성식도염', '통풍', '임플란트', '요로결석'])
+
+    def test_a_topic_the_scout_refused_under_the_present_shelf_is_not_offered(self):
+        day.refused_now = lambda: {'통풍'}
+        self.assertEqual(day.candidates(day.rows(), 'now'), ['역류성식도염', '임플란트', '요로결석'])
 
     def test_a_queued_topic_is_not_made_twice_and_two_dental_topics_do_not_follow_each_other(self):
         day.record(date='2026-12-02', topic='임플란트', status='draft_ready', capability='now')
