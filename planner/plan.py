@@ -38,6 +38,24 @@ HEAL = {'inflame_to_mm': (None, '0', '100'), 'erode_to': (None, '0', '1')}  # co
 LECTURE = ('위험 요인', '증거', '연관', '추정', '정의', '보고된다', '알려져', '원인이 된다', '특징이다')      # a caption that teaches instead of saying what is happening on screen (통풍 draft, 30 Nov)
 SHOCK = ('끔찍', '충격', '혐오', '소름', '경악', '잔인', '피범벅', '징그')          # advertiser suitability (owner, 29 Nov): provocative is motion, never shock words
 STEPS_PER_30S = 9      # the schema's ceiling is the 180 s film's; problems() applies the film's own
+SIGNALS = REPO / 'anat_kit/factory/topic_signals.json'      # per topic: `lengths_s` (film length in seconds), `plan_notes` (what a person asked for in this topic's film), `title_formulas`
+DEFAULT_SECONDS = 30
+
+
+def _signal(name, topic, default):
+    return json.loads(SIGNALS.read_text()).get(name, {}).get(topic, default) if SIGNALS.exists() else default
+
+
+def topic_seconds(topic):
+    """The film length the factory has set for a topic, else the default 30 s."""
+    return _signal('lengths_s', topic, DEFAULT_SECONDS)
+
+
+def topic_note(topic):
+    """What a person has asked for in this topic's film beyond the shared rules, else ''."""
+    return _signal('plan_notes', topic, '')
+
+
 HASHTAGS = re.compile(r'^[^#]+( #[0-9A-Za-z가-힣]+){1,3}$')
 
 
@@ -298,9 +316,12 @@ def problems(plan, online=False):
 # ---- Sonnet
 
 def sonnet(prompt, schema):
-    run = subprocess.run(['claude', '-p', '--model', MODEL, '--output-format', 'json', '--tools', '', '--strict-mcp-config',
-                          '--disable-slash-commands', '--no-session-persistence', '--json-schema', json.dumps(schema)],
-                         input=prompt, capture_output=True, text=True, timeout=900, cwd=HERE)
+    try:
+        run = subprocess.run(['claude', '-p', '--model', MODEL, '--output-format', 'json', '--tools', '', '--strict-mcp-config',
+                              '--disable-slash-commands', '--no-session-persistence', '--json-schema', json.dumps(schema)],
+                             input=prompt, capture_output=True, text=True, timeout=900, cwd=HERE)
+    except subprocess.TimeoutExpired:      # a model that does not answer is a refusal with a reason, written to the ledger, not a crash that leaves no row (7 Dec 2026: the plan call hung for 900 s)
+        raise Refused('claude -p gave no answer in 900 s')
     if run.returncode:
         raise Refused('claude -p failed: ' + (run.stderr or run.stdout)[-600:])
     envelope = json.loads(run.stdout)
@@ -333,7 +354,7 @@ RULES = """Rules, each one checked by a program after you answer:
 - target: the FJ id the step is about (tube_into_body: the subject's tube or body; part_set: the file id of one part of the set).
 - part_set: every action is a shelf action and takes "at": a landmark of the set (part:NAME or between:A:B, NAME copied exactly from the set's parts); a flow takes at: along:NAME, or from and to. Give every number the action lists. Use an action only for what its "draws" text says.
 - Claims (owner, 7 Dec 2026): a step may depict one claim (claim: its id), and the well-known steps of a procedure (the scalp cut, the opening of the skull, the exposed organ, closing) need no claim and no source at all: leave claim and pmid out of such a step. A fact that a caption states comes from any credible public source: a PubMed abstract below (give pmid and a quote copied character for character from that abstract; the program fills source), or the manufacturer, a trial announcement, reputable news, a textbook or a paper (give no pmid and a note: who said it, where, the year or the address). A missing PubMed abstract is never a reason to refuse. A number in a caption is written in a claim that has a pmid or a note.
-- title: one of three formulas (channel/experiments.py), at most 60 characters before the hashtags, followed by one to three #hashtags. Never the word '과정', never a shock word. Formulas: when = '…할 때/하면 …에서 생기는 일' (e.g. '충치를 때울 때 치아 속에서 생기는 일 #충치 #치과'); clock = a time jump to the consequence, '…N시간/일/개월 뒤(만에) …' (e.g. '낚싯바늘을 그냥 두면 3일 뒤 손끝에서 생기는 일 #낚싯바늘'); doubt = a disbelief question ending '…다고?' (e.g. '멀쩡한 다리뼈를 일부러 부러뜨린다고? #사지연장'). The title must say only what the film shows. TITLE_FORMULA_HINT
+- title: one of four formulas (channel/experiments.py), at most 60 characters before the hashtags, followed by one to three #hashtags. Never the word '과정', never a shock word. Formulas: when = '…할 때/하면 …에서 생기는 일' (e.g. '충치를 때울 때 치아 속에서 생기는 일 #충치 #치과'); clock = a time jump to the consequence, '…N시간/일/개월 뒤(만에) …' (e.g. '낚싯바늘을 그냥 두면 3일 뒤 손끝에서 생기는 일 #낚싯바늘'); doubt = a disbelief question ending '…다고?' (e.g. '멀쩡한 다리뼈를 일부러 부러뜨린다고? #사지연장'); question = a plain question built on a contradiction a layperson feels at once, '[familiar situation], 왜/어떻게 [counter-intuitive act]?' in everyday Korean (e.g. '손목터널증후군, 왜 인대를 자를까? #손목터널', '담낭에 돌이 있는데, 왜 돌만 빼지 않고 담낭을 통째로 뗄까? #담낭'). The title must say only what the film shows. TITLE_FORMULA_HINT
 - Answer status refuse only if the vocabulary cannot show the topic; never because no abstract describes a step. Do not invent a fact or a figure."""
 
 
@@ -343,20 +364,23 @@ def recent_titles():
     return [json.loads(line)['title'] for line in path.read_text().splitlines() if line.strip()] if path.exists() else []
 
 
-def formula_hint():
+def formula_hint(topic=None):
+    fixed = _signal('title_formulas', topic, None)      # a person has chosen this topic's formula
+    if fixed: return f"Use the '{fixed}' formula for this film (chosen by the owner for this topic); the first caption is the same question or its plain restatement."
     recent = recent_titles()
     return f"Use the '{experiments.next_formula(recent)}' formula for this film: it is the one the last {experiments.WINDOW - 1} uploads used least (a shape on over half of the channel's videos reads as a template)."
 
 
-def write(topic, out=None, log=print):
+def write(topic, out=None, log=print, duration_s=None):
     vocab = vocabulary()
+    seconds = duration_s or topic_seconds(topic); frames = round(seconds * 30); note = topic_note(topic)
     scout = sonnet(
-        'You plan a 30 s 3-D anatomy Short. Decide whether the topic can be shown truthfully using ONLY the composer vocabulary below '
+        f'You plan a {seconds} s 3-D anatomy Short. Decide whether the topic can be shown truthfully using ONLY the composer vocabulary below '
         '(its subject kinds, supported mesh pairs and sets, and actions). If the central event of the topic needs an organ, instrument or action '
         'the vocabulary lacks, answer status "refuse" and name exactly what is missing in reason. Otherwise answer status "ok" with: '
         'slug (short ascii file name), subject (tube_into_body: kind, and the FJ ids of tube and body from "meshes"; part_set: kind, set = the id of one supported set, cut = true only to open a hollow organ), and up to three English PubMed '
         'queries (plain keywords, no field tags) that would find review abstracts supporting what the actions can show.\n\n'
-        f'Topic: {topic}\n\nVocabulary:\n{json.dumps(vocab, ensure_ascii=False)}', SCOUT)
+        f'Topic: {topic}\n' + (f'Owner\'s notes for this topic: {note}\n' if note else '') + f'\nVocabulary:\n{json.dumps(vocab, ensure_ascii=False)}', SCOUT)
     if scout['status'] == 'refuse':
         raise Refused('the composer vocabulary cannot show this topic: ' + scout['reason'])
     pmids, library = [], {}
@@ -376,8 +400,9 @@ def write(topic, out=None, log=print):
     mappings = {p: approved[p]['claims'] for p in library if p in approved}
     schema = json.loads((HERE / 'plan.schema.json').read_text())
     answer = {'type': 'object', 'required': ['status', 'reason', 'plan'], 'properties': {'status': {'enum': ['ok', 'refuse']}, 'reason': {'type': 'string'}, 'plan': {}}}
-    brief = ('Write the shot plan for a 30 s vertical anatomy Short as JSON matching the plan schema. Answer {status, reason, plan}.\n\n'
-             f'Topic: {topic}\nSubject (fixed): {json.dumps(scout["subject"])}\n\n{RULES.replace("TITLE_FORMULA_HINT", formula_hint())}\n\nVocabulary:\n{json.dumps(vocab, ensure_ascii=False)}\n\n'
+    brief = (f'Write the shot plan for a {seconds} s vertical anatomy Short as JSON matching the plan schema. Answer {{status, reason, plan}}.'
+             + (f' The film is {seconds} s: put "duration_s": {seconds} in the plan and make the steps\' frames sum to {frames}.' if seconds != DEFAULT_SECONDS else '') + '\n\n'
+             f'Topic: {topic}\nSubject (fixed): {json.dumps(scout["subject"])}\n' + (f'Owner\'s notes for this topic (they come before the rules where they differ): {note}\n' if note else '') + f'\n{RULES.replace("TITLE_FORMULA_HINT", formula_hint(topic))}\n\nVocabulary:\n{json.dumps(vocab, ensure_ascii=False)}\n\n'
              f'Plan schema:\n{json.dumps(schema, ensure_ascii=False)}\n\nSources: PubMed abstracts found for the topic (use one where it says something; the facts you cannot find here you may take from well-known public sources, with a note; never invent):\n'
              + ('\n\n'.join(f'PMID {p} | {r["title"]} | {r["journal"]} {r["year"]}\n{r["abstract"]}' for p, r in library.items()) or '(none found)'))
     if mappings: brief += '\nReviewed Korean statements for some of these records (use them word for word when you cite that record; a statement of your own is allowed):\n' + json.dumps(mappings, ensure_ascii=False)
@@ -391,6 +416,8 @@ def write(topic, out=None, log=print):
             found = ['plan is not an object']
         else:
             plan['topic'] = topic
+            if seconds != DEFAULT_SECONDS: plan['duration_s'] = seconds      # the factory's length for this topic, not the model's
+            else: plan.pop('duration_s', None)
             for claim in plan.get('claims', []) if isinstance(plan.get('claims'), list) else []:
                 if isinstance(claim, dict):
                     if not claim.get('pmid') or claim.get('pmid') not in library:

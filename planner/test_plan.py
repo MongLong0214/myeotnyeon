@@ -37,6 +37,16 @@ class Refusals(unittest.TestCase):
         self.assertIn('is not in the claims table', self.broken(lambda p: (bare(p), p['steps'][1].update(claim='C4'))))      # a step that cites a claim that is not there is still wrong
         self.assertIn('says where it comes from', self.broken(lambda p: p['claims'].append(dict(id='C9', statement_ko='근거 없는 주장이다'))))      # a claim without a pmid names its source
 
+    def test_a_topic_sets_its_length_its_notes_and_its_title_formula(self):
+        import tempfile
+        saved, plan.SIGNALS = plan.SIGNALS, Path(tempfile.mkdtemp()) / 'signals.json'
+        try:
+            plan.SIGNALS.write_text(json.dumps(dict(lengths_s={'긴 주제': 66}, plan_notes={'긴 주제': '메모'}, title_formulas={'긴 주제': 'question'})))
+            self.assertEqual((plan.topic_seconds('긴 주제'), plan.topic_seconds('역류성식도염')), (66, 30))
+            self.assertEqual((plan.topic_note('긴 주제'), plan.topic_note('역류성식도염')), ('메모', ''))
+            self.assertIn("'question' formula", plan.formula_hint('긴 주제')); self.assertNotIn('chosen by the owner', plan.formula_hint('역류성식도염'))
+        finally: plan.SIGNALS = saved
+
     def test_the_question_title_form_is_approved(self):
         self.assertEqual(self.broken(lambda p: p.update(title='위산이 올라오는데, 왜 식도 끝을 조일까? #역류성식도염')), '')
 
