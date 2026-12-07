@@ -204,6 +204,22 @@ class AmberOutline(unittest.TestCase):
         picture[173:213, 203:257] = self.AMBER      # a bare caption glyph on the same picture is still found
         self.assertGreater(bar.bare_amber_edge(picture), bar.BARE_AMBER_LIMIT)
 
+    def test_a_caption_still_fading_in_is_not_sampled_when_the_film_declares_its_caption_changes(self):
+        """Gallbladder draft, 7 Dec 2026: a film with no wipe was sampled at 8 frames before its end, which fell in the opening caption's return (bare there for a few frames)."""
+        import cv2, json, tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as t:
+            movie = Path(t) / 'm.avi'
+            out = cv2.VideoWriter(str(movie), cv2.VideoWriter_fourcc(*'MJPG'), 30, (540, 960))
+            for f in range(100):
+                out.write(self.frame(outlined=not 88 <= f < 94))      # the caption comes back at 88 and is bare until it settles at 94
+            out.release()
+            side = movie.with_suffix('.cuts.json')
+            side.write_text(json.dumps(dict(frames=[], caption_changes=[])))
+            self.assertTrue(bar.outlines(movie))      # no declaration: the old sampling lands on f92 and finds it
+            side.write_text(json.dumps(dict(frames=[], caption_changes=[dict(frame=88, boxes=[])])))
+            self.assertEqual(bar.outlines(movie), [])
+
     def test_encoded_amber_without_its_outline_is_still_found(self):
         """The same bare glyph after a yuv420p H.264 round trip (what the draft is judged on) is counted above the limit; the outlined one is not."""
         import shutil, subprocess, tempfile

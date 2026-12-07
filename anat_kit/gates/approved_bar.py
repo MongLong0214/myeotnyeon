@@ -456,7 +456,9 @@ def outlines(movie):
         return []      # labels() already reports the missing declaration
     cap = cv2.VideoCapture(str(movie))
     total = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
-    starts = [0] + list(json.loads(side.read_text()).get('frames', []))
+    declared = json.loads(side.read_text())
+    # A caption changes where the maker declares it (caption_changes) or a wipe starts; sampling only the wipes put the one frame of a film without wipes at its last caption's fade-in (the gallbladder draft, f892)
+    starts = sorted({0, *declared.get('frames', []), *(c['frame'] for c in declared.get('caption_changes', []))})
     found = []
     for first, end in zip(starts, starts[1:] + [total]):
         worst = (0, first)
