@@ -373,7 +373,8 @@ def formula_hint(topic=None):
 
 def write(topic, out=None, log=print, duration_s=None):
     vocab = vocabulary()
-    seconds = duration_s or topic_seconds(topic); frames = round(seconds * 30); note = topic_note(topic)
+    fixed_seconds = duration_s or _signal('lengths_s', topic, None)      # a length someone set for this topic; without one the model's plan keeps its own duration_s
+    seconds = fixed_seconds or DEFAULT_SECONDS; frames = round(seconds * 30); note = topic_note(topic)
     scout = sonnet(
         f'You plan a {seconds} s 3-D anatomy Short. Decide whether the topic can be shown truthfully using ONLY the composer vocabulary below '
         '(its subject kinds, supported mesh pairs and sets, and actions). If the central event of the topic needs an organ, instrument or action '
@@ -401,7 +402,7 @@ def write(topic, out=None, log=print, duration_s=None):
     schema = json.loads((HERE / 'plan.schema.json').read_text())
     answer = {'type': 'object', 'required': ['status', 'reason', 'plan'], 'properties': {'status': {'enum': ['ok', 'refuse']}, 'reason': {'type': 'string'}, 'plan': {}}}
     brief = (f'Write the shot plan for a {seconds} s vertical anatomy Short as JSON matching the plan schema. Answer {{status, reason, plan}}.'
-             + (f' The film is {seconds} s: put "duration_s": {seconds} in the plan and make the steps\' frames sum to {frames}.' if seconds != DEFAULT_SECONDS else '') + '\n\n'
+             + (f' The film is {seconds} s: put "duration_s": {seconds} in the plan and make the steps\' frames sum to {frames}.' if fixed_seconds and fixed_seconds != DEFAULT_SECONDS else '') + '\n\n'
              f'Topic: {topic}\nSubject (fixed): {json.dumps(scout["subject"])}\n' + (f'Owner\'s notes for this topic (they come before the rules where they differ): {note}\n' if note else '') + f'\n{RULES.replace("TITLE_FORMULA_HINT", formula_hint(topic))}\n\nVocabulary:\n{json.dumps(vocab, ensure_ascii=False)}\n\n'
              f'Plan schema:\n{json.dumps(schema, ensure_ascii=False)}\n\nSources: PubMed abstracts found for the topic (use one where it says something; the facts you cannot find here you may take from well-known public sources, with a note; never invent):\n'
              + ('\n\n'.join(f'PMID {p} | {r["title"]} | {r["journal"]} {r["year"]}\n{r["abstract"]}' for p, r in library.items()) or '(none found)'))
@@ -416,8 +417,7 @@ def write(topic, out=None, log=print, duration_s=None):
             found = ['plan is not an object']
         else:
             plan['topic'] = topic
-            if seconds != DEFAULT_SECONDS: plan['duration_s'] = seconds      # the factory's length for this topic, not the model's
-            else: plan.pop('duration_s', None)
+            if fixed_seconds: plan['duration_s'] = fixed_seconds      # the length set for this topic, not the model's
             for claim in plan.get('claims', []) if isinstance(plan.get('claims'), list) else []:
                 if isinstance(claim, dict):
                     if not claim.get('pmid') or claim.get('pmid') not in library:
