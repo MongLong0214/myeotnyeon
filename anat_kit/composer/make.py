@@ -323,7 +323,7 @@ def _make(plan_path, work, draft, force=False, spp=None):
                 groups = [alt_frames[k:k + chunk] for k in range(0, len(alt_frames), chunk)]
                 batches = [(g[0], g[-1] + 1, ['--only', *g]) for g in groups]
             for a, b, selected in batches:
-                run(['nice', '-n', '10', BLENDER, '--factory-startup', '-b', cache / 'scene.blend', '--python-exit-code', '1', '-P', HERE / 'render.py', '--', a, b, '--res', res, '--spp', spp, '--skip', '--out', out, *selected]
+                run([BLENDER, '--factory-startup', '-b', cache / 'scene.blend', '--python-exit-code', '1', '-P', HERE / 'render.py', '--', a, b, '--res', res, '--spp', spp, '--skip', '--out', out, *selected]
                     + (['--alt'] if alt else []) + (['--fast'] if draft else []), env, log)
         # A long GPU session now and then returns a run of plates with a surface gone black (reflux draft, 29 Nov: 852-864). A plate far from
         # the frames either side of its run, while those agree with each other, is rendered again in a fresh Blender.
@@ -337,7 +337,7 @@ def _make(plan_path, work, draft, force=False, spp=None):
             first = mean.copy()
             for f in redo: (base / f'{f:04d}.png').unlink()
             for k in range(0, len(redo), repair_chunk):      # respect the kit's shorter safe session length during repair too
-                run(['nice', '-n', '10', BLENDER, '--factory-startup', '-b', cache / 'scene.blend', '--python-exit-code', '1', '-P', HERE / 'render.py', '--', 0, n, '--res', res, '--spp', spp, '--skip', '--out', base, '--only', *redo[k:k + repair_chunk]]
+                run([BLENDER, '--factory-startup', '-b', cache / 'scene.blend', '--python-exit-code', '1', '-P', HERE / 'render.py', '--', 0, n, '--res', res, '--spp', spp, '--skip', '--out', base, '--only', *redo[k:k + repair_chunk]]
                     + (['--fast'] if draft else []), env, log)
             checked = np.array([np.asarray(Image.open(base / f'{f:04d}.png').convert('L').resize((54, 96)), float) for f in range(n)])
             left = persistent(glitches(checked), first, checked)
@@ -357,7 +357,7 @@ def _make(plan_path, work, draft, force=False, spp=None):
             first_alt = {f: grey(f) for f in redo_alt}
             for f in redo_alt: (incoming / f'{f:04d}.png').unlink()
             for k in range(0, len(redo_alt), repair_chunk):
-                run(['nice', '-n', '10', BLENDER, '--factory-startup', '-b', cache / 'scene.blend', '--python-exit-code', '1', '-P', HERE / 'render.py', '--', 0, n, '--res', res, '--spp', spp, '--skip', '--out', incoming, '--alt', '--only', *redo_alt[k:k + repair_chunk]]
+                run([BLENDER, '--factory-startup', '-b', cache / 'scene.blend', '--python-exit-code', '1', '-P', HERE / 'render.py', '--', 0, n, '--res', res, '--spp', spp, '--skip', '--out', incoming, '--alt', '--only', *redo_alt[k:k + repair_chunk]]
                     + (['--fast'] if draft else []), env, log)
             left_alt = [f for f in bad_incoming() if f not in first_alt or np.abs(grey(f) - first_alt[f]).mean() > 1.0 or (grey(f) < 5).mean() > .02] if redo_alt else []      # as for the main plates: a plate that renders the same twice is the picture
             if left_alt:
