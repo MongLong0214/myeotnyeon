@@ -327,6 +327,24 @@ def _shockwave_head():
     return fuse(cushion, ring, housing, probe, boss, *screws)
 
 
+def _trach_tube():
+    """Cuffed tracheostomy tube, size 8: a cannula bent through about 100 degrees (the curve that turns from the neck down the trachea), an inflated cuff near the tip and a
+    flat neck flange with two tie slots at the outer end. The tip (inner, lower end) is at the origin; the cannula leaves it along +z and curves toward +x to the flange."""
+    tm = _tm(); OD, ID, R = 10.8, 8.0, 36.0
+    a = np.radians(np.linspace(0, 100, 48)); path = np.stack([R - R * np.cos(a), np.zeros_like(a), R * np.sin(a)], 1)      # starts at the origin heading +z
+    path = np.concatenate([[[0, 0, -4.0]], path, [path[-1] + 14 * np.array([np.sin(a[-1]), 0, np.cos(a[-1])])]])
+    cannula = tube(path, OD / 2, 32)
+    lumen = tube(path, ID / 2, 32)      # drawn as a second wall so the open bore reads at the tip
+    cuff = tube(path[2:14], np.concatenate([np.linspace(OD / 2, 11.5, 4), np.full(4, 11.5), np.linspace(11.5, OD / 2, 4)]), 32)
+    end, t = path[-1], np.array([np.sin(a[-1]), 0, np.cos(a[-1])])
+    flange = _rounded(56, 14, 6, 2.2); slots = [_rounded(10, 4, 1.8, 6, -2) for _ in range(2)]
+    for s, x in zip(slots, (-21, 21)): s.apply_translation([x, 0, 0])
+    flange = cut(flange, *slots)
+    turn = tm.geometry.align_vectors([0, 0, 1], t); flange.apply_transform(turn); flange.apply_translation(end - t * 3)
+    hub = rod([(0, OD / 2 + 1.5), (12, OD / 2 + 1.5), (12, 0)], 32); hub.apply_transform(turn); hub.apply_translation(end - t * 2)
+    return join(cannula, lumen, cuff, flange, hub)
+
+
 N = 'nominal size from the cited class of product; not checked against a maker drawing in this build'
 DIMS = {
     'bronchoscope': (_scope(5.0), ['bronchoscope', 'flexible bronchoscope'], {'insertion tube OD 5.0 mm': 'flexible bronchoscopes are sold with 4.9-6.0 mm insertion tubes (maker catalogues)', 'shown length 220 of a 600 mm working length': N}),
@@ -373,6 +391,9 @@ DIMS = {
     'shockwave_head': (_shockwave_head, ['shockwave head', 'shock wave head', 'lithotripter', 'shock wave lithotripter', 'shockwave lithotripter', 'extracorporeal lithotripter', 'eswl head', 'eswl machine', 'therapy head'],
                        {'source housing 150 mm across, water cushion 22 mm proud': 'electromagnetic therapy heads of current lithotripters have apertures of roughly 120-300 mm (maker data sheets); ' + N,
                         'focus 150 mm beyond the cushion (FOCUS_MM)': 'focal depths of current lithotripters are roughly 120-170 mm (maker data sheets); ' + N}),
+    'tracheostomy_tube': (_trach_tube, ['tracheostomy tube', 'trach tube', 'tracheotomy tube', 'tracheostomy cannula', 'shiley tube'],
+                          {'size 8: inner diameter 8.0 mm, outer 10.8 mm': 'ISO 5366 labels tracheostomy tubes by inner diameter; adult cuffed tubes of ID 8.0 are about 10.8-12.2 mm outside (maker catalogues); ' + N,
+                           'cuff 23 mm inflated, bend about 100 degrees, flange 56 mm': N}),
     'implant_puck': (_implant_puck, ['implant puck', 'neural implant', 'brain implant', 'cranial implant', 'implant housing'], {'can 23 mm across, 7.6 mm tall, three suture lugs': N}),
 }
 
