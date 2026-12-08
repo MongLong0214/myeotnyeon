@@ -13,6 +13,7 @@ from bpy_extras.object_utils import world_to_camera_view
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import paths
+from prune import prunable
 from state import State, DIST
 if (json.loads(paths.PLAN.read_text()).get('subject') or {}).get('kind') == 'operative_field':      # an operative field is posed by render_field.py, same arguments
     import runpy; runpy.run_path(str(HERE / 'render_field.py'), run_name='__main__'); raise SystemExit(0)
@@ -29,6 +30,7 @@ out = Path(args.out) if args.out else paths.CACHE / ('draft_alt' if args.alt els
 if not args.cpu:
     prefs = bpy.context.preferences.addons['cycles'].preferences; prefs.compute_device_type = 'METAL'; prefs.refresh_devices()
     for d in prefs.devices: d.use = d.type == 'METAL'
+    if hasattr(prefs, 'metalrt'): prefs.metalrt = 'ON'
     S.cycles.device = 'GPU'
 else: S.cycles.device = 'CPU'
 S.cycles.samples = args.spp; S.cycles.use_adaptive_sampling = args.spp > 8; S.cycles.adaptive_min_samples = 6
@@ -80,6 +82,14 @@ def apply(f, alt):
 
 frames = args.only if args.only else range(args.a, args.b)
 if args.alt and not args.only: frames = [f for f in frames if any(a <= f < b for a, b in ST.dissolves)]
+todo = [f for f in frames if not (args.skip and (out / f'{f:04d}.png').exists())]
+if todo:      # per-frame meshes hidden in every frame of this chunk are deleted: same pixels, about 2x faster
+    seen = []
+    for f in todo:
+        apply(f, args.alt); seen.append({i.object.original.name for i in bpy.context.evaluated_depsgraph_get().object_instances})
+    gone = prunable([o.name for o in D.objects if o.type == 'MESH'], seen)
+    for n in gone: D.objects.remove(D.objects[n], do_unlink=True)
+    print('PRUNED', len(gone), flush=True)
 S.render.filepath = str(out / 'writing.png')
 for f in frames:
     dest = out / f'{f:04d}.png'
