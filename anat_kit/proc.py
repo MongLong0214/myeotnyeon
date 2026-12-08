@@ -15,7 +15,7 @@ from contextlib import contextmanager
 import runstate
 
 # Seconds, by what the process does. A film's plates are rendered in chunks of 150 frames; the longest single chunk on record took under an hour.
-TIMEOUT = dict(ffmpeg=900, geometry=2400, blender_scene=1800, render_chunk=3600, probe=3600, smoke=1200, claude=900, check=300)
+TIMEOUT = dict(ffmpeg=900, geometry=7200, blender_scene=1800, render_chunk=3600, probe=3600, smoke=1200, claude=900, check=300)
 # A 1080 x 1920 master frame took ~12 s on 8 Dec 2026 (1530 frames = ~5 h); the ceiling per frame is five times that, so a master's budget follows its frames and a fixed hour cannot kill it. Drafts keep the fixed limit.
 MASTER_FRAME_CEILING = 60
 
