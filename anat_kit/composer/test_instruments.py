@@ -58,8 +58,8 @@ class Facing(unittest.TestCase):
         st.actions = [dict(family='incise', start=10, end=200), dict(family='thread', start=300, end=480), dict(family='insert', start=900, end=1000, instrument='insertion_needle'),
                       dict(family='insert', start=1100, end=1200, instrument='neural_implant'), dict(family='trephine', start=1300, end=1500)]
         cues = st.sound_cues()
-        self.assertEqual([c[2] for c in cues], ['slice', 'tick', 'dab', 'pop', 'sizzle'])          # a blade, a thread, a needle touching, an implant clicking home, a cutter: five kinds, five recordings
-        self.assertEqual([(a, b) for a, b, _ in cues], [(10, 199), (300, 479), (900, 999), (1100, 1199), (1300, 1499)])
+        self.assertEqual([c[2] for c in cues], ['slice', 'tick', 'pierce', 'snap', 'drill'])          # a blade, a thread, a needle touching, an implant clicking home, a drill turning in bone: five kinds, five recordings
+        self.assertEqual([(a, b) for a, b, _ in cues], [(22, 64), (312, 320), (912, 924), (1112, 1121), (1312, 1402)])      # each sounds at its contact (12 frames into the step) for as long as a contact does (event_cues.HOLD_S), never for the whole step
 
 
 class DepositSurface(unittest.TestCase):
