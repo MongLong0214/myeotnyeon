@@ -9496,6 +9496,58 @@
    "reason": "no accepted source has 'abdominal wall' (nearest BodyParts3D names: ['muscle of anterior abdominal wall', 'wall of atrium', 'abdominal aorta', 'wall of ventricle', 'wall of left atrium', 'wall of right atrium']); 'peritoneal cavity' (nearest BodyParts3D names: ['cavity of atrium', 'anatomical cavity', 'cavity of ventricle', 'peritoneal mesentery', 'cavity of organ part', 'cavity of left atrium']); 'liver' (nearest BodyParts3D names: ['segment of liver', 'caudate lobe of liver', 'left duct of caudate lobe of liver', 'region of anterior sector of left liver (in-vivo)', 'region of anterior sector of right liver (in-vivo)', 'region of posterior sector of right liver (in-vivo)']); 'small intestine' (nearest BodyParts3D names: ['zone of small intestine', 'mesentery of small intestine', 'small cardiac vein', 'small saphenous vein', 'left small saphenous vein', 'segment of large intestine']). Z-Anatomy (CC-BY-SA) is not accepted. Nothing was modelled in its place.",
    "date": "2026-12-07",
    "capability": "0df9c1bc7d"
+  },
+  "subject:urinary_tract_flank": {
+   "need": {
+    "kind": "subject",
+    "name": "urinary_tract_flank",
+    "label_ko": "옆구리 요로",
+    "terms": [
+     "skin",
+     "left kidney",
+     "left ureter",
+     "urinary bladder"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "요로결석"
+   },
+   "reason": "parts of one subject must touch or adjoin in the source: ['skin (36.3 mm)'] are further than 12.0 mm from every other part; a part shown without its neighbour floats (owner, 2026-11-20). Name the structure between them.",
+   "date": "2026-12-08",
+   "capability": "0df9c1bc7d"
+  },
+  "instrument:shockwave_head": {
+   "need": {
+    "kind": "instrument",
+    "name": "shockwave_head",
+    "label_ko": "충격파 헤드",
+    "terms": [
+     "shockwave head",
+     "extracorporeal lithotripter",
+     "shock wave lithotripter",
+     "ESWL head"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "요로결석"
+   },
+   "reason": "no generator in instruments.py is a 'shockwave_head' (terms ['shockwave head', 'extracorporeal lithotripter', 'shock wave lithotripter', 'ESWL head']); it has ['arthroscope', 'balloon_catheter', 'bone_drill', 'bone_rasp', 'bone_saw', 'bone_screw_plate', 'bronchoscope', 'catheter', 'colonoscope', 'cystoscope', 'dental_implant', 'dental_scaler', 'ear_curette', 'electrocautery_pencil', 'gastroscope', 'guidewire', 'hair_punch', 'hernia_mesh', 'hip_prosthesis', 'hypodermic_needle', 'implant_puck', 'intraocular_lens', 'laparoscope', 'laser_fibre', 'ligation_clip', 'liposuction_cannula', 'osteotome', 'phaco_tip', 'polypectomy_snare', 'prosthetic_heart_valve', 'robot_needle_head', 'seated_implant', 'stent', 'stone_basket', 'suction_tip', 'surgical_stapler', 'suture_needle', 'tissue_forceps', 'trephine', 'trocar', 'ureteroscope', 'urinary_catheter']. Add one with its published sizes; none was improvised.",
+   "date": "2026-12-08",
+   "capability": "0df9c1bc7d"
+  },
+  "action:fragment_stone": {
+   "need": {
+    "kind": "action",
+    "name": "fragment_stone",
+    "label_ko": "결석 분쇄",
+    "terms": [],
+    "family": "none",
+    "draws": "A stone lodged in the ureter breaks into small grains under focused shockwave pulses, and the grains pass down the ureter.",
+    "topic": "요로결석"
+   },
+   "reason": "action 'fragment_stone' fits none of the primitive families ['ablate', 'bore', 'constrict', 'deploy', 'deposit', 'erode', 'excise', 'flow', 'incise', 'insert', 'rupture', 'staple', 'suture', 'swell', 'thread', 'trephine']; no asset can stand in for a motion, so it stays missing",
+   "date": "2026-12-08",
+   "capability": "0df9c1bc7d"
   }
  }
 }

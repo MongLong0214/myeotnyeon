@@ -199,7 +199,7 @@ def weigh(entries):
     return sorted(kept, key=lambda e: -float(e.get('pred_views', 1)) * weight.get(named.get(e['topic']), 1.0) * boost.get(e['topic'], 1.0))
 
 
-PROCEDURE = ('incise', 'bore', 'ablate', 'excise', 'suture', 'staple', 'insert', 'deploy', 'trephine')
+PROCEDURE = ('incise', 'bore', 'ablate', 'excise', 'suture', 'staple', 'insert', 'deploy', 'trephine', 'shatter')
 ACUTE = ('rupture', 'constrict', 'flow', 'deposit', 'surge')
 
 

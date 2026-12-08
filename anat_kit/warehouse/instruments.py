@@ -311,6 +311,22 @@ def _implant_puck(ears=True):
     return fuse(can, port, *([stub] if ears else []), *lugs)
 
 
+def _shockwave_head():
+    """Therapy head of an extracorporeal lithotripter: a water cushion bulging from a round source housing (its membrane is the working end), an in-line imaging probe in the
+    middle, a clamping ring with screws and a cable boss on the back. The cushion's apex is at the origin; the shock wave meets at the focus, FOCUS_MM beyond it along -z."""
+    tm = _tm(); R = 75.0
+    cushion = lathe([(0, 0), (30, 1.6), (52, 6.5), (66, 13), (R - 3, 20), (R - 3, 22), (0, 22)], 96)
+    ring = cut(lathe([(R - 4, 20), (R + 4, 20), (R + 4, 34), (R - 4, 34)], 96), *[lathe([(R + 3.4, 24 + 4 * k), (R + 4.5, 24 + 4 * k), (R + 4.5, 25 + 4 * k), (R + 3.4, 25 + 4 * k)], 96) for k in range(2)])
+    housing = lathe([(0, 33), (R, 33), (R, 130), (R - 8, 142), (0, 142)], 96)
+    probe = lathe([(0, 1.5), (11, 1.5), (12.5, 3), (12.5, 60), (0, 60)], 48)      # the in-line ultrasound probe that aims the head, seen through the clear cushion
+    screws = []
+    for k in range(8):
+        s = tm.creation.cylinder(radius=2.4, height=3, sections=16); s.apply_transform(tm.transformations.rotation_matrix(np.pi / 2, [0, 1, 0])); s.apply_translation([R + 4.8, 0, 27])
+        s.apply_transform(tm.transformations.rotation_matrix(2 * np.pi * k / 8, [0, 0, 1])); screws.append(s)
+    boss = lathe([(0, 142), (18, 142), (18, 156), (12, 162), (12, 190), (0, 190)], 48)
+    return fuse(cushion, ring, housing, probe, boss, *screws)
+
+
 N = 'nominal size from the cited class of product; not checked against a maker drawing in this build'
 DIMS = {
     'bronchoscope': (_scope(5.0), ['bronchoscope', 'flexible bronchoscope'], {'insertion tube OD 5.0 mm': 'flexible bronchoscopes are sold with 4.9-6.0 mm insertion tubes (maker catalogues)', 'shown length 220 of a 600 mm working length': N}),
@@ -354,14 +370,20 @@ DIMS = {
     'trephine': (_trephine, ['trephine', 'cranial trephine', 'bone trephine', 'craniotomy trephine', 'trepan'], {'crown 14 mm outside, 11.4 mm inside, 13 mm deep, 12 saw teeth': N, 'shaft 6 mm, 60 mm': N}),
     'robot_needle_head': (_robot_needle_head, ['robot needle head', 'needle inserter', 'insertion head', 'robotic inserter', 'implant inserter'], {'needle 0.64 mm, guide cannula 2.5 mm, housing 15 x 12 mm': N}),
     'seated_implant': (_seated_implant, ['neural implant', 'skull implant', 'seated implant'], {'can 23 mm across, 7.6 mm tall, sealed, seam groove and port; no lugs, the thread bundle leaves the underside': N}),
+    'shockwave_head': (_shockwave_head, ['shockwave head', 'shock wave head', 'lithotripter', 'shock wave lithotripter', 'shockwave lithotripter', 'extracorporeal lithotripter', 'eswl head', 'eswl machine', 'therapy head'],
+                       {'source housing 150 mm across, water cushion 22 mm proud': 'electromagnetic therapy heads of current lithotripters have apertures of roughly 120-300 mm (maker data sheets); ' + N,
+                        'focus 150 mm beyond the cushion (FOCUS_MM)': 'focal depths of current lithotripters are roughly 120-170 mm (maker data sheets); ' + N}),
     'implant_puck': (_implant_puck, ['implant puck', 'neural implant', 'brain implant', 'cranial implant', 'implant housing'], {'can 23 mm across, 7.6 mm tall, three suture lugs': N}),
 }
 
 
-TIPS = {'trephine': [0, 0, 0], 'seated_implant': [0, 0, 0], 'implant_puck': [0, 0, 0], 'robot_needle_head': [0, 0, 0]}      # where the working end is when it is not the narrower end (the cutter's teeth are its widest part; the implant's face is as wide as its back)
+TIPS = {'shockwave_head': [0, 0, 0], 'trephine': [0, 0, 0], 'seated_implant': [0, 0, 0], 'implant_puck': [0, 0, 0], 'robot_needle_head': [0, 0, 0]}      # where the working end is when it is not the narrower end (the cutter's teeth are its widest part; the implant's face is as wide as its back)
 
 
-RIMS = {'trephine': 7.0}      # outer radius of a cutter's crown in mm: the composer scales the tool to the window it is asked to cut
+RIMS = {'trephine': 7.0}
+
+
+FOCUS_MM = {'shockwave_head': 150.0}      # how far beyond its working end a tool that works at a distance acts: the composer holds the head this far back from the stone      # outer radius of a cutter's crown in mm: the composer scales the tool to the window it is asked to cut
 
 
 def find(words):

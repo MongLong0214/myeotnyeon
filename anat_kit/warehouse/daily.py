@@ -188,7 +188,7 @@ def extract(reasons, record):
         '(a joint is both bones; a duct is the organ it leaves and the one it enters), each as a singular English anatomical name in Foundational Model of '
         'Anatomy style, e.g. "first metatarsal bone", "proximal phalanx of big toe", "urinary bladder", "trachea". family "none", draws "".\n'
         '- kind "action": a motion or change over time. name = ascii verb_object. family = the ONE primitive family that draws it, or "none" if no family does. '
-        'draws = one English sentence of what is seen. terms []. A tool going in is "insert"; a device opening is "deploy"; tissue destroyed along a track is "ablate"; a piece taken out is "excise"; closing is "suture" or "staple".\n'
+        'draws = one English sentence of what is seen. terms []. A tool going in is "insert"; a device opening is "deploy"; tissue destroyed along a track is "ablate"; a piece taken out is "excise"; a stone broken where it lies by a device outside the body is "shatter"; closing is "suture" or "staple".\n'
         '- kind "instrument": a tool (endoscope, scaler, implant, prosthetic valve). terms = its common English names. family "none".\n'
         '- kind "texture" or "sound" only if the refusal text asks for one. A sound: terms = plain words for it (heartbeat, drill, suction, click, wet, beep).\n'
         '- label_ko: the Korean name, at most 10 characters, no word "과정".\n'

@@ -18,7 +18,7 @@ SCALES = ('micro', 'macro', 'mid', 'wide')
 DRAWN = dict(micro=1., macro=3.2, mid=6., wide=8.)      # how many times its true width a thread, a contact and a hair are drawn in a shot of this scale: the same factor for all three, so a thread is always shown against the hair at the proportion that is true; only a micro shot shows them at their own size
 RESHAPE = ('swell', 'constrict', 'incise', 'rupture', 'erode', 'bore', 'ablate', 'excise', 'trephine')
 WOUND = ('incise', 'rupture', 'erode', 'bore', 'ablate', 'excise', 'trephine')           # tissue is opened: debris and blood leave the landmark
-TOOLED = ('insert', 'bore', 'ablate', 'incise', 'excise', 'trephine')                     # done with an instrument: the plan names it and the scene draws its mesh, never a bare rod or nothing
+TOOLED = ('insert', 'bore', 'ablate', 'incise', 'excise', 'trephine', 'shatter')                     # done with an instrument: the plan names it and the scene draws its mesh, never a bare rod or nothing
 WET = ('scaler', 'handpiece', 'bur', 'drill', 'phaco', 'ultrasonic', 'saw', 'trephine')   # instruments that run under a water spray and vibrate
 FACING = ('trephine', 'neural_implant', 'insertion_needle')     # instruments whose round face meets the work square on: they come in along the view, not slanted from above like a needle
 CRUST = ('calculus', 'tartar', 'plaque', 'stone', 'wax', 'crust')            # what a removal takes off: if the plan laid none down first, it was already there
@@ -29,7 +29,7 @@ HIGH = 2.2 * LIFT0                                                             #
 PREROLL = 30                                                                # the first step's action starts this many frames before the film
 # Sound: recorded cues the mix already holds (audio.TREAT), by what the action does.
 SOUND = dict(deposit=('fizz', 'wet'), flow=('rush', 'gurgle'), swell=('wet',), constrict=('wet',), erode=('fizz', 'wet'), incise=('wet', 'rush'), rupture=('wet', 'rush'),
-             excise=('wet', 'rush'), bore=('fizz', 'rush'), ablate=('fizz', 'rush'), insert=('wet',), deploy=('wet',), suture=('wet',), staple=('wet',))
+             excise=('wet', 'rush'), bore=('fizz', 'rush'), ablate=('fizz', 'rush'), insert=('wet',), deploy=('wet',), suture=('wet',), staple=('wet',), shatter=('pop',))
 
 
 def instruments():
@@ -303,21 +303,27 @@ class PartState(TubeState):
         extra = []
         for r in self.actions:
             draws_out = r['family'] == 'insert' and any(w in (r.get('instrument') or '') for w in ('needle', 'cannula', 'aspir'))      # a needle or cannula put in draws out what was deposited there
-            if not (r['family'] in ('ablate', 'excise') or draws_out) or not r.get('instrument'): continue
+            if not (r['family'] in ('ablate', 'excise', 'shatter') or draws_out) or not r.get('instrument'): continue
             prior = [d for d in self.actions if d['family'] == 'deposit' and d.get('on') == r.get('on') and d['step'] < r['step'] and 'removed_by' not in d]
             for d in prior: d['removed_by'] = r['index']
-            crusted = bool(prior) or (not draws_out and r.get('on') is not None and any(w in r['words'].lower() for w in CRUST))
+            crusted = bool(prior) or r['family'] == 'shatter' or (not draws_out and r.get('on') is not None and any(w in r['words'].lower() for w in CRUST))
             if crusted: r['target'] = None; r['spares'] = True      # scaling takes the crust, not the enamel: the tooth under it keeps its own mesh (it was carved into grey grooves, 29 Nov)
             if not prior and not draws_out and r.get('on') is not None and any(w in r['words'].lower() for w in CRUST):
                 P = self.lm['parts'][r['on']]; extent = float(np.max(np.subtract(P['hi'], P['lo'])))
                 params = deposit_limits(dict(count=130, size_mm=.6, spread_mm=max(2. * self.radius(r), .25 * extent), shape='round'), extent, P['slot'])
-                extra.append(dict(index=len(self.actions) + len(extra), step=r['step'], start=r['start'], end=r['start'], name='existing ' + r['name'], family='deposit', params=params,
+                if r['family'] == 'shatter':      # the one stone the shock waves break, lodged where they meet; its size is the plan's
+                    params = dict(count=1, size_mm=float(r['params'].get('size_mm', 6)), spread_mm=.5, shape='round')
+                extra.append(dict(index=len(self.actions) + len(extra), step=r['step'] if r['family'] != 'shatter' else 0, start=r['start'] if r['family'] != 'shatter' else -PREROLL, end=r['start'] if r['family'] != 'shatter' else -PREROLL, name='existing ' + r['name'], family='deposit', params=params,
                                   words=r['words'], instrument=None, at=r['at'], axis=r['axis'], into=r['into'], target=None, lining=False, on=r['on'], removed_by=r['index'], implicit=True))
         self.actions += extra
 
     def progress(self, a, t):
         """How far the action has run on film frame t (0..1), or None outside its step. The first step's action is already under way at frame 0."""
         start = a['start'] - (self.preroll if a['step'] == 0 else 0)
+        if a.get('removed_by') is not None and self.actions[a['removed_by']]['family'] == 'shatter' and not (start <= t < a['end']):      # a stone the shock waves break: whole until it cracks, gone a few frames later
+            r = self.actions[a['removed_by']]; back = self.progress(r, t)
+            if back is None: return 1. if t < r['start'] and (a.get('implicit') or t >= a['end']) else None
+            return float(1. - min(1., max(0., (back - .3) / .12)))
         if a.get('removed_by') is not None and not (start <= t < a['end']):       # coming off: the removal's progress, backwards
             back = self.progress(self.actions[a['removed_by']], t)
             return None if back is None else float(1. - back)
@@ -334,6 +340,10 @@ class PartState(TubeState):
         u = self.progress(a, t)
         if u is None: return None
         p = a['params']; at, axis, into = (np.array(a[k], float) for k in ('at', 'axis', 'into')); f = a['family']
+        if f == 'shatter':      # the head stays outside the body, square to the skin over the stone, its cushion on the skin; it does not move in
+            out = self.outward(a); tip = at + out * self.standoff(a); start = a['start'] - (self.preroll if a['step'] == 0 else 0)
+            away = max(0., 1 - (t - start) / 30.) ** 2 + max(0., 1 - (a['end'] - 1 - t) / 20.) ** 2
+            return tip + out * 120. * away, out
         if f == 'trephine':      # the crown sinks with the cut (primitives.TREPHINE_LEAD: the cut starts above the landmark's plane)
             D = float(p.get('depth_mm', 7)); lead = 5.5; tip = at + into * min(D, (D + lead) * min(1., u / .6) - lead)      # primitives.TREPHINE_LEAD: it comes down on the bone as the cut sinks
         elif f in ('insert', 'bore'): tip = at + into * float(p.get('depth_mm', 12)) * u
@@ -356,6 +366,30 @@ class PartState(TubeState):
         if f == 'excise' and p.get('flap'): tip = tip + handle * 70. * min(1., max(0., (u - .5) / .12)) ** 2     # the blade leaves once the ring is cut and the flap comes up
         if any(w in a['instrument'] for w in WET): tip = tip + np.cross(handle, self.d0) * .22 * math.sin(t * 2.9) + handle * .1 * math.sin(t * 4.3)
         return tip, handle
+
+    def outward(self, a):
+        """Unit direction from a shatter's stone out through the nearest skin, across the view (a head between the lens and the stone would hide it)."""
+        at = np.array(a['at'], float); skins = [p for p in self.lm['parts'] if p.get('slot') == 'skin']
+        way = (np.array(skins[0]['centre'], float) - at) if skins else self.right.copy()
+        if skins:      # the skin's centre lies inside the body: go the other way, to its nearer side
+            lo, hi = np.array(skins[0]['lo'], float), np.array(skins[0]['hi'], float); near = np.where(at - lo < hi - at, lo, hi); k = int(np.argmin(np.abs(at - near))); way = np.zeros(3); way[k] = np.sign(near[k] - at[k]) or 1.
+        way = way - (way @ self.d0) * self.d0
+        if np.linalg.norm(way) < 1e-6: way = self.right.copy()
+        return way / np.linalg.norm(way)
+
+    def standoff(self, a):
+        """mm from the stone to the head's cushion: to the skin along outward() when the set has skin, else the head's focal distance."""
+        import instruments as I
+        focus = I.FOCUS_MM.get('shockwave_head', 150.); skins = [p for p in self.lm['parts'] if p.get('slot') == 'skin']
+        if not skins: return focus
+        at, out = np.array(a['at'], float), self.outward(a); lo, hi = np.array(skins[0]['lo'], float), np.array(skins[0]['hi'], float)
+        exits = [((hi[k] if out[k] > 0 else lo[k]) - at[k]) / out[k] for k in range(3) if abs(out[k]) > 1e-6]
+        return float(min(focus, max(10., min(exits) + 2.)))
+
+    def pulses(self):
+        """The shock waves of each shatter: [{at, out, start, end, every, standoff}]. A pulse leaves the head's cushion as a wide ring and closes on the stone (build_parts draws it)."""
+        return [dict(action=a['index'], at=a['at'], out=self.outward(a).tolist(), start=a['start'] - (self.preroll if a['step'] == 0 else 0) + 24, end=a['end'] - 16, every=18, standoff=self.standoff(a))
+                for a in self.actions if a['family'] == 'shatter']
 
     def disc_pose(self, a, t):
         """(centre, tilt, spin) of the disc a trephine frees on film frame t, or None while it is still in the bone or out of the picture: it rests in its ring until the cut is through,
@@ -485,6 +519,12 @@ class PartState(TubeState):
         for d in self.actions:
             if d['family'] != 'deposit' or d.get('removed_by') is None: continue
             r = self.actions[d['removed_by']]; size = float(d['params'].get('size_mm', 2))
+            if r['family'] == 'shatter':      # sand-like grains that part where the stone was and wash down the tube (toward the lower end of its centre line)
+                line = np.array(self.lm['parts'][d['on']]['line'], float) if d.get('on') is not None else None
+                down = (line[0] if line[0] @ self.up < line[-1] @ self.up else line[-1]) - np.array(r['at'], float) if line is not None and len(line) > 1 else -self.up
+                out.append(dict(kind='shard', wash=True, deposit=d['index'], tool=r['index'], at=r['at'], dir=(down / (np.linalg.norm(down) + 1e-9)).tolist(), start=r['start'] - (self.preroll if r['step'] == 0 else 0), end=r['end'],
+                                count=int(r['params'].get('count', 40)), size=max(.35, size * .16), reach=4. * size + 8.))
+                continue
             out.append(dict(kind='shard', deposit=d['index'], tool=r['index'], at=r['at'], dir=(-np.array(r['into'])).tolist(), start=r['start'] - (self.preroll if r['step'] == 0 else 0), end=r['end'],
                             count=int(min(560, 4 * int(d['params'].get('count', 40)))), size=max(1.1, 1.8 * size), reach=14. * size + 10.))      # a chip you can see: 0.5 mm flakes were specks on a 40 mm field (frames 296-307 of the 스케일링 draft)
         return out

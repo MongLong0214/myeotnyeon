@@ -188,6 +188,20 @@ def nearest_gaps(clouds):
 # A term that names part of one BodyParts3D element: the index name it is filed under, and the plane that keeps the part (z in the source frame, mm; the head's skin is a piece of the whole-body skin FJ2810, 'skin of head' is its upper end).
 # The cut is a crop of the DBCLS mesh and nothing is reshaped; the provenance says so (CC BY 4.0 asks for the change to be stated).
 CROPS = {'skin of head': ('skin', 1400.0)}
+SKIN_MARGIN_MM = 40.0      # the whole-body skin (FJ2810) named with organs of the trunk is cut to the band and the side of the body they lie in, this much beyond them
+# Layers of the body wall that lie between a deep organ and the skin over it. When a set's skin (or another part) floats, the nearest of these that touch both
+# are added to the set, so the skin is shown over the organ without a gap (owner, 2026-11-20: a part shown without its neighbour floats). Only meshes, never modelled.
+BRIDGES = ('left twelfth rib', 'left eleventh rib', 'iliocostalis lumborum', 'left psoas major', 'left external oblique', 'right twelfth rib', 'right psoas major')
+
+
+def crop_box(mesh, lo, hi):
+    """The part of a mesh inside the box lo..hi (source mm; None leaves a side open), cut open at its planes."""
+    for k in range(3):
+        for bound, sign in ((lo[k], 1), (hi[k], -1)):
+            if bound is not None:
+                normal = [0, 0, 0]; normal[k] = sign; point = [0, 0, 0]; point[k] = bound
+                mesh = mesh.slice_plane(point, normal, cap=False)
+    return mesh
 
 
 def crop_above(mesh, z):
@@ -256,12 +270,21 @@ def acquire_subject(need):
     import trimesh
     import fast_simplification
     meshes = []
+    load = lambda part: trimesh.load_mesh(BP3D_OBJ / f'{part["file"]}.obj', process=True)
+    others = [load(p) for p in parts if p['part'] != 'skin'] if any(p['part'] == 'skin' and 'crop_above_z_mm' not in p for p in parts) else []
+    if others:      # the skin over these organs, not the whole body: the band they lie in and their side of the midline
+        lo = np.min([m.bounds[0] for m in others], 0); hi = np.max([m.bounds[1] for m in others], 0); mid = (lo + hi) / 2
+        box = [[None, None, float(lo[2] - SKIN_MARGIN_MM)], [None, None, float(hi[2] + SKIN_MARGIN_MM)]]
+        if abs(mid[0]) > 15: box[0 if mid[0] > 0 else 1][0] = 0.0
+        for p in parts:
+            if p['part'] == 'skin' and 'crop_above_z_mm' not in p: p['crop_box_mm'] = box
     for part in parts:
         source = BP3D_OBJ / f'{part["file"]}.obj'
         if not source.exists():
             raise Refused(f'{part["file"]}.obj is in the BodyParts3D index and not in {BP3D_OBJ}')
         mesh = trimesh.load_mesh(source, process=True)
         if 'crop_above_z_mm' in part: mesh = crop_above(mesh, part['crop_above_z_mm'])
+        if 'crop_box_mm' in part: mesh = crop_box(mesh, *part['crop_box_mm'])
         part.update(sha256=sha256(source), faces_source=int(len(mesh.faces)), watertight=bool(mesh.is_watertight))
         v, f = np.asarray(mesh.vertices, 'f'), np.asarray(mesh.faces, 'i')
         if len(f) > FACES:
@@ -269,6 +292,21 @@ def acquire_subject(need):
         part.update(faces=int(len(f)), slot=tissue(part['part']))
         meshes.append((np.asarray(v, 'f'), np.asarray(f, 'i')))
     gaps = nearest_gaps([v for v, _ in meshes]) if len(meshes) > 1 else []
+    for _ in range(3):      # bridge a floating part with the body-wall layers between it and the rest (BRIDGES), nearest first
+        if not any(g > ADJACENT_MM for g in gaps): break
+        from scipy.spatial import cKDTree
+        held = {p['part'] for p in parts}; added = False
+        for term in BRIDGES:
+            name = bp3d_match(term, names)
+            if not name or name in held or len(names[name]['files']) != 1 or not (BP3D_OBJ / f"{names[name]['files'][0]}.obj").exists(): continue
+            mesh = trimesh.load_mesh(BP3D_OBJ / f"{names[name]['files'][0]}.obj", process=True); v, f = np.asarray(mesh.vertices, 'f'), np.asarray(mesh.faces, 'i')
+            tree = cKDTree(v); near = [float(tree.query(c[:: max(1, len(c) // 4000)])[0].min()) for c, _ in meshes]
+            if not any(n <= ADJACENT_MM for n, g in zip(near, gaps) if g > ADJACENT_MM) or not any(n <= ADJACENT_MM for n, g in zip(near, gaps) if g <= ADJACENT_MM): continue
+            if len(f) > FACES: v, f = fast_simplification.simplify(v, f, target_reduction=1 - FACES / len(f))
+            parts.append(dict(part=name, fma=names[name]['fma'], file=names[name]['files'][0], sha256=sha256(BP3D_OBJ / f"{names[name]['files'][0]}.obj"), faces_source=int(len(mesh.faces)),
+                              watertight=bool(mesh.is_watertight), faces=int(len(f)), slot=tissue(name), bridge=True))
+            meshes.append((np.asarray(v, 'f'), np.asarray(f, 'i'))); gaps = nearest_gaps([v for v, _ in meshes]); added = True; break
+        if not added: break
     floating = [f'{p["part"]} ({g:.1f} mm)' for p, g in zip(parts, gaps) if g > ADJACENT_MM]
     if floating:
         raise Refused(f'parts of one subject must touch or adjoin in the source: {floating} are further than {ADJACENT_MM} mm from every other part; '
@@ -290,7 +328,9 @@ def acquire_subject(need):
         kind='subject', label=need.get('label_ko') or name, tags=sorted({need.get('topic', ''), *[p['slot'] for p in parts]} - {''}), licence=licence, credit=credit,
         provenance=f'BodyParts3D Release 4.0, The Database Center for Life Science (DBCLS), isa_BP3D_4.0_obj_99, downloaded {(BP3D / "downloaded_at.txt").read_text().strip()}. '
                    f'{note} Changes: decimated to at most {FACES} faces a part, recentred, no reshaping'
-                   + ''.join(f"; {p['part']} cropped to the part of it above z = {p['crop_above_z_mm']:g} mm of the source frame (a plane cut, cap left open)" for p in parts if 'crop_above_z_mm' in p) + '.',
+                   + ''.join(f"; {p['part']} cropped to the part of it above z = {p['crop_above_z_mm']:g} mm of the source frame (a plane cut, cap left open)" for p in parts if 'crop_above_z_mm' in p)
+                   + ''.join(f"; {p['part']} cropped to the box {p['crop_box_mm']} mm of the source frame (plane cuts, caps left open)" for p in parts if 'crop_box_mm' in p)
+                   + ''.join(f"; {p['part']} added as the body wall between parts that would otherwise float" for p in parts if p.get('bridge')) + '.',
         source=dict(name='bodyparts3d', release='4.0', licence_page_sha256=sha256(BP3D / 'lic.html'), parts=parts),
         objects=[p['part'] for p in parts],
         normalised=dict(units='mm', scale=1.0, up='+Z', origin_mm=[round(float(c), 3) for c in origin], size_mm=[round(float(c), 1) for c in hi - lo],

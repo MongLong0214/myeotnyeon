@@ -3,7 +3,7 @@ from soundcheck import MAX_CUE_SECONDS, TRAIN
 
 ACTION_SOUND = dict(incise='slice', excise='slice', rupture='pop', bore='drill', ablate='sizzle',
                     insert='wet', suture='fibres', staple='tick', deploy='tick', flow='rush',
-                    erode='fizz', deposit='tick', trephine='drill', thread='tick')
+                    erode='fizz', deposit='tick', trephine='drill', thread='tick', shatter='pop')
 
 
 CONTACT_FRAMES = 12      # frames into a step at which its tool is on the work (pstate.tool_pose brings it in over the first 14)
@@ -26,6 +26,7 @@ def action_cues(actions, n):
         # squelching bed (owner, 8 Dec 2026, brain-implant draft: "저그 해처리 같은 사운드 안나게 해"). The tool reaches the work over the first 12 frames of a step;
         # the first step's action is already under way at frame 0.
         first = lo if lo == 0 else min(hi - 1, lo + CONTACT_FRAMES)
+        if a['family'] == 'shatter': first = min(hi - 1, lo + round(.3 * (hi - lo)))      # nothing touches the stone: the one sound is the crack, when the pulses break it (pstate.progress)
         events.append([first, min(hi, first + round(HOLD_S.get(cue, 1.2) * 30)), cue, identity, hi])
     return [(a, b, c) for a, b, c, _, _ in events]
 

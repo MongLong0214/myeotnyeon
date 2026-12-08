@@ -43,12 +43,14 @@ FAMILIES = {
                      draws='a round window is drilled through a plate of bone: a ring is cut first, then the disc inside it is gone, leaving a clean round opening'),
     'thread': dict(params={'count': '1-96: threads placed', 'length_mm': '2-12: how deep each one reaches into the tissue', 'spread_mm': '1-16: radius of the area they cover', 'hair': '0-1: 1 lays one human hair across the area, for scale'},
                    draws='very fine flexible threads, each with tiny contacts along its tip, are laid one after another from the surface into the tissue and stay there'),
+    'shatter': dict(params={'size_mm': '2-20: size of the stone before it breaks', 'count': '6-120: grains it breaks into'},
+                    draws='a hard stone already lodged at the landmark is struck by focused pulses from a head held outside the body (the instrument, kept back at its focal distance); it cracks and falls apart into sand-like grains that wash away; never a cut'),
     'flow': dict(params={'radius_mm': '1-12: thickness of the stream', 'ripples': '0-6: travelling bulges along it'},
                  draws='a stream of fluid (blood, urine, acid, pus) advances along the path from its start and keeps moving; never an instrument'),
 }
 DEFAULTS = dict(suture=dict(length_mm=24, count=6, bite_mm=5), staple=dict(length_mm=24, count=8, bite_mm=4), insert=dict(radius_mm=2, depth_mm=12), deploy=dict(radius_mm=6, length_mm=16),
                 ablate=dict(radius_mm=3, length_mm=16), excise=dict(radius_mm=7, flap=0), erode=dict(amount_mm=5, radius_mm=8), bore=dict(radius_mm=3, depth_mm=12), swell=dict(amount_mm=5, radius_mm=9), constrict=dict(amount_mm=5, length_mm=8), incise=dict(length_mm=22, depth_mm=7, gap_mm=2, sweep=0),
-                rupture=dict(radius_mm=7), trephine=dict(radius_mm=12, depth_mm=7), thread=dict(count=24, length_mm=6, spread_mm=8, hair=0), deposit=dict(count=40, size_mm=2, spread_mm=10, shape='needle'), flow=dict(radius_mm=3, ripples=3))
+                rupture=dict(radius_mm=7), trephine=dict(radius_mm=12, depth_mm=7), thread=dict(count=24, length_mm=6, spread_mm=8, hair=0), deposit=dict(count=40, size_mm=2, spread_mm=10, shape='needle'), flow=dict(radius_mm=3, ripples=3), shatter=dict(size_mm=6, count=40))
 
 
 def _unit(v):
@@ -252,6 +254,14 @@ def field(family, base, axes, u, at, axis=(0, 0, 1), into=(1, 0, 0), seed=7, **p
     if family == 'deploy':
         off = np.sqrt(np.maximum(r ** 2 - along ** 2, 0)); now = p['radius_mm'] * (0.3 + 0.7 * u)
         return np.minimum(0.8 - np.abs(off - now), p['length_mm'] * (0.8 + 0.2 * u) / 2 - np.abs(along)).astype('f')
+    if family == 'shatter':      # one stone that holds for the first third, cracks, then parts into grains that drift apart (the composer animates the grains as shards; this is the warehouse's picture of it)
+        out = np.full(shape, -1e3); rng = np.random.default_rng(seed); n = int(p['count']); R = p['size_mm'] / 2; at = np.asarray(at, float)
+        spots = rng.normal(size=(n, 3)); spots *= (R * .8 * rng.random(n) ** (1 / 3) / (np.linalg.norm(spots, axis=1) + 1e-9))[:, None]
+        grain = R * n ** (-1 / 3) * .95; apart = 1 + .08 * u + 5. * max(0., u - .33) ** 1.2      # it trembles under the first pulses before it parts
+        for c in spots:
+            c = at + c * apart
+            out = np.maximum(out, grain - np.sqrt((x - c[0]) ** 2 + (y - c[1]) ** 2 + (z - c[2]) ** 2))
+        return np.broadcast_to(out, shape).astype('f')
     if family == 'deposit':
         out = np.full(shape, -1e3)
         for born, centre, scale, way in pieces(base, axes, at, seed=seed, **p):
@@ -340,6 +350,8 @@ def demo(family, u, h=0.5, alone=False):
     if family == 'flow':
         turn = np.linspace(0, 3 * np.pi, 40); path = np.stack([10 * np.cos(turn), 10 * np.sin(turn), np.linspace(-18, 18, 40)], 1)
         return field(family, None, axes, u, path), axes
+    if family == 'shatter':
+        return field(family, None, axes, u, (0, 0, 0), size_mm=8, count=40), axes
     if family in ('deposit', 'suture', 'staple', 'insert', 'deploy', 'thread'):
         added = field(family, ball, axes, u, (-14, 0, 0))
         return (added if alone else np.maximum(ball, added)), axes

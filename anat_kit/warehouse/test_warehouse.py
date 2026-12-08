@@ -219,6 +219,26 @@ class Primitives(unittest.TestCase):
             primitives.field('swell', np.zeros((2, 2, 2)), [np.arange(2.0)] * 3, 1, (0, 0, 0), speed=3)
 
 
+class KidneyStone(unittest.TestCase):
+    """요로결석 (ESWL, 8 Dec 2026): a stone broken from outside the body, by a head the warehouse builds, over the skin of the flank."""
+    def test_a_shattered_stone_holds_then_parts_into_grains(self):
+        axes = [np.arange(-12, 12.25, .25)] * 3
+        grains = lambda u: __import__('scipy.ndimage', fromlist=['label']).label(primitives.field('shatter', None, axes, u, (0, 0, 0), size_mm=8, count=30) > 0)[1]
+        self.assertLessEqual(grains(.1), 3)      # one stone, still whole
+        self.assertGreater(grains(1.), 15)       # sand-like grains
+
+    def test_the_shockwave_head_is_built_from_recorded_sizes(self):
+        import instruments
+        self.assertEqual(instruments.find(W.words('shockwave head extracorporeal lithotripter')), 'shockwave_head')
+        self.assertIn('shockwave_head', instruments.FOCUS_MM)
+
+    def test_whole_body_skin_is_cut_to_a_box(self):
+        W.deps(); import trimesh
+        mesh = trimesh.creation.box(extents=(100, 100, 100))
+        cut = W.crop_box(mesh, [0, None, -20], [None, None, 20])
+        self.assertGreaterEqual(cut.bounds[0][0], -1e-6); self.assertLessEqual(cut.bounds[1][2], 20 + 1e-6); self.assertGreaterEqual(cut.bounds[0][2], -20 - 1e-6)
+
+
 class BrainImplant(unittest.TestCase):
     """The parts of the 7 Dec 2026 brain-computer-interface topic: a skull is drilled to a clean round window, threads are drawn at their own width, the head set's view is fixed."""
 

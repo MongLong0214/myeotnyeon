@@ -698,7 +698,7 @@ for spec in ST.debris() + ST.shards():
     # Shards leave the very piece that is coming off, on the frame it goes: three for each piece of the deposit, from where parts.py put it.
     known = CACHE / f"act{spec.get('deposit')}_pieces.json"
     burst = []
-    if spec['kind'] == 'shard' and known.exists():
+    if spec['kind'] == 'shard' and known.exists() and not spec.get('wash'):
         dep = ST.actions[spec['deposit']]
         for born, centre in json.loads(known.read_text()):
             gone = next((t for t in range(spec['start'], spec['end']) if (ST.progress(dep, t) or 0.) <= born), None)     # the first frame its share of the deposit is no longer drawn
@@ -708,9 +708,12 @@ for spec in ST.debris() + ST.shards():
         shard = spec['kind'] == 'shard'
         if shard: f0 = rng.randint(spec['start'] + 14, max(spec['start'] + 15, spec['end'] - 13)); life = rng.randint(6, 12)      # while the tip is on the work
         if burst: f0, at = burst[i][0], burst[i][1]
+        if spec.get('wash'):      # a stone broken by shock waves: its grains part where it was, once it has cracked, and wash slowly down the tube (no throw: nothing struck it from close by)
+            span = spec['end'] - spec['start']; life = rng.randint(28, 46); f0 = rng.randint(spec['start'] + int(.34 * span), max(spec['start'] + int(.34 * span) + 1, spec['end'] - life))
+            at = Vector(spec['at']) + Vector([rng.gauss(0, 1) for _ in range(3)]) * spec['size'] * 1.2
         side = (RIGHT * rng.uniform(-1, 1) + UP * rng.uniform(-.6, 1) + way * rng.uniform(.2, 1)).normalized()
         travel = spec['reach'] * rng.uniform(.3, 1.)
-        if tool is not None and not burst and ST.tool_pose(tool, f0) is not None: at = Vector(ST.tool_pose(tool, f0)[0])
+        if tool is not None and not burst and not spec.get('wash') and ST.tool_pose(tool, f0) is not None: at = Vector(ST.tool_pose(tool, f0)[0])
         if f0 < -30 or f0 + life > ST.N - 1 or (ONLY and not any(f0 <= ST.film_clock(g) <= f0 + life for g in ONLY)): continue
         bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, location=at); o = bpy.context.object; o.name = 'Debris ' + spec['kind']; o.data.materials.append(mat)
         for q in o.data.polygons: q.use_smooth = spec['kind'] != 'shard'
@@ -726,9 +729,21 @@ for spec in ST.debris() + ST.shards():
             elif spec.get('inward'): p = at + side * travel * (1 - u) ** 1.5
             else: p = at + side * travel * (u - .3 * u * u) - UP * travel * .35 * u * u
             if shard:                                               # thrown from the tip, then falling: it leaves the picture or washes down, it does not blink out
-                p = at + side * travel * (u - .25 * u * u) - UP * travel * .9 * u * u
+                p = at + way * travel * u ** 1.3 + side * spec['size'] * .8 * u if spec.get('wash') else at + side * travel * (u - .25 * u * u) - UP * travel * .9 * u * u
                 key(o, 'rotation_euler', frame, tuple(w * u for w in spin))
             key(o, 'location', frame, tuple(p)); key(o, 'scale', frame, tuple(r * q * (1 - (.45 if not shard else .2) * u) for q in squash))
+# Shock waves: each pulse leaves the head's cushion as a wide faint ring and closes on the stone in 9 frames, where it meets (pstate.pulses). The rings are what shows that the head, outside the body, aims at the stone.
+for pulse in ST.pulses():
+    out, stone = Vector(pulse['out']).normalized(), Vector(pulse['at']); head = stone + out * pulse['standoff']; turn = Vector((0, 0, 1)).rotation_difference(out)
+    for t0 in range(pulse['start'], pulse['end'] - 10, pulse['every']):
+        frames = [scene_of(t0 + k) for k in range(0, 10, 3)]
+        if frames != sorted(frames) or (ONLY and not any(t0 <= ST.film_clock(g) <= t0 + 9 for g in ONLY)): continue
+        bpy.ops.mesh.primitive_torus_add(major_radius=1., minor_radius=.035, major_segments=48, minor_segments=6, location=head); o = bpy.context.object; o.name = 'Shock wave'; o.data.materials.append(water)
+        o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = turn
+        visible(o, range(frames[0], frames[-1] + 1))
+        for k, frame in zip(range(0, 10, 3), frames):
+            u = k / 9.; ring = max(.8, .42 * pulse['standoff'] * (1 - u))
+            key(o, 'location', frame, tuple(head.lerp(stone, u))); key(o, 'scale', frame, (ring, ring, ring))
 # Drape behind, world and lights of the dental scenes, scaled to this subject and turned to this view.
 drape = shade('Backdrop', LOOK.get('backdrop_cols') or [(.02, .08, .11), (.06, .20, .25), (.14, .38, .44)], .55, .28, 3.5, coat=.15, warm=False, imagefile='leather_red_02_rough_1k.jpg')
 far = 1.6 * LM['extent'] + 60
