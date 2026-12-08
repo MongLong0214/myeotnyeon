@@ -5756,6 +5756,84 @@
     "topic": "발치"
    },
    "acquired": "2026-12-07"
+  },
+  "shockwave_head": {
+   "kind": "instrument",
+   "label": "충격파 발생기",
+   "tags": [
+    "shockwave_head",
+    "요로결석"
+   ],
+   "licence": "original",
+   "provenance": "Original parametric model authored in this repository (anat_kit/warehouse/instruments.py, generator 'shockwave_head'). No third-party geometry. Sizes are published nominal sizes, each listed with its source and not yet checked against a maker drawing.",
+   "generator": "shockwave_head",
+   "dimension_sources": [
+    {
+     "what": "source housing 150 mm across, water cushion 22 mm proud",
+     "source": "electromagnetic therapy heads of current lithotripters have apertures of roughly 120-300 mm (maker data sheets); nominal size from the cited class of product; not checked against a maker drawing in this build",
+     "verified": false
+    },
+    {
+     "what": "focus 150 mm beyond the cushion (FOCUS_MM)",
+     "source": "focal depths of current lithotripters are roughly 120-170 mm (maker data sheets); nominal size from the cited class of product; not checked against a maker drawing in this build",
+     "verified": false
+    }
+   ],
+   "objects": [
+    "shockwave_head"
+   ],
+   "normalised": {
+    "units": "mm",
+    "scale": 1.0,
+    "up": "+Z (working end at z=0 or the far end)",
+    "size_mm": [
+     162.6,
+     162.6,
+     190.0
+    ],
+    "tip_mm": [
+     0,
+     0,
+     0
+    ]
+   },
+   "files": [
+    {
+     "path": "assets/shockwave_head/part0.npz",
+     "sha256": "c89d41173f124845563e3f4932e0249815751ae3f6ac8574ceae5462cd8e7dc3",
+     "bytes": 28601
+    }
+   ],
+   "smoke": {
+    "pictures": [
+     "smoke/shockwave_head/0000.png"
+    ],
+    "sha256": "6a135b2200c602061ccdd7fd5b81762e89f81248b3020198b81843722a05d971",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.2964,
+    "edge_pixels": 0,
+    "contrast": 20.72
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "instrument",
+    "name": "shockwave_head",
+    "label_ko": "충격파 발생기",
+    "terms": [
+     "shockwave head",
+     "shock wave lithotripter",
+     "extracorporeal lithotripter",
+     "ESWL head",
+     "lithotripter"
+    ],
+    "family": "none",
+    "draws": "",
+    "topic": "요로결석"
+   },
+   "acquired": "2026-12-08"
   }
  },
  "primitives": {
@@ -8598,6 +8676,90 @@
     "topic": "뉴럴링크 뇌 임플란트 이식"
    },
    "acquired": "2026-12-07"
+  },
+  "shatter_urinary_stone": {
+   "kind": "action",
+   "family": "shatter",
+   "params": {
+    "size_mm": "2-20: size of the stone before it breaks",
+    "count": "6-120: grains it breaks into"
+   },
+   "draws": "Focused shock-wave pulses from a head held outside the body meet on the stone lodged in the ureter, and it cracks and falls apart into sand-like grains.",
+   "label": "결석 분쇄",
+   "tags": [
+    "요로결석"
+   ],
+   "licence": "original",
+   "provenance": "Parametric distance-field primitive authored in this repository (anat_kit/warehouse/primitives.py); no third-party geometry. Sizes and rates come from the plan, which cites them.",
+   "call": "primitives.field('shatter', base, axes, u, at, **params)",
+   "smoke": {
+    "pictures": [
+     "smoke/shatter_urinary_stone/0000.png",
+     "smoke/shatter_urinary_stone/0001.png",
+     "smoke/shatter_urinary_stone/0002.png"
+    ],
+    "sha256": "9438005591835f76903424237dc3286ee289e0bcf2a36f87af31ea663d966051",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.0608,
+    "edge_pixels": 0,
+    "contrast": 31.45
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "action",
+    "name": "shatter_urinary_stone",
+    "label_ko": "결석 분쇄",
+    "terms": [],
+    "family": "shatter",
+    "draws": "Focused shock-wave pulses from a head held outside the body meet on the stone lodged in the ureter, and it cracks and falls apart into sand-like grains.",
+    "topic": "요로결석"
+   },
+   "acquired": "2026-12-08"
+  },
+  "flow_urine_ureter": {
+   "kind": "action",
+   "family": "flow",
+   "params": {
+    "radius_mm": "1-12: thickness of the stream",
+    "ripples": "0-6: travelling bulges along it"
+   },
+   "draws": "Urine carrying the stone grains runs down the ureter from the kidney toward the bladder.",
+   "label": "소변 배출",
+   "tags": [
+    "요로결석"
+   ],
+   "licence": "original",
+   "provenance": "Parametric distance-field primitive authored in this repository (anat_kit/warehouse/primitives.py); no third-party geometry. Sizes and rates come from the plan, which cites them.",
+   "call": "primitives.field('flow', base, axes, u, at, **params)",
+   "smoke": {
+    "pictures": [
+     "smoke/flow_urine_ureter/0000.png",
+     "smoke/flow_urine_ureter/0001.png",
+     "smoke/flow_urine_ureter/0002.png"
+    ],
+    "sha256": "a19c99773019a8e6ed9e9bba33e3c309d9be9546f6e7f9c5f0c98b5dd4587e47",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.2161,
+    "edge_pixels": 0,
+    "contrast": 31.32
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "action",
+    "name": "flow_urine_ureter",
+    "label_ko": "소변 배출",
+    "terms": [],
+    "family": "flow",
+    "draws": "Urine carrying the stone grains runs down the ureter from the kidney toward the bladder.",
+    "topic": "요로결석"
+   },
+   "acquired": "2026-12-08"
   }
  },
  "refused": {
@@ -9513,25 +9675,6 @@
     "topic": "요로결석"
    },
    "reason": "parts of one subject must touch or adjoin in the source: ['skin (36.3 mm)'] are further than 12.0 mm from every other part; a part shown without its neighbour floats (owner, 2026-11-20). Name the structure between them.",
-   "date": "2026-12-08",
-   "capability": "0df9c1bc7d"
-  },
-  "instrument:shockwave_head": {
-   "need": {
-    "kind": "instrument",
-    "name": "shockwave_head",
-    "label_ko": "충격파 헤드",
-    "terms": [
-     "shockwave head",
-     "extracorporeal lithotripter",
-     "shock wave lithotripter",
-     "ESWL head"
-    ],
-    "family": "none",
-    "draws": "",
-    "topic": "요로결석"
-   },
-   "reason": "no generator in instruments.py is a 'shockwave_head' (terms ['shockwave head', 'extracorporeal lithotripter', 'shock wave lithotripter', 'ESWL head']); it has ['arthroscope', 'balloon_catheter', 'bone_drill', 'bone_rasp', 'bone_saw', 'bone_screw_plate', 'bronchoscope', 'catheter', 'colonoscope', 'cystoscope', 'dental_implant', 'dental_scaler', 'ear_curette', 'electrocautery_pencil', 'gastroscope', 'guidewire', 'hair_punch', 'hernia_mesh', 'hip_prosthesis', 'hypodermic_needle', 'implant_puck', 'intraocular_lens', 'laparoscope', 'laser_fibre', 'ligation_clip', 'liposuction_cannula', 'osteotome', 'phaco_tip', 'polypectomy_snare', 'prosthetic_heart_valve', 'robot_needle_head', 'seated_implant', 'stent', 'stone_basket', 'suction_tip', 'surgical_stapler', 'suture_needle', 'tissue_forceps', 'trephine', 'trocar', 'ureteroscope', 'urinary_catheter']. Add one with its published sizes; none was improvised.",
    "date": "2026-12-08",
    "capability": "0df9c1bc7d"
   },
