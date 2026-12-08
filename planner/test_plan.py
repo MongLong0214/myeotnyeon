@@ -20,7 +20,7 @@ class Refusals(unittest.TestCase):
 
     def test_other_approved_formulas_pass_and_unapproved_ones_do_not(self):
         for title in ('낚싯바늘을 그냥 두면 3일 뒤 손끝에서 생기는 일 #낚싯바늘', '멀쩡한 다리뼈를 일부러 부러뜨린다고? #사지연장'):
-            self.assertEqual(self.broken(lambda p, t=title: p.update(title=t)), '', title)
+            self.assertEqual(self.broken(lambda p, t=title: p.update(title=t, answer=dict(text='부러진 뼈 사이로 새 뼈가 자란다', keyword='치유'))), '', title)
         self.assertIn('title: must read', self.broken(lambda p: p.update(title='역류성식도염의 모든 것 #식도')))
         self.assertIn('hashtags', self.broken(lambda p: p.update(title='충치를 때울 때 치아 속에서 생기는 일')))
 
@@ -48,7 +48,7 @@ class Refusals(unittest.TestCase):
         finally: plan.SIGNALS = saved
 
     def test_the_question_title_form_is_approved(self):
-        self.assertEqual(self.broken(lambda p: p.update(title='위산이 올라오는데, 왜 식도 끝을 조일까? #역류성식도염')), '')
+        self.assertEqual(self.broken(lambda p: p.update(title='위산이 올라오는데, 왜 식도 끝을 조일까? #역류성식도염', answer=dict(text='약이 위산을 줄여 점막이 아문다', keyword='치유'))), '')
 
     def test_a_part_set_film_that_mostly_changes_tissue_is_refused_before_any_geometry(self):
         """Probe measurements, 7 Dec 2026: steps that only deposit, erode, constrict or flow move 0.001-0.02 of the picture (floor 0.0236 for the film); the implant, extraction, paracentesis and stone films were refused at the probe."""
@@ -76,6 +76,23 @@ class Refusals(unittest.TestCase):
         self.assertEqual(len(found), 1); self.assertIn("step cause: the label '하부식도괄약근'", found[0])
         field = json.loads((Path(__file__).parents[1] / 'anat_kit/composer/plans/ingrown_toenail.json').read_text())
         self.assertEqual(plan.label_misses(field), [])      # an operative field is simulated by its own timeline; the approved plan's labels stay on the picture
+
+    def test_a_question_title_is_answered_by_the_last_caption(self):
+        """Owner, 8 Dec 2026 (brain-implant draft): "the reason a robot is needed was weak". The last caption must carry a word of the plan's own answer, and the title must not already have it."""
+        ask = lambda title='위산이 올라오는데, 왜 약을 먹을까? #역류성식도염', **a: self.broken(lambda p: p.update(title=title, **a))
+        self.assertIn('needs "answer"', ask())
+        self.assertIn('is not in the last caption', ask(answer=dict(text='x', keyword='로봇')))
+        self.assertIn('already in the title', ask('위산이 올라오는데, 왜 치유를 기다릴까? #역류성식도염', answer=dict(text='x', keyword='치유')))
+        self.assertEqual(ask(answer=dict(text='약이 위산을 줄여 점막이 아문다', keyword='치유')), '')
+        self.assertEqual(self.broken(lambda p: None), '')      # a title that does not ask needs no answer
+
+    def test_the_first_step_is_at_most_three_seconds_except_in_a_field_film(self):
+        """Owner, 8 Dec 2026: "the opening shot was boring at 8 s"."""
+        def long_first(p): p['steps'][0]['frames'] = 120; p['steps'][1]['frames'] -= 20
+        self.assertIn('the first step is 120 frames (4.0 s); at most 100', self.broken(long_first))
+        self.assertEqual(plan.problems(GOOD, online=False), [])      # 100 frames: 3.3 s
+        field = json.loads((Path(__file__).parents[1] / 'anat_kit/composer/plans/carpal_tunnel_release.json').read_text())
+        self.assertNotIn('the first step is', ' | '.join(plan.problems(field, online=False)))      # its template's own timing (180 frames)
 
     def test_refusals(self):
         cases = {

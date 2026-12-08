@@ -379,6 +379,22 @@
   },
   "status": {
    "type": "string"
+  },
+  "answer": {
+   "type": "object",
+   "required": [
+    "text",
+    "keyword"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "text": {
+     "type": "string"
+    },
+    "keyword": {
+     "type": "string"
+    }
+   }
   }
  },
  "$defs": {

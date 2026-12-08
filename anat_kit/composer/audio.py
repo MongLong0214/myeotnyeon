@@ -24,8 +24,8 @@ SCORE = paths.SRC / 'episodes/anat_rootcanal/production/.cache/score'
 linear = lambda db: 10 ** (np.asarray(db) / 20)
 try:      # a set may ask for the quiet pad instead of the drone under its films (view.score = 'pad')
     import json as _json, parts as _P
-    SCORE_KIND = ((_P.record(_json.loads(paths.PLAN.read_text())).get('need') or {}).get('view') or {}).get('score')
-except Exception: SCORE_KIND = None
+    SCORE_KIND = ((_P.record(_json.loads(paths.PLAN.read_text())).get('need') or {}).get('view') or {}).get('score') or 'pad'      # the quiet pad under every set unless it asks for the drone (owner, 8 Dec 2026: a fitting, quiet BGM; the drone reads as 'a low ominous drone')
+except Exception: SCORE_KIND = 'pad'
 rms = lambda x: float(np.sqrt(np.mean(x * x)))
 def filtered(x, limits):
     return sosfilt(butter(2, limits, fs=RATE, btype='bandpass', output='sos'), x, axis=0)
@@ -51,7 +51,7 @@ def envelope(x, attack, release):
 
 def score():
     """The circular bed, a whole number of seamless loops of at most 30 s (one loop for a 30 s film), with a pluck on each caption change."""
-    pad = SCORE_KIND == 'pad'
+    pad = SCORE_KIND != 'drone'
     if pad:      # music, and quieter than the drone was: it lies under the film (owner, 8 Dec 2026: "Bgm을 좀 어울리는걸 은은하게 깔아")
         import bgm
         bed = bgm.pad(N, RATE).astype('float64'); bed *= linear(-35) / rms(bed)

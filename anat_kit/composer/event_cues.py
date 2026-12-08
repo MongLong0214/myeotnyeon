@@ -1,5 +1,7 @@
 """SFX windows for continuous, visible actions; never fill quiet time with a loop."""
-ACTION_SOUND = dict(incise='slice', excise='slice', rupture='pop', bore='sizzle', ablate='sizzle',
+from soundcheck import MAX_CUE_SECONDS, TRAIN
+
+ACTION_SOUND = dict(incise='slice', excise='slice', rupture='pop', bore='drill', ablate='sizzle',
                     insert='wet', suture='fibres', staple='tick', deploy='tick', flow='rush',
                     erode='fizz', deposit='tick', trephine='drill', thread='tick')
 
@@ -46,7 +48,7 @@ def field_cues(st):
         for lo,hi in sorted(spans):
             if merged and lo <= merged[-1][1]: merged[-1][1]=max(hi,merged[-1][1])
             else: merged.append([lo,hi])
-        result.extend((max(0,round(lo)), min(st.N-1,round(hi)),cue) for lo,hi in merged if hi>lo)
+        result.extend((max(0,round(lo)), min(st.N-1,round(hi),max(0,round(lo))+(round(MAX_CUE_SECONDS*30) if cue not in TRAIN else st.N)),cue) for lo,hi in merged if hi>lo)      # no recording sounds for more than MAX_CUE_SECONDS at a time
     return sorted(result)
 
 

@@ -62,5 +62,34 @@ class Hematoma(unittest.TestCase):
         self.assertFalse([c for a, b, c in self.cues if c in ('wet', 'fizz', 'rush')])            # no filler
 
 
+class Owner8Dec(unittest.TestCase):
+    """Owner, 8 Dec 2026, on the brain-implant draft: a 'Zerg hatchery' squelch (wet recordings held through whole steps), an ominous drone for a score, and stand-ins for a drill."""
+
+    def test_no_effect_sounds_for_more_than_three_seconds_at_a_time(self):
+        log = lambda f1: [dict(cue='wet', recording='211605', f0=100, f1=f1)]
+        self.assertEqual(soundcheck.misses(log(190)), [])      # 3.0 s
+        self.assertIn('sounds for 3.1 s', soundcheck.misses(log(193))[0])
+        self.assertIn('sounds for 8.0 s', soundcheck.misses(log(340))[0])
+        self.assertEqual(soundcheck.misses([dict(cue='heart', recording='332816', f0=0, f1=484)]), [])      # a train of single beats, not one recording held
+
+    def test_every_planned_cue_of_every_film_is_one_contact_not_a_bed(self):
+        import glob, json
+        from event_cues import plan_cues
+        for path in glob.glob(str(HERE / 'plans/*.json')) + glob.glob(str(HERE.parents[1] / 'planner/plans/*.json')):
+            plan = json.loads(Path(path).read_text())
+            longest = max((b - a for a, b, c in plan_cues(plan) if c not in soundcheck.TRAIN), default=0)
+            self.assertLessEqual(longest, 90, path)
+
+    def test_a_bore_or_a_trephine_is_a_drill_recording_and_it_is_licensed_cc0(self):
+        from event_cues import ACTION_SOUND
+        self.assertEqual((ACTION_SOUND['bore'], ACTION_SOUND['trephine']), ('drill', 'drill'))
+        key = soundcheck.RECORDINGS['drill']
+        libs = [soundcheck.Path(p) for p in ()] or [HERE.parent / 'assets/sfx_cc0'] + [Path(os.environ.get('ANAT_SHARED_WORK', '/Users/isaac/projects/verdict-kr/work')) / d for d in
+               ('episodes/anat_cavity/sfx_real/recordings', 'episodes/anat_wisdom/sfx_real/.sfx-work/recordings', 'anat_kit/assets/sfx_cc0')]
+        page = next((lib / f'{key}.html' for lib in libs if (lib / f'{key}.mp3').is_file() and (lib / f'{key}.html').is_file()), None)
+        if page is None: self.skipTest('the recordings are not on this machine')
+        self.assertIn('creativecommons.org/publicdomain/zero/1.0/', page.read_text())
+
+
 if __name__ == '__main__':
     unittest.main()

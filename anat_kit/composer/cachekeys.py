@@ -11,7 +11,7 @@ import hashlib
 import json
 from pathlib import Path
 
-COMPOSE_ONLY_TOP = ('title', 'claims', 'topic', 'notes', 'description')
+COMPOSE_ONLY_TOP = ('title', 'claims', 'topic', 'notes', 'description', 'answer')
 COMPOSE_ONLY_STEP = ('id', 'caption', 'keyword', 'label', 'claim', 'pmid', 'stage')
 
 

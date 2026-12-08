@@ -16,6 +16,10 @@ RECORDINGS = dict(wet='211605', fizz='212178', rush='680616', gurgle='209576',  
                   drill='707344', pierce='456772', snap='640672')      # the brain-implant film: a dental slow handpiece (a drill turning in bone), a pin pushed through cloth, tongs clicked shut      # the sound of a throbbing fingertip, a hot wire, a pierced plate, welling blood, cotton; the carpal-tunnel film: a blade drawn through gammon, fibres tearing (both CC0, anat_kit/assets/sfx_cc0)
 
 
+MAX_CUE_SECONDS = 3.      # owner, 8 Dec 2026 (brain-implant draft, 'Zerg hatchery'): a wet recording held through a whole step lay under the film as a squelching bed; no effect sounds longer than this at a time
+TRAIN = ('heart',)      # a train of single beats, each a short recording: its span is not one recording held
+
+
 def log_of(cues):
     """[{cue, recording, f0, f1}] of a state's (first frame, last frame, cue) list."""
     return [dict(cue=c, recording=RECORDINGS[c], f0=int(a), f1=int(b)) for a, b, c in cues]
@@ -30,6 +34,8 @@ def misses(log, seconds=MAX_USES_SECONDS):
     """Why this cue log is refused, one line each; [] when it passes. `seconds` is the film's length (plan.duration_s)."""
     out = []; by = {}; limit = max_uses(seconds)
     for c in log: by.setdefault(c['recording'], []).append(c)
+    for c in log:
+        if c['cue'] not in TRAIN and (c['f1'] - c['f0']) / 30 > MAX_CUE_SECONDS: out.append(f"cue {c['cue']} (recording {c['recording']}) sounds for {(c['f1'] - c['f0']) / 30:.1f} s from frame {c['f0']} (at most {MAX_CUE_SECONDS:g} s at a time)")
     for rec, uses in sorted(by.items()):
         starts = sorted(u['f0'] for u in uses)
         if len(uses) > limit: out.append(f"recording {rec} is used {len(uses)} times in {seconds:g} s (at most {limit}{'' if seconds == MAX_USES_SECONDS else f'; {MAX_USES} per {MAX_USES_SECONDS} s'}): {sorted({u['cue'] for u in uses})}")

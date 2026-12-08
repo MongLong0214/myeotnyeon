@@ -226,6 +226,7 @@ def tube_problems(plan, vocab):
 
 # Families that change the tissue without an instrument moving in the picture. Probe measurements of 7 Dec 2026 (share of the picture that moves, per step): deposit 0.008-0.020, erode 0.014,
 # constrict 0.004-0.019, flow 0.001-0.021 against 0.02-0.14 where an instrument works in frame. The bar's floor on the whole film is 0.0236.
+FIRST_STEP_FRAMES = 100
 SLOW_FAMILIES = ('deposit', 'erode', 'constrict', 'swell', 'flow', 'rupture')
 SLOW_SHARE = .25      # the gallbladder film that passed the probe had 17 % of its frames in such steps; the implant (33 %), extraction (44 %), paracentesis (70 %) and stone (100 %) films did not
 
@@ -279,7 +280,18 @@ def problems(plan, online=False):
     if problem:
         found.append('title: must read in one of the approved formulas (' + ', '.join(experiments.FORMULAS) + '; see channel/experiments.py): ' + problem)
 
+    if '?' in experiments.bare_of(title):      # owner, 8 Dec 2026 (brain-implant draft): "the reason a robot is needed was weak" - a title that asks must be answered by the last caption
+        answer = plan.get('answer') or {}
+        last = squeeze(''.join(steps[-1]['caption']))
+        if not answer.get('text') or not answer.get('keyword'):
+            found.append('answer: a question title needs "answer": {"text": the answer in one sentence, "keyword": a word of it that stands in the last caption}')
+        elif squeeze(answer['keyword']) not in last:
+            found.append(f"answer: the keyword {answer['keyword']!r} is not in the last caption ({' '.join(steps[-1]['caption'])!r}); the last caption must answer the title's question")
+        elif squeeze(answer['keyword']) in squeeze(title):
+            found.append(f"answer: the keyword {answer['keyword']!r} is already in the title, so the last caption does not answer it; use a word that only the answer has")
     subject = plan['subject']
+    if plan['subject']['kind'] != 'operative_field' and steps[0]['frames'] > FIRST_STEP_FRAMES:      # owner, 8 Dec 2026: "the opening shot was boring at 8 s"; a field film copies its template's own timing
+        found.append(f"timing: the first step is {steps[0]['frames']} frames ({steps[0]['frames'] / 30:.1f} s); at most {FIRST_STEP_FRAMES} (about 3 s): the film must change before the viewer scrolls on")
     if sum(s['frames'] for s in steps) != film['frames']:
         found.append(f"timing: steps sum to {sum(s['frames'] for s in steps)} frames, the film is {film['frames']}")
     most = max(STEPS_PER_30S, film['frames'] * STEPS_PER_30S // 900)      # 9 steps in 30 s, as before; a longer film the same density
@@ -378,6 +390,8 @@ RULES = """Rules, each one checked by a program after you answer:
 - First step: new_view false. It is the first second of the film: the most provocative true thing, already moving, seen close (tube_into_body: a macro view with a surge; part_set: a macro or mid view of the topic's central action).
 - part_set: at most a quarter of the frames may sit in steps whose actions only change tissue (deposit, erode, constrict, swell, flow, rupture); every other step has an instrument action working in frame. The film is judged on how much of the picture moves.
 - tube_into_body: a label at "body" needs a wide view or a view of the body or fluid; in any other view the body is off the picture.
+- The first step lasts at most 100 frames (about 3 s) unless the subject is an operative_field: the opening shot must change before the viewer scrolls on.
+- A title that ends in ? is answered by the LAST step's caption in plain words (the reason, not the name of the result). Put the answer in the plan: "answer": {"text": one sentence, "keyword": a word of it that stands in the last caption and not in the title}.
 - Every step has at least one action marked "kinetic" in the vocabulary, so something is moving in every shot; a step that only changes colour or state is refused.
 - new_view is true exactly when the step's view string differs from the previous step's; at most 4 in the film.
 - caption: one or two Korean lines, each at most 14 characters, nothing promised or guaranteed, ending in the plain form the approved films use (…한다, …된다, …생긴다), never …요 or …니다. keyword is a word inside the caption.

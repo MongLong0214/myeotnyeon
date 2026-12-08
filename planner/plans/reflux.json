@@ -77,7 +77,7 @@
  "steps": [
   {
    "id": "hook",
-   "frames": 120,
+   "frames": 100,
    "caption": [
     "위 속 내용물이",
     "식도로 솟구친다"
@@ -93,13 +93,13 @@
     {
      "do": "surge",
      "height_mm": 60,
-     "times": 2
+     "times": 1
     }
    ]
   },
   {
    "id": "sphincter",
-   "frames": 150,
+   "frames": 170,
    "caption": [
     "조임근이 풀리면",
     "문이 열린다"

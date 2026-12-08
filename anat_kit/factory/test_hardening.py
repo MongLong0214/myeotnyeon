@@ -150,6 +150,12 @@ class Hardening(unittest.TestCase):
                 c=stamps(fixture(),make.HERE,make.PIPES['operative_field'])
             self.assertNotEqual(a['audio'] if suffix=='audio.py' else a['plates'],c['audio'] if suffix=='audio.py' else c['plates'],suffix)
 
+    def test_09b_the_quiet_pad_is_the_default_score(self):
+        spec=importlib.util.spec_from_file_location('composer_audio_pad',ROOT/'anat_kit/composer/audio.py'); audio=importlib.util.module_from_spec(spec); spec.loader.exec_module(audio)
+        self.assertEqual(audio.SCORE_KIND,'pad')      # a plan whose set names no score gets the pad, not the drone (owner, 8 Dec 2026)
+        source=(ROOT/'anat_kit/composer/audio.py').read_text()
+        self.assertIn("pad = SCORE_KIND != 'drone'",source)
+
     def test_10_heartbeat_tracks_stretched_and_uneven_clock(self):
         spec=importlib.util.spec_from_file_location('composer_audio_hardening',ROOT/'anat_kit/composer/audio.py'); audio=importlib.util.module_from_spec(spec); spec.loader.exec_module(audio)
         from scipy.signal import find_peaks
