@@ -196,7 +196,17 @@ def disc_mesh(radius, thickness, sides=64):
     return v.astype('f'), np.array(f, 'i')
 
 
-def field(family, base, axes, u, at, axis=(0, 0, 1), into=(1, 0, 0), seed=7, **params):
+LOCAL = ('trephine', 'ablate', 'excise', 'bore', 'rupture', 'incise', 'swell', 'erode')      # reshapes that change the base only near the landmark
+
+
+def _reach(family, p, base):
+    """How far from the landmark a local reshape can change the base: the cut's own extent (four radii for a bell) plus the deepest the base
+    reaches inside its surface, since min(base, -cut) moves the base only where the cut comes within that depth."""
+    if family in ('swell', 'erode'): return 4. * p['radius_mm']
+    return sum(float(p.get(k, 0)) for k in ('length_mm', 'radius_mm', 'depth_mm', 'gap_mm')) + TREPHINE_LEAD + 10. + max(0., float(np.max(base)))
+
+
+def field(family, base, axes, u, at, axis=(0, 0, 1), into=(1, 0, 0), seed=7, _boxed=False, **params):
     if family not in FAMILIES:
         raise ValueError(f'{family!r} is not a primitive family {sorted(FAMILIES)}')
     unknown = set(params) - set(FAMILIES[family]['params'])
@@ -204,7 +214,15 @@ def field(family, base, axes, u, at, axis=(0, 0, 1), into=(1, 0, 0), seed=7, **p
         raise ValueError(f'{family} takes {sorted(FAMILIES[family]["params"])}, got {sorted(unknown)}')
     p = dict(DEFAULTS[family], **params)
     u = float(min(1.0, max(0.0, u)))
-    x, y, z = np.ix_(*[np.asarray(a, float) for a in axes])
+    if family in LOCAL and base is not None and not _boxed:      # float32, and only the box around the landmark is computed: a head's skin grid is ~80M voxels (12 Dec: 10-19 GB a worker)
+        out = np.array(base, 'f')
+        if u == 0: return out
+        reach = _reach(family, p, base); c = np.asarray(at, float)
+        box = tuple(slice(*np.searchsorted(np.asarray(a), [c[k] - reach, c[k] + reach])) for k, a in enumerate(axes))
+        if any(b.start >= b.stop for b in box): return out
+        out[box] = field(family, out[box], [np.asarray(a)[b] for a, b in zip(axes, box)], u, at, axis=axis, into=into, seed=seed, _boxed=True, **params)
+        return out
+    x, y, z = np.ix_(*[np.asarray(a, 'f') for a in axes])
     shape = tuple(len(a) for a in axes)
     axis, into = _unit(axis), _unit(into)
     if family == 'flow':
@@ -217,7 +235,7 @@ def field(family, base, axes, u, at, axis=(0, 0, 1), into=(1, 0, 0), seed=7, **p
             best = np.where(nearer, d, best); along = np.where(nearer, done + s * length, along); done += length
         radius = p['radius_mm'] * (1 + 0.14 * np.sin(2 * np.pi * (p['ripples'] * along / (total + 1e-9) - 3 * u)))
         return np.minimum(radius - best, front - along).astype('f')
-    at = np.asarray(at, float)
+    at = np.asarray(at, 'f'); axis, into = axis.astype('f'), into.astype('f')
     rx, ry, rz = x - at[0], y - at[1], z - at[2]
     r = np.sqrt(rx ** 2 + ry ** 2 + rz ** 2)
     side = np.cross(axis, into)
@@ -276,7 +294,7 @@ def field(family, base, axes, u, at, axis=(0, 0, 1), into=(1, 0, 0), seed=7, **p
         return np.broadcast_to(out, shape).astype('f')
     if base is None:
         raise ValueError(f'{family} changes a field; give the base field')
-    base = np.asarray(base, float)
+    base = np.asarray(base, 'f')
     if u == 0:
         return base.astype('f')
     if family == 'trephine':
@@ -332,9 +350,9 @@ def flap_field(base, axes, at, axis, into, **params):
     """The solid piece an `excise` with flap=1 frees: `base` (the intact surface layer) inside the round and above the hinge chord. Meshed and posed by the scene; the hinge line lies
     FLAP_HINGE * radius below `at` along `axis`, across the ring's plane."""
     p = dict(DEFAULTS['excise'], **params); R = p['radius_mm']
-    x, y, z = np.ix_(*[np.asarray(a, float) for a in axes]); at = np.asarray(at, float); axis = _unit(axis)
+    x, y, z = np.ix_(*[np.asarray(a, 'f') for a in axes]); at = np.asarray(at, 'f'); axis = _unit(axis).astype('f')
     rx, ry, rz = x - at[0], y - at[1], z - at[2]; r = np.sqrt(rx ** 2 + ry ** 2 + rz ** 2); s = rx * axis[0] + ry * axis[1] + rz * axis[2]
-    return np.minimum.reduce([np.asarray(base, float), np.broadcast_to(R - r, np.shape(base)), np.broadcast_to(s + FLAP_HINGE * R, np.shape(base))]).astype('f')
+    return np.minimum.reduce([np.asarray(base, 'f'), np.broadcast_to(R - r, np.shape(base)), np.broadcast_to(s + FLAP_HINGE * R, np.shape(base))]).astype('f')
 
 
 def demo(family, u, h=0.5, alone=False):

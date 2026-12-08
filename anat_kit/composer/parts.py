@@ -9,7 +9,9 @@ space between them and the skin filled as soft tissue, so the set is never shown
 from the set: the camera looks along its thinnest direction, from the side nearer the skin, with its longest direction upright.
 Actions are the warehouse's primitives (primitives.field) applied at landmarks measured from the meshes.
 """
+import gc
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -120,10 +122,21 @@ def crossings(mesh, axes):
     return count
 
 
-def signed(occupied, h, smooth=.85):
+def signed(occupied, h, smooth=.85, band=None):
+    """Signed distance (mm) to the boundary of `occupied`, smoothed. band: distances are exact up to this many voxels and computed slab by slab along z
+    (a whole-body skin grid is ~80M voxels; one transform of it took 6 GB, 9 Dec); farther from the boundary they are at least band voxels."""
     from scipy import ndimage as ndi
-    d = ndi.distance_transform_edt(occupied) - ndi.distance_transform_edt(~occupied)
-    return (ndi.gaussian_filter(d.astype('f'), smooth) * h).astype('f')
+    if band:
+        d = np.empty(occupied.shape, 'f'); n = occupied.shape[2]; step = 64
+        for z0 in range(0, n, step):
+            a, b = max(0, z0 - band), min(n, z0 + step + band); part = occupied[:, :, a:b]
+            d[:, :, z0:min(n, z0 + step)] = (ndi.distance_transform_edt(part) - ndi.distance_transform_edt(~part))[:, :, z0 - a:z0 - a + min(step, n - z0)]
+            del part; gc.collect()
+    else:
+        d = ndi.distance_transform_edt(occupied).astype('f'); gc.collect()
+        d -= ndi.distance_transform_edt(~occupied).astype('f'); gc.collect()
+    d = ndi.gaussian_filter(d, smooth, output=np.float32); d *= h
+    return d
 
 
 def flesh(axes, origin):
@@ -323,8 +336,8 @@ def window_field(fr, axes):
 
 def plane_field(fr, axes):
     """Positive behind the cut (kept), negative on the camera's side."""
-    x, y, z = np.ix_(*axes); c, d = fr['centre'], fr['d']
-    return -((x - c[0]) * d[0] + (y - c[1]) * d[1] + (z - c[2]) * d[2]).astype('f')
+    x, y, z = np.ix_(*[np.asarray(a, 'f') for a in axes]); c, d = (np.asarray(fr[k], 'f') for k in ('centre', 'd'))
+    return -((x - c[0]) * d[0] + (y - c[1]) * d[1] + (z - c[2]) * d[2])
 
 
 def hero_grid(fr, part, reach=6.):
@@ -346,7 +359,7 @@ def scalp_field(hero, axes):
     for k in range(shell.shape[2]):                                                          # each horizontal section of the head is a closed ring: filled, it is the head
         if shell[:, :, k].any(): envelope[:, :, k] = ndi.binary_fill_holes(shell[:, :, k])
     envelope = ndi.median_filter(envelope.astype(np.uint8), size=(3, 3, 3)) > 0
-    h = float(axes[0][1] - axes[0][0]); depth = signed(envelope, h, 1.0)
+    h = float(axes[0][1] - axes[0][0]); depth = signed(envelope, h, 1.0, band=int(np.ceil(3 * SCALP / h)) + 4)      # only the outer SCALP mm matter
     return np.minimum(depth, SCALP - depth).astype('f')
 
 
@@ -443,9 +456,12 @@ def action_job(st, fr, parts, a):
         for hero in parts: paste(base, axes, hero['v'], hero['f'])
         job.update(axes=axes, base=base)
         return job
-    if a['family'] in RESHAPE:
-        d = np.load(CACHE / f"herofield{a['target']}.npz")
-        job.update(axes=[d['x'], d['y'], d['z']], base=d['f'])
+    if a['family'] in RESHAPE:      # the base is read from disk when it is used (memory-mapped), never held per action
+        src = CACHE / f"herofield{a['target']}.npz"; flat = CACHE / f"herofield{a['target']}.npy"
+        d = np.load(src)
+        if not flat.exists() or flat.stat().st_mtime < src.stat().st_mtime:
+            tmp = flat.with_suffix(f'.{os.getpid()}.npy'); np.save(tmp, d['f']); tmp.replace(flat)
+        job.update(axes=[d['x'], d['y'], d['z']], base_path=flat)
         return job
     p = dict(primitives.DEFAULTS[a['family']], **a['params'])
     if a['family'] == 'flow':
@@ -478,35 +494,36 @@ def dynamic(plan, first, last):
     for a in st.actions:
         job = dict(a=a) if a.get('spares') or (a['family'] == 'insert' and a.get('instrument')) else action_job(st, fr, parts, a)
         if a['family'] in RESHAPE and not a.get('lining') and not a.get('spares'):
-            if a['target'] in chain: job['base'] = chain[a['target']]
-            done = primitives.field(a['family'], job['base'], job['axes'], 1., a['at'], axis=a['axis'], into=a['into'], **a['params'])
-            chain[a['target']] = done
+            if a['target'] in chain: job['base_path'] = chain[a['target']]
+            done = primitives.field(a['family'], np.load(job['base_path'], mmap_mode='r'), job['axes'], 1., a['at'], axis=a['axis'], into=a['into'], **a['params'])
+            chain[a['target']] = CACHE / f"chain{a['index']}_{first}.npy"; np.save(chain[a['target']], done); del done; gc.collect()
         jobs.append(job)
     for job in jobs:
         a = job['a']; k = a['index']
+        base = np.load(job['base_path'], mmap_mode='r') if 'base_path' in job else job.get('base')
         if a['family'] == 'insert' and a.get('instrument'): continue      # the instrument's own mesh goes in; no bare shaft is made
         if a.get('spares'): continue                                      # a removal that only takes a crust off makes no mesh of its own
         where = a['path'] if a['family'] == 'flow' else a['at']
         smooth = 30 if a.get('target') is not None and parts[a['target']]['name'] == 'skin' else 0
         if a['family'] == 'trephine' and first == 0:      # the disc this cut frees: one mesh, posed frame by frame by the scene (pstate.disc_pose)
             p = dict(primitives.DEFAULTS['trephine'], **a['params']); v, f = primitives.disc_mesh(p['radius_mm'] - 1.4, p['depth_mm']); np.savez_compressed(CACHE / f'act{k}_disc.npz', v=v, f=f)
-        make = lambda u: primitives.field(a['family'], job['base'], job['axes'], u, where, axis=a['axis'], into=a['into'], seed=7 + k, **a['params'])
+        make = lambda u: primitives.field(a['family'], base, job['axes'], u, where, axis=a['axis'], into=a['into'], seed=7 + k, **a['params'])
         if a['family'] == 'excise' and a['params'].get('flap') and first == 0 and not (CACHE / f'act{k}_flap.npz').exists():      # the flap this cut leaves hinged: one solid, turned back by the scene (pstate.flap_pose)
             save(f'act{k}_flap', primitives.flap_field(np.load(CACHE / f"herofield{a['target']}.npz")['f'], job['axes'], a['at'], a['axis'], a['into'], **a['params']), job['axes'], .5, smooth=smooth)
         if a['family'] == 'thread':      # threads are finer than any grid and each is its own rigid piece (build_parts / micro.py): only where they lie is written, from the surface of the part they are laid on
             if first == 0 and not (CACHE / f'thr{k}.npz').exists():
                 put = {}
-                for i, t in enumerate(primitives.threads(job['base'], job['axes'], where, axis=a['axis'], into=a['into'], seed=7 + k, **a['params'])): put.update({f'p{i}': t['path'], f'b{i}': t['beads']})
+                for i, t in enumerate(primitives.threads(base, job['axes'], where, axis=a['axis'], into=a['into'], seed=7 + k, **a['params'])): put.update({f'p{i}': t['path'], f'b{i}': t['beads']})
                 np.savez_compressed(CACHE / f'thr{k}.npz', **put)
-            if first == 0 and a['params'].get('hair'): np.savez_compressed(CACHE / f'act{k}_hair.npz', **dict(zip('vf', primitives.hair_mesh(job['base'], job['axes'], where, axis=a['axis'], into=a['into'], seed=7 + k, draw=a.get('draw', 1.), **a['params']))))
+            if first == 0 and a['params'].get('hair'): np.savez_compressed(CACHE / f'act{k}_hair.npz', **dict(zip('vf', primitives.hair_mesh(base, job['axes'], where, axis=a['axis'], into=a['into'], seed=7 + k, draw=a.get('draw', 1.), **a['params']))))
             continue
         if a.get('lining'):
             x, y, z = np.ix_(*job['axes']); r = np.sqrt((x - where[0]) ** 2 + (y - where[1]) ** 2 + (z - where[2]) ** 2)
-            p = dict(primitives.DEFAULTS['swell'], **a['params']); bell = np.exp(-(r / p.get('radius_mm', p.get('length_mm', 9))) ** 2); outside = -job['base']
+            p = dict(primitives.DEFAULTS['swell'], **a['params']); bell = np.exp(-(r / p.get('radius_mm', p.get('length_mm', 9))) ** 2); outside = -base
             make = lambda u: np.minimum(p['amount_mm'] * u * bell - outside, outside + .35).astype('f')      # a layer on the hard surface, thickest at the landmark
         cutface = plane_field(fr, job['axes']) if fr['cut'] and a['family'] in RESHAPE and not a.get('lining') else None
         if first == 0 and a['family'] == 'deposit' and not a.get('lining'):          # where and when each piece is: read by the scene to throw shards from the piece that is coming off
-            (CACHE / f'act{k}_pieces.json').write_text(json.dumps([[born, centre.tolist()] for born, centre, _, _ in primitives.pieces(job['base'], job['axes'], where, seed=7 + k, **a['params'])]))
+            (CACHE / f'act{k}_pieces.json').write_text(json.dumps([[born, centre.tolist()] for born, centre, _, _ in primitives.pieces(base, job['axes'], where, seed=7 + k, **a['params'])]))
         if first == 0 and not (CACHE / f'act{k}_final.npz').exists():
             f = make(1.); save(f'act{k}_final', f if cutface is None else np.minimum(f, cutface), job['axes'], .5, smooth=smooth)
         for scene in range(first, last):
@@ -515,6 +532,9 @@ def dynamic(plan, first, last):
             if u is None or (CACHE / f'act{k}_{scene:04d}.npz').exists(): continue
             f = make(u)
             save(f'act{k}_{scene:04d}', f if cutface is None else np.minimum(f, cutface), job['axes'], .5, smooth=smooth)
+            del f; gc.collect()
+        del base, cutface, make; gc.collect()
+    for path in chain.values(): path.unlink(missing_ok=True)
     print('dynamic', first, last, flush=True)
 
 

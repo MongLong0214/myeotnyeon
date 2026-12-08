@@ -25,7 +25,7 @@ BLENDER = os.environ.get('BLENDER', '/Applications/Blender.app/Contents/MacOS/Bl
 CHUNK = 150      # frames per Blender session when rendering plates
 
 
-FLOW_PARTS = 10      # 12 cores; four parts left the geometry stage at 10-12 minutes a draft (요로결석, 8 Dec)
+FLOW_PARTS = 1       # one mesh worker (owner, 9 Dec, after the 07:07 kernel panic: ten workers of 10-19 GB each; one worker now peaks ~5.6 GB on a whole-body skin)
 
 
 def flow_ranges(n):
