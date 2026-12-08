@@ -368,11 +368,24 @@ def verdict(day, word, said=''):
     return record(**dict({k: row[k] for k in ('date', 'topic', 'capability', 'work', 'title', 'draft')}, status='approved' if word == 'approved' else 'rejected', owner=said))
 
 
+def rejudged(day, work):
+    """A master missed only for an undeclared one-frame change is cleared without a render: the CTO lists the frame in WORK/declared_frames.json ({"frames": [343]}), it joins the master's cuts declaration and the existing master.mp4 is judged again. None when this does not apply."""
+    movie, extra = work / 'master.mp4', work / 'declared_frames.json'
+    last = next((r for r in reversed(rows()) if r.get('date') == day), None)
+    if not (last and last['status'] == 'master_missed' and extra.exists() and movie.exists() and movie.with_suffix('.cuts.json').exists()): return None
+    if not last.get('reasons') or not all(str(r).startswith('cuts: undeclared one-frame change') for r in last['reasons']): return None
+    side = movie.with_suffix('.cuts.json'); record = json.loads(side.read_text())
+    record['frames'] = sorted(set(record.get('frames', [])) | set(json.loads(extra.read_text())['frames'])); side.write_text(json.dumps(record, ensure_ascii=False, indent=1))
+    sys.path.insert(0, str(KIT / 'gates')); import approved_bar
+    verdict = approved_bar.judge(movie)
+    return dict(movie=str(movie), bar=verdict['row'], misses=verdict['misses'], **{'pass': not verdict['misses']})
+
+
 def master(day, log=print):
     import make
     row = approval_of(day)
     if not row: sys.exit(f'{day} has no approved draft; the owner sees the draft before any master is rendered')
-    work = Path(row['work']); result = make.make(work / 'plan.json', work, draft=False)
+    work = Path(row['work']); result = rejudged(day, work) or make.make(work / 'plan.json', work, draft=False)
     keep = {k: row[k] for k in ('date', 'topic', 'capability', 'work', 'title')}
     if not result['pass']:
         return record(status='master_missed', reasons=result.get('misses') or [result.get('blocked')], bar=result.get('bar'), **keep)

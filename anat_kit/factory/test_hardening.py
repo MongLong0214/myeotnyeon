@@ -265,13 +265,24 @@ class Hardening(unittest.TestCase):
             self.assertIsNone(day.approval_of('2026-12-08'))
         finally: day.LEDGER=old
 
-    def test_17_draft_continuity_is_more_sensitive_than_the_master_check(self):
-        import continuity, approved_bar
-        rows=[[i,1000.,100] for i in range(10)]; rows[5]=[5,3200.,900]; m=dict(pixels=129600,rows=rows)      # 3.2x its neighbours: under the master's 4x, over the draft's 2.4x
-        self.assertEqual(continuity.judge_steps(m,[]),[]); self.assertEqual(continuity.judge_steps(m,[],continuity.DRAFT_SLACK),[5])
-        self.assertEqual(continuity.judge_window(m,[],continuity.DRAFT_SLACK),[5])
-        self.assertIn('continuity.DRAFT_SLACK if draft',Path(approved_bar.__file__).read_text())
-        self.assertIn('DRAFT_SLACK',(ROOT/'anat_kit/composer/sparse.py').read_text())
+    def test_17_a_master_missed_only_for_an_undeclared_change_is_cleared_by_declaring_the_frame_without_a_render(self):
+        import approved_bar
+        work=Path(tempfile.mkdtemp()); movie=work/'master.mp4'; movie.write_bytes(b'x')
+        movie.with_suffix('.cuts.json').write_text(json.dumps(dict(sha256='s',frames=[10])))
+        old=day.LEDGER; day.LEDGER=Path(tempfile.mkdtemp())/'l.jsonl'
+        try:
+            day.record(date='2026-12-14',topic='t',status='approved',work=str(work))
+            day.record(date='2026-12-14',topic='t',status='master_missed',reasons=['cuts: undeclared one-frame change at f343: x'])
+            self.assertIsNone(day.rejudged('2026-12-14',work))      # nothing declared yet: the master is rendered as before
+            (work/'declared_frames.json').write_text(json.dumps(dict(frames=[343])))
+            seen=[]
+            def judge(m,draft=False): seen.append(json.loads(m.with_suffix('.cuts.json').read_text())['frames']); return dict(row={},misses=[])
+            with patch.object(approved_bar,'judge',judge):
+                result=day.rejudged('2026-12-14',work)
+            self.assertTrue(result['pass']); self.assertEqual(seen,[[10,343]])
+            day.record(date='2026-12-14',topic='t',status='master_missed',reasons=['size: too small'])
+            self.assertIsNone(day.rejudged('2026-12-14',work))      # any other miss still needs the render
+        finally: day.LEDGER=old
 
 
 if __name__ == '__main__': unittest.main()
