@@ -25,10 +25,13 @@ BLENDER = os.environ.get('BLENDER', '/Applications/Blender.app/Contents/MacOS/Bl
 CHUNK = 150      # frames per Blender session when rendering plates
 
 
+FLOW_PARTS = 10      # 12 cores; four parts left the geometry stage at 10-12 minutes a draft (요로결석, 8 Dec)
+
+
 def flow_ranges(n):
-    """Scene-frame ranges the per-frame mesh programs split the film into: the n film frames and the 30 pre-roll frames after them, in four parts (a 30 s film: 0-233, 233-466, 466-699, 699-930)."""
+    """Scene-frame ranges the per-frame mesh programs split the film into: the n film frames and the 30 pre-roll frames after them, in FLOW_PARTS parts run side by side (a 30 s film: 0-93, 93-186, ... 837-930)."""
     total = n + 30
-    step = -(-total // 4); edges = [min(i * step, total) for i in range(5)]
+    step = -(-total // FLOW_PARTS); edges = [min(i * step, total) for i in range(FLOW_PARTS + 1)]
     return list(zip(edges, edges[1:]))
 
 
