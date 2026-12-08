@@ -41,14 +41,18 @@ def jumps(volumes, boxes=None):
     return found
 
 
+def cracks(st):
+    """Frames where a shatter's stone goes from whole to grains (progress .3-.42, pstate.progress): the plan's own change, not a jump."""
+    return {f for a in getattr(st, 'actions', []) if a.get('family') == 'shatter'
+            for f in range(int(a['start'] + .3 * (a['end'] - a['start'])), int(a['start'] + .42 * (a['end'] - a['start'])) + 2)}
+
+
 def boundaries(cache):
     """Film frames where the plan itself changes the picture: step starts and ends and the frames of each dissolve."""
     try:
         from state import State
         st = State()
-        cracks = {f for a in st.actions if a['family'] == 'shatter'      # the stone a shatter breaks goes from whole to grains in progress .3-.42 (pstate.progress): the plan's own change
-                  for f in range(int(a['start'] + .3 * (a['end'] - a['start'])), int(a['start'] + .42 * (a['end'] - a['start'])) + 2)}
-        return sorted(set(st.starts) | set(st.ends) | {f for a, b in st.dissolves for f in (a, b)} | cracks)
+        return sorted(set(st.starts) | set(st.ends) | {f for a, b in st.dissolves for f in (a, b)} | cracks(st))
     except Exception:
         return []
 

@@ -260,7 +260,7 @@ def _make(plan_path, work, draft, force=False, spp=None):
         import state
         if not field:      # an operative field has no per-frame meshes to compare: its surfaces are one mesh with shape keys, continuous by construction
             timeline = state.State(plan, json.loads((cache / 'landmarks.json').read_text()))      # the plan's own boundaries, from this plan: the environment of this process does not name it
-            jumped = meshcheck.check(cache, declared=sorted(set(timeline.starts) | set(timeline.ends) | {f for a, b in timeline.dissolves for f in (a, b)}), n=timeline.N)
+            jumped = meshcheck.check(cache, declared=sorted(set(timeline.starts) | set(timeline.ends) | {f for a, b in timeline.dissolves for f in (a, b)} | meshcheck.cracks(timeline)), n=timeline.N)
         (cache / 'meshcheck.json').write_text(json.dumps(jumped))
         if jumped and not force:
             return dict(blocked='meshcheck', misses=[f"{j['mesh']} jumps at f{j['frame']} ({j['what']} {j['step']} against {j['around']} around it)" for j in jumped], **{'pass': False})
