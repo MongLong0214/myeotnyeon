@@ -70,7 +70,7 @@
   "risks": "Open release is described as shown by hand-surgery sources; the guard under the ligament and the ulnar-side cut are not named in captions because no PMID in hand states them. A hand surgeon's check of the section view is advised. Title uses the `when` formula (make.py refuse() still allows only that one) and 5 of the last 6 titles are `when`, so rotation_note will warn; the `doubt` form '손목 인대를 칼로 갈라 신경을 풀어 준다고?' needs make.py refuse() to call experiments.title_problem first."
  },
  "lengths_s": {
-  "뉴럴링크 뇌 임플란트 이식": 59
+  "뉴럴링크 뇌 임플란트 이식": 51
  },
  "lengths_s_note": "Film length in seconds for a topic that is not 30 s (planner/plan.py topic_seconds). 7 Dec 2026: the owner picked the brain-computer-interface implant topic and asked for a 60 s film.",
  "plan_notes": {

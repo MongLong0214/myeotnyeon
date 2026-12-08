@@ -555,10 +555,14 @@ for a in ST.actions:
     visible(o, frames)
 for a in ST.actions:      # a small warm lamp over the opening while threads go in, so that the fine work is lit as under the surgeon's own light (the hole is deep and the key light slants)
     if a['family'] != 'thread': continue
+    # The lamp is on from the moment the cortex is first seen: where a dura is opened before the threads, from a third of the way into that cut. Lit only from the
+    # threads on, the cortex under the folded dura was a dark hole in the shot that shows it for the first time (brain-implant run 17, f700-770).
+    opened = [b for b in ST.actions if 'dura' in str(b.get('name', '')) and b['start'] < a['start']]
+    LAMP_ON = (opened[0]['start'] + (opened[0]['end'] - opened[0]['start']) // 3) if opened else a['start']
     lamp = D.lights.new('Thread lamp', 'POINT'); lamp.shadow_soft_size = 1.5; lamp.color = (1., .93, .82); lo = D.objects.new('Thread lamp', lamp); S.collection.objects.link(lo)
     lo.location = Vector(a['at']) + TOWARD * 16 + UP * 5
     for sc in SCENES:      # it comes up over 24 frames before the threads and goes down over the 12 after them: a lamp that switched on in one frame was a hard cut
-        c = ST.film_clock(sc); on = min(1., max(0., (c - (a['start'] - 24)) / 24.)) * min(1., max(0., 1. - (c - a['end']) / 12.))
+        c = ST.film_clock(sc); on = min(1., max(0., (c - (LAMP_ON - 24)) / 24.)) * min(1., max(0., 1. - (c - a['end']) / 12.))
         lamp.energy = on * 2400. * K * K / 60.; lamp.keyframe_insert('energy', frame=sc)
 # ---- the flap an excise leaves hinged, and the blood at every cut of the skin
 blood = fluids.body(shade('Blood', **ADDED[4][1]), GRAIN, mottle=.45, ripple=.7, rim=.03, blood=True)
