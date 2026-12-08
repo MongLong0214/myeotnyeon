@@ -22,6 +22,10 @@ TOOLED = ('insert', 'bore', 'ablate', 'incise', 'excise', 'trephine')           
 WET = ('scaler', 'handpiece', 'bur', 'drill', 'phaco', 'ultrasonic', 'saw', 'trephine')   # instruments that run under a water spray and vibrate
 FACING = ('trephine', 'neural_implant', 'insertion_needle')     # instruments whose round face meets the work square on: they come in along the view, not slanted from above like a needle
 CRUST = ('calculus', 'tartar', 'plaque', 'stone', 'wax', 'crust')            # what a removal takes off: if the plan laid none down first, it was already there
+FLAP_HINGE = .8                                                               # primitives.FLAP_HINGE
+FLAP_ANGLE = math.radians(128.)                                               # how far a flap is turned back about its hinge
+LIFT0, DESCENT, STAGGER, ARRIVE = 6.5, 30, 46, 12
+HIGH = 2.2 * LIFT0                                                             # mm a thread and the needle are held while out of the picture                                         # a thread comes down to the cortex from this high (mm) over this many frames; threads go in this many frames apart
 PREROLL = 30                                                                # the first step's action starts this many frames before the film
 # Sound: recorded cues the mix already holds (audio.TREAT), by what the action does.
 SOUND = dict(deposit=('fizz', 'wet'), flow=('rush', 'gurgle'), swell=('wet',), constrict=('wet',), erode=('fizz', 'wet'), incise=('wet', 'rush'), rupture=('wet', 'rush'),
@@ -149,11 +153,16 @@ def problems(plan):
 
 
 class PartState(TubeState):
+    preroll = PREROLL      # instances take the set's own value (view hint preroll_frames) in __init__
     def __init__(self, plan=None, lm=None):
         s = self._timeline(plan, lm)
         lm = self.lm
+        self.preroll = int(lm.get('preroll') or PREROLL)       # frames the first step's action has already run at frame 0 (the set's view hint `preroll_frames`: a film that opens on the cut well under way)
+        self.tilt = {k: tuple(v) for k, v in (lm.get('tilt') or {}).items()}      # per scale: (azimuth, elevation) in radians added to the camera's own swing: a close view is taken from the side, so that relief and depth read
+        self.lift = dict(lm.get('lift') or {})                  # per scale: how far the aim sits above the landmark, as a share of the field (negative: below); the view hint `lift`
         self.d0, self.up, self.right = (np.array(lm[k], float) for k in ('d', 'up', 'right'))
         self.basis = (self.right, -self.d0, self.up)
+        self.plumb = np.array(self.d0, float)      # the direction out of the tissue (toward the first camera): a close shot with a tilt marked upright keeps it pointing up the picture, so that a needle is vertical
         self.scales = {k: tuple(v) for k, v in lm['scales'].items()}
         self.dist = max(700., 2.6 * self.scales['wide'][0])
         self.names = [(p['name'], p['file']) for p in lm['parts']]
@@ -225,9 +234,10 @@ class PartState(TubeState):
                         p = (p + q) / 2; k = max(1., flat / (.32 * f1)); f0, f1 = min(f0 * k, self.scales['wide'][0]), min(f1 * k, self.scales['wide'][0])
                 mean = (f0 + f1) / 2; f0, f1 = mean + (f0 - mean) * push, mean + (f1 - mean) * push
                 u0, u1 = j / len(group), (j + 1) / len(group)
-                lift = lambda field, u: .06 * field * self.up + sign * (g - 1) * .11 * field * (u - .5) * self.right
-                start = (self.starts[i], f0, *(p + lift(f0, u0)), sign * g * (.24 - .46 * u0), .06 + .09 * u0 * min(g, 2.))
-                end = (self.ends[i], f1, *(p + lift(f1, u1)), sign * g * (.24 - .46 * u1), .06 + .09 * u1 * min(g, 2.))
+                lift = lambda field, u: self.lift.get(scale, .06) * field * (self.plumb if len(self.tilt.get(scale, ())) > 2 else self.up) + sign * (g - 1) * .11 * field * (u - .5) * self.right
+                az, el, *upright = self.tilt.get(scale, (0., 0.))
+                start = (self.starts[i], f0, *(p + lift(f0, u0)), sign * g * (.24 - .46 * u0) + az, .06 + .09 * u0 * min(g, 2.) + el, *upright)
+                end = (self.ends[i], f1, *(p + lift(f1, u1)), sign * g * (.24 - .46 * u1) + az, .06 + .09 * u1 * min(g, 2.) + el, *upright)
                 if keys:
                     start = (start[0], *[(a + b) / 2 for a, b in zip(keys[-1][1:], start[1:])]); keys[-1] = start
                 else: keys.append(start)
@@ -307,7 +317,7 @@ class PartState(TubeState):
 
     def progress(self, a, t):
         """How far the action has run on film frame t (0..1), or None outside its step. The first step's action is already under way at frame 0."""
-        start = a['start'] - (PREROLL if a['step'] == 0 else 0)
+        start = a['start'] - (self.preroll if a['step'] == 0 else 0)
         if a.get('removed_by') is not None and not (start <= t < a['end']):       # coming off: the removal's progress, backwards
             back = self.progress(self.actions[a['removed_by']], t)
             return None if back is None else float(1. - back)
@@ -324,19 +334,26 @@ class PartState(TubeState):
         u = self.progress(a, t)
         if u is None: return None
         p = a['params']; at, axis, into = (np.array(a[k], float) for k in ('at', 'axis', 'into')); f = a['family']
-        if f in ('insert', 'bore', 'trephine'): tip = at + into * float(p.get('depth_mm', 12)) * u
+        if f == 'trephine':      # the crown sinks with the cut (primitives.TREPHINE_LEAD: the cut starts above the landmark's plane)
+            D = float(p.get('depth_mm', 7)); lead = 5.5; tip = at + into * min(D, (D + lead) * min(1., u / .6) - lead)      # primitives.TREPHINE_LEAD: it comes down on the bone as the cut sinks
+        elif f in ('insert', 'bore'): tip = at + into * float(p.get('depth_mm', 12)) * u
         elif f == 'ablate': tip = at + axis * float(p.get('length_mm', 16)) * u
-        elif f == 'incise': tip = at + axis * float(p.get('length_mm', 22)) * (u - .5)
+        elif f == 'incise': tip = at + axis * (float(p.get('length_mm', 22)) * (u - .5) - (.8 if p.get('sweep') else 0.)) + into * min(float(p.get('depth_mm', 6)), 5.) * .75      # the blade is in the cut, not over it
+        elif f == 'excise' and p.get('flap'):      # round the arc over the top, as the cut goes (primitives.field), then drawn back from the finished cut
+            R = self.radius(a); psi0 = math.acos(-FLAP_HINGE); psi = -psi0 + 2 * psi0 * min(1., u / .5); side = np.cross(axis, into)
+            tip = at + R * (math.cos(psi) * axis + math.sin(psi) * side) + into * 2.2
         else: tip = at + axis * self.radius(a) * (2 * u - 1)
         hollow = a['target'] is None and f == 'insert' and abs(float(into @ self.d0)) < .5
         # Up and out of the picture, a little away from the lens: with the handle toward the camera the shank filled the frame, out of focus (스케일링 draft, 29 Nov).
         handle = -into if hollow else self.up * .8 + self.right * .32 - into * .22 - self.d0 * .25
         if any(w in a['instrument'] for w in FACING): handle = self.d0 * .5 + self.up * .8 + self.right * .15      # face-on to the work, tilted up so the lens sees the cut round it
+        if 'implant' in a['instrument']: handle = self.d0 + (self.up * .7 + self.right * .1) * 1.2 * (1 - u) ** 2      # an implant comes in tilted and is square to the opening when it sits
         handle = handle / np.linalg.norm(handle)
         tip = tip + handle * .3
-        start = a['start'] - (PREROLL if a['step'] == 0 else 0)
+        start = a['start'] - (self.preroll if a['step'] == 0 else 0)
         away = max(0., 1 - (t - start) / 14.) ** 2 + max(0., 1 - (a['end'] - 1 - t) / 10.) ** 2
         tip = tip + handle * 70. * away
+        if f == 'excise' and p.get('flap'): tip = tip + handle * 70. * min(1., max(0., (u - .5) / .12)) ** 2     # the blade leaves once the ring is cut and the flap comes up
         if any(w in a['instrument'] for w in WET): tip = tip + np.cross(handle, self.d0) * .22 * math.sin(t * 2.9) + handle * .1 * math.sin(t * 4.3)
         return tip, handle
 
@@ -348,6 +365,62 @@ class PartState(TubeState):
         v = min(1., max(0., (u - .6) / .4)); at = np.array(a['at'], float); toward = -np.array(a['into'], float)
         centre = at + toward * (.15 + 16. * v ** 2) + self.up * (130. * v ** 2.2) + self.right * (30. * v ** 2)
         return centre, 1.0 * v ** 1.4, 2.6 * v
+
+    def flap_angle(self, a, t):
+        """Radians a flap (an excise with flap=1) is turned about its hinge on film frame t, or None while it is not a separate piece yet: it comes free when the ring is cut (half the step), is turned back
+        over the next 40 % of it and stays turned."""
+        start = a['start'] - (self.preroll if a['step'] == 0 else 0)
+        u = (t - start + 1) / (a['end'] - start)
+        if u < .5: return None
+        v = min(1., (u - .5) / .4); return FLAP_ANGLE * (3 * v ** 2 - 2 * v ** 3)
+
+    # --- threads, one by one, as the needle lowers them -------------------------------------------------------------
+    def thread_clock(self, a, i):
+        """Film frame at which thread i of a `thread` action starts to come down."""
+        n = max(int(a['params'].get('count', 6)), 1); return a['start'] + 12 + i * min(STAGGER, (a['end'] - a['start'] - 60) // n)
+
+    def descent(self, a):
+        """Frames a thread takes to go down. The needle arrives (ARRIVE), goes down, waits 2 frames and is drawn back over 8 before it is due at the next thread: when the
+        threads follow each other faster than that allows, the descent is what gives. Before this the needle was still down in the tissue when its turn at the next thread
+        began, and it went from the one to the other in a frame (brain-implant run 17, f1100)."""
+        n = max(int(a['params'].get('count', 6)), 1); every = min(STAGGER, (a['end'] - a['start'] - 60) // n)
+        return max(8, min(DESCENT, every - ARRIVE - 10))
+
+    def thread_lift(self, a, i, t):
+        """mm that thread i is held above the cortex on frame t: out of the picture (HIGH) before its turn, brought down to LIFT0 with the needle over the ARRIVE frames before, lowered to 0 over DESCENT frames, and there it stays."""
+        t0 = self.thread_clock(a, i)
+        if t < t0:
+            v = min(1., max(0., (t - (t0 - ARRIVE)) / ARRIVE)); return HIGH + (LIFT0 - HIGH) * (3 * v ** 2 - 2 * v ** 3)
+        v = min(1., max(0., (t - t0) / self.descent(a))); return LIFT0 * (1 - (3 * v ** 2 - 2 * v ** 3))
+
+    def needle_lift(self, a, i, t):
+        """mm the needle's tip is above where thread i's tip lies in the tissue: with the thread while it comes in and goes down, then drawn back out of the picture (HIGH)."""
+        t0 = self.thread_clock(a, i); w = min(1., max(0., (t - (t0 + self.descent(a) + 2)) / 8.))
+        return max(self.thread_lift(a, i, t), HIGH * (3 * w ** 2 - 2 * w ** 3))
+
+    def needle_thread(self, a, t):
+        """Index of the thread the needle is working on at film frame t (the last one whose arrival has begun), or None before the first."""
+        n = int(a['params'].get('count', 6)); live = [i for i in range(n) if t >= self.thread_clock(a, i) - ARRIVE]
+        return live[-1] if live else None
+
+    def dimple(self, a, i, t):
+        """0..1: how far the cortex under thread i is pressed in. The surface gives under the tip, then the tip pierces it and the surface springs back."""
+        t0 = self.thread_clock(a, i)
+        d = self.descent(a)
+        if t < t0 + d: lift = self.thread_lift(a, i, t); return float(max(0., 1 - lift / 1.1) ** 1.6)
+        return float(max(0., 1 - (t - t0 - d) / 6.) ** 2)
+
+    def spikes(self, t, count):
+        """([firing 0..1 for each thread], how strongly pulses run up the threads) at film frame t. Nothing fires until the signals step starts; then each thread's contacts fire in bursts of their own."""
+        step = next((i for i, x in enumerate(self.steps) if x['id'] == 'signals'), None)
+        if step is None: step = max((a['step'] for a in self.actions if a['family'] == 'thread'), default=0) + 1
+        start = self.starts[step] if step < len(self.starts) else self.N; on = min(1., max(0., (t - start + 6) / 40.))
+        out = []
+        for i in range(count):
+            rng = np.random.default_rng(101 + i); times = np.cumsum(rng.uniform(10, 30, 60)) + start - 4 + 12 * i
+            fire = sum((1 - np.exp(-(t - T) / 2.2)) * np.exp(-(t - T) / 8.) for T in times if 0 <= t - T < 60)      # a spike rises over a few frames and fades over many: never a one-frame flash
+            out.append(float(on * min(1., .9 * fire)))
+        return out, on
 
     def shown(self, a, scene):
         """Which mesh of action `a` a scene frame shows: 'frame', 'final' or None."""
@@ -379,33 +452,22 @@ class PartState(TubeState):
 
     def drive(self, t):
         at, radius, amount = self.heat(t)
-        return {'@Heat': dict(heat_at=list(at), heat_radius=radius, heat_amount=amount)}
+        out = {'@Heat': dict(heat_at=list(at), heat_radius=radius, heat_amount=amount)}
+        thread = next((a for a in self.actions if a['family'] == 'thread'), None)
+        if thread:      # the contacts' firing and the pulses on the threads (build_parts makes the group Spikes when a plan lays threads)
+            n = int(thread['params'].get('count', 6)); p, wave = self.spikes(t, n); out['@Spikes'] = dict({f'p{i}': v for i, v in enumerate(p)}, clock=t / 30., wave=wave)
+        return out
 
     def debris(self):
         """Particles the scene throws from each action: [{at, dir, start, end, count, reach, size, kind}] on the film clock."""
         out = []
         for a in self.actions:
-            start = a['start'] - (PREROLL if a['step'] == 0 else 0); r = self.radius(a)
+            start = a['start'] - (self.preroll if a['step'] == 0 else 0); r = self.radius(a)
             if a['family'] in WOUND:
-                # A little blood, as in the approved ingrown-toenail film (owner, 29 Nov): small drops at the opening, never a spray or a pool. gates/blood.py holds the amount.
-                out.append(dict(at=a['at'], dir=(-np.array(a['into'])).tolist(), start=start, end=a['end'], count=45, reach=1.6 * r + 4, size=max(.15, r * .04), kind='blood'))
+                # Blood at a cut is drawn by build_parts from the cut's own edge (dress.py): a film, runs and a pool, never flying beads.
                 slot = self.lm['parts'][a['on']]['slot'] if a.get('on') is not None else 'organ'
                 if slot in ('bone', 'tooth'):      # bone dust and chips fly from a cut bone; a blade through skin throws nothing
                     out.append(dict(at=a['at'], dir=(-np.array(a['into'])).tolist(), start=start, end=a['end'], count=150, reach=3. * r + 6, size=max(.12, r * .035), kind='chip', slot=slot))
-            if a['family'] in ('incise', 'excise') and a.get('instrument') and a.get('on') is not None and self.lm['parts'][a['on']]['slot'] == 'skin':
-                # A cut skin bleeds along its edges: beads of blood come up one after another where the blade has been, swell, and stay; some run down. An incision bleeds along both lips of the cut,
-                # a flap cut free along its whole rim. They stay until the same tissue is cut again.
-                later = [b['start'] for b in self.actions if b.get('target') == a.get('target') and b['index'] > a['index']]; stop = min(later) if later else self.N - 1
-                rng = np.random.default_rng(31 + a['index']); axis = np.array(a['axis'], float); side = np.cross(axis, np.array(a['into'], float)); side /= np.linalg.norm(side) + 1e-9
-                if a['family'] == 'incise':
-                    length = float(a['params'].get('length_mm', 22)); gap = float(a['params'].get('gap_mm', 2)); count = 40
-                    spots = [(np.array(a['at'], float) + axis * length * ((k + .5) / count - .5) + side * (1 if k % 2 else -1) * (gap * .6 + .3 + .5 * rng.random()), (k + .5) / count, 1 if k % 2 else -1) for k in range(count)]
-                else:
-                    R = float(a['params'].get('radius_mm', 7)); count = 56
-                    spots = [(np.array(a['at'], float) + R * (np.cos(t) * axis + np.sin(t) * side), k / count, 0) for k, t in enumerate(np.linspace(0, 2 * np.pi, count, endpoint=False))]
-                for k, (p_, born, edge) in enumerate(spots):
-                    out.append(dict(kind='bead', edge=edge, start=int(start + born * (a['end'] - start) * .9), end=int(stop), size=float(.5 + .6 * rng.random()), at=p_.tolist(), dir=[0, 0, 1], count=1, reach=0., tool=None,
-                                    part=a.get('target'), run=float(2. + 4. * rng.random()) if rng.random() < .4 else 0.))
             if a.get('instrument') and any(w in a['instrument'] for w in WET):       # a powered tip runs under water: a fine spray leaves it
                 out.append(dict(at=a['at'], dir=(-np.array(a['into'])).tolist(), start=start, end=a['end'], count=320, reach=3. * r + 10, size=max(.16, r * .06), kind='water', tool=a['index']))
             if a['family'] in WOUND: pass
@@ -423,7 +485,7 @@ class PartState(TubeState):
         for d in self.actions:
             if d['family'] != 'deposit' or d.get('removed_by') is None: continue
             r = self.actions[d['removed_by']]; size = float(d['params'].get('size_mm', 2))
-            out.append(dict(kind='shard', deposit=d['index'], tool=r['index'], at=r['at'], dir=(-np.array(r['into'])).tolist(), start=r['start'] - (PREROLL if r['step'] == 0 else 0), end=r['end'],
+            out.append(dict(kind='shard', deposit=d['index'], tool=r['index'], at=r['at'], dir=(-np.array(r['into'])).tolist(), start=r['start'] - (self.preroll if r['step'] == 0 else 0), end=r['end'],
                             count=int(min(560, 4 * int(d['params'].get('count', 40)))), size=max(1.1, 1.8 * size), reach=14. * size + 10.))      # a chip you can see: 0.5 mm flakes were specks on a 40 mm field (frames 296-307 of the 스케일링 draft)
         return out
 

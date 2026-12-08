@@ -253,6 +253,7 @@ def frame(plan):
     scales = dict(wide=whole, mid=max(whole * .52, 30.), macro=max(whole * .24, 16.), micro=max(whole * .02, 4.))
     fixed = (rec.get('need') or {}).get('view') or {}
     if fixed.get('micro_field_mm'): scales['micro'] = float(fixed['micro_field_mm'])
+    if fixed.get('mid_field_mm'): scales['mid'] = float(fixed['mid_field_mm'])
     if fixed.get('macro_field_mm'): scales['macro'] = float(fixed['macro_field_mm'])      # a set that is worked on at the scale of a wound says how much a macro shot shows
     cut = bool(plan['subject'].get('cut'))
     from scipy import ndimage as ndi
@@ -270,7 +271,8 @@ def frame(plan):
     window = dict(outline=outline.round(2).tolist(), step=step, a0=a0, b0=b0, pad=(.06 * extent + 4.) if deep else (.10 * extent + 4.) if skinned else (.035 * extent + 1.5), flare=.2 if deep else .28,
                   floor=-1e4 if deep else 0. if cut else float(depth_s.min()) - 1., deep=bool(deep))
     out = dict(set=plan['subject']['set'], origin=origin.tolist(), centre=centre.tolist(), extent=extent, lo=lo.tolist(), hi=hi.tolist(), in_body=in_body, skin_depth=depth,
-               d=d.tolist(), up=up.tolist(), right=right.tolist(), window=window, scales={k: [1.18 * v, .80 * v] for k, v in scales.items()}, cut=cut, parts=[])
+               d=d.tolist(), up=up.tolist(), right=right.tolist(), window=window, scales={k: [1.18 * v, .80 * v] for k, v in scales.items()}, cut=cut, parts=[],
+               lift=fixed.get('lift') or {}, tilt=fixed.get('tilt') or {}, preroll=fixed.get('preroll_frames'))
     for p in parts:
         v = p['v']; c = v.mean(0); ax = np.linalg.svd(v[:: max(1, len(v) // 5000)] - c, full_matrices=False)[2][0]
         along = (v - c) @ d; off = np.linalg.norm((v - c) - along[:, None] * d[None], axis=1)
@@ -378,11 +380,11 @@ def static(plan):
     chain = {}
     for a in st.actions:
         own = {k: v for k, v in a.items() if k != 'index'}
-        key = hashlib.sha256(json.dumps([code, fr['cut'], fr['d'], own, chain.get(a['target'])], sort_keys=True, default=str).encode()).hexdigest()
+        key = hashlib.sha256(json.dumps([code, fr['cut'], fr['d'], fr.get('preroll'), own, chain.get(a['target'])], sort_keys=True, default=str).encode()).hexdigest()
         if a['target'] is not None: chain[a['target']] = key
         stamp = CACHE / f"act{a['index']}.key"
         if not stamp.exists() or stamp.read_text() != key:
-            for old in list(CACHE.glob(f"act{a['index']}_*.npz")) + list(CACHE.glob(f"act{a['index']}_*.empty")): old.unlink()
+            for old in list(CACHE.glob(f"act{a['index']}_*.npz")) + list(CACHE.glob(f"act{a['index']}_*.empty")) + list(CACHE.glob(f"thr{a['index']}.npz")): old.unlink()
             stamp.write_text(key)
     for stamp in CACHE.glob('act*.key'):
         if int(stamp.stem[3:]) >= len(st.actions):
@@ -489,15 +491,14 @@ def dynamic(plan, first, last):
         if a['family'] == 'trephine' and first == 0:      # the disc this cut frees: one mesh, posed frame by frame by the scene (pstate.disc_pose)
             p = dict(primitives.DEFAULTS['trephine'], **a['params']); v, f = primitives.disc_mesh(p['radius_mm'] - 1.4, p['depth_mm']); np.savez_compressed(CACHE / f'act{k}_disc.npz', v=v, f=f)
         make = lambda u: primitives.field(a['family'], job['base'], job['axes'], u, where, axis=a['axis'], into=a['into'], seed=7 + k, **a['params'])
-        if a['family'] == 'thread':      # threads are finer than any grid: their meshes are drawn at their own width (primitives.thread_mesh), not meshed from a field
-            put = lambda name, u: np.savez_compressed(CACHE / f'{name}.npz', **dict(zip('vf', primitives.thread_mesh(job['base'], job['axes'], u, where, axis=a['axis'], into=a['into'], seed=7 + k, draw=a.get('draw', 1.), **a['params']))))
+        if a['family'] == 'excise' and a['params'].get('flap') and first == 0 and not (CACHE / f'act{k}_flap.npz').exists():      # the flap this cut leaves hinged: one solid, turned back by the scene (pstate.flap_pose)
+            save(f'act{k}_flap', primitives.flap_field(np.load(CACHE / f"herofield{a['target']}.npz")['f'], job['axes'], a['at'], a['axis'], a['into'], **a['params']), job['axes'], .5, smooth=smooth)
+        if a['family'] == 'thread':      # threads are finer than any grid and each is its own rigid piece (build_parts / micro.py): only where they lie is written, from the surface of the part they are laid on
+            if first == 0 and not (CACHE / f'thr{k}.npz').exists():
+                put = {}
+                for i, t in enumerate(primitives.threads(job['base'], job['axes'], where, axis=a['axis'], into=a['into'], seed=7 + k, **a['params'])): put.update({f'p{i}': t['path'], f'b{i}': t['beads']})
+                np.savez_compressed(CACHE / f'thr{k}.npz', **put)
             if first == 0 and a['params'].get('hair'): np.savez_compressed(CACHE / f'act{k}_hair.npz', **dict(zip('vf', primitives.hair_mesh(job['base'], job['axes'], where, axis=a['axis'], into=a['into'], seed=7 + k, draw=a.get('draw', 1.), **a['params']))))
-            if first == 0 and not (CACHE / f'act{k}_final.npz').exists(): put(f'act{k}_final', 1.)
-            for scene in range(first, last):
-                t = scene - (n + 30) if scene >= n else scene
-                u = st.progress(a, t)
-                if u is None or (CACHE / f'act{k}_{scene:04d}.npz').exists(): continue
-                put(f'act{k}_{scene:04d}', u)
             continue
         if a.get('lining'):
             x, y, z = np.ix_(*job['axes']); r = np.sqrt((x - where[0]) ** 2 + (y - where[1]) ** 2 + (z - where[2]) ** 2)

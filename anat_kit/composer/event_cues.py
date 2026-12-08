@@ -1,24 +1,31 @@
 """SFX windows for continuous, visible actions; never fill quiet time with a loop."""
 ACTION_SOUND = dict(incise='slice', excise='slice', rupture='pop', bore='sizzle', ablate='sizzle',
                     insert='wet', suture='fibres', staple='tick', deploy='tick', flow='rush',
-                    erode='fizz', deposit='tick', trephine='sizzle', thread='tick')
+                    erode='fizz', deposit='tick', trephine='drill', thread='tick')
+
+
+CONTACT_FRAMES = 12      # frames into a step at which its tool is on the work (pstate.tool_pose brings it in over the first 14)
+HOLD_S = dict(slice=1.4, sizzle=3.0, drill=3.0, wet=.7, dab=.5, pierce=.4, tick=.25, snap=.3, pop=.5, fibres=1.2, rush=2.0, fizz=1.5)      # seconds each contact sounds
 
 
 def action_cues(actions, n):
     events = []
     for a in sorted(actions, key=lambda a: a['start']):
         cue = ACTION_SOUND.get(a['family'])
-        if a['family'] == 'insert': cue = 'pop' if 'implant' in (a.get('instrument') or '') else 'dab' if 'needle' in (a.get('instrument') or '') else cue      # an implant clicks into its seat, a needle touches: one recording for one kind of event
+        if a['family'] == 'insert': cue = 'snap' if 'implant' in (a.get('instrument') or '') else 'pierce' if 'needle' in (a.get('instrument') or '') else 'slice' if 'scalpel' in (a.get('instrument') or '') else cue      # an implant clicks into its seat, a needle touches: one recording for one kind of event
         if not cue: continue  # swelling/colour alone has no recorded contact sound
         lo, hi = max(0, a['start']), min(n - 1, a['end'] - 1)
         if hi <= lo: continue
         identity = (a['family'], a.get('target'), a.get('instrument'), tuple(a.get('at', ())))
-        # One uninterrupted action can span several caption steps. Its sound spans
-        # the same interval, instead of retriggering at caption boundaries.
-        if events and events[-1][3] == identity and lo <= events[-1][1] + 1:
-            events[-1][1] = hi
-        else: events.append([lo, hi, cue, identity])
-    return [(a,b,c) for a,b,c,_ in events]
+        # One uninterrupted action can span several caption steps: it sounds once, where it begins, and is not retriggered at caption boundaries.
+        if events and events[-1][3] == identity and lo <= events[-1][4] + 1:
+            events[-1][4] = hi; continue
+        # A contact sounds for as long as a contact does, not for the whole step: held for 8 to 26 s, the wet recordings (slice, wet, dab) lay under the film as a
+        # squelching bed (owner, 8 Dec 2026, brain-implant draft: "저그 해처리 같은 사운드 안나게 해"). The tool reaches the work over the first 12 frames of a step;
+        # the first step's action is already under way at frame 0.
+        first = lo if lo == 0 else min(hi - 1, lo + CONTACT_FRAMES)
+        events.append([first, min(hi, first + round(HOLD_S.get(cue, 1.2) * 30)), cue, identity, hi])
+    return [(a, b, c) for a, b, c, _, _ in events]
 
 
 def field_cues(st):

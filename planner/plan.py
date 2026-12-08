@@ -295,8 +295,8 @@ def problems(plan, online=False):
             if not re.search('[가-힣]', text):
                 found.append(f'{where}: {text!r} is not Korean')
             found += [f'{where}: {text!r} contains the refused phrase {b!r}' for b in BANNED + SHOCK if squeeze(b) in squeeze(text)]
-        if re.search(r'[A-Za-z]{2,}', ' '.join(step['caption'])):
-            found.append(f"{where}: caption {' '.join(step['caption'])!r} carries Latin letters; a caption is Korean (write a unit as a word)")
+        if re.search(r'[A-Za-z]{2,}', re.sub(r'(?<=\d)\s?(mm|cm|kg|ml|mg|km)\b', '', ' '.join(step['caption']))):      # a unit written after its number is allowed (owner, 8 Dec 2026: "0.05밀리라고 하지말고 0.05mm라고해")
+            found.append(f"{where}: caption {' '.join(step['caption'])!r} carries Latin letters; a caption is Korean (a unit right after its number, such as 0.05mm, is allowed)")
         found += [f"{where}: caption {' '.join(step['caption'])!r} explains ({w!r}); say what is happening in the picture at that moment" for w in LECTURE if squeeze(w) in squeeze(''.join(step['caption']))]
         if re.search(r'(요|니다)[.!?]?$', step['caption'][-1].strip()):
             found.append(f"{where}: caption {step['caption'][-1]!r} ends politely; the approved films use the plain form (…한다, …된다, …생긴다)")

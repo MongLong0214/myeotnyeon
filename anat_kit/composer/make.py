@@ -44,7 +44,7 @@ def review_audio(movie, dest):
     pcm = proc.run(['ffmpeg', '-v', 'error', '-i', str(movie), '-vn', '-ac', '1', '-ar', '22050', '-f', 'f32le', 'pipe:1'], timeout=proc.TIMEOUT['ffmpeg'], capture=True).stdout
     original = np.frombuffer(pcm, dtype='<f4')
     gain, ceiling = 1., 10 ** (-6. / 20)      # headroom for low-rate AAC reconstruction peaks
-    for _ in range(12):
+    for _ in range(30):      # a mix of short loud contacts over quiet music needs more turns than a dense one did: 12 left it at -14.27 LUFS (brain-implant run 19)
         limited = (ceiling * np.tanh(original * gain / ceiling)).astype('<f4')
         proc.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', '22050', '-ac', '1', '-i', 'pipe:0',
                         '-af', 'pan=stereo|c0=c0|c1=c0', '-c:a', 'aac', '-b:a', '16k', str(dest)], input=limited.tobytes(), timeout=proc.TIMEOUT['ffmpeg'])

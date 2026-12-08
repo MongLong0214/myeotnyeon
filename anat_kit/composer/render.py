@@ -7,6 +7,7 @@
 import argparse, json, math, sys, time
 from pathlib import Path
 import bpy
+import numpy as np
 from mathutils import Vector
 from bpy_extras.object_utils import world_to_camera_view
 HERE = Path(__file__).resolve().parent
@@ -66,10 +67,13 @@ def apply(f, alt):
                 for k in range(3): nodes[name].inputs[k].default_value = value[k]
             else: nodes[name].outputs[0].default_value = value
     aim, d, height = ST.camera(shot, t)
+    for c in D.collections:      # parts of shots of one scale only (build_parts): shown while this camera's field (mm) is within the collection's field_min .. field_max
+        lo, hi = c.get('field_min'), c.get('field_max')
+        if lo is not None or hi is not None: c.hide_render = not ((lo or 0.) <= height <= (hi if hi is not None else 1e9))
     aim, d = Vector(aim), Vector(d).normalized()
-    right = (-d).cross(Vector(ST.basis[2])).normalized(); up = right.cross(-d)
+    right, up = (Vector(v) for v in ST.frame_up(np.array(d), getattr(ST, '_roll', 0.)))
     cam.matrix_world = Matrix.Translation(aim + ST.dist * d) @ Matrix((right, up, d)).transposed().to_4x4()
-    cam.data.lens = 32 * ST.dist / height; cam.data.dof.focus_distance = ST.dist - 2
+    cam.data.lens = 32 * ST.dist / height; cam.data.dof.focus_distance = ST.dist - min(2., .15 * height)
     bpy.context.view_layer.update()
     return 'shot %d' % shot
 

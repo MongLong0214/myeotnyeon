@@ -5292,14 +5292,14 @@
       0,
       1
      ],
-     "macro_field_mm": 60,
+     "macro_field_mm": 68,
      "note": "the head in left profile: the camera on the patient's left (+x of the source frame), the crown up; a macro shot is 60 mm of field (the wound and the opening fill the picture), a mid shot the whole head",
-     "micro_field_mm": 12,
+     "micro_field_mm": 5.0,
      "look": {
-      "world": 0.3,
-      "key_size": 4.5,
-      "key": 1.4,
-      "fill": 0.8,
+      "world": 0.12,
+      "key_size": 3.0,
+      "key": 1.0,
+      "fill": 0.35,
       "drape": true,
       "backdrop_cols": [
        [
@@ -5318,7 +5318,23 @@
         0.13
        ]
       ],
-      "mirror": 2.2
+      "mirror": 2.2,
+      "spot": 34,
+      "spot_blend": 1.0
+     },
+     "mid_field_mm": 112,
+     "lift": {
+      "mid": -0.16,
+      "micro": 0.03
+     },
+     "score": "pad",
+     "preroll_frames": 60,
+     "tilt": {
+      "micro": [
+       -0.55,
+       0.3,
+       1
+      ]
      }
     }
    },
@@ -8539,6 +8555,47 @@
     "family": "flow",
     "draws": "Pale yellow fluid streams out of the peritoneal cavity along the needle and keeps flowing out of the body.",
     "topic": "복수천자"
+   },
+   "acquired": "2026-12-07"
+  },
+  "open_dura": {
+   "kind": "action",
+   "family": "insert",
+   "params": {
+    "radius_mm": "1-8: radius of the shaft",
+    "depth_mm": "2-150: how far it goes in"
+   },
+   "draws": "A scalpel blade is pressed into the dura at the landmark and drawn across it; the membrane then opens in four folds, uncovering the brain surface under it.",
+   "label": "경막 절개",
+   "tags": [
+    "뉴럴링크 뇌 임플란트 이식"
+   ],
+   "licence": "original",
+   "provenance": "Parametric distance-field primitive authored in this repository (anat_kit/warehouse/primitives.py); no third-party geometry. Sizes and rates come from the plan, which cites them.",
+   "call": "primitives.field('insert', base, axes, u, at, **params)",
+   "smoke": {
+    "pictures": [
+     "smoke/open_dura/0000.png",
+     "smoke/open_dura/0001.png",
+     "smoke/open_dura/0002.png"
+    ],
+    "sha256": "0a3c31d137ac44bcf1468f666d0d23fa522dd47933008bb677978098ff13b635",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.1542,
+    "edge_pixels": 0,
+    "contrast": 29.53
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "action",
+    "name": "open_dura",
+    "label_ko": "경막 절개",
+    "family": "insert",
+    "draws": "A scalpel blade is pressed into the dura at the landmark and drawn across it; the membrane then opens in four folds, uncovering the brain surface under it.",
+    "topic": "뉴럴링크 뇌 임플란트 이식"
    },
    "acquired": "2026-12-07"
   }
