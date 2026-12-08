@@ -46,7 +46,9 @@ def boundaries(cache):
     try:
         from state import State
         st = State()
-        return sorted(set(st.starts) | set(st.ends) | {f for a, b in st.dissolves for f in (a, b)})
+        cracks = {f for a in st.actions if a['family'] == 'shatter'      # the stone a shatter breaks goes from whole to grains in progress .3-.42 (pstate.progress): the plan's own change
+                  for f in range(int(a['start'] + .3 * (a['end'] - a['start'])), int(a['start'] + .42 * (a['end'] - a['start'])) + 2)}
+        return sorted(set(st.starts) | set(st.ends) | {f for a, b in st.dissolves for f in (a, b)} | cracks)
     except Exception:
         return []
 
