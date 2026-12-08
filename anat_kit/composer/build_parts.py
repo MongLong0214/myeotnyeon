@@ -219,7 +219,7 @@ def raw_underside(nt, colour):
     nodes = nt.nodes; link = nt.links.new
     tc = nodes.new('ShaderNodeTexCoord'); dot = nodes.new('ShaderNodeVectorMath'); dot.operation = 'DOT_PRODUCT'; link(tc.outputs['Normal'], dot.inputs[0]); dot.inputs[1].default_value = tuple(ST.d0)
     inner = nodes.new('ShaderNodeMapRange'); inner.interpolation_type = 'SMOOTHSTEP'; link(dot.outputs['Value'], inner.inputs[0])
-    inner.inputs['From Min'].default_value = -.25; inner.inputs['From Max'].default_value = -.65; inner.inputs['To Min'].default_value = 0.; inner.inputs['To Max'].default_value = 1.
+    inner.inputs['From Min'].default_value = .35; inner.inputs['From Max'].default_value = -.10; inner.inputs['To Min'].default_value = 0.; inner.inputs['To Max'].default_value = 1.      # the cut wall round the flap is raw too: with only the far face raw, the freed scalp was a clean pink puck (brain-implant stills, 8 Dec)
     n1 = nodes.new('ShaderNodeTexNoise'); n1.inputs['Scale'].default_value = .35; n1.inputs['Detail'].default_value = 4.; link(tc.outputs['Object'], n1.inputs['Vector'])
     pearly = nodes.new('ShaderNodeValToRGB'); r = pearly.color_ramp; r.elements[0].position = .35; r.elements[0].color = (.74, .30, .27, 1); r.elements[1].position = .62; r.elements[1].color = (.94, .80, .74, 1)
     link(n1.outputs['Fac'], pearly.inputs[0])
