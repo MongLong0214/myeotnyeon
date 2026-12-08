@@ -104,7 +104,7 @@ _TREAT = {'gurgle': (-18, (120, 6000), .03, .12), 'rush': (-19, (300, 7200), .06
           'heart': (-23, (38, 160), .30, 1.2), 'sizzle': (-27, (2500, 12000), .02, .15), 'pop': (-18, (250, 5500), .002, .07), 'weld': (-27, (135, 3800), .05, .25),
           'dab': (-28, (300, 5500), .03, .12), 'tick': (-33, (1500, 8000), .002, .05),
           'slice': (-23, (140, 6500), .008, .08), 'fibres': (-25, (220, 5600), .05, .22),
-          'drill': (-24, (180, 9000), .06, .25), 'pierce': (-34, (300, 7000), .004, .08), 'snap': (-25, (400, 8000), .002, .06)}
+          'drill': (-27, (180, 9000), .06, .25), 'pierce': (-34, (300, 7000), .004, .08), 'snap': (-25, (400, 8000), .002, .06)}
 TREAT = {k: (soundcheck.RECORDINGS[k], *v) for k, v in _TREAT.items()}
 VARY = ((1.00, 0.), (1.05, -1.5), (.95, 1.), (1.08, -2.))      # per use of a recording: pitch factor and level change in dB, so no sound is played the same way twice
 # Cues from the plan: each surge is a rush with a gurgle under it and a fizz as it falls back; quiet gurgles while the contents only slosh.
