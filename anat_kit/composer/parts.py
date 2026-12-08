@@ -453,7 +453,7 @@ def action_job(st, fr, parts, a):
         lo, hi = path.min(0) - reach, path.max(0) + reach
     else:
         reach = {'deposit': p.get('spread_mm', 10) + 2 * p.get('size_mm', 2) + 2, 'thread': p.get('spread_mm', 8) + p.get('length_mm', 6) + 16, 'suture': p.get('length_mm', 24) + 6, 'staple': p.get('length_mm', 24) + 6,
-                 'insert': p.get('depth_mm', 12) + 24, 'deploy': max(p.get('radius_mm', 6), p.get('length_mm', 16)) + 4}[a['family']]
+                 'insert': p.get('depth_mm', 12) + 24, 'deploy': max(p.get('radius_mm', 6), p.get('length_mm', 16)) + 4, 'shatter': 3 * p.get('size_mm', 6) + 6}[a['family']]
         h = float(np.clip(reach / 70, .18, .8)) if a['family'] != 'thread' else float(np.clip(reach / 60, .3, .8)); at = np.array(a['at']); lo, hi = at - reach, at + reach
     axes = [np.arange(x, y, h, dtype='f') for x, y in zip(lo, hi)]
     base = None
