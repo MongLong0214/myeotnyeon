@@ -373,7 +373,7 @@ def judge(movie, draft=False):
     row, lk = measure(movie)
     row.update(distances(lk, _pool))
     found = misses(row, for_length(record['limits'], row['duration']))
-    loose = continuity.undeclared(movie, CUTS)
+    loose = continuity.undeclared(movie, CUTS, continuity.DRAFT_SLACK if draft else 1.0)
     if loose is None:
         found.append('cuts: not declared (no MOVIE.cuts.json carrying this file\'s digest)')
     elif loose:

@@ -190,19 +190,24 @@ def measure_pictures(pictures, caption_changes=(), caption_width=None, first=0):
     return dict(pixels=size, rows=rows)
 
 
-def judge_steps(measured, declared=()):
-    """Frames where an isolated change arrives away from every declared cut."""
+# A draft is rendered at 2 samples, so a change that stands out at the master (f343 of the Neuralink film, 8 Dec 2026: a bone breakthrough) can fall just under the thresholds there.
+# The draft is judged with the thresholds scaled by this, so the CTO sees at draft time what the master check will report and can declare it.
+DRAFT_SLACK = 0.6
+
+
+def judge_steps(measured, declared=(), slack=1.0):
+    """Frames where an isolated change arrives away from every declared cut. `slack` < 1 lowers the area and isolation thresholds (the draft's check)."""
     rows, found = measured['rows'], []
     for i, (frame, energy, area) in enumerate(rows):
         near = [rows[k][1] for k in (i - 2, i - 1, i + 1, i + 2) if 0 <= k < len(rows)]
-        if area < STEP['min_fraction'] * measured['pixels'] or energy < STEP['isolation'] * max(near + [1.0]):
+        if area < STEP['min_fraction'] * slack * measured['pixels'] or energy < STEP['isolation'] * slack * max(near + [1.0]):
             continue
         if not any(abs(frame - cut) <= STEP['near'] for cut in declared):
             found.append(frame)
     return found
 
 
-def judge_window(measured, declared=()):
+def judge_window(measured, declared=(), slack=1.0):
     """judge_steps on a window of a film: only the frames whose two rows before and two rows after are in the window.
 
     A row at the edge of a window has fewer neighbours to be compared with than it has in the whole film, so the tail of a movement that began before the window read
@@ -210,7 +215,7 @@ def judge_window(measured, declared=()):
     the window f776-f783, whose first row is f778; the bar passes that frame on the whole film.
     """
     have = {row[0] for row in measured['rows']}
-    return [frame for frame in judge_steps(measured, declared) if {frame - 2, frame - 1, frame + 1, frame + 2} <= have]
+    return [frame for frame in judge_steps(measured, declared, slack) if {frame - 2, frame - 1, frame + 1, frame + 2} <= have]
 
 
 def declared(movie, approved=None):
@@ -231,14 +236,14 @@ def declared(movie, approved=None):
     return listed.get(digest, {}).get('frames')
 
 
-def undeclared(movie, approved=None):
+def undeclared(movie, approved=None, slack=1.0):
     cuts = declared(movie, approved)
     if cuts is None: return None
     import json
     from pathlib import Path
     side = Path(movie).with_suffix('.cuts.json')
     record = json.loads(side.read_text()) if side.is_file() else {}
-    return judge_steps(measure_steps(movie, record.get('caption_changes', []), record.get('width')), cuts)
+    return judge_steps(measure_steps(movie, record.get('caption_changes', []), record.get('width')), cuts, slack)
 
 
 if __name__ == '__main__':

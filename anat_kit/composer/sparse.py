@@ -51,7 +51,7 @@ def main():
     for a, b in spans:
         if b - a < 4: continue
         measured = continuity.measure_pictures([pictures[f] for f in range(a, b)], changes, 1080, first=a)
-        for f in continuity.judge_window(measured, declared):
+        for f in continuity.judge_window(measured, declared, continuity.DRAFT_SLACK):
             findings.append(f'f{f}: something appears, vanishes or changes surface inside a shot (undeclared one-frame change), seen in the window f{a}-f{b - 1}')
     base = CACHE / 'draft'; incoming = CACHE / 'draft_alt'
     for a, b in ST.dissolves:

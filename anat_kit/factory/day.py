@@ -25,6 +25,20 @@ import time
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
+VENV_PYTHON = '/Users/isaac/projects/verdict-kr/work/.venv/bin/python'
+
+
+def ensure_deps():
+    """System python3 lacks jsonschema: re-exec once under the work venv, or stop with a clear message."""
+    try:
+        import jsonschema      # noqa: F401
+    except ModuleNotFoundError:
+        if os.path.exists(VENV_PYTHON) and os.path.realpath(sys.executable) != os.path.realpath(VENV_PYTHON) and not os.environ.get('DAY_REEXEC'):
+            os.execve(VENV_PYTHON, [VENV_PYTHON, *sys.argv], dict(os.environ, DAY_REEXEC='1'))
+        sys.exit(f'day.py needs jsonschema: run it with {VENV_PYTHON}')
+
+
+if __name__ == '__main__': ensure_deps()
 HERE = Path(__file__).resolve().parent
 KIT = HERE.parent
 REPO = KIT.parent
@@ -67,6 +81,14 @@ def last_of(ledger):
         by_topic[row['topic']] = row
         if row.get('date'): by_date[row['date']] = row
     return by_topic, by_date
+
+
+def approval_of(day):
+    """The approved row of `day` that still stands: the newest row for that date once master_missed / master_ready rows are looked past; a refused, rejected or new-draft row after it ends the approval."""
+    for row in reversed([r for r in rows() if r.get('date') == day]):
+        if row['status'] == 'approved': return row
+        if row['status'] not in ('master_missed', 'master_ready'): return None
+    return None
 
 
 _INPUTS = {}
@@ -348,8 +370,8 @@ def verdict(day, word, said=''):
 
 def master(day, log=print):
     import make
-    _, by_date = last_of(rows()); row = by_date.get(day)
-    if not row or row['status'] != 'approved': sys.exit(f'{day} has no approved draft; the owner sees the draft before any master is rendered')
+    row = approval_of(day)
+    if not row: sys.exit(f'{day} has no approved draft; the owner sees the draft before any master is rendered')
     work = Path(row['work']); result = make.make(work / 'plan.json', work, draft=False)
     keep = {k: row[k] for k in ('date', 'topic', 'capability', 'work', 'title')}
     if not result['pass']:
