@@ -379,16 +379,23 @@ class PartState(TubeState):
         """Film frame at which thread i of a `thread` action starts to come down."""
         n = max(int(a['params'].get('count', 6)), 1); return a['start'] + 12 + i * min(STAGGER, (a['end'] - a['start'] - 60) // n)
 
+    def descent(self, a):
+        """Frames a thread takes to go down. The needle arrives (ARRIVE), goes down, waits 2 frames and is drawn back over 8 before it is due at the next thread: when the
+        threads follow each other faster than that allows, the descent is what gives. Before this the needle was still down in the tissue when its turn at the next thread
+        began, and it went from the one to the other in a frame (brain-implant run 17, f1100)."""
+        n = max(int(a['params'].get('count', 6)), 1); every = min(STAGGER, (a['end'] - a['start'] - 60) // n)
+        return max(8, min(DESCENT, every - ARRIVE - 10))
+
     def thread_lift(self, a, i, t):
         """mm that thread i is held above the cortex on frame t: out of the picture (HIGH) before its turn, brought down to LIFT0 with the needle over the ARRIVE frames before, lowered to 0 over DESCENT frames, and there it stays."""
         t0 = self.thread_clock(a, i)
         if t < t0:
             v = min(1., max(0., (t - (t0 - ARRIVE)) / ARRIVE)); return HIGH + (LIFT0 - HIGH) * (3 * v ** 2 - 2 * v ** 3)
-        v = min(1., max(0., (t - t0) / DESCENT)); return LIFT0 * (1 - (3 * v ** 2 - 2 * v ** 3))
+        v = min(1., max(0., (t - t0) / self.descent(a))); return LIFT0 * (1 - (3 * v ** 2 - 2 * v ** 3))
 
     def needle_lift(self, a, i, t):
         """mm the needle's tip is above where thread i's tip lies in the tissue: with the thread while it comes in and goes down, then drawn back out of the picture (HIGH)."""
-        t0 = self.thread_clock(a, i); w = min(1., max(0., (t - (t0 + DESCENT + 4)) / 12.))
+        t0 = self.thread_clock(a, i); w = min(1., max(0., (t - (t0 + self.descent(a) + 2)) / 8.))
         return max(self.thread_lift(a, i, t), HIGH * (3 * w ** 2 - 2 * w ** 3))
 
     def needle_thread(self, a, t):
@@ -399,8 +406,9 @@ class PartState(TubeState):
     def dimple(self, a, i, t):
         """0..1: how far the cortex under thread i is pressed in. The surface gives under the tip, then the tip pierces it and the surface springs back."""
         t0 = self.thread_clock(a, i)
-        if t < t0 + DESCENT: lift = self.thread_lift(a, i, t); return float(max(0., 1 - lift / 1.1) ** 1.6)
-        return float(max(0., 1 - (t - t0 - DESCENT) / 6.) ** 2)
+        d = self.descent(a)
+        if t < t0 + d: lift = self.thread_lift(a, i, t); return float(max(0., 1 - lift / 1.1) ** 1.6)
+        return float(max(0., 1 - (t - t0 - d) / 6.) ** 2)
 
     def spikes(self, t, count):
         """([firing 0..1 for each thread], how strongly pulses run up the threads) at film frame t. Nothing fires until the signals step starts; then each thread's contacts fire in bursts of their own."""
