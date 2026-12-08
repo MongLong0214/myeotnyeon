@@ -25,6 +25,20 @@ import time
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
+VENV_PYTHON = '/Users/isaac/projects/verdict-kr/work/.venv/bin/python'
+
+
+def ensure_deps():
+    """System python3 lacks jsonschema: re-exec once under the work venv, or stop with a clear message."""
+    try:
+        import jsonschema      # noqa: F401
+    except ModuleNotFoundError:
+        if os.path.exists(VENV_PYTHON) and os.path.realpath(sys.executable) != os.path.realpath(VENV_PYTHON) and not os.environ.get('DAY_REEXEC'):
+            os.execve(VENV_PYTHON, [VENV_PYTHON, *sys.argv], dict(os.environ, DAY_REEXEC='1'))
+        sys.exit(f'day.py needs jsonschema: run it with {VENV_PYTHON}')
+
+
+if __name__ == '__main__': ensure_deps()
 HERE = Path(__file__).resolve().parent
 KIT = HERE.parent
 REPO = KIT.parent
@@ -67,6 +81,14 @@ def last_of(ledger):
         by_topic[row['topic']] = row
         if row.get('date'): by_date[row['date']] = row
     return by_topic, by_date
+
+
+def approval_of(day):
+    """The approved row of `day` that still stands: the newest row for that date once master_missed / master_ready rows are looked past; a refused, rejected or new-draft row after it ends the approval."""
+    for row in reversed([r for r in rows() if r.get('date') == day]):
+        if row['status'] == 'approved': return row
+        if row['status'] not in ('master_missed', 'master_ready'): return None
+    return None
 
 
 _INPUTS = {}
@@ -346,11 +368,24 @@ def verdict(day, word, said=''):
     return record(**dict({k: row[k] for k in ('date', 'topic', 'capability', 'work', 'title', 'draft')}, status='approved' if word == 'approved' else 'rejected', owner=said))
 
 
+def rejudged(day, work):
+    """A master missed only for an undeclared one-frame change is cleared without a render: the CTO lists the frame in WORK/declared_frames.json ({"frames": [343]}), it joins the master's cuts declaration and the existing master.mp4 is judged again. None when this does not apply."""
+    movie, extra = work / 'master.mp4', work / 'declared_frames.json'
+    last = next((r for r in reversed(rows()) if r.get('date') == day), None)
+    if not (last and last['status'] == 'master_missed' and extra.exists() and movie.exists() and movie.with_suffix('.cuts.json').exists()): return None
+    if not last.get('reasons') or not all(str(r).startswith('cuts: undeclared one-frame change') for r in last['reasons']): return None
+    side = movie.with_suffix('.cuts.json'); record = json.loads(side.read_text())
+    record['frames'] = sorted(set(record.get('frames', [])) | set(json.loads(extra.read_text())['frames'])); side.write_text(json.dumps(record, ensure_ascii=False, indent=1))
+    sys.path.insert(0, str(KIT / 'gates')); import approved_bar
+    verdict = approved_bar.judge(movie)
+    return dict(movie=str(movie), bar=verdict['row'], misses=verdict['misses'], **{'pass': not verdict['misses']})
+
+
 def master(day, log=print):
     import make
-    _, by_date = last_of(rows()); row = by_date.get(day)
-    if not row or row['status'] != 'approved': sys.exit(f'{day} has no approved draft; the owner sees the draft before any master is rendered')
-    work = Path(row['work']); result = make.make(work / 'plan.json', work, draft=False)
+    row = approval_of(day)
+    if not row: sys.exit(f'{day} has no approved draft; the owner sees the draft before any master is rendered')
+    work = Path(row['work']); result = rejudged(day, work) or make.make(work / 'plan.json', work, draft=False)
     keep = {k: row[k] for k in ('date', 'topic', 'capability', 'work', 'title')}
     if not result['pass']:
         return record(status='master_missed', reasons=result.get('misses') or [result.get('blocked')], bar=result.get('bar'), **keep)

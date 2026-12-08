@@ -165,12 +165,21 @@ def stage_of(cmd):
     return next(((name, limit) for key, name, limit in STAGE_OF if key in text), ('other', 'blender_scene'))
 
 
+def timeout_of(cmd, limit):
+    """The stage's fixed limit; a 1080 render's follows its frame count (`--only` frames, else the a..b range after `--`)."""
+    c = list(map(str, cmd))
+    if limit != 'render_chunk' or 'render.py' not in ' '.join(c) or '--res' not in c: return proc.TIMEOUT[limit]
+    if '--only' in c: frames = len([t for t in c[c.index('--only') + 1:] if not t.startswith('--')])
+    else: a, b = c[c.index('--') + 1:c.index('--') + 3]; frames = int(b) - int(a)
+    return proc.render_timeout(frames, c[c.index('--res') + 1])
+
+
 def run(cmd, env, log):
     name, limit = stage_of(cmd); WHERE[0] = name; began = time.monotonic()
     try:
         with log.open('a') as out:
             out.write('\n$ ' + ' '.join(map(str, cmd)) + '\n'); out.flush()
-            proc.run(cmd, timeout=proc.TIMEOUT[limit], env=env, stdout=out, stderr=subprocess.STDOUT)
+            proc.run(cmd, timeout=timeout_of(cmd, limit), env=env, stdout=out, stderr=subprocess.STDOUT)
     finally:
         STAGES[name] = round(STAGES.get(name, 0) + time.monotonic() - began, 1)
 

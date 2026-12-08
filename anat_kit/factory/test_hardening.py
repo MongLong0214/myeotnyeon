@@ -237,5 +237,52 @@ class Hardening(unittest.TestCase):
             with self.assertRaisesRegex(FileNotFoundError,'ANAT_OPERATIVE_MUSIC'):
                 recipe.music_path()
 
+    def test_14_master_render_timeout_follows_its_frames_and_drafts_keep_the_fixed_hour(self):
+        import proc
+        self.assertEqual(make.timeout_of(['blender','-P','render.py','--',0,150,'--res',270,'--fast'],'render_chunk'),proc.TIMEOUT['render_chunk'])
+        self.assertEqual(make.timeout_of(['blender','-P','render.py','--',0,50,'--res',1080],'render_chunk'),proc.TIMEOUT['render_chunk'])
+        self.assertEqual(make.timeout_of(['blender','-P','render.py','--',0,1530,'--res',1080],'render_chunk'),1530*proc.MASTER_FRAME_CEILING)
+        self.assertGreater(make.timeout_of(['blender','-P','render.py','--',0,1,'--res',1080,'--only',*range(300),'--alt'],'render_chunk'),3600)
+        self.assertEqual(make.timeout_of(['ffmpeg'],'ffmpeg'),proc.TIMEOUT['ffmpeg'])
+
+    def test_15_day_py_without_jsonschema_reexecs_under_the_venv_or_says_why(self):
+        with patch.dict(sys.modules,{'jsonschema':None}), patch.object(day.os,'execve') as ex, patch.object(day.os.path,'exists',return_value=True), patch.object(day.os.path,'realpath',side_effect=lambda x:x), patch.object(sys,'executable','/usr/bin/python3'):
+            os.environ.pop('DAY_REEXEC',None)
+            with self.assertRaises(SystemExit): day.ensure_deps()      # the mocked execve returns; a real one never does
+        self.assertEqual(ex.call_args[0][0],day.VENV_PYTHON); self.assertEqual(ex.call_args[0][2]['DAY_REEXEC'],'1')
+        with patch.dict(sys.modules,{'jsonschema':None}), patch.object(day.os.path,'exists',return_value=False):
+            with self.assertRaisesRegex(SystemExit,'needs jsonschema'): day.ensure_deps()
+
+    def test_16_a_master_retry_still_finds_the_approval_after_master_missed(self):
+        old=day.LEDGER; day.LEDGER=Path(tempfile.mkdtemp())/'l.jsonl'
+        try:
+            day.record(date='2026-12-08',topic='t',status='draft_ready'); day.record(date='2026-12-08',topic='t',status='approved',work='w')
+            day.record(date='2026-12-08',topic='t',status='master_missed')
+            self.assertEqual(day.approval_of('2026-12-08')['work'],'w')
+            day.record(date='2026-12-08',topic='t',status='rejected')
+            self.assertIsNone(day.approval_of('2026-12-08'))
+            day.record(date='2026-12-08',topic='t',status='draft_ready')
+            self.assertIsNone(day.approval_of('2026-12-08'))
+        finally: day.LEDGER=old
+
+    def test_17_a_master_missed_only_for_an_undeclared_change_is_cleared_by_declaring_the_frame_without_a_render(self):
+        import approved_bar
+        work=Path(tempfile.mkdtemp()); movie=work/'master.mp4'; movie.write_bytes(b'x')
+        movie.with_suffix('.cuts.json').write_text(json.dumps(dict(sha256='s',frames=[10])))
+        old=day.LEDGER; day.LEDGER=Path(tempfile.mkdtemp())/'l.jsonl'
+        try:
+            day.record(date='2026-12-14',topic='t',status='approved',work=str(work))
+            day.record(date='2026-12-14',topic='t',status='master_missed',reasons=['cuts: undeclared one-frame change at f343: x'])
+            self.assertIsNone(day.rejudged('2026-12-14',work))      # nothing declared yet: the master is rendered as before
+            (work/'declared_frames.json').write_text(json.dumps(dict(frames=[343])))
+            seen=[]
+            def judge(m,draft=False): seen.append(json.loads(m.with_suffix('.cuts.json').read_text())['frames']); return dict(row={},misses=[])
+            with patch.object(approved_bar,'judge',judge):
+                result=day.rejudged('2026-12-14',work)
+            self.assertTrue(result['pass']); self.assertEqual(seen,[[10,343]])
+            day.record(date='2026-12-14',topic='t',status='master_missed',reasons=['size: too small'])
+            self.assertIsNone(day.rejudged('2026-12-14',work))      # any other miss still needs the render
+        finally: day.LEDGER=old
+
 
 if __name__ == '__main__': unittest.main()
