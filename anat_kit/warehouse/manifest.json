@@ -5834,6 +5834,244 @@
     "topic": "요로결석"
    },
    "acquired": "2026-12-08"
+  },
+  "left_flank_kidney2": {
+   "kind": "subject",
+   "label": "옆구리 속 콩팥",
+   "tags": [
+    "bone",
+    "organ",
+    "skin",
+    "요로결석"
+   ],
+   "licence": "CC-BY-4.0",
+   "credit": "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International",
+   "provenance": "BodyParts3D Release 4.0, The Database Center for Life Science (DBCLS), isa_BP3D_4.0_obj_99, downloaded 2026-11-21T01:55:41Z. lic.html (last updated 2025/02/25) states Creative Commons Attribution 4.0 International; README_e.html carries one stale link to by-sa/2.1/jp next to the same CC BY 4.0 text. The licence page is the record used. Changes: decimated to at most 30000 faces a part, recentred, no reshaping; skin cropped to the box [[0.0, None, 695.215], [None, None, 1410.41]] mm of the source frame (plane cuts, caps left open).",
+   "source": {
+    "name": "bodyparts3d",
+    "release": "4.0",
+    "licence_page_sha256": "3769e8473417021089670c7a98dcfd5668480378215436f7e9aea79c8e4b029d",
+    "parts": [
+     {
+      "part": "skin",
+      "fma": "FMA7163",
+      "file": "FJ2810",
+      "crop_box_mm": [
+       [
+        0.0,
+        null,
+        695.215
+       ],
+       [
+        null,
+        null,
+        1410.41
+       ]
+      ],
+      "sha256": "682f402206f15592acdeaae8ffb6b34c3e5c3267fa4685e63d2e4920ef2a80e0",
+      "faces_source": 52023,
+      "watertight": false,
+      "faces": 29999,
+      "slot": "skin"
+     },
+     {
+      "part": "left kidney",
+      "fma": "FMA7205",
+      "file": "FJ3145",
+      "sha256": "7d60d27da6d4d5d3e9fd78dde04a8401cb55d998a31f05cc9c8968955d83add9",
+      "faces_source": 2982,
+      "watertight": false,
+      "faces": 2982,
+      "slot": "organ"
+     },
+     {
+      "part": "left ureter",
+      "fma": "FMA15572",
+      "file": "FJ3144",
+      "sha256": "4a9bf3ad57ef2ea82c3f3cfb4f07efe3eb6feffe9d44cb8f0d178691f6489b04",
+      "faces_source": 2062,
+      "watertight": false,
+      "faces": 2062,
+      "slot": "organ"
+     },
+     {
+      "part": "left psoas major",
+      "fma": "FMA22343",
+      "file": "FJ1431M",
+      "sha256": "6ab42a645723e66a32b2c64e72be87e0a13fb497cbbf2ff29d26bc827fbaa0ce",
+      "faces_source": 4900,
+      "watertight": false,
+      "faces": 4900,
+      "slot": "organ"
+     },
+     {
+      "part": "left iliocostalis lumborum",
+      "fma": "FMA22741",
+      "file": "FJ1527M",
+      "sha256": "1c7f20b34a9639d1996e3ec18873beb6dc114169ae1d310e88e2c3d8b1ff2133",
+      "faces_source": 15872,
+      "watertight": false,
+      "faces": 15872,
+      "slot": "organ"
+     },
+     {
+      "part": "left longissimus thoracis",
+      "fma": "FMA22753",
+      "file": "FJ1535M",
+      "sha256": "d238f10400abb5754b2ef1e920eacc720b69835cd31a229ef3d68468f4064a57",
+      "faces_source": 15068,
+      "watertight": false,
+      "faces": 15068,
+      "slot": "organ"
+     },
+     {
+      "part": "left twelfth rib",
+      "fma": "FMA8534",
+      "file": "FJ3227",
+      "sha256": "3b7e5d6673a1be5bc14d72a4ea659d361b143f3fda5bca3ec758c176daba16c5",
+      "faces_source": 2818,
+      "watertight": true,
+      "faces": 2818,
+      "slot": "bone"
+     },
+     {
+      "part": "left eleventh rib",
+      "fma": "FMA8532",
+      "file": "FJ3226",
+      "sha256": "24a27d42732af55ad1e7142179f2dd4f906de78b701fbe5c459d8884a026f250",
+      "faces_source": 4866,
+      "watertight": true,
+      "faces": 4866,
+      "slot": "bone"
+     },
+     {
+      "part": "first lumbar vertebra",
+      "fma": "FMA13072",
+      "file": "FJ3157",
+      "sha256": "67940f16382935851ebeb7a86c926dbf922070f390c438fdbbb56f7b7fb76057",
+      "faces_source": 2972,
+      "watertight": false,
+      "faces": 2972,
+      "slot": "bone"
+     },
+     {
+      "part": "second lumbar vertebra",
+      "fma": "FMA13073",
+      "file": "FJ3159",
+      "sha256": "5e6301d2020ba73167e71c274848ddcbec0f7936d9f26a78f2de8ffa82f095c7",
+      "faces_source": 3214,
+      "watertight": false,
+      "faces": 3214,
+      "slot": "bone"
+     },
+     {
+      "part": "third lumbar vertebra",
+      "fma": "FMA13074",
+      "file": "FJ3162",
+      "sha256": "aa58bbebf75e858d5258926b3f85ef6bc27f765464e87bfc828baf24156bf155",
+      "faces_source": 3272,
+      "watertight": false,
+      "faces": 3272,
+      "slot": "bone"
+     }
+    ]
+   },
+   "objects": [
+    "skin",
+    "left kidney",
+    "left ureter",
+    "left psoas major",
+    "left iliocostalis lumborum",
+    "left longissimus thoracis",
+    "left twelfth rib",
+    "left eleventh rib",
+    "first lumbar vertebra",
+    "second lumbar vertebra",
+    "third lumbar vertebra"
+   ],
+   "normalised": {
+    "units": "mm",
+    "scale": 1.0,
+    "up": "+Z",
+    "origin_mm": [
+     146.245,
+     -90.145,
+     1052.82
+    ],
+    "size_mm": [
+     373.2,
+     270.8,
+     715.2
+    ],
+    "slots": {
+     "FJ2810": "skin",
+     "FJ3145": "organ",
+     "FJ3144": "organ",
+     "FJ1431M": "organ",
+     "FJ1527M": "organ",
+     "FJ1535M": "organ",
+     "FJ3227": "bone",
+     "FJ3226": "bone",
+     "FJ3157": "bone",
+     "FJ3159": "bone",
+     "FJ3162": "bone"
+    },
+    "nearest_gap_mm": [
+     10.72,
+     0.15,
+     0.15,
+     0.15,
+     0.24,
+     0.23,
+     0.46,
+     0.34,
+     0.15,
+     0.23,
+     0.25
+    ]
+   },
+   "files": [
+    {
+     "path": "assets/left_flank_kidney2/left_flank_kidney2.obj",
+     "sha256": "f74fe759593b4472b9f78b1459facc3b41b476a65e55cd121863083c9c3d4739",
+     "bytes": 3267264
+    }
+   ],
+   "smoke": {
+    "pictures": [
+     "smoke/left_flank_kidney2/0000.png"
+    ],
+    "sha256": "6b3780a6c61d65431c5062c4bd86518426484c9958d7457d14d2843a4ba072ce",
+    "size": [
+     270,
+     480
+    ],
+    "coverage": 0.3114,
+    "edge_pixels": 0,
+    "contrast": 23.78
+   },
+   "status": "smoke",
+   "need": {
+    "kind": "subject",
+    "name": "left_flank_kidney2",
+    "label_ko": "옆구리 속 콩팥",
+    "topic": "요로결석",
+    "terms": [
+     "skin",
+     "left kidney",
+     "left ureter",
+     "left psoas major",
+     "left quadratus lumborum",
+     "left iliocostalis lumborum",
+     "left longissimus thoracis",
+     "left twelfth rib",
+     "left eleventh rib",
+     "first lumbar vertebra",
+     "second lumbar vertebra",
+     "third lumbar vertebra"
+    ]
+   },
+   "acquired": "2026-12-08"
   }
  },
  "primitives": {
@@ -9691,6 +9929,14 @@
    "reason": "action 'fragment_stone' fits none of the primitive families ['ablate', 'bore', 'constrict', 'deploy', 'deposit', 'erode', 'excise', 'flow', 'incise', 'insert', 'rupture', 'staple', 'suture', 'swell', 'thread', 'trephine']; no asset can stand in for a motion, so it stays missing",
    "date": "2026-12-08",
    "capability": "0df9c1bc7d"
+  },
+  "subject:left_flank_kidney2/0": {
+   "need": {
+    "kind": "subject",
+    "name": "left_flank_kidney2 part"
+   },
+   "reason": "no accepted source has 'left quadratus lumborum' (nearest BodyParts3D names: ['quadratus femoris', 'pronator quadratus', 'iliocostalis lumborum', 'left quadratus femoris', 'right quadratus femoris', 'left pronator quadratus']); the set was registered without it and nothing was modelled in its place",
+   "date": "2026-12-08"
   }
  }
 }
