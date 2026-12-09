@@ -277,7 +277,8 @@ class Hardening(unittest.TestCase):
             (work/'declared_frames.json').write_text(json.dumps(dict(frames=[343])))
             seen=[]
             def judge(m,draft=False): seen.append(json.loads(m.with_suffix('.cuts.json').read_text())['frames']); return dict(row={},misses=[])
-            with patch.object(approved_bar,'judge',judge):
+            import deliver_check      # the one-byte stand-in is no movie; the delivery check has its own tests (composer/test_deliver_guards.py)
+            with patch.object(approved_bar,'judge',judge), patch.object(deliver_check,'check',lambda m: []):
                 result=day.rejudged('2026-12-14',work)
             self.assertTrue(result['pass']); self.assertEqual(seen,[[10,343]])
             day.record(date='2026-12-14',topic='t',status='master_missed',reasons=['size: too small'])
