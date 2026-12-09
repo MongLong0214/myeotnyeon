@@ -286,6 +286,16 @@ def write_plan(topic, out, log):
         return plan.write(topic, out, log)
 
 
+def write_packet(work, topic):
+    """WORK/packet.json, the episode packet make.py refuses to start without (#1592 M4): what is fixed across the series and what this episode varies. Kept when it exists."""
+    f = Path(work) / 'packet.json'
+    if not f.exists():
+        f.write_text(json.dumps(dict(purpose='Body Inside 구독 1,000: 한국어 3D 몸속 숏츠 시장 1등', destination='YouTube Shorts @Body Inside', language='ko',
+                                     fixed=dict(characters='없음 (3D 해부 모델만)', art_style='3D 해부 렌더, 승인작(뉴럴링크) 그레이드·자막 레이아웃', narration='no'),
+                                     changing=f'topic: {topic}'), ensure_ascii=False, indent=1))
+    return f
+
+
 def description(plan, work):
     """The upload description: sources only (owner, 21 Nov), then the asset credits the licences require."""
     lines = ['출처']
@@ -323,7 +333,7 @@ def run(day, topic=None, tries=3, log=print, force=False, draft=True):
             record(status='refused', stage='plan', inputs=inputs('plan'), reasons=checked['reasons'], **base)
             log(f'{topic}: validation refused: {checked["reasons"]}'); continue
         base['shows'] = checked['shows']
-        planned = round(time.time() - started)
+        planned = round(time.time() - started); write_packet(work, topic)
         result = make.make(plan_path, work, draft=draft, force=force, log_to=log)      # force: render although the probe predicts a bar miss; the bar still judges the film. make() never raises: a crash or a timeout comes back as blocked/stage/error
         if not result['pass']:
             stage = 'compose' if result.get('refused') else result['blocked'] if result.get('blocked') in ('probe', 'sparse') else 'build' if result.get('blocked') else 'bar'
@@ -377,7 +387,8 @@ def rejudged(day, work):
     side = movie.with_suffix('.cuts.json'); record = json.loads(side.read_text())
     record['frames'] = sorted(set(record.get('frames', [])) | set(json.loads(extra.read_text())['frames'])); side.write_text(json.dumps(record, ensure_ascii=False, indent=1))
     sys.path.insert(0, str(KIT / 'gates')); import approved_bar
-    verdict = approved_bar.judge(movie)
+    verdict = approved_bar.judge(movie); import deliver_check
+    verdict['misses'] += [f'deliver: {m}' for m in deliver_check.check(movie)]      # the upload file, checked as played (#1592 M5)
     return dict(movie=str(movie), bar=verdict['row'], misses=verdict['misses'], **{'pass': not verdict['misses']})
 
 
@@ -385,7 +396,7 @@ def master(day, log=print):
     import make
     row = approval_of(day)
     if not row: sys.exit(f'{day} has no approved draft; the owner sees the draft before any master is rendered')
-    work = Path(row['work']); result = rejudged(day, work) or make.make(work / 'plan.json', work, draft=False)
+    work = Path(row['work']); write_packet(work, row['topic']); result = rejudged(day, work) or make.make(work / 'plan.json', work, draft=False)
     keep = {k: row[k] for k in ('date', 'topic', 'capability', 'work', 'title')}
     if not result['pass']:
         return record(status='master_missed', reasons=result.get('misses') or [result.get('blocked')], bar=result.get('bar'), **keep)

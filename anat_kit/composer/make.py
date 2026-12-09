@@ -191,6 +191,38 @@ def refuse(plan):
     return problems(plan, online=False)
 
 
+# CEO ruling #1592 M4: the episode packet every run starts from, and the owner's approval of a draft before any final.
+PACKET_FIELDS = ('purpose', 'destination', 'language', 'fixed.characters', 'fixed.art_style', 'fixed.narration', 'changing')
+
+
+def packet_misses(work):
+    """The packet fields WORK/packet.json leaves empty (day.py writes it); every field when the file is missing."""
+    f = Path(work) / 'packet.json'
+    packet = json.loads(f.read_text()) if f.exists() else {}
+    def value(key):
+        v = packet
+        for part in key.split('.'): v = v.get(part) if isinstance(v, dict) else None
+        return v
+    return [k for k in PACKET_FIELDS if value(k) in (None, '', [], {})]
+
+
+def final_approved(work):
+    """None when the owner approved this work's draft: WORK/owner_approval.json whose draft_sha256 is the current draft_send.mp4 or draft.mp4, or the ledger's standing `approved` row for this work. Else the refusal."""
+    work = Path(work).resolve()
+    record = work / 'owner_approval.json'
+    if record.exists():
+        note = json.loads(record.read_text())
+        drafts = {hashlib.sha256((work / n).read_bytes()).hexdigest() for n in ('draft_send.mp4', 'draft.mp4') if (work / n).exists()}
+        if note.get('approved_by') and note.get('draft_sha256') in drafts: return None
+    try:
+        sys.path.insert(0, str(HERE.parent / 'factory')); import day
+        mine = [r for r in day.rows() if r.get('work') and Path(r['work']).resolve() == work and r.get('date')]
+        if mine and day.approval_of(mine[-1]['date']): return None
+    except Exception: pass
+    return (f'no owner approval of a draft for {work}: create {record} with {{"draft_sha256": sha256 of draft_send.mp4 or draft.mp4, '
+            '"approved_by": "원일", "at": ..., "note": ...}, or record the verdict with `day.py verdict DATE approved`')
+
+
 def make(plan_path, work, draft, force=False, spp=None, log_to=print):
     """Compose a plan into a movie and judge it. Holds the machine's render lock (runs queue) and reports seconds per stage ('queued' is the wait for the lock)."""
     plan_name = Path(plan_path).parent.name
@@ -214,6 +246,11 @@ def _make(plan_path, work, draft, force=False, spp=None):
     if spp is not None and spp < 1: raise ValueError('samples per pixel must be positive')
     found = refuse(plan)
     if found: return dict(refused=found, **{'pass': False})
+    empty = packet_misses(work)
+    if empty: return dict(refused=[f'episode packet {work / "packet.json"} has empty fields: {", ".join(empty)}'], **{'pass': False})
+    if not draft:
+        unapproved = final_approved(work)
+        if unapproved: return dict(refused=[unapproved], **{'pass': False})
     work.mkdir(parents=True, exist_ok=True); cache = work / 'cache'; cache.mkdir(exist_ok=True)
     (work / 'plan.json').write_text(json.dumps(plan, ensure_ascii=False, indent=1))
     env = dict(os.environ, COMPOSER_WORK=str(work), COMPOSER_PLAN=str(work / 'plan.json'), COMPOSER_PLATES='draft' if draft else 'final')
@@ -397,6 +434,8 @@ def _make(plan_path, work, draft, force=False, spp=None):
         proc.run(enc + ['-i', str(preview_track)] + video + ['-pass', '2', '-map', '0:v:0', '-map', '1:a:0', '-c:a', 'copy', '-t', str(seconds), '-movflags', '+faststart', str(send)], timeout=proc.TIMEOUT['ffmpeg'])
         if send.stat().st_size >= 1000000:
             return dict(blocked='review copy exceeds 1 MB', bytes=send.stat().st_size, **{'pass': False})
+    import deliver_check
+    verdict['misses'] += [f'deliver: {m}' for m in deliver_check.check(send or movie)]      # the file the owner or the upload gets, checked as played (#1592 M5)
     import soundcheck
     verdict['misses'] += soundcheck.misses(json.loads((work / 'audio_metrics.json').read_text())['cues'], seconds=film_frames(plan) / 30)      # sound only for visible events, sparse, no recording on a metronome
     import blood
@@ -416,7 +455,7 @@ if __name__ == '__main__':
     ap.add_argument('--spp', type=int, help='samples per pixel; the final quality bar still applies in full')
     args = ap.parse_args()
     if args.check:
-        found = refuse(json.loads(args.plan.read_text()))
+        found = refuse(json.loads(args.plan.read_text())) + [f'packet: {k} is empty' for k in packet_misses(args.work.resolve())]
         print(json.dumps(dict(refused=found), ensure_ascii=False, indent=1)); sys.exit(2 if found else 0)
     result = make(args.plan, args.work.resolve(), args.draft, args.force, args.spp)
     print(json.dumps({k: v for k, v in result.items() if k != 'bar'}, ensure_ascii=False, indent=1))

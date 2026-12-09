@@ -248,9 +248,9 @@ if __name__ == '__main__':
         sheet(program, [c[0] + 40 for c in CUES[:8]], 8, EP / f'sheet_{tag}.png')
         for f in range(N):
             if f not in BOXES: program.overlay(f)
-        (EP / f'caption_boxes_{tag}.json').write_text(json.dumps(BOXES))
         program.frame(300).save(EP / 'thumbnail.jpg', quality=93, subsampling=0)
     else:
         sheet(program, full, 10, EP / f'sheet_{tag}.png')
         sheet(program, list(range(0, 90, 6)), 15, EP / f'sheet_{tag}_first_three_seconds.png')
+    (EP / f'caption_boxes_{tag}.json').write_text(json.dumps(BOXES))      # the draft's too: deliver_check compares its caption layout with the series (#1592 M5)
     print('wrote', EP / (name + '.mp4'))
