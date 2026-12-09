@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -60,8 +61,9 @@ class Shots(unittest.TestCase):
 class CaptionPixels(unittest.TestCase):
     FONT = '/System/Library/Fonts/Supplemental/Arial Bold.ttf'
 
-    def titled(self, name, y, size):
-        line = lambda text, top: (f"drawtext=fontfile='{self.FONT}':text='{text}':fontcolor=white:borderw=6:bordercolor=black"
+    @classmethod
+    def titled(cls, name, y, size):
+        line = lambda text, top: (f"drawtext=fontfile='{cls.FONT}':text='{text}':fontcolor=white:borderw=6:bordercolor=black"
                                   f":fontsize={size}:x=(w-tw)/2:y={top}")
         return mp4(name, f"color=c=0x705040:s=540x960:r=30:d=2,{line('SERIES TITLE', y)},{line('SECOND LINE', y + round(size * 1.3))}[v]", None)
 
@@ -71,6 +73,23 @@ class CaptionPixels(unittest.TestCase):
         self.assertEqual(deliver_check.caption_pixels(self.titled('cap_same.mp4', 150, 64), [ref]), [])
         moved = deliver_check.caption_pixels(self.titled('cap_moved.mp4', 260, 44), [ref])
         self.assertTrue(any('top' in m for m in moved)); self.assertTrue(any('glyph' in m for m in moved)); self.assertTrue(any('width' in m for m in moved))
+
+
+class SeriesReference(unittest.TestCase):
+    def test_caption_layout_blocks_only_with_the_series_reference(self):
+        ref = CaptionPixels.titled('series_ref.mp4', 150, 64)
+        for name, destination in (('ref_series', 'YouTube Shorts @Body Inside'), ('no_series', 'YouTube Shorts @Other Channel')):
+            work = TMP / name; work.mkdir(exist_ok=True)
+            movie = CaptionPixels.titled(f'{name}/moved.mp4', 260, 44)
+            (work / 'packet.json').write_text(json.dumps(dict(destination=destination)))
+            with unittest.mock.patch.dict(deliver_check.SERIES_REFERENCES, {'Body Inside': ref}, clear=True):
+                v = deliver_check.judge(movie)
+            if name == 'ref_series':
+                self.assertEqual(deliver_check.series_of(movie), 'Body Inside')
+                self.assertTrue(any('caption pixels' in m for m in v['misses'])); self.assertEqual(v['review'], [])
+            else:
+                self.assertIsNone(deliver_check.series_of(movie))
+                self.assertFalse(any('caption' in m for m in v['misses'])); self.assertTrue(any('manual review' in r for r in v['review']))
 
 
 class Motion(unittest.TestCase):

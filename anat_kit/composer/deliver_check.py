@@ -50,7 +50,8 @@ AV_TOLERANCE_S = 0.1        # audio and video durations differ by at most this
 # Shorts UI safe zone (xb_youtube_playbook.md R4): the title and buttons cover the bottom band and the right-hand button column.
 SAFE_BOTTOM, SAFE_RIGHT, SAFE_RIGHT_FROM = 0.20, 0.12, 0.50      # bottom band, right column width, and where that column starts (share of height): the buttons sit in the lower half
 SERIES_REF = Path('/Users/isaac/worktrees/verdict-kr/factory-neuralink/.astra-work/factory/2026-12-14_04a56c/master.mp4')   # the approved Neuralink master
-SERIES_MASTERS = [SERIES_REF]   # approved Body Inside masters the pixel caption layout is learned from (the only approved one found, 12-09)
+# CEO ruling 12-09: caption layout blocks delivery only against the film's own series reference; no fallback to another series.
+SERIES_REFERENCES = {'Body Inside': SERIES_REF}   # series key (matched in packet.json destination or the work dir's channel) -> approved master
 
 
 def probe(movie):
@@ -212,9 +213,22 @@ def pixel_layout(movie):
     return {k: float(np.median([g[k] for g in got])) for k in ('top', 'width', 'lines', 'glyph')} | dict(coverage=len(got) / max(seen, 1))
 
 
-def caption_pixels(movie, masters=None):
+def series_of(movie):
+    """The SERIES_REFERENCES key for the film: packet.json destination, else a 'channel' in packet.json or episode.json beside the movie."""
+    texts = []
+    for name, keys in (('packet.json', ('destination', 'channel')), ('episode.json', ('channel',))):
+        f = Path(movie).parent / name
+        if f.exists():
+            try: data = json.loads(f.read_text())
+            except ValueError: continue
+            texts += [str(data.get(k, '')) for k in keys]
+    norm = lambda t: t.lower().replace(' ', '').replace('_', '').replace('-', '')
+    return next((key for t in texts for key in SERIES_REFERENCES if t and norm(key) in norm(t)), None)
+
+
+def caption_pixels(movie, masters):
     """The movie's pixel caption layout against the median of the approved masters."""
-    refs = [l for l in (pixel_layout(m) for m in (masters or SERIES_MASTERS) if Path(m).exists()) if l]
+    refs = [l for l in (pixel_layout(m) for m in masters if Path(m).exists()) if l]
     if not refs: return ['caption pixels: no approved series master readable']
     r = {k: float(np.median([l[k] for l in refs])) for k in ('top', 'width', 'lines', 'glyph')}
     g = pixel_layout(movie)
@@ -251,24 +265,33 @@ def audio(movie, streams):
     return misses
 
 
-def check(movie, series_ref=SERIES_REF):
-    """Every reason `movie` may not be delivered; empty means it may."""
+def judge(movie, series_ref=None):
+    """{'misses': reasons `movie` may not be delivered, 'review': caption-layout items a person must look at because the film's series has
+    no approved reference}. `series_ref` overrides the series lookup."""
     movie = Path(movie); streams = probe(movie)
     video = [s for s in streams if s['codec_type'] == 'video']
-    if not video: return ['no video stream']
+    if not video: return dict(misses=['no video stream'], review=[])
     num, den = video[0]['r_frame_rate'].split('/'); fps = float(num) / float(den)
     side = movie.with_name(movie.stem.removesuffix('_send') + '.cuts.json')
     holds = json.loads(side.read_text()).get('holds', []) if side.exists() else []      # [[first, last], ...] frames the maker holds on purpose
     # The CTO's sheet review of the tracheostomy draft (9 Dec 2026): recognisable part, no black void, instrument on its work, visible blood.
     cache = movie.parent / 'cache'
     sheet = [f'sheet: {m}' for m in sheet_defects.check(movie, cache if (cache / 'landmarks.json').exists() else None)]
-    return shots_and_motion(movie, fps, holds, side) + captions(movie, series_ref) + caption_pixels(movie) + safe_zone(movie) + audio(movie, streams) + sheet
+    ref = series_ref or SERIES_REFERENCES.get(series_of(movie))
+    layout_items = (captions(movie, ref) + caption_pixels(movie, [ref])) if ref else []
+    review = [] if ref else ['caption layout: manual review needed (no approved reference for this series)']
+    return dict(misses=shots_and_motion(movie, fps, holds, side) + layout_items + safe_zone(movie) + audio(movie, streams) + sheet, review=review)
+
+
+def check(movie, series_ref=None):
+    """Every reason `movie` may not be delivered; empty means it may. Review items do not block."""
+    return judge(movie, series_ref)['misses']
 
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    ap.add_argument('movie', type=Path); ap.add_argument('--series-ref', type=Path, default=SERIES_REF)
+    ap.add_argument('movie', type=Path); ap.add_argument('--series-ref', type=Path, help='approved master to compare captions with (default: the series reference)')
     args = ap.parse_args()
-    found = check(args.movie, args.series_ref)
-    print(json.dumps({'pass': not found, 'misses': found}, ensure_ascii=False, indent=1))
-    sys.exit(1 if found else 0)
+    v = judge(args.movie, args.series_ref)
+    print(json.dumps({'pass': not v['misses'], 'misses': v['misses'], 'review': v['review']}, ensure_ascii=False, indent=1))
+    sys.exit(1 if v['misses'] else 0)
