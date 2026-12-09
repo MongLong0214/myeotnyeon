@@ -25,7 +25,7 @@ BLENDER = os.environ.get('BLENDER', '/Applications/Blender.app/Contents/MacOS/Bl
 CHUNK = 150      # frames per Blender session when rendering plates
 
 
-FLOW_PARTS = 1       # one mesh worker (owner, 9 Dec, after the 07:07 kernel panic: ten workers of 10-19 GB each; one worker now peaks ~5.6 GB on a whole-body skin)
+FLOW_PARTS = 2       # at most two mesh workers (owner, 9 Dec, after the 07:07 kernel panic); with the skin cropped to the camera's box one worker peaks ~2.6 GB
 
 
 def flow_ranges(n):

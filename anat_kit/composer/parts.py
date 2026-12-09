@@ -188,7 +188,10 @@ def save(name, field, axes, reduction=.6, smooth=0):
     empty.unlink(missing_ok=True)
     if smooth:
         import trimesh
-        d = np.load(CACHE / (name + '.npz')); m = trimesh.Trimesh(d['v'], d['f'], process=False)
+        d = np.load(CACHE / (name + '.npz')); v, f = d['v'], d['f']
+        h = float(axes[0][1] - axes[0][0]) * 1.5 + SCALP; lo = np.array([a[0] for a in axes]) + h; hi = np.array([a[-1] for a in axes]) - h      # the cap a cut box leaves lies SCALP under its face
+        edge = ((v < lo) | (v > hi)).any(1); f = f[~edge[f].all(1)]      # a skin cropped to the camera's box (focus) is left open where the box cut it, not capped
+        m = trimesh.Trimesh(v, f, process=False); m.remove_unreferenced_vertices()
         trimesh.smoothing.filter_taubin(m, lamb=.5, nu=-.53, iterations=smooth)
         np.savez_compressed(CACHE / (name + '.npz'), v=np.array(m.vertices, 'f'), f=np.array(m.faces, 'i'))
     return True
@@ -340,9 +343,20 @@ def plane_field(fr, axes):
     return -((x - c[0]) * d[0] + (y - c[1]) * d[1] + (z - c[2]) * d[2])
 
 
+def focus(fr):
+    """The box the camera works in: the set's other parts and the places the plan acts on, padded by half the mid shot. A whole-body skin is cropped to it
+    (9 Dec: a neck film meshed the whole body's skin every frame, 80M voxels and 8 GB in the scene); the body around it is the surroundings' skin."""
+    pts = [np.array(q[k]) for q in fr['parts'] if q.get('name') != 'skin' for k in ('lo', 'hi')] + [np.array(v) for v in fr.get('over', {}).values()]
+    if not pts: return None
+    pad = .5 * max(fr['scales']['mid']); return np.min(pts, 0) - pad, np.max(pts, 0) + pad
+
+
 def hero_grid(fr, part, reach=6.):
-    h = float(np.clip(max(np.subtract(part['hi'], part['lo'])) / 150, .3, .9))
-    return [np.arange(a - reach, b + reach, h, dtype='f') for a, b in zip(part['lo'], part['hi'])]
+    lo, hi = np.array(part['lo'], float) - reach, np.array(part['hi'], float) + reach
+    box = focus(fr) if part.get('name') == 'skin' else None
+    if box is not None: lo, hi = np.maximum(lo, box[0]), np.minimum(hi, box[1])
+    h = float(np.clip(max(hi - lo - 2 * reach) / 150, .3, .9))
+    return [np.arange(a, b, h, dtype='f') for a, b in zip(lo, hi)]
 
 
 SCALP = 4.5      # mm: the skin of the head is a double-walled shell of almost no thickness in BodyParts3D; a part of slot 'skin' is made a solid layer this thick under its outer surface (scalp: skin, connective tissue and galea)
@@ -353,13 +367,19 @@ def scalp_field(hero, axes):
     from outside that has crossed both (as flesh() reads the whole body); the outer envelope is the two together, and the layer is the envelope's own outer SCALP mm."""
     import trimesh
     from scipy import ndimage as ndi
-    count = crossings(trimesh.Trimesh(hero['v'], hero['f'], process=False), axes)
-    shell = ndi.binary_closing(count % 2 == 1, structure=np.ones((1, 3, 3), bool))           # between the two walls
+    h = float(axes[0][1] - axes[0][0]); full, keep = list(axes[:2]), []
+    for k in range(2):                                                                       # a grid cropped across (focus) is widened in x and y on the same lattice, so each section's ring is whole
+        a = np.asarray(axes[k]); lo, hi = hero['v'][:, k].min() - 3 * h, hero['v'][:, k].max() + 3 * h
+        before = max(0, int(np.ceil((a[0] - lo) / h))); after = max(0, int(np.ceil((hi - a[-1]) / h)))
+        full[k] = (a[0] + h * np.arange(-before, len(a) + after)).astype('f'); keep.append(slice(before, before + len(a)))
+    count = crossings(trimesh.Trimesh(hero['v'], hero['f'], process=False), [full[0], full[1], axes[2]])
+    shell = ndi.binary_closing(count % 2 == 1, structure=np.ones((1, 3, 3), bool)); del count  # between the two walls
     envelope = np.zeros_like(shell)
     for k in range(shell.shape[2]):                                                          # each horizontal section of the head is a closed ring: filled, it is the head
         if shell[:, :, k].any(): envelope[:, :, k] = ndi.binary_fill_holes(shell[:, :, k])
-    envelope = ndi.median_filter(envelope.astype(np.uint8), size=(3, 3, 3)) > 0
-    h = float(axes[0][1] - axes[0][0]); depth = signed(envelope, h, 1.0, band=int(np.ceil(3 * SCALP / h)) + 4)      # only the outer SCALP mm matter
+    del shell
+    envelope = (ndi.median_filter(envelope.astype(np.uint8), size=(3, 3, 3)) > 0)[keep[0], keep[1]]
+    depth = signed(envelope, h, 1.0, band=int(np.ceil(3 * SCALP / h)) + 4)      # only the outer SCALP mm matter
     return np.minimum(depth, SCALP - depth).astype('f')
 
 

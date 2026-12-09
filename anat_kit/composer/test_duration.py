@@ -129,7 +129,7 @@ class Thirty(unittest.TestCase):
         self.assertEqual(spans, sorted(spans)); self.assertTrue(all(spans[i][1] < spans[i + 1][0] for i in range(len(spans) - 1)))
 
     def test_make_chunks_as_before(self):
-        self.assertEqual(make.flow_ranges(900), [(0, 930)])      # one mesh worker (owner, 9 Dec: one job under 8 GB)
+        self.assertEqual(make.flow_ranges(900), [(0, 465), (465, 930)])      # two mesh workers at most (owner, 9 Dec)
         self.assertEqual(list(range(0, 900, make.CHUNK)), [0, 150, 300, 450, 600, 750])
 
     def test_bar_limits_as_before_at_30_s(self):
