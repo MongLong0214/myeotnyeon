@@ -400,6 +400,27 @@ def hero_field(fr, hero, part, axes):
     return np.minimum(f, plane_field(fr, axes))
 
 
+def action_key(code, fr, a, before):
+    """What action a's per-frame meshes are made from, on its own clock: not its index or where its cut sits in the film."""
+    import hashlib
+    own = {k: v for k, v in a.items() if k not in ('index', 'start', 'end')}; own['length'] = a['end'] - a['start']
+    return hashlib.sha256(json.dumps([code, fr['cut'], fr['d'], fr.get('preroll'), own, before], sort_keys=True, default=str).encode()).hexdigest()
+
+
+def shift_frames(k, delta, old_n, new_n):
+    """Rename action k's per-frame meshes after its cut moved by `delta` frames (film frames) and the film's length went old_n -> new_n (the pre-roll frames follow the end)."""
+    import re
+    moves = []
+    for f in CACHE.glob(f'act{k}_[0-9][0-9][0-9][0-9]*'):
+        m = re.fullmatch(rf'act{k}_(\d{{4}})(.*)', f.name)
+        if not m: continue
+        frame = int(m[1]); new = frame - old_n + new_n if frame >= old_n else frame + delta
+        if new < 0: f.unlink(); continue
+        moves.append((f, CACHE / f'act{k}_{new:04d}{m[2]}'))
+    for f, _ in moves: f.rename(f.with_name(f.name + '.mv'))
+    for f, to in moves: f.with_name(f.name + '.mv').rename(to)
+
+
 def static(plan):
     fr = frame(plan); parts = heroes(plan); W = warehouse()
     from pstate import PartState
@@ -417,15 +438,19 @@ def static(plan):
     # that changed (owner, 29 Nov: drafts are ultra-low; most of a draft's time was these meshes).
     import hashlib
     code = hashlib.sha256((paths.HERE / 'parts.py').read_bytes() + (paths.KIT / 'warehouse/primitives.py').read_bytes()).hexdigest()
-    chain = {}
+    # The key is relative to the action's own clock (its length, not where it sits in the film), so an edit to another cut that moves this one in time keeps its
+    # meshes: they are renamed to their new frames (tracheostomy, 9 Dec: one plan edit dropped 853 cached meshes to 232). act{k}.key holds the key, the start and the film length.
+    chain = {}; n = film_frames(plan)
     for a in st.actions:
-        own = {k: v for k, v in a.items() if k != 'index'}
-        key = hashlib.sha256(json.dumps([code, fr['cut'], fr['d'], fr.get('preroll'), own, chain.get(a['target'])], sort_keys=True, default=str).encode()).hexdigest()
+        key = action_key(code, fr, a, chain.get(a['target']))
         if a['target'] is not None: chain[a['target']] = key
         stamp = CACHE / f"act{a['index']}.key"
-        if not stamp.exists() or stamp.read_text() != key:
+        old_key, old_start, old_n = (stamp.read_text().split() + ['', '', ''])[:3] if stamp.exists() else ('', '', '')
+        if old_key == key and old_start and (int(old_start), int(old_n)) != (a['start'], n):
+            shift_frames(a['index'], a['start'] - int(old_start), int(old_n), n)
+        elif old_key != key:
             for old in list(CACHE.glob(f"act{a['index']}_*.npz")) + list(CACHE.glob(f"act{a['index']}_*.empty")) + list(CACHE.glob(f"thr{a['index']}.npz")): old.unlink()
-            stamp.write_text(key)
+        stamp.write_text(f"{key} {a['start']} {n}")
     for stamp in CACHE.glob('act*.key'):
         if int(stamp.stem[3:]) >= len(st.actions):
             for old in list(CACHE.glob(f'{stamp.stem}_*.npz')) + list(CACHE.glob(f'{stamp.stem}_*.empty')): old.unlink()

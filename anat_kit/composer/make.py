@@ -1,6 +1,7 @@
 """Compose a plan into a movie and judge it against the approved bar. No code changes per topic: the plan is the only input.
 
     python anat_kit/composer/make.py PLAN.json --work DIR [--draft] [--check]
+    python anat_kit/composer/make.py --conti-check DIR | PLAN.json --work DIR --storyboard | --veto DIR --stage conti --notes "..."   (stages: storyboard.py)
 
 --check stops after validation. A plan the library cannot make is refused with every reason (exit 2) before any geometry
 is built. --draft renders 270 x 480 plates (it misses the bar on size and detail only); without it the plates are 1080 x 1920.
@@ -233,13 +234,42 @@ def plan_values_to_probe(cache, plan):
             (cache / 'probe.json').unlink(missing_ok=True); shutil.rmtree(cache / 'probe', ignore_errors=True); f.write_text(text)
 
 
-def make(plan_path, work, draft, force=False, spp=None, log_to=print):
-    """Compose a plan into a movie and judge it. Holds the machine's render lock (runs queue) and reports seconds per stage ('queued' is the wait for the lock)."""
-    plan_name = Path(plan_path).parent.name
+def storyboard_stage(cache, env, log, work):
+    """Stage 2 on the film's own scene: a keyframe per beat (270 px, 2 samples) and the animatic (136 px, 1 sample, every 5th frame), checked and, when clean, approved."""
+    import storyboard
+    want = json.loads(subprocess.run([PY, HERE / 'boards.py', 'frames'], env=env, capture_output=True, text=True, check=True, timeout=proc.TIMEOUT['check']).stdout.strip().splitlines()[-1])
+    def plates(folder, frames, res, spp):
+        for k in range(0, len(frames), CHUNK):
+            run([BLENDER, '--factory-startup', '-b', cache / 'scene.blend', '--python-exit-code', '1', '-P', HERE / 'render.py', '--', 0, max(frames) + 1, '--res', res, '--spp', spp, '--skip', '--fast',
+                 '--nodof', '--out', cache / folder, '--only', *frames[k:k + CHUNK]], env, log)
+    # first the cheap look: the animatic cut into per-shot previews with the film's mix, camera and subject motion judged apart; a miss stops here, before any keyframe
+    plates('animatic', want['animatic'], '136', '1')
+    if not (cache / 'audio.m4a').exists(): run([PY, HERE / 'audio.py'], env, log)
+    run([PY, HERE / 'boards.py', 'motion'], env, log)
+    motion = json.loads((work / 'storyboard_motion.json').read_text())
+    if motion['misses']:
+        storyboard.send_back(work, 'conti', motion['misses'])      # camera and pacing are written in the conti
+        return dict(stopped='motion', previews=str(work / 'preview'), misses=motion['misses'], camera=motion['camera'], **{'pass': False})
+    plates('keyframes', want['keyframes'], '270', '2')
+    run([PY, HERE / 'boards.py', 'check'], env, log)
+    checks = json.loads((work / 'storyboard_checks.json').read_text())
+    misses = storyboard.approve_storyboard(work, checks)
+    if misses: storyboard.send_back(work, 'storyboard', misses)
+    return dict(sheet=str(work / storyboard.SHEET), animatic=str(work / 'animatic.mp4'), misses=misses, measured=checks.get('measured'), **{'pass': not misses})
+
+
+def make(plan_path, work, draft, force=False, spp=None, log_to=print, boards=False, override=None):
+    """Compose a plan into a movie and judge it. Holds the machine's render lock (runs queue) and reports seconds per stage ('queued' is the wait for the lock).
+    boards: stage 2 only (keyframes and animatic, approved automatically when their checks pass). override: a typed reason that lets a draft start
+    without the automatic conti/storyboard approvals; it is logged in make.log, the traveler and the findings."""
+    import storyboard
+    plan_name = Path(plan_path).parent.name; stage = 'storyboard' if boards else 'draft' if draft else 'final'
+    try: storyboard.stage_start(work, stage)
+    except OSError as missed: log_to(f'traveler not written: {missed}')      # an unwritable work directory fails below, reported by stage
     with proc.render_lock(f'make {plan_name}', log_to) as waited:
         STAGES.clear(); WHERE[0] = None; started = time.monotonic()
         try:
-            result = _make(plan_path, work, draft, force, spp)
+            result = _make(plan_path, work, draft, force, spp, boards=boards, override=override)
         except proc.Timeout as slow:
             result = dict(blocked=f'timeout after {slow.timeout:g} s in {WHERE[0]}', stage=WHERE[0], error='Timeout', **{'pass': False})
         except Exception as crash:
@@ -247,6 +277,11 @@ def make(plan_path, work, draft, force=False, spp=None, log_to=print):
     result['stages'] = dict(STAGES, queued=waited, other_seconds=round(time.monotonic() - started - sum(STAGES.values()), 1))
     try: record_findings(result, Path(work))
     except Exception as missed: log_to(f'findings not recorded: {missed}')
+    reasons = result.get('refused') or result.get('misses') or ([result['blocked']] if result.get('blocked') else [])
+    try: storyboard.stage_end(work, stage, 'pass' if result['pass'] else 'refused' if result.get('refused') else 'fail', reasons)
+    except OSError as missed: log_to(f'traveler not written: {missed}')
+    if not result['pass'] and not result.get('refused') and result.get('misses') and stage != 'storyboard':
+        result['sent_back_to'] = storyboard.route(work, result['misses'])      # a defect goes back only to the stage that owns it
     return result
 
 
@@ -266,7 +301,7 @@ def record_findings(result, work):
     append(rows)
 
 
-def _make(plan_path, work, draft, force=False, spp=None):
+def _make(plan_path, work, draft, force=False, spp=None, boards=False, override=None):
     sys.path.insert(0, str(HERE))
     from state import film_frames
     started = time.time()
@@ -276,9 +311,19 @@ def _make(plan_path, work, draft, force=False, spp=None):
     if found: return dict(refused=found, **{'pass': False})
     empty = packet_misses(work)
     if empty: return dict(refused=[f'episode packet {work / "packet.json"} has empty fields: {", ".join(empty)}'], **{'pass': False})
+    import storyboard
+    missing = storyboard.gate(work, plan, 'storyboard' if boards else 'draft' if draft else 'final')
+    if missing and override and str(override).strip() and not boards:
+        line = f"{time.strftime('%Y-%m-%d %H:%M:%S')} OVERRIDE of the conti/storyboard approvals by a typed reason: {override} | skipped: {'; '.join(missing)}"
+        with (Path(work) / 'make.log').open('a') as f: f.write(line + '\n')
+        storyboard.event(work, 'override', reason=str(override), skipped=missing); storyboard.record(work, [line], 'override')
+    elif missing: return dict(refused=missing, **{'pass': False})
     if not draft:
         unapproved = final_approved(work)
         if unapproved: return dict(refused=[unapproved], **{'pass': False})
+        import dispatch
+        fixed = dispatch.recipe_misses(work, plan)      # after the owner's approval the cuts, timing and mix are those of the approved draft
+        if fixed: return dict(refused=fixed, **{'pass': False})
     work.mkdir(parents=True, exist_ok=True); cache = work / 'cache'; cache.mkdir(exist_ok=True)
     (work / 'plan.json').write_text(json.dumps(plan, ensure_ascii=False, indent=1))
     env = dict(os.environ, COMPOSER_WORK=str(work), COMPOSER_PLAN=str(work / 'plan.json'), COMPOSER_PLATES='draft' if draft else 'final')
@@ -355,6 +400,7 @@ def _make(plan_path, work, draft, force=False, spp=None):
         # A film that has been probed keeps the surroundings and grade it was probed with (the probe's solve is a feedback loop: a small change of the picture moved gamma 1.06 -> 0.83 on the brain-implant film), so a master is the draft's film.
         kept_tune = (cache / 'tune.json').exists() and (cache / 'grade.json').exists()
         if not (cache / 'probe.json').exists(): run([PY, HERE / 'probe.py'] + (['--keep-grade'] if plan.get('grade') or kept_tune else []), env, log)
+        if boards: return storyboard_stage(cache, env, log, work)
         if kept_tune and not plan.get('tune') and json.loads((cache / 'probe.json').read_text())['misses'] and not force:      # never the plan's own values: solving again threw them away (9 Dec)      # the kept surroundings do not suit the edited film: solve them again, once (the plates then follow the new grade)
             for p in (cache / 'tune.json', cache / 'grade.json', cache / 'probe.json'): p.unlink(missing_ok=True)
             shutil.rmtree(cache / 'probe', ignore_errors=True); kept_tune = False
@@ -474,14 +520,27 @@ def _make(plan_path, work, draft, force=False, spp=None):
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('plan', type=Path); ap.add_argument('--work', type=Path, required=True); ap.add_argument('--draft', action='store_true'); ap.add_argument('--check', action='store_true')
+    ap.add_argument('plan', type=Path, nargs='?'); ap.add_argument('--work', type=Path); ap.add_argument('--draft', action='store_true'); ap.add_argument('--check', action='store_true')
     ap.add_argument('--lint', action='store_true', help='every plan-level refusal at once (schema, timing, new_view, soundcheck, composer, packet) in seconds; nothing is made')
     ap.add_argument('--force', action='store_true', help='render even when the probe predicts a bar miss')
     ap.add_argument('--spp', type=int, help='samples per pixel; the final quality bar still applies in full')
+    ap.add_argument('--conti-check', '--storyboard-check', dest='conti', type=Path, metavar='WORK', help='stage 1: check WORK/storyboard.json against WORK/plan.json in seconds and approve it automatically when it passes')
+    ap.add_argument('--storyboard', action='store_true', help='stage 2: keyframes and animatic from the film\'s scene, checked and approved automatically')
+    ap.add_argument('--veto', type=Path, metavar='WORK', help='send WORK back to --stage (conti or storyboard) with --notes; never blocks anything else')
+    ap.add_argument('--stage', choices=['conti', 'storyboard']); ap.add_argument('--notes')
+    ap.add_argument('--override', metavar='REASON', help='start a draft without the automatic approvals; the typed reason is logged')
     args = ap.parse_args()
+    import storyboard
+    if args.conti:
+        work = args.conti.resolve(); found = storyboard.conti(work, json.loads((args.plan or work / 'plan.json').read_text()))
+        print(json.dumps(dict(problems=found, approved=not found), ensure_ascii=False, indent=1)); sys.exit(2 if found else 0)
+    if args.veto:
+        if not args.stage or not (args.notes or '').strip(): ap.error('--veto needs --stage and --notes')
+        storyboard.send_back(args.veto.resolve(), args.stage, [args.notes], who='veto'); print(f'{args.veto} sent back to {args.stage}'); sys.exit(0)
+    if not args.plan or not args.work: ap.error('PLAN and --work are required')
     if args.check or args.lint:
         found = refuse(json.loads(args.plan.read_text())) + [f'packet: {k} is empty' for k in packet_misses(args.work.resolve())]
         print(json.dumps(dict(refused=found), ensure_ascii=False, indent=1)); sys.exit(2 if found else 0)
-    result = make(args.plan, args.work.resolve(), args.draft, args.force, args.spp)
+    result = make(args.plan, args.work.resolve(), args.draft or args.storyboard, args.force, args.spp, boards=args.storyboard, override=args.override)
     print(json.dumps({k: v for k, v in result.items() if k != 'bar'}, ensure_ascii=False, indent=1))
     sys.exit(2 if result.get('refused') else 0 if result['pass'] else 1)
