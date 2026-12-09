@@ -1,7 +1,8 @@
 """Run a lot (one film's work directory) through conti -> storyboard -> draft -> (owner) -> final, in a process that outlives the session that started it.
 
     python dispatch.py start WORK [--plan PLAN]     detach a worker (new session, own log WORK/dispatch.log); returns at once
-    python dispatch.py resume ROOT                  restart every lot under ROOT whose worker died mid-run (launchd or a new session calls this)
+    python dispatch.py resume [ROOT]                restart every lot (the registry, or under ROOT) whose worker died mid-run; launchd runs it every 120 s
+                                                    (~/Library/LaunchAgents/kr.verdict.dispatch-resume.plist)
     python dispatch.py approve WORK --by 원일        the owner's draft approval: locks the recipe and starts the final at once
     python dispatch.py status WORK
 
@@ -147,6 +148,10 @@ def stop(work, state, **row):
 
 def worker(work, plan_path):
     work = Path(work).resolve(); plan_path = Path(plan_path or work / 'plan.json')
+    held = open(work / '.worker.lock', 'a')
+    try: fcntl.flock(held, fcntl.LOCK_EX | fcntl.LOCK_NB)      # kept for the worker's life; the kernel drops it when the worker dies
+    except BlockingIOError: return 'another worker holds this lot'
+    worker.lock = held
     lost = note_restart(work)
     sb.update(work, lambda t: t.setdefault('dispatch', {}).update(state='running', pid=os.getpid(), started=time.time(), plan=str(plan_path)))
     if lost: print('restart after a dead worker:', json.dumps(lost), flush=True)
@@ -179,13 +184,28 @@ def worker(work, plan_path):
     return stop(work, 'done', master=str(work / 'master.mp4'))
 
 
-def start(work, plan=None):
-    """Detach the worker from this session (its own process group and session, stdio to WORK/dispatch.log): closing the terminal or the agent does not stop it."""
+KEEP_ENV = ('DISPATCH_MAKE', 'DISPATCH_HEAVY', 'DISPATCH_PY', 'DISPATCH_CHECKPOINT_S', 'ANAT_STATE')      # a lot keeps the tools it was started with across restarts
+
+
+def registry():
+    import runstate
+    return runstate.path('dispatch_lots.txt')
+
+
+def start(work, plan=None, env=None):
+    """Detach the worker from this session (its own process group and session, stdio to WORK/dispatch.log): closing the terminal or the agent does not stop it.
+    The lot is listed in the registry that `resume` (the launchd agent) reads."""
     work = Path(work).resolve(); work.mkdir(parents=True, exist_ok=True)
     d = sb.traveler(work).get('dispatch') or {}
     if d.get('state') == 'running' and d.get('pid') and alive(d['pid']): return d['pid']
+    env = dict(env if env is not None else d.get('env') or {k: os.environ[k] for k in KEEP_ENV if k in os.environ})
+    sb.update(work, lambda t: t.setdefault('dispatch', {}).update(env=env))
+    with open(registry(), 'a+') as f:
+        f.seek(0)
+        if str(work) not in f.read().split('\n'): f.write(str(work) + '\n')
     log = open(work / 'dispatch.log', 'a')
-    p = subprocess.Popen([sys.executable, __file__, 'run', str(work)] + (['--plan', str(plan)] if plan else []), stdin=subprocess.DEVNULL, stdout=log, stderr=log, start_new_session=True, cwd=HERE)
+    p = subprocess.Popen([sys.executable, __file__, 'run', str(work)] + (['--plan', str(plan)] if plan else []), stdin=subprocess.DEVNULL, stdout=log, stderr=log,
+                         start_new_session=True, cwd=HERE, env=dict(os.environ, **env))
     return p.pid
 
 
@@ -201,22 +221,31 @@ def approve(work, by):
     return start(work)
 
 
-def resume(root):
-    out = []
-    for f in Path(root).rglob('traveler.json'):
-        d = json.loads(f.read_text()).get('dispatch') or {}
-        if d.get('state') == 'running' and d.get('pid') and not alive(d['pid']): out.append((str(f.parent), start(f.parent, d.get('plan'))))
-    return out
+def resume(root=None):
+    """Restart every unfinished lot whose worker is dead (state running, its pid gone); a live worker is never touched. One resume at a time (a lock),
+    and a worker that finds its lot's worker lock held exits, so two never run one lot. The retry budget is the worker's own."""
+    import runstate
+    with open(runstate.path('dispatch_resume.lock'), 'a') as lk:
+        try: fcntl.flock(lk, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError: return []
+        lots = [Path(r) for r in registry().read_text().split()] if root is None and registry().exists() else [f.parent for f in Path(root).rglob('traveler.json')] if root else []
+        out = []
+        for work in lots:
+            f = work / 'traveler.json'
+            if not f.exists(): continue
+            d = json.loads(f.read_text()).get('dispatch') or {}
+            if d.get('state') == 'running' and d.get('pid') and not alive(d['pid']): out.append((str(work), start(work, d.get('plan'))))
+        return out
 
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    ap.add_argument('cmd', choices=['start', 'run', 'resume', 'approve', 'status']); ap.add_argument('work', type=Path)
+    ap.add_argument('cmd', choices=['start', 'run', 'resume', 'approve', 'status']); ap.add_argument('work', type=Path, nargs='?')
     ap.add_argument('--plan', type=Path); ap.add_argument('--by')
     a = ap.parse_args()
     if a.cmd == 'run': print(worker(a.work, a.plan), flush=True)
     elif a.cmd == 'start': print(start(a.work, a.plan))
-    elif a.cmd == 'resume': print(json.dumps(resume(a.work)))
+    elif a.cmd == 'resume': print(json.dumps(resume(a.work)), flush=True)      # no WORK: the registry (the launchd agent)
     elif a.cmd == 'approve':
         if not (a.by or '').strip(): ap.error('approve needs --by')
         print(approve(a.work, a.by))
