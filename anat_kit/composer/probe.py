@@ -29,7 +29,7 @@ BLENDER = os.environ.get('BLENDER', '/Applications/Blender.app/Contents/MacOS/Bl
 LIMITS = json.loads((HERE.parent / 'gates/approved_bar.json').read_text())['limits']
 MARGIN = dict(motion=1.06, busy=1.0)           # no discount: on three drafts the probe's busy was 0.72, 1.08 and 1.20 of the film's (reflux, implant, gout), which is sampling noise, not a bias
 REACH = 1.12                                   # the travel loop stops only this far above the floors, so a noisy reading does not stop it early
-TRAVEL = (1.0, 1.7, 2.5, 3.3)                  # camera travel settings tried, in order, until the film moves enough
+TRAVEL = (1.0, 1.7, 2.5, 3.3, 4.5, 6.0)                  # camera travel settings tried, in order, until the film moves enough
 
 
 def sample_frames(state, count):

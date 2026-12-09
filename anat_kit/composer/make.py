@@ -286,12 +286,15 @@ def _make(plan_path, work, draft, force=False, spp=None):
             if absent: return dict(blocked='instruments', misses=absent, **{'pass': False})
         # Sample plates first: the probe sets the surroundings and the tone so light and contrast land inside the bar, and says in two minutes
         # whether the film moves enough. A film the probe finds too still is not rendered (force=True renders it anyway).
-        if plan.get('tune'): (cache / 'tune.json').write_text(json.dumps(plan['tune']))      # the plan fixes the surroundings (backdrop) and the camera travel instead of letting the probe solve them
-        if plan.get('grade'): (cache / 'grade.json').write_text(json.dumps(plan['grade']))      # the plan's own finish (the fishhook's, say): the probe measures with it and keeps it
+        for name in ('tune', 'grade'):      # tune: the plan fixes the surroundings (backdrop, world, lights) and the camera travel instead of letting the probe solve them; grade: the plan's own finish (the fishhook's, say), measured with and kept
+            if not plan.get(name): continue
+            text = json.dumps(plan[name]); f = cache / f'{name}.json'
+            if not f.exists() or f.read_text() != text:      # a probe made with other values says nothing about these (9 Dec: three tune edits read back one stale probe)
+                (cache / 'probe.json').unlink(missing_ok=True); shutil.rmtree(cache / 'probe', ignore_errors=True); f.write_text(text)
         # A film that has been probed keeps the surroundings and grade it was probed with (the probe's solve is a feedback loop: a small change of the picture moved gamma 1.06 -> 0.83 on the brain-implant film), so a master is the draft's film.
         kept_tune = (cache / 'tune.json').exists() and (cache / 'grade.json').exists()
         if not (cache / 'probe.json').exists(): run([PY, HERE / 'probe.py'] + (['--keep-grade'] if plan.get('grade') or kept_tune else []), env, log)
-        if kept_tune and json.loads((cache / 'probe.json').read_text())['misses'] and not force:      # the kept surroundings do not suit the edited film: solve them again, once (the plates then follow the new grade)
+        if kept_tune and not plan.get('tune') and json.loads((cache / 'probe.json').read_text())['misses'] and not force:      # never the plan's own values: solving again threw them away (9 Dec)      # the kept surroundings do not suit the edited film: solve them again, once (the plates then follow the new grade)
             for p in (cache / 'tune.json', cache / 'grade.json', cache / 'probe.json'): p.unlink(missing_ok=True)
             shutil.rmtree(cache / 'probe', ignore_errors=True); kept_tune = False
             run([PY, HERE / 'probe.py'] + (['--keep-grade'] if plan.get('grade') else []), env, log)
