@@ -40,6 +40,39 @@ class Shots(unittest.TestCase):
         self.assertFalse(any('shot shorter' in m for m in deliver_check.shots_and_motion(mp4('ok.mp4', cut(1.5, 0.9, 1.5), None), 30)))
 
 
+    def test_dissolves_count_at_their_middle(self):
+        # A (2 s) fades into B, B fades into C over 0.4 s each: the shot between the two fade middles is B's length less 0.4 s.
+        def fades(b):
+            return (f"smptebars=s=270x480:r=30:d=2[a];rgbtestsrc=s=270x480:r=30:d={b}[b];smptehdbars=s=270x480:r=30:d=2,vflip[c];"
+                    f"[a][b]xfade=transition=fade:duration=0.4:offset=1.6[ab];[ab][c]xfade=transition=fade:duration=0.4:offset={1.6 + b - 0.4}[v]")
+        short = mp4('dissolve_short.mp4', fades(1.1), None)       # B between fade middles: 0.7 s
+        n, cuts, dissolves = deliver_check.boundaries(short)
+        self.assertEqual(cuts, []); self.assertEqual(len(dissolves), 2)
+        self.assertTrue(any('shot shorter' in m for m in deliver_check.shots_and_motion(short, 30)))
+        self.assertFalse(any('shot shorter' in m for m in deliver_check.shots_and_motion(mp4('dissolve_ok.mp4', fades(1.5), None), 30)))
+
+    def test_edit_record_boundaries(self):
+        movie = mp4('recorded.mp4', f'{SRC}:d=3[v]', None)
+        side = TMP / 'recorded.cuts.json'; side.write_text(json.dumps(dict(cuts=[30], note='Continuous shot transitions: 40-50')))
+        self.assertTrue(any('f30-45' in m for m in deliver_check.shots_and_motion(movie, 30, side=side)))
+
+
+class CaptionPixels(unittest.TestCase):
+    FONT = '/System/Library/Fonts/Supplemental/Arial Bold.ttf'
+
+    def titled(self, name, y, size):
+        line = lambda text, top: (f"drawtext=fontfile='{self.FONT}':text='{text}':fontcolor=white:borderw=6:bordercolor=black"
+                                  f":fontsize={size}:x=(w-tw)/2:y={top}")
+        return mp4(name, f"color=c=0x705040:s=540x960:r=30:d=2,{line('SERIES TITLE', y)},{line('SECOND LINE', y + round(size * 1.3))}[v]", None)
+
+    def test_shifted_and_smaller_caption_fails(self):
+        ref = self.titled('cap_ref.mp4', 150, 64)
+        self.assertEqual(deliver_check.pixel_layout(ref)['lines'], 2)
+        self.assertEqual(deliver_check.caption_pixels(self.titled('cap_same.mp4', 150, 64), [ref]), [])
+        moved = deliver_check.caption_pixels(self.titled('cap_moved.mp4', 260, 44), [ref])
+        self.assertTrue(any('top' in m for m in moved)); self.assertTrue(any('glyph' in m for m in moved)); self.assertTrue(any('width' in m for m in moved))
+
+
 class Motion(unittest.TestCase):
     def test_freeze_fails_unless_declared_hold(self):
         movie = mp4('frozen.mp4', f'{SRC}:d=1,tpad=stop_mode=clone:stop_duration=2[v]', None)
