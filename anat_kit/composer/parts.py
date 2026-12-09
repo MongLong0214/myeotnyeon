@@ -194,7 +194,14 @@ def save(name, field, axes, reduction=.6, smooth=0):
         m = trimesh.Trimesh(v, f, process=False); m.remove_unreferenced_vertices()
         trimesh.smoothing.filter_taubin(m, lamb=.5, nu=-.53, iterations=smooth)
         np.savez_compressed(CACHE / (name + '.npz'), v=np.array(m.vertices, 'f'), f=np.array(m.faces, 'i'))
+        if len(m.vertices) > DRAFT_VERTS:      # a draft's scene loads a lighter copy: hundreds of frames of a ~440k-vertex skin passed 8 GB in Blender (9 Dec)
+            import fast_simplification
+            v, f = fast_simplification.simplify(np.asarray(m.vertices, 'f'), np.asarray(m.faces, 'i'), target_reduction=1 - DRAFT_VERTS / len(m.vertices), agg=5)
+            np.savez_compressed(CACHE / (name + '_lo.npz'), v=np.asarray(v, 'f'), f=np.asarray(f, 'i'))
     return True
+
+
+DRAFT_VERTS = 60000      # vertices a skin mesh keeps in a draft scene (build_parts reads <name>_lo when COMPOSER_PLATES is draft)
 
 
 FOLDS = dict(depth=2.2, width=.17, correlation=5.0, seed=11)

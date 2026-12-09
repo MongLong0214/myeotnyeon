@@ -308,6 +308,7 @@ def add_depth(o, i):
 
 def stored(key, name, mat):
     from mesh_files import read
+    if os.environ.get('COMPOSER_PLATES') == 'draft' and (CACHE / (key + '_lo.npz')).exists(): key += '_lo'      # parts.DRAFT_VERTS
     data = read(CACHE, key)
     return None if data is None else mesh(name, *data, mat)
 
