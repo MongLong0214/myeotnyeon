@@ -202,6 +202,8 @@ def classify(rows, classes):
             "fable",
             "astra",
             "gate",
+            "cto",
+            "tool",
         ):
             continue
         ids = match(row, classes, known)
@@ -356,6 +358,87 @@ def calibration_line(update):
     return line
 
 
+GUARD_LOG = Path(os.environ.get("HEAVY_GUARD_LOG", Path.home() / ".claude/state/heavy/guard.log"))
+
+
+def capture(episode, text, frames="episode", source="cto", severity="blocking", media=None, class_id=None, audio=False, directive=False):
+    """Append one finding with its evidence; the media defaults to the movie the episode folder holds."""
+    folder = Path(episode)
+    extra = {}
+    if folder.is_dir():
+        extra["folder"] = str(folder.resolve())
+        media = media or next((folder / n for n in ("draft_send.mp4", "draft.mp4", "master.mp4") if (folder / n).is_file()), None)
+    if directive:
+        extra["kind"] = "directive"
+    if media:
+        media = Path(media)
+        if not media.is_file():
+            raise ValueError(f"no media at {media}")
+        extra.update(media=str(media.resolve()), media_sha256=digest(media))
+    if class_id:
+        if class_id not in {r["id"] for r in yaml.safe_load(REGISTRY.read_text())}:
+            raise ValueError("unknown class id")
+        extra["classes"] = [class_id]
+    if audio:
+        extra["medium"] = "audio"
+    row = finding(folder.name or str(episode), source, text, severity, frames, f"{source} {frames}", **extra)
+    append([row])
+    return row
+
+
+def guard_kills(log=GUARD_LOG):
+    """Every mem-guard kill of a job run from a verdict-kr worktree, as a tool finding (the line is its evidence)."""
+    if not log.is_file():
+        return []
+    out = []
+    for line in log.read_text(errors="replace").splitlines():
+        m = re.match(r"(\S+ \S+) KILLED mem-guard killed (\S+) pid=\d+ rss=([\d.]+GB) cwd=(\S+).*?cmd=(.*)", line)
+        if not m or "verdict-kr" not in m[4]:
+            continue
+        script = next((Path(w).name for w in m[5].split() if w.endswith(".py")), m[2])
+        out.append(finding(Path(m[4]).name, "tool", f"tool: {script} killed by the memory guard", "blocking", "episode",
+                           f"guard.log {m[1]}", rss=m[3], line=line[:400]))
+    return out
+
+
+def open_classes(classes, groups, calibration=None):
+    """Classes the machine does not hold yet: no detector (unenforced), a detector with no fixture pair, or recurring. A class that recurs
+    while unenforced comes first."""
+    def unheld(e):
+        return e["enforcement"]["type"] == "unenforced"
+    calibration = calibration or {}
+    def uncalibrated(e):
+        enf = e["enforcement"]
+        return enf["type"] == "gate" and (enf.get("calibration") == "unseparated" or calibration.get(e.get("id"), {}).get("status") in ("unseparated", "unmeasured"))
+    recurring = [k for k, e in classes.items() if "recurrence" in e]
+    top = [k for k in recurring if unheld(classes[k])]
+    seen = [k for k in groups if k in classes and unheld(classes[k]) and k not in top]
+    loose = [k for k, e in classes.items() if uncalibrated(e)]
+    lines = [f"Unenforced and recurring ({len(top)}): " + (", ".join(sorted(top)) or "none") + "."]
+    lines.append(f"Unenforced, seen once ({len(seen)}): " + (", ".join(sorted(seen)[:12]) + (" ..." if len(seen) > 12 else "") or "none") + ".")
+    lines.append(f"Detector cannot separate its fixtures ({len(loose)}): " + (", ".join(sorted(loose)) or "none") + ".")
+    lines.append(f"Recurring ({len(recurring)}): " + (", ".join(sorted(recurring)[:12]) + (" ..." if len(recurring) > 12 else "") or "none") + ".")
+    return lines
+
+
+BUZZ_CHANNEL = "be82cbde-f6b5-48f9-9386-1de7cf995e40"
+
+
+def post_gaps(lines):
+    """Post the open-class list to Buzz once, only when it differs from the last one posted (factory/open_classes.txt)."""
+    text = "\n".join(lines)
+    last = FACTORY / "open_classes.txt"
+    if last.exists() and last.read_text() == text:
+        return
+    try:
+        subprocess.run([shutil.which("buzz") or str(Path.home() / ".local/bin/buzz"), "messages", "send", "--channel", BUZZ_CHANNEL, "--content", "Anatomy factory, classes not yet held by a machine check:\n" + text],
+                       env=dict(os.environ, BUZZ_IDENTITY="cto-myeotnyeon"), check=True, capture_output=True, timeout=60)
+    except (OSError, subprocess.SubprocessError) as ex:
+        print(f"Buzz post failed: {ex}", file=sys.stderr)
+        return
+    atomic(last, text)
+
+
 class _Paused(Exception):
     pass
 
@@ -417,6 +500,10 @@ def nightly(pull=True):
     except (anatomy_perf.Unusable, OSError, KeyError) as ex:
         failure = f"ANALYTICS FAILURE: {type(ex).__name__}: {ex}"
         audience = [failure]
+    try:
+        append(guard_kills())
+    except OSError as ex:
+        metric_error += f" Guard log unread ({ex})."
     with locked():
         rows = records()
         original = REGISTRY.read_text()
@@ -437,6 +524,12 @@ def nightly(pull=True):
         save_registry(original, classes)
         store(rows)
         calibration = calibration_line(update)
+        try:
+            from improve_calibration import sheet_calibrate
+            sheet = sheet_calibrate()
+        except Exception as ex:      # a moved fixture film must not stop the nightly; the classes then read as uncalibrated
+            sheet = {k: dict(status="unmeasured") for k in ("body-part-not-recognisable", "black-void-inside-subject", "instrument-floats-or-backs-out", "blood-not-visible")}
+            calibration += f" Sheet calibration failed ({type(ex).__name__}: {ex})."
         repeat = [r["recurrence"] for r in classes.values() if "recurrence" in r]
         promotions = [r for r in rows if r["source"] == "promotion"]
         metrics = [r for r in rows if r["source"] == "metric"]
@@ -453,7 +546,9 @@ def nightly(pull=True):
             f"{len(metrics)} published episode measurements." + metric_error,
             experiment(metrics),
             *audience,
+            *(gaps := open_classes(classes, groups, sheet)),
         ]
+        post_gaps(gaps)
         bar = subprocess.run([sys.executable, KIT / "gates/approved_bar.py", "sync"], capture_output=True, text=True)
         if bar.returncode: failure = failure or "Approved bar sync failed"
         lines.append(bar.stdout.strip().splitlines()[-1] if bar.returncode == 0 and bar.stdout.strip()
@@ -528,13 +623,13 @@ if __name__ == "__main__":
         "--offline", action="store_true", help="skip the analytics pull; everything else runs"
     )
     subs.add_parser("install")
-    c = subs.add_parser("capture")
-    c.add_argument("episode")
-    c.add_argument("source", choices=["owner", "ceo", "opus", "fable", "gate"])
-    c.add_argument("location", help="f123, f123-f130, 2.4-3.0s, or episode")
-    c.add_argument("severity")
-    c.add_argument("description")
-    c.add_argument("--media", type=Path)
+    c = subs.add_parser("capture", help='one finding: improve.py capture --episode E --frames f120-f180 --text "..." [--source owner] [--media STILL]')
+    c.add_argument("--episode", required=True, help="the work folder (or its name) the finding is about")
+    c.add_argument("--frames", default="episode", help="f123, f123-f130, 2.4-3.0s, or episode")
+    c.add_argument("--text", required=True)
+    c.add_argument("--source", default="cto", choices=["owner", "ceo", "cto", "opus", "fable", "gate", "tool"])
+    c.add_argument("--severity", default="blocking")
+    c.add_argument("--media", type=Path, help="a still or clip; default: the episode's draft_send.mp4, draft.mp4 or master.mp4")
     c.add_argument("--audio", action="store_true")
     c.add_argument("--directive", action="store_true")
     c.add_argument("--class-id")
@@ -544,29 +639,8 @@ if __name__ == "__main__":
     elif a.cmd == "install":
         install()
     else:
-        extra = {}
-        if a.directive:
-            extra["kind"] = "directive"
-        if a.media:
-            extra.update(media=str(a.media.resolve()), media_sha256=digest(a.media))
-        if a.class_id:
-            if a.class_id not in {
-                r["id"] for r in yaml.safe_load(REGISTRY.read_text())
-            }:
-                p.error("unknown class id")
-            extra["classes"] = [a.class_id]
-        if a.audio:
-            extra["medium"] = "audio"
-        append(
-            [
-                finding(
-                    a.episode,
-                    a.source,
-                    a.description,
-                    a.severity,
-                    a.location,
-                    "manual " + a.location,
-                    **extra,
-                )
-            ]
-        )
+        try:
+            row = capture(a.episode, a.text, a.frames, a.source, a.severity, a.media, a.class_id, a.audio, a.directive)
+        except ValueError as ex:
+            p.error(str(ex))
+        print(row["id"], row["location"], row.get("media", "no media"))

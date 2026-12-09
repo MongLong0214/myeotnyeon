@@ -17,6 +17,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / 'gates'))
 import continuity
+import sheet_defects
 
 # ---- thresholds (owner's retrospective, Dec 2026: root canal and carpal tunnel went out without these) ----
 MIN_SHOT_S = 0.8            # no shot shorter than this; 0.7 s fails
@@ -28,6 +29,8 @@ CAPTION_HEIGHT_BAND = 0.10  # caption box heights (font height band) must sit wi
 CAPTION_WIDTH_MAX = 1.10    # widest caption box at most this times the reference's widest
 SILENT_DB = -60.0           # max_volume at or below this is silence
 AV_TOLERANCE_S = 0.1        # audio and video durations differ by at most this
+# Shorts UI safe zone (xb_youtube_playbook.md R4): the title and buttons cover the bottom band and the right-hand button column.
+SAFE_BOTTOM, SAFE_RIGHT, SAFE_RIGHT_FROM = 0.20, 0.12, 0.50      # bottom band, right column width, and where that column starts (share of height): the buttons sit in the lower half
 SERIES_REF = Path('/Users/isaac/worktrees/verdict-kr/factory-neuralink/.astra-work/factory/2026-12-14_04a56c/master.mp4')   # the approved Neuralink master
 
 
@@ -85,6 +88,18 @@ def captions(movie, reference):
     return [f'caption: {m}' for m in misses]
 
 
+def safe_zone(movie, width=1080, height=1920):
+    """Caption boxes (1080 x 1920 coordinates) that enter the bottom band or the right-hand button column."""
+    boxes = caption_record(movie)
+    if not boxes: return []
+    a = np.array(boxes, float)
+    low = a[a[:, 3] > height * (1 - SAFE_BOTTOM)]; right = a[(a[:, 2] > width * (1 - SAFE_RIGHT)) & (a[:, 3] > height * SAFE_RIGHT_FROM)]
+    out = []
+    if len(low): out.append(f'safe zone: {len(low)} caption frames reach the bottom {SAFE_BOTTOM:.0%} (lowest edge {low[:, 3].max():.0f} px of {height})')
+    if len(right): out.append(f'safe zone: {len(right)} caption frames reach the right {SAFE_RIGHT:.0%} (right edge {right[:, 2].max():.0f} px of {width})')
+    return out
+
+
 def audio(movie, streams):
     video = [s for s in streams if s['codec_type'] == 'video']; sound = [s for s in streams if s['codec_type'] == 'audio']
     if not sound: return ['audio: no audio stream']
@@ -105,7 +120,10 @@ def check(movie, series_ref=SERIES_REF):
     num, den = video[0]['r_frame_rate'].split('/'); fps = float(num) / float(den)
     side = movie.with_name(movie.stem.removesuffix('_send') + '.cuts.json')
     holds = json.loads(side.read_text()).get('holds', []) if side.exists() else []      # [[first, last], ...] frames the maker holds on purpose
-    return shots_and_motion(movie, fps, holds) + captions(movie, series_ref) + audio(movie, streams)
+    # The CTO's sheet review of the tracheostomy draft (9 Dec 2026): recognisable part, no black void, instrument on its work, visible blood.
+    cache = movie.parent / 'cache'
+    sheet = [f'sheet: {m}' for m in sheet_defects.check(movie, cache if (cache / 'landmarks.json').exists() else None)]
+    return shots_and_motion(movie, fps, holds) + captions(movie, series_ref) + safe_zone(movie) + audio(movie, streams) + sheet
 
 
 if __name__ == '__main__':

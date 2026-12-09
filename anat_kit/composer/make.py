@@ -223,6 +223,16 @@ def final_approved(work):
             '"approved_by": "원일", "at": ..., "note": ...}, or record the verdict with `day.py verdict DATE approved`')
 
 
+def plan_values_to_probe(cache, plan):
+    """tune: the plan fixes the surroundings (backdrop, world, lights) and the camera travel instead of letting the probe solve them; grade: the plan's own
+    finish (the fishhook's, say), measured with and kept. A probe made with other values says nothing about these (9 Dec: three tune edits read back one stale probe)."""
+    for name in ('tune', 'grade'):
+        if not plan.get(name): continue
+        text = json.dumps(plan[name]); f = cache / f'{name}.json'
+        if not f.exists() or f.read_text() != text:
+            (cache / 'probe.json').unlink(missing_ok=True); shutil.rmtree(cache / 'probe', ignore_errors=True); f.write_text(text)
+
+
 def make(plan_path, work, draft, force=False, spp=None, log_to=print):
     """Compose a plan into a movie and judge it. Holds the machine's render lock (runs queue) and reports seconds per stage ('queued' is the wait for the lock)."""
     plan_name = Path(plan_path).parent.name
@@ -235,7 +245,25 @@ def make(plan_path, work, draft, force=False, spp=None, log_to=print):
         except Exception as crash:
             result = dict(blocked=f'{type(crash).__name__}: {str(crash)[:300]}', stage=WHERE[0], error=type(crash).__name__, **{'pass': False})
     result['stages'] = dict(STAGES, queued=waited, other_seconds=round(time.monotonic() - started - sum(STAGES.values()), 1))
+    try: record_findings(result, Path(work))
+    except Exception as missed: log_to(f'findings not recorded: {missed}')
     return result
+
+
+def record_findings(result, work):
+    """Every bar, probe and delivery miss and every tool failure of this run becomes a finding in the improvement log, with the movie as evidence."""
+    from improvement_log import append, digest, finding
+    import tempfile
+    if not work.is_dir() or Path(tempfile.gettempdir()).resolve() in work.resolve().parents: return      # a test's scratch run is not a film
+    if result.get('refused'): return          # a refused plan is fixed by its author before anything is made; make.py --lint reports it
+    movie = next((Path(m) for m in (result.get('send'), result.get('movie')) if m and Path(m).is_file()), None)
+    media = dict(media=str(movie), media_sha256=digest(movie)) if movie else {}
+    rows = [finding(work.name, 'gate', m, 'blocking', 'episode', f'make {work.name}', folder=str(work), **media) for m in result.get('misses', [])]
+    if result.get('blocked'):
+        tool = result.get('error') is not None
+        text = f"tool: {result.get('stage') or 'make'} {result['error']}" if tool else str(result['blocked'])[:300]
+        rows.append(finding(work.name, 'tool' if tool else 'gate', text, 'blocking', 'episode', f"make {work.name}: {str(result['blocked'])[:200]}", folder=str(work), log=result.get('log'), **media))
+    append(rows)
 
 
 def _make(plan_path, work, draft, force=False, spp=None):
@@ -323,11 +351,7 @@ def _make(plan_path, work, draft, force=False, spp=None):
             if absent: return dict(blocked='instruments', misses=absent, **{'pass': False})
         # Sample plates first: the probe sets the surroundings and the tone so light and contrast land inside the bar, and says in two minutes
         # whether the film moves enough. A film the probe finds too still is not rendered (force=True renders it anyway).
-        for name in ('tune', 'grade'):      # tune: the plan fixes the surroundings (backdrop, world, lights) and the camera travel instead of letting the probe solve them; grade: the plan's own finish (the fishhook's, say), measured with and kept
-            if not plan.get(name): continue
-            text = json.dumps(plan[name]); f = cache / f'{name}.json'
-            if not f.exists() or f.read_text() != text:      # a probe made with other values says nothing about these (9 Dec: three tune edits read back one stale probe)
-                (cache / 'probe.json').unlink(missing_ok=True); shutil.rmtree(cache / 'probe', ignore_errors=True); f.write_text(text)
+        plan_values_to_probe(cache, plan)
         # A film that has been probed keeps the surroundings and grade it was probed with (the probe's solve is a feedback loop: a small change of the picture moved gamma 1.06 -> 0.83 on the brain-implant film), so a master is the draft's film.
         kept_tune = (cache / 'tune.json').exists() and (cache / 'grade.json').exists()
         if not (cache / 'probe.json').exists(): run([PY, HERE / 'probe.py'] + (['--keep-grade'] if plan.get('grade') or kept_tune else []), env, log)
@@ -451,10 +475,11 @@ def _make(plan_path, work, draft, force=False, spp=None):
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('plan', type=Path); ap.add_argument('--work', type=Path, required=True); ap.add_argument('--draft', action='store_true'); ap.add_argument('--check', action='store_true')
+    ap.add_argument('--lint', action='store_true', help='every plan-level refusal at once (schema, timing, new_view, soundcheck, composer, packet) in seconds; nothing is made')
     ap.add_argument('--force', action='store_true', help='render even when the probe predicts a bar miss')
     ap.add_argument('--spp', type=int, help='samples per pixel; the final quality bar still applies in full')
     args = ap.parse_args()
-    if args.check:
+    if args.check or args.lint:
         found = refuse(json.loads(args.plan.read_text())) + [f'packet: {k} is empty' for k in packet_misses(args.work.resolve())]
         print(json.dumps(dict(refused=found), ensure_ascii=False, indent=1)); sys.exit(2 if found else 0)
     result = make(args.plan, args.work.resolve(), args.draft, args.force, args.spp)

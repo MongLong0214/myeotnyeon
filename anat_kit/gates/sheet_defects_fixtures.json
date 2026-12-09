@@ -1,0 +1,16 @@
+{
+ "_about": "Fixture films for sheet_defects. bad: drafts the CTO rejected on the contact sheet (9 Dec 2026, tracheostomy); good: owner-approved masters. incision: whether the film cuts tissue (the blood check applies only then). frame: the still kept as the class fixture.",
+ "bad": [
+  {"movie": "/Users/isaac/worktrees/verdict-kr/trach-1209/.astra-work/factory/2026-12-16_trach_v3/draft.mp4", "composer": "/Users/isaac/worktrees/verdict-kr/trach-1209/anat_kit/composer", "incision": true,
+   "classes": ["body-part-not-recognisable", "black-void-inside-subject", "instrument-floats-or-backs-out", "blood-not-visible"], "frames": {"body-part-not-recognisable": 0, "black-void-inside-subject": 420, "instrument-floats-or-backs-out": 630, "blood-not-visible": 360}},
+  {"movie": "/Users/isaac/worktrees/verdict-kr/trach-1209/.astra-work/factory/2026-12-16_10677a/draft.mp4", "composer": "/Users/isaac/worktrees/verdict-kr/trach-1209/anat_kit/composer", "incision": true,
+   "classes": ["body-part-not-recognisable", "black-void-inside-subject", "blood-not-visible"], "frames": {}}
+ ],
+ "good": [
+  {"movie": "/Users/isaac/worktrees/verdict-kr/factory-neuralink/.astra-work/factory/2026-12-14_04a56c/master.mp4", "composer": "/Users/isaac/worktrees/verdict-kr/factory-neuralink/anat_kit/composer", "incision": true, "frame": 600},
+  {"movie": "/Users/isaac/projects/verdict-kr/work/episodes/anat_trach/trach_master_v1.mp4", "incision": true},
+  {"movie": "/Users/isaac/projects/verdict-kr/work/episodes/anat_ingrown/ingrown_master_v1.mp4", "incision": true},
+  {"movie": "/Users/isaac/projects/verdict-kr/work/episodes/anat_wisdom/final_surgery_v3.mp4", "incision": true},
+  {"movie": "/Users/isaac/projects/verdict-kr/work/episodes/anat_rootcanal/rootcanal_final.mp4", "incision": false}
+ ]
+}

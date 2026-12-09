@@ -95,6 +95,11 @@ def ingest():
                 api_reporting_days=[report["start"], report["end"]] if report else None,
             )
         )
+        if folder.is_dir():      # the audience result beside the film's own choices (plan.json, episode.json), so the next plan reads what this one earned
+            import json
+            from improvement_log import atomic
+            atomic(folder / "audience_48h.json", json.dumps(dict(video_id=vid, metrics=metrics, sources=sources, hook_type=hook, template_version=version,
+                                                                plan_title=(read(folder / "plan.json").get("title") if (folder / "plan.json").is_file() else None)), ensure_ascii=False, indent=1) + "\n")
     return findings
 
 

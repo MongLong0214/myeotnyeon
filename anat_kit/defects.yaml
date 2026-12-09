@@ -5685,3 +5685,41 @@
   - /Users/isaac/worktrees/verdict-kr/anat-kit-pipeline/.astra-work/operative/wide_draft1/bar.json
   enforcement:
     type: unenforced
+# CTO contact-sheet review of the tracheostomy draft, 9 Dec 2026: passed probe, frame check and bar, rejected for these four. Detector gates/sheet_defects.py,
+# run by composer/deliver_check.py (so make.py and every delivery); limits from improve_calibration.sheet_calibrate (gates/sheet_defects.json says which separate).
+- id: body-part-not-recognisable
+  description: The establishing shots show featureless skin; no chin, jaw, neck or other landmark says which body part this is.
+  sources: ["CTO sheet review 2026-12-09 trach v1/v3", "owner on carpal: 하나도 손목같지않아"]
+  match: [not recognisable, featureless skin, 손목같지]
+  enforcement: {type: gate, check: sheet_defects.recognisable, fixture: body-part-not-recognisable}
+- id: black-void-inside-subject
+  description: A large near-black hole inside the subject where tissue should be (the opening into the airway).
+  sources: ["CTO sheet review 2026-12-09 trach v3 f330-f480"]
+  match: [black void, black hole]
+  enforcement: {type: gate, check: sheet_defects.void, fixture: black-void-inside-subject}
+- id: instrument-floats-or-backs-out
+  description: The instrument floats above the skin or backs out between steps instead of staying in contact.
+  sources: ["CTO sheet review 2026-12-09 trach v3 f602-f840 (tube)"]
+  match: [floats above, backs out]
+  enforcement: {type: gate, check: sheet_defects.floating, fixture: instrument-floats-or-backs-out}
+- id: blood-not-visible
+  description: After the incision blood is not visible, or reads as thin red wires.
+  sources: ["CTO sheet review 2026-12-09 trach v3"]
+  match: [blood not visible, thin red, red wires]
+  enforcement: {type: gate, check: sheet_defects.blood, fixture: blood-not-visible}
+# Tool bugs of 9 Dec 2026 (tracheostomy): each held by a regression test in test_self_improve.py.
+- id: tool-stale-probe-overwrites-plan-tune
+  description: The probe reused a stale cache and overwrote the plan's tune and grade.
+  sources: ["fa52162e"]
+  match: [stale cache and overwrote the plan's tune]
+  enforcement: {type: gate, check: test_self_improve.test_a_changed_tune_drops_the_stale_probe}
+- id: tool-peak-memory
+  description: A composer stage exceeds the 8 GB job cap (parts.py at 15.6 GB caused a kernel panic); the memory guard kills it.
+  sources: ["285b4821", "164246cd", "~/.claude/state/heavy/guard.log"]
+  match: [peaked at 15.6 gb, killed by the memory guard]
+  enforcement: {type: gate, check: test_self_improve.test_banded_distance_holds_peak_memory_and_matches}
+- id: tool-lint-one-refusal-per-run
+  description: Plan-level refusals surface one make run at a time instead of all at once before any heavy stage.
+  sources: ["trach_v3 make.out3-5"]
+  match: [plan-lint refusals]
+  enforcement: {type: gate, check: test_self_improve.test_lint_lists_sound_with_the_other_refusals}

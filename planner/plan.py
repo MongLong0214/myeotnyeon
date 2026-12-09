@@ -353,10 +353,15 @@ def problems(plan, online=False):
                     found.append(f"{where}: the quote is not in the abstract of PMID {claim['pmid']}; copy one sentence from it exactly")
                 if claim.get('source', {}).get('title') and loose(claim['source']['title']) != loose(record['title']):
                     found.append(f"{where}: source title is not PubMed's title for {claim['pmid']} ({record['title'][:80]!r})")
-    if not found:
+    # Sound is checked with everything else, not after it: one lint run lists every refusal (trach, 9 Dec 2026: the soundcheck
+    # refusals surfaced only after the new_view ones were fixed, one make run each).
+    try:
         import soundcheck
         from event_cues import plan_cues
         found += ['soundcheck: ' + m for m in soundcheck.misses(soundcheck.log_of(plan_cues(plan)), seconds=film['frames'] / 30)]
+    except Exception as ex:
+        if not found: raise
+        found.append(f'soundcheck: not measurable until the problems above are fixed ({type(ex).__name__})')
     return found
 
 

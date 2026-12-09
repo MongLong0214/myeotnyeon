@@ -1,0 +1,59 @@
+{
+ "recognisable": 0.0,
+ "void": 1.0,
+ "blood": 0.0281,
+ "floating_mm": 1000000000.0,
+ "classes": {
+  "body-part-not-recognisable": {
+   "status": "unseparated",
+   "bad": [
+    0.5159,
+    0.3439
+   ],
+   "good": [
+    0.7327,
+    0.6026,
+    0.8801,
+    0.237,
+    0.7847
+   ]
+  },
+  "black-void-inside-subject": {
+   "status": "unseparated",
+   "bad": [
+    0.0139,
+    0.0335
+   ],
+   "good": [
+    0.0452,
+    0.0521,
+    0.031,
+    0.0186,
+    0.0022
+   ]
+  },
+  "instrument-floats-or-backs-out": {
+   "status": "unseparated",
+   "bad": [
+    0.0
+   ],
+   "good": [
+    3.4444
+   ]
+  },
+  "blood-not-visible": {
+   "status": "separated",
+   "bad": [
+    0.003,
+    0.0177
+   ],
+   "good": [
+    0.0693,
+    0.0386,
+    0.0551,
+    0.2951
+   ],
+   "limit": 0.0281
+  }
+ }
+}

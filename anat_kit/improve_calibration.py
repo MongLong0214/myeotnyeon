@@ -126,3 +126,54 @@ def update():
     current = sum(scores[-window:]) / window
     prior = max(sum(baseline), sum(scores[-window - 1 : -1])) / window
     return len(unique), sum(scores[-window:]), window, current < prior, skipped
+
+
+SHEET_FIXTURES = KIT / "gates/sheet_defects_fixtures.json"
+# class id -> (metric, a miss is a value below (floor) or above (ceiling) the limit)
+SHEET_CLASSES = {
+    "body-part-not-recognisable": ("recognisable", "floor"),
+    "black-void-inside-subject": ("void", "ceiling"),
+    "instrument-floats-or-backs-out": ("floating_mm", "ceiling"),
+    "blood-not-visible": ("blood", "floor"),
+}
+
+
+def sheet_calibrate(measure=None):
+    """Set each sheet_defects limit between its rejected fixtures and the approved masters: every bad fixture must fail and every master pass.
+    A metric whose ranges overlap is recorded as unseparated and does not block (the limit is left open); the nightly lists it."""
+    import sys
+    sys.path.insert(0, str(KIT / "gates"))
+    import sheet_defects as sd
+    def default(f):
+        row = sd.measure(f["movie"], composer=f.get("composer"))
+        if row["blood"] is None and f.get("incision"):      # a master kept without its plan: the cut is under way after the first second
+            row["blood"] = sd.blood(sd.decode(f["movie"]), 1.0)
+        return row
+    measure = measure or default
+    spec = read(SHEET_FIXTURES)
+    rows = {"bad": [], "good": []}
+    for side in rows:
+        for f in spec[side]:
+            if not Path(f["movie"]).is_file():
+                continue
+            row = measure(f)
+            if not f.get("incision", True):
+                row["blood"] = None
+            rows[side].append((f, row))
+    limits, report = dict(sd.DEFAULT), {}
+    for key, (metric, kind) in SHEET_CLASSES.items():
+        bad = [r[metric] for f, r in rows["bad"] if key in f.get("classes", []) and r.get(metric) is not None]
+        good = [r[metric] for f, r in rows["good"] if r.get(metric) is not None]
+        if not bad or not good:
+            report[key] = dict(status="unmeasured", bad=bad, good=good)
+            continue
+        if kind == "floor":
+            separated, limit = max(bad) < min(good), (max(bad) + min(good)) / 2
+        else:
+            separated, limit = min(bad) > max(good), (min(bad) + max(good)) / 2
+        report[key] = dict(status="separated" if separated else "unseparated", bad=[round(v, 4) for v in bad], good=[round(v, 4) for v in good])
+        if separated:
+            limits[metric] = round(limit, 4)
+            report[key]["limit"] = limits[metric]
+    atomic(sd.LIMITS, json.dumps(dict(limits, classes=report), indent=1) + "\n")
+    return report
