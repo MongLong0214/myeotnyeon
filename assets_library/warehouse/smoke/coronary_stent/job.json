@@ -1,0 +1,1 @@
+{"out": "assets_library/warehouse/smoke/coronary_stent", "res": [270, 480], "spp": 16, "lo": [-1.5397592782974243, -1.5397591590881348, -0.6394559741020203], "hi": [1.5399999618530273, 1.5397647619247437, 17.139284133911133], "view": [0.0, 1.0, -0.25], "frames": [[{"file": "assets_library/warehouse/assets/coronary_stent/part0.npz", "tissue": "instrument"}]]}

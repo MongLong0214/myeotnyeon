@@ -1,0 +1,1 @@
+{"out": "assets_library/warehouse/smoke/acetabular_reamer", "res": [270, 480], "spp": 16, "lo": [-26.0, -26.0, 0.0], "hi": [26.0, 26.0, 186.0], "view": [0.0, 1.0, -0.25], "frames": [[{"file": "assets_library/warehouse/assets/acetabular_reamer/part0.npz", "tissue": "instrument"}]]}
