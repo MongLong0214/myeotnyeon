@@ -1,0 +1,1 @@
+{"out": "/Users/isaac/projects/verdict-kr/work/anat_kit/warehouse/smoke/dental_scaler", "res": [270, 480], "spp": 16, "lo": [-10.583258628845215, -4.75, 0.0], "hi": [4.75, 4.75, 127.27385711669922], "view": [0.0, 1.0, -0.25], "frames": [[{"file": "/Users/isaac/projects/verdict-kr/work/anat_kit/warehouse/assets/dental_scaler/part0.npz", "tissue": "instrument"}]]}

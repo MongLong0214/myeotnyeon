@@ -1,0 +1,1 @@
+{"out": "/Users/isaac/projects/verdict-kr/work/anat_kit/warehouse/smoke/surgical_stapler", "res": [270, 480], "spp": 16, "lo": [-6.0, -7.5, 0.0], "hi": [6.0, 9.0, 260.0], "view": [1.0, 0.0, -0.25], "frames": [[{"file": "/Users/isaac/projects/verdict-kr/work/anat_kit/warehouse/assets/surgical_stapler/part0.npz", "tissue": "instrument"}]]}
