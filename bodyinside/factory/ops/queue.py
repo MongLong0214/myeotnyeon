@@ -7,8 +7,8 @@
   queue.py mark --video ID --state deleted|replaced|held [--note TEXT]   (held = pulled from schedule, private, awaiting rebuild)
   queue.py verify [--channel KEY]          read-only YouTube Data API check of privacy, publishAt, channel
   queue.py experiment --video ID --variable V --value X --baseline B   what this upload varies (record also reads pkg/<pkg>/experiment.json)
-  queue.py gaps [--hours 72] [--verify] [--notify]   publish slots in the next N hours with no scheduled/published ledger row
-                                           (--verify: also read the video back with the channel's OAuth token;
+  queue.py gaps [--hours 72] [--verify] [--notify]   publish slots in the next N hours with no scheduled/public video on YouTube
+                                           (always YouTube's publishAt and privacy; --verify is kept for old callers;
                                            --notify: write factory/ops/GAPS.txt and send one Buzz message when the gap set changes)
   queue.py judge --channel KEY [--stats F --baseline F]   experiment kill rule (registry experiment_kill_rule)
 
@@ -340,30 +340,59 @@ def find_gaps(reg, led, now, hours=72, ok_ids=None):
     return sorted(out, key=lambda x: (x[1], x[0]))
 
 
-def readback_ok(reg, led):
-    """Ids of scheduled/published ledger videos whose readback is ok. Channels without an OAuth token (API key sees
-    public videos only) are trusted from the ledger; a failed readback counts as not verified."""
-    ok = set()
-    for key in reg:
-        group = [e for e in live_entries(led, key) if e.get('video_id')]
-        if not group:
+def platform_rows(items, channel):
+    """Ledger-shaped rows of what YouTube itself says is scheduled (private with publishAt) or public. Anything else covers no slot."""
+    out = []
+    for i in items:
+        st = i.get('status', {})
+        if st.get('privacyStatus') == 'public':
+            state, at = 'published', i.get('snippet', {}).get('publishedAt')
+        elif st.get('privacyStatus') == 'private' and st.get('publishAt'):
+            state, at = 'scheduled', st['publishAt']
+        else:
+            continue
+        if at:
+            out.append(dict(channel=channel, video_id=i['id'], state=state, publish_at=at))
+    return out
+
+
+def recent_uploads(channel, pages=2):
+    """The channel's newest uploads (50 a page), private ones included. Needs the channel's OAuth token."""
+    yt, mode = youtube(channel)
+    if mode != 'oauth':
+        raise RuntimeError('no OAuth token: scheduled videos are invisible')
+    mine = yt.channels().list(part='contentDetails', mine=True).execute()['items'][0]['contentDetails']['relatedPlaylists']['uploads']
+    items, page = [], None
+    for _ in range(pages):
+        r = yt.playlistItems().list(part='contentDetails', playlistId=mine, maxResults=50, pageToken=page).execute()
+        ids = [x['contentDetails']['videoId'] for x in r['items']]
+        if ids:
+            items += yt.videos().list(part='status,snippet', id=','.join(ids)).execute().get('items', [])
+        page = r.get('nextPageToken')
+        if not page:
+            break
+    return items
+
+
+def platform_gaps(reg, now, hours=72, read=recent_uploads):
+    """(gaps, unknown): empty slots by YouTube's own publishAt and privacy, never by the local ledger, which film.py publish does not
+    write (a scheduled film was reported as an empty slot on 24 Dec). A channel that cannot be read is
+    unknown, not empty."""
+    rows, unknown = [], []
+    for key, c in reg.items():
+        if c.get('paused') or not c.get('publish_slots_kst'):
             continue
         try:
-            yt, mode = youtube(key)
-            if mode != 'oauth':
-                ok |= {e['video_id'] for e in group}
-                continue
-            ids, items = [e['video_id'] for e in group], []
-            for k in range(0, len(ids), 50):
-                items += yt.videos().list(part='status,snippet', id=','.join(ids[k:k + 50])).execute().get('items', [])
-            ok |= {e['video_id'] for e, v in verify_rows(group, items, reg) if v.startswith('ok')}
-        except Exception as ex:
-            print(f'{key}: readback failed ({type(ex).__name__}); its slots count as gaps')
-    return ok
+            rows += platform_rows(read(key), key)
+        except Exception as ex:      # the type only: a message could echo a credential
+            unknown.append((key, type(ex).__name__))
+    known = {k: c for k, c in reg.items() if k not in dict(unknown)}
+    return find_gaps(known, {'entries': rows}, now, hours), unknown
 
 
 GAPS_FILE = Path(os.environ.get('FACTORY_GAPS', ROOT / 'factory/ops/GAPS.txt'))
 GAPS_STATE = GAPS_FILE.with_name('.gaps_state.json')
+BUZZ = os.environ.get('FACTORY_BUZZ', 'buzz')  # launchd's PATH has no buzz: give the full path there
 BUZZ_ROOM = os.environ.get('FACTORY_BUZZ_ROOM', '')  # local Buzz room ID; unset = no notification
 
 
@@ -371,10 +400,15 @@ def gap_lines(gaps, reg):
     return [f"{reg[k].get('name', k)} ({k}) {t.strftime('%m-%d %H:%M')} KST" for k, t in gaps]
 
 
-def notify_gaps(lines, now, send=None):
+def unknown_lines(unknown, reg):
+    return [f"{reg[k].get('name', k)} ({k}): could not read YouTube ({why}), slots unknown" for k, why in unknown]
+
+
+def notify_gaps(lines, now, send=None, unknown=()):
     """Write GAPS.txt; send one Buzz message when the gap set differs from the last run or the day changed (a daily reminder while gaps stay open). Returns True if sent."""
     state = load_json(GAPS_STATE, {})
-    GAPS_FILE.write_text((f'empty publish slots, next 72 h, checked {now.isoformat(timespec="minutes")}\n' + '\n'.join(lines) + '\n')
+    empty, lines = lines, lines + list(unknown)
+    GAPS_FILE.write_text((f'{"empty publish slots" if empty else "slots not checked"}, next 72 h, checked {now.isoformat(timespec="minutes")}\n' + '\n'.join(lines) + '\n')
                          if lines else f'no empty slots in the next 72 h, checked {now.isoformat(timespec="minutes")}\n')
     if send is None and not BUZZ_ROOM:
         print('FACTORY_BUZZ_ROOM unset; gaps written to', GAPS_FILE)
@@ -384,12 +418,13 @@ def notify_gaps(lines, now, send=None):
     GAPS_STATE.write_text(json.dumps(dict(gaps=lines, day=str(now.date()))))
     if not lines:
         return False
-    text = 'Empty publish slots (no scheduled video) in the next 72 h:\n' + '\n'.join(lines)
+    text = '\n'.join((['Empty publish slots (no scheduled video on YouTube) in the next 72 h:', *empty] if empty else [])
+                     + (['Publish slots not checked, not known to be empty:', *unknown] if unknown else []))
     if send is None:
         if not BUZZ_ROOM:
             print('FACTORY_BUZZ_ROOM unset; gaps written to', GAPS_FILE)
             return False
-        r = subprocess.run(['buzz', 'messages', 'send', '--channel', BUZZ_ROOM, '--content', text], capture_output=True, text=True,
+        r = subprocess.run([BUZZ, 'messages', 'send', '--channel', BUZZ_ROOM, '--content', text], capture_output=True, text=True,
                            env=dict(os.environ, BUZZ_IDENTITY=os.environ.get('FACTORY_BUZZ_IDENTITY', '')))
         if r.returncode:  # leave state unset so the next run retries
             GAPS_STATE.write_text(json.dumps(dict(gaps=None, day=None)))
@@ -401,13 +436,13 @@ def notify_gaps(lines, now, send=None):
 
 
 def cmd_gaps(a):
-    reg, led = registry(), ledger()
+    reg = registry()
     now = dt.datetime.now(KST)
-    gaps = find_gaps(reg, led, now, a.hours, readback_ok(reg, led) if a.verify else None)
-    lines = gap_lines(gaps, reg)
-    print('\n'.join(lines) if lines else f'no empty slots in the next {a.hours} h')
+    gaps, unknown = platform_gaps(reg, now, a.hours)
+    lines, unread = gap_lines(gaps, reg), unknown_lines(unknown, reg)
+    print('\n'.join(lines + unread) if lines or unread else f'no empty slots in the next {a.hours} h')
     if a.notify:
-        print('buzz sent' if notify_gaps(lines, now) else 'buzz not sent (unchanged or none)')
+        print('buzz sent' if notify_gaps(lines, now, unknown=unread) else 'buzz not sent (unchanged or none)')
 
 
 def judge(rule, stats, baseline=None, now=None):
