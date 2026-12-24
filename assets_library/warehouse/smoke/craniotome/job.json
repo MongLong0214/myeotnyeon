@@ -1,0 +1,1 @@
+{"out": "assets_library/warehouse/smoke/craniotome", "res": [270, 480], "spp": 16, "lo": [-9.5, -9.5, -0.05000000074505806], "hi": [9.5, 9.5, 130.0], "view": [0.0, 1.0, -0.25], "frames": [[{"file": "assets_library/warehouse/assets/craniotome/part0.npz", "tissue": "instrument"}]]}
