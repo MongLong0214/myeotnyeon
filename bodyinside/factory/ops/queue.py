@@ -324,17 +324,21 @@ def find_gaps(reg, led, now, hours=72, ok_ids=None):
     for key, c in reg.items():
         if c.get('paused'):  # registry flag: no new production, so empty slots are expected
             continue
-        covered = set()
+        covered, days = set(), set()
         for e in live_entries(led, key):
             at = e.get('publish_at') or e.get('date')
             if e.get('video_id') and at and (ok_ids is None or e['video_id'] in ok_ids):
-                covered.add(parse_at(at).astimezone(KST).replace(second=0, microsecond=0))
+                k = parse_at(at).astimezone(KST).replace(second=0, microsecond=0)
+                covered.add(k)
+                days.add(k.date())
+        # A channel registered for one upload a day is filled by any live row that KST day (an approved substitute time); others keep slot-by-slot coverage.
+        daily = c.get('uploads_per_day') == 1
         day = now.astimezone(KST).date()
         while dt.datetime(day.year, day.month, day.day, tzinfo=KST) <= end:
             for hm in c.get('publish_slots_kst', []):
                 h, m = map(int, hm.split(':'))
                 t = dt.datetime(day.year, day.month, day.day, h, m, tzinfo=KST)
-                if now < t <= end and t not in covered:
+                if now < t <= end and t not in covered and not (daily and t.date() in days):
                     out.append((key, t))
             day += dt.timedelta(days=1)
     return sorted(out, key=lambda x: (x[1], x[0]))
