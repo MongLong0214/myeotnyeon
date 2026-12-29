@@ -1,0 +1,1 @@
+{"out": "assets_library/warehouse/smoke/coronary_artery_site", "res": [270, 480], "spp": 16, "lo": [-5.507848739624023, -3.0605010986328125, -3.43505859375], "hi": [5.507850646972656, 3.0605010986328125, 3.4349365234375], "view": [0.0, 1.0, -0.25], "frames": [[{"file": "assets_library/warehouse/assets/coronary_artery_site/part0.npz", "tissue": "artery"}]]}

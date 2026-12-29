@@ -1,0 +1,1 @@
+{"out": "assets_library/warehouse/smoke/surgical_stapler", "res": [270, 480], "spp": 16, "lo": [-6.0, -7.5, 0.0], "hi": [6.0, 9.0, 260.0], "view": [1.0, 0.0, -0.25], "frames": [[{"file": "assets_library/warehouse/assets/surgical_stapler/part0.npz", "tissue": "instrument"}]]}

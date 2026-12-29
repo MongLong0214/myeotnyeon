@@ -1,0 +1,1 @@
+{"out": "assets_library/warehouse/smoke/phaco_probe", "res": [270, 480], "spp": 16, "lo": [-6.0, -6.0, 0.0], "hi": [6.0, 6.0, 120.0], "view": [0.0, 1.0, -0.25], "frames": [[{"file": "assets_library/warehouse/assets/phaco_probe/part0.npz", "tissue": "instrument"}]]}

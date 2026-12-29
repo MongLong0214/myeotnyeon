@@ -1,0 +1,1 @@
+{"out": "assets_library/warehouse/smoke/surgical_clip", "res": [270, 480], "spp": 16, "lo": [-8.000839233398438, -0.4000000059604645, -1.600000023841858], "hi": [0.0, 0.4000000059604645, 1.600000023841858], "view": [0.0, 1.0, -0.25], "frames": [[{"file": "assets_library/warehouse/assets/surgical_clip/part0.npz", "tissue": "instrument"}]]}
