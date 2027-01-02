@@ -46,6 +46,7 @@ def buzz(text, mention_ceo=False):
     if not ROOM:
         print('FACTORY_BUZZ_ROOM unset; not sent:', text)
         return False
+    text = text.replace('?', '？')  # these are reports, never questions: ACP reads an ASCII ? in an untagged post to the CEO as one
     cmd = [BUZZ, 'messages', 'send', '--channel', ROOM, '--content', ('@ceo ' if mention_ceo else '') + text]
     if mention_ceo and CEO_PUBKEY:
         cmd += ['--mention', CEO_PUBKEY]
